@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Copy, Minus, Square, X } from 'lucide-react'
 import LabErrorBoundary from '../ui/LabErrorBoundary.jsx'
+import LoadingSpinner from '../ui/LoadingSpinner.jsx'
+import { writeWindowPrefs } from './windowPrefs.js'
 import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 
 const PANEL_W = 960
@@ -16,16 +18,11 @@ function MacDots({ onClose, onMinimize, onMaximize, isMaximized }) {
   return (
     <div className="flex items-center gap-[6px]" onDoubleClick={(e) => e.stopPropagation()}>
       <button onClick={onClose} title="Close" aria-label="Close window"
-        className="w-3 h-3 rounded-full bg-[#ff5f57] hover:brightness-75 active:brightness-50 transition-all focus:outline-none" />
-      <button
-        onClick={isMaximized ? undefined : onMinimize}
-        title={isMaximized ? undefined : 'Minimize'}
-        aria-label="Minimize window"
-        disabled={isMaximized}
-        className={`w-3 h-3 rounded-full bg-[#ffbd2e] transition-all focus:outline-none ${isMaximized ? 'opacity-30 cursor-default' : 'hover:brightness-75 active:brightness-50'}`}
-      />
+        className="w-3 h-3 rounded-full bg-[#ff5f57] hover:brightness-75 active:brightness-50 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-app-accent focus-visible:ring-offset-1" />
+      <button onClick={onMinimize} title="Minimize" aria-label="Minimize window"
+        className="w-3 h-3 rounded-full bg-[#ffbd2e] hover:brightness-75 active:brightness-50 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-app-accent focus-visible:ring-offset-1" />
       <button onClick={onMaximize} title={isMaximized ? 'Restore' : 'Maximize'} aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
-        className="w-3 h-3 rounded-full bg-[#28c840] hover:brightness-75 active:brightness-50 transition-all focus:outline-none" />
+        className="w-3 h-3 rounded-full bg-[#28c840] hover:brightness-75 active:brightness-50 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-app-accent focus-visible:ring-offset-1" />
     </div>
   )
 }
@@ -40,12 +37,10 @@ function WindowsButtons({ onClose, onMinimize, onMaximize, isMaximized }) {
   const keepToButton = { onPointerDown: (e) => e.stopPropagation(), onDoubleClick: (e) => e.stopPropagation() }
   return (
     <div className="flex h-full items-stretch flex-shrink-0 -mr-3" {...keepToButton}>
-      {!isMaximized && (
-        <button type="button" onClick={onMinimize} title="Minimize" aria-label="Minimize window"
-          className={`${base} hover:bg-black/10 dark:hover:bg-white/10`}>
-          <Minus size={14} />
-        </button>
-      )}
+      <button type="button" onClick={onMinimize} title="Minimize" aria-label="Minimize window"
+        className={`${base} hover:bg-black/10 dark:hover:bg-white/10`}>
+        <Minus size={14} />
+      </button>
       <button type="button" onClick={onMaximize} title={isMaximized ? 'Restore' : 'Maximize'} aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
         className={`${base} hover:bg-black/10 dark:hover:bg-white/10`}>
         {isMaximized ? <Copy size={12} className="-scale-x-100" /> : <Square size={12} />}
@@ -66,8 +61,9 @@ export default function FloatingWindow({ win, zIndex, onClose, onMinimize, onMax
   // its own meta.js) — clamped against the actual screen so a request
   // bigger than the monitor can't open partly off-screen, the same
   // MIN_W/H-style clamp startResize below already applies to manual drags.
-  const initialW = Math.min(win.width ?? PANEL_W, window.innerWidth - 40)
-  const initialH = Math.min(win.height ?? PANEL_H, window.innerHeight - 80)
+  // The size it was last left at (win.saved), else the lab's own, clamped to the screen.
+  const initialW = Math.min(win.saved?.w ?? win.width ?? PANEL_W, window.innerWidth - 40)
+  const initialH = Math.min(win.saved?.h ?? win.height ?? PANEL_H, window.innerHeight - 80)
   const [pos, setPos] = useState(() => ({
     x: Math.max(0, (window.innerWidth - initialW) / 2 + offset),
     y: Math.max(44, 80 + offset),
@@ -79,6 +75,22 @@ export default function FloatingWindow({ win, zIndex, onClose, onMinimize, onMax
   const resizeOrigin = useRef({ mx: 0, my: 0, sw: 0, sh: 0 })
   const isMax = win.state === 'maximized'
   const Component = win.Component
+
+  // Opening a window moves the keyboard into it (unless the lab inside already took focus), so the
+  // next Tab reaches the lab's controls, not the page behind. Closing it gives focus back to
+  // whatever opened it, when that is still on the page.
+  const rootRef = useRef(null)
+  useEffect(() => {
+    const before = document.activeElement
+    const id = requestAnimationFrame(() => {
+      const root = rootRef.current
+      if (root && !root.contains(document.activeElement)) root.focus({ preventScroll: true })
+    })
+    return () => {
+      cancelAnimationFrame(id)
+      if (before && typeof before.focus === 'function' && document.contains(before) && !before.closest('[inert]')) before.focus({ preventScroll: true })
+    }
+  }, [])
 
   // Edge-snap docking: drag the title bar to the left/right screen edge to
   // snap the window to exactly that half. `isDocked`/`preDock` are refs, not
@@ -156,6 +168,7 @@ export default function FloatingWindow({ win, zIndex, onClose, onMinimize, onMax
         isDocked.current = snapPreview
         onDockChange?.(snapPreview)
       }
+      if (resizing.current) writeWindowPrefs(win.id, { w: size.w, h: size.h })
       dragging.current = false
       resizing.current = false
       setSnapPreview(null)
@@ -199,9 +212,15 @@ export default function FloatingWindow({ win, zIndex, onClose, onMinimize, onMax
         />
       )}
       <div
+        ref={rootRef}
+        role="dialog"
+        aria-label={win.label}
+        tabIndex={-1}
         data-desktop-window={win.id}
-        className={isMax ? 'fixed inset-0 flex flex-col' : 'fixed flex flex-col rounded-xl overflow-hidden shadow-2xl border border-black/15 dark:border-white/[0.08]'}
-        style={isMax ? { zIndex, pointerEvents: 'auto' } : { left: pos.x, top: pos.y, width: size.w, height: size.h, zIndex, pointerEvents: 'auto' }}
+        className={isMax ? 'fixed inset-0 flex flex-col outline-none' : 'outline-none fixed flex flex-col rounded-xl overflow-hidden shadow-2xl border border-black/15 dark:border-white/[0.08]'}
+        // Maximized fills the screen above the dock, which stays in reach: switching labs or
+        // minimizing doesn't first need a restore.
+        style={isMax ? { zIndex, pointerEvents: 'auto', bottom: `calc(${macControls ? 64 : 48}px * var(--has-dock, 0))` } : { left: pos.x, top: pos.y, width: size.w, height: size.h, zIndex, pointerEvents: 'auto' }}
         onPointerDown={onFocus}
       >
         {/* Maximized: a real row (not absolute-over-content) — reserves actual height so
@@ -220,7 +239,7 @@ export default function FloatingWindow({ win, zIndex, onClose, onMinimize, onMax
         >
           {macControls ? (
             <>
-              <MacDots onClose={onClose} onMinimize={isMax ? undefined : onMinimize} onMaximize={onMaximize} isMaximized={isMax} />
+              <MacDots onClose={onClose} onMinimize={onMinimize} onMaximize={onMaximize} isMaximized={isMax} />
               {!isMax && (
                 <span className="flex-1 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate pr-14">
                   {win.emoji ? `${win.emoji} ` : ''}{win.label}
@@ -244,7 +263,9 @@ export default function FloatingWindow({ win, zIndex, onClose, onMinimize, onMax
                 either works, instead of each one silently no-oping when wired the
                 "wrong" way (this is how golf's close button and fullscreen-detection
                 broke when opened through the window manager). */}
-            <Component onBack={onClose} onClose={onClose} />
+            <Suspense fallback={<div className="h-full flex items-center justify-center bg-app-bg"><LoadingSpinner size="lg" label={`Opening ${win.label}…`} showLabel /></div>}>
+              <Component onBack={onClose} onClose={onClose} />
+            </Suspense>
           </LabErrorBoundary>
         </div>
         {!isMax && (

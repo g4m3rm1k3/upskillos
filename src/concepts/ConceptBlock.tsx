@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { getConceptFile, getConceptMeta, getConceptSeries, type ConceptFile } from './loader'
 import StandardCodeBlock from '../components/blog/CodeBlock.jsx'
 import InlineMarkdown from './InlineMarkdown.tsx'
+import { useDialog } from '../components/ui/useDialog.js'
 import { X, ChevronRight, ChevronLeft, Cpu, GraduationCap, Layers, HelpCircle, Activity, AlertTriangle, PenTool } from 'lucide-react'
 
 interface Props {
@@ -52,6 +53,7 @@ export default function ConceptBlock({ id, lang, embedded = false, onNavigate }:
   // pill and series navigation without fetching this (or any other) concept's
   // full body.
   const meta = useMemo(() => getConceptMeta(id), [id])
+  const dialog = useDialog({ open: isOpen && !embedded, onClose: () => setIsOpen(false), label: meta?.name, ref: popoverRef })
   const seriesParts = useMemo(() => meta?.series ? getConceptSeries(meta.series) : [], [meta])
   const partIndex = seriesParts.findIndex(p => p.id === id)
 
@@ -298,7 +300,7 @@ export default function ConceptBlock({ id, lang, embedded = false, onNavigate }:
       {isOpen && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-slate-900/60 backdrop-blur-sm">
           <div
-            ref={popoverRef}
+            {...dialog}
             className="relative w-full max-w-4xl max-h-full bg-white dark:bg-slate-900 rounded-2xl shadow-2xl shadow-brand-500/10 border border-slate-200 dark:border-slate-800 overflow-hidden text-left font-sans flex flex-col"
           >
           {/* Header */}

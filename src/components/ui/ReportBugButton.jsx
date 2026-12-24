@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useReportBug } from '../../hooks/useReportBug.js'
 import { Bug, X, Send, CheckCircle } from 'lucide-react'
+import { useDialog } from './useDialog.js'
 
 const CATEGORIES = [
   { value: 'bug',            label: '🐛 Something is broken' },
@@ -28,6 +29,7 @@ export default function ReportBugButton({ className = '', iconOnly = false, tile
   }
 
   const close = () => { setOpen(false); reset() }
+  const dialog = useDialog({ open, onClose: close, label: 'Report a bug' })
 
   const submit = async (e) => {
     e.preventDefault()
@@ -80,6 +82,7 @@ export default function ReportBugButton({ className = '', iconOnly = false, tile
           className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md"
         >
           <motion.div 
+            {...dialog}
             initial={{ scale: 0.9, y: 20, opacity: 0 }}
             animate={{ scale: 1, y: 0, opacity: 1 }}
             exit={{ scale: 0.95, y: 10, opacity: 0 }}
@@ -95,7 +98,7 @@ export default function ReportBugButton({ className = '', iconOnly = false, tile
                 <Bug className="w-4 h-4 text-rose-500 dark:text-rose-400" />
               </div>
               <h2 className="flex-1 text-sm font-black text-slate-800 dark:text-slate-100 tracking-wide uppercase">Report a Bug</h2>
-              <button onClick={close} className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800 transition-colors">
+              <button onClick={close} aria-label="Close" className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800 transition-colors">
                 <X className="w-4 h-4" />
               </button>
             </div>

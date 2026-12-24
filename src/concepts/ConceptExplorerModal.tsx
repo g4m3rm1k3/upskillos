@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Search, X, BookOpen } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ConceptBlock from './ConceptBlock.tsx'
+import { useDialog } from '../components/ui/useDialog.js'
 import { getAvailableConceptIds, getConceptFile, getConceptMeta, type ConceptFile } from './loader'
 
 interface Props {
@@ -56,13 +57,7 @@ export default function ConceptExplorerModal({ onClose }: Props) {
     setActiveId(id)
   }
 
-  useEffect(() => {
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', handleEscape)
-    return () => document.removeEventListener('keydown', handleEscape)
-  }, [onClose])
+  const dialog = useDialog({ onClose, label: 'Concept explorer', ref })
 
   return createPortal(
     <motion.div
@@ -77,7 +72,7 @@ export default function ConceptExplorerModal({ onClose }: Props) {
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.95, opacity: 0, y: 20 }}
         transition={{ type: "spring", damping: 25, stiffness: 300 }}
-        ref={ref}
+        {...dialog}
         className="relative w-full max-w-6xl h-[85vh] rounded-[24px] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.3)] dark:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] p-[1px] bg-gradient-to-br from-indigo-500/20 via-purple-500/10 to-cyan-500/20 dark:from-indigo-500/40 dark:via-purple-500/20 dark:to-cyan-500/40"
       >
         {/* Inner container for clipping border */}

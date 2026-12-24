@@ -4,6 +4,7 @@ import {
   EVENT_COLORS, USER_EVENT_TYPE_LABELS, ALL_NOTIFICATION_OFFSETS, NOTIFICATION_LABELS,
 } from './types'
 import { requestPermission, getPermissionStatus } from './notifications'
+import { useDialog } from '../../components/ui/useDialog.js'
 
 interface Props {
   event?: CalendarEvent | null
@@ -60,6 +61,7 @@ export default function EventModal({ event, defaultStart, defaultEnd, onSave, on
   }, [])
 
   const color = EVENT_COLORS[type]
+  const dialog = useDialog({ onClose, label: event ? 'Edit event' : 'New event' })
 
   const handleNotifToggle = (offset: NotificationOffset) => {
     setNotifications(prev =>
@@ -96,6 +98,7 @@ export default function EventModal({ event, defaultStart, defaultEnd, onSave, on
       onClick={onClose}
     >
       <div
+        {...dialog}
         className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-lg max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >

@@ -5,6 +5,8 @@ import { getGameEntry } from '../../games/gameLoader.js'
 import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Taskbar from './Taskbar.jsx'
+import { LABS } from '../../labs/labRegistryLoader.js'
+import { readWindowPrefs, writeWindowPrefs } from './windowPrefs.js'
 
 const DesktopContext = createContext(null)
 export const useDesktop = () => useContext(DesktopContext)
@@ -47,11 +49,20 @@ export default function DesktopProvider({ children }) {
       const exists = prev.find(w => w.id === config.id)
       if (exists) {
         return prev.map(w => w.id === config.id
-          ? { ...w, state: w.state === 'minimized' ? 'normal' : w.state }
+          ? { ...w, state: w.state === 'minimized' ? (w.restoreTo ?? 'normal') : w.state }
           : w
         )
       }
-      return [...prev, { ...config, state: 'normal', offset: prev.length }]
+      // A caller that left out the size gets the lab's own (meta.js width/height): opening Database
+      // Design Lab from the Start menu used the small default while its meta asked for 1440 × 920.
+      const meta = LABS.find(lab => lab.key === config.id)
+      const prefs = readWindowPrefs(config.id)
+      return [...prev, {
+        width: meta?.width, height: meta?.height, ...config,
+        saved: prefs?.w && prefs?.h ? { w: prefs.w, h: prefs.h } : null,
+        state: prefs?.maximized ? 'maximized' : 'normal',
+        offset: prev.length,
+      }]
     })
     setFocusOrder(prev => [...prev.filter(id => id !== config.id), config.id])
   }, [])
@@ -62,19 +73,22 @@ export default function DesktopProvider({ children }) {
   }, [])
 
   const minimizeWindow = useCallback((id) => {
-    setWindows(prev => prev.map(w => w.id === id ? { ...w, state: 'minimized' } : w))
+    // Remembers how it was, so a maximized window comes back maximized.
+    setWindows(prev => prev.map(w => w.id === id && w.state !== 'minimized' ? { ...w, state: 'minimized', restoreTo: w.state } : w))
   }, [])
 
   const toggleMaximize = useCallback((id) => {
-    setWindows(prev => prev.map(w => w.id === id
-      ? { ...w, state: w.state === 'maximized' ? 'normal' : 'maximized' }
-      : w
-    ))
+    setWindows(prev => prev.map(w => {
+      if (w.id !== id) return w
+      const state = w.state === 'maximized' ? 'normal' : 'maximized'
+      writeWindowPrefs(id, { maximized: state === 'maximized' })
+      return { ...w, state }
+    }))
   }, [])
 
   const focusWindow = useCallback((id) => {
     setWindows(prev => prev.map(w =>
-      w.id === id && w.state === 'minimized' ? { ...w, state: 'normal' } : w
+      w.id === id && w.state === 'minimized' ? { ...w, state: w.restoreTo ?? 'normal' } : w
     ))
     setFocusOrder(prev => [...prev.filter(fid => fid !== id), id])
   }, [])
@@ -131,10 +145,15 @@ export default function DesktopProvider({ children }) {
     const order = focusOrder.indexOf(w.id)
     return (order >= firstMaximized ? 1800 : BASE_Z) + order
   }
+  // A maximized window hides the page and every window below it (not the dock: it stops above it). Those are made inert,
+  // so Tab can't reach controls the learner can't see and a screen reader doesn't read them.
+  const topMaximized = Math.max(-1, ...windows.filter(w => w.state === 'maximized').map(w => focusOrder.indexOf(w.id)))
+  const covered = (w) => topMaximized >= 0 && focusOrder.indexOf(w.id) < topMaximized
+  const inert = (hidden) => (hidden ? { inert: '' } : {})
 
   return (
     <DesktopContext.Provider value={value}>
-      {children}
+      <div style={{ display: 'contents' }} {...inert(topMaximized >= 0)}>{children}</div>
       <AnimatePresence>
         {/* A minimized window stays mounted, only hidden: minimizing must not throw away its work (an
             unsaved project, a running game), as closing does. */}
@@ -154,6 +173,7 @@ export default function DesktopProvider({ children }) {
             return (
               <motion.div
                 key={w.id}
+                {...inert(covered(w))}
                 initial={false}
                 animate={{ opacity: 1, scale: 1, filter: 'sepia(0) hue-rotate(0deg) saturate(1) blur(0px) brightness(1) contrast(1)', y: 0 }}
                 exit={exit}

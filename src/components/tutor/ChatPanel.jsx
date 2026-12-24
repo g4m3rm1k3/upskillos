@@ -20,6 +20,7 @@ import {
   isLovelaceMention,
   extractQuestion,
 } from "../../hooks/useLovelaceAI.js";
+import { useDialog } from "../ui/useDialog.js";
 import { motion, AnimatePresence, useDragControls } from "framer-motion";
 
 const PEER_COLORS = [
@@ -167,10 +168,11 @@ function UsersPanel({ peers, username, onMention }) {
 
 // ── Block confirmation modal ──────────────────────────────────────────────────
 function BlockConfirmModal({ target, onConfirm, onCancel }) {
+  const dialog = useDialog({ open: !!target, onClose: onCancel, label: "Block user?" });
   if (!target) return null;
   return (
     <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 max-w-xs w-full">
+      <div {...dialog} className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 max-w-xs w-full">
         <div className="flex items-center gap-3 mb-3">
           <div className="w-9 h-9 rounded-full bg-red-100 dark:bg-red-900/40 flex items-center justify-center">
             <Ban className="w-4 h-4 text-red-500" />

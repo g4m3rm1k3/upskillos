@@ -9,6 +9,7 @@ import { useCloseTicket } from "../../../hooks/useCloseTicket.js";
 import { BUG_LESSON_CONTRACT, buildLessonPrompt } from "../../../utils/lessonPrompt.js";
 import { useDesktop } from "../../desktop/DesktopProvider.jsx";
 import { getLabEntry } from "../../../labs/labLoader.js";
+import { useDialog } from '../../ui/useDialog.js'
 import { H3, Note, Para, downloadFile } from "../primitives.jsx";
 
 // ─── SECTION: FEEDBACK & BUGS ─────────────────────────────────────────────────
@@ -99,6 +100,7 @@ function FeedbackRow({ item, onOpenPrompt, onClose }) {
 
 function LessonPromptModal({ item, onClose }) {
   const [downloaded, setDownloaded] = useState(false)
+  const dialog = useDialog({ open: !!item, onClose, label: 'Lesson prompt' })
   if (!item) return null
 
   const handleDownload = () => {
@@ -114,6 +116,7 @@ function LessonPromptModal({ item, onClose }) {
       onClick={onClose}
     >
       <div
+        {...dialog}
         className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-[0_16px_64px_rgba(0,0,0,0.3)] border border-slate-200 dark:border-slate-800 overflow-hidden"
         onClick={e => e.stopPropagation()}
       >

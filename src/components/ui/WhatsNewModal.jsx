@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { WHATS_NEW, getLatestWhatsNewId } from '../../data/whatsNew.js'
 import { TOUR_SEEN_KEY } from '../../context/TourContext.jsx'
+import { useDialog } from './useDialog.js'
 
 const SEEN_KEY = 'oc-whatsnew-last-seen'
 
@@ -16,6 +17,9 @@ export default function WhatsNewModal() {
     return localStorage.getItem(SEEN_KEY) !== getLatestWhatsNewId()
   })
 
+  const hidden = !visible || WHATS_NEW.length === 0 || location.pathname.startsWith('/lesson-builder')
+  const dialog = useDialog({ open: !hidden, onClose: () => dismiss(), label: "What's new" })
+
   // The Lesson Builder has its own first-visit tour — don't stack two.
   if (!visible || WHATS_NEW.length === 0 || location.pathname.startsWith('/lesson-builder')) return null
 
@@ -29,6 +33,7 @@ export default function WhatsNewModal() {
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={dismiss}>
       <div
+        {...dialog}
         className="relative max-w-md w-full max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700"
         onClick={(e) => e.stopPropagation()}
       >

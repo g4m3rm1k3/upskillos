@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useSubmitSuggestion } from '../../hooks/useSuggestions.js'
 import { Lightbulb, X, Send, Lock } from 'lucide-react'
+import { useDialog } from './useDialog.js'
 
 // Modal, not a route — this opens as an overlay on top of whatever the
 // learner is doing (a lesson, a lab) and closing it puts them back exactly
@@ -27,6 +28,7 @@ export default function SuggestionBoxButton({ className = '', iconOnly = false, 
   const [done, setDone] = useState(false)
 
   const close = () => { setOpen(false); setError(''); setDone(false) }
+  const dialog = useDialog({ open, onClose: close, label: 'Suggestion box' })
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -66,6 +68,7 @@ export default function SuggestionBoxButton({ className = '', iconOnly = false, 
               onClick={close}
             >
               <motion.div
+                {...dialog}
                 initial={{ scale: 0.9, y: 20, opacity: 0 }}
                 animate={{ scale: 1, y: 0, opacity: 1 }}
                 exit={{ scale: 0.95, y: 10, opacity: 0 }}

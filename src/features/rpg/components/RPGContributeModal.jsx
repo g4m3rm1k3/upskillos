@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useRPGContent } from '../hooks/useRPGContent'
 import { useAuth } from '../../../context/AuthContext'
+import { useDialog } from '../../../components/ui/useDialog.js'
 
 const TABS = ['Exercise', 'Class', 'Plan']
 
@@ -461,6 +462,7 @@ export default function RPGContributeModal({ onClose }) {
 
   const data = tab === 'Exercise' ? exerciseData : tab === 'Class' ? classData : planData
   const setData = tab === 'Exercise' ? setExerciseData : tab === 'Class' ? setClassData : setPlanData
+  const dialog = useDialog({ onClose, label: 'Contribute' })
 
   function handleSaveLocal(clean) {
     if (tab === 'Exercise') saveLocalExercise(clean)
@@ -476,6 +478,7 @@ export default function RPGContributeModal({ onClose }) {
   return (
     <div className="fixed inset-0 z-[400] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={onClose}>
       <div
+        {...dialog}
         className="relative w-full max-w-2xl max-h-[90vh] flex flex-col bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden"
         onClick={e => e.stopPropagation()}
       >

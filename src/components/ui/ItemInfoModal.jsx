@@ -1,6 +1,8 @@
 import { createPortal } from 'react-dom'
 import { GLASS_META } from '../../styles/courseColors.js'
 import { buildProgressKey } from '../../context/progressMigration.ts'
+import { courseSizeText } from '../../courses/courseSize.js'
+import { useDialog } from './useDialog.js'
 
 const TAG = 'text-xs font-bold tracking-wide uppercase px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-sm'
 
@@ -61,6 +63,11 @@ function ModalContent({ item, onLaunch, getLessonProgress }) {
         <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
           {desc}
         </p>
+        {item.size && (
+          <p className={`text-sm font-bold -mt-4 ${item.size.inProgress ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'}`}>
+            {courseSizeText(item.size)}
+          </p>
+        )}
         
         {card.tags && card.tags.length > 0 && (
           <div className="flex flex-wrap gap-2">
@@ -98,6 +105,7 @@ function ModalContent({ item, onLaunch, getLessonProgress }) {
 }
 
 export default function ItemInfoModal({ item, onClose, onLaunch, getLessonProgress }) {
+  const dialog = useDialog({ open: !!item, onClose, label: item?.label ?? item?.title })
   if (!item) return null
 
   // Use a portal to escape the backdrop-blur container of the TopicTable
@@ -108,6 +116,7 @@ export default function ItemInfoModal({ item, onClose, onLaunch, getLessonProgre
       onClick={onClose}
     >
       <div
+        {...dialog}
         className="relative max-w-2xl w-full max-h-[calc(100vh-2rem)] overflow-y-auto bg-white dark:bg-[#0b0f19] rounded-[32px] shadow-2xl border border-slate-200/50 dark:border-white/10 animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >

@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { useDialog } from './useDialog.js'
 
 const GOOGLE_ICON = (
   <svg width="18" height="18" viewBox="0 0 18 18">
@@ -13,6 +14,7 @@ const GOOGLE_ICON = (
 )
 
 function SignInModal({ onClose }) {
+  const dialog = useDialog({ onClose, label: 'Sign in' })
   const { signInWithGoogle, signInWithEmail, signUpWithEmail } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -44,10 +46,11 @@ function SignInModal({ onClose }) {
       onClick={onClose}
     >
       <div
+        {...dialog}
         className="relative w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6"
         onClick={e => e.stopPropagation()}
       >
-        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 text-xl leading-none">✕</button>
+        <button onClick={onClose} aria-label="Close" className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 text-xl leading-none">✕</button>
 
         <div className="text-center mb-6">
           <div className="text-2xl font-black text-brand-600 dark:text-brand-400 mb-1">∂ UpSkillOS</div>

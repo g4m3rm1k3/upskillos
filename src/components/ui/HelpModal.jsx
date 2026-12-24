@@ -1,10 +1,11 @@
 // HelpModal.jsx — Interactive contributor tutorial system
 // A full in-app documentation site for contributors of all skill levels.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTour } from "../../context/TourContext.jsx";
 import { BookOpen, ChevronRight, X } from "lucide-react";
 import { NAV, SIDEBAR_COLORS } from "../help/nav.js";
+import { useDialog } from "./useDialog.js";
 import { SectionAIPrompts } from "../help/sections/AIPrompts.jsx";
 import { SectionAbout } from "../help/sections/About.jsx";
 import { SectionAnatomy } from "../help/sections/Anatomy.jsx";
@@ -60,14 +61,7 @@ export default function HelpModal({ isOpen, onClose }) {
   const tour = useTour();
   const startTour = tour ? () => { onClose(); tour.startTour(); } : undefined;
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handler = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [isOpen, onClose]);
+  const dialog = useDialog({ open: isOpen, onClose, label: "Help" });
 
   if (!isOpen) return null;
 
@@ -79,6 +73,7 @@ export default function HelpModal({ isOpen, onClose }) {
       onClick={onClose}
     >
       <div
+        {...dialog}
         className="relative w-full max-w-5xl h-[96vh] sm:h-[92vh] bg-white dark:bg-slate-900 rounded-2xl shadow-[0_0_50px_-12px_rgba(0,0,0,0.3)] dark:shadow-[0_0_50px_-12px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >

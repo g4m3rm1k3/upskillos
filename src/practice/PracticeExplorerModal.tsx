@@ -7,6 +7,7 @@ import type { TestResult } from '../engines/lesson-engine/types'
 import { getAvailablePracticeIds, getPracticeFile, getPracticeMeta, type PracticeFile } from './loader'
 import { useGlobalTheme } from '../context/ThemeContext.jsx'
 import { useProgress } from '../hooks/useProgress.js'
+import { useDialog } from '../components/ui/useDialog.js'
 
 interface Props {
   onClose: () => void
@@ -113,6 +114,7 @@ export default function PracticeExplorerModal({ onClose }: Props) {
     tests: activeVariant.tests,
   } : null
 
+  const dialog = useDialog({ onClose, label: 'Practice explorer' })
   const passed = results?.filter(r => r.passed).length ?? 0
   const total = results?.length ?? 0
 
@@ -121,7 +123,7 @@ export default function PracticeExplorerModal({ onClose }: Props) {
       className="fixed inset-0 z-[9997] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40 dark:bg-[#030408]/80 backdrop-blur-md"
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div className={`relative w-full max-w-6xl h-[85vh] rounded-[20px] shadow-2xl flex flex-col overflow-hidden ${ui.bg0} border ${ui.border}`}>
+      <div {...dialog} className={`relative w-full max-w-6xl h-[85vh] rounded-[20px] shadow-2xl flex flex-col overflow-hidden ${ui.bg0} border ${ui.border}`}>
 
         {/* Header */}
         <header className={`shrink-0 flex items-center justify-between gap-6 px-6 h-16 border-b ${ui.border} ${ui.bg1}`}>

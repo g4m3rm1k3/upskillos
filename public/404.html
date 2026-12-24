@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>UpSkillOS</title>
+  <meta name="robots" content="noindex">
+  <script>
+    // GitHub Pages serves this file for any path it has no file for (upskillos.io/course/calculus).
+    // The app routes by hash (#/course/calculus), so send the visitor there, keeping the path and
+    // query they asked for. A path the app doesn't know lands on its own "not found" page, which
+    // has a way home. The site is served from the domain root (public/CNAME), so the app is at "/".
+    var l = window.location;
+    var path = l.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
+    l.replace('/#' + path + l.search);
+  </script>
+</head>
+<body>
+  <p>Opening <a href="/">UpSkillOS</a>…</p>
+</body>
+</html>

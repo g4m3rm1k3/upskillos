@@ -14,7 +14,8 @@
 @tailwind utilities;
 
 @media (min-width: 1024px) {
-  :root { --dock-space: 72px; }
+  /* --has-dock: 1 where the dock shows, so a maximized window stops above it. */
+  :root { --dock-space: 72px; --has-dock: 1; }
 }
 
 @layer base {
@@ -25,6 +26,7 @@
        screens. Pages pad their bottom by this, and full-height pages subtract
        it, so the dock never covers their last row of content. */
     --dock-space: 0px;
+    --has-dock: 0;
     
     /* Default Tailwind Slate */
     --tw-custom-slate-50: 248 250 252;

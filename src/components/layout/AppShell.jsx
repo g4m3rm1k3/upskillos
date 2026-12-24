@@ -5,7 +5,7 @@
 //   useDesktopBackground  the home screen's background choice and menu
 //   TopBar, ToolWindows, DesktopBackground   drawing only
 import { lazy, Suspense, useEffect, useRef } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 import GrapherContext from "../../context/GrapherContext.jsx";
 import { useGlobalTheme } from "../../context/ThemeContext.jsx";
 import { useIsMobile } from "../../hooks/useIsMobile.js";
@@ -37,11 +37,16 @@ export default function AppShell({ children }) {
   const desktop = useDesktopBackground();
   const { isDarkGlobal: dark } = useGlobalTheme();
 
-  // Pages that scroll inside the shell (blog, calendar) cannot reset their own scroll
-  // with window.scrollTo, so the shell resets that container on every navigation.
+  // A new page starts at its top. The browser keeps the window's scroll across a hash change, so
+  // without this a course opened from halfway down the homepage opened halfway down the course.
+  // Pages that scroll inside the shell (blog, calendar) scroll a container instead of the window.
+  // On Back and Forward (POP) the window is left alone: the browser puts the earlier page where the
+  // learner left it. It can't do that for a container, so that one always starts at the top.
+  const navigationType = useNavigationType();
   const contentScrollRef = useRef(null);
   useEffect(() => {
     if (layout.scrollsInside) contentScrollRef.current?.scrollTo({ top: 0 });
+    else if (navigationType !== "POP") window.scrollTo({ top: 0, behavior: "instant" });
   }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Restore dev mode across page refreshes.
