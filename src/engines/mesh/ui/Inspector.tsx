@@ -25,7 +25,8 @@ export interface CameraControls {
 const f3 = (v: Vec3) => `(${v.map((x) => (Math.abs(x) < 5e-7 ? 0 : +x.toFixed(3))).join(', ')})`;
 const DEG = 180 / Math.PI;
 
-export function Inspector({ editor, camera }: { editor: Editor; camera?: CameraControls }) {
+/** `onShowCode` opens the owning lab's shader tab: a callback, not a window event, so two mesh labs open at once can't switch each other's tabs. */
+export function Inspector({ editor, camera, onShowCode }: { editor: Editor; camera?: CameraControls; onShowCode?: () => void }) {
   useEditorVersion(editor);
   const o = editor.activeObject;
   return (
@@ -38,7 +39,7 @@ export function Inspector({ editor, camera }: { editor: Editor; camera?: CameraC
           {o.bones && <ArmaturePanel editor={editor} />}
           {o.skin && <SkinPanel editor={editor} />}
           {o.kind === 'camera' && camera && <CameraPanel editor={editor} controls={camera} />}
-          <ObjectInspector editor={editor} />
+          <ObjectInspector editor={editor} onShowCode={onShowCode} />
         </>
       )}
     </div>
@@ -57,7 +58,7 @@ function AdjustLast({ editor }: { editor: Editor }) {
   );
 }
 
-function ObjectInspector({ editor }: { editor: Editor }) {
+function ObjectInspector({ editor, onShowCode }: { editor: Editor; onShowCode?: () => void }) {
   const o = editor.activeObject!;
   const s = editor.scene;
   const local = s.localMatrix(o), world = s.worldMatrix(o);
@@ -116,7 +117,7 @@ function ObjectInspector({ editor }: { editor: Editor }) {
             <select value={o.material.shader ?? 'pbr'} onChange={(e) => editor.setMaterial(o.id, { shader: e.target.value as ShaderModel })} style={{ width: 140, background: C.bg, color: C.text, border: `1px solid ${C.border}`, fontSize: 12, padding: 2 }}>
               {SHADER_MODELS.map((m) => <option key={m} value={m}>{SHADER_INFO[m].label}</option>)}
             </select>
-            <Btn small onClick={() => window.dispatchEvent(new CustomEvent('meshlab:tab', { detail: 'shader' }))} title="The GLSL, and the formula">Code</Btn>
+            {onShowCode && <Btn small onClick={onShowCode} title="The GLSL, and the formula">Code</Btn>}
           </Row>
           <div style={{ color: C.faint, fontSize: 11, fontFamily: C.mono, margin: '-2px 0 6px 68px' }}>{SHADER_INFO[o.material.shader ?? 'pbr'].equation}</div>
           <Row label="Texture">

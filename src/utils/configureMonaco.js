@@ -20,3 +20,12 @@ self.MonacoEnvironment = {
 }
 
 loader.config({ monaco })
+
+// Monaco 0.55 types through the browser's EditContext API by default. That path shows no focus
+// ring and leaves the editor out of the accessibility tree, so keyboard and screen-reader users
+// can't find it. Every editor here defaults to the hidden <textarea> input instead, which screen
+// readers support; an editor can still pass editContext: true itself.
+for (const name of ['create', 'createDiffEditor']) {
+  const original = monaco.editor[name]
+  monaco.editor[name] = (element, options, override) => original(element, { editContext: false, ...options }, override)
+}

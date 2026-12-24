@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 import { parseLesson } from '../../engines/lesson-engine/parser'
@@ -1016,12 +1016,30 @@ type View =
   | { kind: 'lesson'; lesson: ParsedLesson; series: SeriesMeta }
 
 const PROGRESS_KEY = 'oc-lesson-progress'
+// Where the learner is (a series, and the lesson file open in it), so a reload returns there instead
+// of to "Choose a series". Answers and completion are kept elsewhere; this is only the place.
+const PLACE_KEY = 'upskillos.lesson-engine.place'
+
+function savedView(): View {
+  try {
+    const place = JSON.parse(localStorage.getItem(PLACE_KEY) || 'null')
+    const series = SERIES.find(s => s.id === place?.series)
+    if (!series) return { kind: 'series-list' }
+    const raw = place.file && LESSON_FILES[place.file]
+    return raw ? { kind: 'lesson', lesson: parseLesson(raw), series } : { kind: 'level-list', series }
+  } catch { return { kind: 'series-list' } }
+}
 
 export default function LessonEngineLab({ onBack }: Props) {
   const { themeStyles, studioTheme, typography } = useGlobalTheme()
   const ui = (themeStyles as any).ui
 
-  const [view, setView] = useState<View>({ kind: 'series-list' })
+  const [view, setView] = useState<View>(savedView)
+  useEffect(() => {
+    const place = view.kind === 'series-list' ? null
+      : { series: view.series.id, file: view.kind === 'lesson' ? view.series.levels.find(l => l.level === view.lesson.level)?.file : undefined }
+    try { place ? localStorage.setItem(PLACE_KEY, JSON.stringify(place)) : localStorage.removeItem(PLACE_KEY) } catch { /* private window */ }
+  }, [view])
   // "Trace in CodeLens" for C++ examples, on the desktop app only (CodeLens compiles C++ and steps
   // through it under GDB). The lab's window steps aside, keeping its place, until CodeLens's
   // "Back to Lesson Engine" reopens it.

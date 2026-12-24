@@ -5,8 +5,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   FileJson, Focus, FolderOpen, Image as ImageIcon, LayoutGrid, Minus, Plus, Redo2, Sparkles,
-  Undo2, FilePlus2, Images, Maximize, ClipboardList,
+  Undo2, FilePlus2, Images, Maximize, ClipboardList, ArrowLeft,
 } from 'lucide-react'
+import { takeSchemaHandoff } from '../db-shared/schemaHandoff.js'
 import Diagram, { CARD_W, designBounds } from './Diagram.jsx'
 import PropertiesPanel from './PropertiesPanel.jsx'
 import SqlView from './SqlView.jsx'
@@ -18,7 +19,7 @@ import { seedScripts } from './seed.js'
 import DocsView from './DocsView.jsx'
 import { useEntryLink } from '../../utils/entryLinks.js'
 import { useOpenLab } from '../../components/desktop/useOpenLab.js'
-import { designSql, applySplit, childEndPatch, linkColumns, emptyDesign, mergeFromSql, parentEndPatch, renameTable, updateColumn, newTable, splitTable, uniqueTableName, updateTable, tidyDesign } from './model.js'
+import { designFromSchema, designSql, applySplit, childEndPatch, linkColumns, emptyDesign, mergeFromSql, parentEndPatch, renameTable, updateColumn, newTable, splitTable, uniqueTableName, updateTable, tidyDesign } from './model.js'
 import { exampleDesign } from './examples.js'
 import { createProject, deleteProject, keepVersion, listProjects, listVersions, loadProject, openLastProject, renameProject, saveProject, setCurrentProject } from './projects.js'
 import ProjectMenu from './ProjectMenu.jsx'
@@ -94,8 +95,20 @@ export default function SchemaStudio() {
   const [view, setView] = useState('diagram')
   // A link into the document (?view=docs&sec=1.2, a lesson's "Back to your document") opens that section.
   const [docsAt, setDocsAt] = useState(null)
+  // Opened from the Database Design Lab with its tables (?import=handoff): those tables become a new
+  // project, and a button leads back to the sprint.
+  const [fromDbLab, setFromDbLab] = useState(null)
   useEntryLink('schema-studio', search => {
     const q = new URLSearchParams(search)
+    if (q.get('import') === 'handoff') {
+      const handoff = takeSchemaHandoff()
+      if (!handoff) return
+      const { design: d } = fillFromDesign({ ...emptyDesign(), ...designFromSchema(handoff.schema) }, { name: handoff.name })
+      newProject(handoff.name, d)
+      setFromDbLab(`?sprint=${q.get('sprint') || handoff.sprint}&stage=${q.get('stage') || handoff.stage || 1}`)
+      setStatus(`Opened ${handoff.schema.tables.length} table${handoff.schema.tables.length === 1 ? '' : 's'} from the Database Design Lab as the project “${handoff.name}”. The lab's own database is unchanged.`)
+      return
+    }
     if (q.get('view') !== 'docs') return
     setView('docs')
     setDocsAt({ sec: q.get('sec') })
@@ -427,6 +440,7 @@ export default function SchemaStudio() {
           <button type="button" className="ss-btn" title="Save this project (tables, sample rows, seed scripts and the document) as a file" onClick={() => downloadText(JSON.stringify(design, null, 2), `${safeFileName(projectName)}.schema.json`, 'application/json')}><FileJson size={14} /> Save</button>
           <button type="button" className="ss-btn" title="Open a saved .schema.json file as a new project" onClick={() => openRef.current?.click()}><FolderOpen size={14} /> Open</button>
           <input ref={openRef} type="file" accept=".json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) openJson(f); e.target.value = '' }} />
+          {fromDbLab && <button type="button" className="ss-btn" title="Back to your sprint in the Database Design Lab" onClick={() => openLab('database-lab', fromDbLab)}><ArrowLeft size={14} /> Database Lab</button>}
           <button type="button" className="ss-btn" title="Open the vet clinic example as its own project" onClick={() => newProject('Example: Riverbend Vet Clinic', exampleDesign())}><Sparkles size={14} /> Example</button>
           <button type="button" className="ss-btn" title="Requirements Studio: the BRD, PRD and UML this database is built for. It opens with this project's stakeholders, requirements, rules and processes." onClick={() => openLab('requirements-studio', `?schema=${projectId}`)}><ClipboardList size={14} /> Requirements</button>
           <button type="button" className="ss-btn" title="Start a new, empty project (this one stays in Projects)" onClick={() => newProject('Untitled project', emptyDesign())}><FilePlus2 size={14} /> New</button>

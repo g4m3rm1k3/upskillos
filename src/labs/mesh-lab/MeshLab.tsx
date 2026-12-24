@@ -79,7 +79,6 @@ export default function MeshLab({ onBack }: MeshLabProps) {
   const [knifeArmed, setKnifeArmed] = useState(false);
   const [tab, setTab] = useState<'trace' | 'script' | 'timeline' | 'uv' | 'shader' | 'log'>('trace');
   // Other panels can ask for a tab (the inspector's "show the shader code").
-  useEffect(() => { const f = (e: Event) => setTab((e as CustomEvent).detail); window.addEventListener('meshlab:tab', f); return () => window.removeEventListener('meshlab:tab', f); }, []);
   const [bottomH, setBottomH] = useState(270);
   const [menu, setMenu] = useState<string | null>(null);
   const [help, setHelp] = useState(false);
@@ -430,7 +429,7 @@ export default function MeshLab({ onBack }: MeshLabProps) {
         {challenge && <ChallengeCard editor={editor} challenge={challenge} onClose={() => setChallenge(null)} onSolution={() => { setIncoming({ code: `// One way to do "${challenge.title}". Press Run to try it (Ctrl+Z takes it back).\n${challenge.solution}`, lang: 'js', n: Date.now() }); setTab('script'); }} />}
         {project && !challenge && <ProjectGuide editor={editor} project={project} onClose={() => setProject(null)} onShowScript={() => { setIncoming({ code: project.code, lang: project.lang, n: Date.now() }); setTab('script'); }} />}
       </div>
-      <div style={{ gridColumn: 3, gridRow: 3, borderLeft: `1px solid ${C.border}`, minHeight: 0 }}><Inspector editor={editor} camera={{ through, lookThrough: () => vp?.lookThrough(), render: renderStill, renderSize, setRenderSize: (width, height) => setRenderSize({ width, height }) }} /></div>
+      <div style={{ gridColumn: 3, gridRow: 3, borderLeft: `1px solid ${C.border}`, minHeight: 0 }}><Inspector editor={editor} camera={{ through, lookThrough: () => vp?.lookThrough(), render: renderStill, renderSize, setRenderSize: (width, height) => setRenderSize({ width, height }) }} onShowCode={() => setTab('shader')} /></div>
 
       {/* Bottom panel */}
       <div style={{ gridColumn: '1 / -1', gridRow: 4, display: 'flex', flexDirection: 'column', borderTop: `1px solid ${C.border}`, background: C.panel, minHeight: 0, position: 'relative' }}>

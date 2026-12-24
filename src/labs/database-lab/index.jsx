@@ -3,7 +3,8 @@
 // This file holds the lab's frame (sprint list, skill mastery, progress) and its one
 // in-browser SQLite database, which the stages reach through the `db` object below.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FileText, Link2, RotateCcw } from 'lucide-react'
+import { FileText, Link2, Network, RotateCcw } from 'lucide-react'
+import { handSchemaToStudio } from '../db-shared/schemaHandoff.js'
 import { useEntryLink } from '../../utils/entryLinks.js'
 import { useOpenLab } from '../../components/desktop/useOpenLab.js'
 import { documentLink } from '../schema-studio/lessons.js'
@@ -108,6 +109,13 @@ export default function DatabaseDesignLab() {
     setRestarts(n => n + 1)
   })
   const [copied, setCopied] = useState(false)
+  // The tables built so far, opened as a new Schema Studio project: its diagram, normal-form checks
+  // and design document pick up where the sprint leaves off.
+  function openInSchemaStudio() {
+    const search = handSchemaToStudio(schema, { name: `Database Lab · Sprint ${sprint.number}: ${sprint.title}`, sprint: sprint.number, stage: (sprintState.guided?.current ?? 0) + 1 })
+    if (search) openLab('schema-studio', search)
+  }
+
   function copyLink() {
     const stage = (sprintState.guided?.current || 0) + 1
     const url = `${window.location.origin}${window.location.pathname}#/lab/database-lab?sprint=${sprint.number}&stage=${stage}`
@@ -194,6 +202,11 @@ export default function DatabaseDesignLab() {
             {returnTo && (
               <button type="button" className="db-btn-ghost" title={`Back to section ${returnTo} of your design document in Schema Studio`} onClick={() => openLab('schema-studio', documentLink(returnTo))}>
                 <FileText size={14} /> Back to your document ({returnTo})
+              </button>
+            )}
+            {schema.tables.length > 0 && (
+              <button type="button" className="db-btn-ghost" title="Open the tables you have built as a new Schema Studio project: diagram, normal forms and design document" onClick={openInSchemaStudio}>
+                <Network size={14} /> Open in Schema Studio
               </button>
             )}
             <button type="button" className="db-btn-ghost" title="A link that opens this sprint at this stage" onClick={copyLink}>
