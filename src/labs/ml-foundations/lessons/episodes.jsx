@@ -281,7 +281,7 @@ The checks pass a loaded dice, \`Dice([...])\`, as \`rng\`: its \`.random()\` ha
     hints: ['`while table[state] and len(path) <= cap:` (an empty dict is falsy).', 'Inside: `action = choose(state)`, then `state, reward = sample_outcome(table[state][action], rng.random())`.', 'Then `path.append(state)` and `total += reward`.'],
   },
   {
-    id: 'episodes-fix-goal', piece: null, title: 'Bug hunt: the game that won\'t end', kind: 'fix', uses: ['parse_map', 'legal_moves', 'move_chances', 'build_table', 'sample_outcome'],
+    id: 'episodes-fix-goal', piece: null, crashes: 'KeyError', title: 'Bug hunt: the game that won\'t end', kind: 'fix', uses: ['parse_map', 'legal_moves', 'move_chances', 'build_table', 'sample_outcome'],
     prompt: `This version crashes with a \`KeyError\` the moment the mouse reaches the cheese. Run the first preset and read the error: which key is missing, and from which dict? Fix the loop.`,
     starter: PIECES.play_episode.code.replace('while table[state] and len(path) <= cap:', 'while len(path) <= cap:') + '\n',
     solution: PIECES.play_episode.code,

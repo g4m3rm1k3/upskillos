@@ -230,7 +230,7 @@ export const CHALLENGES_RUNNING = [
     hints: ['`for n, x in enumerate(xs, 1):` counts from 1.', '`guess = update_mean(guess, x, 1 / n if alpha is None else alpha)`, then `out.append(guess)`.'],
   },
   {
-    id: 'running-fix-zero', piece: null, title: 'Bug hunt: the first sample that broke it', kind: 'fix', uses: ['update_mean'],
+    id: 'running-fix-zero', piece: null, crashes: 'ZeroDivisionError', title: 'Bug hunt: the first sample that broke it', kind: 'fix', uses: ['update_mean'],
     prompt: 'This `running_means` works with a fixed alpha but crashes with the default. Run the first preset and read the error.',
     starter: PIECES.running_means.code.replace('enumerate(xs, 1)', 'enumerate(xs)') + '\n',
     solution: PIECES.running_means.code,

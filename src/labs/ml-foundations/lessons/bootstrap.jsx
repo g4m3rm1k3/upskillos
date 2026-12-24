@@ -201,7 +201,7 @@ export const CHALLENGES_BOOTSTRAP = [
     hints: ['`target = reward + g * best(q[nxt])`.', '`surprise = target - q[state][action]`, then `q[state][action] += alpha * surprise`, and return the surprise.'],
   },
   {
-    id: 'bootstrap-fix-empty', piece: null, title: 'Bug hunt: the crash at the cheese', kind: 'fix', uses: [],
+    id: 'bootstrap-fix-empty', piece: null, crashes: 'ValueError', title: 'Bug hunt: the crash at the cheese', kind: 'fix', uses: [],
     prompt: 'This `best` works everywhere except on the cheese square. Run both presets and read the error the second one gives.',
     starter: `def best(row):
     return max(row.values())

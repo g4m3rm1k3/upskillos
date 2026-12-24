@@ -51,6 +51,17 @@ describe('challenges', () => {
       const toolbox = c.uses.filter(p => p !== c.piece)
       const r = await runPythonCases(py, { prelude: prelude(toolbox), code: c.starter, cases: c.cases })
       expect(r.passed).toBe(false)
+      // A bug hunt plants the bug its prompt describes, and nothing else. A hunt whose bug is a crash
+      // names it (crashes: 'KeyError') and crashes with exactly that; any other hunt runs and answers
+      // wrongly. A different crash (a NameError from a missing line) would be a second, unexplained bug.
+      if (c.kind === 'fix') {
+        expect(r.error, `${c.id} starter: ${r.error}`).toBeUndefined()
+        const errors = r.rows.map(row => row.error).filter(Boolean)
+        if (c.crashes) {
+          expect(errors.length, `${c.id} should crash with ${c.crashes}`).toBeGreaterThan(0)
+          for (const e of errors) expect(e.split(':')[0], `${c.id}: ${e}`).toBe(c.crashes)
+        } else expect(errors, `${c.id} raised instead of answering wrongly`).toEqual([])
+      }
     }, 60000)
   }
   it('the reference pieces are what the challenges teach', () => {
