@@ -303,3 +303,4 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 /* Widgets: roots and slopes */
 .gr-lab .gr-widget-bar button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--app-panel); font-weight: 600; }
 .gr-band { fill: color-mix(in srgb, var(--accent) 16%, transparent); }
+.gr-strip { fill: color-mix(in srgb, var(--app-chart-red) 22%, transparent); stroke: var(--app-chart-red); stroke-width: 1; }

@@ -141,3 +141,87 @@ export function Newton() {
     <p className="gr-muted">Try a start near ±2, where the tangent is almost flat: the next guess shoots far away, or to a different root.</p>
   </div>
 }
+
+const AREA_F = x => x * x / 4 + 1
+const AREA_EXACT = 64 / 12 + 4
+const RULES = [['Left', 0], ['Midpoint', 0.5], ['Right', 1], ['Trapezoid', 'trap']]
+
+/** Rectangles (or trapezoids) under x²/4 + 1 on [0, 4]. */
+export function Riemann() {
+  const [n, setN] = useState(4)
+  const [rule, setRule] = useState(0)
+  const where = RULES[rule][1], h = 4 / n
+  const shapes = Array.from({ length: n }, (_, i) => { const x0 = i * h; return where === 'trap' ? [x0, AREA_F(x0), AREA_F(x0 + h)] : [x0, AREA_F(x0 + where * h), AREA_F(x0 + where * h)] })
+  const sum = shapes.reduce((s, [, y0, y1]) => s + (y0 + y1) / 2 * h, 0)
+  const F = frame(-0.3, 4.5, -0.4, 5.6)
+  return <div className="gr-widget">
+    <div className="gr-widget-bar" role="group" aria-label="Rule">
+      {RULES.map(([name], i) => <button key={name} type="button" aria-pressed={i === rule} onClick={() => setRule(i)}>{name}</button>)}
+      <label>strips n = <strong className="gr-v-number">{n}</strong><input type="range" min="1" max="64" step="1" value={n} onChange={e => setN(Number(e.target.value))} aria-label="Number of strips" /></label>
+    </div>
+    <svg viewBox={`0 0 ${F.W} ${F.H}`} className="gr-mini-plot gr-wide" role="img" aria-label={`${RULES[rule][0]} sum with ${n} strips: ${round(sum, 6)}`}>
+      {shapes.map(([x0, y0, y1], i) => <polygon key={i} points={`${F.X(x0)},${F.Y(0)} ${F.X(x0)},${F.Y(y0)} ${F.X(x0 + h)},${F.Y(y1)} ${F.X(x0 + h)},${F.Y(0)}`} className="gr-strip" />)}
+      <Axes F={F} xmin={-0.3} xmax={4.5} ymin={-0.4} ymax={5.6} />
+      <path d={F.curve(AREA_F)} className="gr-sample-line" />
+    </svg>
+    <dl className="gr-readout gr-readout-row">
+      <div><dt>estimate</dt><dd>{round(sum, 8)}</dd></div>
+      <div><dt>exact</dt><dd>{round(AREA_EXACT, 8)}</dd></div>
+      <div><dt>error</dt><dd>{fmtNumber(round(sum - AREA_EXACT, 3))}</dd></div>
+    </dl>
+    <p className="gr-muted">f(x) = x²/4 + 1 from 0 to 4; the exact area is 28/3. Double n and watch the error: left and right sums halve it, midpoint and trapezoid quarter it.</p>
+  </div>
+}
+
+/** Errors of four rules for the integral of sin from 0 to π (exactly 2). */
+export function ErrorTable() {
+  const f = Math.sin, a = 0, b = Math.PI
+  const left = n => { const h = (b - a) / n; let s = 0; for (let i = 0; i < n; i++) s += f(a + i * h); return s * h }
+  const mid = n => { const h = (b - a) / n; let s = 0; for (let i = 0; i < n; i++) s += f(a + (i + 0.5) * h); return s * h }
+  const trap = n => { const h = (b - a) / n; let s = (f(a) + f(b)) / 2; for (let i = 1; i < n; i++) s += f(a + i * h); return s * h }
+  const simp = n => { const h = (b - a) / n; let s = f(a) + f(b); for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * f(a + i * h); return s * h / 3 }
+  const rules = [['Left', left], ['Midpoint', mid], ['Trapezoid', trap], ['Simpson', simp]]
+  const ns = [4, 8, 16, 32, 64]
+  const err = (rule, n) => Math.abs(rule(n) - 2)
+  return <div className="gr-widget">
+    <div className="gr-table-wrap"><table className="gr-trace">
+      <caption>Error of each rule for ∫₀^π sin x dx = 2. The last row is how many times smaller the error got when n doubled.</caption>
+      <thead><tr><th scope="col">n</th>{rules.map(([name]) => <th key={name} scope="col">{name}</th>)}</tr></thead>
+      <tbody>
+        {ns.map(n => <tr key={n}><td>{n}</td>{rules.map(([name, rule]) => <td key={name}>{fmtNumber(round(err(rule, n), 3))}</td>)}</tr>)}
+        <tr><th scope="row">÷ per doubling</th>{rules.map(([name, rule]) => <td key={name}><strong>{round(err(rule, 32) / err(rule, 64), 3)}</strong></td>)}</tr>
+      </tbody>
+    </table></div>
+    <p className="gr-muted">Left sums: ÷2 (error like 1/n). Midpoint and trapezoid: ÷4 (1/n²), and the trapezoid error is about twice the midpoint error. Simpson: ÷16 (1/n⁴).</p>
+  </div>
+}
+
+/** The area under cos from 0 to x, and the graph of that area against x. */
+export function AreaFunction() {
+  const [x, setX] = useState(1)
+  const f = Math.cos, A = Math.sin
+  const top = frame(-0.2, 6.5, -1.3, 1.3, 420, 130), bottom = frame(-0.2, 6.5, -1.3, 1.3, 420, 130)
+  const shade = () => { let d = `M${top.X(0)},${top.Y(0)}`; for (let i = 0; i <= 80; i++) { const t = x * i / 80; d += `L${top.X(t)},${top.Y(f(t))}` } return d + `L${top.X(x)},${top.Y(0)}Z` }
+  return <div className="gr-widget">
+    <div className="gr-widget-bar"><label>x = <strong className="gr-v-number">{x}</strong><input type="range" min="0" max="6.2" step="0.05" value={x} onChange={e => setX(Number(e.target.value))} aria-label="End of the area" /></label></div>
+    <svg viewBox="0 0 420 130" className="gr-mini-plot gr-wide" role="img" aria-label={`Area under cos from 0 to ${x}`}>
+      <path d={shade()} className="gr-strip" />
+      <Axes F={top} xmin={-0.2} xmax={6.5} ymin={-1.3} ymax={1.3} />
+      <path d={top.curve(f)} className="gr-sample-line" />
+      <text x={12} y={18} className="gr-svg-text">f(t) = cos t</text>
+    </svg>
+    <svg viewBox="0 0 420 130" className="gr-mini-plot gr-wide" role="img" aria-label={`Area function at ${x}: ${round(A(x), 4)}, slope ${round(f(x), 4)}`}>
+      <Axes F={bottom} xmin={-0.2} xmax={6.5} ymin={-1.3} ymax={1.3} />
+      <path d={bottom.curve(A)} className="gr-true-curve" />
+      <line x1={bottom.X(x - 0.8)} y1={bottom.Y(A(x) - 0.8 * f(x))} x2={bottom.X(x + 0.8)} y2={bottom.Y(A(x) + 0.8 * f(x))} className="gr-map-line" />
+      <circle cx={bottom.X(x)} cy={bottom.Y(A(x))} r={4.5} className="gr-dot gr-dot-on" />
+      <text x={12} y={18} className="gr-svg-text">A(x) = area from 0 to x</text>
+    </svg>
+    <dl className="gr-readout gr-readout-row">
+      <div><dt>area A(x)</dt><dd>{round(A(x), 6)}</dd></div>
+      <div><dt>slope of A at x</dt><dd>{round(f(x), 6)}</dd></div>
+      <div><dt>f(x) = cos x</dt><dd>{round(f(x), 6)}</dd></div>
+    </dl>
+    <p className="gr-muted">Past π/2 the curve dips below the axis: negative area is added and A starts to fall. The slope of A is always the height of f.</p>
+  </div>
+}

@@ -5,7 +5,7 @@ import { STEPS } from './curriculum.js'
 import { snapshot } from './project.js'
 import { loadFunctions } from './runner-core.js'
 import { TreeView, fmtNumber } from './values.jsx'
-import { Bisection, Differences, Newton, Secant } from './widgets-calculus.jsx'
+import { AreaFunction, Bisection, Differences, ErrorTable, Newton, Riemann, Secant } from './widgets-calculus.jsx'
 
 // The reference engine as it stands at the end of a step's module, so a widget never knows more
 // than the learner's calculator will by then.
@@ -317,6 +317,9 @@ export function Widget({ step, dark }) {
   if (step.widget === 'bisection') return <Bisection />
   if (step.widget === 'secant') return <Secant />
   if (step.widget === 'newton') return <Newton />
+  if (step.widget === 'riemann') return <Riemann key={step.id} />
+  if (step.widget === 'error-table') return <ErrorTable />
+  if (step.widget === 'area-function') return <AreaFunction />
   if (step.widget === 'samples') return <Samples />
   if (step.widget === 'asymptote') return <Asymptote />
   if (step.widget === 'live-graph') return <LiveGraph key={step.id} step={step} dark={dark} />
