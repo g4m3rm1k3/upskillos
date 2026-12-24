@@ -54,14 +54,14 @@ const GRID_TEXTURE = 'repeating-linear-gradient(0deg,transparent,transparent 11p
 // same lookup-in-place pattern as the References button — instead of
 // navigating away, since these are meant to be visited mid-lesson/mid-lab
 // and dismissed back to exactly where the user was.
-const NAV_LINKS = [
+// A link never repeats a course, lab or game the menu lists already (StartMenu.test.jsx checks the names).
+export const NAV_LINKS = [
   { id: 'paths',          label: 'Learning Paths',             emoji: '🛤️', path: '/paths', color: 'emerald' },
   { id: 'reference',      label: 'Reference Library',          emoji: '📐', refKey: 'reference', color: 'slate' },
-  { id: 'linear-algebra', label: 'Linear Algebra',             emoji: '∑',  refKey: 'linear-algebra', color: 'cyan' },
+  { id: 'linear-algebra', label: 'Linear Algebra Reference',   emoji: '∑',  refKey: 'linear-algebra', color: 'cyan' },
   { id: 'la-explorer',    label: 'LA Concept Explorer',        emoji: '🔍', refKey: 'la-explorer', color: 'violet' },
   { id: 'latex-notes', label: 'LaTeX Field Notes', emoji: '✎', refKey: 'latex-notes', color: 'indigo' },
   { id: 'studio',         label: 'Studio / Docs',              emoji: '✏️', path: '/studio', color: 'fuchsia' },
-  { id: 'code-typing',    label: 'Code Typing Studio',         emoji: '⌨️', path: '/lab/code-typing', color: 'indigo' },
   { id: 'health',         label: 'Health Tracker',             emoji: '❤️', path: '/health', color: 'rose' },
   { id: 'compass',        label: 'Compass',                    emoji: '🧭', path: '/compass', color: 'sky' },
   { id: 'eng-math',       label: 'Engineering Mathematics',    emoji: '∫',  refKey: 'eng-math', color: 'indigo' },
@@ -173,15 +173,19 @@ export default function StartMenu({ onClose }) {
 
   // ---------- filters ----------
   const q = query.trim()
-  const filteredCourses = COURSES.filter(c => matchItem(c, q, { kind: 'course' }))
-  const filteredLabItems = LABS.filter(l => matchItem(l, q, { kind: 'lab', badgeKind: l.kind }))
+  // Close spellings ("pythn") only when nothing matches exactly, as on the home page.
+  const exactHit = COURSES.some(c => matchItem(c, q, { kind: 'course' })) || LABS.some(l => matchItem(l, q, { kind: 'lab', badgeKind: l.kind }))
+    || GAMES.some(g => matchItem(g, q, { kind: 'game' })) || NAV_LINKS.some(n => matchItem(n, q)) || pins.some(p => matchItem(p, q))
+  const loose = { fuzzy: Boolean(q) && !exactHit }
+  const filteredCourses = COURSES.filter(c => matchItem(c, q, { kind: 'course' }, loose))
+  const filteredLabItems = LABS.filter(l => matchItem(l, q, { kind: 'lab', badgeKind: l.kind }, loose))
   const filteredLabs        = filteredLabItems.filter(l => l.kind === 'lab')
   const filteredLessons     = filteredLabItems.filter(l => l.kind === 'lesson')
   const filteredBuilders    = filteredLabItems.filter(l => l.kind === 'builder')
   const filteredVisualizers = filteredLabItems.filter(l => l.kind === 'visualizer')
-  const filteredGames   = GAMES.filter(g => matchItem(g, q, { kind: 'game' }))
-  const filteredNav     = NAV_LINKS.filter(n => matchItem(n, q))
-  const filteredPins    = pins.filter(p => matchItem(p, q))
+  const filteredGames   = GAMES.filter(g => matchItem(g, q, { kind: 'game' }, loose))
+  const filteredNav     = NAV_LINKS.filter(n => matchItem(n, q, undefined, loose))
+  const filteredPins    = pins.filter(p => matchItem(p, q, undefined, loose))
 
   const showFavourites  = !q && (tab === 'all' || tab === 'favourites')
   // A query searches every section, even after selecting a tab. The hidden

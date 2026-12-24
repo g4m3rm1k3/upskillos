@@ -22,8 +22,10 @@ const ALL_TOPICS = [
   "explore molecular chemistry", "learn advanced calculus", "master linear transformations"
 ];
 
-export default function HomeTopicSearch({ onSearch }) {
-  const [query, setQuery] = useState('');
+// Controlled by the page (`value`), which keeps the search in the URL so a reload or a shared link
+// shows the same results. Escape clears it.
+export default function HomeTopicSearch({ value = '', onSearch }) {
+  const query = value;
   const [isFocused, setIsFocused] = useState(false);
 
   const [topicIndex, setTopicIndex] = useState(0);
@@ -56,7 +58,6 @@ export default function HomeTopicSearch({ onSearch }) {
   }, [charIndex, isDeleting, isFocused, query, topicIndex, currentTopic.length]);
 
   const handleInputChange = (e) => {
-    setQuery(e.target.value);
     onSearch(e.target.value);
   };
 
@@ -71,8 +72,7 @@ export default function HomeTopicSearch({ onSearch }) {
             
             {!query && !isFocused && (
               <div className="absolute inset-y-0 left-14 flex items-center pointer-events-none z-10">
-                <span className="text-slate-500 dark:text-slate-400 text-xl font-medium">{currentTopic.substring(0, charIndex)}</span>
-                <span className="text-indigo-500 dark:text-indigo-400 text-xl font-medium animate-[pulse_0.8s_ease-in-out_infinite] ml-0.5">|</span>
+                <span className="text-slate-400 dark:text-slate-500 text-xl italic"><span className="not-italic font-semibold mr-2">Try:</span>{currentTopic.substring(0, charIndex)}</span>
               </div>
             )}
 
@@ -83,6 +83,7 @@ export default function HomeTopicSearch({ onSearch }) {
               onChange={handleInputChange}
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
+              onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.preventDefault(); onSearch(''); } }}
               placeholder={isFocused ? "Search the universe..." : ""}
               className="relative w-full pl-14 pr-14 py-5 text-xl font-medium bg-transparent rounded-[29px] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
@@ -91,7 +92,6 @@ export default function HomeTopicSearch({ onSearch }) {
               <button
                 type="button"
                 onClick={() => {
-                  setQuery('');
                   onSearch('');
                 }}
                 aria-label="Clear search"

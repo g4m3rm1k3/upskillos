@@ -1,6 +1,5 @@
-import { useState } from 'react'
 import { matchItem } from '../data/catalogSearch.js'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { getAllCourses, getChapters } from '../courses/courseLoader.js'
 import { useProgress } from '../hooks/useProgress.js'
 import { buildProgressKey } from '../context/progressMigration.ts'
@@ -10,6 +9,7 @@ import TopicFilterHeader from '../components/ui/TopicFilterHeader.jsx'
 import TopicTable from '../components/ui/TopicTable.jsx'
 import SpotlightGrid from '../components/ui/SpotlightGrid.jsx'
 import ChooseAPath from '../paths/ChooseAPath.jsx'
+import ContinueLessons from '../components/ui/ContinueLessons.jsx'
 import { TOPICS, TOPIC_ORDER, getSubtopicGroup, firstSubtopicId, ALL_ITEMS } from '../data/topicGroups.js'
 
 // Real course/chapter data, used only to compute which courses have partial
@@ -25,24 +25,32 @@ const COURSE_ENTRIES = ALL_COURSES
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function HomePage() {
   const { getLessonProgress } = useProgress()
-  const [searchQuery, setSearchQuery] = useState('')
-  // Opens on the Spotlight: the apps that give a learner the most for their time.
-  const [activeTopicId, setActiveTopicId] = useState('spotlight')
-  const [activeSubtopicId, setActiveSubtopicId] = useState(firstSubtopicId('spotlight'))
+  // The search and the chosen topic live in the URL (#/?q=python, #/?topic=math&sub=calculus), so a
+  // reload, Back, or a shared link shows the same list. Opens on the Spotlight: the apps that give a
+  // learner the most for their time. Typing replaces the entry instead of adding one per letter.
+  const [params, setParams] = useSearchParams()
+  const searchQuery = params.get('q') ?? ''
+  const activeTopicId = (TOPICS[params.get('topic')] || params.get('topic') === 'in-progress') ? params.get('topic') : 'spotlight'
+  const activeSubtopicId = params.get('sub') ?? firstSubtopicId(activeTopicId)
+  const update = (changes, options) => setParams(prev => {
+    const next = new URLSearchParams(prev)
+    for (const [k, v] of Object.entries(changes)) v ? next.set(k, v) : next.delete(k)
+    return next
+  }, options)
+  const setSearchQuery = (q) => update({ q }, { replace: Boolean(searchQuery) && Boolean(q) })
+  const selectTopic = (topicId) => update({ topic: topicId === 'spotlight' ? '' : topicId, sub: '' })
+  const setActiveSubtopicId = (sub) => update({ sub })
 
-  function selectTopic(topicId) {
-    setActiveTopicId(topicId)
-    setActiveSubtopicId(firstSubtopicId(topicId))
-  }
-
-  // Courses with at least one completed lesson but not all of them.
+  // Courses with a lesson started or finished but not all of them finished. A lesson answered once
+  // counts as started: counting finished lessons only left a learner's first lesson invisible here.
   const inProgressCourses = COURSE_ENTRIES.reduce((acc, { course, chapters }) => {
-    const total = chapters.reduce((n, ch) => n + ch.lessons.length, 0)
+    const statuses = chapters.flatMap(ch => ch.lessons.map(l => getLessonProgress(buildProgressKey(course.key, l)).status))
+    const total = statuses.length
     if (total === 0) return acc
-    const completed = chapters.reduce((n, ch) =>
-      n + ch.lessons.filter(l => getLessonProgress(buildProgressKey(course.key, l)).status === 'complete').length, 0)
-    if (completed > 0 && completed < total) {
-      acc.push({ kind: 'course', key: course.key, differentiator: `${completed} of ${total} lessons complete — continue where you left off.` })
+    const completed = statuses.filter(s => s === 'complete').length
+    const started = statuses.filter(s => s === 'in-progress').length
+    if ((completed > 0 || started > 0) && completed < total) {
+      acc.push({ kind: 'course', key: course.key, differentiator: `${completed} of ${total} lessons complete${started ? `, ${started} started` : ''} — continue where you left off.` })
     }
     return acc
   }, [])
@@ -86,12 +94,13 @@ export default function HomePage() {
         <section className="px-4 pb-10">
           {!isSearching && activeTopicId === 'spotlight' ? (
             <div className="w-[90vw] max-w-none mx-auto">
+              <ContinueLessons limit={3} className="mb-8" />
               <ChooseAPath />
               <SpotlightGrid />
             </div>
           ) : group ? (
             <div className="w-[90vw] max-w-none mx-auto">
-              <TopicTable group={group} query={isSearching ? searchQuery : ''} matchItem={matchItem} />
+              <TopicTable group={group} query={isSearching ? searchQuery : ''} matchItem={matchItem} onSearch={setSearchQuery} />
             </div>
           ) : (
             <div className="max-w-lg mx-auto text-center rounded-3xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/30 p-8">

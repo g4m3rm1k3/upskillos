@@ -56,3 +56,19 @@ describe('matchItem', () => {
     expect(matchItem(lab, '   ', { kind: 'lab' })).toBe(true)
   })
 })
+
+describe('close spellings (only searched when nothing matches exactly)', () => {
+  const python = { label: 'Python Fundamentals' }
+  it('a typo finds the item: one slip in a short word, two in a long one', () => {
+    for (const q of ['pythn', 'pyhton', 'fundamantals']) expect(matchItem(python, q, undefined, { fuzzy: true }), q).toBe(true)
+    expect(matchItem({ label: 'Calculus' }, 'calclus', undefined, { fuzzy: true })).toBe(true)
+  })
+  it('is off unless asked for, and never guesses at short words or unrelated ones', () => {
+    expect(matchItem(python, 'pythn')).toBe(false)
+    expect(matchItem({ label: 'C' }, 'cx', undefined, { fuzzy: true })).toBe(false)
+    expect(matchItem(python, 'react', undefined, { fuzzy: true })).toBe(false)
+  })
+  it('"pythn" finds a Python course in the real catalog', () => {
+    expect(LABS.concat(ALL_ITEMS).some(x => matchItem(x, 'pythn', undefined, { fuzzy: true }))).toBe(true)
+  })
+})

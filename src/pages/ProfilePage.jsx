@@ -6,7 +6,8 @@ import { buildProgressKey } from '../context/progressMigration.ts'
 import { getAllCourses, getChapters } from '../courses/courseLoader.js'
 import { GLASS_META } from '../styles/courseColors.js'
 import AuthButton from '../components/ui/AuthButton.jsx'
-import { CheckCircle2, Play, BookOpen, Clock, RotateCcw } from 'lucide-react'
+import ContinueLessons from '../components/ui/ContinueLessons.jsx'
+import { CheckCircle2, BookOpen, RotateCcw } from 'lucide-react'
 
 const ALL_COURSES = getAllCourses()
 
@@ -21,7 +22,7 @@ function StatCard({ label, value }) {
 
 export default function ProfilePage() {
   const { user, syncing, signOut } = useAuth()
-  const { progress, getLessonProgress, resetCourseProgress } = useProgress()
+  const { getLessonProgress, resetCourseProgress } = useProgress()
   const [failedPhotoURL, setFailedPhotoURL] = useState(null)
 
   useEffect(() => {
@@ -53,33 +54,6 @@ export default function ProfilePage() {
   const totalCompleted = courseStats.reduce((s, c) => s + c.completed, 0)
   const coursesStarted = courseStats.filter(c => c.completed > 0).length
   const coursesCompleted = courseStats.filter(c => c.completed === c.total).length
-
-  // "Continue where you left off" — every lesson with a lastVisitedAt stamp
-  // (written by LessonPage.jsx on open) that isn't already complete, most
-  // recent first.
-  const continueItems = useMemo(() => {
-    const items = []
-    for (const { course, lessons } of courseStats) {
-      for (const lesson of lessons) {
-        const key = buildProgressKey(course.key, lesson)
-        const lastVisitedAt = progress[key]?.lastVisitedAt
-        if (!lastVisitedAt) continue
-        const lp = getLessonProgress(key)
-        if (lp.status === 'complete') continue
-        items.push({
-          key,
-          courseLabel: course.label,
-          courseColor: course.color,
-          chapterId: lesson.chapterId,
-          slug: lesson.slug,
-          title: lesson.title,
-          lastVisitedAt,
-          percent: lp.percent,
-        })
-      }
-    }
-    return items.sort((a, b) => b.lastVisitedAt - a.lastVisitedAt).slice(0, 6)
-  }, [courseStats, progress, getLessonProgress])
 
   if (user === undefined) return null
 
@@ -142,38 +116,7 @@ export default function ProfilePage() {
       </div>
 
       {/* Continue where you left off */}
-      {continueItems.length > 0 && (
-        <div className="mb-12">
-          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-200 mb-4 flex items-center gap-2">
-            <Clock size={18} className="text-indigo-500 dark:text-indigo-400" /> Continue where you left off
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {continueItems.map(item => {
-              const theme = GLASS_META[item.courseColor] ?? GLASS_META.slate
-              return (
-                <Link
-                  key={item.key}
-                  to={`/chapter/${item.chapterId}/${item.slug}`}
-                  className="group flex items-center justify-between gap-3 p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/60 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-lg transition-all"
-                >
-                  <div className="min-w-0">
-                    <div className={`text-[11px] font-bold uppercase tracking-wide mb-1 ${theme.text}`}>
-                      {item.courseLabel}
-                    </div>
-                    <div className="font-semibold text-slate-800 dark:text-slate-100 truncate">{item.title}</div>
-                    {item.percent > 0 && (
-                      <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">{item.percent}% complete</div>
-                    )}
-                  </div>
-                  <div className="flex-shrink-0 w-9 h-9 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 group-hover:bg-slate-50 dark:group-hover:bg-slate-800 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-all">
-                    <Play size={14} className="fill-current" />
-                  </div>
-                </Link>
-              )
-            })}
-          </div>
-        </div>
-      )}
+      <ContinueLessons className="mb-12" />
 
       {/* Per-course progress */}
       <div>

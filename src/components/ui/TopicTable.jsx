@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import AppCard from './AppCard.jsx'
 import ItemInfoModal from './ItemInfoModal.jsx'
 import { getAllCourses, getChapters } from '../../courses/courseLoader.js'
+import { courseSize, courseSizeText } from '../../courses/courseSize.js'
 import { LABS } from '../../labs/labRegistryLoader.js'
 import { GAMES } from '../../games/registry.js'
 import { usePinLauncher } from '../../hooks/usePinLauncher.js'
@@ -51,6 +52,7 @@ export function resolveEntry(entry) {
       differentiator: entry.differentiator,
       cardItem: { ...meta, description: entry.differentiator ?? meta.description },
       chapters: getChapters(entry.key),
+      size: courseSize(entry.key),
       path: meta.path,
     }
   }
@@ -102,14 +104,21 @@ const KIND_LABEL = { course: 'COURSE', lesson: 'LESSON', lab: 'LAB', builder: 'B
 
 // (SubGroup removed for flat grid rendering)
 
-export default function TopicTable({ group, query, matchItem }) {
+// Searches people often run, offered when a search finds nothing.
+const POPULAR = ['python', 'calculus', 'machine learning', 'databases', 'game development', 'linear algebra']
+
+export default function TopicTable({ group, query, matchItem, onSearch }) {
   const { getLessonProgress } = useProgress()
   const { openPin } = usePinLauncher()
   const navigate = useNavigate()
   const [openItem, setOpenItem] = useState(null)
 
   const resolved = group.items.map(resolveEntry).filter(Boolean)
-  const filtered = query ? resolved.filter((r) => matchItem(r.cardItem, query, { kind: r.kind, badgeKind: r.badgeKind })) : resolved
+  // Exact matches first; when there are none, close spellings ("pythn" finds Python).
+  const kindsOf = (r) => ({ kind: r.kind, badgeKind: r.badgeKind })
+  const exact = query ? resolved.filter((r) => matchItem(r.cardItem, query, kindsOf(r))) : resolved
+  const fuzzy = Boolean(query) && exact.length === 0
+  const filtered = fuzzy ? resolved.filter((r) => matchItem(r.cardItem, query, kindsOf(r), { fuzzy: true })) : exact
 
   const courses = filtered.filter((r) => r.kind === 'course')
   const labs = filtered.filter((r) => r.kind === 'lab')
@@ -132,10 +141,31 @@ export default function TopicTable({ group, query, matchItem }) {
         {group.label}
       </legend>
 
-      {filtered.length === 0 ? (
-        <p className="text-sm text-slate-500 dark:text-slate-400 italic mt-4">
-          No matches for "{query}"{group.label.includes(`"${query}"`) ? '' : ` in ${group.label}`}. Try a shorter or different word.
+      {query && (
+        <p className="text-sm text-slate-600 dark:text-slate-300 mt-2" role="status">
+          {filtered.length === 0
+            ? `No matches for "${query}"${group.label.includes(`"${query}"`) ? '' : ` in ${group.label}`}.`
+            : fuzzy
+              ? `No exact matches for "${query}". ${filtered.length} close ${filtered.length === 1 ? 'match' : 'matches'}:`
+              : `${filtered.length} ${filtered.length === 1 ? 'result' : 'results'}`}
         </p>
+      )}
+      {filtered.length === 0 ? (
+        <div className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+          <p>Try a shorter or different word{onSearch ? ', or one of these:' : '.'}</p>
+          {onSearch && (
+            <div className="flex flex-wrap gap-2 mt-3">
+              {POPULAR.map((topic) => (
+                <button key={topic} type="button" onClick={() => onSearch(topic)} className="px-3 py-1.5 rounded-full border border-slate-300 dark:border-slate-600 bg-white/70 dark:bg-slate-800/70 hover:border-indigo-400 font-semibold">
+                  {topic}
+                </button>
+              ))}
+              <button type="button" onClick={() => onSearch('')} className="px-3 py-1.5 rounded-full font-semibold text-indigo-600 dark:text-indigo-300 hover:underline">
+                Clear the search
+              </button>
+            </div>
+          )}
+        </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 relative z-10 mt-2">
           {filtered.map((r) => {
@@ -181,9 +211,14 @@ export default function TopicTable({ group, query, matchItem }) {
                       <h4 className={`font-extrabold text-[15px] leading-tight drop-shadow-sm tracking-tight ${meta.text} truncate`}>
                         {r.cardItem.label}
                       </h4>
-                      <span className="text-slate-500 dark:text-slate-400 text-[11px] font-medium block truncate mt-1">
+                      <span className="text-slate-500 dark:text-slate-400 text-[11px] font-medium block truncate mt-1" title={r.cardItem.description || r.cardItem.desc}>
                         {r.cardItem.description || r.cardItem.desc}
                       </span>
+                      {r.size && (
+                        <span className={`text-[10px] font-bold block mt-1 ${r.size.inProgress ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'}`}>
+                          {courseSizeText(r.size)}
+                        </span>
+                      )}
                       {progressPct !== null && (
                         <div className="mt-2.5 w-full h-1.5 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
                           <div className={`h-full ${meta.bar} transition-all duration-500`} style={{ width: `${progressPct.pct * 100}%` }} />

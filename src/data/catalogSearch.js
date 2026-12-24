@@ -20,7 +20,28 @@ const CATEGORY_KEYWORDS = {
   game: ['game', 'games'],
 }
 
-export function matchItem(item, query, kinds) {
+// How many single-letter edits (add, drop, change, or swap two neighbours) turn a into b.
+export function editDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)])
+  for (let j = 1; j <= b.length; j++) d[0][j] = j
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1)
+  }
+  return d[a.length][b.length]
+}
+
+// A typed word is close to a word of the item's text when a slip of the finger explains the
+// difference: one edit for words of 4 to 6 letters, two from 7 ("pythn" -> python, "calclus" ->
+// calculus). The start of a longer word counts too, so a half-typed word with a typo still finds it.
+// Words under 4 letters are too short to guess at.
+function closeTo(term, words) {
+  if (term.length < 4) return false
+  const allowed = term.length >= 7 ? 2 : 1
+  return words.some(w => editDistance(term, w) <= allowed || (w.length > term.length && editDistance(term, w.slice(0, term.length)) <= allowed))
+}
+
+export function matchItem(item, query, kinds, { fuzzy = false } = {}) {
   const q = normalizeSearchText(query);
   if (!q) return true;
   const words = q.split(/[\s,]+/).filter(Boolean)
@@ -65,7 +86,10 @@ export function matchItem(item, query, kinds) {
     .filter(t => t.length > 2 || ['3d', 'js', 'ai', 'ui', 'ux', 'c', 'ml', 'vr', 'ar', 'g0', 'fk', 'ik', 'qr'].includes(t));
 
   if (terms.length > 0) {
-    return terms.some(term => searchableText.includes(term));
+    if (terms.some(term => searchableText.includes(term))) return true;
+    if (!fuzzy) return false;
+    const textWords = searchableText.split(/[^a-z0-9+#]+/).filter(Boolean);
+    return terms.some(term => closeTo(term, textWords));
   }
 
   // Nothing left after stripping filler/category words — a real match only

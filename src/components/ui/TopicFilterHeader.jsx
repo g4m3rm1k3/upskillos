@@ -39,7 +39,7 @@ export default function TopicFilterHeader({
 
   return (
     <div className="w-[90vw] max-w-none mx-auto mb-6">
-      <HomeTopicSearch onSearch={onQueryChange} />
+      <HomeTopicSearch value={query} onSearch={onQueryChange} />
 
       <div className="relative group">
         <AnimatePresence>

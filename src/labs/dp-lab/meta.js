@@ -1,5 +1,5 @@
 export default {
-  label: "Dynamic Programming Lab",
+  label: "DP Workstation",
   emoji: "🧬",
   color: "cyan",
   kind: "lab",
