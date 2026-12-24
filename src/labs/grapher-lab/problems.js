@@ -65,4 +65,11 @@ export const PROBLEMS = [
   { id: 'p-interp', module: 'Curves beyond y = f(x)', prompt: 'On the edge from (2, 0) to (3, 0), F is 1.5 at the left end and −0.5 at the right. Where does linear interpolation put the crossing? Give x.', answer: 2.75, console: 'crossing([2, 0], [3, 0], 1.5, -0.5)[0]' },
   { id: 'p-ellipse-sign', module: 'Curves beyond y = f(x)', prompt: 'For the ellipse x²/9 + y²/4 = 1, what is F = (left) − (right) at (2, 1)? Is the point inside or outside?', answer: -11 / 36, tolerance: 1e-9, console: 'makeEquation("x^2/9 + y^2/4 = 1")(2, 1)' },
   { id: 'p-folium', module: 'Curves beyond y = f(x)', prompt: 'The folium x³ + y³ = 6xy meets the line y = x at the origin and at one other point. Substitute y = x and solve. What is x there?', answer: 3 },
+  // Module 10
+  { id: 'p-3d-dist', module: 'Points in space', prompt: 'How far is the point (2, 3, 6) from the origin? (Pythagoras twice: across the floor, then up.)', answer: 7 },
+  { id: 'p-rot-quarter', module: 'Points in space', prompt: 'Turn (3, 1) a quarter turn anticlockwise (a = π/2). What is the new x?', answer: -1, tolerance: 1e-9, console: 'rotate2(3, 1, Math.PI / 2)[0]' },
+  { id: 'p-rotz', module: 'Points in space', prompt: 'Spin (1, 1, 4) by π/4 about the z-axis. What is its new y? (Picture the floor position swinging onto the y-axis.)', answer: Math.SQRT2, tolerance: 1e-9, console: 'rotateZ([1, 1, 4], Math.PI / 4)[1]' },
+  { id: 'p-order', module: 'Points in space', prompt: 'Send (0, 1, 0) through a camera with turn = π/2 and tilt = π/2 (spin first, then tilt). What is its x?', answer: -1, tolerance: 1e-9, console: 'toCamera([0, 1, 0], { turn: Math.PI / 2, tilt: Math.PI / 2 })[0]' },
+  { id: 'p-pixel', module: 'Points in space', prompt: 'With view3 = { width: 640, height: 400, scale: 50 } and no rotation, which pixel row does (2, 0, −1) land on?', answer: 250, console: 'project([2, 0, -1], { width: 640, height: 400, scale: 50 })[1]' },
+  { id: 'p-persp', module: 'Points in space', prompt: 'With the eye at distance d = 8, by what factor is a point at depth 24 shrunk?', answer: 0.25 },
 ]

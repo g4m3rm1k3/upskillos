@@ -317,3 +317,7 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .gr-cell-svg { width: 260px; max-width: 100%; }
 .gr-cell-square { fill: none; stroke: var(--app-line-strong); stroke-width: 1.5; }
 .gr-thick { stroke-width: 3.5; }
+
+/* Widgets: 3D */
+.gr-grab { cursor: grab; touch-action: none; }
+.gr-grab:active { cursor: grabbing; }

@@ -205,7 +205,7 @@ export default function GrapherLab() {
           <ol>{items.map(s => <li key={s.id}><button type="button" aria-current={s.id === step.id ? 'step' : undefined} onClick={() => go(s)}><span className={store.done[s.id] ? 'gr-status gr-complete' : 'gr-status'}>{store.done[s.id] ? '✓' : pad(STEPS.indexOf(s) + 1)}</span>{s.title}</button></li>)}</ol>
         </details>
       })}
-        <div className="gr-coming"><div className="gr-module-num">…</div><p>Coming next: 3D. Points in space, rotations and perspective, then surfaces z = f(x, y) with a 3D Graphs page.</p></div>
+        <div className="gr-coming"><div className="gr-module-num">…</div><p>Coming next: surfaces z = f(x, y), shading and level curves, and a 3D Graphs page in the calculator.</p></div>
       </nav>
     </aside>
     <main className="gr-main">
