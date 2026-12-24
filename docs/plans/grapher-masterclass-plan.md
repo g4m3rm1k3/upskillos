@@ -197,5 +197,6 @@ Each phase ends with tests, a browser pass, and a push to main.
 | E1 | done 2026-12-24: new file matrix.js and module Vectors and linear combinations (8 steps: add/scale, combine, drawArrow, dotProduct/norm, angle, projection, cross2, coordinates by Cramer) and 4 problems |
 | E2 | done 2026-12-24: module Matrices as transformations (7 steps: matVec, columns, drawTransformed grid, rotation/stretch/shear, matMul as composition, transpose/identity, plotTransformed) and 4 problems |
 | E3 | done 2026-12-24: module Solving systems: elimination (7 steps: augment, row operations, rowEchelon with partial pivoting, back substitution and solveSystem, rref, rank, null space) and 4 problems |
-| E4 | next: determinant (area scale) and inverse |
+| E4 | done 2026-12-24: module Determinants and inverses (6 steps: det2 as area with shaded picture, determinant by elimination, cofactor expansion, inverse by rref [A | I], Cramer in n dimensions, isInvertible) and 4 problems |
+| E5 | next: orthogonality, Gram–Schmidt, least squares and regression |
 | F–H | not started |
