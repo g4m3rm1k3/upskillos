@@ -189,5 +189,6 @@ Each phase ends with tests, a browser pass, and a push to main.
 | C2a | done 2026-12-24: new module Limits and continuity (9 steps after Roots and slopes: approach, one-sided, limit, at infinity, continuity, holes, kinds of break, ε–δ with a widget, differentiability) and 6 problems |
 | C2b | done 2026-12-24: new module The shape of a graph (8 steps: second derivative, concavity, inflections, mean value theorem, maxOn, minOn, L'Hôpital, curve-sketch report) and 5 problems |
 | C2c | done 2026-12-24: new module Implicit differentiation and related rates (4 steps: implicitSlope from two partials, slope at a point with tangent picture, related rates, normal line) and 4 problems |
-| D | next: Calculus 2, starting with the symbolic integrator in symbolic.js |
+| D1 | done 2026-12-24: new module Antiderivatives: integrating exactly (8 steps after Implicit differentiation: isAntiderivative, power rule backwards with ln|x|, linearity, monomials, table with linear inside, substitution, parts, definite integrals vs Simpson) and 5 problems |
+| D2 | next: improper integrals, then applications (volumes, arc length, work), then polar/parametric calculus, sequences and series, Taylor |
 | E–H | not started |
