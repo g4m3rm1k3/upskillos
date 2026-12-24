@@ -128,20 +128,49 @@ function moduleNotes(index) {
   return notes
 }
 
-function Lesson({ step, index, done, dark }) {
+/** Questions from earlier modules, answered from memory before the module starts. */
+function Recall({ items }) {
+  return <section className="gr-card gr-recall"><div className="gr-eyebrow">Remember? · before this module</div>
+    <p className="gr-muted">Answer each one in your head or on paper first. Pulling an idea back from memory is what makes it stay.</p>
+    <ol>{items.map((item, i) => <li key={i}><Md>{item.q}</Md><details><summary>Check</summary><Md>{item.a}</Md></details></li>)}</ol>
+  </section>
+}
+
+/** A short argument for why a result is true. */
+function Proof({ proof }) {
+  return <section className="gr-card gr-proof"><div className="gr-eyebrow">Why it is true</div><h2>{proof.title}</h2>
+    <div className="gr-claim"><strong>Claim.</strong> <Md>{proof.claim}</Md></div>
+    <ol>{proof.steps.map((s, i) => <li key={i}><Md>{s}</Md></li>)}</ol>
+  </section>
+}
+
+/** The learner writes the module's main idea in their own words, then compares with a model answer. */
+function ExplainBack({ step, store, setStore }) {
+  const text = store.explained?.[step.id] ?? ''
+  return <section className="gr-card gr-explain-back"><div className="gr-eyebrow">Explain it back · end of the module</div>
+    <label htmlFor={`eb-${step.id}`}><Md>{step.explainBack.prompt}</Md></label>
+    <textarea id={`eb-${step.id}`} rows={5} value={text} placeholder="Write it as if to a friend who missed the lesson." onChange={e => { const value = e.target.value; setStore(s => ({ ...s, explained: { ...s.explained, [step.id]: value } })) }} />
+    <details><summary>Compare with a model answer</summary><Md>{step.explainBack.model}</Md><p className="gr-muted">Did yours say the same things, in any words? If a part is missing, that is the part to reread.</p></details>
+  </section>
+}
+
+function Lesson({ step, index, done, dark, store, setStore }) {
   return <article className="gr-lesson">
     <header className="gr-lesson-header">
       <div className="gr-meta"><span className="gr-chip">{step.module}</span><span>Step {pad(index + 1)} of {STEPS.length}</span><span>about {step.minutes} min</span>{done && <span className="gr-earned">✓ {done.assisted ? 'Checked, with help' : 'Checked'}</span>}</div>
       <h1>{step.title}</h1><p>{step.objective}</p>
     </header>
+    {step.recall && <Recall items={step.recall} />}
     <section className="gr-card gr-why"><div className="gr-eyebrow">Why this piece</div><h2>{step.why.title}</h2><Md>{step.why.story}</Md></section>
     <section className="gr-card"><div className="gr-eyebrow">The maths</div>{step.math.map((p, i) => <Md key={i}>{p}</Md>)}
       {step.notation?.map((n, i) => <div key={i} className="gr-notation"><Tex>{n.tex}</Tex><Md>{n.say}</Md></div>)}
       <Widget step={step} dark={dark} />
     </section>
+    {step.proof && <Proof proof={step.proof} />}
     <section className="gr-card gr-predict"><div className="gr-eyebrow">Predict on paper first</div><Md>{step.predict.question}</Md><details><summary>Compare your answer</summary><Md>{step.predict.answer}</Md></details></section>
     <section className="gr-card gr-type"><div className="gr-eyebrow">Type it into your project →</div><h2>The code</h2>
       <p className="gr-muted">Typing it yourself, rather than pasting, is how the shape of the code sticks. Read each line note as you go. <span className="gr-legend"><span className="gr-diff-sign gr-diff-added">+</span> add · <span className="gr-diff-sign gr-diff-removed">−</span> remove</span></p>
+      {step.project && <div className="gr-project-note"><h3>{step.project.title}</h3><Md>{step.project.text}</Md></div>}
       <CodePiece step={step} index={index} />
       <h3>Line by line</h3>
       <dl className="gr-explain">{[...moduleNotes(index), ...step.explain].map((line, i) => <div key={i}><dt><CodeView code={line.code.trim()} inline /></dt><dd><Md>{line.meaning}</Md></dd></div>)}</dl>
@@ -149,6 +178,7 @@ function Lesson({ step, index, done, dark }) {
       {step.trace && <><h3>Trace it</h3><div className="gr-table-wrap"><table className="gr-trace"><caption>{step.trace.title}</caption><thead><tr>{step.trace.columns.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{step.trace.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>)}</tbody></table></div></>}
     </section>
     <Quiz key={step.id} items={step.quiz} />
+    {step.explainBack && <ExplainBack step={step} store={store} setStore={setStore} />}
   </article>
 }
 
@@ -323,7 +353,7 @@ export default function GrapherLab() {
       {tab === 'build' && <div className="gr-panes">
         <div className="gr-scroll" ref={scroller}>
           {missing > 0 && <p className="gr-notice gr-notice-warn" role="status">{missing} earlier step{missing > 1 ? 's are' : ' is'} not checked yet, so your project may be missing pieces this step needs. Go back, or use <strong>Reset to the start of this step</strong> to load the reference project.</p>}
-          <Lesson step={step} index={index} done={store.done[step.id]} dark={colors.dark} />
+          <Lesson step={step} index={index} done={store.done[step.id]} dark={colors.dark} store={store} setStore={setStore} />
           <footer className="gr-footer"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous step</button><span>{index + 1} of {STEPS.length}</span><button type="button" className="gr-primary" disabled={index === STEPS.length - 1} onClick={() => go(STEPS[index + 1])}>Next step →</button></footer>
         </div>
         <Workbench step={step} index={index} store={store} setStore={setStore} dark={colors.dark} pictureColors={pictureColors} />

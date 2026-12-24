@@ -184,4 +184,5 @@ Each phase ends with tests, a browser pass, and a push to main.
 | Phase | State |
 |---|---|
 | A | done 2026-12-24: files and tabs (layout.js, modules.js, reference.js, migrate.js), change view, import checks, line-notes test with NOTES_PENDING (89 steps, 353 lines to explain in B and C) |
-| B–H | not started |
+| B | done 2026-12-24: modules 1–5 have a note for every line, project notes on new files, recall at module starts, proofs (place value, binary 0.1, recursion ends, linear map, inverse map, zoom), explain-it-back at module ends. Tools: scripts/grapher-notes.mjs, scripts/grapher-fields.mjs |
+| C–H | not started |

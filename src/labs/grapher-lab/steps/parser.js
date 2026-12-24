@@ -16,6 +16,8 @@ export const parser = [
     ],
     widget: 'tree',
     predict: { question: 'In the tree for 8 − 2 × 3 + 1, which operation is at the top?', answer: 'The final +. The tree is (8 − (2 × 3)) + 1: the × happens first at the bottom, then the −, then the + last, at the top. The answer is 3.' },
+    recall: [{"q":"Read 4096 with the rule “times 10, plus the digit”. What is the value after each digit?","a":"4, 40, 409, 4096. The 0 still shifts the 4 up a place."},{"q":"Why does 0.1 + 0.2 print 0.30000000000000004?","a":"0.1 and 0.2 have no exact binary form, so each is stored as the nearest binary fraction, and the tiny errors add up."},{"q":"What tokens does \"3.5*(2-1)\" give?","a":"number 3.5, op *, op (, number 2, op -, number 1, op ). Seven tokens."}],
+    project: {"title":"parse.js","text":"Trees get their own file, **parse.js**: turning tokens into a tree is the parser's job. Insert it for me makes the file for you; to make it yourself, press ＋ New file."},
     code: [{ append: `function num(value) {
   return { type: 'number', value: value }
 }
@@ -25,6 +27,7 @@ function bin(op, left, right) {
 }` }],
     explain: [
       { code: 'function num(value) {', meaning: 'A leaf of the tree: just a number.' },
+      { code: 'return { type: \'number\', value: value }', meaning: 'A leaf of the tree: just a number, with no children.' },
       { code: 'function bin(op, left, right) {', meaning: 'A binary node: an operator with two branches. "Binary" means it combines two things.' },
       { code: "  return { type: 'binary', op: op, left: left, right: right }", meaning: 'Each branch can itself be a whole tree. That is what makes a tree able to hold any calculation.' },
     ],
@@ -49,6 +52,8 @@ function bin(op, left, right) {
     ],
     widget: 'tree',
     predict: { question: 'evaluate(bin(\'-\', bin(\'-\', num(10), num(4)), num(3))): what does it give, and which subtraction runs first?', answer: '3. The inner node 10 − 4 = 6 runs first because the outer node needs its left branch; then 6 − 3 = 3.' },
+    project: {"title":"evaluate.js","text":"Working out a tree is a separate job from building it, so **evaluate.js** is a new file. Keeping the two apart pays off later: the derivative code reads the same trees without evaluating them."},
+    proof: {"title":"Why the recursion always finishes","claim":"evaluate(node) returns after a finite number of calls, for any tree.","steps":["A number node returns at once, without calling evaluate again.","A binary node calls evaluate on its two branches, and each branch is a **smaller** tree: it has fewer nodes than the whole.","Trees cannot keep getting smaller for ever, so every chain of calls reaches number nodes and stops. This is the reason recursion on trees is safe: each call works on a strictly smaller piece."]},
     code: [{ append: `function evaluate(node) {
   if (node.type === 'number') return node.value
   const a = evaluate(node.left)
@@ -61,9 +66,16 @@ function bin(op, left, right) {
   throw new Error('Unknown operator ' + node.op)
 }` }],
     explain: [
+      { code: 'function evaluate(node) {', meaning: 'Work out the value of a tree. It calls itself on the branches: that is recursion.' },
       { code: "  if (node.type === 'number') return node.value", meaning: 'The base case: a leaf is just its number. This is where the recursion stops.' },
       { code: '  const a = evaluate(node.left)', meaning: 'Recursion: evaluate calls itself to work out the whole left branch, however deep.' },
+      { code: 'const b = evaluate(node.right)', meaning: 'The right branch, worked out the same way. Both branches are finished numbers before we combine them.' },
       { code: "  if (node.op === '+') return a + b", meaning: 'With both branches reduced to numbers, apply this node\'s operator.' },
+      { code: 'if (node.op === \'-\') return a - b', meaning: 'Subtraction. The order matters: left minus right.' },
+      { code: 'if (node.op === \'*\') return a * b', meaning: 'Multiplication.' },
+      { code: 'if (node.op === \'/\') return a / b', meaning: 'Division. Dividing by 0 gives Infinity in JavaScript, not an error; the calculator shows it as it is.' },
+      { code: 'if (node.op === \'^\') return a ** b', meaning: 'Powers. JavaScript writes them `**`; our calculator uses `^` like a real one.' },
+      { code: 'throw new Error(\'Unknown operator \' + node.op)', meaning: 'If a tree ever holds an operator we have not taught, say so loudly instead of guessing.' },
     ],
     trace: { title: 'evaluate(2 + 3 × 4)', columns: ['call', 'waits for', 'returns'], rows: [['evaluate(+)', 'left 2, right ×', '…'], ['  evaluate(2)', '—', '2'], ['  evaluate(×)', 'left 3, right 4', '…'], ['    evaluate(3), evaluate(4)', '—', '3, 4'], ['  evaluate(×)', '', '12'], ['evaluate(+)', '', '14']] },
     tryIt: ["evaluate(bin('+', num(2), bin('*', num(3), num(4))))", "evaluate(bin('*', bin('+', num(2), num(3)), num(4)))", "evaluate(bin('/', num(1), num(0)))", "evaluate(bin('^', num(2), num(10)))"],
@@ -105,8 +117,14 @@ function isOp(token, ops) {
   return token !== undefined && token.type === 'op' && ops.includes(token.value)
 }` }],
     explain: [
+      { code: 'function makeReader(tokens) {', meaning: 'A reader is the tokens plus a bookmark. Every parse function shares one reader, so they all agree on where we are.' },
+      { code: 'return { tokens: tokens, pos: 0 }', meaning: 'The bookmark `pos` starts at the first token.' },
       { code: 'function peek(r) {', meaning: 'Look at the current token without moving.' },
+      { code: 'return r.tokens[r.pos]', meaning: 'peek looks at the token under the bookmark without moving it, to decide what to do next.' },
+      { code: 'function next(r) {', meaning: 'next takes the token under the bookmark and moves the bookmark on: the token is used up.' },
+      { code: 'const token = r.tokens[r.pos]', meaning: 'Remember the token before moving on, so we can return it.' },
       { code: '  r.pos = r.pos + 1', meaning: 'next moves the position on, so the same token is never read twice.' },
+      { code: 'function isOp(token, ops) {', meaning: 'Is this token one of the operators in `ops`? For example isOp(token, \'+-\') asks: is it + or −?' },
       { code: "  return token !== undefined && token.type === 'op' && ops.includes(token.value)", meaning: 'True only if there is a token, it is an operator, and it is one of the characters in ops, such as "+-".' },
     ],
     tryIt: ['(() => { const r = makeReader(tokenize("4*5")); return [next(r), peek(r), next(r), r.pos] })()', 'isOp({ type: "op", value: "-" }, "+-")', 'isOp(undefined, "+-")'],
@@ -148,10 +166,16 @@ function parseSum(r) {
   return left
 }` }],
     explain: [
+      { code: 'function parsePrimary(r) {', meaning: 'The smallest piece of an expression. For now that is a single number.' },
+      { code: 'const token = next(r)', meaning: 'Take the next token; a primary always uses up at least one.' },
       { code: '  if (token && token.type === \'number\') return num(token.value)', meaning: 'A primary is the smallest piece. For now that is just a number token, which becomes a leaf.' },
+      { code: 'throw new Error(\'Expected a number\')', meaning: 'Anything else here (a + with nothing before it, or the end of the line) is a mistake in what was typed.' },
+      { code: 'function parseSum(r) {', meaning: 'A sum is pieces joined by + or −, such as 1 + 2 − 3.' },
       { code: '  let left = parsePrimary(r)', meaning: 'A sum starts with one number.' },
       { code: "  while (isOp(peek(r), '+-')) {", meaning: 'As long as the next token is + or −, the sum carries on.' },
+      { code: 'const op = next(r).value', meaning: 'Use up the + or − and remember which it was.' },
       { code: '    left = bin(op, left, parsePrimary(r))', meaning: 'The tree so far becomes the left branch of the new node. This is what makes it left to right.' },
+      { code: 'return left', meaning: 'When no more + or − follow, the tree built so far is the whole sum.' },
     ],
     trace: { title: 'parseSum on 10 − 4 − 3', columns: ['read', 'left (the tree so far)'], rows: [['10', '10'], ['− 4', '(10 − 4)'], ['− 3', '((10 − 4) − 3)']] },
     tryIt: ['parseSum(makeReader(tokenize("10-4-3")))', 'evaluate(parseSum(makeReader(tokenize("10-4-3"))))', 'evaluate(parseSum(makeReader(tokenize("1+2-3+4"))))'],
@@ -196,7 +220,13 @@ function parseSum(r) {
     ],
     explain: [
       { code: 'function parseProduct(r) {', meaning: 'The same pattern as parseSum, one level tighter: numbers joined by * and /.' },
+      { code: 'let left = parsePrimary(r)', meaning: 'A product starts with one piece.' },
+      { code: 'while (isOp(peek(r), \'*/\')) {', meaning: 'While a × or ÷ comes next, keep joining pieces on.' },
+      { code: 'const op = next(r).value', meaning: 'Use up the operator and remember which it was.' },
+      { code: 'left = bin(op, left, parsePrimary(r))', meaning: 'The tree so far becomes the left branch: 8 / 4 / 2 groups as (8 / 4) / 2, left to right.' },
+      { code: 'return left', meaning: 'The finished product, which parseSum treats as a single piece.' },
       { code: '  let left = parseProduct(r)', meaning: 'In parseSum, change both parsePrimary calls to parseProduct: a sum is made of products.' },
+      { code: 'left = bin(op, left, parseProduct(r))', meaning: 'The pieces of a sum are now whole products, so × and ÷ are done first: they sit lower in the tree.' },
     ],
     tryIt: ['evaluate(parseSum(makeReader(tokenize("2+3*4"))))', 'parseSum(makeReader(tokenize("2+3*4")))', 'evaluate(parseSum(makeReader(tokenize("2*3+4*5"))))', 'evaluate(parseSum(makeReader(tokenize("12/4/3"))))'],
     checks: [
@@ -235,6 +265,7 @@ function parseSum(r) {
       { code: '    const inside = parseSum(r)', meaning: 'Recursion: read the whole inside, with all the levels, starting again from the loosest.' },
       { code: "    if (!isOp(next(r), ')')) throw new Error('A ( is missing its )')", meaning: 'The inside must be followed by a closing bracket. If not, say so.' },
       { code: '    return inside', meaning: 'The brackets themselves leave no trace in the tree: their only job was to change its shape.' },
+      { code: 'throw new Error(\'Expected a number or (\')', meaning: 'The error now names both things that can start a primary.' },
     ],
     tryIt: ['evaluate(parseSum(makeReader(tokenize("(2+3)*4"))))', 'parseSum(makeReader(tokenize("(2+3)*4")))', 'evaluate(parseSum(makeReader(tokenize("((1+2)*(3+4))-1"))))', 'parseSum(makeReader(tokenize("(2+3")))'],
     checks: [
@@ -278,9 +309,14 @@ function parseSum(r) {
 }` },
     ],
     explain: [
+      { code: 'function parsePower(r) {', meaning: 'A power is a base, maybe followed by ^ and an exponent.' },
       { code: '  const base = parsePrimary(r)', meaning: 'A power starts with a primary: a number or a bracket.' },
+      { code: 'if (isOp(peek(r), \'^\')) {', meaning: 'Only if a ^ comes next is there an exponent.' },
+      { code: 'next(r)', meaning: 'Use up the ^ itself; the tree records it in the node instead.' },
       { code: "    return bin('^', base, parsePower(r))", meaning: 'If a ^ follows, the exponent is everything to its right that is also a power. Calling parsePower itself makes the tree lean right.' },
+      { code: 'return base', meaning: 'No ^: the power is just its base.' },
       { code: '  let left = parsePower(r)', meaning: 'In parseProduct, change both parsePrimary calls to parsePower: a product is made of powers.' },
+      { code: 'left = bin(op, left, parsePower(r))', meaning: 'Products are now made of powers, so ^ binds tighter than × and ÷.' },
     ],
     tryIt: ['evaluate(parseSum(makeReader(tokenize("2^3^2"))))', 'parseSum(makeReader(tokenize("2^3^2")))', 'evaluate(parseSum(makeReader(tokenize("(2^3)^2"))))', 'evaluate(parseSum(makeReader(tokenize("3*2^3"))))'],
     checks: [
@@ -331,9 +367,13 @@ function parseSum(r) {
 }` },
     ],
     explain: [
+      { code: 'function parseUnary(r) {', meaning: 'A minus sign in front of something, as in −3 or −(2 + 1).' },
       { code: "  if (isOp(peek(r), '-')) {", meaning: 'A minus where a number should start is a unary minus.' },
+      { code: 'next(r)', meaning: 'Use up the minus sign.' },
       { code: "    return bin('*', num(-1), parseUnary(r))", meaning: '−a is (−1) × a. Calling parseUnary again allows − −5. What follows the minus is a power, so −3^2 is −(3^2).' },
+      { code: 'return parsePower(r)', meaning: 'No minus in front: carry on to the next level as before.' },
       { code: '  let left = parseUnary(r)', meaning: 'parseProduct now builds products of unary terms, so 2 * -3 works.' },
+      { code: 'left = bin(op, left, parseUnary(r))', meaning: 'Products are now made of possibly-negative pieces, so 2 * −3 works.' },
       { code: "    return bin('^', base, parseUnary(r))", meaning: 'In parsePower, the exponent may start with a minus: 2^-1.' },
     ],
     tryIt: ['evaluate(parseSum(makeReader(tokenize("-3^2"))))', 'evaluate(parseSum(makeReader(tokenize("(-3)^2"))))', 'evaluate(parseSum(makeReader(tokenize("2*-3"))))', 'evaluate(parseSum(makeReader(tokenize("2^-1"))))', 'parseSum(makeReader(tokenize("-3^2")))'],
@@ -358,6 +398,8 @@ function parseSum(r) {
     ],
     widget: 'tree',
     predict: { question: 'By hand: 2 + 3 × (4 − 1)^2 ÷ 9', answer: '5. Brackets: 3. Power: 9. Then 3 × 9 = 27 and 27 ÷ 9 = 3, left to right. Then 2 + 3 = 5.' },
+    project: {"title":"Files talk through import and export","text":"calculate lives in calculator.js, but tokenize, parse and evaluate live in other files. A file can use only its own names, plus the names it **imports**. And a file can import only what the other file **exports**:\n\n- `export function parse(…)` in parse.js says: other files may use parse.\n- `import { parse } from './parse.js'` at the top of calculator.js says: this file uses parse from parse.js.\n\nBefore your code runs, the lab checks every import the way a real bundler (Vite, Rollup) does, then joins the files into one program. If calculator.js uses parse without importing it, you get a message saying so, naming the file. Functions only one file uses stay without export: private to their file."},
+    explainBack: {"prompt":"Explain why 2 + 3 * 4 comes out as 14 and not 20. Use the words *level*, *tree* and *recursion*.","model":"The parser has one function per level, from loosest to tightest: sums, products, powers, then single pieces. parseSum asks parseProduct for each of its pieces, so 3 * 4 is read as one piece before the + ever joins it. The tree has + at the top with 2 on the left and the * node (3 and 4) on the right. evaluate works by recursion: to find the value of the + node, it first finds the value of each branch, so the * node becomes 12 before the + adds 2. Tighter operators sit lower in the tree, and lower parts are worked out first."},
     code: [
       { append: `function parse(tokens) {
   const r = makeReader(tokens)
@@ -370,7 +412,11 @@ function parseSum(r) {
 }` },
     ],
     explain: [
+      { code: 'function parse(tokens) {', meaning: 'The parser\'s front door: tokens in, one tree out.' },
+      { code: 'const r = makeReader(tokens)', meaning: 'A fresh reader with its bookmark at the first token.' },
+      { code: 'const tree = parseSum(r)', meaning: 'Start at the loosest level, sums. It calls the tighter levels itself.' },
       { code: '  if (r.pos < tokens.length) throw new Error(\'Unexpected "\' + peek(r).value + \'"\')', meaning: 'If the parser finished before the last token, something was left over: report it.' },
+      { code: 'return tree', meaning: 'Every token was used, so this tree is the whole expression.' },
       { code: '  return evaluate(parse(tokenize(text)))', meaning: 'The whole pipeline, read from the inside out: tokenize, then parse, then evaluate.' },
     ],
     tryIt: ['calculate("2 + 3 * (4 - 1)^2 / 9")', 'calculate("-2^2 + (-2)^2")', 'calculate("2 3")', 'calculate("1/3*3")', 'calculate("0.1+0.2")'],

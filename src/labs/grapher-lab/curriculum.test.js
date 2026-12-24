@@ -1,7 +1,7 @@
 // Every step's checks pass on the reference project after the step and fail on the project before
 // it, so each check tests something the step added. Try-it calls run on the reference.
 import { describe, expect, it } from 'vitest'
-import { STEPS } from './curriculum.js'
+import { MODULES, STEPS } from './curriculum.js'
 import { grade, runDirect, runProgram } from './runner-core.js'
 import { referenceFiles, referenceSource, unexplainedLines } from './reference.js'
 import { checkProject } from './modules.js'
@@ -9,22 +9,20 @@ import { checkProject } from './modules.js'
 // Steps written before every line had its own note. The masterclass rework (docs/plans/grapher-masterclass-plan.md,
 // phases B and C) explains their lines and takes them off this list; nothing may be added to it.
 const NOTES_PENDING = new Set([
-  'gr-place-value', 'gr-tokens', 'gr-trees', 'gr-evaluate', 'gr-reader', 'gr-parse-sums',
-  'gr-parse-products', 'gr-parentheses', 'gr-powers', 'gr-unary-minus', 'gr-calculate', 'gr-name-tokens',
-  'gr-constants', 'gr-variables', 'gr-calls', 'gr-implicit', 'gr-trig', 'gr-make-function',
-  'gr-define-variables', 'gr-define-functions', 'gr-ans', 'gr-screen-y', 'gr-axes', 'gr-nice-step',
-  'gr-ticks', 'gr-grid', 'gr-labels', 'gr-inverse-map', 'gr-sample', 'gr-plot',
-  'gr-gaps', 'gr-draw-graph', 'gr-pan', 'gr-zoom', 'gr-trace', 'gr-table',
-  'gr-sign-change', 'gr-bisection', 'gr-roots', 'gr-secant', 'gr-derivative', 'gr-tangent',
-  'gr-newton', 'gr-extrema', 'gr-intersections', 'gr-riemann', 'gr-draw-riemann', 'gr-trapezoid',
-  'gr-simpson', 'gr-area-function', 'gr-area-between', 'gr-to-text', 'gr-d-sums', 'gr-d-powers',
-  'gr-d-chain', 'gr-simplify', 'gr-derive', 'gr-param-sample', 'gr-draw-path', 'gr-parametric',
-  'gr-polar-coords', 'gr-polar', 'gr-two-variables', 'gr-edge-crossing', 'gr-cell', 'gr-implicit-curves',
-  'gr-space', 'gr-rotate-plane', 'gr-rotate-z', 'gr-rotate-x', 'gr-camera', 'gr-line3',
-  'gr-axes3', 'gr-orbit', 'gr-surface-grid', 'gr-wireframe', 'gr-faces', 'gr-painter',
-  'gr-height-colour', 'gr-cross', 'gr-normal', 'gr-light', 'gr-contours', 'gr-gradient',
-  'gr-graph3d', 'gr-split-args', 'gr-read-command', 'gr-run-commands', 'gr-cmd-solve',
+  'gr-table', 'gr-sign-change', 'gr-bisection', 'gr-roots', 'gr-secant', 'gr-derivative',
+  'gr-tangent', 'gr-newton', 'gr-extrema', 'gr-intersections', 'gr-riemann', 'gr-draw-riemann',
+  'gr-trapezoid', 'gr-simpson', 'gr-area-function', 'gr-area-between', 'gr-to-text', 'gr-d-sums',
+  'gr-d-powers', 'gr-d-chain', 'gr-simplify', 'gr-derive', 'gr-param-sample', 'gr-draw-path',
+  'gr-parametric', 'gr-polar-coords', 'gr-polar', 'gr-two-variables', 'gr-edge-crossing', 'gr-cell',
+  'gr-implicit-curves', 'gr-space', 'gr-rotate-plane', 'gr-rotate-z', 'gr-rotate-x', 'gr-camera',
+  'gr-line3', 'gr-axes3', 'gr-orbit', 'gr-surface-grid', 'gr-wireframe', 'gr-faces',
+  'gr-painter', 'gr-height-colour', 'gr-cross', 'gr-normal', 'gr-light', 'gr-contours',
+  'gr-gradient', 'gr-graph3d', 'gr-split-args', 'gr-read-command', 'gr-run-commands', 'gr-cmd-solve',
 ])
+
+// Modules reworked for the masterclass: each opens with recall questions (except the first) and ends
+// with an explain-it-back question. Raise this as each phase finishes.
+const MASTERCLASS_MODULES = 5
 
 const run = (source, calls) => { try { return runDirect(source, calls) } catch (error) { return calls.map(() => ({ ok: false, error: error.message })) } }
 
@@ -34,7 +32,19 @@ describe('Grapher Lab curriculum', () => {
     for (const s of STEPS) {
       for (const field of ['id', 'module', 'title', 'objective', 'why', 'math', 'predict', 'code', 'explain', 'tryIt', 'checks', 'quiz']) expect(s[field], `${s.id}.${field}`).toBeTruthy()
       for (const q of s.quiz) expect(q.answer).toBeLessThan(q.options.length)
+      for (const item of s.recall ?? []) expect(item.q && item.a, s.id + ' recall').toBeTruthy()
+      if (s.proof) expect(s.proof.title && s.proof.claim && s.proof.steps.length, s.id + ' proof').toBeTruthy()
+      if (s.project) expect(s.project.title && s.project.text, s.id + ' project').toBeTruthy()
+      if (s.explainBack) expect(s.explainBack.prompt && s.explainBack.model, s.id + ' explainBack').toBeTruthy()
     }
+  })
+
+  it('opens reworked modules with recall and closes them with explain it back', () => {
+    MODULES.slice(0, MASTERCLASS_MODULES).forEach((module, m) => {
+      const steps = STEPS.filter(s => s.module === module)
+      if (m > 0) expect(steps[0].recall?.length, module + ' recall').toBeGreaterThanOrEqual(3)
+      expect(steps.at(-1).explainBack, module + ' explain it back').toBeTruthy()
+    })
   })
 
   describe.each(STEPS.map((step, index) => [step.id, index]))('%s', (id, index) => {

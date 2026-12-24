@@ -18,6 +18,8 @@ export const plane = [
     ],
     widget: 'two-coords',
     predict: { question: 'The picture code draws dots at (40, 40), (320, 200) and (600, 360). Which way does the line of dots slope?', answer: 'Downwards to the right. Each dot has a bigger second number, and on a canvas bigger means lower.' },
+    recall: [{"q":"What tree does 2x + 1 give, now that implicit multiplication works?","a":"+ at the top; left a * node with 2 and x; right 1. A name right after a number means multiply."},{"q":"After f(x) := x^2, what does f(3) give, and what does memory hold under f?","a":"9. Memory holds a JavaScript function made by makeFunction, not the text."},{"q":"Why is sin(30) not 0.5?","a":"The calculator works in radians. 30 radians is far round the circle; sin(30deg) = sin(π/6) = 0.5."},{"q":"From two modules back: what is 8/4/2?","a":"1. Division groups left to right: (8/4)/2."}],
+    project: {"title":"plot.js: drawing in its own file","text":"Everything that touches the canvas goes in **plot.js**. The maths files (tokens, parse, evaluate) never draw, so they work the same in a test, a console or a graph."},
     code: [{ append: `function dot(ctx, px, py, color) {
   ctx.fillStyle = color
   ctx.beginPath()
@@ -57,6 +59,7 @@ dot(ctx, 600, 360, colors.curves[2])`,
     notation: [{ tex: t`p_x = \frac{x - x_{\min}}{x_{\max} - x_{\min}} \cdot \text{width}`, say: 'How far along, as a fraction, times the width.' }],
     widget: 'map-x',
     predict: { question: 'With x from −10 to 10 on 640 pixels, where do x = −5 and x = 10 go?', answer: 'x = −5 is a quarter of the way: pixel 160. x = 10 is all the way: pixel 640, the right edge.' },
+    proof: {"title":"Why the map is a straight line","claim":"$p = \\dfrac{x - x_{\\min}}{x_{\\max} - x_{\\min}} \\cdot W$ sends $x_{\\min}$ to 0, $x_{\\max}$ to $W$, and equal steps in $x$ to equal steps in pixels.","steps":["At $x = x_{\\min}$ the top is 0, so $p = 0$; at $x = x_{\\max}$ the fraction is 1, so $p = W$.","Write it as $p = a x + b$ with $a = \\tfrac{W}{x_{\\max} - x_{\\min}}$ and $b = -a x_{\\min}$. A step of $\\Delta x$ moves $p$ by $a \\Delta x$, the same amount wherever you are: the graph of the map is a straight line.","So distances keep their proportions: halfway in the world is halfway across the canvas. That is what makes a graph honest."]},
     code: [{ append: `function toScreenX(x, view) {
   const t = (x - view.xmin) / (view.xmax - view.xmin)
   return t * view.width
@@ -98,6 +101,7 @@ dot(ctx, 600, 360, colors.curves[2])`,
   return view.height - t * view.height
 }` }],
     explain: [
+      { code: 'function toScreenY(y, view) {', meaning: 'The same map as toScreenX, for the up-down direction, with one twist below.' },
       { code: '  const t = (y - view.ymin) / (view.ymax - view.ymin)', meaning: 'How far up the window y is, as a fraction: 0 at the bottom, 1 at the top.' },
       { code: '  return view.height - t * view.height', meaning: 'Count that far up from the bottom of the canvas. Bigger y gives a smaller row number, which is higher on the screen.' },
     ],
@@ -143,12 +147,18 @@ function drawAxes(ctx, view) {
   line(ctx, x0, 0, x0, view.height)
 }` }],
     explain: [
+      { code: 'function line(ctx, x1, y1, x2, y2) {', meaning: 'A helper that draws one straight line between two pixel points. Every grid line, axis and curve segment will use it.' },
+      { code: 'ctx.beginPath()', meaning: 'Start a fresh path, so this line is not joined to whatever was drawn before.' },
       { code: '  ctx.moveTo(x1, y1)', meaning: 'Lift the pen and put it down at one end, in pixels.' },
       { code: '  ctx.lineTo(x2, y2)', meaning: 'Plan a straight line to the other end.' },
       { code: '  ctx.stroke()', meaning: 'Actually draw the planned line, with the current strokeStyle and lineWidth.' },
+      { code: 'function drawAxes(ctx, view) {', meaning: 'Draw the x-axis and the y-axis, wherever 0 happens to be in this view.' },
       { code: '  ctx.strokeStyle = colors.axis', meaning: 'colors comes from the lab and follows your light or dark theme.' },
+      { code: 'ctx.lineWidth = 1.5', meaning: 'Slightly thicker than the grid, so the axes stand out.' },
       { code: '  const y0 = toScreenY(0, view)', meaning: 'The row where y = 0: that is where the x-axis goes.' },
+      { code: 'const x0 = toScreenX(0, view)', meaning: 'The pixel column where x = 0: the y-axis goes there.' },
       { code: '  line(ctx, 0, y0, view.width, y0)', meaning: 'The x-axis, across the whole canvas. The next line is the y-axis, top to bottom at column x0.' },
+      { code: 'line(ctx, x0, 0, x0, view.height)', meaning: 'The y-axis: a vertical line from the top of the canvas to the bottom.' },
     ],
     picture: `drawAxes(ctx, view)
 for (let x = -10; x <= 10; x = x + 1) {
@@ -187,10 +197,14 @@ for (let x = -10; x <= 10; x = x + 1) {
   return 10 * power
 }` }],
     explain: [
+      { code: 'function niceStep(range) {', meaning: 'Choose a gap between grid lines that is easy to read: always 1, 2 or 5 times a power of ten.' },
       { code: '  const raw = range / 10', meaning: 'The spacing that would give exactly 10 ticks.' },
       { code: '  const power = 10 ** Math.floor(Math.log10(raw))', meaning: 'The power of ten just below raw. Math.log10(470) is 2.67; floor makes it 2; 10² = 100.' },
       { code: '  const f = raw / power', meaning: 'The leftover, between 1 and 10: 470 ÷ 100 = 4.7.' },
+      { code: 'if (f <= 1) return power', meaning: 'f is the raw gap\'s leading part, between 1 and 10. Up to 1: use the power of ten itself.' },
       { code: '  if (f <= 2) return 2 * power', meaning: 'Round the leftover up to the next nice number: 1, 2, 5 or 10.' },
+      { code: 'if (f <= 5) return 5 * power', meaning: 'Up to 5: five times the power of ten.' },
+      { code: 'return 10 * power', meaning: 'Otherwise round up to the next power of ten.' },
     ],
     picture: `drawAxes(ctx, view)
 for (let x = -10; x <= 10; x = x + 1) {
@@ -229,8 +243,11 @@ for (let x = -10; x <= 10; x = x + 1) {
   return list
 }` }],
     explain: [
+      { code: 'function ticks(min, max, step) {', meaning: 'List every multiple of `step` between min and max: where the grid lines and labels go.' },
+      { code: 'const list = []', meaning: 'Start with an empty list and push each tick onto it.' },
       { code: '  for (let k = Math.ceil(min / step); k * step <= max + step * 1e-9; k = k + 1) {', meaning: 'A for loop has three parts: where k starts (the first multiple inside), when to keep going (still not past max, allowing a hair of rounding error), and how k changes each time.' },
       { code: '    list.push(Number((k * step).toPrecision(12)))', meaning: 'toPrecision(12) rounds to 12 significant digits as text; Number turns it back into a number. 0.30000000000000004 becomes 0.3.' },
+      { code: 'return list', meaning: 'The ticks from left to right (or bottom to top).' },
     ],
     picture: `drawAxes(ctx, view)
 ctx.strokeStyle = colors.axis
@@ -270,9 +287,13 @@ for (const y of ticks(view.ymin, view.ymax, niceStep(view.ymax - view.ymin))) {
   for (const y of ys) line(ctx, 0, toScreenY(y, view), view.width, toScreenY(y, view))
 }` }],
     explain: [
+      { code: 'function drawGrid(ctx, view) {', meaning: 'Draw light lines at every tick, behind everything else.' },
       { code: '  ctx.strokeStyle = colors.grid', meaning: 'A pale line colour from the theme.' },
+      { code: 'ctx.lineWidth = 1', meaning: 'Thin lines: the grid is there to help, not to be looked at.' },
       { code: '  const xs = ticks(view.xmin, view.xmax, niceStep(view.xmax - view.xmin))', meaning: 'Every tick position across: niceStep picks the spacing for this window, ticks lists the multiples.' },
+      { code: 'const ys = ticks(view.ymin, view.ymax, niceStep(view.ymax - view.ymin))', meaning: 'The same for y. The y gap is chosen from the y range, so it can differ from the x gap.' },
       { code: '  for (const x of xs) line(ctx, toScreenX(x, view), 0, toScreenX(x, view), view.height)', meaning: 'For each tick, a vertical line from the top to the bottom of the canvas.' },
+      { code: 'for (const y of ys) line(ctx, 0, toScreenY(y, view), view.width, toScreenY(y, view))', meaning: 'A horizontal line across the whole canvas at each y tick.' },
     ],
     picture: `drawGrid(ctx, view)
 drawAxes(ctx, view)
@@ -301,6 +322,7 @@ for (let x = -10; x <= 10; x = x + 1) {
     ],
     notation: [{ tex: t`\operatorname{clamp}(v, a, b) = \min(\max(v, a), b)`, say: 'Push v back inside the range from a to b.' }],
     predict: { question: 'With y from 2 to 10, where does toScreenY(0) land, and where do the x labels go?', answer: 'Below the canvas (row 500 on a 400-tall canvas). Clamped, the labels sit at row 384, along the bottom edge.' },
+    explainBack: {"prompt":"Explain how a point (x, y) becomes a pixel on the canvas. Why is the y direction flipped?","model":"Each direction is mapped on its own. For x, find how far along the window x is, t = (x − xmin)/(xmax − xmin), a fraction from 0 to 1, then scale by the canvas width. For y the fraction is found the same way, but canvas rows are counted from the top down, while maths y grows upwards. So the pixel row is height − t × height: y = ymax lands on row 0 at the top, and y = ymin on the bottom row."},
     code: [{ append: `function drawLabels(ctx, view) {
   ctx.fillStyle = colors.text
   ctx.font = '12px sans-serif'
@@ -314,9 +336,15 @@ for (let x = -10; x <= 10; x = x + 1) {
   }
 }` }],
     explain: [
+      { code: 'function drawLabels(ctx, view) {', meaning: 'Write the numbers next to the ticks, so a reader knows what the grid means.' },
+      { code: 'ctx.fillStyle = colors.text', meaning: 'Text takes the theme\'s text colour.' },
       { code: "  ctx.font = '12px sans-serif'", meaning: 'Text size and typeface, written as in CSS.' },
       { code: '  const y0 = Math.min(Math.max(toScreenY(0, view), 0), view.height - 16)', meaning: 'Clamp: the row of the x-axis, but never above the top or too close to the bottom to fit the text.' },
+      { code: 'const x0 = Math.min(Math.max(toScreenX(0, view), 0), view.width - 30)', meaning: 'The y labels sit beside the y-axis, but are kept on screen when the axis is off to one side.' },
+      { code: 'for (const x of ticks(view.xmin, view.xmax, niceStep(view.xmax - view.xmin))) {', meaning: 'One label for each x tick.' },
       { code: '    if (x !== 0) ctx.fillText(String(x), toScreenX(x, view) + 3, y0 + 14)', meaning: 'Write the number just right of its gridline and just below the axis. fillText draws text with its baseline at the given row.' },
+      { code: 'for (const y of ticks(view.ymin, view.ymax, niceStep(view.ymax - view.ymin))) {', meaning: 'One label for each y tick.' },
+      { code: 'if (y !== 0) ctx.fillText(String(y), x0 + 4, toScreenY(y, view) - 3)', meaning: 'Write y just right of the axis and a little above the line. Skip 0, which the x labels already show.' },
     ],
     picture: `drawGrid(ctx, view)
 drawAxes(ctx, view)

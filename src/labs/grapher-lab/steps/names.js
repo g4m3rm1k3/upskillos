@@ -15,6 +15,7 @@ export const names = [
       'One decision to make now: is `xy` the single name "xy", or x times y? The TI-Nspire reads `xy` as one name, and so will we. To multiply, write `x*y` or `x y` with a space.',
     ],
     predict: { question: 'How many tokens are in "2pi+sin(x)", and what types?', answer: 'Seven: 2 (number), pi (name), + (op), sin (name), ( (op), x (name), ) (op).' },
+    recall: [{"q":"Draw the tree for 2 + 3 * 4.","a":"+ at the top; left branch 2; right branch a * node with 3 and 4."},{"q":"Why does 2^3^2 give 512, not 64?","a":"Powers group from the right: 2^(3^2) = 2^9 = 512. parsePower calls itself for the exponent."},{"q":"What is −3^2 on the calculator, and why?","a":"−9. The power binds tighter than the minus sign in front, so it is −(3^2)."}],
     code: [
       { append: `function isLetter(ch) {
   return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')
@@ -51,10 +52,16 @@ function readName(text, start) {
 }` },
     ],
     explain: [
+      { code: 'function isLetter(ch) {', meaning: 'The same idea as isDigit: letters come in order too, lower case a to z and upper case A to Z.' },
       { code: "  return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')", meaning: 'A letter is between a and z, or between A and Z.' },
+      { code: 'function readName(text, start) {', meaning: 'Read a whole word, such as sin or pi, starting at position start.' },
+      { code: 'let i = start', meaning: 'The finger starts where the word starts.' },
       { code: '  while (i < text.length && isLetter(text[i])) i = i + 1', meaning: 'Walk past every letter of the word. A loop body this short can sit on the same line.' },
       { code: '  return { value: text.slice(start, i), end: i }', meaning: 'slice copies the characters from start up to (not including) i: the whole word.' },
       { code: '    } else if (isLetter(ch)) {', meaning: 'In tokenize, a letter starts a name, read the same way readNumber reads a number.' },
+      { code: 'const name = readName(text, i)', meaning: 'A letter starts a name: read the whole word at once.' },
+      { code: 'tokens.push({ type: \'name\', value: name.value })', meaning: 'A third kind of token. The parser will decide later whether the name is a constant, a variable or a function.' },
+      { code: 'i = name.end', meaning: 'Carry on reading just after the word.' },
     ],
     trace: { title: 'tokenize("2pi")', columns: ['i', 'ch', 'action', 'tokens'], rows: [['0', '"2"', 'readNumber → 2, end 1', '[2]'], ['1', '"p"', 'readName → "pi", end 3', '[2, pi]']] },
     tryIt: ['tokenize("2pi")', 'tokenize("sin(x)")', 'tokenize("xy + x y")', 'calculate("pi")'],
@@ -116,7 +123,11 @@ function lookup(name) {
     ],
     explain: [
       { code: 'const CONSTANTS = {', meaning: 'An object used as a table: each name points to its value. Math.PI and Math.E are JavaScript\'s built-in values.' },
+      { code: 'pi: Math.PI,', meaning: 'π to the 16 digits a JavaScript number can hold: 3.141592653589793.' },
+      { code: 'e: Math.E,', meaning: 'Euler\'s number e = 2.718281828459045, the base of natural growth. It returns in the calculus modules.' },
+      { code: 'function lookup(name) {', meaning: 'What number does this name stand for? One place to ask, so later steps can add more places to look.' },
       { code: '  if (name in CONSTANTS) return CONSTANTS[name]', meaning: '`name in CONSTANTS` asks whether the table has that name. CONSTANTS[name] reads its value.' },
+      { code: 'throw new Error(\'I don\\\'t know the name "\' + name + \'"\')', meaning: 'An unknown name is an error, not 0 and not NaN: a typo like pj should be noticed.' },
       { code: "  if (token && token.type === 'name') return { type: 'name', name: token.value }", meaning: 'In parsePrimary, a name token becomes a name leaf in the tree.' },
       { code: "  if (node.type === 'name') return lookup(node.name)", meaning: 'In evaluate, a name leaf is worth whatever lookup finds for it.' },
     ],
@@ -167,9 +178,13 @@ function lookup(name) {
 }` },
     ],
     explain: [
+      { code: 'function lookup(name, scope) {', meaning: 'lookup now also gets the scope: the variables that exist right now, such as { x: 2 }.' },
       { code: '  if (scope && name in scope) return scope[name]', meaning: 'First look in the scope, if there is one. A value given there wins over a constant of the same name.' },
       { code: 'function evaluate(node, scope) {', meaning: 'evaluate takes the scope as a second input...' },
+      { code: 'if (node.type === \'name\') return lookup(node.name, scope)', meaning: 'Pass the scope to lookup, so x can be found.' },
       { code: '  const a = evaluate(node.left, scope)', meaning: '...and hands it to both branches, so a name anywhere in the tree can find its value.' },
+      { code: 'const b = evaluate(node.right, scope)', meaning: 'Both branches get the same scope: x means the same thing everywhere in one expression.' },
+      { code: 'function calculate(text, scope) {', meaning: 'calculate passes the scope it is given down to evaluate. Leave it out and there are just the constants.' },
       { code: '  return evaluate(parse(tokenize(text)), scope)', meaning: 'calculate passes the scope straight through. Without one, scope is undefined and only constants work.' },
     ],
     tryIt: ['calculate("x^2+1", { x: 3 })', 'calculate("x*x - 2*x", { x: 1 })', 'calculate("a*t^2/2", { a: 9.8, t: 2 })', 'calculate("x+1")'],
@@ -243,10 +258,20 @@ function callFunction(name, x, scope) {
 }` },
     ],
     explain: [
+      { code: 'const FUNCTIONS = {', meaning: 'A table of the functions the calculator knows: name on the left, JavaScript\'s function on the right.' },
+      { code: 'sqrt: Math.sqrt,', meaning: 'Square root: sqrt(9) is 3.' },
+      { code: 'abs: Math.abs,', meaning: 'Absolute value, the distance from 0: abs(-4) is 4.' },
       { code: '  ln: Math.log,', meaning: 'A table of functions. JavaScript calls the natural logarithm Math.log; we call it ln, like the calculator key.' },
+      { code: 'exp: Math.exp,', meaning: 'exp(x) is e to the power x, the inverse of ln.' },
+      { code: 'function callFunction(name, x, scope) {', meaning: 'Apply the function called `name` to the number x. The scope comes in now so a later step can look there too.' },
       { code: '  if (name in FUNCTIONS) return FUNCTIONS[name](x)', meaning: 'Look the function up, then call it with the input x. The scope will matter in step 23.' },
+      { code: 'throw new Error(\'I don\\\'t know the function "\' + name + \'"\')', meaning: 'An unknown function name is an error, as with unknown names.' },
+      { code: 'next(r)', meaning: 'Use up the ( that starts the argument.' },
+      { code: 'if (token && token.type === \'name\') {', meaning: 'A name might be a constant or variable (pi, x) or the start of a call (sin(…)). What comes next decides.' },
       { code: "    if (isOp(peek(r), '(')) {", meaning: 'In parsePrimary: a name followed by ( is a call, not a variable.' },
+      { code: 'const arg = parseSum(r)', meaning: 'The argument is a whole expression: sin(2x + 1) works.' },
       { code: "      return { type: 'call', name: token.value, arg: arg }", meaning: 'A call node: the function\'s name and its input, which can be any expression.' },
+      { code: 'return { type: \'name\', name: token.value }', meaning: 'No bracket after it: a plain name.' },
       { code: "  if (node.type === 'call') return callFunction(node.name, evaluate(node.arg, scope), scope)", meaning: 'In evaluate: work out the input first, then apply the function to it.' },
     ],
     tryIt: ['calculate("sqrt(16) + abs(-4)")', 'calculate("ln(exp(2))")', 'calculate("sqrt(-1)")', 'calculate("ln(0)")', 'parse(tokenize("sqrt(x+1)"))', 'calculate("cbrt(8)")'],
@@ -290,7 +315,10 @@ function callFunction(name, x, scope) {
 }` }],
     explain: [
       { code: '  while (true) {', meaning: 'Loop until one of the branches returns. Each pass reads one more factor.' },
+      { code: 'const token = peek(r)', meaning: 'Look at what comes next without using it up yet.' },
       { code: "    if (isOp(token, '*/')) {", meaning: 'A written × or ÷, as before.' },
+      { code: 'next(r)', meaning: 'It is a written × or ÷: use it up.' },
+      { code: 'left = bin(token.value, left, parseUnary(r))', meaning: 'Join as before, with whichever of × or ÷ it was.' },
       { code: "    } else if (token && (token.type === 'name' || isOp(token, '('))) {", meaning: 'A name or an opening bracket right after a factor means a hidden ×. We do not take() the token: it is the start of the next factor.' },
       { code: "      left = bin('*', left, parseUnary(r))", meaning: 'Build the same × node as if the * had been typed.' },
     ],
@@ -337,6 +365,8 @@ function callFunction(name, x, scope) {
     ],
     explain: [
       { code: '  sin: Math.sin,', meaning: 'Add sin, cos and tan to the FUNCTIONS table. They take radians.' },
+      { code: 'cos: Math.cos,', meaning: 'Cosine, the x coordinate of the point at angle x on the unit circle.' },
+      { code: 'tan: Math.tan,', meaning: 'Tangent, sin(x)/cos(x): the slope of the line at angle x.' },
       { code: '  deg: Math.PI / 180,', meaning: 'One degree in radians. 30deg becomes 30 × π/180 = π/6 by implicit multiplication.' },
     ],
     tryIt: ['calculate("sin(30deg)")', 'calculate("sin(30)")', 'calculate("cos(pi)")', 'calculate("sin(x)^2 + cos(x)^2", { x: 1.234 })', 'calculate("tan(45deg)")'],
@@ -362,6 +392,7 @@ function callFunction(name, x, scope) {
     notation: [{ tex: t`f : x \mapsto x^2 + 1`, say: '"f maps x to x² + 1": the function itself, before any value is put in.' }],
     widget: 'substitution',
     predict: { question: 'With f = makeFunction("2x+1", "x"), what do f(0), f(1) and f(10) give?', answer: '1, 3 and 21. The text was parsed once, when f was made.' },
+    project: {"title":"calculator.js grows","text":"makeFunction goes in **calculator.js**, next to calculate: both turn text into something you can use. It needs parse, tokenize and evaluate, which calculator.js already imports."},
     code: [{ append: `function makeFunction(text, variable, memory) {
   const tree = parse(tokenize(text))
   return function (x) {
@@ -371,10 +402,12 @@ function callFunction(name, x, scope) {
   }
 }` }],
     explain: [
+      { code: 'function makeFunction(text, variable, memory) {', meaning: 'Turn text such as "x^2 + 1" into a real JavaScript function of one number. Everything that draws graphs needs this.' },
       { code: '  const tree = parse(tokenize(text))', meaning: 'Parse once, when the function is made.' },
       { code: '  return function (x) {', meaning: 'Return a function. Each time it is called with an x, it uses the same tree: a closure.' },
       { code: '    const scope = Object.assign({}, memory)', meaning: 'Copy any stored values (memory, used in the next steps) into a fresh scope, so filling in x never changes memory itself.' },
       { code: '    scope[variable] = x', meaning: 'Put this x into the scope under the variable\'s name, which might be x, t or θ.' },
+      { code: 'return evaluate(tree, scope)', meaning: 'Evaluate the same tree with this x. Parsing happened once; evaluating happens for every x.' },
     ],
     tryIt: ['makeFunction("x^2+1", "x")(3)', '[0, 1, 2, 3, 4].map(makeFunction("x^2", "x"))', 'makeFunction("a t^2/2", "t", { a: 9.8 })(2)', 'makeFunction("sin(t)", "t")(Math.PI / 2)'],
     checks: [
@@ -409,9 +442,12 @@ function callFunction(name, x, scope) {
   return calculate(line, memory)
 }` }],
     explain: [
+      { code: 'function run(line, memory) {', meaning: 'run is what the calculator\'s entry line calls: one line in, one answer out. `memory` keeps definitions between lines.' },
       { code: "  const parts = line.split(':=')", meaning: 'split cuts the text at every ":=". No := gives one part; one := gives two.' },
+      { code: 'if (parts.length === 2) {', meaning: 'The line had a := in it, so it defines something.' },
       { code: '    const name = parts[0].trim()', meaning: 'trim removes spaces around the name.' },
       { code: '    memory[name] = calculate(parts[1], memory)', meaning: 'Work out the right side, using what memory already holds, and store it under the name.' },
+      { code: 'return memory[name]', meaning: 'Show the value just stored, as a TI-Nspire does.' },
       { code: '  return calculate(line, memory)', meaning: 'An ordinary line is calculated with memory as its scope.' },
     ],
     tryIt: ['(() => { const m = {}; run("g:=9.8", m); return run("g*2^2/2", m) })()', '(() => { const m = {}; run("r:=2", m); run("A:=pi r^2", m); return m })()', 'run("1+1", {})'],
@@ -460,9 +496,15 @@ function callFunction(name, x, scope) {
 }` },
     ],
     explain: [
+      { code: 'const left = parts[0].trim()', meaning: 'The left side of :=, without spaces: either a name (a) or a function heading (f(x)).' },
       { code: "    const open = left.indexOf('(')", meaning: 'Where is the bracket in "f(x)"? indexOf gives its position, or −1 if there is none.' },
+      { code: 'if (open > 0) {', meaning: 'There is a bracket after at least one letter, so this defines a function.' },
+      { code: 'const name = left.slice(0, open)', meaning: 'The function\'s name is everything before the bracket: f.' },
       { code: '      const variable = left.slice(open + 1, -1).trim()', meaning: 'The variable is between the brackets. slice(…, −1) stops one character before the end, dropping the ).' },
       { code: '      memory[name] = makeFunction(parts[1], variable, memory)', meaning: 'Store a real function in memory. It shares memory, so it can use other names defined there, even other functions.' },
+      { code: 'return \'Done\'', meaning: 'A function has no single value to show, so say it was stored.' },
+      { code: 'memory[left] = calculate(parts[1], memory)', meaning: 'Otherwise it is a plain variable, as before.' },
+      { code: 'return memory[left]', meaning: 'Show the value just stored.' },
       { code: "  if (scope && typeof scope[name] === 'function') return scope[name](x)", meaning: 'In callFunction, a function stored in the scope comes first. typeof tells a function apart from a number.' },
     ],
     tryIt: ['(() => { const m = {}; run("f(x):=x^2+1", m); return run("f(3)", m) })()', '(() => { const m = {}; run("f(x):=x^2", m); run("g(x):=f(x-1)", m); return [run("g(3)", m), run("f(2)", m)] })()', '(() => { const m = {}; run("k:=2", m); run("h(t):=k t", m); return run("h(5)", m) })()'],
@@ -487,6 +529,7 @@ function callFunction(name, x, scope) {
     ],
     notation: [{ tex: t`x_{n+1} = 1 + \frac{1}{x_n} \;\to\; \varphi = \frac{1+\sqrt5}{2} \approx 1.618`, say: 'Repeating one step converges to the golden ratio.' }],
     predict: { question: 'Start with ans = 1. After three runs of "1 + 1/ans", what is ans?', answer: '2, then 1.5, then 1.666…: it swings above and below φ ≈ 1.618 and closes in.' },
+    explainBack: {"prompt":"What happens, step by step, when you type `f(x) := x^2 + 1` and then `f(2)`?","model":"run splits the first line at :=. The left side, f(x), has a bracket, so it is a function definition: the name is f and the variable is x. makeFunction parses \"x^2 + 1\" once into a tree and returns a JavaScript function that, given a number, evaluates that tree with x set to it. run stores the function in memory under f and shows Done. For f(2), the tokenizer gives name f, (, 2, ); the parser sees a name followed by a bracket and makes a call node. evaluate works out the argument, 2, then callFunction finds f in the scope (the memory) and calls it: the tree x^2 + 1 is evaluated with x = 2, giving 5. run also stores 5 as ans."},
     code: [{ replace: 'run', code: `function run(line, memory) {
   const parts = line.split(':=')
   if (parts.length === 2) {
@@ -508,6 +551,7 @@ function callFunction(name, x, scope) {
     explain: [
       { code: '    memory.ans = memory[left]', meaning: 'A definition also becomes the last answer.' },
       { code: '  memory.ans = calculate(line, memory)', meaning: 'Store an ordinary result as ans before returning it. The next line can then use ans like any name.' },
+      { code: 'return memory.ans', meaning: 'Show the answer, which is now also remembered as ans.' },
     ],
     tryIt: ['(() => { const m = {}; run("2^10", m); return run("ans/4", m) })()', '(() => { const m = {}; run("1", m); for (let i = 0; i < 20; i++) run("1+1/ans", m); return m.ans })()', 'calculate("(1+sqrt(5))/2")'],
     checks: [

@@ -14,6 +14,7 @@ export const numbers = [
       'Our first calculator will be honest about what it can do: it reads one number and nothing else.',
     ],
     predict: { question: 'Our first calculate uses Number(text). What do you expect calculate("2+3") to give?', answer: '`NaN`, which means "not a number". Number only reads a single numeral; it does not know what + means. Teaching it + is what the next two modules are for.' },
+    project: {"title":"Your project starts with one file","text":"Your calculator is a small JavaScript project, and it starts with one file, **calculator.js**: the front door, where text goes in and answers come out. Press **＋ New file** above the editor, call it calculator.js, and type the code below into it. As the calculator learns new jobs (reading text, building trees, drawing), each job gets its own file, the way real projects are organised."},
     code: [{ append: `// calculator.js: the front door of the calculator. Text goes in, answers come out.
 function calculate(text) {
   return Number(text)
@@ -45,6 +46,8 @@ function calculate(text) {
     notation: [{ tex: t`347 = ((0\cdot 10 + 3)\cdot 10 + 4)\cdot 10 + 7`, say: 'Horner\'s rule: multiply by ten, add the next digit, repeat.' }],
     widget: 'place-value',
     predict: { question: 'Reading "2024" with the rule "times 10, plus the digit", what are the values after each digit?', answer: '0 → 2 → 20 → 202 → 2024. The 0 digit still matters: it shifts the 2 into the hundreds.' },
+    project: {"title":"A second file: tokens.js","text":"Reading characters is a different job from answering questions, so it gets its own file, **tokens.js**. One job per file means that when something goes wrong with reading numbers, you know which file to open. The tabs above the editor switch between files. For now the two files do not need each other; that changes in step 14."},
+    proof: {"title":"Why “times ten, plus the digit” gives place value","claim":"Reading the digits $d_1 d_2 \\dots d_n$ with the rule $v \\to 10v + d$, starting from $v = 0$, ends with $d_1 10^{n-1} + d_2 10^{n-2} + \\dots + d_n$.","steps":["After reading one digit, $v = d_1$: true for $n = 1$.","Suppose after $k$ digits $v = d_1 10^{k-1} + \\dots + d_k$. Reading one more digit gives $10v + d_{k+1} = d_1 10^{k} + \\dots + d_k 10 + d_{k+1}$: every earlier digit moves up one place, and the new digit lands in the ones place.","So the claim holds for $k + 1$ digits whenever it holds for $k$. Since it holds for 1 digit, it holds for any number of digits. This way of proving is called **induction**: a first case, and a step that carries the truth from each case to the next."]},
     code: [{ append: `function isDigit(ch) {
   return ch >= '0' && ch <= '9'
 }
@@ -59,10 +62,14 @@ function readNumber(text, start) {
   return { value: value, end: i }
 }` }],
     explain: [
+      { code: 'function isDigit(ch) {', meaning: 'A small question with a yes-or-no answer: is this one character a digit? Giving it a name makes the loop below read like English.' },
       { code: "  return ch >= '0' && ch <= '9'", meaning: 'Characters have an order, so "is it between 0 and 9?" tells us whether ch is a digit.' },
       { code: 'function readNumber(text, start) {', meaning: 'Read a number that begins at position start (positions count from 0).' },
+      { code: 'let value = 0', meaning: 'The running total starts at 0, the value of having read no digits yet. `let` (not `const`) because it changes every pass.' },
+      { code: 'let i = start', meaning: '`i` is our finger on the text: the position of the character we are about to read.' },
       { code: '  while (i < text.length && isDigit(text[i])) {', meaning: 'Keep going while there are characters left and the current one is a digit. It stops at + or at the end.' },
       { code: '    value = value * 10 + Number(text[i])', meaning: 'Horner\'s rule: shift what we have one place left, add the new digit.' },
+      { code: 'i = i + 1', meaning: 'Move the finger one character to the right. Forget this line and the loop reads the same digit forever.' },
       { code: '  return { value: value, end: i }', meaning: 'Give back two things: the number, and where it ended, so the caller knows where to carry on reading.' },
     ],
     trace: { title: 'readNumber("347", 0), one pass of the loop per row', columns: ['i', 'text[i]', 'value * 10 + digit', 'value'], rows: [['0', '"3"', '0 × 10 + 3', '3'], ['1', '"4"', '3 × 10 + 4', '34'], ['2', '"7"', '34 × 10 + 7', '347'], ['3', '(end)', 'loop stops', '347']] },
@@ -89,6 +96,7 @@ function readNumber(text, start) {
     ],
     notation: [{ tex: t`2.75 = 2 + 7\cdot\tfrac{1}{10} + 5\cdot\tfrac{1}{100}`, say: 'Each place after the point is worth a tenth of the place before.' }],
     predict: { question: 'Reading "0.25", what are place and value after each digit after the point?', answer: 'After 2: value 0.2, place becomes 0.01. After 5: value 0.2 + 0.05 = 0.25, place becomes 0.001.' },
+    proof: {"title":"Why 0.1 cannot be stored exactly","claim":"No finite binary fraction equals $\\tfrac{1}{10}$.","steps":["A binary fraction with $n$ digits after the point is a whole number over $2^n$, such as $0.101_2 = \\tfrac{5}{8}$.","If $\\tfrac{1}{10} = \\tfrac{k}{2^n}$, then $2^n = 10k = 2 \\cdot 5 \\cdot k$, so 5 would divide $2^n$.","But $2^n$ is $2 \\times 2 \\times \\dots \\times 2$, and its only prime factor is 2. So 5 never divides it, and no such $k$ exists.","The computer stores the nearest binary fraction instead. The same argument shows which fractions *are* exact: those whose denominator is a power of 2, such as 0.5, 0.25 and 0.375."]},
     code: [{ replace: 'readNumber', code: `function readNumber(text, start) {
   let value = 0
   let i = start
@@ -152,10 +160,18 @@ function readNumber(text, start) {
   return tokens
 }` }],
     explain: [
+      { code: 'function tokenize(text) {', meaning: 'Turn a whole line of text into a list of tokens, the words of a calculation.' },
       { code: '  const tokens = []', meaning: 'An empty list. push adds a token to the end of it.' },
+      { code: 'let i = 0', meaning: 'Start reading at the first character, position 0.' },
+      { code: 'while (i < text.length) {', meaning: 'Keep going until the finger has passed the last character.' },
+      { code: 'const ch = text[i]', meaning: 'The character under the finger. Each branch below decides what kind of token starts here.' },
       { code: "    if (isDigit(ch) || ch === '.') {", meaning: 'A digit or a point starts a number. || means "or".' },
+      { code: 'const number = readNumber(text, i)', meaning: 'Hand the work to readNumber, which reads all the digits from here and tells us where it stopped.' },
+      { code: 'tokens.push({ type: \'number\', value: number.value })', meaning: 'Record one number token. The token keeps the value, not the characters: "007" and "7" become the same token.' },
       { code: '      i = number.end', meaning: 'Jump past the whole number in one go, using the end that readNumber reported.' },
       { code: "      tokens.push({ type: 'op', value: ch })", meaning: 'Anything else is an operator, one character long.' },
+      { code: 'i = i + 1', meaning: 'An operator is one character, so the next token starts one place along.' },
+      { code: 'return tokens', meaning: 'The finished list, in reading order.' },
     ],
     trace: { title: 'tokenize("12+3")', columns: ['i', 'ch', 'action', 'tokens so far'], rows: [['0', '"1"', 'readNumber reads 12, ends at 2', '[12]'], ['2', '"+"', 'operator', '[12, +]'], ['3', '"3"', 'readNumber reads 3, ends at 4', '[12, +, 3]']] },
     tryIt: ['tokenize("12+3*4")', 'tokenize("3.5*(20-4)")', 'tokenize("2^10")', 'tokenize("1 + 2")'],
@@ -178,6 +194,7 @@ function readNumber(text, start) {
       '`throw new Error(message)` stops the program with a message. Later, the calculator page will catch it and show it instead of an answer.',
     ],
     predict: { question: 'With this step, what should tokenize("2 $ 3") do?', answer: 'Stop with an error saying it does not know the symbol "$" at position 3. The spaces are skipped, the $ is not an operator.' },
+    explainBack: {"prompt":"In your own words: how does tokenize turn \"12.5 + 3\" into tokens? Mention the finger `i`, readNumber, and what happens at the space.","model":"The finger i starts at 0. The character there is a digit, so tokenize hands over to readNumber, which reads 1, 2, the point and 5 into the number 12.5 and reports where it stopped (position 4). tokenize records a number token and moves i there. The space is skipped by moving i on by one. The + is one of the known operators, so it becomes an op token. Then 3 is read the same way as 12.5. The result is [number 12.5, op +, number 3]. Any character that is not a digit, point, space or known operator stops the whole thing with an error that names the symbol and its position."},
     code: [{ replace: 'tokenize', code: `function tokenize(text) {
   const tokens = []
   let i = 0

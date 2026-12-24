@@ -22,6 +22,8 @@ export const functions = [
     notation: [{ tex: t`x = x_{\min} + \frac{p_x}{\text{width}}\,(x_{\max} - x_{\min}) \qquad \text{toWorldX}(\text{toScreenX}(x)) = x`, say: 'The inverse map, and what "inverse" means.' }],
     widget: 'map-x',
     predict: { question: 'In the standard view, which x is pixel column 480, and which y is pixel row 0?', answer: 'Column 480 is three quarters across: x = −10 + 0.75 × 20 = 5. Row 0 is the top: y = 6.25.' },
+    recall: [{"q":"With x from −10 to 10 on 640 pixels, which pixel column is x = 5?","a":"(5 + 10)/20 × 640 = 480."},{"q":"Why does toScreenY subtract from the height?","a":"Canvas rows count down from the top, but y grows upwards."},{"q":"What gap does niceStep(20) choose?","a":"Raw gap 20/10 = 2, which is already 2 × 10⁰, so 2."},{"q":"From module 3: what does makeFunction(\"x^2\", \"x\") return?","a":"A function. Calling it with 3 gives 9."}],
+    proof: {"title":"toWorldX undoes toScreenX","claim":"toWorldX(toScreenX(x)) = x for every x.","steps":["toScreenX gives $p = \\dfrac{x - x_{\\min}}{x_{\\max} - x_{\\min}} W$.","toWorldX gives $x_{\\min} + \\dfrac{p}{W}(x_{\\max} - x_{\\min})$. Put $p$ in: $\\dfrac{p}{W} = \\dfrac{x - x_{\\min}}{x_{\\max} - x_{\\min}}$, so the result is $x_{\\min} + (x - x_{\\min}) = x$.","Solving $p = a x + b$ for $x$ gives $x = (p - b)/a$: an inverse exists because $a \\ne 0$, which holds whenever the window has some width."]},
     code: [{ append: `function toWorldX(px, view) {
   return view.xmin + (px / view.width) * (view.xmax - view.xmin)
 }
@@ -30,7 +32,9 @@ function toWorldY(py, view) {
   return view.ymax - (py / view.height) * (view.ymax - view.ymin)
 }` }],
     explain: [
+      { code: 'function toWorldX(px, view) {', meaning: 'The reverse of toScreenX: from a pixel column back to an x value. A mouse gives pixels; the maths wants x.' },
       { code: '  return view.xmin + (px / view.width) * (view.xmax - view.xmin)', meaning: 'px ÷ width is the fraction across. Go that fraction of the way from xmin to xmax.' },
+      { code: 'function toWorldY(py, view) {', meaning: 'The reverse of toScreenY, with the same flip: pixel 0 is the top, which is ymax.' },
       { code: '  return view.ymax - (py / view.height) * (view.ymax - view.ymin)', meaning: 'Rows count down from the top, so start at ymax and go down by that fraction.' },
     ],
     picture: `${FRAME}
@@ -71,9 +75,11 @@ for (let px = 0; px <= view.width; px = px + 32) {
 }` }],
     explain: [
       { code: 'function sample(f, view, count) {', meaning: 'f is a function, such as one made by makeFunction. count is how many gaps between samples.' },
+      { code: 'const points = []', meaning: 'The list of [x, y] pairs we are about to fill.' },
       { code: '  for (let i = 0; i <= count; i = i + 1) {', meaning: 'i runs from 0 to count, so there are count + 1 samples, one at each end.' },
       { code: '    const x = toWorldX((i / count) * view.width, view)', meaning: 'The i-th evenly spaced column, turned into x.' },
       { code: '    points.push([x, f(x)])', meaning: 'Store the point (x, f(x)) as a two-item list.' },
+      { code: 'return points', meaning: 'count + 1 points from the left edge to the right edge.' },
     ],
     picture: `${FRAME}
 const f = makeFunction("2sin(x)", "x")
@@ -111,7 +117,11 @@ for (const [x, y] of sample(f, view, 40)) {
   ctx.stroke()
 }` }],
     explain: [
+      { code: 'function plotFunction(ctx, view, f, color) {', meaning: 'Draw the graph of f across the whole view, in one colour.' },
+      { code: 'ctx.strokeStyle = color', meaning: 'Each curve gets its own colour, so two graphs can be told apart.' },
+      { code: 'ctx.lineWidth = 2.5', meaning: 'Thicker than the axes: the curve is what the reader came to see.' },
       { code: '  const points = sample(f, view, view.width)', meaning: 'One sample per pixel column.' },
+      { code: 'ctx.beginPath()', meaning: 'One path for the whole curve, drawn with a single stroke at the end.' },
       { code: '  ctx.moveTo(toScreenX(points[0][0], view), toScreenY(points[0][1], view))', meaning: 'Put the pen down at the first point. points[0][0] is its x and points[0][1] its y.' },
       { code: '  for (const [x, y] of points) ctx.lineTo(toScreenX(x, view), toScreenY(y, view))', meaning: 'A line to every point in turn. Each is converted to pixels on the way.' },
       { code: '  ctx.stroke()', meaning: 'Draw the whole path in one go.' },
@@ -161,10 +171,14 @@ plotFunction(ctx, view, makeFunction("2sin(x)", "x"), colors.curves[1])`,
 }` }],
     explain: [
       { code: '  let penDown = false', meaning: 'A flag: is the pen touching the paper? At the start it is not.' },
+      { code: 'for (const [x, y] of sample(f, view, view.width)) {', meaning: 'Walk along the sampled points, one per pixel column. `[x, y]` unpacks each pair.' },
       { code: '    if (!Number.isFinite(y)) {', meaning: 'Number.isFinite is false for NaN, Infinity and −Infinity: no value to draw.' },
       { code: '      continue', meaning: 'Skip the rest of the loop body and go on to the next sample, with the pen lifted.' },
+      { code: 'const px = toScreenX(x, view)', meaning: 'Where this point goes on the canvas, across…' },
+      { code: 'const py = toScreenY(y, view)', meaning: '…and down.' },
       { code: '    if (penDown) ctx.lineTo(px, py)', meaning: 'Pen down: carry the line on to this point.' },
       { code: '    else ctx.moveTo(px, py)', meaning: 'Pen up: move here without drawing, starting a new piece.' },
+      { code: 'penDown = true', meaning: 'After any real point the pen is down, so the next point joins on.' },
     ],
     picture: `${FRAME}
 plotFunction(ctx, view, makeFunction("sqrt(x^2-4)", "x"), colors.curves[0])
@@ -251,8 +265,12 @@ plotFunction(ctx, view, makeFunction("1/(x-2)", "x"), colors.curves[1])`,
   functions.forEach((f, i) => plotFunction(ctx, view, f, colors.curves[i % colors.curves.length]))
 }` }],
     explain: [
+      { code: 'function drawGraph(ctx, view, functions) {', meaning: 'The whole picture: background, grid, axes, labels, then every curve. This is what the Graphs page calls.' },
+      { code: 'ctx.fillStyle = colors.bg', meaning: 'Paint the background first, which also wipes the previous frame.' },
       { code: '  ctx.fillRect(0, 0, view.width, view.height)', meaning: 'Paint over everything with the background colour: a clean sheet.' },
       { code: '  drawGrid(ctx, view)', meaning: 'Then the layers, bottom to top: grid, axes, labels, curves.' },
+      { code: 'drawAxes(ctx, view)', meaning: 'Axes on top of the grid.' },
+      { code: 'drawLabels(ctx, view)', meaning: 'Numbers on top of the axes.' },
       { code: '  functions.forEach((f, i) => plotFunction(ctx, view, f, colors.curves[i % colors.curves.length]))', meaning: 'forEach runs the arrow function for each item, with f the function and i its position. % is the remainder, so colours repeat after the last.' },
     ],
     picture: `const f = makeFunction("x^2/4", "x")
@@ -294,10 +312,15 @@ function dragView(view, dpx, dpy) {
   return pan(view, dx, dy)
 }` }],
     explain: [
+      { code: 'function pan(view, dx, dy) {', meaning: 'Slide the window over the plane by dx across and dy up. A new view comes back; the old one is not changed.' },
       { code: '  return {', meaning: 'pan returns a new view and leaves the old one unchanged. That makes undo, and comparing before with after, easy.' },
       { code: '    xmin: view.xmin + dx, xmax: view.xmax + dx,', meaning: 'Both edges move by the same amount: a translation, no change of scale.' },
+      { code: 'ymin: view.ymin + dy, ymax: view.ymax + dy,', meaning: 'The same for y: both edges move together.' },
+      { code: 'width: view.width, height: view.height,', meaning: 'The canvas size stays the same; only the part of the plane it shows moves.' },
+      { code: 'function dragView(view, dpx, dpy) {', meaning: 'Turn a mouse drag in pixels into a pan in world units.' },
       { code: '  const dx = -dpx * (view.xmax - view.xmin) / view.width', meaning: 'Pixels times units-per-pixel gives units. The minus sign: dragging the paper right shows what is to the left.' },
       { code: '  const dy = dpy * (view.ymax - view.ymin) / view.height', meaning: 'For y no minus sign: canvas rows count downwards, which already flips the direction.' },
+      { code: 'return pan(view, dx, dy)', meaning: 'Now it is an ordinary pan.' },
     ],
     picture: `const moved = dragView(view, 64, -96)
 drawGraph(ctx, moved, [makeFunction("x^3/8 - 3x/2", "x")])`,
@@ -325,6 +348,7 @@ drawGraph(ctx, moved, [makeFunction("x^3/8 - 3x/2", "x")])`,
     notation: [{ tex: t`x' = c + (x - c)\,k`, say: 'Scaling by k about the point c.' }],
     widget: 'live-graph',
     predict: { question: 'Zoom the standard view by k = 0.5 about x = 4. What are the new xmin and xmax?', answer: 'xmin = 4 + (−14)(0.5) = −3, xmax = 4 + 6(0.5) = 7. The window halved, and 4 is in the same place, 70% of the way across.' },
+    proof: {"title":"Zooming keeps the centre still","claim":"zoom(view, k, cx, cy) leaves the point (cx, cy) at the same pixel.","steps":["Each edge moves to $c + (\\text{edge} - c)k$: its distance from $c$ is multiplied by $k$.","So the fraction of the window to the left of $c$ is $\\dfrac{(c - x_{\\min})k}{(x_{\\max} - x_{\\min})k} = \\dfrac{c - x_{\\min}}{x_{\\max} - x_{\\min}}$, the same as before: the $k$ cancels.","Same fraction, same pixel column. That is why zooming with the mouse wheel feels anchored to the pointer."]},
     code: [{ append: `function zoom(view, k, cx, cy) {
   return {
     xmin: cx + (view.xmin - cx) * k, xmax: cx + (view.xmax - cx) * k,
@@ -333,8 +357,11 @@ drawGraph(ctx, moved, [makeFunction("x^3/8 - 3x/2", "x")])`,
   }
 }` }],
     explain: [
+      { code: 'function zoom(view, k, cx, cy) {', meaning: 'Scale the window by k about the point (cx, cy). k below 1 zooms in; above 1 zooms out.' },
+      { code: 'return {', meaning: 'A new view, as pan returns.' },
       { code: '    xmin: cx + (view.xmin - cx) * k, xmax: cx + (view.xmax - cx) * k,', meaning: 'How far each edge is from the centre, times k, measured from the centre again.' },
       { code: '    ymin: cy + (view.ymin - cy) * k, ymax: cy + (view.ymax - cy) * k,', meaning: 'The same for y, about cy. Using the same k for both keeps circles round.' },
+      { code: 'width: view.width, height: view.height,', meaning: 'The canvas size does not change when zooming.' },
     ],
     picture: `const near = zoom(view, 0.35, 1.3, 0.4)
 drawGraph(ctx, near, [makeFunction("x^2/4", "x"), makeFunction("cos(x)", "x")])`,
@@ -361,6 +388,7 @@ drawGraph(ctx, near, [makeFunction("x^2/4", "x"), makeFunction("cos(x)", "x")])`
     ],
     widget: 'live-graph',
     predict: { question: 'Tracing x²/4 at pixel column 384 in the standard view: what label appears?', answer: 'Column 384 is x = 2, and 2²/4 = 1, so (2.00, 1.00).' },
+    explainBack: {"prompt":"Explain how the graph of y = 1/x is drawn without a false vertical line through x = 0.","model":"plotFunction samples one x per pixel column and joins neighbouring points with lines. Near x = 0, 1/x is huge: one sample is far above the window and the next far below. Joining them would draw a vertical line that is not part of the graph. So before joining, plotFunction checks how far the pen would jump: if the jump is more than the height of the canvas, it lifts the pen (moveTo) instead of drawing (lineTo). Values that are not finite numbers, such as 1/0 or sqrt(−1), lift the pen too."},
     code: [{ append: `function traceAt(f, view, px) {
   const x = toWorldX(px, view)
   const y = f(x)
@@ -375,9 +403,15 @@ function drawTrace(ctx, view, f, px) {
   ctx.fillText('(' + p.x.toFixed(2) + ', ' + p.y.toFixed(2) + ')', p.px + 8, p.py - 8)
 }` }],
     explain: [
+      { code: 'function traceAt(f, view, px) {', meaning: 'What is on the curve at this pixel column? The answer for the trace cursor.' },
       { code: '  const x = toWorldX(px, view)', meaning: 'The mouse column, as an x.' },
+      { code: 'const y = f(x)', meaning: 'The curve\'s height there.' },
       { code: '  return { x: x, y: y, px: px, py: toScreenY(y, view) }', meaning: 'Everything needed: the point in units, and where it is on screen.' },
+      { code: 'function drawTrace(ctx, view, f, px) {', meaning: 'Draw the trace cursor: a dot on the curve and its coordinates.' },
+      { code: 'const p = traceAt(f, view, px)', meaning: 'Find the point first.' },
       { code: '  if (!Number.isFinite(p.y)) return', meaning: 'Outside the domain there is nothing to mark.' },
+      { code: 'dot(ctx, p.px, p.py, colors.ink)', meaning: 'Mark it with a dot.' },
+      { code: 'ctx.fillStyle = colors.ink', meaning: 'The label in the same ink as the dot.' },
       { code: "  ctx.fillText('(' + p.x.toFixed(2) + ', ' + p.y.toFixed(2) + ')', p.px + 8, p.py - 8)", meaning: 'toFixed(2) writes a number with exactly 2 decimal places. The label sits just up and right of the dot.' },
     ],
     picture: `const f = makeFunction("x^2/4", "x")

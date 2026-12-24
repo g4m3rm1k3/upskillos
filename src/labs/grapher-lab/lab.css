@@ -355,3 +355,14 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .gr-cross-arrow { stroke: var(--app-chart-green); stroke-width: 3.5; }
 .gr-check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .gr-still { cursor: default; }
+
+/* Masterclass cards: recall before a module, proofs, notes about the project, explain it back. */
+.gr-recall ol, .gr-proof ol { list-style: decimal; margin: 6px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.gr-recall { border-left: 4px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+.gr-proof { border-left: 4px solid var(--accent); }
+.gr-claim { padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 8%, var(--app-panel)); }
+.gr-claim .gr-prose, .gr-claim .gr-prose p { display: inline; }
+.gr-project-note { margin: 10px 0 14px; padding: 10px 14px; border-radius: 10px; border: 1px dashed color-mix(in srgb, var(--accent) 50%, transparent); background: color-mix(in srgb, var(--accent) 5%, var(--app-panel)); }
+.gr-project-note h3 { margin: 0 0 4px; font-size: 14px; }
+.gr-explain-back textarea { width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--app-line-strong); background: var(--app-panel); color: var(--app-text); font: inherit; resize: vertical; }
+.gr-explain-back label { display: block; }
