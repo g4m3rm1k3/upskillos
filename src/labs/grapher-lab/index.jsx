@@ -460,7 +460,7 @@ export default function GrapherLab() {
           <ol>{items.map(s => <li key={s.id}><button type="button" aria-current={s.id === step.id ? 'step' : undefined} onClick={() => go(s)}><span className={store.done[s.id] ? 'gr-status gr-complete' : 'gr-status'}>{store.done[s.id] ? '✓' : pad(STEPS.indexOf(s) + 1)}</span>{s.title}</button></li>)}</ol>
         </details>
       })}
-        <div className="gr-coming"><div className="gr-module-num">✓</div><p>That is the whole course: all {MODULES.length} modules. Test yourself on the Problems tab, and explore with the Calculator tab: every page runs your own code.</p></div>
+        <div className="gr-coming"><div className="gr-module-num">✓</div><p>That is the whole course: all {MODULES.length} modules. Test yourself on the Problems tab, and explore with the Calculator tab: every page runs your own code.</p><p className="gr-muted">Planned next, after Module 45: your own statistics engine (lists, distributions, tests, regression), then numerical and engineering maths, the maths behind machine learning, and links to the Spreadsheet Lab and outside apps. Until then, the Statistics Lab picks up from here.</p></div>
       </nav>
     </aside>
     <main className="gr-main">

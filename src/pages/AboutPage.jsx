@@ -484,6 +484,7 @@ const ROADMAP_NEXT = [
   "Differential equations and advanced probability/statistics",
   "More project-driven courses — build a raytracer, build a physics engine",
   "Ongoing content quality pass — richer visualizations, more worked examples",
+  "Grapher Lab, part two — build your own statistics engine, then numerical and engineering maths, the maths of machine learning, and links to the Spreadsheet Lab and outside apps",
 ];
 
 // ── Page ───────────────────────────────────────────────────────────────────────

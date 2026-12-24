@@ -1,6 +1,6 @@
 # Grapher Lab, Phase E: all the maths an engineer uses
 
-Status: **planned** (2026-12-24). Builds on [grapher-discrete-plan.md](grapher-discrete-plan.md) (45 modules, 387 steps). Everything here comes after Module 45, as a bonus: a learner can stop at 45 and move on to the Statistics Lab. Progress: the status table at the end.
+Status: **planned, on hold** (2026-12-24). The owner parked it: no learner has reached Module 45 yet. It is listed as coming next on the About page and at the end of the lab's step list. Builds on [grapher-discrete-plan.md](grapher-discrete-plan.md) (45 modules, 387 steps). Everything here comes after Module 45, as a bonus: a learner can stop at 45 and move on to the Statistics Lab. Progress: the status table at the end.
 
 ## What the owner asked for
 
