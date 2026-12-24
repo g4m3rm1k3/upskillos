@@ -199,5 +199,6 @@ Each phase ends with tests, a browser pass, and a push to main.
 | E3 | done 2026-12-24: module Solving systems: elimination (7 steps: augment, row operations, rowEchelon with partial pivoting, back substitution and solveSystem, rref, rank, null space) and 4 problems |
 | E4 | done 2026-12-24: module Determinants and inverses (6 steps: det2 as area with shaded picture, determinant by elimination, cofactor expansion, inverse by rref [A | I], Cramer in n dimensions, isInvertible) and 4 problems |
 | E5 | done 2026-12-24: module Orthogonality and least squares (6 steps: unit/isOrthonormal, Gram–Schmidt, QR, normal equations, fitLine with scatter picture, fitPolynomial) and 4 problems |
-| E6 | next: eigenvalues and eigenvectors (power iteration, characteristic polynomial, diagonalization, SVD picture); last module of Part 4 |
-| F–H | not started |
+| E6 | done 2026-12-24: module Eigenvalues and eigenvectors (6 steps: eigenvalueOf, powerIteration, characteristic/eigenvalues, eigenvectorsFor, diagonalize/matPower, singularValues with ellipse picture) and 4 problems. Part 4 complete |
+| F | next: Part 5 multivariable calculus: rework space/surfaces, then partial derivatives, tangent planes, gradient, Hessian, Lagrange, multiple integrals, Jacobians, vector fields, line integrals, Green/Stokes/divergence (multi.js) |
+| G–H | not started |

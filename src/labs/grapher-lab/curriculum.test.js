@@ -57,7 +57,7 @@ describe('Grapher Lab curriculum', () => {
 
     it('runs its try-it calls', () => {
       const results = run(after, step.tryIt)
-      results.forEach((result, i) => { if (!result.ok) expect(result.error, step.tryIt[i]).toMatch(/symbol|missing|Unexpected|Expected|know|differentiate|parallel|singular|basis/) })
+      results.forEach((result, i) => { if (!result.ok) expect(result.error, step.tryIt[i]).toMatch(/symbol|missing|Unexpected|Expected|know|differentiate|parallel|singular|basis|diagonalizable/) })
     })
 
     it('explains every line it adds or changes', () => {
