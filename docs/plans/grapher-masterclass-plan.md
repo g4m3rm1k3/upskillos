@@ -196,5 +196,6 @@ Each phase ends with tests, a browser pass, and a push to main.
 | D5 | done 2026-12-24: new module Power series and Taylor polynomials (7 steps: powerSeries, radius of convergence, Taylor coefficients by repeated derive, Taylor polynomial picture, Lagrange bound, inside/outside the radius, taylorText that reads back). Part 3 complete. Commands for the new tools (antiderivative, taylor, …) wait for a module after The finished calculator, because COMMANDS is built there |
 | E1 | done 2026-12-24: new file matrix.js and module Vectors and linear combinations (8 steps: add/scale, combine, drawArrow, dotProduct/norm, angle, projection, cross2, coordinates by Cramer) and 4 problems |
 | E2 | done 2026-12-24: module Matrices as transformations (7 steps: matVec, columns, drawTransformed grid, rotation/stretch/shear, matMul as composition, transpose/identity, plotTransformed) and 4 problems |
-| E3 | next: systems of equations: Gaussian elimination, rref, solve, rank, null space |
+| E3 | done 2026-12-24: module Solving systems: elimination (7 steps: augment, row operations, rowEchelon with partial pivoting, back substitution and solveSystem, rref, rank, null space) and 4 problems |
+| E4 | next: determinant (area scale) and inverse |
 | F–H | not started |
