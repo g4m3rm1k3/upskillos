@@ -21,15 +21,15 @@ const RUN_TAIL = `  const parts = line.split(':=')
   return memory.ans
 }`
 
-const N_DERIV = `  nDeriv: (args, memory) => derivative(makeFunction(args[0], args[1], memory), calculate(args[2], memory)),`
-const ZEROS = `  zeros: (args, memory) => roots(makeFunction(args[0], args[1], memory), { xmin: -10, xmax: 10, width: 640 }),
+export const N_DERIV = `  nDeriv: (args, memory) => derivative(makeFunction(args[0], args[1], memory), calculate(args[2], memory)),`
+export const ZEROS = `  zeros: (args, memory) => roots(makeFunction(args[0], args[1], memory), { xmin: -10, xmax: 10, width: 640 }),
   integral: (args, memory) => simpson(makeFunction(args[0], args[1], memory), calculate(args[2], memory), calculate(args[3], memory), 1000),`
-const D = `  d: (args, memory) => derive(args[0], args[1]),`
-const SOLVE = `  solve: (args, memory) => {
+export const D = `  d: (args, memory) => derive(args[0], args[1]),`
+export const SOLVE = `  solve: (args, memory) => {
     const sides = args[0].split('=')
     return COMMANDS.zeros(['(' + sides[0] + ') - (' + sides[1] + ')', args[1]], memory)
   },`
-const commands = (...entries) => `const COMMANDS = {\n${entries.join('\n')}\n}`
+export const commands = (...entries) => `const COMMANDS = {\n${entries.join('\n')}\n}`
 
 export const commandSteps = [
   {
