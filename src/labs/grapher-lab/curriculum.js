@@ -8,6 +8,7 @@ import { functions } from './steps/functions.js'
 import { slopes } from './steps/slopes.js'
 import { limits } from './steps/limits.js'
 import { shape } from './steps/shape.js'
+import { implicit } from './steps/implicit.js'
 import { areas } from './steps/areas.js'
 import { exact } from './steps/exact.js'
 import { curves } from './steps/curves.js'
@@ -15,5 +16,5 @@ import { space } from './steps/space.js'
 import { surfaces } from './steps/surfaces.js'
 import { commandSteps } from './steps/commands.js'
 
-export const STEPS = [...numbers, ...parser, ...names, ...plane, ...functions, ...slopes, ...limits, ...shape, ...areas, ...exact, ...curves, ...space, ...surfaces, ...commandSteps]
+export const STEPS = [...numbers, ...parser, ...names, ...plane, ...functions, ...slopes, ...limits, ...shape, ...areas, ...exact, ...curves, ...implicit, ...space, ...surfaces, ...commandSteps]
 export const MODULES = [...new Set(STEPS.map(step => step.module))]

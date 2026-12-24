@@ -188,5 +188,6 @@ Each phase ends with tests, a browser pass, and a push to main.
 | C1 | done 2026-12-24: modules 6–12 reworked: every line explained (the pending list is gone; the test is strict), recall, proofs (IVT, bisection, centred difference, Newton, Fermat, trapezoid, FTC, product/power/chain rules, polar, interpolation, rotation, cross/dot, gradient), explain it back |
 | C2a | done 2026-12-24: new module Limits and continuity (9 steps after Roots and slopes: approach, one-sided, limit, at infinity, continuity, holes, kinds of break, ε–δ with a widget, differentiability) and 6 problems |
 | C2b | done 2026-12-24: new module The shape of a graph (8 steps: second derivative, concavity, inflections, mean value theorem, maxOn, minOn, L'Hôpital, curve-sketch report) and 5 problems |
-| C2c | next: Implicit differentiation and related rates (after Curves beyond y = f(x)) |
-| D–H | not started |
+| C2c | done 2026-12-24: new module Implicit differentiation and related rates (4 steps: implicitSlope from two partials, slope at a point with tangent picture, related rates, normal line) and 4 problems |
+| D | next: Calculus 2, starting with the symbolic integrator in symbolic.js |
+| E–H | not started |

@@ -24,7 +24,7 @@ const GROUPS = {
   'evaluate.js': 'evaluate CONSTANTS lookup FUNCTIONS callFunction',
   'plot.js': 'dot toScreenX toScreenY line drawAxes niceStep ticks drawGrid drawLabels toWorldX toWorldY sample plotFunction drawGraph pan dragView zoom traceAt drawTrace drawHole',
   'calculus.js': 'table signChanges bisect roots slope drawLineThrough derivative derivativeOf drawTangent newton extrema intersections riemann drawRiemann trapezoid simpson areaFunction areaBetween approach leftLimit rightLimit limit limitAtInfinity isContinuousAt discontinuity findDelta isDifferentiableAt secondDerivative concavity inflections meanValuePoints maxOn minOn lhopital sketch',
-  'symbolic.js': 'toText diff call hasVariable DERIVATIVES simplify derive',
+  'symbolic.js': 'toText diff call hasVariable DERIVATIVES simplify derive implicitSlope implicitSlopeAt relatedRate normalSlopeAt',
   'curves.js': 'sampleParametric drawPath plotParametric polarPoint plotPolar crossing cellSegments plotImplicit',
   'vectors.js': 'sub3 cross normalize faceNormal dot3',
   'space.js': 'project rotate2 rotateZ rotateX toCamera line3 drawAxes3 dragCamera',
