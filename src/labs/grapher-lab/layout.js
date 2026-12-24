@@ -16,6 +16,7 @@ export const FILES = [
   ['vectors.js', 'Vectors: dot and cross products, lengths.'],
   ['space.js', '3D points and the camera.'],
   ['surfaces.js', 'Surfaces z = f(x, y): grids, shading, contours.'],
+  ['multi.js', 'Multivariable calculus: partial derivatives, optimization, multiple integrals, vector fields.'],
   ['commands.js', 'Calculator commands such as zeros, integral and solve.'],
 ]
 
@@ -32,6 +33,7 @@ const GROUPS = {
   'space.js': 'project rotate2 rotateZ rotateX toCamera line3 drawAxes3 dragCamera',
   'surfaces.js': 'surfaceGrid drawWireframe gridFaces faceDepth drawSurface heightColor drawContours gradient drawGraph3D',
   'commands.js': 'splitArgs COMMANDS readCommand',
+  'multi.js': 'partials partialAt sliceX sliceY tangentPlane differential directionalDerivative rateAlong hessian',
   'matrix.js': 'add scale combine drawArrow dotProduct norm angleBetween projectOnto cross2 coordinates matVec column drawTransformed rotation stretch shear matMul transpose identity plotTransformed augment swapRows scaleRow addRowMultiple rowEchelon backSubstitute solveSystem rref rank nullSpace det2 determinant minor detByCofactors inverse cramer isInvertible unit isOrthonormal gramSchmidt qr leastSquares fitLine fitPolynomial eigenvalueOf powerIteration characteristic eigenvalues eigenvectorsFor diagonalize matPower singularValues',
   'series.js': 'sequence drawSequence partialSums geometricSum termTest integralTest factorial ratioTest alternatingSum powerSeries radiusOfConvergence taylorCoefficients taylorPolynomial lagrangeBound taylorTable taylorText',
 }
