@@ -1,5 +1,6 @@
 // The calculator the learner built, in the style of a TI-Nspire document: page 1.1 is a Calculator
-// (history, := definitions, ans) and page 1.2 is Graphs (a function list, drag, zoom, trace). Both run
+// (history, := definitions, ans), page 1.2 is Graphs (a function list, drag, zoom, trace) and page 1.3
+// is 3D Graphs (a surface z = f(x, y) to orbit, or its contour map). All of them run
 // the learner's own grapher.js in the sandbox; a switch runs the reference engine instead, and if
 // the learner's engine is missing a piece the page says which step adds it and uses the reference.
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -10,10 +11,11 @@ import { runInSandbox } from './sandbox.js'
 import { fmtNumber, literal } from './values.jsx'
 
 const REFERENCE = snapshot(STEPS, STEPS.length)
-const HOST = loadFunctions(REFERENCE, ['dragView', 'zoom', 'toWorldX', 'toWorldY'])
+const HOST = loadFunctions(REFERENCE, ['dragView', 'zoom', 'toWorldX', 'toWorldY', 'dragCamera'])
+const START_CAMERA = { turn: -0.6, tilt: 0.55 }
 const START_VIEW = { xmin: -10, xmax: 10, ymin: -6.25, ymax: 6.25, ...PICTURE }
 const stepOf = id => STEPS.findIndex(s => s.id === id) + 1
-const NEEDS = { run: stepOf('gr-define-variables'), makeFunction: stepOf('gr-make-function'), drawGraph: stepOf('gr-draw-graph'), drawTrace: stepOf('gr-trace') }
+const NEEDS = { run: stepOf('gr-define-variables'), makeFunction: stepOf('gr-make-function'), drawGraph: stepOf('gr-draw-graph'), drawTrace: stepOf('gr-trace'), makeFunction2: stepOf('gr-two-variables'), drawContours: stepOf('gr-contours'), drawGraph3D: stepOf('gr-graph3d') }
 
 const show = v => typeof v === 'number' ? fmtNumber(Number(v.toPrecision(10))) : typeof v === 'string' ? v : literal(v)
 
@@ -145,14 +147,88 @@ ${s.trace !== null && canTrace ? `__fns.forEach(f => drawTrace(ctx, ${v}, f, ${s
   </div>
 }
 
+function Graphs3DPage({ source, calc, update, colors }) {
+  const canvas = useRef(null), drag = useRef(null), state = useRef({}), busy = useRef(false), pending = useRef(false)
+  const [camera, setCamera] = useState(START_CAMERA)
+  const [error, setError] = useState(null)
+  const [pictureError, setPictureError] = useState(null)
+  const text = calc.surface
+  const mode = calc.mode3d
+  state.current = { source, text, camera, mode, perspective: calc.perspective, lines: calc.lines, colors }
+
+  async function draw() {
+    if (busy.current) { pending.current = true; return }
+    busy.current = true
+    const s = state.current
+    const view3 = { ...PICTURE, scale: 30, ...(s.perspective ? { distance: 14 } : {}) }
+    const picture = `var __error = null
+var __m = {}
+for (const line of ${JSON.stringify(s.lines)}) { try { run(line, __m) } catch (e) {} }
+var __f = (x, y) => NaN
+try { __f = makeFunction2(${JSON.stringify(s.text || '0')}, 'x', 'y', __m); __f(0.5, 0.5) } catch (e) { __error = e.message; __f = (x, y) => NaN }
+${s.mode === 'contours'
+    ? `drawGraph(ctx, ${JSON.stringify(START_VIEW)}, [])
+var __z = []
+for (let i = 0; i <= 40; i++) for (let j = 0; j <= 40; j++) { const z = __f(-10 + i / 2, -6.25 + j * 12.5 / 40); if (Number.isFinite(z)) __z.push(z) }
+if (__z.length) { const lo = Math.min(...__z), hi = Math.max(...__z); const levels = []; for (let k = 1; k < 10; k++) levels.push(lo + (hi - lo) * k / 10); drawContours(ctx, ${JSON.stringify(START_VIEW)}, __f, levels, colors.curves[0]) }`
+    : `drawGraph3D(ctx, ${JSON.stringify(view3)}, ${JSON.stringify(s.camera)}, __f)`}`
+    const response = await runInSandbox(s.source, ['__error'], { picture, colors: s.colors })
+    setPictureError(response.error || response.pictureError)
+    setError(response.results?.[0]?.ok ? response.results[0].value : null)
+    const bitmap = response.bitmap, target = canvas.current
+    if (bitmap && target) { target.getContext('2d').drawImage(bitmap, 0, 0, target.width, target.height); bitmap.close?.() }
+    busy.current = false
+    if (pending.current) { pending.current = false; draw() }
+  }
+  useEffect(() => { if (colors) draw() }, [source, text, camera, mode, calc.perspective, colors, calc.lines]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const at = event => { const box = canvas.current.getBoundingClientRect(); const k = PICTURE.width / box.width; return [(event.clientX - box.left) * k, (event.clientY - box.top) * k] }
+  const key = event => {
+    if (mode === 'contours') return
+    const d = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[event.key]
+    if (d) { event.preventDefault(); setCamera(c => HOST.dragCamera(c, d[0], d[1])) }
+  }
+  return <div className="gr-graphs-page">
+    <aside className="gr-fn-list" aria-label="Surface">
+      <div className="gr-fn-row">
+        <label><span className="gr-fn-name">z = f(x, y) =</span>
+          <input value={text} onChange={e => update({ surface: e.target.value })} spellCheck={false} aria-label="Surface z = f(x, y)" placeholder="type a function of x and y" /></label>
+        {error && <p className="gr-error-text">{error}</p>}
+      </div>
+      <div className="gr-engine" role="group" aria-label="View">
+        <button type="button" aria-pressed={mode !== 'contours'} onClick={() => update({ mode3d: 'surface' })}>Surface</button>
+        <button type="button" aria-pressed={mode === 'contours'} onClick={() => update({ mode3d: 'contours' })}>Contour map</button>
+      </div>
+      {mode !== 'contours' && <label className="gr-check"><input type="checkbox" checked={calc.perspective} onChange={e => update({ perspective: e.target.checked })} /> Perspective</label>}
+      <p className="gr-muted">Try <code>sin(x) cos(y)</code>, <code>(x^2 - y^2)/8</code>, <code>4exp(-(x^2+y^2)/8)</code>, <code>sqrt(16 - x^2 - y^2)</code>. Names from the Calculator page work here too.</p>
+      {mode !== 'contours' && <div className="gr-view-readout"><strong>Camera</strong><span>turn {camera.turn.toFixed(2)}, tilt {camera.tilt.toFixed(2)}</span><button type="button" onClick={() => setCamera(START_CAMERA)}>Reset camera</button></div>}
+    </aside>
+    <div className="gr-graph-area">
+      <canvas ref={canvas} width={PICTURE.width * 2} height={PICTURE.height * 2} className={`gr-live gr-graph-canvas ${mode === 'contours' ? 'gr-still' : ''}`} tabIndex={0}
+        role="img" aria-label={`${mode === 'contours' ? 'Contour map' : 'Surface'} of z = ${text || 'nothing'}.${mode === 'contours' ? '' : ' Drag or use the arrow keys to orbit.'}`}
+        onKeyDown={key}
+        onPointerDown={event => { if (mode === 'contours') return; event.currentTarget.setPointerCapture(event.pointerId); drag.current = at(event) }}
+        onPointerUp={() => { drag.current = null }}
+        onPointerMove={event => {
+          if (!drag.current) return
+          const [px, py] = at(event), [lx, ly] = drag.current
+          drag.current = [px, py]
+          setCamera(c => HOST.dragCamera(c, px - lx, py - ly))
+        }} />
+      {pictureError && <p className="gr-feedback gr-error" role="alert">The surface could not be drawn: {pictureError}</p>}
+      <p className="gr-muted">{mode === 'contours' ? 'Nine level curves, evenly spaced between the lowest and highest values in view.' : 'Drag or arrow keys to orbit · x and y run from −5 to 5 · colour shows height, shading shows light'}</p>
+    </div>
+  </div>
+}
+
 export default function CalculatorTab({ store, setStore, colors, request }) {
-  const calc = { lines: [], functions: ['x^3/8 - 3x/2', 'cos(x)', '', ''], engine: 'mine', page: 'calculator', ...store.calc }
+  const calc = { lines: [], functions: ['x^3/8 - 3x/2', 'cos(x)', '', ''], surface: 'sin(x) cos(y)', mode3d: 'surface', perspective: true, engine: 'mine', page: 'calculator', ...store.calc }
   const update = patch => setStore(s => ({ ...s, calc: { ...calc, ...s.calc, ...patch } }))
   const page = request?.page || calc.page
-  useEffect(() => { if (request?.page) update({ page: request.page, ...(request.functions ? { functions: [...request.functions, '', '', ''].slice(0, 4) } : {}) }) }, [request]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (request?.page) update({ page: request.page, ...(request.functions ? { functions: [...request.functions, '', '', ''].slice(0, 4) } : {}), ...(request.surface ? { surface: request.surface } : {}) }) }, [request]) // eslint-disable-line react-hooks/exhaustive-deps
   const mine = calc.engine === 'mine'
   const missing = useEngineCheck(store.project, mine)
-  const needed = page === 'calculator' ? ['run'] : ['run', 'makeFunction', 'drawGraph']
+  const needed = page === 'calculator' ? ['run'] : page === 'graphs3d' ? ['run', 'makeFunction2', 'drawGraph', calc.mode3d === 'contours' ? 'drawContours' : 'drawGraph3D'] : ['run', 'makeFunction', 'drawGraph']
   const gaps = needed.filter(n => missing.includes(n))
   const usingMine = mine && !gaps.length
   const source = useMemo(() => usingMine ? store.project : REFERENCE, [usingMine, store.project])
@@ -160,7 +236,7 @@ export default function CalculatorTab({ store, setStore, colors, request }) {
   return <section className="gr-calculator" aria-label="Calculator">
     <header className="gr-calc-bar">
       <div className="gr-doc-tabs" role="tablist" aria-label="Pages">
-        {[['calculator', '1.1 Calculator'], ['graphs', '1.2 Graphs']].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={page === id} onClick={() => update({ page: id })}>{label}</button>)}
+        {[['calculator', '1.1 Calculator'], ['graphs', '1.2 Graphs'], ['graphs3d', '1.3 3D Graphs']].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={page === id} onClick={() => update({ page: id })}>{label}</button>)}
       </div>
       <div className="gr-engine" role="group" aria-label="Which engine runs the calculator">
         <span className="gr-muted">Engine</span>
@@ -173,6 +249,6 @@ export default function CalculatorTab({ store, setStore, colors, request }) {
         : mine ? `Your grapher.js has no ${gaps.join(' or ')} yet (step ${Math.max(...gaps.map(g => NEEDS[g]))} adds it), so this page is using the reference engine.`
           : 'Running the reference engine: the same code as the lessons\' solutions.'}
     </p>
-    {page === 'calculator' ? <CalculatorPage source={source} calc={calc} update={update} request={request} /> : <GraphsPage source={source} calc={calc} update={update} colors={colors} canTrace={canTrace} />}
+    {page === 'calculator' ? <CalculatorPage source={source} calc={calc} update={update} request={request} /> : page === 'graphs3d' ? <Graphs3DPage source={source} calc={calc} update={update} colors={colors} /> : <GraphsPage source={source} calc={calc} update={update} colors={colors} canTrace={canTrace} />}
   </section>
 }

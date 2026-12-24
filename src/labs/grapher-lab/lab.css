@@ -324,3 +324,5 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .gr-wire { stroke: var(--accent); stroke-width: 1; }
 .gr-face { stroke: var(--app-panel); stroke-width: 0.6; }
 .gr-cross-arrow { stroke: var(--app-chart-green); stroke-width: 3.5; }
+.gr-check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.gr-still { cursor: default; }

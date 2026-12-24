@@ -25,7 +25,7 @@ function Problem({ problem, solved, onSolved, onOpen }) {
     <form className="gr-answer" onSubmit={check}>
       <label>Your answer <input value={answer} onChange={e => { setAnswer(e.target.value); setResult(null) }} inputMode="decimal" spellCheck={false} /></label>
       <button type="submit" className="gr-primary" disabled={!answer.trim()}>Check</button>
-      {problem.open && <button type="button" onClick={() => onOpen(problem.open)}>Open in {problem.open.page === 'graphs' ? 'Graphs' : 'Calculator'} →</button>}
+      {problem.open && <button type="button" onClick={() => onOpen(problem.open)}>Open in {{ graphs: 'Graphs', graphs3d: '3D Graphs' }[problem.open.page] || 'Calculator'} →</button>}
       {solved && <span className="gr-earned">✓ Solved</span>}
     </form>
     {result && <p className={`gr-feedback ${result.right ? 'gr-success' : ''}`} role="status">{result.error || (result.right ? 'Right.' : problem.tolerance ? 'Not yet. Zoom in further or check your working.' : 'Not yet. Work it by hand again, step by step, and compare with the tool.')}</p>}
