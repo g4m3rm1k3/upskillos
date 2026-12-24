@@ -33,6 +33,9 @@ export const COMMAND_HELP = [
   { name: 'nPr', usage: 'nPr(n, r)', inputs: [2], example: 'nPr(10, 3)', does: 'Ways to arrange r things chosen from n, in order.' },
 ]
 const BY_NAME = Object.fromEntries(COMMAND_HELP.map(c => [c.name, c]))
+const BUILT_IN = /^(a?(sin|cos|tan|sec|csc|cot)h?|arc\w+|sqrt|cbrt|exp|ln|abs|floor|ceil|round|sign|max|min)$/
+// Project (JavaScript) names a learner may type on the Calculator page, and the command that does the same job there.
+const ALIAS = { eigenvalues: 'eigVl([[a, b], [c, d]])', determinant: 'det([[a, b], [c, d]])', inverse: 'inv([[a, b], [c, d]])', derivative: 'd(expression, variable) or nDeriv(expression, variable, point)', integrate: 'integral(expression, variable, from, to)' }
 
 /** Split at top-level commas, counting (), [] and {} (the engine counts only round brackets). */
 export function topLevelArgs(text) {
@@ -81,6 +84,9 @@ export function errorNote(line, error) {
   const command = commandOf(line)
   if (command) return `Usage: ${command.help.usage}, for example ${command.help.example}.`
   if (/I don't know the function/.test(error)) return 'Open "Commands" below the entry line for every command this calculator knows.'
+  // A project function typed here (eigenvalues(...), integrate(...)) is read as letters multiplied together, so the engine stumbles on its [ or (.
+  const name = /^\s*([A-Za-z_]\w{2,})\s*\(/.exec(line)?.[1]
+  if (name && !BY_NAME[name] && !BUILT_IN.test(name) && /I don't know the symbol/.test(error)) return `${name} is not a calculator command: this page reads it as letters multiplied together.${ALIAS[name] ? ` The calculator's command is ${ALIAS[name]}.` : ''} JavaScript functions from your project run in a problem's "Run on my project" check, not here. Open "Commands" below the entry line for every command this calculator knows.`
   return null
 }
 
@@ -88,6 +94,7 @@ export function errorNote(line, error) {
 export function valueNote(line, value) {
   if (value === null || (typeof value === 'number' && Number.isNaN(value))) return 'Undefined: no real number fits. Common causes: the square root of a negative number, ln of 0 or a negative number, 0/0, or ∞ − ∞.'
   if (typeof value !== 'number') return null
+  if (value === -Infinity && /\b(ln|log)\s*\(/.test(line)) return 'ln 0 has no value: as x shrinks toward 0, ln(x) falls without bound (ln(0.001) ≈ −6.9, ln(0.000001) ≈ −13.8), so the engine reports −∞. On a graph of ln(x) the y-axis is a vertical asymptote.'
   if (!Number.isFinite(value)) return 'Not a number you can reach: dividing a nonzero number by 0 has no value. On a graph this is a vertical asymptote.'
   if (Math.abs(value) > 1e15 && /tan|sec|\//.test(line)) return 'A huge value where the true answer is undefined: π/2 is stored rounded, so tan is evaluated a hair away from its asymptote, where it is enormous.'
   return null

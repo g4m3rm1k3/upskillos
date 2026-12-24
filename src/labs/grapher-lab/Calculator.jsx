@@ -355,8 +355,10 @@ function HelpPanel({ topicId, onTopic, onLoad, onClose }) {
 export default function CalculatorTab({ store, setStore, colors, request }) {
   const calc = { lines: [], functions: ['x^3/8 - 3x/2', 'cos(x)', '', ''], surface: 'sin(x) cos(y)', mode3d: 'surface', perspective: true, engine: 'mine', page: 'calculator', ...store.calc }
   const update = patch => setStore(s => ({ ...s, calc: { ...calc, ...s.calc, ...patch } }))
-  const page = request?.page || calc.page
-  useEffect(() => { if (request?.page) update({ page: request.page, ...(request.functions ? { functions: [...request.functions, '', '', ''].slice(0, 4) } : {}), ...(request.surface ? { surface: request.surface } : {}) }) }, [request]) // eslint-disable-line react-hooks/exhaustive-deps
+  // A request opens its page once; after that the page tabs choose again (request.at marks it as used).
+  const asked = request ? request.page || 'calculator' : null
+  const page = asked && calc.requestAt !== request.at ? asked : calc.page
+  useEffect(() => { if (asked) update({ page: asked, requestAt: request.at, ...(request.functions ? { functions: [...request.functions, '', '', ''].slice(0, 4) } : {}), ...(request.surface ? { surface: request.surface } : {}) }) }, [request]) // eslint-disable-line react-hooks/exhaustive-deps
   const mine = calc.engine === 'mine'
   // Loading an example replaces what it names and remounts the page, so its view and entry line start fresh.
   const [loadKey, setLoadKey] = useState(0)

@@ -425,6 +425,14 @@ export default function GrapherLab() {
   const missing = store.done[step.id] || store.loaded === step.id ? 0 : STEPS.slice(0, index).filter(s => !store.done[s.id]).length
 
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(store)) } catch { /* storage full or blocked: work lasts until the lab closes */ } }, [store])
+  // The lab open in a second tab or window writes the whole store on every change. Adopt its saves here,
+  // or this copy's older store overwrites them on its next change: a reload then lands on a stale step
+  // with calculator history lost or repeated.
+  useEffect(() => {
+    const adopt = e => { if (e.key === KEY && e.newValue) setStore(readStore()) }
+    window.addEventListener('storage', adopt)
+    return () => window.removeEventListener('storage', adopt)
+  }, [])
   const go = s => { setStore(prev => ({ ...prev, current: s.id, tab: 'build' })); scroller.current?.scrollTo?.({ top: 0 }) }
   const tab = store.tab || 'build'
   const [request, setRequest] = useState(null)
