@@ -17,6 +17,9 @@ import { ValueView } from './values.jsx'
 import { Widget, useResolvedColors } from './widgets.jsx'
 import CalculatorTab from './Calculator.jsx'
 import ProblemsTab from './Problems.jsx'
+import ReviewTab, { pool } from './Review.jsx'
+import ToolkitTab from './Toolkit.jsx'
+import { useEntryLink } from '../../utils/entryLinks.js'
 import { PROBLEMS } from './problems.js'
 import MarkdownProse from '../../components/math/MarkdownProse.jsx'
 import { useThemeColors } from '../../hooks/useThemeColors.js'
@@ -50,16 +53,23 @@ function Tex({ children }) {
   return <div className="gr-tex" dangerouslySetInnerHTML={{ __html: html }} />
 }
 
+// A wrong pick is marked wrong but the right option is not shown: think again and pick another.
+// The explanation appears once the right one is picked, or when the learner asks for it.
 function Quiz({ items }) {
-  const [picked, setPicked] = useState({})
+  const [tries, setTries] = useState({})
+  const [shown, setShown] = useState({})
   return <section className="gr-card"><div className="gr-eyebrow">Quick check · the maths, not the syntax</div>
-    {items.map((item, qi) => <fieldset key={qi} className="gr-quiz"><legend>{item.q}</legend>
-      <div className="gr-options">{item.options.map((option, oi) => {
-        const chosen = picked[qi] === oi, state = picked[qi] === undefined ? '' : oi === item.answer ? 'gr-right' : chosen ? 'gr-wrong' : ''
-        return <button key={oi} type="button" className={`gr-option ${state}`} aria-pressed={chosen} onClick={() => setPicked(p => ({ ...p, [qi]: oi }))}>{option}</button>
-      })}</div>
-      {picked[qi] !== undefined && <p className={`gr-feedback ${picked[qi] === item.answer ? 'gr-success' : ''}`} role="status"><strong>{picked[qi] === item.answer ? 'Right.' : 'Not quite.'}</strong> {item.why}</p>}
-    </fieldset>)}
+    {items.map((item, qi) => {
+      const picks = tries[qi] || [], right = picks.includes(item.answer) || shown[qi], last = picks.at(-1)
+      return <fieldset key={qi} className="gr-quiz"><legend>{item.q}</legend>
+        <div className="gr-options">{item.options.map((option, oi) => {
+          const state = right && oi === item.answer ? 'gr-right' : picks.includes(oi) && oi !== item.answer ? 'gr-wrong' : ''
+          return <button key={oi} type="button" className={`gr-option ${state}`} aria-pressed={picks.includes(oi)} disabled={right && oi !== item.answer} onClick={() => setTries(t => ({ ...t, [qi]: [...(t[qi] || []).filter(p => p !== oi), oi] }))}>{option}</button>
+        })}</div>
+        {right ? <p className={`gr-feedback ${picks.includes(item.answer) ? 'gr-success' : ''}`} role="status"><strong>{picks.at(-1) === item.answer && picks.length === 1 ? 'Right.' : picks.includes(item.answer) ? 'Right, on another try.' : 'The answer is marked.'}</strong> {item.why}</p>
+          : last !== undefined && <p className="gr-feedback" role="status"><strong>Not that one.</strong> Work it through on paper and pick again.{picks.length >= 2 && <> <button type="button" onClick={() => setShown(s => ({ ...s, [qi]: true }))}>Show the answer</button></>}</p>}
+      </fieldset>
+    })}
   </section>
 }
 
@@ -154,10 +164,20 @@ function ExplainBack({ step, store, setStore }) {
   </section>
 }
 
+/** Copies a link that opens the lab at this step: #/lab/grapher-lab?step=<id>. */
+function CopyLink({ step }) {
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    const url = `${window.location.origin}${window.location.pathname}#/lab/grapher-lab?step=${step.id}`
+    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { window.prompt('Copy this link to the step:', url) }
+  }
+  return <button type="button" className="gr-copy-link" onClick={copy} title="A link that opens the lab at this step">{copied ? 'Link copied' : 'Copy link'}</button>
+}
+
 function Lesson({ step, index, done, dark, store, setStore }) {
   return <article className="gr-lesson">
     <header className="gr-lesson-header">
-      <div className="gr-meta"><span className="gr-chip">{step.module}</span><span>Step {pad(index + 1)} of {STEPS.length}</span><span>about {step.minutes} min</span>{done && <span className="gr-earned">✓ {done.assisted ? 'Checked, with help' : 'Checked'}</span>}</div>
+      <div className="gr-meta"><span className="gr-chip">{step.module}</span><span>Step {pad(index + 1)} of {STEPS.length}</span><span>about {step.minutes} min</span>{done && <span className="gr-earned">✓ {done.assisted ? 'Checked, with help' : 'Checked'}</span>}<CopyLink step={step} /></div>
       <h1>{step.title}</h1><p>{step.objective}</p>
     </header>
     {step.recall && <Recall items={step.recall} />}
@@ -324,6 +344,15 @@ export default function GrapherLab() {
   const setTab = value => setStore(prev => ({ ...prev, tab: value }))
   const openInCalculator = open => { setRequest({ ...open, at: Date.now() }); setTab('calculator') }
   const solvedCount = PROBLEMS.filter(p => store.solved?.[p.id]).length
+  const dueCount = pool(store).filter(g => store.review?.[g.id] && store.review[g.id].due <= Date.now()).length
+  // Deep links: #/lab/grapher-lab?step=<id> opens a step; ?tab=review (or calculator, problems, toolkit) opens a tab.
+  useEntryLink('grapher-lab', search => {
+    const q = new URLSearchParams(search)
+    const target = STEPS.find(s => s.id === q.get('step'))
+    if (target) go(target)
+    if (['build', 'calculator', 'problems', 'review', 'toolkit'].includes(q.get('tab'))) setTab(q.get('tab'))
+  })
+  const openSkill = id => setStore(prev => ({ ...prev, toolkitSkill: id, tab: 'toolkit' }))
 
   return <div ref={root} className={`gr-lab ${colors.dark ? 'gr-dark' : ''} ${menu ? '' : 'gr-menu-closed'}`} style={hue(step.module)}>
     <aside className="gr-sidebar" aria-label="Curriculum">
@@ -336,20 +365,22 @@ export default function GrapherLab() {
           <ol>{items.map(s => <li key={s.id}><button type="button" aria-current={s.id === step.id ? 'step' : undefined} onClick={() => go(s)}><span className={store.done[s.id] ? 'gr-status gr-complete' : 'gr-status'}>{store.done[s.id] ? '✓' : pad(STEPS.indexOf(s) + 1)}</span>{s.title}</button></li>)}</ol>
         </details>
       })}
-        <div className="gr-coming"><div className="gr-module-num">…</div><p>More parts are on the way: Calculus 2, linear algebra, multivariable calculus and differential equations. Test yourself on the Problems tab, and explore with the Calculator tab: every page runs your own code.</p></div>
+        <div className="gr-coming"><div className="gr-module-num">✓</div><p>That is the whole course: all {MODULES.length} modules. Test yourself on the Problems tab, and explore with the Calculator tab: every page runs your own code.</p></div>
       </nav>
     </aside>
     <main className="gr-main">
       <header className="gr-topbar">
         <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu}>{menu ? '⟨ Hide steps' : '☰ Steps'}</button>
         <div className="gr-main-tabs" role="tablist" aria-label="Lab sections">
-          {[['build', 'Build'], ['calculator', 'Calculator'], ['problems', `Problems ${solvedCount}/${PROBLEMS.length}`]].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}
+          {[['build', 'Build'], ['calculator', 'Calculator'], ['problems', `Problems ${solvedCount}/${PROBLEMS.length}`], ['review', dueCount ? `Review · ${dueCount} due` : 'Review'], ['toolkit', 'Toolkit']].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}
         </div>
         <span className="gr-crumb">{tab === 'build' && <><i />{step.module}<b>›</b>{step.title}</>}</span>
         {tab === 'build' && <span className="gr-nav-buttons"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous</button><button type="button" className="gr-primary" disabled={index === STEPS.length - 1} onClick={() => go(STEPS[index + 1])}>Next →</button></span>}
       </header>
       {tab === 'calculator' && <CalculatorTab store={store} setStore={setStore} colors={pictureColors} request={request} />}
-      {tab === 'problems' && <ProblemsTab store={store} setStore={setStore} onOpen={openInCalculator} current={step.module} />}
+      {tab === 'problems' && <ProblemsTab store={store} setStore={setStore} onOpen={openInCalculator} current={step.module} onSkill={openSkill} />}
+      {tab === 'review' && <ReviewTab store={store} setStore={setStore} />}
+      {tab === 'toolkit' && <ToolkitTab store={store} setStore={setStore} />}
       {tab === 'build' && <div className="gr-panes">
         <div className="gr-scroll" ref={scroller}>
           {missing > 0 && <p className="gr-notice gr-notice-warn" role="status">{missing} earlier step{missing > 1 ? 's are' : ' is'} not checked yet, so your project may be missing pieces this step needs. Go back, or use <strong>Reset to the start of this step</strong> to load the reference project.</p>}

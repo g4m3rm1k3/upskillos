@@ -9,15 +9,19 @@ import { referenceFiles, referenceSource } from './reference.js'
 import { PICTURE, loadFunctions } from './runner-core.js'
 import { runInSandbox } from './sandbox.js'
 import { fmtNumber, literal } from './values.jsx'
+import { COMMAND_HELP, errorNote, normalizeLine, readGraphEntry, sliderLines, usageProblem, valueNote } from './help.js'
 
 const REFERENCE = referenceFiles(STEPS.length)
 const HOST = loadFunctions(referenceSource(STEPS.length), ['dragView', 'zoom', 'toWorldX', 'toWorldY', 'dragCamera'])
 const START_CAMERA = { turn: -0.6, tilt: 0.55 }
 const START_VIEW = { xmin: -10, xmax: 10, ymin: -6.25, ymax: 6.25, ...PICTURE }
 const stepOf = id => STEPS.findIndex(s => s.id === id) + 1
+const definedAt = name => STEPS.findIndex(s => s.code.some(op => (op.append ?? op.code ?? '').includes(`function ${name}(`))) + 1
+const PLOTTERS = { implicit: 'plotImplicit', inequality: 'plotImplicit', polar: 'plotPolar', parametric: 'plotParametric', slopefield: 'drawSlopeField' }
+const PLOTTER_STEP = Object.fromEntries(Object.values(PLOTTERS).map(name => [name, definedAt(name)]))
 const NEEDS = { run: stepOf('gr-define-variables'), makeFunction: stepOf('gr-make-function'), drawGraph: stepOf('gr-draw-graph'), drawTrace: stepOf('gr-trace'), makeFunction2: stepOf('gr-two-variables'), drawContours: stepOf('gr-contours'), drawGraph3D: stepOf('gr-graph3d') }
 
-const show = v => typeof v === 'number' ? fmtNumber(Number(v.toPrecision(10)))
+const show = v => v === null ? 'undefined' : typeof v === 'number' && Number.isNaN(v) ? 'undefined' : typeof v === 'number' ? fmtNumber(Number(v.toPrecision(10)))
   : typeof v === 'string' ? v
     : Array.isArray(v) && v.every(x => typeof x === 'number') ? `{${v.map(x => fmtNumber(Number(x.toPrecision(10)))).join(', ')}}`
       : literal(v)
@@ -59,13 +63,15 @@ function CalculatorPage({ source, calc, update, request }) {
   }, [source, lines])
   useEffect(() => { list.current?.scrollTo?.({ top: list.current.scrollHeight }) }, [results])
   useEffect(() => { if (request?.line) { setInput(request.line); field.current?.focus() } }, [request])
-  const submit = event => { event.preventDefault(); if (!input.trim()) return; update({ lines: [...lines, input.trim()].slice(-60) }); setInput('') }
+  const submit = event => { event.preventDefault(); if (!input.trim()) return; update({ lines: [...lines, normalizeLine(input.trim())].slice(-60) }); setInput('') }
+  const use = text => { setInput(text); field.current?.focus() }
   return <div className="gr-calc-page">
     <ol className="gr-history" ref={list} aria-label="Calculation history" aria-live="polite">
-      {!lines.length && <li className="gr-history-empty"><p>Type a calculation and press Enter.</p><p className="gr-muted">Try <code>2+3*4</code>, <code>r:=2</code>, <code>pi r^2</code>, <code>f(x):=x^2-3x</code>, <code>f(5)</code>, <code>ans/2</code>. Once Module 12 is built: <code>zeros(x^2-2, x)</code>, <code>integral(x^2, x, 0, 3)</code>, <code>d(x^3, x)</code>, <code>solve(cos(x) = x, x)</code>.</p></li>}
-      {lines.map((line, i) => { const r = results[i]; return <li key={i}>
-        <button type="button" className="gr-history-line" onClick={() => { setInput(line); field.current?.focus() }} title="Copy into the entry line"><code>{line}</code></button>
-        <span className={r && !r.ok ? 'gr-history-error' : 'gr-history-value'}>{!r ? (busy ? '…' : '') : r.ok ? show(r.value) : r.error}</span>
+      {!lines.length && <li className="gr-history-empty"><p>Type a calculation and press Enter.</p><p className="gr-muted">Try <code>2+3*4</code>, <code>r:=2</code>, <code>pi r^2</code>, <code>f(x):=x^2-3x</code>, <code>f(5)</code>, <code>ans/2</code>. Once the finished-calculator module is built: <code>zeros(x^2-2, x)</code>, <code>integral(x^2, x, 0, 3)</code>, <code>d(x^3, x)</code>, <code>solve(cos(x) = x, x)</code>. Open <strong>Commands</strong> below for the full list.</p></li>}
+      {lines.map((line, i) => { const r = results[i], usage = usageProblem(line), note = !r || usage ? null : r.ok ? valueNote(line, r.value) : errorNote(line, r.error); return <li key={i}>
+        <button type="button" className="gr-history-line" onClick={() => use(line)} title="Copy into the entry line"><code>{line}</code></button>
+        <span className={usage || (r && !r.ok) ? 'gr-history-error' : 'gr-history-value'}>{usage || (!r ? (busy ? '…' : '') : r.ok ? show(r.value) : r.error)}</span>
+        {note && <span className="gr-history-note">{note}</span>}
       </li> })}
     </ol>
     <form className="gr-entry-line" onSubmit={submit}>
@@ -73,17 +79,31 @@ function CalculatorPage({ source, calc, update, request }) {
       <button type="submit" className="gr-primary" disabled={!input.trim()}>Enter</button>
       <button type="button" onClick={() => update({ lines: [] })} disabled={!lines.length}>Clear history</button>
     </form>
+    <details className="gr-commands">
+      <summary>Commands</summary>
+      <p className="gr-muted">Everything else is ordinary maths: + − * / ^, sin cos tan, sqrt, ln, exp, abs, pi, e. Define with <code>a:=2</code> or <code>f(x):=x^2</code>. Choose a command to put its example on the entry line.</p>
+      <ul>{COMMAND_HELP.map(c => <li key={c.name}><button type="button" onClick={() => use(c.example)}><code>{c.usage}</code></button><span>{c.does}</span></li>)}</ul>
+    </details>
   </div>
 }
+
+const KIND_LABEL = { function: 'function of x', implicit: 'equation in x and y', inequality: 'inequality: the shaded side holds', polar: 'polar', parametric: 'parametric', slopefield: 'slope field' }
+const showT = text => text.replace(/^2pi$/, '2π').replace(/pi/g, 'π')
+const kindLabel = en => `${KIND_LABEL[en.kind]}${en.t0 !== undefined ? `, t from ${showT(en.t0)} to ${showT(en.t1)}` : ''}${en.domain ? ', only where the condition holds' : ''}`
 
 function GraphsPage({ source, calc, update, colors, canTrace }) {
   const canvas = useRef(null), drag = useRef(null), state = useRef({}), busy = useRef(false), pending = useRef(false)
   const [view, setView] = useState(START_VIEW)
   const [trace, setTrace] = useState(null)
   const [errors, setErrors] = useState([])
+  const [tableValues, setTableValues] = useState([])
   const [pictureError, setPictureError] = useState(null)
   const texts = calc.functions
-  state.current = { source, texts, view, trace, lines: calc.lines, colors }
+  const sliders = sliderLines(calc.lines)
+  const tableStart = Number(calc.tableStart ?? -3), tableStep = Number(calc.tableStep ?? 1)
+  const table = Number.isFinite(tableStart) && Number.isFinite(tableStep) && tableStep > 0 ? Array.from({ length: 11 }, (_, k) => Number((tableStart + k * tableStep).toPrecision(12))) : []
+  const tableKey = table.join(',')
+  state.current = { source, texts, view, trace, lines: calc.lines, colors, table }
 
   // One drawing in flight at a time; if the view changes meanwhile, draw again with the latest view.
   async function draw() {
@@ -91,24 +111,66 @@ function GraphsPage({ source, calc, update, colors, canTrace }) {
     busy.current = true
     const s = state.current
     const v = JSON.stringify(s.view)
-    const picture = `var __errors = []
+    // Each entry is read as a function, an equation, a polar or parametric curve, or a slope field,
+    // and drawn by the plotting function of the learner's engine built for it (Modules 5, 11 and 30).
+    const entries = s.texts.map(readGraphEntry)
+    const picture = `var __entries = ${JSON.stringify(entries)}
+var __errors = __entries.map(() => null)
 var __m = {}
 for (const line of ${JSON.stringify(s.lines)}) { try { run(line, __m) } catch (e) {} }
-var __fns = ${JSON.stringify(s.texts)}.map(text => {
-  if (!text.trim()) { __errors.push(null); return () => NaN }
-  try { const f = makeFunction(text, 'x', __m); f(0.5); __errors.push(null); return f } catch (e) { __errors.push(e.message); return () => NaN }
+var __test = (v, op) => op === '<' ? v < 0 : op === '<=' ? v <= 0 : op === '>' ? v > 0 : v >= 0
+// A {condition} becomes a mask: the curve is drawn only where every comparison holds.
+var __masks = __entries.map((en, i) => {
+  if (!en.domain) return () => true
+  try { const parts = en.domain.map(c => ({ F: makeFunction2(c.expr, 'x', 'y', __m), op: c.op })); return (x, y) => parts.every(c => __test(c.F(x, y), c.op)) } catch (e) { __errors[i] = 'In the condition: ' + e.message; return () => false }
 })
+var __fns = __entries.map((en, i) => {
+  if (en.kind !== 'function') return () => NaN
+  try { const f = makeFunction(en.expr, 'x', __m); f(0.5); const ok = __masks[i]; return x => ok(x, 0) ? f(x) : NaN } catch (e) { __errors[i] = e.message; return () => NaN }
+})
+var __table = ${JSON.stringify(s.table)}.map(x => __fns.map((f, i) => __entries[i].kind === 'function' ? f(x) : null))
+var __have = { makeFunction2: typeof makeFunction2 === 'function', ${Object.values(PLOTTERS).map(n => `${n}: typeof ${n} === 'function'`).join(', ')} }
+var __step = ${JSON.stringify(PLOTTER_STEP)}
+var __plotter = ${JSON.stringify(PLOTTERS)}
 drawGraph(ctx, ${v}, __fns)
-${s.trace !== null && canTrace ? `__fns.forEach(f => drawTrace(ctx, ${v}, f, ${s.trace}))` : ''}`
-    const response = await runInSandbox(s.source, ['__errors'], { picture, colors: s.colors })
+__entries.forEach((en, i) => {
+  if (en.kind === 'error') { __errors[i] = en.error; return }
+  const name = __plotter[en.kind]
+  if (!name) return
+  if (!__have[name] || !__have.makeFunction2) { __errors[i] = 'Your project has no ' + name + ' yet (step ' + __step[name] + ' adds it). Switch the engine to Reference to draw it now.'; return }
+  const color = colors.curves[i % colors.curves.length], ok = __masks[i], V = ${v}
+  try {
+    const t0 = en.t0 === undefined ? 0 : calculate(en.t0, __m), t1 = en.t1 === undefined ? 0 : calculate(en.t1, __m)
+    const masked2 = F => (x, y) => ok(x, y) ? F(x, y) : NaN
+    if (en.kind === 'implicit') { const F = makeFunction2(en.expr, 'x', 'y', __m); F(0.5, 0.5); plotImplicit(ctx, V, masked2(F), color) }
+    if (en.kind === 'inequality') {
+      // Shade every small square whose centre satisfies the inequality, then draw the boundary.
+      const F = makeFunction2(en.expr, 'x', 'y', __m); F(0.5, 0.5)
+      const size = 5
+      ctx.save(); ctx.globalAlpha = 0.2; ctx.fillStyle = color
+      for (let px = 0; px < V.width; px += size) for (let py = 0; py < V.height; py += size) {
+        const x = V.xmin + (px + size / 2) / V.width * (V.xmax - V.xmin), y = V.ymax - (py + size / 2) / V.height * (V.ymax - V.ymin)
+        if (ok(x, y) && __test(F(x, y), en.op)) ctx.fillRect(px, py, size, size)
+      }
+      ctx.restore()
+      plotImplicit(ctx, V, masked2(F), color)
+    }
+    if (en.kind === 'slopefield') { const f = makeFunction2(en.expr, 'x', 'y', __m); f(0.5, 0.5); drawSlopeField(ctx, V, f, color) }
+    if (en.kind === 'polar') { const r = makeFunction(en.expr, 't', __m); r(0.5); plotPolar(ctx, V, r, t0, t1, color) }
+    if (en.kind === 'parametric') { const fx = makeFunction(en.x, 't', __m), fy = makeFunction(en.y, 't', __m); fx(0.5); fy(0.5); plotParametric(ctx, V, fx, fy, t0, t1, color) }
+  } catch (e) { __errors[i] = e.message }
+})
+${s.trace !== null && canTrace ? `__fns.forEach((f, i) => { if (__entries[i].kind === 'function') drawTrace(ctx, ${v}, f, ${s.trace}) })` : ''}`
+    const response = await runInSandbox(s.source, ['__errors', '__table'], { picture, colors: s.colors })
     setPictureError(response.error || response.pictureError)
     setErrors(response.results?.[0]?.ok ? response.results[0].value : [])
+    setTableValues(response.results?.[1]?.ok ? response.results[1].value : [])
     const bitmap = response.bitmap, target = canvas.current
     if (bitmap && target) { target.getContext('2d').drawImage(bitmap, 0, 0, target.width, target.height); bitmap.close?.() }
     busy.current = false
     if (pending.current) { pending.current = false; draw() }
   }
-  useEffect(() => { if (colors) draw() }, [source, texts, view, trace, colors, calc.lines]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (colors) draw() }, [source, texts, view, trace, colors, calc.lines, tableKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const at = event => { const box = canvas.current.getBoundingClientRect(); const k = PICTURE.width / box.width; return [(event.clientX - box.left) * k, (event.clientY - box.top) * k] }
   useEffect(() => {
@@ -124,12 +186,35 @@ ${s.trace !== null && canTrace ? `__fns.forEach(f => drawTrace(ctx, ${v}, f, ${s
   }
   return <div className="gr-graphs-page">
     <aside className="gr-fn-list" aria-label="Functions">
-      {texts.map((text, i) => <div key={i} className="gr-fn-row">
-        <label><span className="gr-swatch" style={{ background: colors?.curves[i] }} /><span className="gr-fn-name">f{i + 1}(x)=</span>
-          <input value={text} onChange={e => update({ functions: texts.map((t, j) => j === i ? e.target.value : t) })} spellCheck={false} aria-label={`f${i + 1}(x)`} placeholder="type a function of x" /></label>
+      {texts.map((text, i) => { const kind = readGraphEntry(text).kind; return <div key={i} className="gr-fn-row">
+        <label><span className="gr-swatch" style={{ background: colors?.curves[i] }} /><span className="gr-fn-name">{i + 1}</span>
+          <input value={text} onChange={e => update({ functions: texts.map((t, j) => j === i ? e.target.value : t) })} spellCheck={false} aria-label={`Graph ${i + 1}`} placeholder={['x^2 - 3,  or  y = sin(x)', 'x^2 + y^2 = 9', 'r = 2cos(3t)', "(cos(3t), sin(2t))  or  y' = x - y"][i] || 'type something to graph'} /></label>
+        {text.trim() && kind !== 'error' && <span className="gr-fn-kind">{kindLabel(readGraphEntry(text))}</span>}
         {errors[i] && <p className="gr-error-text">{errors[i]}</p>}
-      </div>)}
-      <p className="gr-muted">Functions can use anything defined on the Calculator page, such as <code>a</code> after <code>a:=2</code>, or <code>f(x)</code> after <code>f(x):=…</code>.</p>
+      </div> })}
+      {sliders.length > 0 && <div className="gr-sliders" role="group" aria-label="Sliders for numbers defined on the Calculator page">
+        <strong>Sliders</strong>
+        {sliders.map(sl => { const hi = 10 ** Math.max(1, Math.ceil(Math.log10(Math.abs(sl.value) || 1))); return <label key={sl.name}><code>{sl.name}</code>
+          <input type="range" min={-hi} max={hi} step={hi / 100} value={sl.value} onChange={e => update({ lines: calc.lines.map((l, j) => j === sl.index ? `${sl.name}:=${Number(Number(e.target.value).toFixed(4))}` : l) })} aria-label={`Slider for ${sl.name}`} />
+          <output>{fmtNumber(sl.value)}</output></label> })}
+      </div>}
+      <details className="gr-table-values"><summary>Table of values</summary>
+        <div className="gr-table-inputs"><label>Start x <input type="number" value={calc.tableStart ?? -3} onChange={e => update({ tableStart: e.target.value })} /></label><label>Step <input type="number" min="0" value={calc.tableStep ?? 1} onChange={e => update({ tableStep: e.target.value })} /></label></div>
+        {table.length ? <div className="gr-table-wrap"><table className="gr-trace"><thead><tr><th scope="col">x</th>{texts.map((t, i) => readGraphEntry(t).kind === 'function' && <th key={i} scope="col"><span className="gr-swatch" style={{ background: colors?.curves[i] }} /> {i + 1}</th>)}</tr></thead>
+          <tbody>{table.map((x, r) => <tr key={r}><th scope="row">{fmtNumber(x)}</th>{texts.map((t, i) => readGraphEntry(t).kind === 'function' && <td key={i}>{(v => v === null || v === undefined || Number.isNaN(v) ? '—' : fmtNumber(Number(v.toPrecision(6))))(tableValues[r]?.[i])}</td>)}</tr>)}</tbody></table></div>
+          : <p className="gr-error-text">The step must be a positive number.</p>}
+        <p className="gr-muted">Functions of x only. A dash means undefined there.</p>
+      </details>
+      <details className="gr-graph-help"><summary>What can I graph?</summary><ul>
+        <li><code>x^2 - 3</code> or <code>y = x^2 - 3</code>: a function of x.</li>
+        <li><code>x^2 + y^2 = 9</code>: any equation in x and y, drawn by marching squares (Module 11).</li>
+        <li><code>r = 1 + cos(t)</code>: a polar curve, t from 0 to 2π.</li>
+        <li><code>(cos(t), sin(2t))</code>: a parametric curve, t from 0 to 2π.</li>
+        <li><code>y' = x - y</code>: the slope field of a differential equation (Module 30).</li>
+        <li><code>y &lt; x^2</code> or <code>x^2 + y^2 &lt;= 9</code>: an inequality, with the side where it holds shaded.</li>
+        <li><code>x^2 {'{'}x &lt; 0{'}'}</code>: only the part where the condition holds. Put <code>x {'{'}x &gt;= 0{'}'}</code> in the next row and the two make one piecewise function.</li>
+        <li><code>r = cos(t/2), 0, 4pi</code> or <code>(cos(t), sin(t)), 0, pi</code>: choose the t-range.</li>
+      </ul><p className="gr-muted">Names defined on the Calculator page work here. Define a number such as <code>a:=2</code> there, use <code>a</code> here, and it gets a slider.</p></details>
       <div className="gr-view-readout"><strong>Window</strong><span>x: {view.xmin.toFixed(2)} to {view.xmax.toFixed(2)}</span><span>y: {view.ymin.toFixed(2)} to {view.ymax.toFixed(2)}</span><button type="button" onClick={() => setView(START_VIEW)}>Reset window</button></div>
     </aside>
     <div className="gr-graph-area">

@@ -210,3 +210,32 @@ Each phase ends with tests, a browser pass, and a push to main.
 | H1 | done 2026-12-24: module Capstone: complex numbers and Fourier series (7 steps, opens complex.js: cmul/ctext, cabs/carg/fromPolar, expSeries/cexp, complexEigen2, fourierCoefficients, fourierSum, harmonicResponse) and 4 problems |
 | H2 | done 2026-12-24: module More commands: the whole course on the Calculator page (5 steps after The finished calculator: antiDeriv, taylor, det/inv/eigVl, grad/nInt2, odeSolve; checked on the real Calculator page) and 2 problems |
 | H3 | done 2026-12-24: module references in the older step files now use the current numbers (or the module name); small-window walks of Partial derivatives, Multiple integrals, Second-order systems and the Capstone in both themes passed with no page errors; problem audit: all 35 modules have a set (162 problems, no duplicate ids); `npm run catalog:check` and `npm run build` pass. **The masterclass plan is complete.** |
+
+## Phase I: after the first outside review (2026-12-24)
+
+An outside review worked step 1, the chain-rule step, the capstone explain-back and a sample of problems. Its verdict: deep conceptual teaching for Calculus 1–2, intro linear algebra and multivariable calculus, but not mastery on its own, because of too little practice and an unenforced predict-first loop. It also found that the late problems' check commands failed.
+
+**I1, done 2026-12-24 (lab pages only; no step or check changed).** Cause of the "broken commands": 88 of the 90 `Check: \`…\`` lines in problem prompts are JavaScript calls into the learner's project, but the Problems tab had no console, so learners typed them into the Calculator. Fixes, in `help.js` (tested by `help.test.js`) and the three pages:
+- Problems: the check is taken out of the prompt and appears only after the learner commits an answer. It then runs on the learner's own project, falling back to the reference engine if a piece is missing. A Calculator line that would compute the answer waits for an attempt too. Exact problems no longer say "zoom in".
+- Calculator: a wrong number of inputs gives the command's usage instead of a JavaScript error. Undefined results (`sqrt(-1)`, `1/0`, `tan(pi/2)`) get a plain-language note, and `log` teaches `ln(x)/ln(10)`. A `−` sign pasted from a prompt is accepted. A Commands list shows every command with an example.
+- Graphs: entries can be `y = …`, any equation in x and y, `r = …(t)`, `(x(t), y(t))` or `y' = …`, drawn by the plotting functions the learner already built (Modules 11 and 30). Every `name:=number` from the Calculator page gets a slider.
+- Quick checks: a wrong pick is marked wrong without revealing the right option; "Show the answer" appears after two wrong picks.
+- The sidebar no longer says more parts are on the way.
+
+Not reproduced: the reported "duplicate module title 19/35"; no two module or step titles are the same.
+
+**Also done 2026-12-24 (all uncommitted until the owner says):**
+| Part | Work |
+|---|---|
+| I2 | Review tab (`Review.jsx`): spaced (boxes 0–5, 1/3/7/16/35 days), mixed (neighbours from different topics) and cumulative (toolkit plus every module reached). Questions come from about 50 seeded generators (`practice.js`, `toolkit.js`), at least one per module and per skill, each giving new numbers, a hint and a worked solution. `practice.test.js` checks 150 versions of each against an independent recomputation, mostly by the reference engine, and against the worked answer; `review.test.js` checks the scheduling. A "practise one topic" drill is on the same tab. |
+| I3 | Hint, method and worked solution for all 162 problems (see above). |
+| Toolkit | Toolkit tab (`Toolkit.jsx`): 12 by-hand skills the lab assumes (fractions, powers, linear equations, factoring, quadratic formula, completing the square, lines, two unknowns, logs, radians, exact trig values, trig identities), each with rules, a worked example and endless practice. Problem sets link to the skills they use. |
+| I4 | Start here (top of the Toolkit tab): a 12-question footing check that names the skills to brush up, the route through the parts with hours from the steps' own estimates and what each assumes, and links to Statistics Lab and Discrete Math Lab for what this lab does not teach. |
+| I5 | Graphs page: inequalities with the true side shaded, `{condition}` pieces (piecewise functions, one row per piece), t-ranges for polar and parametric curves, and a table of values. |
+| I6 | Deep links: `#/lab/grapher-lab?step=<id>` and `?tab=review` (or calculator, problems, toolkit); a Copy link button on every step. |
+
+Not done: a module-by-module audit for methods a problem uses that its lesson only describes. The method rung of each problem's hints and the worked solutions now teach those methods where they are used.
+
+## Next: physics by simulation (owner, 2026-12-24): planned in [grapher-physics-plan.md](grapher-physics-plan.md)
+
+The owner learned physics by deriving formulas algebraically, then met calculus later and wished they had come together. Idea: extend the calculator with a simulation engine (state, forces, a time step, drawing) and use it to derive the physics formulas from first principles while reteaching calculus through them, e.g. motion under constant force → integration, a spring → the second-order equation, orbits → vectors and systems. Write a plan before building; the open question is whether it is a new part of this lab, a sequel lab, or woven into the existing calculus modules.
