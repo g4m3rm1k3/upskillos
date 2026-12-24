@@ -4,10 +4,10 @@ import { useState } from 'react'
 import MarkdownProse from '../../components/math/MarkdownProse.jsx'
 import { MODULES, STEPS } from './curriculum.js'
 import { PROBLEMS } from './problems.js'
-import { snapshot } from './project.js'
+import { referenceSource } from './reference.js'
 import { loadFunctions, matches } from './runner-core.js'
 
-const READER = loadFunctions(snapshot(STEPS, STEPS.length), ['calculate'])
+const READER = loadFunctions(referenceSource(STEPS.length), ['calculate'])
 
 function Problem({ problem, solved, onSolved, onOpen }) {
   const [answer, setAnswer] = useState('')

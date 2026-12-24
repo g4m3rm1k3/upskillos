@@ -2,7 +2,7 @@
 // version of the very parser the learner is building.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { STEPS } from './curriculum.js'
-import { snapshot } from './project.js'
+import { referenceSource } from './reference.js'
 import { loadFunctions } from './runner-core.js'
 import { TreeView, fmtNumber } from './values.jsx'
 import { CrossProduct, GradientView, RotatePlane, SpaceView, SurfaceView } from './widgets-space.jsx'
@@ -13,7 +13,7 @@ import { AreaFunction, Bisection, Differences, ErrorTable, MarchingCell, Newton,
 const engines = {}
 export function engineFor(step) {
   const last = STEPS.findLastIndex(s => s.module === step.module)
-  engines[last] ??= loadFunctions(snapshot(STEPS, last + 1), ['tokenize', 'parse', 'evaluate', 'makeFunction'])
+  engines[last] ??= loadFunctions(referenceSource(last + 1), ['tokenize', 'parse', 'evaluate', 'makeFunction'])
   return engines[last]
 }
 
@@ -260,7 +260,7 @@ function LiveGraph({ step, dark }) {
   const box = useRef(null), canvas = useRef(null), drag = useRef(null)
   const colors = useResolvedColors(box, dark)
   const features = FEATURES[step.id] || ['pan', 'zoom', 'trace']
-  const engine = useMemo(() => colors && loadFunctions(snapshot(STEPS, STEPS.findLastIndex(s => s.module === step.module) + 1), LIVE, colors), [colors, step.module])
+  const engine = useMemo(() => colors && loadFunctions(referenceSource(STEPS.findLastIndex(s => s.module === step.module) + 1), LIVE, colors), [colors, step.module])
   const [view, setView] = useState(VIEW)
   const [texts, setTexts] = useState(['x^3/8 - 3x/2', 'cos(x)'])
   const [hover, setHover] = useState(null)
@@ -317,7 +317,7 @@ const DERIVE_NAMES = ['tokenize', 'parse', 'evaluate', 'diff', 'simplify', 'toTe
 /** The derivative tree the learner's rules build, as far as this step has got. */
 function DeriveExplorer({ step }) {
   const [text, setText] = useState(DERIVE_STARTS[step.id] || 'x^2')
-  const engine = useMemo(() => loadFunctions(snapshot(STEPS, STEPS.findIndex(s => s.id === step.id) + 1), DERIVE_NAMES), [step.id])
+  const engine = useMemo(() => loadFunctions(referenceSource(STEPS.findIndex(s => s.id === step.id) + 1), DERIVE_NAMES), [step.id])
   const result = useMemo(() => {
     try {
       const tree = engine.parse(engine.tokenize(text))

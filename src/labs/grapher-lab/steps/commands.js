@@ -38,7 +38,7 @@ export const commandSteps = [
     why: { title: 'Commands take several inputs', story: 'On a TI-Nspire you type zeros(x^2 - 2, x) or integral(x^2, x, 0, 3). A command needs several inputs, separated by commas. Splitting at every comma would break f(1, 2), 3 in the wrong places, so count brackets as you go: only a comma outside every bracket separates arguments.' },
     math: [
       'Walk along the text keeping a **depth**: +1 at each "(", −1 at each ")". A comma at depth 0 is a separator; a comma deeper inside belongs to an inner call.',
-      'This is the bracket-matching idea from the parser, in its simplest form. It is also how project.js finds where a function ends in your grapher.js: by counting braces.',
+      'This is the bracket-matching idea from the parser, in its simplest form. It is also how the lab finds where a function ends in your files: by counting braces.',
     ],
     predict: { question: 'Split "f(1, 2), 3" by hand. How many arguments?', answer: 'Two: "f(1, 2)" and "3". The first comma is at depth 1, inside f( ).' },
     code: [{ append: `function splitArgs(text) {

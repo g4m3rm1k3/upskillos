@@ -1,12 +1,12 @@
 // Module 1: Numbers and tokens. A calculator starts as text: it has to read "347" before it can add.
-// Each step adds 3–15 lines to grapher.js. Checks pass on the reference after the step and fail before it.
+// Each step adds 3–15 lines to the learner's project. Checks pass on the reference after the step and fail before it.
 const t = String.raw
 const M = 'Numbers and tokens'
 
 export const numbers = [
   {
     id: 'gr-first-calculate', module: M, title: 'A calculator reads text', minutes: 8,
-    objective: 'Start grapher.js with a calculate function that turns typed text into a number.',
+    objective: 'Start your calculator with a file, calculator.js, and a calculate function that turns typed text into a number.',
     why: { title: 'Keys make characters, not numbers', story: 'When you press 4 then 2 on a calculator, it does not receive the number forty-two. It receives two characters, "4" and "2", one after the other. Everything a calculator does starts with turning text into numbers. By the end of this lab, the calculator you build will draw 3D surfaces, but it begins here.' },
     math: [
       'A **numeral** is the written form: the characters `4` and `2`. A **number** is the amount it stands for: forty-two. The same number has many numerals: `42`, `42.0`, `XLII`, `101010` in binary.',
@@ -14,7 +14,7 @@ export const numbers = [
       'Our first calculator will be honest about what it can do: it reads one number and nothing else.',
     ],
     predict: { question: 'Our first calculate uses Number(text). What do you expect calculate("2+3") to give?', answer: '`NaN`, which means "not a number". Number only reads a single numeral; it does not know what + means. Teaching it + is what the next two modules are for.' },
-    code: [{ append: `// grapher.js: the calculator we are building, one small piece at a time.
+    code: [{ append: `// calculator.js: the front door of the calculator. Text goes in, answers come out.
 function calculate(text) {
   return Number(text)
 }` }],

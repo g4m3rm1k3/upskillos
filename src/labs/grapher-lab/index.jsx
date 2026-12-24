@@ -1,11 +1,15 @@
 // Grapher Lab: learn the maths by building a 2D/3D graphing calculator in JavaScript.
 // Three panes: the curriculum, the step (why → maths → predict → type it), and the workbench
-// (the learner's own grapher.js, a console and the checks). See docs/plans/grapher-lab-plan.md.
+// (the learner's own project of files, a console and the checks). See docs/plans/grapher-lab-plan.md
+// and docs/plans/grapher-masterclass-plan.md.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
 import { MODULES, STEPS } from './curriculum.js'
-import { applyStep, findFunction, newLines, snapshot } from './project.js'
+import { applyOp, applyOps, diffLines, findFunction, newLines } from './project.js'
+import { expandedOps, referenceFiles } from './reference.js'
+import { PURPOSE } from './layout.js'
+import { splitProject } from './migrate.js'
 import { grade } from './runner-core.js'
 import { runInSandbox } from './sandbox.js'
 import { CodeView, ProjectEditor } from './code.jsx'
@@ -23,9 +27,22 @@ const HUES = [['#b45309', '#fbbf24'], ['#be123c', '#fb7185'], ['#6d28d9', '#a78b
 const hue = module => { const [light, dark] = HUES[Math.max(0, MODULES.indexOf(module)) % HUES.length]; return { '--mod-l': light, '--mod-d': dark } }
 const pad = n => String(n).padStart(2, '0')
 
+// The project used to be one file, grapher.js (store.project). It is now a set of files (store.files);
+// an old project is split into files the first time the lab opens.
 function readStore() {
-  try { return { project: '', done: {}, assisted: {}, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return { project: '', done: {}, assisted: {} } }
+  const empty = { files: {}, done: {}, assisted: {} }
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || '{}')
+    const store = { ...empty, ...saved }
+    if (!saved.files && typeof saved.project === 'string') {
+      store.files = saved.project.trim() ? splitProject(saved.project) : {}
+      store.migrated = Boolean(saved.project.trim())
+    }
+    delete store.project
+    return store
+  } catch { return empty }
 }
+const firstFile = (files, ops) => ops.find(op => !op.import && files[op.file] !== undefined)?.file ?? ops.find(op => !op.import)?.file
 
 function Md({ children }) { return <div className="gr-prose"><MarkdownProse text={children} /></div> }
 function Tex({ children }) {
@@ -46,20 +63,69 @@ function Quiz({ items }) {
   </section>
 }
 
-/** Where a piece of code goes, and the code itself with any changed lines highlighted. */
+const Where = ({ badge, children }) => <p className="gr-where"><span className="gr-badge">{badge}</span><span>{children}</span></p>
+const C = ({ children }) => <CodeView code={children} inline />
+// When more than this share of a function's lines change, the step shows the whole new version.
+const MOSTLY = 0.6
+
+/** A few changed lines, with the unchanged line above them for a landmark. */
+function Hunk({ hunk, lines }) {
+  const above = hunk.before >= 0 ? lines[hunk.before] : null
+  const onlyExport = hunk.removed.length === 1 && hunk.added.length === 1 && hunk.added[0] === `export ${hunk.removed[0]}`
+  const where = onlyExport ? <>Put <C>export</C> in front of the first line, so other files can import it:</>
+    : hunk.removed.length && hunk.added.length ? <>Change {hunk.removed.length > 1 ? 'these lines' : 'this line'}{above ? <> (just after <C>{above.trim()}</C>)</> : null}:</>
+      : hunk.removed.length ? <>Delete {hunk.removed.length > 1 ? 'these lines' : 'this line'}{above ? <> after <C>{above.trim()}</C></> : null}:</>
+        : above ? <>After the line <C>{above.trim()}</C>, add:</> : <>At the very start, add:</>
+  return <div className="gr-hunk"><p className="gr-hunk-where">{where}</p>
+    <div className="gr-diff" role="group" aria-label="The change: removed lines then added lines">
+      {above && !onlyExport && <CodeLine kind="same" text={above} />}
+      {hunk.removed.map((text, i) => <CodeLine key={`r${i}`} kind="removed" text={text} />)}
+      {hunk.added.map((text, i) => <CodeLine key={`a${i}`} kind="added" text={text} />)}
+    </div>
+  </div>
+}
+const SIGN = { same: ' ', removed: '−', added: '+' }
+const CodeLine = ({ kind, text }) => <div className={`gr-diff-line gr-diff-${kind}`}><span className="gr-diff-sign" aria-label={kind === 'same' ? 'unchanged' : kind}>{SIGN[kind]}</span><CodeView code={text || ' '} inline /></div>
+
+/** Where each piece of code goes, and the code: new files, additions, changes and imports. */
 function CodePiece({ step, index }) {
-  let before = snapshot(STEPS, index)
-  return step.code.map((op, i) => {
-    const code = (op.append ?? op.code).trim()
-    let marked = null, where
-    if (op.replace) {
-      const range = findFunction(before, op.replace), old = range ? before.slice(range[0], range[1]) : ''
-      marked = newLines(old, code)
-      where = <>Replace your whole <code>{op.replace}</code> {/^[A-Z_]+$/.test(op.replace) ? 'table' : 'function'} with this version. The highlighted lines are the changes.</>
-    } else where = <>Add this to the <strong>end</strong> of grapher.js.</>
-    before = applyStep(before, { code: [op] })
-    return <div key={i} className="gr-piece"><p className="gr-where"><span className="gr-badge">{op.replace ? 'Change' : 'Add'}</span><span>{where}</span></p><CodeView code={code} label="Code to type" copy marked={marked} /></div>
+  let before = referenceFiles(index)
+  return expandedOps(index).map((op, i) => {
+    const files = before
+    before = applyOp(before, op)
+    if (op.import) {
+      const line = before[op.file].split('\n').find(l => l.includes(`'./${op.from}'`) && /^import/.test(l))
+      const had = files[op.file]?.includes(`'./${op.from}'`)
+      return <div key={i} className="gr-piece"><Where badge="Import">At the top of <strong>{op.file}</strong>, {had ? <>add {op.import.map((n, k) => <span key={n}>{k ? ', ' : ''}<C>{n}</C></span>)} to the import from <C>{`'./${op.from}'`}</C>, so the line reads:</> : <>import from <strong>{op.from}</strong>:</>}</Where><CodeView code={line} label="Import line" copy /></div>
+    }
+    if (op.append !== undefined) {
+      const code = op.append.trim()
+      return <div key={i} className="gr-piece"><Where badge={op.newFile ? 'New file' : 'Add'}>{op.newFile
+        ? <>Make a new file called <strong>{op.file}</strong> (the <strong>＋ New file</strong> button above the editor) and type this into it. {PURPOSE[op.file]}</>
+        : <>Add this to the <strong>end</strong> of <strong>{op.file}</strong>.</>}</Where><CodeView code={code} label="Code to type" copy /></div>
+    }
+    const code = op.code.trim(), range = findFunction(files[op.file] ?? '', op.replace)
+    const old = range ? files[op.file].slice(range[0], range[1]) : ''
+    const hunks = diffLines(old, code), lines = code.split('\n')
+    const what = /^[A-Z_]+$/.test(op.replace) ? 'table' : 'function'
+    const changed = hunks.reduce((n, h) => n + h.added.length, 0)
+    if (!old || changed > MOSTLY * lines.length) return <div key={i} className="gr-piece"><Where badge="Rewrite">Most of <C>{op.replace}</C> in <strong>{op.file}</strong> changes, so here is the whole new {what}. Replace yours with it; the highlighted lines are new.</Where><CodeView code={code} label="Code to type" copy marked={newLines(old, code)} /></div>
+    return <div key={i} className="gr-piece"><Where badge="Change">In <strong>{op.file}</strong>, change the {what} <C>{op.replace}</C> in {hunks.length === 1 ? 'one place' : `${hunks.length} places`}. Leave the other lines as they are.</Where>
+      {hunks.map((hunk, k) => <Hunk key={k} hunk={hunk} lines={lines} />)}
+      <details className="gr-whole"><summary>Show the whole {what} after the change</summary><CodeView code={code} label="The whole new version" copy marked={newLines(old, code)} /></details>
+    </div>
   })
+}
+
+/** Notes the lab writes for import lines and export keywords, which every step treats the same way. */
+function moduleNotes(index) {
+  const notes = []
+  for (const op of expandedOps(index)) {
+    if (op.import) notes.push({ code: `import { ${op.import.join(', ')} } from './${op.from}'`, meaning: `${op.file} uses ${op.import.join(' and ')}, which ${op.import.length > 1 ? 'live' : 'lives'} in ${op.from}. A file can use only its own names and the names it imports; \`import\` brings in names that another file exports.` })
+    const code = op.append ?? op.code ?? ''
+    for (const m of code.matchAll(/^export (?:function|const) ([A-Za-z_$][\w$]*)/gm)) if (op.append !== undefined || !referenceFiles(index)[op.file]?.includes(`export ${m[0].slice(7)}`)) notes.push({ code: m[0], meaning: `\`export\` in front of ${m[1]} lets other files import it. Names without export stay private to ${op.file}.` })
+  }
+  return notes
 }
 
 function Lesson({ step, index, done, dark }) {
@@ -74,16 +140,47 @@ function Lesson({ step, index, done, dark }) {
       <Widget step={step} dark={dark} />
     </section>
     <section className="gr-card gr-predict"><div className="gr-eyebrow">Predict on paper first</div><Md>{step.predict.question}</Md><details><summary>Compare your answer</summary><Md>{step.predict.answer}</Md></details></section>
-    <section className="gr-card gr-type"><div className="gr-eyebrow">Type it into grapher.js →</div><h2>The code</h2>
-      <p className="gr-muted">Typing it yourself, rather than pasting, is how the shape of the code sticks. Read each line note as you go.</p>
+    <section className="gr-card gr-type"><div className="gr-eyebrow">Type it into your project →</div><h2>The code</h2>
+      <p className="gr-muted">Typing it yourself, rather than pasting, is how the shape of the code sticks. Read each line note as you go. <span className="gr-legend"><span className="gr-diff-sign gr-diff-added">+</span> add · <span className="gr-diff-sign gr-diff-removed">−</span> remove</span></p>
       <CodePiece step={step} index={index} />
       <h3>Line by line</h3>
-      <dl className="gr-explain">{step.explain.map((line, i) => <div key={i}><dt><CodeView code={line.code.trim()} inline /></dt><dd><Md>{line.meaning}</Md></dd></div>)}</dl>
+      <dl className="gr-explain">{[...moduleNotes(index), ...step.explain].map((line, i) => <div key={i}><dt><CodeView code={line.code.trim()} inline /></dt><dd><Md>{line.meaning}</Md></dd></div>)}</dl>
       {step.picture && <details className="gr-picture-code"><summary>The picture code: the lab runs this after your code to draw the picture</summary><CodeView code={step.picture.trim()} label="Picture code" /><p className="gr-muted">It uses <code>view</code>, which the lab provides: x from −10 to 10 and y from −6.25 to 6.25, on a canvas 640 pixels wide and 400 tall.</p></details>}
       {step.trace && <><h3>Trace it</h3><div className="gr-table-wrap"><table className="gr-trace"><caption>{step.trace.title}</caption><thead><tr>{step.trace.columns.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{step.trace.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>)}</tbody></table></div></>}
     </section>
     <Quiz key={step.id} items={step.quiz} />
   </article>
+}
+
+/** The file tabs above the editor, with New file and Delete file. */
+function FileBar({ store, setStore, active }) {
+  const [naming, setNaming] = useState(false)
+  const [name, setName] = useState('')
+  const [problem, setProblem] = useState(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const names = Object.keys(store.files)
+  const lines = names.reduce((n, f) => n + store.files[f].split('\n').length, 0)
+  function create(e) {
+    e.preventDefault()
+    const file = name.trim().endsWith('.js') ? name.trim() : `${name.trim()}.js`
+    if (!/^[a-z][\w-]*\.js$/i.test(file)) { setProblem('Use letters, digits, - or _, starting with a letter, such as tokens.js.'); return }
+    if (store.files[file] !== undefined) { setProblem(`There is already a file called ${file}.`); return }
+    setStore(s => ({ ...s, files: { ...s.files, [file]: '' }, active: file })); setNaming(false); setName(''); setProblem(null)
+  }
+  function remove() {
+    if (!confirmDelete) { setConfirmDelete(true); return }
+    setStore(s => { const files = { ...s.files }; delete files[active]; return { ...s, files } }); setConfirmDelete(false)
+  }
+  return <div className="gr-bench-bar">
+    <div className="gr-files" role="tablist" aria-label="Files in your project">
+      {names.map(file => <button key={file} type="button" role="tab" aria-selected={file === active} className="gr-file" onClick={() => setStore(s => ({ ...s, active: file }))} title={PURPOSE[file]}><i aria-hidden="true" />{file}</button>)}
+      {naming ? <form className="gr-new-file" onSubmit={create}><input autoFocus aria-label="New file name" value={name} onChange={e => { setName(e.target.value); setProblem(null) }} onKeyDown={e => { if (e.key === 'Escape') { setNaming(false); setProblem(null) } }} placeholder="tokens.js" spellCheck={false} /><button type="submit">Make it</button></form>
+        : <button type="button" className="gr-add-file" onClick={() => setNaming(true)}>＋ New file</button>}
+    </div>
+    <span className="gr-muted">{names.length} file{names.length === 1 ? '' : 's'} · {lines} lines · saved in this browser · Ctrl+Enter runs · Esc leaves the editor
+      {active && <button type="button" className={`gr-delete-file ${confirmDelete ? 'gr-danger' : ''}`} onClick={remove} onBlur={() => setConfirmDelete(false)}>{confirmDelete ? `Click again: delete ${active}` : 'Delete file'}</button>}</span>
+    {problem && <p className="gr-error-text gr-file-problem" role="alert">{problem}</p>}
+  </div>
 }
 
 function Workbench({ step, index, store, setStore, dark, pictureColors }) {
@@ -96,6 +193,8 @@ function Workbench({ step, index, store, setStore, dark, pictureColors }) {
   const [confirmReset, setConfirmReset] = useState(false)
   const [notice, setNotice] = useState(null)
   const log = useRef(null)
+  const active = store.files[store.active] !== undefined ? store.active : Object.keys(store.files)[0]
+  useEffect(() => { const file = firstFile(store.files, expandedOps(index)); if (file && store.files[file] !== undefined) setStore(s => ({ ...s, active: file })) }, [step.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setEntries([]); setChecks(null); setConfirmReset(false); setNotice(null); setPictureError(null); if (step.picture && pictureColors) draw() }, [step.id, pictureColors]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { log.current?.scrollTo?.({ top: log.current.scrollHeight }) }, [entries, checks])
 
@@ -109,19 +208,19 @@ function Workbench({ step, index, store, setStore, dark, pictureColors }) {
   async function tryCall(call) {
     if (!call.trim()) return
     setBusy(true)
-    const response = await runInSandbox(store.project, [call], options)
+    const response = await runInSandbox(store.files, [call], options)
     show(response)
     setEntries(list => [...list.slice(-30), { call, response }])
     setBusy(false)
   }
   async function draw() {
     setBusy(true)
-    show(await runInSandbox(store.project, [], options))
+    show(await runInSandbox(store.files, [], options))
     setBusy(false)
   }
   async function check() {
     setBusy(true)
-    const response = await runInSandbox(store.project, step.checks.map(c => c.call), options)
+    const response = await runInSandbox(store.files, step.checks.map(c => c.call), options)
     show(response)
     const results = step.checks.map((c, i) => ({ check: c, pass: !response.error && grade(c, response.results?.[i]), result: response.results?.[i] }))
     setChecks({ error: response.error, results })
@@ -130,20 +229,22 @@ function Workbench({ step, index, store, setStore, dark, pictureColors }) {
   }
   function insert() {
     try {
-      setStore(s => ({ ...s, project: applyStep(s.project, step), assisted: { ...s.assisted, [step.id]: true } }))
+      const ops = expandedOps(index)
+      setStore(s => ({ ...s, files: applyOps(s.files, ops), active: ops.filter(op => !op.import).at(-1)?.file ?? s.active, assisted: { ...s.assisted, [step.id]: true } }))
       setNotice('Inserted. Read the new lines in the editor, then run the checks.')
     } catch (error) { setNotice(`${error.message} Your project is missing an earlier piece: use "Reset to the start of this step".`) }
   }
   function reset() {
     if (!confirmReset) { setConfirmReset(true); return }
-    setStore(s => ({ ...s, project: snapshot(STEPS, index), loaded: step.id })); setConfirmReset(false); setChecks(null)
+    setStore(s => ({ ...s, files: referenceFiles(index), loaded: step.id })); setConfirmReset(false); setChecks(null)
     setNotice(`Your project now matches the reference at the start of step ${index + 1}.`)
   }
   const allPass = checks && !checks.error && checks.results.every(r => r.pass)
 
   return <section className={`gr-bench ${step.picture ? 'gr-bench-picture' : ''}`} aria-label="Workbench">
-    <div className="gr-bench-bar"><span className="gr-file"><i aria-hidden="true" />grapher.js</span><span className="gr-muted">{store.project.split('\n').length} lines · saved in this browser · Ctrl+Enter runs · Esc leaves the editor</span></div>
-    <div className="gr-editor"><ProjectEditor code={store.project} onChange={project => setStore(s => ({ ...s, project }))} onRun={check} dark={dark} /></div>
+    <FileBar store={store} setStore={setStore} active={active} />
+    {store.migrated && <p className="gr-notice" role="status">Your old grapher.js has been split into files, one job per file, with the import lines filled in. Nothing was lost. <button type="button" onClick={() => setStore(s => ({ ...s, migrated: false }))}>OK</button></p>}
+    <div className="gr-editor">{active ? <ProjectEditor path={active} code={store.files[active]} onChange={text => setStore(s => ({ ...s, files: { ...s.files, [active]: text } }))} onRun={check} dark={dark} /> : <p className="gr-muted gr-editor-empty">Your project has no files yet. The first step says which file to make: press <strong>＋ New file</strong> above.</p>}</div>
     <div className="gr-bench-actions">
       <button type="button" className="gr-primary" onClick={check} disabled={busy}>▶ Run the checks</button>
       <button type="button" onClick={insert} disabled={busy} title="Adds this step's code for you. The step then counts as done with help.">Insert it for me</button>
@@ -152,7 +253,7 @@ function Workbench({ step, index, store, setStore, dark, pictureColors }) {
     {notice && <p className="gr-notice" role="status">{notice}</p>}
     {step.picture && <div className="gr-picture">
       <canvas ref={picture} width={1280} height={800} role="img" aria-label="The picture your code draws" />
-      <div className="gr-picture-bar"><span className="gr-eyebrow">Your picture</span>{pictureError ? <span className="gr-error-text">The picture code stopped: {pictureError}</span> : <span className="gr-muted">Drawn by grapher.js with this step's picture code.</span>}<button type="button" onClick={draw} disabled={busy}>↻ Redraw</button></div>
+      <div className="gr-picture-bar"><span className="gr-eyebrow">Your picture</span>{pictureError ? <span className="gr-error-text">The picture code stopped: {pictureError}</span> : <span className="gr-muted">Drawn by your code with this step's picture code.</span>}<button type="button" onClick={draw} disabled={busy}>↻ Redraw</button></div>
     </div>}
     <div className="gr-console" ref={log} aria-live="polite">
       {checks && <div className={`gr-feedback ${allPass ? 'gr-success' : ''}`}>
@@ -205,7 +306,7 @@ export default function GrapherLab() {
           <ol>{items.map(s => <li key={s.id}><button type="button" aria-current={s.id === step.id ? 'step' : undefined} onClick={() => go(s)}><span className={store.done[s.id] ? 'gr-status gr-complete' : 'gr-status'}>{store.done[s.id] ? '✓' : pad(STEPS.indexOf(s) + 1)}</span>{s.title}</button></li>)}</ol>
         </details>
       })}
-        <div className="gr-coming"><div className="gr-module-num">…</div><p>That is the whole calculator. Test yourself on the Problems tab, and explore with the Calculator tab: every page runs your own grapher.js.</p></div>
+        <div className="gr-coming"><div className="gr-module-num">…</div><p>More parts are on the way: Calculus 2, linear algebra, multivariable calculus and differential equations. Test yourself on the Problems tab, and explore with the Calculator tab: every page runs your own code.</p></div>
       </nav>
     </aside>
     <main className="gr-main">
@@ -221,7 +322,7 @@ export default function GrapherLab() {
       {tab === 'problems' && <ProblemsTab store={store} setStore={setStore} onOpen={openInCalculator} current={step.module} />}
       {tab === 'build' && <div className="gr-panes">
         <div className="gr-scroll" ref={scroller}>
-          {missing > 0 && <p className="gr-notice gr-notice-warn" role="status">{missing} earlier step{missing > 1 ? 's are' : ' is'} not checked yet, so grapher.js may be missing pieces this step needs. Go back, or use <strong>Reset to the start of this step</strong> to load the reference project.</p>}
+          {missing > 0 && <p className="gr-notice gr-notice-warn" role="status">{missing} earlier step{missing > 1 ? 's are' : ' is'} not checked yet, so your project may be missing pieces this step needs. Go back, or use <strong>Reset to the start of this step</strong> to load the reference project.</p>}
           <Lesson step={step} index={index} done={store.done[step.id]} dark={colors.dark} />
           <footer className="gr-footer"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous step</button><span>{index + 1} of {STEPS.length}</span><button type="button" className="gr-primary" disabled={index === STEPS.length - 1} onClick={() => go(STEPS[index + 1])}>Next step →</button></footer>
         </div>

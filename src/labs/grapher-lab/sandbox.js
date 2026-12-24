@@ -7,6 +7,7 @@
 // Drawing: the worker draws on an OffscreenCanvas at twice the size (crisp on any screen) and sends
 // the picture back as an ImageBitmap. The learner's code sees a { width, height } canvas at 1×.
 import { PICTURE, buildProgram } from './runner-core.js'
+import { prepare } from './modules.js'
 
 const LIMIT_MS = 3000
 
@@ -60,9 +61,11 @@ function makeFrame() {
  * `error` is set when the project itself failed or ran too long. With `picture`, the step's picture
  * code runs first on a real canvas (themed by `colors`), and `bitmap` holds the result.
  */
-export async function runInSandbox(source, calls, { picture = '', colors = null } = {}) {
-  // Compiling (without running) in the lab tells a typo in grapher.js apart from one in a console line.
-  try { new Function(source) } catch (e) { return { logs: [], results: null, error: `grapher.js has a typo the browser cannot read: ${e.message}. Look near the last lines you typed.` } }
+export async function runInSandbox(project, calls, { picture = '', colors = null } = {}) {
+  // The files are checked and joined first (modules.js), so a typo or a missing import is reported
+  // with the file it is in, apart from a typo in a console line.
+  const { source, error } = prepare(project)
+  if (error) return { logs: [], results: null, error }
   calls = calls.map(call => {
     try { new Function(`return (${call}\n)`); return call } catch (e) { return `(() => { throw new Error(${JSON.stringify(`The console runs one expression, such as calculate("1+2"). This line could not be read: ${e.message}`)}) })()` }
   })

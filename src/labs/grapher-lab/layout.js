@@ -1,0 +1,37 @@
+// The learner's project is a folder of JavaScript files, one job per file. HOME says which file each
+// top-level name lives in; a step's code goes to the file of the first name it defines, unless the
+// step says otherwise with `file`. New names must be added here (curriculum.test.js checks).
+
+export const FILES = [
+  ['calculator.js', 'The front door: text goes in, answers come out (calculate, run, makeFunction).'],
+  ['tokens.js', 'Reading text: digits, names and symbols become tokens.'],
+  ['parse.js', 'Tokens become a tree that knows the order of operations.'],
+  ['evaluate.js', 'Working out a tree: names, constants and functions.'],
+  ['plot.js', 'The screen: world and pixel coordinates, axes, grid and curves.'],
+  ['calculus.js', 'Numerical calculus: roots, slopes, areas.'],
+  ['symbolic.js', 'Exact calculus on trees: derivatives and simplifying.'],
+  ['curves.js', 'Parametric, polar and implicit curves.'],
+  ['vectors.js', 'Vectors: dot and cross products, lengths.'],
+  ['space.js', '3D points and the camera.'],
+  ['surfaces.js', 'Surfaces z = f(x, y): grids, shading, contours.'],
+  ['commands.js', 'Calculator commands such as zeros, integral and solve.'],
+]
+
+const GROUPS = {
+  'calculator.js': 'calculate run makeFunction makeFunction2 makeEquation',
+  'tokens.js': 'isDigit readNumber tokenize isLetter readName',
+  'parse.js': 'num bin makeReader peek next isOp parsePrimary parseSum parseProduct parsePower parseUnary parse',
+  'evaluate.js': 'evaluate CONSTANTS lookup FUNCTIONS callFunction',
+  'plot.js': 'dot toScreenX toScreenY line drawAxes niceStep ticks drawGrid drawLabels toWorldX toWorldY sample plotFunction drawGraph pan dragView zoom traceAt drawTrace',
+  'calculus.js': 'table signChanges bisect roots slope drawLineThrough derivative derivativeOf drawTangent newton extrema intersections riemann drawRiemann trapezoid simpson areaFunction areaBetween',
+  'symbolic.js': 'toText diff call hasVariable DERIVATIVES simplify derive',
+  'curves.js': 'sampleParametric drawPath plotParametric polarPoint plotPolar crossing cellSegments plotImplicit',
+  'vectors.js': 'sub3 cross normalize faceNormal dot3',
+  'space.js': 'project rotate2 rotateZ rotateX toCamera line3 drawAxes3 dragCamera',
+  'surfaces.js': 'surfaceGrid drawWireframe gridFaces faceDepth drawSurface heightColor drawContours gradient drawGraph3D',
+  'commands.js': 'splitArgs COMMANDS readCommand',
+}
+
+export const HOME = Object.fromEntries(Object.entries(GROUPS).flatMap(([file, names]) => names.split(' ').map(name => [name, file])))
+export const PURPOSE = Object.fromEntries(FILES)
+export const FILE_ORDER = FILES.map(([file]) => file)

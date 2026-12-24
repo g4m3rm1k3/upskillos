@@ -3,10 +3,10 @@
 import { describe, expect, it } from 'vitest'
 import { MODULES, STEPS } from './curriculum.js'
 import { PROBLEMS } from './problems.js'
-import { snapshot } from './project.js'
+import { referenceSource } from './reference.js'
 import { loadFunctions, matches, runDirect } from './runner-core.js'
 
-const { run } = loadFunctions(snapshot(STEPS, STEPS.length), ['run'])
+const { run } = loadFunctions(referenceSource(STEPS.length), ['run'])
 
 describe('Grapher Lab problems', () => {
   it('have unique ids and real modules', () => {
@@ -19,7 +19,7 @@ describe('Grapher Lab problems', () => {
     expect(Array.isArray(value) ? value.some(v => matches(v, p.answer, tolerance)) : matches(value, p.answer, tolerance), String(value)).toBe(true)
   })
   it.each(PROBLEMS.filter(p => p.console).map(p => [p.id, p]))('%s: the console call gives the answer', (id, p) => {
-    const [result] = runDirect(snapshot(STEPS, STEPS.length), [p.console])
+    const [result] = runDirect(referenceSource(STEPS.length), [p.console])
     expect(result.ok, result.error).toBe(true)
     expect(matches(result.value, p.answer, p.tolerance ?? 1e-6)).toBe(true)
   })

@@ -1,4 +1,4 @@
-// Code surfaces: the learner's grapher.js in Monaco, and read-only highlighted code with optional
+// Code surfaces: the learner's project files in Monaco, and read-only highlighted code with optional
 // highlighted lines (the lines a step adds to a function the learner already has).
 import { useEffect, useRef, useState } from 'react'
 import Editor from '@monaco-editor/react'
@@ -25,10 +25,10 @@ function defineThemes(monaco) {
 }
 
 /** The project editor fills its pane. Ctrl/Cmd + Enter runs the checks. */
-export function ProjectEditor({ code, onChange, onRun, dark }) {
+export function ProjectEditor({ path, code, onChange, onRun, dark }) {
   const run = useRef(onRun)
   run.current = onRun
-  return <Editor height="100%" language="javascript" value={code} theme={dark ? 'gr-dark' : 'gr-light'}
+  return <Editor height="100%" language="javascript" path={path} value={code} theme={dark ? 'gr-dark' : 'gr-light'}
     beforeMount={defineThemes} onChange={value => onChange(value ?? '')}
     onMount={(editor, monaco) => {
       editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => run.current())
@@ -36,7 +36,7 @@ export function ProjectEditor({ code, onChange, onRun, dark }) {
       editor.addCommand(monaco.KeyCode.Escape, () => editor.getContainerDomNode().closest('.gr-bench')?.querySelector('.gr-bench-actions button')?.focus(), '!suggestWidgetVisible && !findWidgetVisible && !parameterHintsVisible')
     }}
     loading={<pre className="gr-code gr-editor-loading">{code}</pre>}
-    options={{ ariaLabel: 'grapher.js, your project. Ctrl+Enter runs the checks; Escape leaves the editor.', minimap: { enabled: false }, fontSize: 13.5, lineHeight: 21, fontFamily: "'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace", padding: { top: 10, bottom: 10 }, scrollBeyondLastLine: false, automaticLayout: true, tabSize: 2, overviewRulerLanes: 0, scrollbar: { verticalScrollbarSize: 8 }, wordWrap: 'off' }} />
+    options={{ ariaLabel: `${path}, a file in your project. Ctrl+Enter runs the checks; Escape leaves the editor.`, minimap: { enabled: false }, fontSize: 13.5, lineHeight: 21, fontFamily: "'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace", padding: { top: 10, bottom: 10 }, scrollBeyondLastLine: false, automaticLayout: true, tabSize: 2, overviewRulerLanes: 0, scrollbar: { verticalScrollbarSize: 8 }, wordWrap: 'off' }} />
 }
 
 const highlight = code => Prism.highlight(code, Prism.languages.javascript, 'javascript')

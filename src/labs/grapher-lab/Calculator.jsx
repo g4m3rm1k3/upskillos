@@ -1,17 +1,17 @@
 // The calculator the learner built, in the style of a TI-Nspire document: page 1.1 is a Calculator
 // (history, := definitions, ans), page 1.2 is Graphs (a function list, drag, zoom, trace) and page 1.3
 // is 3D Graphs (a surface z = f(x, y) to orbit, or its contour map). All of them run
-// the learner's own grapher.js in the sandbox; a switch runs the reference engine instead, and if
+// the learner's own project in the sandbox; a switch runs the reference engine instead, and if
 // the learner's engine is missing a piece the page says which step adds it and uses the reference.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { STEPS } from './curriculum.js'
-import { snapshot } from './project.js'
+import { referenceFiles, referenceSource } from './reference.js'
 import { PICTURE, loadFunctions } from './runner-core.js'
 import { runInSandbox } from './sandbox.js'
 import { fmtNumber, literal } from './values.jsx'
 
-const REFERENCE = snapshot(STEPS, STEPS.length)
-const HOST = loadFunctions(REFERENCE, ['dragView', 'zoom', 'toWorldX', 'toWorldY', 'dragCamera'])
+const REFERENCE = referenceFiles(STEPS.length)
+const HOST = loadFunctions(referenceSource(STEPS.length), ['dragView', 'zoom', 'toWorldX', 'toWorldY', 'dragCamera'])
 const START_CAMERA = { turn: -0.6, tilt: 0.55 }
 const START_VIEW = { xmin: -10, xmax: 10, ymin: -6.25, ymax: 6.25, ...PICTURE }
 const stepOf = id => STEPS.findIndex(s => s.id === id) + 1
@@ -230,11 +230,11 @@ export default function CalculatorTab({ store, setStore, colors, request }) {
   const page = request?.page || calc.page
   useEffect(() => { if (request?.page) update({ page: request.page, ...(request.functions ? { functions: [...request.functions, '', '', ''].slice(0, 4) } : {}), ...(request.surface ? { surface: request.surface } : {}) }) }, [request]) // eslint-disable-line react-hooks/exhaustive-deps
   const mine = calc.engine === 'mine'
-  const missing = useEngineCheck(store.project, mine)
+  const missing = useEngineCheck(store.files, mine)
   const needed = page === 'calculator' ? ['run'] : page === 'graphs3d' ? ['run', 'makeFunction2', 'drawGraph', calc.mode3d === 'contours' ? 'drawContours' : 'drawGraph3D'] : ['run', 'makeFunction', 'drawGraph']
   const gaps = needed.filter(n => missing.includes(n))
   const usingMine = mine && !gaps.length
-  const source = useMemo(() => usingMine ? store.project : REFERENCE, [usingMine, store.project])
+  const source = useMemo(() => usingMine ? store.files : REFERENCE, [usingMine, store.files])
   const canTrace = !usingMine || !missing.includes('drawTrace')
   return <section className="gr-calculator" aria-label="Calculator">
     <header className="gr-calc-bar">
@@ -243,13 +243,13 @@ export default function CalculatorTab({ store, setStore, colors, request }) {
       </div>
       <div className="gr-engine" role="group" aria-label="Which engine runs the calculator">
         <span className="gr-muted">Engine</span>
-        <button type="button" aria-pressed={mine} onClick={() => update({ engine: 'mine' })}>My grapher.js</button>
+        <button type="button" aria-pressed={mine} onClick={() => update({ engine: 'mine' })}>My code</button>
         <button type="button" aria-pressed={!mine} onClick={() => update({ engine: 'reference' })}>Reference</button>
       </div>
     </header>
     <p className={`gr-engine-note ${usingMine ? 'gr-engine-mine' : ''}`} role="status">
-      {usingMine ? 'Running your own grapher.js. Every answer and every pixel here comes from code you typed.'
-        : mine ? `Your grapher.js has no ${gaps.join(' or ')} yet (step ${Math.max(...gaps.map(g => NEEDS[g]))} adds it), so this page is using the reference engine.`
+      {usingMine ? 'Running your own project. Every answer and every pixel here comes from code you typed.'
+        : mine ? `Your project has no ${gaps.join(' or ')} yet (step ${Math.max(...gaps.map(g => NEEDS[g]))} adds it), so this page is using the reference engine.`
           : 'Running the reference engine: the same code as the lessons\' solutions.'}
     </p>
     {page === 'calculator' ? <CalculatorPage source={source} calc={calc} update={update} request={request} /> : page === 'graphs3d' ? <Graphs3DPage source={source} calc={calc} update={update} colors={colors} /> : <GraphsPage source={source} calc={calc} update={update} colors={colors} canTrace={canTrace} />}

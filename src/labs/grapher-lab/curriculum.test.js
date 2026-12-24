@@ -3,7 +3,28 @@
 import { describe, expect, it } from 'vitest'
 import { STEPS } from './curriculum.js'
 import { grade, runDirect, runProgram } from './runner-core.js'
-import { snapshot } from './project.js'
+import { referenceFiles, referenceSource, unexplainedLines } from './reference.js'
+import { checkProject } from './modules.js'
+
+// Steps written before every line had its own note. The masterclass rework (docs/plans/grapher-masterclass-plan.md,
+// phases B and C) explains their lines and takes them off this list; nothing may be added to it.
+const NOTES_PENDING = new Set([
+  'gr-place-value', 'gr-tokens', 'gr-trees', 'gr-evaluate', 'gr-reader', 'gr-parse-sums',
+  'gr-parse-products', 'gr-parentheses', 'gr-powers', 'gr-unary-minus', 'gr-calculate', 'gr-name-tokens',
+  'gr-constants', 'gr-variables', 'gr-calls', 'gr-implicit', 'gr-trig', 'gr-make-function',
+  'gr-define-variables', 'gr-define-functions', 'gr-ans', 'gr-screen-y', 'gr-axes', 'gr-nice-step',
+  'gr-ticks', 'gr-grid', 'gr-labels', 'gr-inverse-map', 'gr-sample', 'gr-plot',
+  'gr-gaps', 'gr-draw-graph', 'gr-pan', 'gr-zoom', 'gr-trace', 'gr-table',
+  'gr-sign-change', 'gr-bisection', 'gr-roots', 'gr-secant', 'gr-derivative', 'gr-tangent',
+  'gr-newton', 'gr-extrema', 'gr-intersections', 'gr-riemann', 'gr-draw-riemann', 'gr-trapezoid',
+  'gr-simpson', 'gr-area-function', 'gr-area-between', 'gr-to-text', 'gr-d-sums', 'gr-d-powers',
+  'gr-d-chain', 'gr-simplify', 'gr-derive', 'gr-param-sample', 'gr-draw-path', 'gr-parametric',
+  'gr-polar-coords', 'gr-polar', 'gr-two-variables', 'gr-edge-crossing', 'gr-cell', 'gr-implicit-curves',
+  'gr-space', 'gr-rotate-plane', 'gr-rotate-z', 'gr-rotate-x', 'gr-camera', 'gr-line3',
+  'gr-axes3', 'gr-orbit', 'gr-surface-grid', 'gr-wireframe', 'gr-faces', 'gr-painter',
+  'gr-height-colour', 'gr-cross', 'gr-normal', 'gr-light', 'gr-contours', 'gr-gradient',
+  'gr-graph3d', 'gr-split-args', 'gr-read-command', 'gr-run-commands', 'gr-cmd-solve',
+])
 
 const run = (source, calls) => { try { return runDirect(source, calls) } catch (error) { return calls.map(() => ({ ok: false, error: error.message })) } }
 
@@ -18,8 +39,12 @@ describe('Grapher Lab curriculum', () => {
 
   describe.each(STEPS.map((step, index) => [step.id, index]))('%s', (id, index) => {
     const step = STEPS[index]
-    const after = snapshot(STEPS, index + 1)
-    const before = snapshot(STEPS, index)
+    const after = referenceSource(index + 1)
+    const before = referenceSource(index)
+
+    it('has files whose imports and exports fit together', () => {
+      expect(checkProject(referenceFiles(index + 1)).map(p => p.message)).toEqual([])
+    })
 
     it('passes every check on the reference', () => {
       const results = run(after, step.checks.map(c => c.call))
@@ -39,6 +64,12 @@ describe('Grapher Lab curriculum', () => {
     it('runs its try-it calls', () => {
       const results = run(after, step.tryIt)
       results.forEach((result, i) => { if (!result.ok) expect(result.error, step.tryIt[i]).toMatch(/symbol|missing|Unexpected|Expected|know|differentiate/) })
+    })
+
+    it('explains every line it adds or changes', () => {
+      const missing = unexplainedLines(index)
+      if (NOTES_PENDING.has(id)) expect(missing.length, 'every line now has a note: take this step off NOTES_PENDING').toBeGreaterThan(0)
+      else expect(missing).toEqual([])
     })
 
     it('quotes explained lines from its own code', () => {
