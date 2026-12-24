@@ -543,3 +543,29 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
   .gr-graphs-page > .gr-fn-list { border-right: 0; border-bottom: 1px solid var(--app-line); max-height: 42vh; }
 }
 .gr-ws-steps-area .gr-lg-verdict { margin-bottom: 12px; max-width: 720px; }
+
+/* Comments in the code, CodeLens, and how a step connects */
+.gr-comments-toggle { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; color: var(--app-muted); cursor: pointer; }
+.gr-comments-toggle input { accent-color: var(--app-accent); width: 15px; height: 15px; }
+.gr-lens { margin: 14px 0 4px; }
+.gr-lab .gr-lens-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--app-line-strong); background: var(--app-panel); color: var(--app-text); font-weight: 600; font-size: 13px; }
+.gr-lab .gr-lens-toggle[aria-expanded=true] { border-color: var(--app-accent); color: var(--app-accent); }
+.gr-lens-read { margin-top: 10px; padding: 14px 16px; border: 1px solid var(--app-line); border-left: 4px solid var(--app-accent); border-radius: 10px; background: var(--app-sunk); font-size: 13.5px; color: var(--app-text); }
+.gr-lens-read h3 { margin: 0 0 6px; font-size: 15px; }
+.gr-lens-read p { margin: 0 0 10px; line-height: 1.5; }
+.gr-lens-facts { display: grid; gap: 8px; margin: 0 0 10px; }
+.gr-lens-facts > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; }
+.gr-lens-facts dt { font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--app-muted); padding-top: 2px; }
+.gr-lens-facts dd { margin: 0; line-height: 1.5; }
+.gr-lens-long { padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--app-warn) 12%, var(--app-panel)); border: 1px solid color-mix(in srgb, var(--app-warn) 40%, transparent); }
+.gr-lens-read details { margin: 0 0 12px; }
+.gr-lens-read summary { cursor: pointer; font-weight: 600; margin-bottom: 6px; }
+.gr-lens-go { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.gr-connect h3 { font-size: 14px; margin: 12px 0 6px; }
+.gr-connect-ideas, .gr-connect-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gr-connect-ideas li { padding: 10px 12px; border-radius: 10px; background: var(--app-sunk); border: 1px solid var(--app-line); }
+.gr-connect-ideas .gr-prose p { margin: 0 0 6px; }
+.gr-connect-ideas .gr-prose, .gr-connect-ideas .gr-prose * { font-size: 14px; line-height: 1.55; }
+.gr-connect-list li { font-size: 13.5px; color: var(--app-text); line-height: 1.6; }
+.gr-lab .gr-jump { padding: 0; border: 0; background: none; color: var(--app-accent); font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left; }
+.gr-lab .gr-jump:hover { text-decoration-thickness: 2px; }

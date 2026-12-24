@@ -1107,6 +1107,8 @@ class Interpreter {
         // Accessor in call position: invoke getter to get the function, then call it
         if (fn?.__kind === 'accessor') fn = fn.getter ? this._apply(fn.getter, [], thisVal, node, env) : undefined
         if (fn === undefined) fn = this._primitiveGet(thisVal, prop)
+      } else if (thisVal instanceof RegExp) {
+        fn = this._primitiveGet(thisVal, prop)
       } else if (typeof thisVal === 'object' && thisVal !== null) {
         fn = thisVal[prop] ?? this._primitiveGet(thisVal, prop)
       } else {
@@ -1399,8 +1401,22 @@ class Interpreter {
     return []
   }
 
+  // A plain JavaScript array (or null) as an array on the interpreter's heap.
+  _toHeapArray(items) {
+    if (items == null) return null
+    const ref = this.heap.allocate('Array', { length: 0 })
+    items.forEach((v, i) => this.heap.set(ref, String(i), v))
+    this.heap.set(ref, 'length', items.length)
+    return ref
+  }
+
   // Primitive property access (strings, numbers, arrays).
   _primitiveGet(value, prop) {
+    if (value instanceof RegExp) {
+      if (prop === 'test') return { __kind: 'native', name: 'RegExp.test', fn: (t, [s]) => t.test(String(s)) }
+      if (prop === 'exec') return { __kind: 'native', name: 'RegExp.exec', fn: (t, [s]) => this._toHeapArray(t.exec(String(s))) }
+      return value[prop]
+    }
     if (typeof value === 'string') {
       if (prop === 'length') return value.length
       if (prop === 'split')  return { __kind: 'native', name: 'String.split', fn: (t, [sep]) => {
@@ -1426,7 +1442,7 @@ class Interpreter {
       if (prop === 'replace')     return { __kind: 'native', name: 'String.replace',     fn: (t, [s, r]) => t.replace(s, r) }
       if (prop === 'replaceAll')  return { __kind: 'native', name: 'String.replaceAll',  fn: (t, [s, r]) => t.replaceAll(s, r) }
       if (prop === 'localeCompare') return { __kind: 'native', name: 'String.localeCompare', fn: (t, [s]) => t.localeCompare(s) }
-      if (prop === 'match')       return { __kind: 'native', name: 'String.match',       fn: (t, [r]) => t.match(r) }
+      if (prop === 'match')       return { __kind: 'native', name: 'String.match',       fn: (t, [r]) => this._toHeapArray(t.match(r)) }
       if (prop === 'charAt')   return { __kind: 'native', name: 'String.charAt',   fn: (t, [i]) => t.charAt(i) }
       if (prop === 'charCodeAt') return { __kind: 'native', name: 'String.charCodeAt', fn: (t, [i]) => t.charCodeAt(i) }
       if (!isNaN(prop))        return value[prop]
@@ -1454,6 +1470,7 @@ class Interpreter {
       if (prop === 'some')    return this._arrayMethod('some', value)
       if (prop === 'every')   return this._arrayMethod('every', value)
       if (prop === 'includes') return this._arrayMethod('includes', value)
+      if (prop === 'at')      return this._arrayMethod('at', value)
       if (prop === 'indexOf') return this._arrayMethod('indexOf', value)
       if (prop === 'join')    return this._arrayMethod('join', value)
       if (prop === 'slice')   return this._arrayMethod('slice', value)
@@ -1545,6 +1562,7 @@ class Interpreter {
           case 'some':    return cur.some((v, i) => callCb(args[0], [v, i, arrRef]))
           case 'every':   return cur.every((v, i) => callCb(args[0], [v, i, arrRef]))
           case 'includes': return cur.includes(args[0])
+          case 'at': { const i = Math.trunc(args[0] ?? 0); return cur[i < 0 ? cur.length + i : i] }
           case 'indexOf':  return cur.indexOf(args[0])
           case 'join':     return cur.map(v => v == null ? '' : String(v)).join(args[0] ?? ',')
           case 'slice':    return mkArr(cur.slice(args[0], args[1]))
@@ -1649,8 +1667,16 @@ class Interpreter {
       log:   native('Math.log',   (_, [x]) => Math.log(x)),
       log2:  native('Math.log2',  (_, [x]) => Math.log2(x)),
       random: native('Math.random', () => Math.random()),
+      // The rest of the standard one- and two-number functions, so maths programs step through too.
+      ...Object.fromEntries(['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh',
+        'exp', 'expm1', 'log10', 'log1p', 'cbrt', 'sign', 'trunc', 'fround', 'clz32']
+        .map(name => [name, native(`Math.${name}`, (_, [x]) => Math[name](x))])),
+      atan2: native('Math.atan2', (_, [y, x]) => Math.atan2(y, x)),
+      imul:  native('Math.imul',  (_, [a, b]) => Math.imul(a, b)),
+      hypot: native('Math.hypot', (_, args) => Math.hypot(...args)),
       PI:    Math.PI,
       E:     Math.E,
+      SQRT2: Math.SQRT2, SQRT1_2: Math.SQRT1_2, LN2: Math.LN2, LN10: Math.LN10, LOG2E: Math.LOG2E, LOG10E: Math.LOG10E,
     }, 'const')
 
     env.define('Number', {
@@ -1806,6 +1832,20 @@ class Interpreter {
         return ref
       }),
     }, 'const')
+
+    env.define('Boolean', native('Boolean', (_, [x]) => (isRef(x) ? true : Boolean(x))), 'const')
+    for (const kind of ['Error', 'TypeError', 'RangeError', 'SyntaxError']) {
+      env.define(kind, {
+        __kind: 'class', name: kind, __protoId: null, protoRef: null, superCls: null,
+        staticMethods: {},
+        __construct: native(`new ${kind}`, (_, [message]) => {
+          const ref = self.heap.allocate(kind, {})
+          self.heap.set(ref, 'name', kind)
+          self.heap.set(ref, 'message', message === undefined ? '' : String(message))
+          return ref
+        }),
+      }, 'const')
+    }
 
     env.define('Set', {
       __kind: 'class', name: 'Set', __protoId: null, protoRef: null, superCls: null,

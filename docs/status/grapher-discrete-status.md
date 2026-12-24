@@ -51,3 +51,27 @@ Plan: [../plans/grapher-discrete-plan.md](../plans/grapher-discrete-plan.md). Ow
 - Gaps:
   - Not reviewed with "My code" partway through the course. Each page names its missing function and the step that adds it, as the Phase P pages do.
   - The lesson pictures of Modules 44–45 were checked only by the curriculum tests' recording canvas, not looked at in a browser.
+
+## After Phase D: comments in the code, CodeLens and connections (2026-12-24, uncommitted)
+
+- **Comments in the code to type.** The "Write each line's note into the code as a comment" box is on by default, and its setting is saved as `codeComments`. Each line's explain note goes above that line as a `//` comment, wrapped at 64 characters, and Copy copies the comments too. The code is in `commented` in `lens.js`, and `CodePiece` in `index.jsx` uses it.
+- **CodeLens on every step.** "See this code run in CodeLens" opens a "Before you open it" panel: what it runs, which earlier functions it includes, what to watch for, and the whole program. "Open in CodeLens" passes the program over through `sendToCodeLens`, and CodeLens's back link returns to the step.
+  - `lensProgram` in `lens.js` builds the program: the `LAB_GIVES` stand-ins (view, canvas, a recording `ctx`), only the earlier functions the step needs, the step's own code with comments, and a `console.log` of one example.
+  - `lens-calls.js` maps steps to a shorter example call (`CALLS`) and lists the steps whose every example passes CodeLens's 25,000-event limit (`LONG`). Those steps show a note. `lens.test.js` runs every step's program under CodeLens's own limits, so a new step fails the test until it runs or is listed.
+- **Shared interpreter (`src/engines/js/interpreter/interpreter.js`), additive changes only:**
+  - the remaining `Math` functions and constants;
+  - `Boolean`;
+  - `Error`, `TypeError`, `RangeError` and `SyntaxError`;
+  - `Array.prototype.at`;
+  - RegExp `test` and `exec`, and `String.match` returning a real array.
+  - `npx vitest run src/engines/js src/labs/codelens` passed (315).
+- **Connections.** Each step ends with a "How this connects" card:
+  - `IDEAS` in `connections.js` holds 26 hand-written links of the same idea across subjects, for example De Morgan in logic and sets, Pascal and the binomial distribution, recurrence roots and ODE characteristic equations, and walks as matrix powers;
+  - "Builds on" and "Used again in" are worked out from the function names the code uses;
+  - `connections.test.js` checks that every link points at a real step.
+- **Checks:**
+  - grapher-lab suite with themeUse: 13 files, 3941 passed;
+  - typecheck clean;
+  - names:check found 0 undefined names.
+  - Browser, light 1600×1000 and dark 1200×800, on step `gr-gt-walks`: the comments appear and can be switched off, the connection jump works, and CodeLens loaded `gr-lg-eval` and ran it to the end (297 steps).
+  - The one page error, a localStorage SecurityError, comes from a sandboxed frame and appeared in earlier reviews too.
