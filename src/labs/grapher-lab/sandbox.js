@@ -30,7 +30,7 @@ onmessage = event => {
   try { out = new Function('ctx', 'canvas', 'colors', program)(ctx, { width, height }, colors) }
   catch (e) { error = (e && e.name && e.name !== 'Error' ? e.name + ': ' : '') + (e && e.message ? e.message : String(e)) }
   if (surface) bitmap = surface.transferToImageBitmap()
-  const message = { id, logs, results: out ? out.results : null, pictureError: out ? out.pictureError : null, error, bitmap }
+  const message = { id, logs, results: out ? out.results : null, pictureError: out ? out.pictureError : null, frames: out ? out.frames : null, error, bitmap }
   try { postMessage(message, bitmap ? [bitmap] : []) }
   catch (e) { postMessage({ id, logs, results: null, error: 'A result could not be sent back: ' + e.message }) }
 }`

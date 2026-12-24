@@ -32,7 +32,16 @@ function __recorder() {
     set(target, key, value) { target[key] = value; ops.push(['set', key, value]); return true },
   })
 }
-function record(draw) { const r = __recorder(); draw(r); return r.ops }`
+function record(draw) { const r = __recorder(); draw(r); return r.ops }
+// An animation is a list of pictures: animate(count, (ctx, i) => ...) draws frame i on its own
+// recorder, and the page plays the recorded frames back on a real canvas.
+const __frames = []
+function animate(count, draw) {
+  const n = Math.max(1, Math.min(240, Math.floor(count)))
+  __frames.length = 0
+  for (let i = 0; i < n; i++) { const r = __recorder(); draw(r, i); __frames.push(r.ops) }
+  return n
+}`
 
 /** The body of a program: project, then the picture (if any), then each call. */
 export function buildProgram(source, calls, picture = '') {
@@ -41,7 +50,7 @@ export function buildProgram(source, calls, picture = '') {
   // The project runs inside its own function so its names never leak between runs.
   // Every run gets a standard view: x from −10 to 10, y scaled to match the canvas's shape.
   const view = 'const view = { xmin: -10, xmax: 10, ymin: -6.25, ymax: 6.25, width: canvas.width, height: canvas.height }'
-  return `${PRELUDE}\nlet __pictureError = null\n${source}\n;${view}\n${draw}\nconst __results = [\n${runs.join(',\n')}\n]\nreturn { results: __results, pictureError: __pictureError }`
+  return `${PRELUDE}\nlet __pictureError = null\n${source}\n;${view}\n${draw}\nconst __results = [\n${runs.join(',\n')}\n]\nreturn { results: __results, pictureError: __pictureError, frames: __frames.length ? __frames : null }`
 }
 
 export const TEST_COLORS = { bg: '#fff', grid: '#e5e7eb', axis: '#6b7280', text: '#374151', ink: '#111827', curves: ['#2563eb', '#dc2626', '#16a34a', '#7c3aed', '#ea580c', '#0d9488'] }

@@ -16,6 +16,7 @@ import { CodeView, ProjectEditor } from './code.jsx'
 import { ValueView } from './values.jsx'
 import { Widget, useResolvedColors } from './widgets.jsx'
 import CalculatorTab from './Calculator.jsx'
+import FramePlayer from './animation.jsx'
 import ProblemsTab from './Problems.jsx'
 import ReviewTab, { pool } from './Review.jsx'
 import ToolkitTab from './Toolkit.jsx'
@@ -236,6 +237,7 @@ function FileBar({ store, setStore, active }) {
 function Workbench({ step, index, store, setStore, dark, pictureColors }) {
   const picture = useRef(null)
   const [pictureError, setPictureError] = useState(null)
+  const [frames, setFrames] = useState(null)
   const [entries, setEntries] = useState([])
   const [checks, setChecks] = useState(null)
   const [input, setInput] = useState('')
@@ -245,13 +247,14 @@ function Workbench({ step, index, store, setStore, dark, pictureColors }) {
   const log = useRef(null)
   const active = store.files[store.active] !== undefined ? store.active : Object.keys(store.files)[0]
   useEffect(() => { const file = firstFile(store.files, expandedOps(index)); if (file && store.files[file] !== undefined) setStore(s => ({ ...s, active: file })) }, [step.id]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { setEntries([]); setChecks(null); setConfirmReset(false); setNotice(null); setPictureError(null); if (step.picture && pictureColors) draw() }, [step.id, pictureColors]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setEntries([]); setChecks(null); setConfirmReset(false); setNotice(null); setPictureError(null); setFrames(null); if (step.picture && pictureColors) draw() }, [step.id, pictureColors]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { log.current?.scrollTo?.({ top: log.current.scrollHeight }) }, [entries, checks])
 
   const options = { picture: step.picture || '', colors: pictureColors }
   function show(response) {
     if (!step.picture) return
     setPictureError(response.error ? 'Nothing drawn: your code stopped first (see below).' : response.pictureError)
+    setFrames(response.error ? null : response.frames || null)
     const bitmap = response.bitmap, target = picture.current
     if (bitmap && target) { target.width = bitmap.width; target.height = bitmap.height; target.getContext('2d').drawImage(bitmap, 0, 0); bitmap.close?.() }
   }
@@ -302,7 +305,8 @@ function Workbench({ step, index, store, setStore, dark, pictureColors }) {
     </div>
     {notice && <p className="gr-notice" role="status">{notice}</p>}
     {step.picture && <div className="gr-picture">
-      <canvas ref={picture} width={1280} height={800} role="img" aria-label="The picture your code draws" />
+      {frames && <FramePlayer frames={frames} colors={pictureColors} />}
+      <canvas ref={picture} width={1280} height={800} role="img" aria-label="The picture your code draws" hidden={Boolean(frames)} />
       <div className="gr-picture-bar"><span className="gr-eyebrow">Your picture</span>{pictureError ? <span className="gr-error-text">The picture code stopped: {pictureError}</span> : <span className="gr-muted">Drawn by your code with this step's picture code.</span>}<button type="button" onClick={draw} disabled={busy}>↻ Redraw</button></div>
     </div>}
     <div className="gr-console" ref={log} aria-live="polite">

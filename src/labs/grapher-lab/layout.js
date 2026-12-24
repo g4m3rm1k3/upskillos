@@ -19,6 +19,8 @@ export const FILES = [
   ['multi.js', 'Multivariable calculus: partial derivatives, optimization, multiple integrals, vector fields.'],
   ['ode.js', 'Differential equations: slope fields, solvers, exact solutions, phase portraits.'],
   ['complex.js', 'Complex numbers, Euler\'s formula and Fourier series.'],
+  ['physics.js', 'Motion: bodies, forces, simulations and experiments.'],
+  ['geometry.js', 'Geometry: where lines and circles meet.'],
   ['commands.js', 'Calculator commands such as zeros, integral and solve.'],
 ]
 
@@ -35,11 +37,13 @@ const GROUPS = {
   'space.js': 'project rotate2 rotateZ rotateX toCamera line3 drawAxes3 dragCamera',
   'surfaces.js': 'surfaceGrid drawWireframe gridFaces faceDepth drawSurface heightColor drawContours gradient drawGraph3D',
   'commands.js': 'splitArgs COMMANDS readCommand',
+  'physics.js': 'body drift simulate gravity series drawSeries velocityAt landing averageVelocity peak range displacement distance motion launch circling ladderTop kinematics finalSpeed work kinetic escapeSpeed pathSpeed acceleration bounceTime pendulum period netForce secondLaw incline placeShape tensions collide noise experiment measureG measureCooling normalModes body3 gravity3 drawTrail3 forceFrom equilibrium inertia rollingAcceleration pullTowards springEnergy cromer dragForce rk4Motion gravityOf angularMomentum stringWave pluck forceFromText STEPPERS runSetup fitView',
+  'geometry.js': 'lineMeet circleLineMeet circlesMeet circleThrough',
   'ode.js': 'drawSlopeField eulerStep solveODE errorOf orderOf heunStep rk4Step drawSolution equilibria isSolution separable separableIVP linearSolution exponentialModel halfLife coolingModel coolingRate logistic rk4System spring charRoots amplitude trajectory classifyLinear linearize',
-  'complex.js': 'cmul ctext cabs carg fromPolar expSeries cexp complexEigen2 fourierCoefficients fourierSum harmonicResponse',
+  'complex.js': 'cmul ctext cabs carg fromPolar expSeries cexp complexEigen2 fourierCoefficients fourierSum harmonicResponse cdiv polyRoots',
   'multi.js': 'partials partialAt sliceX sliceY tangentPlane differential directionalDerivative rateAlong hessian jacobian newtonSystem criticalPoint classify gradientDescent lagrange doubleIntegral regionIntegral regionIntegralY polarIntegral changeOfVariables tripleIntegral sphericalIntegral drawField velocity lineIntegral curl2 potentialAt greenCircle flux divergence2 divergence3 curl3',
-  'matrix.js': 'add scale combine drawArrow dotProduct norm angleBetween projectOnto cross2 coordinates matVec column drawTransformed rotation stretch shear matMul transpose identity plotTransformed augment swapRows scaleRow addRowMultiple rowEchelon backSubstitute solveSystem rref rank nullSpace det2 determinant minor detByCofactors inverse cramer isInvertible unit isOrthonormal gramSchmidt qr leastSquares fitLine fitPolynomial eigenvalueOf powerIteration characteristic eigenvalues eigenvectorsFor diagonalize matPower singularValues',
-  'series.js': 'sequence drawSequence partialSums geometricSum termTest integralTest factorial ratioTest alternatingSum powerSeries radiusOfConvergence taylorCoefficients taylorPolynomial lagrangeBound taylorTable taylorText',
+  'matrix.js': 'add scale combine drawArrow dotProduct norm angleBetween projectOnto cross2 coordinates matVec column drawTransformed rotation stretch shear matMul transpose identity plotTransformed augment swapRows scaleRow addRowMultiple rowEchelon backSubstitute solveSystem rref rank nullSpace det2 determinant minor detByCofactors inverse cramer isInvertible unit isOrthonormal gramSchmidt qr leastSquares fitLine fitPolynomial eigenvalueOf powerIteration characteristic eigenvalues eigenvectorsFor diagonalize matPower singularValues pivotOn reduceSteps',
+  'series.js': 'sequence drawSequence partialSums geometricSum termTest integralTest factorial ratioTest alternatingSum powerSeries radiusOfConvergence taylorCoefficients taylorPolynomial lagrangeBound taylorTable taylorText sumOf toFraction toBase',
 }
 
 export const HOME = Object.fromEntries(Object.entries(GROUPS).flatMap(([file, names]) => names.split(' ').map(name => [name, file])))

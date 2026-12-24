@@ -5,14 +5,14 @@ import { N_DERIV, ZEROS, D, SOLVE, commands } from './commands.js'
 const M = 'More commands: the whole course on the Calculator page'
 
 const BASE = [N_DERIV, ZEROS, D, SOLVE]
-const ANTI = `  antiDeriv: (args, memory) => integrate(args[0], args[1]),`
-const TAYLOR = `  taylor: (args, memory) => taylorText(args[0], args[1], calculate(args[3] || '0', memory), calculate(args[2], memory)),`
-const MATRIX = `  det: (args, memory) => determinant(JSON.parse(args.join(','))),
+export const ANTI = `  antiDeriv: (args, memory) => integrate(args[0], args[1]),`
+export const TAYLOR = `  taylor: (args, memory) => taylorText(args[0], args[1], calculate(args[3] || '0', memory), calculate(args[2], memory)),`
+export const MATRIX = `  det: (args, memory) => determinant(JSON.parse(args.join(','))),
   inv: (args, memory) => inverse(JSON.parse(args.join(','))),
   eigVl: (args, memory) => eigenvalues(JSON.parse(args.join(','))),`
-const MULTI = `  grad: (args, memory) => gradient(makeFunction2(args[0], 'x', 'y', memory), calculate(args[1], memory), calculate(args[2], memory)),
+export const MULTI = `  grad: (args, memory) => gradient(makeFunction2(args[0], 'x', 'y', memory), calculate(args[1], memory), calculate(args[2], memory)),
   nInt2: (args, memory) => doubleIntegral(makeFunction2(args[0], 'x', 'y', memory), ...args.slice(1).map(a => calculate(a, memory))),`
-const ODE = `  odeSolve: (args, memory) => solveODE(rk4Step, makeFunction2(args[0], 'x', 'y', memory), calculate(args[1], memory), calculate(args[2], memory), calculate(args[3], memory), 200).at(-1)[1],`
+export const ODE = `  odeSolve: (args, memory) => solveODE(rk4Step, makeFunction2(args[0], 'x', 'y', memory), calculate(args[1], memory), calculate(args[2], memory), calculate(args[3], memory), 200).at(-1)[1],`
 
 export const moreCommands = [
   {

@@ -2,7 +2,9 @@
 // the screen maths of Module 4, in the console). Work by hand first, then check with the tool.
 // `open` says which page to open and what to put there.
 
-export const PROBLEMS = [
+import { PHYSICS_PROBLEMS } from './problems-physics.js'
+
+const CORE_PROBLEMS = [
   // Module 1
   { id: 'p-binary', module: 'Numbers and tokens', prompt: 'Read the binary numeral **110101** with Horner\'s rule, "times 2, plus the digit". Then check it in the calculator by typing the rule out: `((((1*2+1)*2+0)*2+1)*2+0)*2+1`.', answer: 53, open: { page: 'calculator', line: '((((1*2+1)*2+0)*2+1)*2+0)*2+1' } },
   { id: 'p-hex', module: 'Numbers and tokens', prompt: 'Hexadecimal (base 16) has digit values 0 to 15; F means 15. Read **2F** with "times 16, plus the digit".', answer: 47, open: { page: 'calculator', line: '2*16+15' } },
@@ -201,3 +203,6 @@ export const PROBLEMS = [
   { id: 'p-cmd-solve', module: 'The finished calculator', prompt: 'Solve $e^x = 3 - x$ with the solve command. 4 decimal places.', answer: 0.7920599, tolerance: 1e-4, open: { page: 'calculator', line: 'solve(e^x = 3 - x, x)' } },
   { id: 'p-cmd-d', module: 'The finished calculator', prompt: 'Use `d(x^3 sin(x), x)` to get the derivative formula, then evaluate it at x = 0. (By hand: the product rule.)', answer: 0, tolerance: 1e-9, open: { page: 'calculator', line: 'd(x^3 sin(x), x)' } },
 ]
+
+/** Every problem: the core sets, then the physics woven into the modules (problems-physics.js). */
+export const PROBLEMS = [...CORE_PROBLEMS, ...PHYSICS_PROBLEMS]

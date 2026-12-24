@@ -18,6 +18,10 @@ export const COMMAND_HELP = [
   { name: 'grad', usage: 'grad(f(x, y), x0, y0)', inputs: [3], example: 'grad(x^2 y, 2, 1)', does: 'Gradient vector at a point.' },
   { name: 'nInt2', usage: 'nInt2(f(x, y), xmin, xmax, ymin, ymax)', inputs: [5], example: 'nInt2(x^2 + y, 0, 1, 0, 2)', does: 'Double integral over a rectangle.' },
   { name: 'odeSolve', usage: 'odeSolve(slope in x and y, x0, y0, x1)', inputs: [4], example: 'odeSolve(x + y, 0, 0, 1)', does: 'Solves y′ = slope from y(x0) = y0 and gives y(x1), by RK4.' },
+  { name: 'sum', usage: 'sum(expression, variable, from, to)', inputs: [4], example: 'sum(k^2, k, 1, 10)', does: 'Adds the expression for every whole number from one limit to the other.' },
+  { name: 'frac', usage: 'frac(expression)', inputs: [1], example: 'frac(1/3 + 1/4)', does: 'The answer as an exact fraction, by continued fractions.' },
+  { name: 'base', usage: 'base(number, base)', inputs: [2], example: 'base(255, 16)', does: 'A whole number written in base 2 to 36.' },
+  { name: 'croots', usage: 'croots(polynomial, variable, degree)', inputs: [3], example: 'croots(x^3 - 1, x, 3)', does: 'Every root of a polynomial, complex ones included.' },
 ]
 const BY_NAME = Object.fromEntries(COMMAND_HELP.map(c => [c.name, c]))
 

@@ -236,6 +236,6 @@ Not reproduced: the reported "duplicate module title 19/35"; no two module or st
 
 Not done: a module-by-module audit for methods a problem uses that its lesson only describes. The method rung of each problem's hints and the worked solutions now teach those methods where they are used.
 
-## Next: physics by simulation (owner, 2026-12-24): planned in [grapher-physics-plan.md](grapher-physics-plan.md)
+## Physics by simulation (owner, 2026-12-24): built as Phase P, see [grapher-physics-plan.md](grapher-physics-plan.md) and [the status](../status/grapher-physics-status.md)
 
 The owner learned physics by deriving formulas algebraically, then met calculus later and wished they had come together. Idea: extend the calculator with a simulation engine (state, forces, a time step, drawing) and use it to derive the physics formulas from first principles while reteaching calculus through them, e.g. motion under constant force → integration, a spring → the second-order equation, orbits → vectors and systems. Write a plan before building; the open question is whether it is a new part of this lab, a sequel lab, or woven into the existing calculus modules.

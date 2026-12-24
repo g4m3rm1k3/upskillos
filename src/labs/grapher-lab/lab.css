@@ -471,3 +471,52 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .gr-help-examples li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
 .gr-help-examples li span { color: var(--app-muted); }
 .gr-help-examples code { font-size: 12px; color: var(--accent); overflow-wrap: anywhere; }
+
+/* Animation player: frames recorded by animate() in the learner's code, replayed here. */
+.gr-player { display: flex; flex-direction: column; gap: 6px; }
+.gr-picture canvas[hidden] { display: none; }
+.gr-picture .gr-player-bar { max-width: 464px; margin: 0 auto; width: 100%; }
+.gr-player-bar { display: flex; align-items: center; gap: 8px; }
+.gr-player-bar input[type=range] { flex: 1; accent-color: var(--accent); }
+.gr-lab .gr-player-bar button { width: 38px; padding: 4px 0; }
+.gr-player-bar .gr-muted { font: 12px var(--mono); min-width: 64px; text-align: right; }
+
+/* Calculator pages 1.4–1.6: Simulation, Geometry, Matrix */
+.gr-calc-bar .gr-doc-tabs { min-width: 0; flex: 0 1 auto; overflow-x: auto; scrollbar-width: thin; }
+.gr-lab .gr-calc-bar .gr-doc-tabs button { white-space: nowrap; }
+.gr-ws-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.gr-lab .gr-ws-presets button { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--app-line-strong); background: var(--app-bg); color: var(--app-text); font-size: 12.5px; }
+.gr-lab .gr-ws-presets button[aria-pressed=true] { background: var(--app-accent); border-color: var(--app-accent); color: var(--app-on-accent); }
+.gr-ws-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.gr-ws-grid label { min-width: 0; }
+.gr-ws-grid input { width: 100%; box-sizing: border-box; }
+.gr-ws-grid label, .gr-ws-select, .gr-ws-text { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--app-muted); }
+.gr-ws-select { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+.gr-ws-grid input, .gr-ws-select select, .gr-ws-text textarea { min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--app-line-strong); background: var(--app-bg); color: var(--app-text); font: 13px var(--mono); }
+.gr-ws-select select { font-family: inherit; flex: 1; max-width: 180px; }
+.gr-ws-text textarea { resize: vertical; line-height: 1.5; }
+.gr-ws-empty { width: 100%; max-width: 640px; display: grid; place-items: center; border: 1px dashed var(--app-line-strong); border-radius: 10px; color: var(--app-muted); }
+.gr-graph-area.gr-picture .gr-player { width: 100%; max-width: 900px; }
+.gr-ws-problems { margin: 0; padding: 8px 10px 8px 26px; border-radius: 8px; background: var(--app-sunk); color: var(--app-error); font-size: 12.5px; }
+.gr-ws-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+.gr-ws-list li { display: flex; gap: 8px; justify-content: space-between; border-bottom: 1px solid var(--app-line); padding-bottom: 3px; }
+.gr-ws-list strong { color: var(--app-text); white-space: nowrap; }
+.gr-ws-list span { font-family: var(--mono); color: var(--app-muted); text-align: right; }
+.gr-ws-facts { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--app-line); font-size: 13px; }
+.gr-ws-facts > div { display: flex; flex-direction: column; gap: 3px; font-family: var(--mono); }
+.gr-ws-facts strong { font-family: inherit; font-size: 12px; color: var(--app-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.gr-graph-area.gr-ws-steps-area { align-items: stretch; }
+.gr-ws-heading { margin: 0 0 10px; font-size: 15px; }
+.gr-ws-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; counter-reset: wsstep; }
+.gr-ws-steps li { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-panel); }
+.gr-ws-say { font-weight: 600; font-size: 13px; color: var(--app-text); }
+.gr-ws-matrix { border-collapse: collapse; font: 13px var(--mono); border-left: 2px solid var(--app-text); border-right: 2px solid var(--app-text); }
+.gr-ws-matrix td { padding: 2px 10px; text-align: right; color: var(--app-text); }
+.gr-calc-bar .gr-help-toggle, .gr-calc-bar .gr-engine { flex: none; }
+.gr-lab .gr-calc-bar .gr-help-toggle, .gr-lab .gr-calc-bar .gr-engine button { white-space: nowrap; }
+/* When the work area is narrow (help open on a small window), stack a page's panel above its picture. */
+.gr-calc-work { container-type: inline-size; }
+@container (max-width: 780px) {
+  .gr-graphs-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); overflow-y: auto; }
+  .gr-graphs-page > .gr-fn-list { border-right: 0; border-bottom: 1px solid var(--app-line); max-height: 42vh; }
+}

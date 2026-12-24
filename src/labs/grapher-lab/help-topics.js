@@ -1,7 +1,8 @@
 // The calculator's Help menu: a short lesson per feature, each with examples that load into the
 // calculator in one click. An example's `load` sets the calculator's state: `page` (calculator,
-// graphs, graphs3d), `lines` (Calculator history; `name:=number` lines become sliders on Graphs),
-// `functions` (up to four Graphs entries), `surface` and `mode3d` (surface or contours).
+// graphs, graphs3d, simulation, geometry, matrix), `lines` (Calculator history; `name:=number` lines
+// become sliders on Graphs), `functions` (up to four Graphs entries), `surface` and `mode3d` (surface
+// or contours), `sim` (a Simulation setup), `geometry` (the Geometry page's objects) and `matrix`.
 // help-topics.test.js runs every example on the reference engine, so a broken one fails a test.
 // This list grows with the lab: each new page or command adds its topic here.
 
@@ -63,6 +64,17 @@ export const HELP_TOPICS = [
     ],
   },
   {
+    id: 'extras', group: 'Calculator', title: 'Sums, fractions, bases and complex roots',
+    body: 'sum(k^2, k, 1, 10) adds the expression for k = 1, 2, …, 10: the Σ of a textbook. frac turns a decimal answer back into an exact fraction. base writes a whole number in binary (base 2), hexadecimal (base 16) or any base up to 36. croots finds every root of a polynomial, including complex ones such as ±i that never show on a graph; give the degree as the third input.',
+    examples: [
+      { label: 'Gauss\'s sum', explain: '1 + 2 + … + 100 = 100·101/2 = 5050.', load: { page: 'calculator', lines: ['sum(k, k, 1, 100)', '100*101/2'] } },
+      { label: 'A series that settles', explain: '1/1² + 1/2² + … gets close to π²/6 as the terms run on.', load: { page: 'calculator', lines: ['sum(1/k^2, k, 1, 1000)', 'pi^2/6'] } },
+      { label: 'Exact fractions', explain: '1/3 + 1/4 = 7/12, and 0.375 = 3/8.', load: { page: 'calculator', lines: ['frac(1/3 + 1/4)', 'frac(0.375)'] } },
+      { label: 'Binary and hex', explain: '13 is 1101 in binary; 255 is FF in hexadecimal, the largest two-digit hex number.', load: { page: 'calculator', lines: ['base(13, 2)', 'base(255, 16)'] } },
+      { label: 'Complex roots', explain: 'x² + 2x + 5 never crosses the axis, yet has roots −1 ± 2i. x³ − 1 has three cube roots of 1.', load: { page: 'calculator', lines: ['croots(x^2 + 2x + 5, x, 2)', 'croots(x^3 - 1, x, 3)'] } },
+    ],
+  },
+  {
     id: 'series', group: 'Calculus', title: 'Taylor polynomials',
     body: 'taylor(expression, x, n) is the polynomial of degree n that matches the function and its first n derivatives at 0 (or at a point you give as a fourth input). Near that point it is a very good copy; further away it drifts. Raising n makes the copy good for longer.',
     examples: [
@@ -77,6 +89,15 @@ export const HELP_TOPICS = [
       { label: 'Determinant', explain: '2·3 − 1·1 = 5.', load: { page: 'calculator', lines: ['det([[2, 1], [1, 3]])'] } },
       { label: 'Inverse', explain: 'For [[a, b], [c, d]], swap a and d, negate b and c, divide by the determinant.', load: { page: 'calculator', lines: ['inv([[4, 7], [2, 6]])'] } },
       { label: 'Eigenvalues', explain: 'They add to the trace (7) and multiply to the determinant (6): 1 and 6.', load: { page: 'calculator', lines: ['eigVl([[5, 2], [2, 2]])'] } },
+    ],
+  },
+  {
+    id: 'rowreduce', group: 'Linear algebra', title: 'Row reduction, step by step',
+    body: 'The Matrix page (1.6) reduces a matrix one row operation at a time: swap two rows, divide a row by its pivot, subtract a multiple of the pivot row from the others. Type an augmented matrix [A | b] and the last column of the reduced form is the solution. A square matrix also shows its rank, determinant, inverse and real eigenvalues.',
+    examples: [
+      { label: 'Solve three equations', explain: '2x + y − z = 8, −3x − y + 2z = −11, −2x + y + 2z = −3 reduce to x = 2, y = 3, z = −1.', load: { page: 'matrix', matrix: '2 1 -1 8\n-3 -1 2 -11\n-2 1 2 -3' } },
+      { label: 'A singular matrix', explain: 'The second row is twice the first: a row of zeros appears, the rank is 1 and there is no inverse.', load: { page: 'matrix', matrix: '1 2\n2 4' } },
+      { label: 'Inverse by row reduction', explain: 'Reduce [A | I]: the right half becomes A⁻¹.', load: { page: 'matrix', matrix: '4 7 1 0\n2 6 0 1' } },
     ],
   },
   {
@@ -131,6 +152,25 @@ export const HELP_TOPICS = [
       { label: 'Egg box', explain: 'sin x cos y: hills and hollows in a grid.', load: { page: 'graphs3d', surface: 'sin(x) cos(y)', mode3d: 'surface' } },
       { label: 'A bowl', explain: 'x² + y²: every level curve is a circle.', load: { page: 'graphs3d', surface: '(x^2 + y^2)/5', mode3d: 'surface' } },
       { label: 'A saddle as a map', explain: 'x² − y²: up one way, down the other. Its contours are hyperbolas.', load: { page: 'graphs3d', surface: '(x^2 - y^2)/5', mode3d: 'contours' } },
+    ],
+  },
+  {
+    id: 'simulation', group: 'Simulation', title: 'Simulating motion',
+    body: 'The Simulation page (1.4) moves a body by Newton\'s second law. Type its acceleration, force ÷ mass, in terms of t, x, y and the velocity vx, vy; give where it starts and how fast; pick a stepper. Euler is simplest but gains energy, Euler–Cromer keeps orbits and springs steady, RK4 is the most accurate. Names defined on the Calculator page, such as k:=4, can be used in the formulas.',
+    examples: [
+      { label: 'A thrown ball', explain: 'a = (0, −9.8): it rises to 10²/(2·9.8) ≈ 5.1 m.', load: { page: 'simulation', sim: { ax: '0', ay: '-9.8', x: '0', y: '0', vx: '8', vy: '10', dt: '0.01', time: '2.1', method: 'rk4', plot: 'path' } } },
+      { label: 'A spring with your own k', explain: 'a = −kx. Change k on the Calculator page and the period 2π/√k changes.', load: { page: 'simulation', lines: ['k:=9'], sim: { ax: '-k x', ay: '0', x: '2', y: '0', vx: '0', vy: '0', dt: '0.01', time: '6', method: 'rk4', plot: 'x' } } },
+      { label: 'Euler spirals out of orbit', explain: 'The same orbit as RK4 gives, stepped by Euler: each lap it gains energy and drifts outward.', load: { page: 'simulation', sim: { ax: '-x/(x^2+y^2)^1.5', ay: '-y/(x^2+y^2)^1.5', x: '1', y: '0', vx: '0', vy: '1', dt: '0.02', time: '20', method: 'euler', plot: 'path' } } },
+      { label: 'Speed with air resistance', explain: 'Falling from rest with drag ∝ speed², the speed levels off at the terminal speed √(9.8/0.1) ≈ 9.9.', load: { page: 'simulation', sim: { ax: '0', ay: '-9.8-0.1*vy*sqrt(vx^2+vy^2)', x: '0', y: '0', vx: '0', vy: '0', dt: '0.01', time: '5', method: 'rk4', plot: 'speed' } } },
+    ],
+  },
+  {
+    id: 'geometry', group: 'Geometry', title: 'Points, lines and circles',
+    body: 'The Geometry page (1.5) draws points, lines and circles from short definitions, one per line, and circles every place two of them meet. A line through A and B is line(A, B); a circle is circle(centre, radius) or circle(A, B, C) through three points. Coordinates can be calculations, and names from the Calculator page work inside them.',
+    examples: [
+      { label: 'Two circles meet', explain: 'Radius 5 around (0, 0) and around (6, 0): they cross at (3, ±4).', load: { page: 'geometry', geometry: 'A = (0, 0)\nB = (6, 0)\nc = circle(A, 5)\nd = circle(B, 5)' } },
+      { label: 'The circle through three points', explain: 'Every triangle has one: its centre is equally far from all three corners.', load: { page: 'geometry', geometry: 'A = (-4, -1)\nB = (5, 0)\nC = (1, 4)\nk = circle(A, B, C)\nAB = line(A, B)' } },
+      { label: 'A tangent line', explain: 'y = 3 just touches the circle of radius 3: one meeting point instead of two.', load: { page: 'geometry', geometry: 'O = (0, 0)\nc = circle(O, 3)\nT = line((-5, 3), (5, 3))\nS = line((-5, -1), (5, 2))' } },
     ],
   },
 ]

@@ -3,9 +3,11 @@
 //   hints[1]  the method: which rule or picture to use, and the first move,
 //   solution  the whole working by hand, ending in the answer.
 // The learner opens them one at a time on the Problems tab. Text is Markdown with $…$ maths.
+import { PHYSICS_SOLUTIONS } from './solutions-physics.js'
+
 const t = String.raw
 
-export const SOLUTIONS = {
+const CORE_SOLUTIONS = {
   // 1 Numbers and tokens
   'p-binary': {
     hints: [t`Read the digits from the left, keeping a running total.`, t`Start with the first digit, 1. For each next digit: total × 2, then add the digit.`],
@@ -704,3 +706,6 @@ From the first equation A = (−5.3 − 5C)/4. Into the second: $-6.625 - 6.25C 
     solution: t`$(\lambda - 2)(\lambda - 5) = 0$. Larger: **5**.`,
   },
 }
+
+/** Help for every problem: the core sets, then the physics (solutions-physics.js). */
+export const SOLUTIONS = { ...CORE_SOLUTIONS, ...PHYSICS_SOLUTIONS }

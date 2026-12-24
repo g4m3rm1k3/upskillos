@@ -1,6 +1,6 @@
 # Grapher Lab, Phase P: physics woven in, and one calculator for everything
 
-Status: **plan, not started** (2026-12-24). Builds on [grapher-masterclass-plan.md](grapher-masterclass-plan.md) (35 modules, 260 steps, Phase I complete).
+Status: **built** (2026-12-24), all phases P0–P9; where each piece lives is in [the status doc](../status/grapher-physics-status.md). Builds on [grapher-masterclass-plan.md](grapher-masterclass-plan.md) (35 modules, 260 steps, Phase I complete).
 
 ## What the owner asked for
 

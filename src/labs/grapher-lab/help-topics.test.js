@@ -4,12 +4,14 @@
 import { describe, expect, it } from 'vitest'
 import { STEPS } from './curriculum.js'
 import { referenceSource } from './reference.js'
-import { loadFunctions } from './runner-core.js'
+import { loadFunctions, runProgram } from './runner-core.js'
 import { readGraphEntry, usageProblem } from './help.js'
 import { HELP_GROUPS, HELP_TOPICS } from './help-topics.js'
+import { GEOMETRY_CALLS, SIM_CALLS, SIM_START, geometryPicture, matrixCalls, readGeometry, readMatrix, simulationPicture } from './workshop-pages.js'
 
-const { run } = loadFunctions(referenceSource(STEPS.length), ['run'])
-const PAGES = ['calculator', 'graphs', 'graphs3d']
+const SOURCE = referenceSource(STEPS.length)
+const { run } = loadFunctions(SOURCE, ['run'])
+const PAGES = ['calculator', 'graphs', 'graphs3d', 'simulation', 'geometry', 'matrix']
 const examples = HELP_TOPICS.flatMap(topic => topic.examples.map(ex => [`${topic.title}: ${ex.label}`, topic, ex]))
 // Lines whose point is that the answer is undefined.
 const UNDEFINED_ON_PURPOSE = new Set(['g(-5)'])
@@ -50,6 +52,26 @@ describe('Help topics', () => {
     }
     if (load.surface) expect(Number.isFinite(at({}, load.surface, 0.7, 0.3, 0))).toBe(true)
     if (load.mode3d) expect(['surface', 'contours']).toContain(load.mode3d)
+    if (load.sim) {
+      expect(Object.keys(load.sim).sort()).toEqual(Object.keys(SIM_START).sort())
+      const out = runProgram(SOURCE, SIM_CALLS, simulationPicture(load.sim, load.lines || []))
+      expect(out.pictureError).toBe(null)
+      expect(out.results[0].value).toBe(null)
+      expect(out.frames.length).toBeGreaterThan(10)
+    }
+    if (load.geometry) {
+      const { objects, errors } = readGeometry(load.geometry)
+      expect(errors).toEqual([])
+      const out = runProgram(SOURCE, GEOMETRY_CALLS, geometryPicture(objects, load.lines || []))
+      expect(out.pictureError).toBe(null)
+      expect(out.results[0].value).toEqual([])
+      expect(out.results[1].value.some(m => m.points.length)).toBe(true)
+    }
+    if (load.matrix) {
+      const { matrix, error } = readMatrix(load.matrix)
+      expect(error).toBeUndefined()
+      expect(runProgram(SOURCE, matrixCalls(matrix)).results[0].ok).toBe(true)
+    }
   })
 
   it('the curves topic shows each kind of entry', () => {

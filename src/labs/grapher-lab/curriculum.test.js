@@ -23,6 +23,11 @@ describe('Grapher Lab curriculum', () => {
     }
   })
 
+  it('defines every top-level name once in the finished project', () => {
+    const names = Object.values(referenceFiles(STEPS.length)).flatMap(text => [...text.matchAll(/^(?:export\s+)?(?:function\s+|const\s+)([A-Za-z_$][\w$]*)/gm)].map(m => m[1]))
+    expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
+  })
+
   it('opens reworked modules with recall and closes them with explain it back', () => {
     MODULES.forEach((module, m) => {
       const steps = STEPS.filter(s => s.module === module)

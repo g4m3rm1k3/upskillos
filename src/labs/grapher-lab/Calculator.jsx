@@ -10,6 +10,7 @@ import { PICTURE, loadFunctions } from './runner-core.js'
 import { runInSandbox } from './sandbox.js'
 import { fmtNumber, literal } from './values.jsx'
 import { HELP_GROUPS, HELP_TOPICS } from './help-topics.js'
+import { GeometryPage, MatrixPage, SimulationPage } from './WorkshopPages.jsx'
 import { COMMAND_HELP, errorNote, normalizeLine, readGraphEntry, sliderLines, usageProblem, valueNote } from './help.js'
 
 const REFERENCE = referenceFiles(STEPS.length)
@@ -18,13 +19,15 @@ const START_CAMERA = { turn: -0.6, tilt: 0.55 }
 const START_VIEW = { xmin: -10, xmax: 10, ymin: -6.25, ymax: 6.25, ...PICTURE }
 const stepOf = id => STEPS.findIndex(s => s.id === id) + 1
 const definedAt = name => STEPS.findIndex(s => s.code.some(op => (op.append ?? op.code ?? '').includes(`function ${name}(`))) + 1
+const PAGES = [['calculator', '1.1 Calculator'], ['graphs', '1.2 Graphs'], ['graphs3d', '1.3 3D Graphs'], ['simulation', '1.4 Simulation'], ['geometry', '1.5 Geometry'], ['matrix', '1.6 Matrix']]
 const PLOTTERS = { implicit: 'plotImplicit', inequality: 'plotImplicit', polar: 'plotPolar', parametric: 'plotParametric', slopefield: 'drawSlopeField' }
 const PLOTTER_STEP = Object.fromEntries(Object.values(PLOTTERS).map(name => [name, definedAt(name)]))
-const NEEDS = { run: stepOf('gr-define-variables'), makeFunction: stepOf('gr-make-function'), drawGraph: stepOf('gr-draw-graph'), drawTrace: stepOf('gr-trace'), makeFunction2: stepOf('gr-two-variables'), drawContours: stepOf('gr-contours'), drawGraph3D: stepOf('gr-graph3d') }
+const NEEDS = { run: stepOf('gr-define-variables'), makeFunction: stepOf('gr-make-function'), drawGraph: stepOf('gr-draw-graph'), drawTrace: stepOf('gr-trace'), makeFunction2: stepOf('gr-two-variables'), drawContours: stepOf('gr-contours'), drawGraph3D: stepOf('gr-graph3d'), runSetup: definedAt('runSetup'), fitView: definedAt('fitView'), circleThrough: definedAt('circleThrough'), reduceSteps: definedAt('reduceSteps') }
 
 const show = v => v === null ? 'undefined' : typeof v === 'number' && Number.isNaN(v) ? 'undefined' : typeof v === 'number' ? fmtNumber(Number(v.toPrecision(10)))
   : typeof v === 'string' ? v
     : Array.isArray(v) && v.every(x => typeof x === 'number') ? `{${v.map(x => fmtNumber(Number(x.toPrecision(10)))).join(', ')}}`
+      : Array.isArray(v) && v.length && v.every(x => typeof x === 'string') ? `{${v.join(', ')}}`
       : literal(v)
 
 /** Which of the calculator's functions the learner's project defines. */
@@ -337,7 +340,7 @@ function HelpPanel({ topicId, onTopic, onLoad, onClose }) {
       <p>{topic.body}</p>
       <ul className="gr-help-examples">{topic.examples.map(ex => <li key={ex.label}>
         <div><strong>{ex.label}</strong><span>{ex.explain}</span>
-          <code>{[...(ex.load.lines || []), ...(ex.load.functions || []), ...(ex.load.surface ? [`z = ${ex.load.surface}`] : [])].join('   ·   ')}</code></div>
+          <code>{[...(ex.load.lines || []), ...(ex.load.functions || []), ...(ex.load.surface ? [`z = ${ex.load.surface}`] : []), ...(ex.load.sim ? [`a = (${ex.load.sim.ax}, ${ex.load.sim.ay})`, `start (${ex.load.sim.x}, ${ex.load.sim.y}) moving (${ex.load.sim.vx}, ${ex.load.sim.vy})`] : []), ...(ex.load.geometry ? ex.load.geometry.split('\n') : []), ...(ex.load.matrix ? [ex.load.matrix.split('\n').join(' ; ')] : [])].join('   ·   ')}</code></div>
         <button type="button" className="gr-primary" onClick={() => onLoad(ex.load)} aria-label={`Load example: ${ex.label}`}>Load</button>
       </li>)}</ul>
       <footer className="gr-help-nav">
@@ -357,11 +360,11 @@ export default function CalculatorTab({ store, setStore, colors, request }) {
   // Loading an example replaces what it names and remounts the page, so its view and entry line start fresh.
   const [loadKey, setLoadKey] = useState(0)
   const load = example => {
-    update({ page: example.page, ...(example.lines || example.page === 'calculator' ? { lines: example.lines || [] } : {}), ...(example.functions ? { functions: [...example.functions, '', '', ''].slice(0, 4) } : {}), ...(example.surface ? { surface: example.surface } : {}), ...(example.mode3d ? { mode3d: example.mode3d } : {}) })
+    update({ page: example.page, ...(example.lines || example.page === 'calculator' ? { lines: example.lines || [] } : {}), ...(example.functions ? { functions: [...example.functions, '', '', ''].slice(0, 4) } : {}), ...(example.surface ? { surface: example.surface } : {}), ...(example.mode3d ? { mode3d: example.mode3d } : {}), ...(example.sim ? { sim: example.sim } : {}), ...(example.geometry ? { geometry: example.geometry } : {}), ...(example.matrix ? { matrix: example.matrix } : {}) })
     setLoadKey(k => k + 1)
   }
   const missing = useEngineCheck(store.files, mine)
-  const needed = page === 'calculator' ? ['run'] : page === 'graphs3d' ? ['run', 'makeFunction2', 'drawGraph', calc.mode3d === 'contours' ? 'drawContours' : 'drawGraph3D'] : ['run', 'makeFunction', 'drawGraph']
+  const needed = { calculator: ['run'], graphs3d: ['run', 'makeFunction2', 'drawGraph', calc.mode3d === 'contours' ? 'drawContours' : 'drawGraph3D'], simulation: ['run', 'runSetup', 'fitView'], geometry: ['run', 'circleThrough'], matrix: ['reduceSteps'] }[page] || ['run', 'makeFunction', 'drawGraph']
   const gaps = needed.filter(n => missing.includes(n))
   const usingMine = mine && !gaps.length
   const source = useMemo(() => usingMine ? store.files : REFERENCE, [usingMine, store.files])
@@ -369,7 +372,7 @@ export default function CalculatorTab({ store, setStore, colors, request }) {
   return <section className="gr-calculator" aria-label="Calculator">
     <header className="gr-calc-bar">
       <div className="gr-doc-tabs" role="tablist" aria-label="Pages">
-        {[['calculator', '1.1 Calculator'], ['graphs', '1.2 Graphs'], ['graphs3d', '1.3 3D Graphs']].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={page === id} onClick={() => update({ page: id })}>{label}</button>)}
+        {PAGES.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={page === id} onClick={() => update({ page: id })}>{label}</button>)}
       </div>
       <button type="button" className="gr-help-toggle" aria-pressed={!!calc.help} onClick={() => update({ help: !calc.help })}>? Help</button>
       <div className="gr-engine" role="group" aria-label="Which engine runs the calculator">
@@ -385,7 +388,12 @@ export default function CalculatorTab({ store, setStore, colors, request }) {
     </p>
     <div className={`gr-calc-body ${calc.help ? 'gr-with-help' : ''}`}>
       <div className="gr-calc-work">
-        {page === 'calculator' ? <CalculatorPage key={loadKey} source={source} calc={calc} update={update} request={request} /> : page === 'graphs3d' ? <Graphs3DPage key={loadKey} source={source} calc={calc} update={update} colors={colors} /> : <GraphsPage key={loadKey} source={source} calc={calc} update={update} colors={colors} canTrace={canTrace} />}
+        {page === 'calculator' ? <CalculatorPage key={loadKey} source={source} calc={calc} update={update} request={request} />
+          : page === 'graphs3d' ? <Graphs3DPage key={loadKey} source={source} calc={calc} update={update} colors={colors} />
+            : page === 'simulation' ? <SimulationPage key={loadKey} source={source} calc={calc} update={update} colors={colors} />
+              : page === 'geometry' ? <GeometryPage key={loadKey} source={source} calc={calc} update={update} colors={colors} />
+                : page === 'matrix' ? <MatrixPage key={loadKey} source={source} calc={calc} update={update} />
+                  : <GraphsPage key={loadKey} source={source} calc={calc} update={update} colors={colors} canTrace={canTrace} />}
       </div>
       {calc.help && <HelpPanel topicId={calc.helpTopic} onTopic={id => update({ helpTopic: id })} onLoad={load} onClose={() => update({ help: false })} />}
     </div>

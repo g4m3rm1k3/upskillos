@@ -34,7 +34,24 @@ import { exactOde } from './steps/exact-ode.js'
 import { systemsOde } from './steps/systems-ode.js'
 import { capstone } from './steps/capstone.js'
 import { moreCommands } from './steps/more-commands.js'
+import { workshop } from './steps/workshop.js'
+import { extras } from './steps/extras.js'
 import { commandSteps } from './steps/commands.js'
+import { numericalPhysics, exactOdePhysics, systemsOdePhysics, capstonePhysics } from './steps/physics-orbits.js'
+import { spacePhysics, partialsPhysics, optimizationPhysics, multiplePhysics, fieldsPhysics } from './steps/physics-space.js'
+import { vectorsPhysics, transformationsPhysics, systemsPhysics, determinantsPhysics, leastSquaresPhysics, eigenPhysics } from './steps/physics-forces.js'
+import { integralsPhysics, applicationsPhysics, curveCalculusPhysics, sequencesPhysics, taylorPhysics } from './steps/physics-energy.js'
+import { shapePhysics, areasPhysics, exactPhysics, curvesPhysics, implicitPhysics } from './steps/physics-throw.js'
+import { planePhysics, functionsPhysics, slopesPhysics, limitsPhysics } from './steps/physics-motion.js'
 
-export const STEPS = [...numbers, ...parser, ...names, ...plane, ...functions, ...slopes, ...limits, ...shape, ...areas, ...exact, ...curves, ...implicit, ...integrals, ...applications, ...curveCalculus, ...sequences, ...taylor, ...vectorsLA, ...transformations, ...systems, ...determinants, ...leastSquaresSteps, ...eigen, ...space, ...surfaces, ...partials, ...optimization, ...multipleIntegrals, ...vectorFields, ...numericalOde, ...exactOde, ...systemsOde, ...capstone, ...commandSteps, ...moreCommands]
+// Phase P: physics steps sit inside a module, just before its closing (explain-it-back) step.
+const weave = (steps, physics) => [...steps.slice(0, -1), ...physics, steps.at(-1)]
+// When the physics needs the closing step's own function, it goes after it, and the module's
+// explain-it-back question moves to the new last step.
+const weaveAfter = (steps, physics) => {
+  const { explainBack, ...closing } = steps.at(-1)
+  return [...steps.slice(0, -1), closing, ...physics.slice(0, -1), { ...physics.at(-1), explainBack }]
+}
+
+export const STEPS = [...numbers, ...parser, ...names, ...weave(plane, planePhysics), ...weave(functions, functionsPhysics), ...weave(slopes, slopesPhysics), ...weave(limits, limitsPhysics), ...weave(shape, shapePhysics), ...weave(areas, areasPhysics), ...weaveAfter(exact, exactPhysics), ...weave(curves, curvesPhysics), ...weave(implicit, implicitPhysics), ...weave(integrals, integralsPhysics), ...weave(applications, applicationsPhysics), ...weave(curveCalculus, curveCalculusPhysics), ...weave(sequences, sequencesPhysics), ...weave(taylor, taylorPhysics), ...weave(vectorsLA, vectorsPhysics), ...weave(transformations, transformationsPhysics), ...weave(systems, systemsPhysics), ...weave(determinants, determinantsPhysics), ...weave(leastSquaresSteps, leastSquaresPhysics), ...weave(eigen, eigenPhysics), ...weave(space, spacePhysics), ...surfaces, ...weave(partials, partialsPhysics), ...weave(optimization, optimizationPhysics), ...weave(multipleIntegrals, multiplePhysics), ...weave(vectorFields, fieldsPhysics), ...weave(numericalOde, numericalPhysics), ...weave(exactOde, exactOdePhysics), ...weave(systemsOde, systemsOdePhysics), ...weave(capstone, capstonePhysics), ...commandSteps, ...moreCommands, ...workshop, ...extras]
 export const MODULES = [...new Set(STEPS.map(step => step.module))]

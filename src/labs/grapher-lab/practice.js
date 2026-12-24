@@ -5,6 +5,7 @@
 import { MODULES } from './curriculum.js'
 import { fmt, frac, pn, poly } from './practice-core.js'
 import { TOOLKIT_GENERATORS } from './toolkit.js'
+import { PHYSICS_GENERATORS } from './practice-physics.js'
 
 const t = String.raw
 const M = n => MODULES[n - 1]
@@ -14,7 +15,7 @@ const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10]]
 const STD = [[0, 1, 0], [30, Math.sqrt(3) / 2, 0.5], [45, Math.SQRT1_2, Math.SQRT1_2], [60, 0.5, Math.sqrt(3) / 2], [90, 0, 1], [120, -0.5, Math.sqrt(3) / 2], [135, -Math.SQRT1_2, Math.SQRT1_2], [150, -Math.sqrt(3) / 2, 0.5], [180, -1, 0], [240, -0.5, -Math.sqrt(3) / 2], [300, 0.5, -Math.sqrt(3) / 2]]
 const mat = A => `[${A.map(r => `[${r.join(', ')}]`).join(', ')}]`
 
-export const MODULE_GENERATORS = [
+const CORE_GENERATORS = [
   { id: 'g-binary', module: M(1), title: 'Read a binary numeral',
     make(r) {
       const n = r.int(33, 255), bits = n.toString(2)
@@ -371,4 +372,7 @@ export const MODULE_GENERATORS = [
 ]
 
 /** Everything the Review tab can ask: the toolkit skills first, then the modules. */
+/** Every module generator: the core ones, then the physics, workshop and extras (practice-physics.js). */
+export const MODULE_GENERATORS = [...CORE_GENERATORS, ...PHYSICS_GENERATORS]
+
 export const ALL_GENERATORS = [...TOOLKIT_GENERATORS, ...MODULE_GENERATORS]

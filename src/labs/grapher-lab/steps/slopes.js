@@ -58,7 +58,7 @@ for (const [x, y] of table(f, -6, 1, 13)) dot(ctx, toScreenX(x, view), toScreenY
     math: [
       'A **root** (or zero) of f is an x with f(x) = 0: where the graph meets the x-axis.',
       'The **intermediate value theorem** says: if f is continuous (no breaks) on [a, b], and f(a) and f(b) have opposite signs, then f has a root between a and b. You cannot get from below the axis to above it without crossing.',
-      'A sign change is when f(a) × f(b) < 0: a negative times a positive. But "continuous" matters. tan(x) changes sign across its asymptotes without ever being 0 there. We will catch those false roots in step 45.',
+      'A sign change is when f(a) × f(b) < 0: a negative times a positive. But "continuous" matters. tan(x) changes sign across its asymptotes without ever being 0 there. We will catch those false roots later in this module, when we find all the roots.',
     ],
     notation: [{ tex: t`f(a)\,f(b) < 0 \ \text{and}\ f \text{ continuous} \;\Rightarrow\; f(c) = 0 \text{ for some } c \in (a, b)`, say: 'The intermediate value theorem.' }],
     predict: { question: 'Scanning x² − 2 from −3 to 3 in steps of 1, which intervals show a sign change?', answer: 'Values 7, 2, −1, −2, −1, 2, 7: sign changes on [−2, −1] and [1, 2], trapping −√2 and √2.' },
