@@ -204,5 +204,6 @@ Each phase ends with tests, a browser pass, and a push to main.
 | F2 | done 2026-12-24: module Optimization in several variables (6 steps: jacobian, newtonSystem (uses solveSystem), criticalPoint, classify (second derivative test), gradientDescent, lagrange) and 4 problems |
 | F3 | done 2026-12-24: module Multiple integrals (7 steps: doubleIntegral, regionIntegral, regionIntegralY, polarIntegral, changeOfVariables (det of jacobian), tripleIntegral, sphericalIntegral) and 4 problems |
 | F4 | done 2026-12-24: module Vector fields and the big theorems (7 steps: drawField, velocity/lineIntegral, curl2, potentialAt, greenCircle, flux/divergence2, divergence3/curl3) and 4 problems. Part 5 complete |
-| G | next: Part 6 differential equations in a new ode.js (slope fields, Euler, RK4, separable and linear equations checked against RK4, models, second order, systems and phase portraits with eigenvalues) |
+| G1 | done 2026-12-24: module Slope fields and numerical solutions (7 steps, opens ode.js: drawSlopeField, eulerStep/solveODE, errorOf/orderOf, heunStep, rk4Step, drawSolution, equilibria) and 4 problems |
+| G2 | next: exact first-order solutions and models (separable via integrate, checking a solution, linear with integrating factor, growth/decay, cooling, logistic, all checked against RK4); then G3 second-order equations, systems and phase portraits |
 | H | not started |
