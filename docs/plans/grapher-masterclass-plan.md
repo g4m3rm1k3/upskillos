@@ -194,5 +194,6 @@ Each phase ends with tests, a browser pass, and a push to main.
 | D3 | done 2026-12-24: new module Calculus on parametric and polar curves (7 steps: parametric slope, cycloid tangent, parametric length, surveyor's area formula, polar slope, polar area, polar length) and 4 problems |
 | D4 | done 2026-12-24: new file series.js and module Sequences and series (8 steps: sequence, drawSequence, partial sums, geometric sum, term test, integral test, ratio test with factorial, alternating series with error bound) and 4 problems |
 | D5 | done 2026-12-24: new module Power series and Taylor polynomials (7 steps: powerSeries, radius of convergence, Taylor coefficients by repeated derive, Taylor polynomial picture, Lagrange bound, inside/outside the radius, taylorText that reads back). Part 3 complete. Commands for the new tools (antiderivative, taylor, …) wait for a module after The finished calculator, because COMMANDS is built there |
-| E | next: Part 4, linear algebra in a new matrix.js |
+| E1 | done 2026-12-24: new file matrix.js and module Vectors and linear combinations (8 steps: add/scale, combine, drawArrow, dotProduct/norm, angle, projection, cross2, coordinates by Cramer) and 4 problems |
+| E2 | next: matrices as transformations of the plane (matVec, drawn grid, composition = matMul) |
 | F–H | not started |
