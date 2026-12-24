@@ -1,5 +1,5 @@
 // Part 3 opens: Antiderivatives. The calculator learns to integrate exactly, one rule at a time, each
-// rule the reverse of a derivative rule from Module 8, and every answer checked by differentiating it back.
+// rule the reverse of a derivative rule from Module 10, and every answer checked by differentiating it back.
 // Each step adds 3–15 lines. Checks pass on the reference after the step and fail before it.
 const t = String.raw
 const M = 'Antiderivatives: integrating exactly'
@@ -63,7 +63,7 @@ export const integrals = [
 }` }],
     explain: [
       { code: 'function isAntiderivative(F, f, v) {', meaning: 'Is the formula F an antiderivative of f, with respect to the variable v? Both are text, such as "x^3/3" and "x^2".' },
-      { code: '  const dF = derive(F, v)', meaning: 'Differentiate the candidate exactly, with Module 8\'s derive.' },
+      { code: '  const dF = derive(F, v)', meaning: 'Differentiate the candidate exactly, with Module 10\'s derive.' },
       { code: '  for (const x of [0.3, 0.7, 1.1, 1.9, 2.6]) {', meaning: 'Compare at five scattered, positive points. Two different formulas almost never agree at all five.' },
       { code: '    const scope = {}', meaning: 'A fresh scope for this point.' },
       { code: '    scope[v] = x', meaning: 'Set the variable, whatever its name is, to this point.' },

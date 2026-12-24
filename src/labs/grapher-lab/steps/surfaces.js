@@ -1,4 +1,4 @@
-// Module 11: Surfaces. z = f(x, y) sampled on a grid, drawn as a wireframe, then as faces in
+// Module 25: Surfaces. z = f(x, y) sampled on a grid, drawn as a wireframe, then as faces in
 // painter's order, coloured by height and shaded with normals; then level curves and the gradient.
 const t = String.raw
 const M = 'Surfaces'
@@ -26,7 +26,7 @@ export const surfaces = [
     notation: [{ tex: t`p_{ij} = \big(x_i,\; y_j,\; f(x_i, y_j)\big), \qquad x_i = -R + \tfrac{2R}{n}\,i`, say: 'The grid point in row i, column j.' }],
     widget: 'surface-view',
     predict: { question: 'How many points in a grid with n = 4 gaps each way?', answer: '5 × 5 = 25.' },
-    recall: [{"q":"What does toCamera do to a point, in order?","a":"Turns it about z by the camera's turn, then tips it about x by the tilt."},{"q":"Why do far points look smaller with perspective, and how does project do it?","a":"It multiplies by d/(d + depth): farther points are divided by more."},{"q":"From module 9: what does makeFunction2 give back?","a":"A function of two numbers, (x, y) → value, from one parsed tree."},{"q":"From module 7: what is the area function's derivative?","a":"The original function: A′(x) = f(x), the fundamental theorem."}],
+    recall: [{"q":"What does toCamera do to a point, in order?","a":"Turns it about z by the camera's turn, then tips it about x by the tilt."},{"q":"Why do far points look smaller with perspective, and how does project do it?","a":"It multiplies by d/(d + depth): farther points are divided by more."},{"q":"From module 11: what does makeFunction2 give back?","a":"A function of two numbers, (x, y) → value, from one parsed tree."},{"q":"From module 9: what is the area function's derivative?","a":"The original function: A′(x) = f(x), the fundamental theorem."}],
     project: {"title":"surfaces.js","text":"Surfaces z = f(x, y) get **surfaces.js**: grids, faces, shading and contours. The arrow arithmetic they need (cross and dot products) will go in a separate file, vectors.js, because Part 4 builds a lot more on it."},
     code: [{ append: `function surfaceGrid(f, R, n) {
   const grid = []

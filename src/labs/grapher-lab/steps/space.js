@@ -1,4 +1,4 @@
-// Module 10: Points in space. 3D coordinates, rotation from the unit circle, a camera made of two
+// Module 24: Points in space. 3D coordinates, rotation from the unit circle, a camera made of two
 // rotations, lines and axes in 3D, perspective by similar triangles, and orbiting with the mouse.
 const t = String.raw
 const M = 'Points in space'
@@ -28,7 +28,7 @@ export const space = [
     notation: [{ tex: t`(x, y, z) \;\mapsto\; \left(\tfrac{w}{2} + s\,x,\;\; \tfrac{h}{2} - s\,z\right)`, say: 'Orthographic projection along the y-axis, onto a screen w by h with s pixels per unit.' }],
     widget: 'space-view',
     predict: { question: 'Looking along y, where do the 8 corners of a cube from −2 to 2 land on the screen?', answer: 'Only 4 places: each front corner hides exactly the corner behind it. The cube looks like a square.' },
-    recall: [{"q":"How does a polar curve r = f(θ) become a parametric curve?","a":"x(θ) = f(θ) cos θ, y(θ) = f(θ) sin θ."},{"q":"Why does marching squares count 0 as not negative?","a":"So a grid corner lying exactly on the curve still makes a sign change with a negative neighbour: no gaps where the curve passes through corners."},{"q":"From module 8: what is the derivative of x³ · sin(x)?","a":"Product rule: 3x² sin(x) + x³ cos(x)."},{"q":"From module 6: why does bisection need a sign change to start?","a":"It keeps the half where the sign changes; with no change there may be no root to trap."}],
+    recall: [{"q":"How does a polar curve r = f(θ) become a parametric curve?","a":"x(θ) = f(θ) cos θ, y(θ) = f(θ) sin θ."},{"q":"Why does marching squares count 0 as not negative?","a":"So a grid corner lying exactly on the curve still makes a sign change with a negative neighbour: no gaps where the curve passes through corners."},{"q":"From module 10: what is the derivative of x³ · sin(x)?","a":"Product rule: 3x² sin(x) + x³ cos(x)."},{"q":"From module 6: why does bisection need a sign change to start?","a":"It keeps the half where the sign changes; with no change there may be no root to trap."}],
     project: {"title":"space.js","text":"3D gets its own file, **space.js**: points in space, rotations and the camera. It only needs line from plot.js to draw."},
     code: [{ append: `function project(q, view3) {
   return [view3.width / 2 + q[0] * view3.scale, view3.height / 2 - q[2] * view3.scale]

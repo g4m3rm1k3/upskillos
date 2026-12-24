@@ -1,5 +1,5 @@
 // Module: Implicit differentiation and related rates. Curves like x² + y² = 25 are not graphs of one
-// y = f(x), but they still have slopes. The exact derivative engine (Module 8) and the chain rule give
+// y = f(x), but they still have slopes. The exact derivative engine (Module 10) and the chain rule give
 // them, and the same idea links rates that change together in time.
 // Each step adds 3–15 lines. Checks pass on the reference after the step and fail before it.
 const t = String.raw
@@ -9,7 +9,7 @@ export const implicit = [
   {
     id: 'gr-implicit-slope', module: M, title: 'The slope of a curve that is not a function', minutes: 14,
     objective: 'Find dy/dx for a curve F(x, y) = 0 as a formula, using derive twice.',
-    why: { title: 'A circle has a slope at every point', story: 'Module 9 drew x² + y² = 25 without ever solving for y. But at the point (3, 4) the circle clearly has a tangent line. Solving for y = √(25 − x²) and differentiating works here, but for the folium x³ + y³ = 6xy solving for y is hopeless. Leibniz\'s trick: differentiate the equation as it stands, remembering that y depends on x.' },
+    why: { title: 'A circle has a slope at every point', story: 'Module 11 drew x² + y² = 25 without ever solving for y. But at the point (3, 4) the circle clearly has a tangent line. Solving for y = √(25 − x²) and differentiating works here, but for the folium x³ + y³ = 6xy solving for y is hopeless. Leibniz\'s trick: differentiate the equation as it stands, remembering that y depends on x.' },
     math: [
       'Treat y as an unknown function of x and differentiate both sides of x² + y² = 25 with respect to x. By the chain rule, y² gives 2y · y′. So 2x + 2y y′ = 0, and $y\' = -x/y$. At (3, 4) the slope is −3/4.',
       'In general, write the curve as F(x, y) = 0. Differentiating with y = y(x) gives $F_x + F_y \\, y\' = 0$, where $F_x$ is the derivative treating y as a constant and $F_y$ treating x as a constant. So $y\' = -F_x / F_y$.',
@@ -111,7 +111,7 @@ dot(ctx, toScreenX(3, view), toScreenY(4, view), colors.ink)`,
     math: [
       'Two lines are perpendicular when their slopes multiply to −1 (or one is vertical and the other horizontal). So the **normal** slope is $-1/m$, where m is the tangent slope.',
       'For the circle at (3, 4): tangent slope −3/4, normal slope 4/3. The normal line y − 4 = (4/3)(x − 3) passes through (0, 0): the centre.',
-      'Better still: the arrow (F_x, F_y) itself points along the normal. Its slope is F_y/F_x, which is −1/(−F_x/F_y). This arrow is the **gradient** of F, which Module 11 draws as the uphill direction on a surface.',
+      'Better still: the arrow (F_x, F_y) itself points along the normal. Its slope is F_y/F_x, which is −1/(−F_x/F_y). This arrow is the **gradient** of F, which the Surfaces module draws as the uphill direction on a surface.',
     ],
     predict: { question: 'What is the normal slope of x² + y² = 25 at (4, 3)? Does the normal line pass through the origin?', answer: 'Tangent −4/3, normal 3/4. The line y − 3 = (3/4)(x − 4) gives y = 0 at x = 0: yes, through the centre.' },
     code: [{ append: `function normalSlopeAt(equation, x, y) {

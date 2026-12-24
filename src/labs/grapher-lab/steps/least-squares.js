@@ -194,7 +194,7 @@ plotFunction(ctx, view, x => fit.m * x + fit.c, colors.curves[0])`,
     why: { title: 'Linear algebra fits curves', story: 'A parabola y = a + bx + cx² is not a line, yet fitting it is still a linear problem: the unknowns a, b, c appear linearly. Each point gives a row [1, x, x²]. The same leastSquares does the work, which is why "linear" regression can fit curves.' },
     math: [
       'Degree d: rows $[1, x_i, x_i^2, \\dots, x_i^d]$, unknowns the coefficients. This A is a **Vandermonde matrix**.',
-      'With as many points as unknowns (d + 1 points), the fit passes through every point: the interpolating polynomial from Module 9.',
+      'With as many points as unknowns (d + 1 points), the fit passes through every point: the interpolating polynomial. Simpson\'s rule (Module 9) uses the d = 2 case: a parabola through three points.',
       'Too high a degree chases the noise (overfitting): a lesson that carries straight into machine learning.',
     ],
     predict: { question: 'Fit a parabola to (−2, 3), (−1, 0), (0, −1), (1, 0), (2, 3).', answer: 'They lie exactly on x² − 1: coefficients (−1, 0, 1).' },

@@ -1,4 +1,4 @@
-// Module 12: The finished calculator. The Calculator page learns Nspire-style commands, each one a
+// Module 34: The finished calculator. The Calculator page learns Nspire-style commands, each one a
 // thin wrapper round a tool built in an earlier module: nDeriv, zeros, integral, d and solve.
 const t = String.raw
 const M = 'The finished calculator'
@@ -41,7 +41,7 @@ export const commandSteps = [
       'This is the bracket-matching idea from the parser, in its simplest form. It is also how the lab finds where a function ends in your files: by counting braces.',
     ],
     predict: { question: 'Split "f(1, 2), 3" by hand. How many arguments?', answer: 'Two: "f(1, 2)" and "3". The first comma is at depth 1, inside f( ).' },
-    recall: [{"q":"How does the painter's algorithm decide which face shows?","a":"It paints all faces from farthest to nearest, so nearer ones cover farther ones."},{"q":"What does the cross product of two edges of a face give?","a":"An arrow at right angles to the face: its normal."},{"q":"From module 9: how is an equation such as x² + y² = 9 turned into something marching squares can draw?","a":"It becomes F(x, y) = left − right, which is zero exactly on the curve."},{"q":"From module 6: what does roots() do to make sure it returns roots, not asymptotes?","a":"Keeps only points where |f| is tiny after bisection."}],
+    recall: [{"q":"How does the painter's algorithm decide which face shows?","a":"It paints all faces from farthest to nearest, so nearer ones cover farther ones."},{"q":"What does the cross product of two edges of a face give?","a":"An arrow at right angles to the face: its normal."},{"q":"From module 11: how is an equation such as x² + y² = 9 turned into something marching squares can draw?","a":"It becomes F(x, y) = left − right, which is zero exactly on the curve."},{"q":"From module 6: what does roots() do to make sure it returns roots, not asymptotes?","a":"Keeps only points where |f| is tiny after bisection."}],
     project: {"title":"commands.js","text":"Commands like zeros and integral are the calculator's own language, so they live in **commands.js**. Each command uses tools from calculus.js, symbolic.js and calculator.js."},
     code: [{ append: `function splitArgs(text) {
   const args = []
@@ -186,7 +186,7 @@ ${RUN_TAIL}` }],
   {
     id: 'gr-cmd-d', module: M, title: 'd: exact derivatives on the Calculator page', minutes: 10,
     objective: 'Add the CAS command d(expr, x), which answers with a formula.',
-    why: { title: 'A computer algebra system', story: 'Calculators like the TI-Nspire CAS answer d(x^3, x) with the formula 3·x². Yours can too: derive from Module 8 already does it. The answer is text, and the Calculator page shows it as it is.' },
+    why: { title: 'A computer algebra system', story: 'Calculators like the TI-Nspire CAS answer d(x^3, x) with the formula 3·x². Yours can too: derive from Module 10 already does it. The answer is text, and the Calculator page shows it as it is.' },
     math: [
       'd(expr, x) returns derive(expr, x): the simplified derivative as text.',
       'It cannot use your own definitions the way nDeriv can: diff only knows the built-in functions. That is a real limit of our small CAS. A full one would substitute definitions into the tree first.',
@@ -194,7 +194,7 @@ ${RUN_TAIL}` }],
     predict: { question: 'What will d(x^2 + 5x - 7, x) print?', answer: '((2 * x) + 5).' },
     code: [{ replace: 'COMMANDS', code: commands(N_DERIV, ZEROS, D) }],
     explain: [
-      { code: D.trim(), meaning: 'The whole pipeline from Module 8, behind a command name.' },
+      { code: D.trim(), meaning: 'The whole pipeline from Module 10, behind a command name.' },
     ],
     tryIt: ['run("d(x^2 + 5x - 7, x)", {})', 'run("d(sin(x^2), x)", {})', 'run("d(x e^x, x)", {})'],
     checks: [
@@ -208,7 +208,7 @@ ${RUN_TAIL}` }],
   {
     id: 'gr-cmd-solve', module: M, title: 'solve: equations, finally', minutes: 10,
     objective: 'Add solve(left = right, x), built from zeros, and finish the calculator.',
-    why: { title: 'Where we started', story: 'The very first thing people want from a calculator after arithmetic is to solve equations. solve(x^2 = 2, x), solve(e^x = 3 - x, x), solve(cos(x) = x, x): rearrange to (left) − (right) = 0 and find the zeros, the trick from Modules 6 and 9. Your calculator is complete: everything it does, you wrote and understand.' },
+    why: { title: 'Where we started', story: 'The very first thing people want from a calculator after arithmetic is to solve equations. solve(x^2 = 2, x), solve(e^x = 3 - x, x), solve(cos(x) = x, x): rearrange to (left) − (right) = 0 and find the zeros, the trick from Modules 6 and 11. Your calculator is complete: everything it does, you wrote and understand.' },
     math: [
       'left = right is the same as (left) − (right) = 0, so solve passes that difference to zeros. The brackets keep the sides whole, as in makeEquation.',
       'Like any numerical solver, it finds real solutions in the window. x² = −1 gets none, and solutions beyond ±10 are missed: zoom out, or substitute.',

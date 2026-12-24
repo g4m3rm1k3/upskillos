@@ -1,4 +1,4 @@
-// Module 7: Areas under curves. Rectangles first (Riemann sums), then better shapes (trapezoids,
+// Module 9: Areas under curves. Rectangles first (Riemann sums), then better shapes (trapezoids,
 // Simpson's parabolas), then the area as a function and the fundamental theorem, then areas between graphs.
 const t = String.raw
 const M = 'Areas under curves'

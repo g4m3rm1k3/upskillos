@@ -148,7 +148,7 @@ drawArrow(ctx, box, [0, 0], add(u, w), colors.ink)`,
   {
     id: 'gr-dot-product', module: M, title: 'The dot product and length', minutes: 12,
     objective: 'Multiply two vectors into a number, and measure a vector\'s length with it.',
-    why: { title: 'How much two vectors agree', story: 'The dot product multiplies matching entries and adds. It answers "how much of u points along v?" It measures work done by a force along a path, similarity between documents in a search engine, and the lighting in Module 11, where a face facing the light was brighter.' },
+    why: { title: 'How much two vectors agree', story: 'The dot product multiplies matching entries and adds. It answers "how much of u points along v?" It measures work done by a force along a path, similarity between documents in a search engine, and the lighting in the Surfaces module, where a face facing the light was brighter.' },
     math: [
       '$\\mathbf{u} \\cdot \\mathbf{v} = u_1 v_1 + \\dots + u_n v_n$.',
       'Length (norm): $\\|\\mathbf{v}\\| = \\sqrt{\\mathbf{v} \\cdot \\mathbf{v}}$, Pythagoras in any number of dimensions. ‖(3, 4)‖ = 5.',

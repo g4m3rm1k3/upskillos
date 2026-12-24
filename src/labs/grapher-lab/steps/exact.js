@@ -1,4 +1,4 @@
-// Module 8: Exact derivatives. The calculator differentiates the tree it already parses: print a tree,
+// Module 10: Exact derivatives. The calculator differentiates the tree it already parses: print a tree,
 // then one rule at a time (constants, sums, products, powers, the chain rule), then tidy the result.
 const t = String.raw
 const M = 'Exact derivatives'

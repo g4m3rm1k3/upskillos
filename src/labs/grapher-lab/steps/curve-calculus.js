@@ -1,4 +1,4 @@
-// Calculus on parametric and polar curves. Module 9 drew these curves; now the calculator finds their
+// Calculus on parametric and polar curves. Module 11 drew these curves; now the calculator finds their
 // slopes, lengths and areas, reusing derivative and simpson with the variable t (or θ) in charge.
 // Each step adds 3–15 lines. Checks pass on the reference after the step and fail before it.
 const t = String.raw

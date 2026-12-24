@@ -1,4 +1,4 @@
-// Module 9: Curves beyond y = f(x). Parametric curves (a moving point), polar curves (angle and
+// Module 11: Curves beyond y = f(x). Parametric curves (a moving point), polar curves (angle and
 // distance), and implicit curves F(x, y) = 0 drawn by marching squares.
 const t = String.raw
 const M = 'Curves beyond y = f(x)'
@@ -18,7 +18,7 @@ export const curves = [
     notation: [{ tex: t`\big(x(t),\, y(t)\big), \quad t_0 \le t \le t_1`, say: 'A parametric curve.' }],
     widget: 'parametric',
     predict: { question: 'Where is the point (cos t, sin t) at t = π/2, and at t = π?', answer: '(0, 1) at the top, then (−1, 0) on the left. It runs anticlockwise.' },
-    recall: [{"q":"What is the chain rule, in words?","a":"The derivative of an outside function of an inside function is the outside's derivative, at the inside, times the inside's derivative. Rates multiply."},{"q":"Why does simplify work bottom-up?","a":"So the branches are already simplified when a node looks at them: 0 + (x × 0) needs the inside folded to 0 first."},{"q":"From module 7: what does Simpson's rule do to an odd number of strips?","a":"Rounds it up to the next even number, because it fits parabolas over pairs of strips."},{"q":"From module 5: what do toWorldX and toScreenX have to do with each other?","a":"Each undoes the other: one maps x to a pixel column, the other a pixel column back to x."}],
+    recall: [{"q":"What is the chain rule, in words?","a":"The derivative of an outside function of an inside function is the outside's derivative, at the inside, times the inside's derivative. Rates multiply."},{"q":"Why does simplify work bottom-up?","a":"So the branches are already simplified when a node looks at them: 0 + (x × 0) needs the inside folded to 0 first."},{"q":"From module 9: what does Simpson's rule do to an odd number of strips?","a":"Rounds it up to the next even number, because it fits parabolas over pairs of strips."},{"q":"From module 5: what do toWorldX and toScreenX have to do with each other?","a":"Each undoes the other: one maps x to a pixel column, the other a pixel column back to x."}],
     project: {"title":"curves.js","text":"Curves that are not graphs of y = f(x) go in **curves.js**: parametric, polar and implicit curves. They reuse the screen maps from plot.js, so curves.js imports them."},
     code: [{ append: `function sampleParametric(fx, fy, t0, t1, count) {
   const points = []

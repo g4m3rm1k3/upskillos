@@ -54,7 +54,7 @@ export const PROBLEMS = [
   { id: 'p-inflect', module: 'The shape of a graph', prompt: 'How many inflection points does $x^4 - 6x^2$ have? Find f″ and where it changes sign by hand. Check: `inflections(x => x ** 4 - 6 * x * x, view).length`.', answer: 2, console: 'inflections(x => x ** 4 - 6 * x * x, view).length' },
   { id: 'p-mvt', module: 'The shape of a graph', prompt: 'For $\\sqrt{x}$ on [0, 4], where is the tangent parallel to the chord? The chord slope is 2/4; solve $1/(2\\sqrt{c}) = 1/2$. Check: `meanValuePoints(Math.sqrt, 0, 4)[0]`.', answer: 1, tolerance: 1e-6, console: 'meanValuePoints(Math.sqrt, 0, 4)[0]' },
   { id: 'p-lhopital', module: 'The shape of a graph', prompt: "Use L'Hôpital's rule twice on $\\dfrac{1 - \\cos x}{x^2}$ at 0. Check: `lhopital(x => 1 - Math.cos(x), x => x * x, 0)`.", answer: 0.5, tolerance: 1e-4, console: 'lhopital(x => 1 - Math.cos(x), x => x * x, 0)' },
-  // Module 7
+  // Areas under curves
   { id: 'p-mid-4', module: 'Areas under curves', prompt: 'By hand: the midpoint sum for x³ on [0, 2] with 2 strips. (Midpoints 0.5 and 1.5, width 1.)', answer: 3.5 },
   { id: 'p-trap-err', module: 'Areas under curves', prompt: 'The trapezoid rule has error 0.008 with 10 strips. About what error with 40 strips?', answer: 0.0005, tolerance: 1e-9 },
   { id: 'p-distance', module: 'Areas under curves', prompt: 'A car\'s speed is v(t) = 3t² metres per second. How far does it travel from t = 0 to t = 4? (Area under the speed graph: try `simpson(t => 3 * t * t, 0, 4, 2)`, then check with an antiderivative.)', answer: 64, tolerance: 1e-9, console: 'simpson(t => 3 * t * t, 0, 4, 2)' },
@@ -62,14 +62,14 @@ export const PROBLEMS = [
   { id: 'p-normal', module: 'Areas under curves', prompt: 'The bell curve of statistics is $\\frac{1}{\\sqrt{2\\pi}} e^{-x^2/2}$. What share of the area lies between −1 and 1? Use `simpson(makeFunction("exp(-x^2/2)/sqrt(2pi)", "x"), -1, 1, 100)`; 4 decimal places.', answer: 0.6826894921370859, tolerance: 1e-4, console: 'simpson(makeFunction("exp(-x^2/2)/sqrt(2pi)", "x"), -1, 1, 100)' },
   { id: 'p-between', module: 'Areas under curves', prompt: 'What area lies between y = x² and y = 2x? Find where they cross by hand first, then check with `areaBetween(x => x * x, x => 2 * x, view)`.', answer: 4 / 3, tolerance: 1e-6, console: 'areaBetween(x => x * x, x => 2 * x, view)' },
   { id: 'p-ftc', module: 'Areas under curves', prompt: 'A(x) is the area under f(t) = t² + 1 from 0 to x. What is the slope of A at x = 2?', answer: 5, tolerance: 1e-6, console: 'derivative(areaFunction(t => t * t + 1, 0), 2)' },
-  // Module 8
+  // Exact derivatives
   { id: 'p-d-poly', module: 'Exact derivatives', prompt: 'Differentiate $4x^3 - 2x$ by hand with the power and sum rules. What is the slope at x = 1? Check with `derive("4x^3 - 2x", "x")`.', answer: 10, console: 'makeFunction(derive("4x^3 - 2x", "x"), "x")(1)' },
   { id: 'p-d-product', module: 'Exact derivatives', prompt: 'Use the product rule on $x^2 e^x$. What is its slope at x = 1? (An expression such as `3e` is fine.)', answer: 3 * Math.E, tolerance: 1e-9, console: 'makeFunction(derive("x^2 e^x", "x"), "x")(1)' },
   { id: 'p-d-quotient', module: 'Exact derivatives', prompt: 'Use the quotient rule on $\\frac{x}{x^2 + 1}$. What is its slope at x = 0?', answer: 1, console: 'makeFunction(derive("x/(x^2+1)", "x"), "x")(0)' },
   { id: 'p-d-chain', module: 'Exact derivatives', prompt: 'Use the chain rule on $\\sqrt{1 + x^2}$. What is its slope at $x = \\sqrt 3$?', answer: Math.sqrt(3) / 2, tolerance: 1e-9, console: 'makeFunction(derive("sqrt(1+x^2)", "x"), "x")(Math.sqrt(3))' },
   { id: 'p-d-tangent', module: 'Exact derivatives', prompt: 'The tangent to $x^3$ at x = 1 crosses the x-axis where? (Find the slope exactly, write the tangent line, set y = 0.)', answer: 2 / 3, tolerance: 1e-9 },
   { id: 'p-d-turn', module: 'Exact derivatives', prompt: 'Find the turning point of $x^3 - 12x$ with x > 0 exactly, by setting the derivative to 0.', answer: 2, console: 'newton(makeFunction(derive("x^3 - 12x", "x"), "x"), 3)' },
-  // Module 9
+  // Curves beyond y = f(x)
   { id: 'p-param-circle', module: 'Curves beyond y = f(x)', prompt: 'The circle of radius 3 centred at (2, −1) is x = 2 + 3cos t, y = −1 + 3sin t. Where is the point at t = π/2? Give its y.', answer: 2, console: 'sampleParametric(t => 2 + 3 * Math.cos(t), t => -1 + 3 * Math.sin(t), 0, Math.PI / 2, 1)[1][1]' },
   { id: 'p-polar-x', module: 'Curves beyond y = f(x)', prompt: 'Convert the polar point (r, θ) = (4, 2π/3) to Cartesian. What is x?', answer: -2, tolerance: 1e-9, console: 'polarPoint(4, 2 * Math.PI / 3)[0]' },
   { id: 'p-polar-r', module: 'Curves beyond y = f(x)', prompt: 'How far from the origin is the point (5, 12)? That is its polar r.', answer: 13 },
@@ -181,20 +181,20 @@ export const PROBLEMS = [
   // More commands: by hand first, then check on the Calculator page
   { id: 'p-cmd-ode', module: 'More commands: the whole course on the Calculator page', prompt: 'Solve y′ = x + y, y(0) = 0 exactly (it is linear), and give y(1). Check on the Calculator page: `odeSolve(x + y, 0, 0, 1)`.', answer: 0.7182818284590451, tolerance: 1e-9, console: 'run("odeSolve(x + y, 0, 0, 1)", {})' },
   { id: 'p-cmd-eig', module: 'More commands: the whole course on the Calculator page', prompt: 'Find the larger eigenvalue of [[4, 1], [2, 3]] from its trace and determinant. Check on the Calculator page: `eigVl([[4, 1], [2, 3]])`.', answer: 5, tolerance: 1e-9, console: 'run("eigVl([[4, 1], [2, 3]])", {})[1]' },
-  // Module 10
+  // Points in space
   { id: 'p-3d-dist', module: 'Points in space', prompt: 'How far is the point (2, 3, 6) from the origin? (Pythagoras twice: across the floor, then up.)', answer: 7 },
   { id: 'p-rot-quarter', module: 'Points in space', prompt: 'Turn (3, 1) a quarter turn anticlockwise (a = π/2). What is the new x?', answer: -1, tolerance: 1e-9, console: 'rotate2(3, 1, Math.PI / 2)[0]' },
   { id: 'p-rotz', module: 'Points in space', prompt: 'Spin (1, 1, 4) by π/4 about the z-axis. What is its new y? (Picture the floor position swinging onto the y-axis.)', answer: Math.SQRT2, tolerance: 1e-9, console: 'rotateZ([1, 1, 4], Math.PI / 4)[1]' },
   { id: 'p-order', module: 'Points in space', prompt: 'Send (0, 1, 0) through a camera with turn = π/2 and tilt = π/2 (spin first, then tilt). What is its x?', answer: -1, tolerance: 1e-9, console: 'toCamera([0, 1, 0], { turn: Math.PI / 2, tilt: Math.PI / 2 })[0]' },
   { id: 'p-pixel', module: 'Points in space', prompt: 'With view3 = { width: 640, height: 400, scale: 50 } and no rotation, which pixel row does (2, 0, −1) land on?', answer: 250, console: 'project([2, 0, -1], { width: 640, height: 400, scale: 50 })[1]' },
   { id: 'p-persp', module: 'Points in space', prompt: 'With the eye at distance d = 8, by what factor is a point at depth 24 shrunk?', answer: 0.25 },
-  // Module 11
+  // Surfaces
   { id: 'p-faces', module: 'Surfaces', prompt: 'A surface grid has n = 10 gaps each way. How many faces does gridFaces make?', answer: 100, console: 'gridFaces(surfaceGrid((x, y) => 0, 5, 10)).length' },
   { id: 'p-cross-area', module: 'Surfaces', prompt: 'What is the area of the parallelogram spanned by (2, 1, 0) and (0, 1, 3)? (The length of their cross product.)', answer: 7, tolerance: 1e-9, console: 'Math.hypot(...cross([2, 1, 0], [0, 1, 3]))' },
   { id: 'p-angle', module: 'Surfaces', prompt: 'What angle, in degrees, lies between (1, 0, 0) and (1, 1, 0)? Use the dot product of the unit arrows.', answer: 45, tolerance: 1e-6, console: 'Math.acos(dot3([1, 0, 0], normalize([1, 1, 0]))) * 180 / Math.PI' },
   { id: 'p-contour', module: 'Surfaces', prompt: 'The level curve of f(x, y) = x² + y² at height 9 is a circle. What is its radius? (Switch the 3D Graphs page to Contour map to see the rings.)', answer: 3, open: { page: 'graphs3d', surface: 'x^2 + y^2' } },
   { id: 'p-hottest', module: 'Surfaces', prompt: 'The temperature on a plate is T = 50 − x² − 2y² + 4x. At the hottest point the gradient is (0, 0). Find that point by setting both partial derivatives to 0. What is the temperature there? Look at the hill on the 3D Graphs page first.', answer: 54, open: { page: 'graphs3d', surface: '50 - x^2 - 2y^2 + 4x' } },
-  // Module 12: commands on the Calculator page
+  // The finished calculator: commands on the Calculator page
   { id: 'p-cmd-integral', module: 'The finished calculator', prompt: 'Work out $\\int_1^4 \\sqrt{x}\\,dx$ by hand with the antiderivative $\\tfrac23 x^{3/2}$, then check with the integral command.', answer: 14 / 3, tolerance: 1e-6, open: { page: 'calculator', line: 'integral(sqrt(x), x, 1, 4)' } },
   { id: 'p-cmd-zeros', module: 'The finished calculator', prompt: 'x³ − 6x² + 11x − 6 factors as (x − 1)(x − 2)(x − 3). Check with zeros. What is the largest zero?', answer: 3, tolerance: 1e-9, open: { page: 'calculator', line: 'zeros(x^3 - 6x^2 + 11x - 6, x)' } },
   { id: 'p-cmd-nderiv', module: 'The finished calculator', prompt: 'Define `f(x):=x^3 - 2x`, then find the slope at x = 2 with `nDeriv(f(x), x, 2)`. Differentiate by hand first.', answer: 10, tolerance: 1e-6, open: { page: 'calculator', line: 'f(x):=x^3 - 2x' } },
