@@ -225,3 +225,122 @@ export function AreaFunction() {
     <p className="gr-muted">Past π/2 the curve dips below the axis: negative area is added and A starts to fall. The slope of A is always the height of f.</p>
   </div>
 }
+
+const PARAMETRIC = [
+  ['Circle', t => 4 * Math.cos(t), t => 4 * Math.sin(t), 2 * Math.PI, 'x = 4cos t, y = 4sin t'],
+  ['Ellipse', t => 5 * Math.cos(t), t => 2 * Math.sin(t), 2 * Math.PI, 'x = 5cos t, y = 2sin t'],
+  ['Lissajous', t => 4 * Math.sin(3 * t), t => 4 * Math.sin(2 * t), 2 * Math.PI, 'x = 4sin 3t, y = 4sin 2t'],
+  ['Spiral', t => t * Math.cos(t) / 3, t => t * Math.sin(t) / 3, 6 * Math.PI, 'x = (t cos t)/3, y = (t sin t)/3'],
+]
+
+/** A point moving along a parametric curve as t grows. */
+export function Parametric() {
+  const [which, setWhich] = useState(0)
+  const [share, setShare] = useState(0.3)
+  const [, fx, fy, t1, label] = PARAMETRIC[which]
+  const t = share * t1
+  const F = frame(-7, 7, -6, 6)
+  let d = ''
+  for (let i = 0; i <= 300; i++) { const s = t * i / 300; d += `${i ? 'L' : 'M'}${F.X(fx(s)).toFixed(1)},${F.Y(fy(s)).toFixed(1)}` }
+  let full = ''
+  for (let i = 0; i <= 400; i++) { const s = t1 * i / 400; full += `${i ? 'L' : 'M'}${F.X(fx(s)).toFixed(1)},${F.Y(fy(s)).toFixed(1)}` }
+  return <div className="gr-widget">
+    <div className="gr-widget-bar" role="group" aria-label="Curve">
+      {PARAMETRIC.map(([name], i) => <button key={name} type="button" aria-pressed={i === which} onClick={() => setWhich(i)}>{name}</button>)}
+      <label>t = <strong className="gr-v-number">{round(t, 3)}</strong><input type="range" min="0" max="1" step="0.005" value={share} onChange={e => setShare(Number(e.target.value))} aria-label="Time t" /></label>
+    </div>
+    <svg viewBox={`0 0 ${F.W} ${F.H}`} className="gr-mini-plot gr-wide" role="img" aria-label={`${label}, at t = ${round(t, 3)} the point is (${round(fx(t), 3)}, ${round(fy(t), 3)})`}>
+      <Axes F={F} xmin={-7} xmax={7} ymin={-6} ymax={6} />
+      <path d={full} className="gr-true-curve" />
+      <path d={d} className="gr-sample-line" />
+      <circle cx={F.X(fx(t))} cy={F.Y(fy(t))} r={5} className="gr-dot gr-dot-on" />
+    </svg>
+    <p className="gr-pv-step" role="status">{label}: at t = {round(t, 3)} the point is ({round(fx(t), 4)}, {round(fy(t), 4)})</p>
+  </div>
+}
+
+/** A point given by distance and angle. */
+export function PolarPoint() {
+  const [r, setR] = useState(3)
+  const [theta, setTheta] = useState(0.8)
+  const F = frame(-5, 5, -4.4, 4.4, 420, 370)
+  const [x, y] = [r * Math.cos(theta), r * Math.sin(theta)]
+  const arc = () => { let d = ''; for (let i = 0; i <= 40; i++) { const a = theta * i / 40; d += `${i ? 'L' : 'M'}${F.X(0.8 * Math.cos(a))},${F.Y(0.8 * Math.sin(a))}` } return d }
+  return <div className="gr-widget">
+    <div className="gr-widget-bar">
+      <label>r = <strong className="gr-v-number">{r}</strong><input type="range" min="-4" max="4" step="0.1" value={r} onChange={e => setR(Number(e.target.value))} aria-label="Distance r" /></label>
+      <label>θ = <strong className="gr-v-number">{theta}</strong><input type="range" min="0" max="6.28" step="0.02" value={theta} onChange={e => setTheta(Number(e.target.value))} aria-label="Angle theta in radians" /></label>
+    </div>
+    <svg viewBox={`0 0 ${F.W} ${F.H}`} className="gr-mini-plot" role="img" aria-label={`Polar point r = ${r}, theta = ${theta}: x = ${round(x, 3)}, y = ${round(y, 3)}`}>
+      {[1, 2, 3, 4].map(k => <circle key={k} cx={F.X(0)} cy={F.Y(0)} r={F.X(k) - F.X(0)} className="gr-ring" />)}
+      <Axes F={F} xmin={-5} xmax={5} ymin={-4.4} ymax={4.4} />
+      <path d={arc()} className="gr-map-line" />
+      <line x1={F.X(0)} y1={F.Y(0)} x2={F.X(x)} y2={F.Y(y)} className="gr-sample-line" />
+      <line x1={F.X(x)} y1={F.Y(0)} x2={F.X(x)} y2={F.Y(y)} className="gr-pixel-ray" />
+      <circle cx={F.X(x)} cy={F.Y(y)} r={5.5} className="gr-dot gr-dot-on" />
+    </svg>
+    <p className="gr-pv-step" role="status">x = r cos θ = {round(x, 4)}, y = r sin θ = {round(y, 4)}{r < 0 ? ' (r is negative, so the point is on the opposite side)' : ''}</p>
+  </div>
+}
+
+const SIGN_CURVES = [
+  ['x² + y² = 16', (x, y) => x * x + y * y - 16, t => [4 * Math.cos(t), 4 * Math.sin(t)]],
+  ['x²/25 + y²/9 = 1', (x, y) => x * x / 25 + y * y / 9 - 1, t => [5 * Math.cos(t), 3 * Math.sin(t)]],
+  ['y = x²/4 − 3', (x, y) => y - (x * x / 4 - 3), t => [(t - Math.PI) * 2.2, ((t - Math.PI) * 2.2) ** 2 / 4 - 3]],
+]
+
+/** The sign of F(x, y) on a grid: the curve runs between the colours. */
+export function SignGrid() {
+  const [which, setWhich] = useState(0)
+  const [step, setStep] = useState(1)
+  const [showCurve, setShowCurve] = useState(false)
+  const [, F, param] = SIGN_CURVES[which]
+  const G = frame(-7, 7, -5.5, 5.5)
+  const dots = []
+  for (let x = -7; x <= 7 + 1e-9; x += step) for (let y = -5.5; y <= 5.5 + 1e-9; y += step) dots.push([x, y, F(x, y) < 0])
+  let d = ''
+  for (let i = 0; i <= 200; i++) { const [x, y] = param(2 * Math.PI * i / 200); d += `${i ? 'L' : 'M'}${G.X(x).toFixed(1)},${G.Y(y).toFixed(1)}` }
+  return <div className="gr-widget">
+    <div className="gr-widget-bar" role="group" aria-label="Equation">
+      {SIGN_CURVES.map(([name], i) => <button key={name} type="button" aria-pressed={i === which} onClick={() => setWhich(i)}>{name}</button>)}
+    </div>
+    <div className="gr-widget-bar">
+      <label>grid spacing <strong className="gr-v-number">{step}</strong><input type="range" min="0.25" max="1.5" step="0.25" value={step} onChange={e => setStep(Number(e.target.value))} aria-label="Grid spacing" /></label>
+      <label><input type="checkbox" checked={showCurve} onChange={e => setShowCurve(e.target.checked)} /> show the curve</label>
+    </div>
+    <svg viewBox={`0 0 ${G.W} ${G.H}`} className="gr-mini-plot gr-wide" role="img" aria-label={`Signs of F for ${SIGN_CURVES[which][0]}`}>
+      <Axes F={G} xmin={-7} xmax={7} ymin={-5.5} ymax={5.5} />
+      {dots.map(([x, y, neg], i) => <circle key={i} cx={G.X(x)} cy={G.Y(y)} r={step < 0.5 ? 2 : 3.2} className={neg ? 'gr-sign-neg' : 'gr-sign-pos'} />)}
+      {showCurve && <path d={d} className="gr-sample-line" />}
+    </svg>
+    <p className="gr-muted"><span className="gr-sign-key gr-sign-neg-key" /> F &lt; 0 &nbsp; <span className="gr-sign-key gr-sign-pos-key" /> F &gt; 0. Every curve point lies between a blue dot and a red one.</p>
+  </div>
+}
+
+/** One marching-squares cell with adjustable corner values. */
+export function MarchingCell() {
+  const [values, setValues] = useState([2, 1, -1.5, -0.5])
+  const S = 200, O = 30
+  const corners = [[O, O], [O + S, O], [O + S, O + S], [O, O + S]]
+  const points = []
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4
+    if ((values[i] < 0) !== (values[j] < 0)) { const t = values[i] / (values[i] - values[j]); points.push([corners[i][0] + t * (corners[j][0] - corners[i][0]), corners[i][1] + t * (corners[j][1] - corners[i][1])]) }
+  }
+  const names = ['top left', 'top right', 'bottom right', 'bottom left']
+  return <div className="gr-widget">
+    <div className="gr-cell-layout">
+      <div className="gr-cell-sliders">
+        {values.map((v, i) => <label key={i}>{names[i]} = <strong className="gr-v-number">{v}</strong><input type="range" min="-3" max="3" step="0.25" value={v} onChange={e => setValues(list => list.map((w, k) => k === i ? Number(e.target.value) : w))} aria-label={`Value of F at the ${names[i]} corner`} /></label>)}
+      </div>
+      <svg viewBox={`0 0 ${S + 2 * O} ${S + 2 * O}`} className="gr-mini-plot gr-cell-svg" role="img" aria-label={`Cell with ${points.length} crossings and ${Math.floor(points.length / 2)} segments`}>
+        <rect x={O} y={O} width={S} height={S} className="gr-cell-square" />
+        {points.length >= 2 && <line x1={points[0][0]} y1={points[0][1]} x2={points[1][0]} y2={points[1][1]} className="gr-sample-line gr-thick" />}
+        {points.length === 4 && <line x1={points[2][0]} y1={points[2][1]} x2={points[3][0]} y2={points[3][1]} className="gr-sample-line gr-thick" />}
+        {points.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={5} className="gr-dot gr-dot-on" />)}
+        {corners.map(([x, y], i) => <g key={i}><circle cx={x} cy={y} r={9} className={values[i] < 0 ? 'gr-sign-neg' : 'gr-sign-pos'} /><text x={x} y={y + (i < 2 ? -14 : 24)} className="gr-svg-text gr-mid">{values[i]}</text></g>)}
+      </svg>
+    </div>
+    <p className="gr-pv-step" role="status">{points.length} crossing{points.length === 1 ? '' : 's'}: {points.length === 0 ? 'no curve in this cell' : points.length === 2 ? 'one segment' : 'a saddle, two segments (paired in order round the square)'}</p>
+  </div>
+}

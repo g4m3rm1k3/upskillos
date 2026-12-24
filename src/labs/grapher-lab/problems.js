@@ -57,4 +57,12 @@ export const PROBLEMS = [
   { id: 'p-d-chain', module: 'Exact derivatives', prompt: 'Use the chain rule on $\\sqrt{1 + x^2}$. What is its slope at $x = \\sqrt 3$?', answer: Math.sqrt(3) / 2, tolerance: 1e-9, console: 'makeFunction(derive("sqrt(1+x^2)", "x"), "x")(Math.sqrt(3))' },
   { id: 'p-d-tangent', module: 'Exact derivatives', prompt: 'The tangent to $x^3$ at x = 1 crosses the x-axis where? (Find the slope exactly, write the tangent line, set y = 0.)', answer: 2 / 3, tolerance: 1e-9 },
   { id: 'p-d-turn', module: 'Exact derivatives', prompt: 'Find the turning point of $x^3 - 12x$ with x > 0 exactly, by setting the derivative to 0.', answer: 2, console: 'newton(makeFunction(derive("x^3 - 12x", "x"), "x"), 3)' },
+  // Module 9
+  { id: 'p-param-circle', module: 'Curves beyond y = f(x)', prompt: 'The circle of radius 3 centred at (2, −1) is x = 2 + 3cos t, y = −1 + 3sin t. Where is the point at t = π/2? Give its y.', answer: 2, console: 'sampleParametric(t => 2 + 3 * Math.cos(t), t => -1 + 3 * Math.sin(t), 0, Math.PI / 2, 1)[1][1]' },
+  { id: 'p-polar-x', module: 'Curves beyond y = f(x)', prompt: 'Convert the polar point (r, θ) = (4, 2π/3) to Cartesian. What is x?', answer: -2, tolerance: 1e-9, console: 'polarPoint(4, 2 * Math.PI / 3)[0]' },
+  { id: 'p-polar-r', module: 'Curves beyond y = f(x)', prompt: 'How far from the origin is the point (5, 12)? That is its polar r.', answer: 13 },
+  { id: 'p-rose', module: 'Curves beyond y = f(x)', prompt: 'How many petals does the rose r = 2cos(4θ) have? Predict, then plot it with plotPolar from 0 to 2π.', answer: 8 },
+  { id: 'p-interp', module: 'Curves beyond y = f(x)', prompt: 'On the edge from (2, 0) to (3, 0), F is 1.5 at the left end and −0.5 at the right. Where does linear interpolation put the crossing? Give x.', answer: 2.75, console: 'crossing([2, 0], [3, 0], 1.5, -0.5)[0]' },
+  { id: 'p-ellipse-sign', module: 'Curves beyond y = f(x)', prompt: 'For the ellipse x²/9 + y²/4 = 1, what is F = (left) − (right) at (2, 1)? Is the point inside or outside?', answer: -11 / 36, tolerance: 1e-9, console: 'makeEquation("x^2/9 + y^2/4 = 1")(2, 1)' },
+  { id: 'p-folium', module: 'Curves beyond y = f(x)', prompt: 'The folium x³ + y³ = 6xy meets the line y = x at the origin and at one other point. Substitute y = x and solve. What is x there?', answer: 3 },
 ]

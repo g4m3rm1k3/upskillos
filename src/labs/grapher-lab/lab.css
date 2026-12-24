@@ -304,3 +304,16 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .gr-lab .gr-widget-bar button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--app-panel); font-weight: 600; }
 .gr-band { fill: color-mix(in srgb, var(--accent) 16%, transparent); }
 .gr-strip { fill: color-mix(in srgb, var(--app-chart-red) 22%, transparent); stroke: var(--app-chart-red); stroke-width: 1; }
+
+/* Widgets: curves beyond y = f(x) */
+.gr-sign-neg { fill: var(--app-chart-blue); }
+.gr-sign-pos { fill: var(--app-chart-red); }
+.gr-sign-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; }
+.gr-sign-neg-key { background: var(--app-chart-blue); }
+.gr-sign-pos-key { background: var(--app-chart-red); }
+.gr-cell-layout { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.gr-cell-sliders { display: grid; gap: 10px; }
+.gr-cell-sliders label { display: flex; align-items: center; gap: 8px; }
+.gr-cell-svg { width: 260px; max-width: 100%; }
+.gr-cell-square { fill: none; stroke: var(--app-line-strong); stroke-width: 1.5; }
+.gr-thick { stroke-width: 3.5; }
