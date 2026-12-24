@@ -190,5 +190,6 @@ Each phase ends with tests, a browser pass, and a push to main.
 | C2b | done 2026-12-24: new module The shape of a graph (8 steps: second derivative, concavity, inflections, mean value theorem, maxOn, minOn, L'Hôpital, curve-sketch report) and 5 problems |
 | C2c | done 2026-12-24: new module Implicit differentiation and related rates (4 steps: implicitSlope from two partials, slope at a point with tangent picture, related rates, normal line) and 4 problems |
 | D1 | done 2026-12-24: new module Antiderivatives: integrating exactly (8 steps after Implicit differentiation: isAntiderivative, power rule backwards with ln|x|, linearity, monomials, table with linear inside, substitution, parts, definite integrals vs Simpson) and 5 problems |
-| D2 | next: improper integrals, then applications (volumes, arc length, work), then polar/parametric calculus, sequences and series, Taylor |
+| D2 | done 2026-12-24: new module Improper integrals and applications (9 steps: limit table, toInfinity by substitution with a settle test, singular ends and the settle refactor, disks, shells, arc length, surface area, average value and work, centroid) and 5 problems |
+| D3 | next: parametric and polar calculus, then sequences and series, then power series and Taylor |
 | E–H | not started |
