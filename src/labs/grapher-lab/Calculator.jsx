@@ -17,7 +17,10 @@ const START_VIEW = { xmin: -10, xmax: 10, ymin: -6.25, ymax: 6.25, ...PICTURE }
 const stepOf = id => STEPS.findIndex(s => s.id === id) + 1
 const NEEDS = { run: stepOf('gr-define-variables'), makeFunction: stepOf('gr-make-function'), drawGraph: stepOf('gr-draw-graph'), drawTrace: stepOf('gr-trace'), makeFunction2: stepOf('gr-two-variables'), drawContours: stepOf('gr-contours'), drawGraph3D: stepOf('gr-graph3d') }
 
-const show = v => typeof v === 'number' ? fmtNumber(Number(v.toPrecision(10))) : typeof v === 'string' ? v : literal(v)
+const show = v => typeof v === 'number' ? fmtNumber(Number(v.toPrecision(10)))
+  : typeof v === 'string' ? v
+    : Array.isArray(v) && v.every(x => typeof x === 'number') ? `{${v.map(x => fmtNumber(Number(x.toPrecision(10)))).join(', ')}}`
+      : literal(v)
 
 /** Which of the calculator's functions the learner's project defines. */
 function useEngineCheck(project, mine) {
@@ -59,7 +62,7 @@ function CalculatorPage({ source, calc, update, request }) {
   const submit = event => { event.preventDefault(); if (!input.trim()) return; update({ lines: [...lines, input.trim()].slice(-60) }); setInput('') }
   return <div className="gr-calc-page">
     <ol className="gr-history" ref={list} aria-label="Calculation history" aria-live="polite">
-      {!lines.length && <li className="gr-history-empty"><p>Type a calculation and press Enter.</p><p className="gr-muted">Try <code>2+3*4</code>, <code>r:=2</code>, <code>pi r^2</code>, <code>f(x):=x^2-3x</code>, <code>f(5)</code>, <code>ans/2</code>.</p></li>}
+      {!lines.length && <li className="gr-history-empty"><p>Type a calculation and press Enter.</p><p className="gr-muted">Try <code>2+3*4</code>, <code>r:=2</code>, <code>pi r^2</code>, <code>f(x):=x^2-3x</code>, <code>f(5)</code>, <code>ans/2</code>. Once Module 12 is built: <code>zeros(x^2-2, x)</code>, <code>integral(x^2, x, 0, 3)</code>, <code>d(x^3, x)</code>, <code>solve(cos(x) = x, x)</code>.</p></li>}
       {lines.map((line, i) => { const r = results[i]; return <li key={i}>
         <button type="button" className="gr-history-line" onClick={() => { setInput(line); field.current?.focus() }} title="Copy into the entry line"><code>{line}</code></button>
         <span className={r && !r.ok ? 'gr-history-error' : 'gr-history-value'}>{!r ? (busy ? '…' : '') : r.ok ? show(r.value) : r.error}</span>

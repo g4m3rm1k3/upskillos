@@ -205,7 +205,7 @@ export default function GrapherLab() {
           <ol>{items.map(s => <li key={s.id}><button type="button" aria-current={s.id === step.id ? 'step' : undefined} onClick={() => go(s)}><span className={store.done[s.id] ? 'gr-status gr-complete' : 'gr-status'}>{store.done[s.id] ? '✓' : pad(STEPS.indexOf(s) + 1)}</span>{s.title}</button></li>)}</ol>
         </details>
       })}
-        <div className="gr-coming"><div className="gr-module-num">…</div><p>Coming next: Nspire-style commands on the Calculator page: d(), zeros(), integral() and more, run by your own code.</p></div>
+        <div className="gr-coming"><div className="gr-module-num">…</div><p>That is the whole calculator. Test yourself on the Problems tab, and explore with the Calculator tab: every page runs your own grapher.js.</p></div>
       </nav>
     </aside>
     <main className="gr-main">
