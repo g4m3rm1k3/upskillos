@@ -1,5 +1,6 @@
 import KatexBlock from '../math/KatexBlock.jsx'
 import MarkdownProse from '../math/MarkdownProse.jsx'
+import { parseProse } from '../math/parseProse.jsx'
 
 const ICONS = {
   definition: '📐',
@@ -41,12 +42,26 @@ const LABELS = {
   'application': 'Application',
 }
 
+// Many lessons write a callout's maths with no $ around it ("Q_I: x>0, y>0 \quad Q_{II}: …").
+// Read as Markdown, that showed the LaTeX raw. A body with a maths command and no delimiters is:
+//  - a formula, when almost no words are left outside \text{…} and the commands: drawn whole by KaTeX;
+//  - prose with maths in it ("Before you differentiate \frac{x^3-8}{x-2}, …"): parseProse draws
+//    each bare command inline and keeps the words as text.
+const MATH_COMMAND = /\\(quad|qquad|frac|dfrac|tfrac|text|textbf|cdot|cdots|dots|ldots|times|div|sqrt|le|leq|ge|geq|neq|ne|equiv|infty|sum|prod|int|oint|lim|to|rightarrow|Rightarrow|leftarrow|Leftarrow|implies|iff|pm|mp|approx|sim|propto|mathbb|mathrm|mathbf|left|right|alpha|beta|gamma|delta|epsilon|varepsilon|theta|lambda|pi|sigma|mu|omega|phi|Delta|Sigma|Omega|nabla|partial|vec|hat|bar|overline|binom|in|notin|subset|subseteq|cup|cap|forall|exists|land|lor|neg|begin|sin|cos|tan|log|ln|exp)(?![a-zA-Z])/
+export function bodyKind(body) {
+  const t = body.trim()
+  if (body.includes('$') || body.includes('\\[') || body.includes('\\(')) return 'markdown'
+  if (t.startsWith('\\')) return 'formula'
+  if (!MATH_COMMAND.test(body)) return 'markdown'
+  const outside = body.replace(/\\(?:text|textbf|mathrm|mathbf|operatorname|begin|end)\{[^{}]*\}/g, ' ').replace(/\\[a-zA-Z]+/g, ' ')
+  return (outside.match(/[A-Za-z]{3,}/g) ?? []).length <= 3 ? 'formula' : 'prose'
+}
+
 function renderBody(body) {
   if (!body) return null
-  // Pure LaTeX expression (no text, no \[...\] wrappers, no $ markers)
-  if (!body.includes('$') && !body.includes('\\[') && !body.includes('\\(') && /^\\/.test(body.trim())) {
-    return <KatexBlock expr={body} />
-  }
+  const kind = bodyKind(body)
+  if (kind === 'formula') return <KatexBlock expr={body} />
+  if (kind === 'prose') return <div className="text-app-text text-base leading-[1.8]">{parseProse(body)}</div>
   // MarkdownProse with color inheritance — paragraph and strong colors defer to
   // the parent .callout-* class so each callout type keeps its tint in both modes.
   return (
@@ -91,7 +106,8 @@ export default function Callout({ type = 'tip', title, body }) {
           <span className="text-[13px] font-black uppercase tracking-[0.15em]">{label}</span>
         </div>
         {title && <span className="hidden sm:inline opacity-40 font-light">—</span>}
-        {title && <span className="text-base font-bold tracking-wide">{title}</span>}
+        {/* Titles carry maths too ("Zeros, roots, and $x$-intercepts"): the same inline renderer as the text. */}
+        {title && <span className="text-base font-bold tracking-wide">{parseProse(title)}</span>}
       </div>
       {renderBody(body)}
     </div>

@@ -37,7 +37,7 @@ export default {
         type: 'theorem',
         title: 'Component dot product',
         body:
-          `\\vec{A}\\cdot\\vec{B} = A_xB_x + A_yB_y \\quad\\text{(2D)}\\n\\vec{A}\\cdot\\vec{B} = A_xB_x + A_yB_y + A_zB_z \\quad\\text{(3D)}`,
+          `\\vec{A}\\cdot\\vec{B} = A_xB_x + A_yB_y \\quad\\text{(2D)}\\\\ \\vec{A}\\cdot\\vec{B} = A_xB_x + A_yB_y + A_zB_z \\quad\\text{(3D)}`,
       },
       {
         type: 'insight',

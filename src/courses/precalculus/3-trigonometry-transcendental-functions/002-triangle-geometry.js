@@ -76,7 +76,7 @@ export default {
       {
         type: 'insight',
         title: 'Visual Learner: The Half-Box Concept',
-        body: '\\text{Area} = \\frac{1}{2}bh. \\\\ \\text{Visualize a rectangle with base } b \\text{ and height } h. \\\\ \\text{No matter where the apex of the triangle is, it will always take up exactly 50% of that box\'s volume.}',
+        body: '\\text{Area} = \\frac{1}{2}bh. \\\\ \\text{Visualize a rectangle with base } b \\text{ and height } h. \\\\ \\text{No matter where the apex of the triangle is, it will always take up exactly 50\\% of that box\'s area.}',
       },
     ],
     visualizations: [

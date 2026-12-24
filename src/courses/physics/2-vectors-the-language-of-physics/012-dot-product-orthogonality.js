@@ -94,7 +94,7 @@ export default {
         type: 'theorem',
         title: 'Basis orthonormality',
         body:
-          `\\hat{\\imath}\\cdot\\hat{\\jmath}=0,\\quad \\hat{\\jmath}\\cdot\\hat{k}=0,\\quad \\hat{k}\\cdot\\hat{\\imath}=0\\n\\hat{\\imath}\\cdot\\hat{\\imath}=1,\\quad \\hat{\\jmath}\\cdot\\hat{\\jmath}=1,\\quad \\hat{k}\\cdot\\hat{k}=1`,
+          `\\hat{\\imath}\\cdot\\hat{\\jmath}=0,\\quad \\hat{\\jmath}\\cdot\\hat{k}=0,\\quad \\hat{k}\\cdot\\hat{\\imath}=0\\\\ \\hat{\\imath}\\cdot\\hat{\\imath}=1,\\quad \\hat{\\jmath}\\cdot\\hat{\\jmath}=1,\\quad \\hat{k}\\cdot\\hat{k}=1`,
       },
       {
         type: 'insight',

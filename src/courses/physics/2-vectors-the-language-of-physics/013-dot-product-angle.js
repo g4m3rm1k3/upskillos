@@ -77,7 +77,7 @@ export default {
       {
         type: 'theorem',
         title: 'Three-step angle formula',
-        body: `d = \\vec{A}\\cdot\\vec{B} = \\sum_i A_i B_i \\quad\\text{(step 1)}\\n|A| = \\sqrt{\\sum_i A_i^2},\\quad |B| = \\sqrt{\\sum_i B_i^2} \\quad\\text{(step 2)}\\n\\phi = \\arccos\\!\\left(\\frac{d}{|A||B|}\\right) \\quad\\text{(step 3)}`,
+        body: `d = \\vec{A}\\cdot\\vec{B} = \\sum_i A_i B_i \\quad\\text{(step 1)}\\\\ |A| = \\sqrt{\\sum_i A_i^2},\\quad |B| = \\sqrt{\\sum_i B_i^2} \\quad\\text{(step 2)}\\\\ \\phi = \\arccos\\!\\left(\\frac{d}{|A||B|}\\right) \\quad\\text{(step 3)}`,
       },
       {
         type: 'insight',
@@ -114,7 +114,7 @@ export default {
       {
         type: 'theorem',
         title: 'Law of Cosines (vector form)',
-        body: `|\\vec{B}-\\vec{A}|^2 = |\\vec{A}|^2 + |\\vec{B}|^2 - 2\\vec{A}\\cdot\\vec{B}\\n= |\\vec{A}|^2 + |\\vec{B}|^2 - 2|\\vec{A}||\\vec{B}|\\cos\\phi`,
+        body: `|\\vec{B}-\\vec{A}|^2 = |\\vec{A}|^2 + |\\vec{B}|^2 - 2\\vec{A}\\cdot\\vec{B}\\\\ = |\\vec{A}|^2 + |\\vec{B}|^2 - 2|\\vec{A}||\\vec{B}|\\cos\\phi`,
       },
     ],
     proofSteps: [

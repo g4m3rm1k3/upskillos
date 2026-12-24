@@ -51,7 +51,7 @@ export default {
         type: 'definition',
         title: 'Three landmark cases',
         body:
-          `\\phi = 0°:\\; \\vec{A}\\cdot\\vec{B} = |A||B| \\quad (\\text{maximum, parallel})\\n\\phi = 90°:\\; \\vec{A}\\cdot\\vec{B} = 0 \\quad\\quad (\\text{zero, perpendicular})\\n\\phi = 180°:\\; \\vec{A}\\cdot\\vec{B} = -|A||B| \\quad (\\text{minimum, anti-parallel})`,
+          `\\phi = 0°:\\; \\vec{A}\\cdot\\vec{B} = |A||B| \\quad (\\text{maximum, parallel})\\\\ \\phi = 90°:\\; \\vec{A}\\cdot\\vec{B} = 0 \\quad\\quad (\\text{zero, perpendicular})\\\\ \\phi = 180°:\\; \\vec{A}\\cdot\\vec{B} = -|A||B| \\quad (\\text{minimum, anti-parallel})`,
       },
       {
         type: 'insight',
@@ -96,7 +96,7 @@ export default {
         type: 'theorem',
         title: 'Dot product — component formula',
         body:
-          `\\vec{A}\\cdot\\vec{B} = A_xB_x + A_yB_y \\;\\text{(2D)}\\n\\vec{A}\\cdot\\vec{B} = A_xB_x + A_yB_y + A_zB_z \\;\\text{(3D)}`,
+          `\\vec{A}\\cdot\\vec{B} = A_xB_x + A_yB_y \\;\\text{(2D)}\\\\ \\vec{A}\\cdot\\vec{B} = A_xB_x + A_yB_y + A_zB_z \\;\\text{(3D)}`,
       },
       {
         type: 'theorem',
@@ -107,7 +107,7 @@ export default {
         type: 'theorem',
         title: 'Properties (commutativity, distributivity)',
         body:
-          `\\vec{A}\\cdot\\vec{B} = \\vec{B}\\cdot\\vec{A} \\quad \\text{(commutative)}\\n\\vec{A}\\cdot(\\vec{B}+\\vec{C}) = \\vec{A}\\cdot\\vec{B} + \\vec{A}\\cdot\\vec{C} \\quad \\text{(distributive)}\\n(c\\vec{A})\\cdot\\vec{B} = c(\\vec{A}\\cdot\\vec{B}) \\quad \\text{(scalar associative)}`,
+          `\\vec{A}\\cdot\\vec{B} = \\vec{B}\\cdot\\vec{A} \\quad \\text{(commutative)}\\\\ \\vec{A}\\cdot(\\vec{B}+\\vec{C}) = \\vec{A}\\cdot\\vec{B} + \\vec{A}\\cdot\\vec{C} \\quad \\text{(distributive)}\\\\ (c\\vec{A})\\cdot\\vec{B} = c(\\vec{A}\\cdot\\vec{B}) \\quad \\text{(scalar associative)}`,
       },
       {
         type: 'warning',
