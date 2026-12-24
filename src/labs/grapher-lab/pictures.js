@@ -74,6 +74,11 @@ const tree = (node, kids, name, tint, x0 = 10, x1 = view.width - 10, y = 56, dy 
   place(node, x0, x1, 0)
 }
 const segment = ([x0, y0], [x1, y1], color, v = view, width = 2) => { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(toScreenX(x0, v), toScreenY(y0, v)); ctx.lineTo(toScreenX(x1, v), toScreenY(y1, v)); ctx.stroke(); ctx.lineWidth = 1 }
+const mat = M => '[' + M.map(r => (Array.isArray(r) ? mat(r) : String(Number(r.toFixed(2))).replace('-', '−'))).join(', ') + ']'
+const tag = (text, px, py, color, align = 'left') => {
+  ctx.font = 'bold 14px sans-serif'; ctx.textAlign = align; const w = ctx.measureText(text).width, x = align === 'center' ? px - w / 2 : align === 'right' ? px - w : px
+  ctx.fillStyle = colors.bg; ctx.globalAlpha = 0.85; ctx.fillRect(x - 3, py - 14, w + 6, 19); ctx.globalAlpha = 1; ctx.fillStyle = color; ctx.fillText(text, px, py)
+}
 `
 const show = value => `(typeof (${value}) === 'number' ? Number((${value}).toFixed(4)) : (${value}))`
 
@@ -1226,6 +1231,393 @@ network(g, { nodeColour: v => colors.curves[which(v) % 6] })
 ctx.restore()
 title('components(g): ' + parts.length + ' pieces, ' + parts.map(p => '{' + p.join(', ') + '}').join('  '), view)
 caption('A component is a piece you can walk all round without lifting the pen. Each colour is one piece; G, with no edges, is a piece on its own.')`,
+
+  // Module 10 (physics): velocity from data
+  'gr-ph-velocity-data': `${HELP}const states = simulate(body(0, 0, 0, 20), 0.4, 10, gravity(10)), v = { ...view, xmin: -0.5, xmax: 4.5, ymin: -9, ymax: 29 }, i = 3
+drawGraph(ctx, v, [])
+const a = states[i - 1], b = states[i + 1], speed = velocityAt(states, 'y', i)
+segment([a.t - 0.6, a.y - 0.6 * speed], [b.t + 0.6, b.y + 0.6 * speed], colors.curves[1], v)
+states.forEach((s, k) => dot(s.t, s.y, k === i - 1 || k === i + 1 ? colors.curves[1] : colors.curves[0], v))
+ctx.strokeStyle = colors.curves[1]; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(toScreenX(states[i].t, v), toScreenY(states[i].y, v), 9, 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1
+title('velocityAt(states, "y", 3) = ' + ${show('speed')} + ' m/s', v)
+caption('The ball’s height was recorded every 0.4 s: dots, not a formula. The velocity at the ringed dot is the slope of the red line through its two neighbours, change in height over change in time. Near the top the slopes flatten; after it they turn negative.')`,
+
+  // Module 25: surfaces
+  'gr-faces': `${HELP}const view3 = { width: view.width, height: view.height - 20, scale: 50, distance: 14 }, camera = { turn: -0.6, tilt: 0.55 }
+const grid = surfaceGrid(makeFunction2('sin(x) cos(y)', 'x', 'y'), 3, 4), faces = gridFaces(grid), at = p => project(toCamera(p, camera), view3)
+blank()
+faces.forEach((face, k) => { ctx.beginPath(); face.forEach(p => ctx.lineTo(...at(p))); ctx.closePath(); ctx.fillStyle = (k + Math.floor(k / 4)) % 2 ? colors.curves[0] : colors.curves[2]; ctx.globalAlpha = 0.3; ctx.fill(); ctx.globalAlpha = 1 })
+drawWireframe(ctx, view3, camera, grid, colors.axis)
+const face = faces[9]
+ctx.beginPath(); face.forEach(p => ctx.lineTo(...at(p))); ctx.closePath(); ctx.strokeStyle = colors.curves[1]; ctx.lineWidth = 3; ctx.stroke(); ctx.lineWidth = 1
+face.forEach((p, j) => { const [px, py] = at(p); ctx.fillStyle = colors.curves[1]; ctx.beginPath(); ctx.arc(px, py, 5, 0, 2 * Math.PI); ctx.fill(); ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(j, px, py - 9) })
+title('gridFaces(grid): ' + grid.length + ' × ' + grid.length + ' points make ' + faces.length + ' faces', view)
+caption('Each face is four neighbouring points of the net, listed in order round its edge: the red face shows the order 0, 1, 2, 3. Lines alone cannot be filled; faces can. Next, the painter fills them back to front.')`,
+
+  'gr-normal': `${HELP}const view3 = { width: view.width, height: view.height, scale: 42, distance: 14 }, camera = { turn: -0.6, tilt: 0.55 }, at = p => project(toCamera(p, camera), view3)
+blank(); drawAxes3(ctx, view3, camera)
+const showFace = (face, color) => {
+  const n = faceNormal(face), mid = [0, 1, 2].map(i => face.reduce((s, p) => s + p[i], 0) / 4), tip = mid.map((m, i) => m + 2 * n[i])
+  ctx.beginPath(); face.forEach(p => ctx.lineTo(...at(p))); ctx.closePath(); ctx.fillStyle = color; ctx.globalAlpha = 0.3; ctx.fill(); ctx.globalAlpha = 1
+  ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 3; line3(ctx, view3, camera, mid, tip); ctx.lineWidth = 1
+  const [px, py] = at(tip); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(px, py, 5, 0, 2 * Math.PI); ctx.fill()
+  ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('[' + n.map(c => Number(c.toFixed(2))).join(', ') + ']', px + 9, py - 4)
+}
+showFace([[-3.5, -1, 0], [-1.5, -1, 0], [-1.5, 1, 0], [-3.5, 1, 0]], colors.curves[0])
+showFace([[0.5, -1, 0], [2.5, -1, 2], [2.5, 1, 2], [0.5, 1, 0]], colors.curves[1])
+title('faceNormal(face): the arrow of length 1 standing straight out of a face', view)
+caption('The flat face’s normal points straight up, [0, 0, 1]. The tilted face rises towards +x, so its normal leans back towards −x. Lighting uses this: a face is brightest when its normal points at the light.')`,
+
+  // Module 26: partial derivatives and tangent planes
+  'gr-partials': `${HELP}const text = 'x^2*y + sin(y)', p = partials(text), fx = partialAt(text, 'x', 1, 2), fy = partialAt(text, 'y', 1, 2)
+panels(2, (v, i) => {
+  const box = i ? { ...v, xmin: -0.6, xmax: 4.6, ymin: -2.5, ymax: 7 } : { ...v, xmin: -1.6, xmax: 3.2, ymin: -5, ymax: 16 }
+  const g = i ? y => y + Math.sin(y) : x => 2 * x * x + Math.sin(2), at = i ? 2 : 1
+  drawGraph(ctx, box, [g])
+  drawLineThrough(ctx, box, at, g(at), i ? fy : fx, colors.curves[1])
+  dot(at, g(at), colors.curves[1], box)
+  title(i ? 'Hold x = 1, move y\\nslope ∂f/∂y = ' + Number(fy.toFixed(4)) : 'Hold y = 2, move x\\nslope ∂f/∂x = ' + Number(fx.toFixed(4)), box)
+})
+caption('f = x²y + sin(y) at (1, 2). partials(text) gives x: ' + p.x + ' and y: ' + p.y + '. Freeze one variable and f is an ordinary curve; each partial is that curve’s slope.')`,
+
+  'gr-differential': `${HELP}const v = { ...view, xmin: -0.9, xmax: 8.06, ymin: -1.2, ymax: 4.4 }, dx = 0.6, dy = 0.4, df = differential((x, y) => x * y, 2, 3, dx, dy)
+drawGraph(ctx, v, [])
+poly([[0, 0], [2, 0], [2, 3], [0, 3]], colors.curves[0], v)
+poly([[2, 0], [2 + dx, 0], [2 + dx, 3], [2, 3]], colors.curves[1], v)
+poly([[0, 3], [2, 3], [2, 3 + dy], [0, 3 + dy]], colors.curves[2], v)
+poly([[2, 3], [2 + dx, 3], [2 + dx, 3 + dy], [2, 3 + dy]], colors.curves[3], v)
+const label = (text, x, y, color, align = 'center') => { ctx.font = 'bold 14px sans-serif'; ctx.textAlign = align; ctx.fillStyle = color; ctx.fillText(text, toScreenX(x, v), toScreenY(y, v) + 5) }
+label('x·y = 2·3 = 6', 1, 1.5, colors.ink)
+label('y·dx = 3·0.6 = 1.8', 2.75, 1.5, colors.curves[1], 'left')
+label('x·dy = 2·0.4 = 0.8', 1, 3.2, colors.ink)
+label('dx·dy = 0.24', 2.75, 3.2, colors.curves[3], 'left')
+title('differential(f, 2, 3, 0.6, 0.4) = ' + ${show('df')} + '\\ntrue change: 2.6 · 3.4 − 6 = 2.84', v)
+caption('f(x, y) = x·y is the area of a 2 by 3 rectangle. Growing the sides adds two strips, y·dx and x·dy: together they are the differential. The true change also has the corner dx·dy, which shrinks far faster than the strips as dx and dy get small.')`,
+
+  'gr-hessian': `${HELP}const cases = [[(x, y) => x * x + y * y, 'bowl: x² + y²'], [(x, y) => x * x - y * y, 'saddle: x² − y²'], [(x, y) => -x * x - 2 * y * y, 'cap: −x² − 2y²']]
+panels(3, (v, i) => {
+  const [f, name] = cases[i], box = { ...v, xmin: -2, xmax: 2, ymin: -3.8, ymax: 3.8 }
+  drawGraph(ctx, box, [])
+  drawContours(ctx, box, f, [-6, -4, -2, -1, -0.3, 0, 0.3, 1, 2, 4, 6], colors.curves[i])
+  dot(0, 0, colors.ink, box)
+  title(name + '\\nH = ' + mat(hessian(f, 0, 0)), box)
+})
+caption('hessian(f, 0, 0) holds the second partials [[fxx, fxy], [fyx, fyy]]. The diagonal says how each slice curves: both up gives a bowl, both down a cap, opposite signs a saddle, where the level curves cross.')`,
+
+  // Module 27: optimization in several variables
+  'gr-jacobian': `${HELP}const F = ([x, y]) => [x * x - y, x * y], p = [1, 2], J = jacobian(F, p), q = F(p), v = { ...view, xmin: -5.05, xmax: 3.25, ymin: -0.6, ymax: 4.6 }
+drawGraph(ctx, v, [])
+const near = (u, w) => add(q, matVec(J, [u, w]))
+for (const s of [-0.5, -0.25, 0, 0.25, 0.5]) {
+  plotParametric(ctx, v, t => F([1 + s, 2 + t])[0], t => F([1 + s, 2 + t])[1], -0.5, 0.5, colors.curves[0])
+  plotParametric(ctx, v, t => F([1 + t, 2 + s])[0], t => F([1 + t, 2 + s])[1], -0.5, 0.5, colors.curves[0])
+  segment(near(s, -0.5), near(s, 0.5), colors.curves[1], v, 1.5); segment(near(-0.5, s), near(0.5, s), colors.curves[1], v, 1.5)
+}
+dot(...q, colors.ink, v)
+title('jacobian(F, [1, 2]) = ' + mat(J) + '\\nBlue: F applied to a small square grid round p. Red: the grid J makes.', v)
+caption('Zoom in on a smooth map and it looks linear. The Jacobian is that linear map: its columns are where F sends a small step in x and in y. Near F(p) the two grids agree; further out F bends away.')`,
+
+  'gr-newton-system': `${HELP}const F = ([x, y]) => [x * x + y * y - 4, x - y], v = { ...view, xmin: -6.72, xmax: 6.72, ymin: -5, ymax: 3.4 }
+drawGraph(ctx, v, [x => x])
+plotParametric(ctx, v, t => 2 * Math.cos(t), t => 2 * Math.sin(t), 0, 2 * Math.PI, colors.curves[2])
+const ends = [[1, 2], [-1, -3]].map((start, k) => {
+  let p = start
+  for (let i = 0; i < 6; i++) { const next = add(p, solveSystem(jacobian(F, p), scale(-1, F(p)))); segment(p, next, colors.curves[k ? 3 : 1], v); dot(...p, colors.curves[k ? 3 : 1], v); p = next }
+  dot(...p, colors.ink, v)
+  return newtonSystem(F, start)
+})
+title('x² + y² = 4 (green) and y = x (blue) meet twice\\nnewtonSystem from [1, 2]: ' + mat(ends[0]) + '   from [−1, −3]: ' + mat(ends[1]), v)
+caption('Each step replaces F by its Jacobian, the best linear map at the current point, and solves that linear system exactly, as Newton’s method in one variable follows a tangent. A few steps land on a crossing; which one depends on the start.')`,
+
+  'gr-second-derivative-test': `${HELP}const f = (x, y) => x ** 3 - 3 * x + y * y, v = { ...view, xmin: -3.2, xmax: 3.2, ymin: -2.4, ymax: 2.0 }
+drawGraph(ctx, v, [])
+drawContours(ctx, v, f, [-1.8, -1, 0, 2, 3.5], colors.curves[0])
+for (const a of [1, -1]) {
+  const H = hessian(f, a, 0), D = H[0][0] * H[1][1] - H[0][1] * H[1][0], kind = classify(f, a, 0), color = kind === 'minimum' ? colors.curves[2] : colors.curves[1]
+  dot(a, 0, color, v)
+  tag(kind + ': det H = ' + mat([D]).slice(1, -1) + ', fxx = ' + mat([H[0][0]]).slice(1, -1), toScreenX(a, v), toScreenY(0, v) + (a === 1 ? -12 : 26), color, 'center')
+}
+title('classify(f, a, b) for f = x³ − 3x + y², where the gradient is zero', v)
+caption('det H > 0 with fxx > 0: the surface curves up every way, a minimum, and the level curves close round it. det H < 0: up one way and down the other, a saddle, where the level curves cross.')`,
+
+  'gr-ph-equilibrium': `${HELP}const cases = [[(x, y) => x * x + 2 * y * y - x, [1, 1], 'U = x² + 2y² − x'], [(x, y) => x * x - y * y, [0.3, 0.2], 'U = x² − y²']]
+panels(2, (v, i) => {
+  const [U, start, name] = cases[i], e = equilibrium(U, start), box = { ...v, xmin: e.x - 2, xmax: e.x + 2, ymin: -2.5, ymax: 2.5 }
+  drawGraph(ctx, box, [])
+  drawContours(ctx, box, U, [-3, -2, -1, -0.4, 0, 0.4, 1, 2, 3], colors.curves[0])
+  for (let x = -1.5; x <= 1.5; x++) for (let y = -1.5; y <= 1.5; y++) { const [gx, gy] = gradient(U, e.x + x, y); arrow([e.x + x, y], [-0.2 * gx, -0.2 * gy], colors.curves[1], box) }
+  dot(e.x, e.y, colors.ink, box)
+  title(name + '\\nequilibrium (' + Number(e.x.toFixed(2)) + ', ' + Number(e.y.toFixed(2)) + '): ' + e.kind, box)
+})
+caption('The force is −∇U, downhill on the energy (red arrows). At both points the force is zero. From the minimum every push is pulled back: stable. From the saddle a push along y keeps going: unstable.')`,
+
+  // Module 28: multiple integrals
+  'gr-triple-integral': `${HELP}const view3 = { width: view.width, height: view.height - 30, scale: 60, distance: 14 }, camera = { turn: -0.6, tilt: 0.45 }, at = p => project(toCamera(p, camera), view3)
+const f = (x, y, z) => x * y * z, n = 5, s = 3, value = tripleIntegral(f, 0, 1, 0, 1, 0, 1), place = p => p.map(c => (c - 0.5) * s)
+blank()
+const corners = [0, 1, 2, 3, 4, 5, 6, 7].map(k => [k % 2, Math.floor(k / 2) % 2, Math.floor(k / 4)])
+ctx.strokeStyle = colors.axis; ctx.lineWidth = 1.5
+corners.forEach((a, i) => corners.forEach((b, j) => { if (i < j && a.filter((c, k) => c !== b[k]).length === 1) line3(ctx, view3, camera, place(a), place(b)) }))
+ctx.lineWidth = 1
+for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) {
+  const m = [(i + 0.5) / n, (j + 0.5) / n, (k + 0.5) / n], [px, py] = at(place(m))
+  ctx.fillStyle = colors.curves[0]; ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.arc(px, py, 1.5 + 7 * f(...m), 0, 2 * Math.PI); ctx.fill(); ctx.globalAlpha = 1
+}
+title('tripleIntegral((x, y, z) => x * y * z, 0, 1, 0, 1, 0, 1) = ' + ${show('value')}, view)
+caption('Cut the cube into small boxes, multiply each box’s volume by f at its middle, and add. Each dot is one box; bigger dots carry more of f = x·y·z, so the corner where all three are near 1 counts most.')`,
+
+  'gr-ph-inertia': `${HELP}panels(2, (v, i) => {
+  if (i === 0) {
+    const box = { ...v, xmin: -1.4, xmax: 1.4, ymin: -1.76, ymax: 1.76 }, unitPx = toScreenX(1, box) - toScreenX(0, box)
+    drawGraph(ctx, box, [])
+    for (let k = 1; k <= 10; k++) { const r = (k - 0.5) / 10; ctx.strokeStyle = colors.curves[1]; ctx.globalAlpha = 0.1 + 0.9 * r ** 3; ctx.lineWidth = unitPx / 10 - 1; ctx.beginPath(); ctx.arc(toScreenX(0, box), toScreenY(0, box), r * unitPx, 0, 2 * Math.PI); ctx.stroke() }
+    ctx.globalAlpha = 1; ctx.lineWidth = 1
+    title('A disc as thin rings\\ndarker: more mass × r²', box)
+  } else {
+    const box = { ...v, xmin: -0.2, xmax: 1.2, ymin: -0.5, ymax: 2.9 }, g = r => 2 * Math.PI * (1 / Math.PI) * r ** 3
+    drawGraph(ctx, box, [g]); shade(g, 0, 1, colors.curves[1], box)
+    title('each ring: 2πρ r³ dr\\ninertia(1/π, 1) = ' + ${show('inertia(1 / Math.PI, 1)')}, box)
+  }
+})
+caption('Moment of inertia adds mass × distance² over the body. The outer rings hold more mass and sit further out, so they count most. A disc of mass 1 and radius 1 gives 1/2, the familiar ½MR².')`,
+
+  'gr-spherical': `${HELP}const view3 = { width: view.width, height: view.height - 20, scale: 40, distance: 14 }, camera = { turn: -0.6, tilt: 0.6 }, at = p => project(toCamera(p, camera), view3)
+const R = 3, P = (phi, th) => [R * Math.sin(phi) * Math.cos(th), R * Math.sin(phi) * Math.sin(th), R * Math.cos(phi)], d = Math.PI / 8
+blank()
+const curve = (fn, color) => { ctx.strokeStyle = color; ctx.beginPath(); for (let k = 0; k <= 40; k++) ctx.lineTo(...at(fn(k / 40))); ctx.stroke() }
+for (let j = 1; j < 8; j++) curve(t => P(j * d, 2 * Math.PI * t), colors.axis)
+for (let j = 0; j < 16; j++) curve(t => P(Math.PI * t, j * d), colors.axis)
+const patch = (phi, th, color) => { ctx.beginPath(); for (let k = 0; k <= 8; k++) ctx.lineTo(...at(P(phi, th + d * k / 8))); for (let k = 0; k <= 8; k++) ctx.lineTo(...at(P(phi + d, th + d - d * k / 8))); ctx.closePath(); ctx.fillStyle = color; ctx.globalAlpha = 0.75; ctx.fill(); ctx.globalAlpha = 1 }
+patch(3 * d, -1.2, colors.curves[0]); patch(0, -1.2, colors.curves[1])
+title('sphericalIntegral((x, y, z) => 1, 1) = ' + ${show('sphericalIntegral((x, y, z) => 1, 1)')} + ' ≈ 4π/3', view)
+caption('Equal steps in φ and θ cut the sphere into patches of very different sizes: the one at the pole (red) is a sliver beside the one near the equator (blue). A patch’s area is ρ² sin φ dφ dθ, so a small box of depth dρ has volume ρ² sin φ dρ dφ dθ. That is the factor f is multiplied by.')`,
+
+  // Module 29: vector fields and the big theorems
+  'gr-potential': `${HELP}const F = (x, y) => [2 * x * y, x * x], v = { ...view, xmin: -3.5, xmax: 6.1, ymin: -1.4, ymax: 4.6 }
+drawGraph(ctx, v, []); drawField(ctx, v, F, colors.axis)
+const straight = t => [2 * t, 3 * t], bent = t => [2 * t * t, 3 * Math.sin(t * Math.PI / 2)]
+plotParametric(ctx, v, t => straight(t)[0], t => straight(t)[1], 0, 1, colors.curves[0])
+plotParametric(ctx, v, t => bent(t)[0], t => bent(t)[1], 0, 1, colors.curves[1])
+dot(0, 0, colors.ink, v); dot(2, 3, colors.ink, v)
+title('potentialAt(F, 2, 3) = ' + ${show('potentialAt(F, 2, 3)')} + '\\nwork along the blue straight path: ' + ${show('lineIntegral(F, straight, 0, 1)')} + '   along the red curve: ' + ${show('lineIntegral(F, bent, 0, 1)')}, v)
+caption('F = [2xy, x²] is the gradient of φ = x²y, so the work along any path from (0, 0) to (2, 3) is φ(2, 3) − φ(0, 0) = 12. potentialAt builds φ by doing the work along one simple path.')`,
+
+  'gr-div-curl-3d': `${HELP}const cases = [[(x, y, z) => [x, y, z], 'F = [x, y, z]', 'divergence3 = ' + ${show('divergence3((x, y, z) => [x, y, z], 1, 2, 3)')} + ': flows outwards'], [(x, y, z) => [-y, x, 0], 'F = [−y, x, 0]', 'curl3 = ' + mat(curl3((x, y, z) => [-y, x, 0], 1, 2, 3)) + ': turns round z']]
+panels(2, (v, i) => {
+  const [F, name, say] = cases[i], view3 = { width: v.width, height: v.height - 20, scale: 30, distance: 14 }, camera = { turn: -0.6, tilt: 0.45 }, at = p => project(toCamera(p, camera), view3)
+  blank(v); drawAxes3(ctx, view3, camera)
+  for (const x of [-2, 0, 2]) for (const y of [-2, 0, 2]) for (const z of [-2, 0, 2]) {
+    const p = [x, y, z], tip = p.map((c, k) => c + 0.35 * F(x, y, z)[k])
+    ctx.strokeStyle = colors.curves[i]; ctx.lineWidth = 2; line3(ctx, view3, camera, p, tip); ctx.lineWidth = 1
+    const [px, py] = at(tip); ctx.fillStyle = colors.curves[i]; ctx.beginPath(); ctx.arc(px, py, 3, 0, 2 * Math.PI); ctx.fill()
+  }
+  title(name + '\\n' + say, v)
+})
+caption('Each line is the field at a point, with a dot at its tip. Divergence measures outflow; Gauss adds it up inside a solid to get the flow out through its surface. Curl measures turning; Stokes adds it over a surface to get the circulation round its edge.')`,
+
+  // Module 30: slope fields and numerical solutions
+  'gr-ode-order': `${HELP}const f = (x, y) => y
+panels(2, (v, i) => {
+  if (i === 0) {
+    const box = { ...v, xmin: -0.1, xmax: 1.3, ymin: 0.2, ymax: 3.4 }
+    drawGraph(ctx, box, [Math.exp])
+    ;[2, 4, 8].forEach((n, k) => {
+      const points = solveODE(eulerStep, f, 0, 1, 1, n), [x, y] = points.at(-1)
+      drawPath(ctx, box, points, colors.curves[k + 1]); points.forEach(([px, py]) => dot(px, py, colors.curves[k + 1], box))
+      ctx.fillStyle = colors.curves[k + 1]; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('n = ' + n, toScreenX(x, box) + 8, toScreenY(y, box) + 5)
+    })
+    title('Euler for y′ = y, n = 2, 4, 8 steps\\nerrors at x = 1: ' + [2, 4, 8].map(n => errorOf(eulerStep, f, 0, 1, 1, n, Math.E).toFixed(3)).join(', '), box)
+  } else {
+    const box = { ...v, xmin: -0.6, xmax: 9.4, ymin: -10.5, ymax: 1.6 }
+    drawGraph(ctx, box, [])
+    const pts = [1, 2, 3, 4, 5, 6, 7, 8].map(k => [k, Math.log2(errorOf(eulerStep, f, 0, 1, 1, 2 ** k, Math.E))])
+    drawLineThrough(ctx, box, pts[0][0], pts[0][1], -1, colors.grid)
+    pts.forEach(([x, y]) => dot(x, y, colors.curves[0], box))
+    title('log₂ error against log₂ n\\norderOf(eulerStep, …) = ' + ${show('orderOf(eulerStep, f, 0, 1, 1, Math.E)')}, box)
+  }
+})
+caption('Doubling the steps roughly halves Euler’s error, so on these log scales the dots fall on a line of slope −1: Euler is a method of order 1. orderOf measures that slope from n = 20 and n = 40.')`,
+
+  'gr-heun': `${HELP}const f = (x, y) => y, v = { ...view, xmin: -0.5, xmax: 1.7, ymin: 0.1, ymax: 3.6 }
+drawGraph(ctx, v, []); drawSlopeField(ctx, v, f, colors.grid)
+plotFunction(ctx, v, Math.exp, colors.curves[0])
+const euler = eulerStep(f, 0, 1, 1), heun = heunStep(f, 0, 1, 1)
+segment([0, 1], [1, euler], colors.curves[1], v, 3)
+ctx.setLineDash([6, 4]); segment([0.75, euler - 0.25 * f(1, euler)], [1.15, euler + 0.15 * f(1, euler)], colors.curves[1], v, 2); ctx.setLineDash([])
+segment([0, 1], [1, heun], colors.curves[2], v, 3)
+dot(1, euler, colors.curves[1], v); dot(1, heun, colors.curves[2], v); dot(1, Math.E, colors.curves[0], v)
+title('One step of size 1 for y′ = y from (0, 1)\\neulerStep: ' + euler + '   heunStep: ' + heun + '   exact: e ≈ 2.718', v)
+caption('Euler uses only the slope at the start (red) and lands low. Heun also takes the slope where Euler lands (dashed), then steps with the average of the two (green). That one extra slope makes it order 2.')`,
+
+  'gr-rk4': `${HELP}const f = (x, y) => y, v = { ...view, xmin: -0.2, xmax: 2.55, ymin: -1.2, ymax: 9.3 }
+drawGraph(ctx, v, [Math.exp])
+;[['Euler', eulerStep, 1, 5], ['Heun', heunStep, 3, 16], ['RK4', rk4Step, 2, -6]].forEach(([name, step, c, shift]) => {
+  const points = solveODE(step, f, 0, 1, 2, 4), [x, y] = points.at(-1)
+  drawPath(ctx, v, points, colors.curves[c]); points.forEach(([px, py]) => dot(px, py, colors.curves[c], v))
+  ctx.fillStyle = colors.curves[c]; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(name + ' ' + y.toFixed(3), toScreenX(x, v) + 10, toScreenY(y, v) + shift)
+})
+title('Four steps each for y′ = y from x = 0 to 2\\nexact: e² = ' + Math.exp(2).toFixed(3), v)
+caption('RK4 samples the slope four times per step, at the start, twice in the middle and at the end, and takes a weighted average. With only four steps it sits on the curve, and halving the steps cuts its error about 16 times.')`,
+
+  // Module 31: exact solutions and models
+  'gr-is-solution': `${HELP}const v = { ...view, xmin: -3.2, xmax: 1.6, ymin: -3.6, ymax: 4.6 }
+drawGraph(ctx, v, []); ctx.globalAlpha = 0.45; drawSlopeField(ctx, v, (x, y) => 2 * y, colors.axis); ctx.globalAlpha = 1
+for (const C of [-1, -0.3, 0.3, 1, 3]) plotFunction(ctx, v, x => C * Math.exp(2 * x), colors.curves[0])
+plotFunction(ctx, v, Math.exp, colors.curves[1])
+title("isSolution('3*exp(2*x)', '2*y') = " + isSolution('3*exp(2*x)', '2*y') + "\\nisSolution('exp(x)', '2*y') = " + isSolution('exp(x)', '2*y'), v)
+caption('isSolution differentiates the formula and compares it with the right-hand side. The blue curves y = C·e²ˣ follow every slope mark of y′ = 2y, whatever C is. The red curve eˣ cuts across the marks: its slope is y, not 2y.')`,
+
+  'gr-separable': `${HELP}const v = { ...view, xmin: -8.1, xmax: 8.1, ymin: -5.2, ymax: 4.9 }
+drawGraph(ctx, v, []); drawSlopeField(ctx, v, (x, y) => -x / y, colors.axis)
+;[1, 2, 3].forEach((r, k) => plotParametric(ctx, v, t => r * Math.cos(t), t => r * Math.sin(t), 0, 2 * Math.PI, colors.curves[k]))
+title("separable('-x', '1/y') solves y′ = −x · (1/y)\\n" + separable('-x', '1/y'), v)
+caption('Separate the variables, y dy = −x dx, and integrate each side: y²/2 = −x²/2 + C. Each value of C is a circle, and every circle follows the slope marks of y′ = −x / y. The answer is a family of curves, one through each starting point.')`,
+
+  'gr-growth-decay': `${HELP}panels(2, (v, i) => {
+  if (i === 0) {
+    const grow = exponentialModel(100, Math.log(2) / 20), box = { ...v, xmin: -15, xmax: 135, ymin: -1900, ymax: 8600 }
+    drawGraph(ctx, box, [grow])
+    for (let t = 0; t <= 120; t += 20) dot(t, grow(t), colors.curves[1], box)
+    title('exponentialModel(100, ln 2 / 20)\\ndoubles every 20: ' + Math.round(grow(120)) + ' at t = 120', box)
+  } else {
+    const k = -Math.log(2) / 5730, h = halfLife(k), decay = exponentialModel(100, k), box = { ...v, xmin: -2500, xmax: 26000, ymin: -32, ymax: 140 }
+    drawGraph(ctx, box, [decay])
+    for (let n = 0; n <= 4; n++) { segment([n * h, 0], [n * h, decay(n * h)], colors.curves[1], box, 1); dot(n * h, decay(n * h), colors.curves[1], box) }
+    title('halfLife(−ln 2 / 5730) = ' + Math.round(h) + '\\nhalves every ' + Math.round(h) + ' years', box)
+  }
+})
+caption('y′ = k·y is solved by y₀·eᵏᵗ. With k > 0 the amount doubles in equal times; with k < 0 it halves in equal times, the half-life ln 2 / |k|. Carbon dating reads an age off the right-hand curve.')`,
+
+  // Module 32: second-order equations and systems
+  'gr-rk4-system': `${HELP}const F = (t, [x, v]) => [v, -x], path = solveODE(rk4System, F, 0, [1, 0], 2 * Math.PI, 40), end = path.at(-1)[1]
+panels(2, (v, i) => {
+  if (i === 0) {
+    const box = { ...v, xmin: -0.5, xmax: 7, ymin: -1.9, ymax: 1.9 }
+    drawGraph(ctx, box, [Math.cos])
+    path.forEach(([t, [x]]) => dot(t, x, colors.curves[1], box))
+    title('x(t): 40 RK4 steps (dots)\\nagainst cos t', box)
+  } else {
+    const box = { ...v, xmin: -1.6, xmax: 1.6, ymin: -2.02, ymax: 2.02 }
+    drawGraph(ctx, box, [])
+    drawPath(ctx, box, path.map(([t, Y]) => Y), colors.curves[1])
+    path.filter((p, k) => k % 5 === 0).forEach(([t, [x, vel]]) => arrow([x, vel], [0.3 * vel, -0.3 * x], colors.curves[2], box))
+    title('The state [x, v] goes round a circle\\nafter 2π: ' + mat(end), box)
+  }
+})
+caption('Write x″ = −x as two first-order equations, x′ = v and v′ = −x. The state [x, v] is a vector, and rk4System steps the whole vector at once. After one full period it is back at [1, 0].')`,
+
+  'gr-characteristic-ode': `${HELP}const cases = [[1, 0.5, 4], [1, 4, 4], [1, 5, 4]]
+panels(3, (v, i) => {
+  const [m, c, k] = cases[i], r = charRoots(m, c, k), box = { ...v, xmin: -0.6, xmax: 8, ymin: -1.5, ymax: 1.9 }
+  drawGraph(ctx, box, [])
+  const motion = solveODE(rk4System, (t, [x, vel]) => [vel, -(c * vel + k * x) / m], 0, [1, 0], 8, 200)
+  if (r.im) { ctx.setLineDash([5, 4]); plotFunction(ctx, box, t => Math.exp(r.re * t), colors.axis); plotFunction(ctx, box, t => -Math.exp(r.re * t), colors.axis); ctx.setLineDash([]) }
+  drawPath(ctx, box, motion.map(([t, [x]]) => [t, x]), colors.curves[i])
+  title(r.kind + '\\n' + (r.im ? 'r = ' + r.re + ' ± ' + r.im.toFixed(2) + 'i' : 'r = ' + r.roots.join(', ')).replace(/-/g, '−'), box)
+})
+caption('Try x = eʳᵗ in m x″ + c x′ + k x = 0: it works when m r² + c r + k = 0. Complex roots give a wobble inside the dashed envelope; a repeated root is the fastest return without overshoot; two real roots creep back more slowly.')`,
+
+  'gr-ph-rk4-motion': `${HELP}const pull = s => scale(-1 / Math.hypot(s.x, s.y) ** 3, [s.x, s.y]), dt = 2 * Math.PI / 60, v = { ...view, xmin: -3.9, xmax: 3.14, ymin: -2.5, ymax: 1.9 }
+const euler = (s, h) => { const [ax, ay] = pull(s); return { t: s.t + h, x: s.x + s.vx * h, y: s.y + s.vy * h, vx: s.vx + ax * h, vy: s.vy + ay * h } }
+const rk = simulate(body(1, 0, 0, 1), dt, 60, rk4Motion(pull, 1)), eu = simulate(body(1, 0, 0, 1), dt, 60, euler)
+drawGraph(ctx, v, [])
+drawPath(ctx, v, eu.map(s => [s.x, s.y]), colors.curves[1]); drawPath(ctx, v, rk.map(s => [s.x, s.y]), colors.curves[0])
+dot(0, 0, colors.ink, v); dot(1, 0, colors.curves[0], v); dot(eu.at(-1).x, eu.at(-1).y, colors.curves[1], v)
+title('One orbit in 60 steps: rk4Motion (blue) against Euler (red)\\nRK4 ends ' + Math.hypot(rk.at(-1).x - 1, rk.at(-1).y).toExponential(1).replace('-', '−') + ' from where it started', v)
+caption('rk4Motion turns any force into an RK4 step for the state x, y, vx, vy. With the same 60 steps, Euler adds a little energy every step, so its planet spirals outwards and has not even finished the lap; RK4 closes the circle.')`,
+
+  // Module 33: complex numbers and Fourier series
+  'gr-complex-polar': `${HELP}const z = fromPolar(1.5, 0.5), w = fromPolar(1.2, 0.9), zw = cmul(z, w), v = { ...view, xmin: -2.5, xmax: 2.9, ymin: -0.9, ymax: 2.5 }
+drawGraph(ctx, v, [])
+const arc = (angle, radius, color) => { ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(toScreenX(0, v), toScreenY(0, v), radius, -angle, 0); ctx.stroke(); ctx.lineWidth = 1 }
+arc(carg(z), 40, colors.curves[0]); arc(carg(w), 62, colors.curves[2]); arc(carg(zw), 84, colors.curves[1])
+arrow([0, 0], z, colors.curves[0], v, 'z'); arrow([0, 0], w, colors.curves[2], v, 'w'); arrow([0, 0], zw, colors.curves[1], v, 'z·w')
+title('cabs(z·w) = ' + ${show('cabs(zw)')} + ' = 1.5 × 1.2     carg(z·w) = ' + ${show('carg(zw)')} + ' = 0.5 + 0.9', v)
+caption('Multiplying complex numbers multiplies their lengths and adds their angles. So multiplying by w turns z by w’s angle, 0.9 radians, and stretches it by w’s length, 1.2.')`,
+
+  'gr-complex-eigen': `${HELP}const A = [[0.9, -0.4], [0.4, 0.9]], [l] = complexEigen2(A), v = { ...view, xmin: -5.12, xmax: 5.12, ymin: -3.2, ymax: 3.2 }
+drawGraph(ctx, v, [])
+let x = [2, 0]
+for (let k = 0; k < 40; k++) { const next = matVec(A, x); segment(x, next, colors.grid, v, 1); dot(...x, k ? colors.curves[0] : colors.curves[1], v); x = next }
+title('complexEigen2(A) = ' + l[0] + ' ± ' + l[1] + 'i: length ' + Math.hypot(...l).toFixed(3) + ', angle ' + Math.atan2(l[1], l[0]).toFixed(3) + ' radians', v)
+caption('No real direction stays on its own line, so the eigenvalues are complex. Their length says how much each step shrinks, their angle how far it turns: starting from the red point, A spirals inwards, about 24° a step, losing 1.5% each time.')`,
+
+  'gr-fourier-coefficients': `${HELP}const square = x => Math.sign(Math.sin(x)), c = fourierCoefficients(square, 9)
+panels(2, (v, i) => {
+  if (i === 0) {
+    const box = { ...v, xmin: -3.6, xmax: 3.6, ymin: -2.3, ymax: 2.3 }
+    drawGraph(ctx, box, [square, x => c[1][1] * Math.sin(x), x => c[3][1] * Math.sin(3 * x)])
+    title('The square wave, with b₁ sin x\\nand b₃ sin 3x', box)
+  } else {
+    const box = { ...v, xmin: -0.3, xmax: 10, ymin: -0.45, ymax: 1.75 }
+    drawGraph(ctx, box, [])
+    for (let k = 1; k <= 9; k++) bar(k, c[k][1], colors.curves[k % 2 ? 1 : 0], box)
+    title('fourierCoefficients(square, 9): bₖ\\nb₁ = ' + c[1][1].toFixed(3) + ' = 4/π, b₃ = ' + c[3][1].toFixed(3) + ', even k: 0', box)
+  }
+})
+caption('Each coefficient is the average of f times one wave over a period: it measures how much of that wave f contains. The square wave holds only odd sine waves, of sizes 4/(kπ), so its coefficients die away like 1/k. All its cosine coefficients are 0.')`,
+
+  // Module 36: the workshop
+  'gr-ws-line-meet': `${HELP}const cases = [[[0, 0], [2, 2], [0, 2], [2, 0]], [[0, 0], [1, 1], [0, 1], [1, 2]]]
+panels(2, (v, i) => {
+  const [a, b, c, d] = cases[i], meet = lineMeet(a, b, c, d), box = { ...v, xmin: -2, xmax: 4, ymin: -2.6, ymax: 4.9 }
+  drawGraph(ctx, box, [])
+  const long = (p, q, color) => { const dir = [q[0] - p[0], q[1] - p[1]]; segment([p[0] - 9 * dir[0], p[1] - 9 * dir[1]], [p[0] + 9 * dir[0], p[1] + 9 * dir[1]], color, box) }
+  long(a, b, colors.curves[0]); long(c, d, colors.curves[2])
+  ;[a, b].forEach(p => dot(...p, colors.curves[0], box)); [c, d].forEach(p => dot(...p, colors.curves[2], box))
+  if (meet) dot(...meet, colors.curves[1], box)
+  title(meet ? 'lineMeet(a, b, c, d) = ' + mat(meet) + '\\nthe lines cross once' : 'lineMeet(a, b, c, d) = null\\nparallel: they never meet', box)
+})
+caption('Each line is a start point plus a multiple of its direction. lineMeet solves the 2 × 2 system for where the two agree, by Cramer’s rule. Parallel directions make its determinant 0, and lineMeet returns null.')`,
+
+  'gr-ws-circle-line': `${HELP}const v = { ...view, xmin: -14.1, xmax: 14.1, ymin: -8.6, ymax: 9 }
+drawGraph(ctx, v, [])
+plotParametric(ctx, v, t => 5 * Math.cos(t), t => 5 * Math.sin(t), 0, 2 * Math.PI, colors.curves[0])
+;[3, 5, 7].forEach((h, k) => {
+  const meet = circleLineMeet([0, 0], 5, [-10, h], [10, h]), color = colors.curves[k + 1]
+  segment([-11, h], [11, h], color, v)
+  meet.forEach(p => dot(...p, colors.ink, v))
+  ctx.fillStyle = color; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(meet.length + (meet.length === 1 ? ' point' : ' points'), toScreenX(5.6, v), toScreenY(h, v) - 6)
+})
+title('circleLineMeet([0, 0], 5, a, b) for three lines: two, one or no points', v)
+caption('Put the line’s points into the circle’s equation and you get a quadratic in the distance along the line. Its discriminant decides: positive, two crossings; zero, the line just touches; negative, none.')`,
+
+  'gr-ws-circles': `${HELP}const cases = [[[0, 0], 2.5, [3, 0], 2.5], [[0, 0], 2, [4, 0], 2], [[0, 0], 1.5, [4, 0], 1.5]]
+panels(3, (v, i) => {
+  const [c1, r1, c2, r2] = cases[i], meet = circlesMeet(c1, r1, c2, r2), k = 5.5 * v.height / v.width, box = { ...v, xmin: -3.5, xmax: 7.5, ymin: -k, ymax: k }
+  drawGraph(ctx, box, [])
+  ;[[c1, r1, 0], [c2, r2, 2]].forEach(([c, r, j]) => plotParametric(ctx, box, t => c[0] + r * Math.cos(t), t => c[1] + r * Math.sin(t), 0, 2 * Math.PI, colors.curves[j]))
+  meet.forEach(p => dot(...p, colors.curves[1], box))
+  title(meet.length + (meet.length === 1 ? ' point' : ' points') + '\\n' + mat(meet), box)
+})
+caption('circlesMeet walks a distance a from the first centre towards the second, then a distance h across, where a² + h² = r₁². If h² is 0 the circles touch at one point; if it is negative they miss.')`,
+
+  'gr-ws-circumcircle': `${HELP}const A = [0, 0], B = [4, 0], C = [0, 3], { centre, r } = circleThrough(A, B, C), v = { ...view, xmin: -4, xmax: 8, ymin: -2.6, ymax: 4.9 }
+drawGraph(ctx, v, [])
+plotParametric(ctx, v, t => centre[0] + r * Math.cos(t), t => centre[1] + r * Math.sin(t), 0, 2 * Math.PI, colors.curves[0])
+poly([A, B, C], colors.curves[2], v, 0.15)
+ctx.setLineDash([6, 5])
+;[[A, B], [B, C], [C, A]].forEach(([p, q]) => { const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], n = [p[1] - q[1], q[0] - p[0]], len = Math.hypot(...n); segment([m[0] - 3 * n[0] / len, m[1] - 3 * n[1] / len], [m[0] + 3 * n[0] / len, m[1] + 3 * n[1] / len], colors.curves[1], v, 1.5) })
+ctx.setLineDash([])
+;[A, B, C].forEach(p => dot(...p, colors.ink, v)); dot(...centre, colors.curves[1], v)
+title('circleThrough([0, 0], [4, 0], [0, 3]): centre ' + mat(centre) + ', r = ' + r, v)
+caption('Being as far from A as from B is a straight-line condition: the perpendicular bisector of AB (dashed). circleThrough solves two of those linear equations together. The third bisector passes through the same centre.')`,
+
+  // Module 37: extras on the entry line
+  'gr-x-sum': `${HELP}const v = { ...view, xmin: -0.6, xmax: 11.6, ymin: -30, ymax: 130 }, total = sumOf(k => k * k, 1, 10)
+drawGraph(ctx, v, [])
+for (let k = 1; k <= 10; k++) { bar(k, k * k, colors.curves[0], v, 0.8); ctx.fillStyle = colors.ink; ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(k * k, toScreenX(k, v), toScreenY(k * k, v) - 6) }
+title('sum(k^2, k, 1, 10) = sumOf(k => k * k, 1, 10) = ' + total, v)
+caption('sum adds the formula at k = 1, 2, …, 10: the total height of the bars, 1 + 4 + 9 + … + 100. The formula n(n + 1)(2n + 1)/6 gives the same ' + total + ' without adding them one by one.')`,
+
+  'gr-x-croots': `${HELP}const v = { ...view, xmin: -4.8, xmax: 4.8, ymin: -3.2, ymax: 2.8 }
+drawGraph(ctx, v, [])
+plotParametric(ctx, v, Math.cos, Math.sin, 0, 2 * Math.PI, colors.grid)
+const label = ([x, y], color) => { dot(x, y, color, v); tag(mat([x]).slice(1, -1) + (y < 0 ? ' − ' : ' + ') + Math.abs(Number(y.toFixed(3))) + 'i', toScreenX(x, v) + (x < 0 ? -10 : 10), toScreenY(y, v) - 8, color, x < 0 ? 'right' : 'left') }
+polyRoots([1, 0, 0, -1]).forEach(z => label(z, colors.curves[0]))
+polyRoots([1, 2, 5]).forEach(z => label(z, colors.curves[1]))
+title('polyRoots, behind croots: x³ − 1 in blue, x² + 2x + 5 in red', v)
+caption('Allow complex numbers and a polynomial of degree n has n roots. x³ − 1 has one real root and two complex ones, a third of a turn apart on the unit circle. Real coefficients make complex roots come in mirror pairs, like −1 ± 2i.')`
 }
 
 // Keep only the helpers a picture calls, so the picture code the learner can open stays short.

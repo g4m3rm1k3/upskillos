@@ -52,7 +52,7 @@ Plan: [../plans/grapher-discrete-plan.md](../plans/grapher-discrete-plan.md). Ow
   - Not reviewed with "My code" partway through the course. Each page names its missing function and the step that adds it, as the Phase P pages do.
   - The lesson pictures of Modules 44–45 were checked only by the curriculum tests' recording canvas, not looked at in a browser.
 
-## After Phase D: comments in the code, CodeLens and connections (2026-12-24, uncommitted)
+## After Phase D: comments in the code, CodeLens and connections (2026-12-24, pushed 192d9a86)
 
 - **Comments in the code to type.** The "Write each line's note into the code as a comment" box is on by default, and its setting is saved as `codeComments`. Each line's explain note goes above that line as a `//` comment, wrapped at 64 characters, and Copy copies the comments too. The code is in `commented` in `lens.js`, and `CodePiece` in `index.jsx` uses it.
 - **CodeLens on every step.** "See this code run in CodeLens" opens a "Before you open it" panel: what it runs, which earlier functions it includes, what to watch for, and the whole program. "Open in CodeLens" passes the program over through `sendToCodeLens`, and CodeLens's back link returns to the step.
@@ -76,7 +76,7 @@ Plan: [../plans/grapher-discrete-plan.md](../plans/grapher-discrete-plan.md). Ow
   - Browser, light 1600×1000 and dark 1200×800, on step `gr-gt-walks`: the comments appear and can be switched off, the connection jump works, and CodeLens loaded `gr-lg-eval` and ran it to the end (297 steps).
   - The one page error, a localStorage SecurityError, comes from a sandboxed frame and appeared in earlier reviews too.
 
-## Visual teaching pass (2026-12-24, uncommitted)
+## Visual teaching pass (2026-12-24, pushed 43e5b324)
 
 - **Measured first.** 202 of the 387 steps had neither a picture nor an interactive widget. The gaps were the middle of calculus (Modules 12–17), most of linear algebra (18–23) and nearly all of discrete maths (38–44). Now 63 steps have neither; about half of those are calculator plumbing (Modules 1–3 and 34–37, plus `gr-lg-command` and `gr-nt-command`).
 - **`pictures.js`.** It gives 139 steps a picture: Modules 7–23 and 38–45.
@@ -96,9 +96,11 @@ Plan: [../plans/grapher-discrete-plan.md](../plans/grapher-discrete-plan.md). Ow
   - names:check found 0 undefined names.
   - Every new picture was looked at in the browser, light theme, with the finished reference project loaded, and fixed where text was cut off or overlapped. A sample was also checked in dark.
   - The lesson figure was checked with an empty project, in light 1600×1000 and dark 1200×800.
-- **Next, in order:**
-  1. Pictures for the remaining concept steps: `gr-ph-velocity-data`, `gr-faces`, `gr-normal`, Modules 26–33 (`gr-partials`, `gr-differential`, `gr-hessian`, `gr-jacobian`, `gr-newton-system`, `gr-second-derivative-test`, `gr-ph-equilibrium`, `gr-triple-integral`, `gr-ph-inertia`, `gr-spherical`, `gr-potential`, `gr-div-curl-3d`, `gr-ode-order`, `gr-heun`, `gr-rk4`, `gr-is-solution`, `gr-separable`, `gr-growth-decay`, `gr-rk4-system`, `gr-characteristic-ode`, `gr-ph-rk4-motion`, `gr-complex-polar`, `gr-complex-eigen`, `gr-fourier-coefficients`), and the workshop and extras steps that compute something drawable (`gr-ws-line-meet`, `gr-ws-circle-line`, `gr-ws-circles`, `gr-ws-circumcircle`, `gr-x-sum`, `gr-x-croots`).
-  2. The plumbing steps (tokens, command parsing) need diagrams rather than graphs, if any.
+- **Second round (2026-12-24, uncommitted).** 33 more pictures, so 172 steps take a picture from `pictures.js` and 30 of 387 steps have neither a picture nor a widget.
+  - New: `gr-ph-velocity-data`, `gr-faces`, `gr-normal` and the concept steps of Modules 26–33 (partials, differential, Hessian, Jacobian, Newton for systems, second derivative test, equilibrium, triple integral, inertia, spherical, potential, div and curl in space, order of a method, Heun, RK4, is-solution, separable, growth and decay, RK4 for systems, characteristic equation, RK4 motion, complex polar, complex eigenvalues, Fourier coefficients), plus `gr-ws-line-meet`, `gr-ws-circle-line`, `gr-ws-circles`, `gr-ws-circumcircle`, `gr-x-sum`, `gr-x-croots`.
+  - `HELP` gained `mat` (a vector or matrix as text, with a real minus sign) and `tag` (bold text on a background band).
+  - Checks: grapher-lab suite with themeUse, 14 files, 3943 passed. Every new picture looked at in light, with the reference project loaded, and fixed where needed; six checked in dark; the lesson figure checked for `gr-hessian` (dark 1200×800) and `gr-rk4` (light 1600×1000) with an empty project.
+- **Still without a picture:** the calculator plumbing (Modules 1–3, 34, 35, `gr-lg-command`, `gr-nt-command`), which would need diagrams of tokens and commands rather than graphs, and `gr-ws-force-text`, `gr-ws-run-setup`, `gr-ws-pivot`, `gr-ws-reduce-steps`, `gr-x-frac`, `gr-x-base`, `gr-x-cdiv`, `gr-x-poly-roots`. Of these, the two simulation steps, `gr-x-cdiv` and `gr-x-poly-roots` could take graphs.
 - **How to review pictures.** These scratch scripts live in the session scratchpad and may be gone:
   - dump `referenceFiles(STEPS.length)` into the `grapher-lab-v1` localStorage key;
   - open `#/lab/grapher-lab?step=<id>` and screenshot `.gr-picture`;
