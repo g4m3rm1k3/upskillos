@@ -1,5 +1,9 @@
 {
   "icon": "\ud83c\udf10",
   "description": "Web systems from HTML and CSS through async JavaScript and capstone",
-  "domain": "cs"
+  "domain": "cs",
+  "chapters": {
+    "3": "Time and Asynchrony",
+    "5": "Data in Real Systems"
+  }
 }

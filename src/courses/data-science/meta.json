@@ -1,5 +1,8 @@
 {
   "icon": "\ud83d\udcc8",
   "description": "Computational methods for data analysis and scientific exploration",
-  "domain": "data"
+  "domain": "data",
+  "chapters": {
+    "4": "Modeling and Inference"
+  }
 }

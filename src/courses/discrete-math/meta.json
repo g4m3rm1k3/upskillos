@@ -1,5 +1,10 @@
 {
   "icon": "\ud83e\uddee",
   "description": "Logic, sets, graphs, and the mathematics of computing",
-  "domain": "math"
+  "domain": "math",
+  "chapters": {
+    "2": "Sets, Relations and Graphs",
+    "3": "Induction, Recursion and Counting",
+    "4": "Number Theory and Probability"
+  }
 }

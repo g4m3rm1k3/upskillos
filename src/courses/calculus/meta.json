@@ -1,5 +1,10 @@
 {
   "icon": "\u222b",
   "description": "Limits, derivatives, integrals, and the mathematics of change",
-  "domain": "math"
+  "domain": "math",
+  "chapters": {
+    "2": "Limits and Continuity",
+    "6": "Calculus 2 Bridge: Sequences, Series and Beyond",
+    "7": "Parametric Equations, Polar Coordinates and Vectors"
+  }
 }

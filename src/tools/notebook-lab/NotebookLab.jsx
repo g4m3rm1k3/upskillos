@@ -257,7 +257,11 @@ export default function NotebookLab() {
           <p className="px-4 pt-3 pb-1 text-[11px] font-black uppercase tracking-widest text-app-muted">Series</p>
           {SERIES.map(series => {
             const collapsed = !!seriesState.collapsed[series.id]
-            const done = series.lessons.filter(l => lessonStatus(seriesState, l.id) === 'done').length
+            // Counts and lists only the lessons that are written; the planned ones are one line at the
+            // end, so a series of 84 written lessons doesn't read as 310 with 226 marked "soon".
+            const ready = series.lessons.filter(isAvailable)
+            const planned = series.lessons.length - ready.length
+            const done = ready.filter(l => lessonStatus(seriesState, l.id) === 'done').length
             return (
               <div key={series.id} className="mb-1">
                 <button
@@ -271,29 +275,18 @@ export default function NotebookLab() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="text-[13px] font-semibold text-app-text truncate">{series.title}</span>
-                      <span className="text-[10px] text-app-muted shrink-0">{done}/{series.lessons.length}</span>
+                      <span className="text-[10px] text-app-muted shrink-0">{done}/{ready.length}</span>
                     </div>
                     <div className="mt-1 h-1 rounded bg-app-line overflow-hidden">
-                      <div className="h-full bg-app-ok" style={{ width: `${(done / series.lessons.length) * 100}%` }} />
+                      <div className="h-full bg-app-ok" style={{ width: `${ready.length ? (done / ready.length) * 100 : 0}%` }} />
                     </div>
                   </div>
                 </button>
-                {!collapsed && series.lessons.map(lesson => {
+                {!collapsed && planned > 0 && ready.length === 0 && (
+                  <p className="pl-8 pr-3 py-1.5 text-[11px] text-app-muted">{planned} lessons planned, none written yet</p>
+                )}
+                {!collapsed && ready.map(lesson => {
                   const isActive = open?.kind === 'lesson' && open.id === lesson.id
-                  if (!isAvailable(lesson)) {
-                    return (
-                      <div
-                        key={lesson.id}
-                        title="Not written yet"
-                        className="flex items-center gap-2 pl-8 pr-3 py-1.5 border-l-2 border-transparent cursor-default"
-                      >
-                        <Circle className="w-3.5 h-3.5 shrink-0 text-app-muted" />
-                        <span className="text-[10px] tabular-nums text-app-muted w-5 shrink-0">{lesson.number}</span>
-                        <span className="text-[12px] truncate text-app-muted flex-1">{lesson.title}</span>
-                        <span className="text-[9px] uppercase tracking-wider text-app-muted shrink-0">soon</span>
-                      </div>
-                    )
-                  }
                   return (
                     <button
                       key={lesson.id}
@@ -308,6 +301,9 @@ export default function NotebookLab() {
                     </button>
                   )
                 })}
+                {!collapsed && planned > 0 && ready.length > 0 && (
+                  <p className="pl-8 pr-3 py-1.5 text-[11px] text-app-muted">{planned} more lessons planned</p>
+                )}
               </div>
             )
           })}

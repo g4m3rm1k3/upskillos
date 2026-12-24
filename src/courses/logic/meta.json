@@ -1,5 +1,8 @@
 {
   "icon": "\u2295",
   "description": "Boolean logic, digital fundamentals, and combinational circuit design",
-  "domain": "cs"
+  "domain": "cs",
+  "chapters": {
+    "1": "Boolean Logic and Digital Fundamentals"
+  }
 }

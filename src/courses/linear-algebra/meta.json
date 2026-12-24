@@ -1,5 +1,12 @@
 {
   "icon": "\ud83d\udd22",
   "description": "Vectors, matrices, eigenvalues, and computational linear algebra",
-  "domain": "math"
+  "domain": "math",
+  "chapters": {
+    "1": "Vectors and Spaces",
+    "2": "Matrices and Transformations",
+    "3": "Eigenvalues and Eigenvectors",
+    "4": "Orthogonality, Projections and the SVD",
+    "9": "Iterative Solvers and Preconditioning"
+  }
 }

@@ -17,8 +17,19 @@ const META_MODULES = import.meta.glob('./*/meta.json', { eager: true })
 
 const COLORS = Object.keys(GLASS_META)
 
-function slugToTitle(slug) {
-  return slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+// A folder name read as a title: "orthogonality-projections-svd" -> "Orthogonality Projections SVD",
+// "newton-s-laws-of-motion" -> "Newton's Laws of Motion", "motion-in-2-d" -> "Motion in 2D".
+// A name the folder can't spell (the "and" in "functions-graphs") comes from the course's meta.json:
+// "chapters": { "1": "Functions and Graphs" }.
+const SMALL_WORDS = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'vs', 'with'])
+const SPELLED = {
+  ai: 'AI', api: 'API', apis: 'APIs', ac: 'AC', cdns: 'CDNs', cnc: 'CNC', css: 'CSS', dc: 'DC', dom: 'DOM', dp: 'DP', dsa: 'DSA',
+  gpu: 'GPU', hud: 'HUD', html: 'HTML', io: 'I/O', javascript: 'JavaScript', llm: 'LLM', ml: 'ML', nosql: 'NoSQL', oop: 'OOP',
+  plc: 'PLC', rf: 'RF', sql: 'SQL', svd: 'SVD', ui: 'UI', uvs: 'UVs', webgl: 'WebGL', '2d': '2D', '3d': '3D',
+}
+export function slugToTitle(slug) {
+  const words = slug.replace(/(\d)-d\b/g, '$1d').replace(/-s\b/g, "'s").split('-')
+  return words.map((w, i) => SPELLED[w] ?? (i > 0 && SMALL_WORDS.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ')
 }
 
 // Build structural tree from file paths only — no content loaded
@@ -35,7 +46,7 @@ for (const filePath of Object.keys(ALL_MODULES)) {
   const chm = chapterFolder.match(/^(\d+)-(.+)$/)
   if (!chm) continue
   const chapterNum = parseInt(chm[1], 10)
-  const chapterTitle = slugToTitle(chm[2])
+  const chapterTitle = META_MODULES[`./${courseId}/meta.json`]?.default?.chapters?.[chapterNum] ?? slugToTitle(chm[2])
 
   const fm = filename.replace(/\.js$/, '').match(/^(\d+)-(.+)$/)
   if (!fm) continue

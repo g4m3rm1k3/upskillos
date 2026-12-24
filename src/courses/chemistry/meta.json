@@ -1,5 +1,8 @@
 {
   "icon": "\u2697\ufe0f",
   "description": "Atomic structure, bonding, reactions, and chemical systems",
-  "domain": "science"
+  "domain": "science",
+  "chapters": {
+    "1": "Elements and Atomic Structure"
+  }
 }

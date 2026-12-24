@@ -1,5 +1,10 @@
 {
   "icon": "\ud83d\udd0c",
   "description": "Electrical fundamentals through semiconductors, RF, and systems integration",
-  "domain": "engineering"
+  "domain": "engineering",
+  "chapters": {
+    "4": "Semiconductors and Solid-State Devices",
+    "5": "Amplifiers and Op-Amps",
+    "6": "RF Communications"
+  }
 }

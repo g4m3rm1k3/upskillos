@@ -1,5 +1,10 @@
 {
   "icon": "\ud83d\udca1",
   "description": "Binary, logic gates, boolean algebra, and digital circuits",
-  "domain": "engineering"
+  "domain": "engineering",
+  "chapters": {
+    "1": "Signals and Binary Data",
+    "3": "Boolean Logic and Gate Fundamentals",
+    "6": "Sequential Logic and Storage"
+  }
 }

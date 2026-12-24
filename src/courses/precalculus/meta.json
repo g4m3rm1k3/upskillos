@@ -1,5 +1,11 @@
 {
   "icon": "\ud83d\udcc9",
   "description": "Algebra, trigonometry, exponentials, and pre-calculus foundations",
-  "domain": "math"
+  "domain": "math",
+  "chapters": {
+    "1": "Functions and Graphs",
+    "3": "Trigonometry and Transcendental Functions",
+    "4": "Exponential and Logarithmic Functions",
+    "5": "Polar Coordinates, Complex Numbers and Vectors"
+  }
 }

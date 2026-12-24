@@ -2,5 +2,9 @@
   "label": "Data Structures and Algorithms",
   "icon": "\ud83c\udf32",
   "description": "Data structures and algorithms for efficient computing",
-  "domain": "cs"
+  "domain": "cs",
+  "chapters": {
+    "3": "Recursion and State",
+    "7": "Sorting and Searching"
+  }
 }

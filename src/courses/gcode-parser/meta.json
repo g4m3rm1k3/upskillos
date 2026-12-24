@@ -2,5 +2,8 @@
   "label": "G-code Parser",
   "icon": "\ud83d\udcd0",
   "description": "Math and geometry foundations for CNC toolpaths",
-  "domain": "engineering"
+  "domain": "engineering",
+  "chapters": {
+    "1": "Math and Geometry Foundations for Toolpaths"
+  }
 }

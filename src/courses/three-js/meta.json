@@ -2,5 +2,12 @@
   "label": "Three.js",
   "icon": "\ud83e\uddca",
   "description": "3D graphics from WebGL fundamentals to Three.js scenes and shaders",
-  "domain": "creative"
+  "domain": "creative",
+  "chapters": {
+    "9": "Geometry and Materials",
+    "10": "Transforms and the Scene Graph",
+    "11": "Lighting and Animation",
+    "12": "Math, Vectors and Interaction",
+    "13": "Curves and Surfaces Project"
+  }
 }

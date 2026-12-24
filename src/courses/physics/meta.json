@@ -1,5 +1,13 @@
 {
   "icon": "\u269b\ufe0f",
   "description": "Kinematics, Newtonian mechanics, energy, momentum, and waves",
-  "domain": "science"
+  "domain": "science",
+  "chapters": {
+    "1": "Foundations: The Language of Physics",
+    "2": "Vectors: The Language of Physics",
+    "3": "Kinematics: Motion Without Forces",
+    "6": "Work and Energy",
+    "7": "Momentum and Collisions",
+    "9": "Oscillations and Waves"
+  }
 }

@@ -1,5 +1,13 @@
 {
   "icon": "\ud83d\udc0d",
   "description": "Python from core syntax through data science, OOP, and vectorization",
-  "domain": "cs"
+  "domain": "cs",
+  "chapters": {
+    "7": "Abstraction and Design",
+    "8": "Numbers and Structure",
+    "11": "Exponentials and Logarithms",
+    "13": "Sequences and Series",
+    "14": "Arrays and Vectorization",
+    "16": "Systems and Geometry"
+  }
 }

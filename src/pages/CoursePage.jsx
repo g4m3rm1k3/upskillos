@@ -5,6 +5,7 @@ import { useProgress } from '../hooks/useProgress.js'
 import { buildProgressKey } from '../context/progressMigration.ts'
 import { GLASS_META } from '../styles/courseColors.js'
 import { motion } from 'framer-motion'
+import { STUB_LESSONS } from '../courses/courseSize.js'
 import { CheckCircle2, Play, BookOpen } from 'lucide-react'
 
 // How many lesson titles each chapter card lists before "+ N more".
@@ -69,7 +70,13 @@ export default function CoursePage() {
                 <div className="flex items-center gap-3 text-sm font-medium bg-black/20 py-2 px-4 rounded-full backdrop-blur-md w-fit border border-white/10">
                   <div className="flex items-center gap-1.5"><BookOpen size={16} /> <span>{chapters.length} {chapters.length === 1 ? 'chapter' : 'chapters'}</span></div>
                   <span className="opacity-50">·</span>
-                  <span>{totalLessons} lessons</span>
+                  <span>{totalLessons} {totalLessons === 1 ? 'lesson' : 'lessons'}</span>
+                  {totalLessons < STUB_LESSONS && (
+                    <>
+                      <span className="opacity-50">·</span>
+                      <span className="text-amber-200 font-semibold">still being written</span>
+                    </>
+                  )}
                   {completedLessons > 0 && (
                     <>
                       <span className="opacity-50">·</span>

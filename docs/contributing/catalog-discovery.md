@@ -6,6 +6,10 @@ to add navigation entries when creating a course or lab.
 - Courses: add lessons at `src/courses/<course-id>/<number>-<chapter>/<number>-<lesson>.js`.
   Add `meta.json` in the course folder for its label, description, icon, domain,
   and palette color. Valid lesson folders are discovered even without metadata.
+  A chapter's title is read from its folder name (`2-orthogonality-projections-svd` is
+  "Orthogonality Projections SVD"); when the folder can't spell it, name it in `meta.json`:
+  `"chapters": { "2": "Orthogonality, Projections and the SVD" }`. A course with fewer than
+  five lessons is labelled "still being written" on its card and page (`src/courses/courseSize.js`).
 - Labs: add `src/labs/<lab-id>/meta.js` with a default metadata export and an
   `index.jsx` or `index.tsx` default component. Metadata can specify `label`,
   `emoji`, `desc`, `subject`, `color`, `tags`, and `kind` (`lab`, `lesson`,
