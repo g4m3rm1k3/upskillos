@@ -28,7 +28,8 @@ import { surfaces } from './steps/surfaces.js'
 import { partials } from './steps/partials.js'
 import { optimization } from './steps/optimization.js'
 import { multipleIntegrals } from './steps/multiple-integrals.js'
+import { vectorFields } from './steps/vector-fields.js'
 import { commandSteps } from './steps/commands.js'
 
-export const STEPS = [...numbers, ...parser, ...names, ...plane, ...functions, ...slopes, ...limits, ...shape, ...areas, ...exact, ...curves, ...implicit, ...integrals, ...applications, ...curveCalculus, ...sequences, ...taylor, ...vectorsLA, ...transformations, ...systems, ...determinants, ...leastSquaresSteps, ...eigen, ...space, ...surfaces, ...partials, ...optimization, ...multipleIntegrals, ...commandSteps]
+export const STEPS = [...numbers, ...parser, ...names, ...plane, ...functions, ...slopes, ...limits, ...shape, ...areas, ...exact, ...curves, ...implicit, ...integrals, ...applications, ...curveCalculus, ...sequences, ...taylor, ...vectorsLA, ...transformations, ...systems, ...determinants, ...leastSquaresSteps, ...eigen, ...space, ...surfaces, ...partials, ...optimization, ...multipleIntegrals, ...vectorFields, ...commandSteps]
 export const MODULES = [...new Set(STEPS.map(step => step.module))]

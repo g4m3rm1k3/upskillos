@@ -203,5 +203,6 @@ Each phase ends with tests, a browser pass, and a push to main.
 | F1 | done 2026-12-24: module Partial derivatives and tangent planes (7 steps, opens multi.js: partials/partialAt via derive, slices, tangentPlane, differential, directionalDerivative, rateAlong (chain rule), hessian) and 4 problems. The existing modules Points in space and Surfaces stay as they are (they already cover the camera, surfaces, contours and gradient) |
 | F2 | done 2026-12-24: module Optimization in several variables (6 steps: jacobian, newtonSystem (uses solveSystem), criticalPoint, classify (second derivative test), gradientDescent, lagrange) and 4 problems |
 | F3 | done 2026-12-24: module Multiple integrals (7 steps: doubleIntegral, regionIntegral, regionIntegralY, polarIntegral, changeOfVariables (det of jacobian), tripleIntegral, sphericalIntegral) and 4 problems |
-| F4 | next: vector fields and the big theorems (drawField, lineIntegral, curl2/conservative, potential, Green circulation and flux, divergence and Stokes in 3D); last module of Part 5 |
-| G–H | not started |
+| F4 | done 2026-12-24: module Vector fields and the big theorems (7 steps: drawField, velocity/lineIntegral, curl2, potentialAt, greenCircle, flux/divergence2, divergence3/curl3) and 4 problems. Part 5 complete |
+| G | next: Part 6 differential equations in a new ode.js (slope fields, Euler, RK4, separable and linear equations checked against RK4, models, second order, systems and phase portraits with eigenvalues) |
+| H | not started |
