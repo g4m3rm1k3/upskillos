@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DiagramModel } from './diagramModel'
 import { layoutFlow, rowFor, type Routine } from './sourceFlow'
+import { glide } from './DiagramPanel'
 
 // A stable map of one routine. Only the visits up to the current clock
 // position are coloured. Unexecuted statements still navigate to source.
-export default function FlowMap({ routines, model, step, seek, show }: {
+export default function FlowMap({ routines, model, step, seek, show, moveMs = 450 }: {
   routines: Routine[]
   model: DiagramModel
   step: number
   seek: (index: number) => void
   show: (file: string, line: number) => void
+  moveMs?: number
 }) {
   const [chosen, setChosen] = useState(-1)
   const scroll = useRef<HTMLDivElement>(null)
@@ -49,8 +51,10 @@ export default function FlowMap({ routines, model, step, seek, show }: {
   useEffect(() => {
     const pane = scroll.current
     if (!pane || active < 0) return
+    // Keep the current box in the middle part of the pane, gliding there.
     const y = active * height
-    if (y < pane.scrollTop || y + height > pane.scrollTop + pane.clientHeight) pane.scrollTop = Math.max(0, y - height)
+    if (y < pane.scrollTop + pane.clientHeight * 0.15 || y + height > pane.scrollTop + pane.clientHeight * 0.85)
+      glide(pane, y - pane.clientHeight / 2 + height / 2, moveMs)
   }, [active, routine])
   return <>
     <div className="dg-row dg-routines">
@@ -106,6 +110,9 @@ export default function FlowMap({ routines, model, step, seek, show }: {
             <code>{r.text}</code>
           </button>
         })}
+        {/* The marker glides from box to box (its top moves with a transition), up again for a loop. */}
+        {active >= 0 && <div key={routine.name + routine.line} className={'dg-cursor' + (rows[active]?.alternate !== undefined ? ' dg-cursor-test' : '')}
+          style={{ top: active * height + 2 }} aria-hidden />}
         <div className="dg-exit">{routine.name === 'Program' ? 'End' : 'Exit function'}</div>
       </div>}
     </div>

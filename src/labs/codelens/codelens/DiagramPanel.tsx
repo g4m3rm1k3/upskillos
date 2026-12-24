@@ -1,7 +1,7 @@
 import FlowMap from './FlowMap'
 import { jsFlow } from './sourceFlow'
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { ArrowDown, ArrowLeft, ArrowRight, CornerUpLeft, GitBranch, Repeat2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { ArrowDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CornerUpLeft, GitBranch, Lightbulb, List, MoreHorizontal, Network, Repeat2 } from 'lucide-react'
 import { diagramModel, display, jumps, nextChange, type DiagramModel, type FlowNode } from './diagramModel'
 import { refId, visibleVariables } from './tableModel'
 import { useCodeLensTheme } from './ThemeContext'
@@ -26,6 +26,8 @@ interface DiagramProps {
   show: (file: string, line: number) => void
   comparison: Comparison | null
   pin: (value: Comparison | null) => void
+  /** How long the marker takes to glide to the next box, in milliseconds. */
+  moveMs?: number
 }
 
 function location(n: FlowNode) {
@@ -44,24 +46,94 @@ export default function DiagramPanel(props: DiagramProps) {
     '--dg-panel': ui.panelBg, '--dg-card': ui.panelBg2, '--dg-line': ui.borderStrong,
     '--dg-ink': ui.textBright, '--dg-muted': ui.textMuted, '--dg-blue': ui.accentBright,
     '--dg-wash': ui.accentBg, '--dg-green': ui.greenBright, '--dg-gold': ui.amber,
+    '--dg-move': (props.moveMs ?? 450) + 'ms',
   } as CSSProperties
+  // Map (the routine's shape) or Path (the steps as they ran), and the
+  // prediction in progress. Kept here so the one toolbar can offer them.
+  const [path, setPath] = useState(false)
+  const [challenge, setChallenge] = useState<Challenge | null>(null)
+  const routines = useMemo(() => !run ? [] : run.flowRoutines ?? (props.lang === 'js' || props.lang === 'ts' ? jsFlow(source) : []), [run, props.lang, source])
+  const mapping = routines.length > 0 && !path
+  const flow = view === 'Flowchart' && !!current && !!model && !!run
+  const nextQuestion = model ? model.nodes.findIndex(n => n.index > step && n.result !== undefined) : -1
+  const predict = () => {
+    if (!model) return
+    setPath(true)
+    const target = model.nodes[nextQuestion]
+    const before = model.nodes[nextQuestion - 1]
+    const pause = Math.max(0, before?.line === target.line && before.kind === 'action' ? before.index - 1 : target.index - 1)
+    setChallenge({ at: nextQuestion, pause })
+    seek(pause)
+  }
   return <div className="cl-diagram" style={style}>
-    <div className="dg-toolbar">
-      <div className="dg-row">
-        {diagramViews.map(name => <button key={name} aria-pressed={view === name} onClick={() => setView(name)}>{name}</button>)}
-      </div>
-      {current && model && run && <Navigation model={model} events={run.events} step={step} seek={seek} />}
+    <div className="dg-toolbar dg-row">
+      <select aria-label="Diagram" value={view} onChange={e => setView(e.target.value as DiagramView)}>
+        {diagramViews.map(name => <option key={name}>{name}</option>)}
+      </select>
+      {current && model && run && <Navigation model={model} events={run.events} step={step} seek={seek}>
+        {flow && routines.length > 0 && <button className="dg-icon" aria-label={mapping ? 'Show the path as it ran' : 'Show the map of the routine'}
+          title={mapping ? 'Map of the routine. Switch to the path as it ran' : 'Path as it ran. Switch to the map of the routine'}
+          onClick={() => setPath(!path)}>{mapping ? <Network size={15}/> : <List size={15}/>}</button>}
+        {flow && <button className="dg-icon" aria-label="Predict next decision" title="Predict which way the next decision goes"
+          disabled={nextQuestion < 0} onClick={predict}><Lightbulb size={15}/></button>}
+      </Navigation>}
     </div>
     {view === 'Classes' ? <Classes classes={classes} show={line => show('', line)} />
       : stale ? <p>The code changed. Run again to update this diagram.</p>
       : !current || !model || !run ? <p>{run?.error?.message ?? 'Press Run to draw the recorded path. Use the arrow keys to follow it one step at a time.'}</p>
       : view === 'Sequence' ? <Sequence model={model} step={step} seek={seek} />
       : view === 'Objects' ? <Objects snapshot={snapshot} />
-      : <Flow key={source} {...props} run={run} model={model} pos={pos!} />}
+      : <Flow key={source} {...props} run={run} model={model} pos={pos!} routines={routines} mapping={mapping}
+          challenge={challenge} setChallenge={setChallenge} />}
   </div>
 }
 
-function Navigation({ model, events, step, seek }: { model: DiagramModel; events: TraceEvent[]; step: number; seek: Seek }) {
+interface Challenge { at: number; pause: number; answer?: boolean }
+
+/**
+ * Scroll a pane to a position over a set time, easing in and out, so the eye
+ * can follow the diagram moving. With reduced motion asked for, it jumps.
+ */
+export function glide(pane: HTMLElement, to: number, ms: number) {
+  const target = Math.max(0, Math.min(to, pane.scrollHeight - pane.clientHeight))
+  const from = pane.scrollTop
+  const run = pane as HTMLElement & { glide?: number }
+  if (run.glide) cancelAnimationFrame(run.glide)
+  if (Math.abs(target - from) < 1) return
+  if (ms <= 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) { pane.scrollTop = target; return }
+  const start = performance.now()
+  const frame = (now: number) => {
+    const t = Math.min(1, (now - start) / ms)
+    const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2
+    pane.scrollTop = from + (target - from) * eased
+    run.glide = t < 1 ? requestAnimationFrame(frame) : 0
+  }
+  run.glide = requestAnimationFrame(frame)
+}
+
+/** A small menu that closes on Escape or a click outside it. */
+function More({ label, children }: { label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    const close = (e: Event) => {
+      const el = ref.current
+      if (!el?.open) return
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !el.contains(e.target as Node)) {
+        el.open = false
+        if (e instanceof KeyboardEvent) el.querySelector('summary')?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', close)
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', close) }
+  }, [])
+  return <details ref={ref} className="dg-more">
+    <summary className="dg-icon" aria-label={label} title={label}><MoreHorizontal size={15}/></summary>
+    <div className="dg-menu">{children}</div>
+  </details>
+}
+
+function Navigation({ model, events, step, seek, children }: { model: DiagramModel; events: TraceEvent[]; step: number; seek: Seek; children?: ReactNode }) {
   const [watch, setWatch] = useState('')
   const targets = useMemo(() => jumps(model, events, step), [model, events, step])
   const variables = visibleVariables(events[step])
@@ -70,38 +142,43 @@ function Navigation({ model, events, step, seek }: { model: DiagramModel; events
   const pos = model.positions[step]
   const node = model.nodes[pos]
   return <>
-    <div className="dg-row">
-      <button aria-label="Previous diagram node" disabled={!pos} onClick={() => seek(model.nodes[pos - 1].index)}><ArrowLeft size={14}/></button>
-      <span>Node {pos + 1} / {model.nodes.length}</span>
-      <button aria-label="Next diagram node" disabled={!model.nodes[pos + 1]} onClick={() => seek(model.nodes[pos + 1].index)}><ArrowRight size={14}/></button>
-      <select aria-label="Jump through execution" value="" onChange={e => { const at = targets[e.target.value]; if (at >= 0) seek(at) }}>
-        <option disabled value="">Jump to…</option>
-        {Object.entries(targets).map(([label, target]) => <option key={label} disabled={target < 0}>{label}</option>)}
-      </select>
-      {node.previous !== undefined && <button onClick={() => seek(node.previous!)}>Previous visit</button>}
-      {node.next !== undefined && <button onClick={() => seek(node.next!)}>Next visit</button>}
-    </div>
-    {!!variables.length && <div className="dg-row">
-      <select value={tracking} aria-label="Track a variable" onChange={e => setWatch(e.target.value)}>
-        <option value="">Track a value…</option>
-        {variables.map(([key, value]) => <option key={key} value={key}>{key} = {display(value)}</option>)}
-      </select>
-      {tracking && <button disabled={change < 0} onClick={() => seek(change)}>Next change</button>}
-    </div>}
+    <span className="dg-group">
+      <button className="dg-icon" aria-label="Previous visit to this node" title="Previous visit to this node" disabled={node.previous === undefined}
+        onClick={() => seek(node.previous!)}><ChevronsLeft size={15}/></button>
+      <button className="dg-icon" aria-label="Previous diagram node" title="Previous node" disabled={!pos}
+        onClick={() => seek(model.nodes[pos - 1].index)}><ChevronLeft size={15}/></button>
+      <span className="dg-count" title="Node in the recorded path">{pos + 1}<small>/{model.nodes.length}</small></span>
+      <button className="dg-icon" aria-label="Next diagram node" title="Next node" disabled={!model.nodes[pos + 1]}
+        onClick={() => seek(model.nodes[pos + 1].index)}><ChevronRight size={15}/></button>
+      <button className="dg-icon" aria-label="Next visit to this node" title="Next visit to this node" disabled={node.next === undefined}
+        onClick={() => seek(node.next!)}><ChevronsRight size={15}/></button>
+    </span>
+    <select aria-label="Jump through execution" value="" onChange={e => { const at = targets[e.target.value]; if (at >= 0) seek(at) }}>
+      <option disabled value="">Jump to…</option>
+      {Object.entries(targets).map(([label, target]) => <option key={label} disabled={target < 0}>{label}</option>)}
+    </select>
+    {children}
+    {!!variables.length && <More label="Track a value">
+      <label>Stop when this value changes
+        <select value={tracking} aria-label="Track a variable" onChange={e => setWatch(e.target.value)}>
+          <option value="">Choose a value…</option>
+          {variables.map(([key, value]) => <option key={key} value={key}>{key} = {display(value)}</option>)}
+        </select>
+      </label>
+      <button disabled={!tracking || change < 0} onClick={() => seek(change)}>{tracking && change < 0 ? 'It doesn\'t change again' : 'Next change'}</button>
+    </More>}
   </>
 }
 
-function Flow({ lang, run, model, pos, step, seek, show, source, comparison, pin }: DiagramProps & { run: ExecutionResult; model: DiagramModel; pos: number }) {
-  const routines = useMemo(() => run.flowRoutines ?? (lang === 'js' || lang === 'ts' ? jsFlow(source) : []), [run, lang, source])
-  const [path, setPath] = useState(false)
-  const mapping = routines.length > 0 && !path
+function Flow({ run, model, pos, step, seek, show, source, comparison, pin, routines, mapping, challenge, setChallenge, moveMs = 450 }: DiagramProps & {
+  run: ExecutionResult; model: DiagramModel; pos: number; routines: NonNullable<ExecutionResult['flowRoutines']>; mapping: boolean
+  challenge: Challenge | null; setChallenge: (c: Challenge | null) => void
+}) {
   const marker = useRef<HTMLDivElement>(null)
-  const [challenge, setChallenge] = useState<{ at: number; pause: number; answer?: boolean } | null>(null)
   const current = model.nodes[pos]
   const question = challenge && model.nodes[challenge.at]
   const asking = question && challenge?.answer === undefined && step === challenge?.pause
   const answered = question && challenge?.answer !== undefined && step === question.index
-  const nextQuestion = model.nodes.findIndex(n => n.index > step && n.result !== undefined)
   const first = Math.max(0, pos - 12)
   const end = step === run.events.length - 1
   useEffect(() => {
@@ -109,8 +186,8 @@ function Flow({ lang, run, model, pos, step, seek, show, source, comparison, pin
     if (el && el.parentElement) {
       const pane = el.parentElement
       const top = el.offsetTop
-      if (top < pane.scrollTop || top + el.offsetHeight > pane.scrollTop + pane.clientHeight) {
-        pane.scrollTop = Math.max(0, top - pane.clientHeight * 0.24)
+      if (top < pane.scrollTop || top + el.offsetHeight > pane.scrollTop + pane.clientHeight * 0.8) {
+        glide(pane, top - pane.clientHeight * 0.4, moveMs)
       }
     }
   }, [pos, asking, answered, mapping])
@@ -125,23 +202,11 @@ function Flow({ lang, run, model, pos, step, seek, show, source, comparison, pin
   }
   const prior = comparison?.source === source ? comparison : null
   const now = end && prior ? summary() : null
+  const canPin = !run.files && !run.error && end
+  const notes = asking || answered || (prior && !end) || (now && prior) || canPin
   return <>
-    <div className="dg-tools">
-      <div className="dg-row">
-        {routines.length ? <>
-          <button aria-pressed={mapping} onClick={() => setPath(false)}>Map</button>
-          <button aria-pressed={!mapping} onClick={() => setPath(true)}>Path</button>
-        </> : <strong>Recorded path</strong>}
-        {nextQuestion >= 0 && !asking && <button onClick={() => {
-          setPath(true)
-          const target = model.nodes[nextQuestion]
-          const before = model.nodes[nextQuestion - 1]
-          const pause = Math.max(0, before?.line === target.line && before.kind === 'action' ? before.index - 1 : target.index - 1)
-          setChallenge({ at: nextQuestion, pause })
-          seek(pause)
-        }}>Predict next decision</button>}
-        {!run.files && !run.error && end && <button onClick={() => pin(prior ? null : summary())}>{prior ? 'Clear comparison' : 'Pin run to compare'}</button>}
-      </div>
+    {notes && <div className="dg-tools">
+      {canPin && <div className="dg-row"><button onClick={() => pin(prior ? null : summary())}>{prior ? 'Clear comparison' : 'Pin run to compare'}</button></div>}
       {asking && <div className="dg-quiz">
         <strong>Which way will the program go?</strong><code>{question.label}</code>
         <div className="dg-row">{[true, false].map(answer => <button key={String(answer)} onClick={() => {
@@ -157,8 +222,9 @@ function Flow({ lang, run, model, pos, step, seek, show, source, comparison, pin
           <div key={k}>{k} · {prior.visits.get(k) ?? 0} → {now.visits.get(k) ?? 0} times</div>)}
         <code>Before · {prior.output || 'No output'}</code><code>Now · {now.output || 'No output'}</code>
       </details>}
-    </div>
-    {mapping ? <FlowMap routines={routines} model={model} step={step} seek={seek} show={show} /> : <div className="dg-flow">
+    </div>}
+    {routines.length === 0 && <div className="dg-note">Recorded path: this language's code can't be mapped yet, so only the steps that ran are drawn.</div>}
+    {mapping ? <FlowMap routines={routines} model={model} step={step} seek={seek} show={show} moveMs={moveMs} /> : <div className="dg-flow">
       {first > 0 && <button onClick={() => seek(model.nodes[first - 1].index)}>Earlier nodes</button>}
       {model.nodes.slice(first, pos + 1).map(n => {
         const active = current === n

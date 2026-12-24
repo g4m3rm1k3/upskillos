@@ -19,6 +19,8 @@ import { EXPLAIN, CONCEPT_GLOSSARY } from '../../../engines/js/eventStream.js'
 import { buildHeapSnapshot } from './renderer/heapSnapshot'
 import HeapGraph from './renderer/HeapGraph'
 import DiagramPanel, { type DiagramView, type Comparison } from './DiagramPanel'
+import FloatingDiagram from './FloatingDiagram'
+import ToolsMenu from './ToolsMenu'
 import InspectorWorkspace from './InspectorWorkspace'
 import Picture from './Picture'
 import { presetWorkspace, type Layout, readWorkspace, activateInspector, WORKSPACE_KEY, type InspectorId } from './inspectorLayoutState'
@@ -58,7 +60,7 @@ import type {
 import {
   ChevronRight, ChevronDown, Code2, Boxes, Braces, ArrowLeft,
   Zap, Play, Pause, StepForward, StepBack, SkipForward, Terminal,
-  Palette, Info, Network, Layers, GitBranch, X, Eye, Square, BookOpen, BookA, RotateCcw, Package, FolderOpen, FileUp, Link2,
+  Palette, Info, Network, Layers, GitBranch, X, Eye, Square, BookOpen, BookA, RotateCcw, Package, FolderOpen, FileUp, Link2, Workflow,
   type LucideIcon,
 } from 'lucide-react'
 import { describedValue, isDescribedValue } from './describedValue'
@@ -389,6 +391,27 @@ function Btn({ onClick, disabled = false, title, children, active = false }: Btn
         transition: 'all 0.12s',
       }}
     >
+      {children}
+    </button>
+  )
+}
+
+/** A square icon button for the playback bar; its label is its accessible name and tooltip. */
+function IconBtn({ onClick, disabled = false, label, children, active = false, big = false }: {
+  onClick: () => void; disabled?: boolean; label: string; children: ReactNode; active?: boolean; big?: boolean
+}) {
+  const { theme: { ui } } = useCodeLensTheme()
+  const size = big ? 36 : 30
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={label} aria-pressed={big ? active : undefined}
+      style={{
+        width: size, height: size, borderRadius: big ? 99 : 7, flexShrink: 0,
+        display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: disabled ? 'default' : 'pointer',
+        background: big ? (disabled ? ui.border : ui.accentSolid) : active ? ui.accentBgSolid : 'transparent',
+        border: `1px solid ${big ? 'transparent' : active ? ui.accentSolid : ui.borderStrong}`,
+        color: big ? '#fff' : disabled ? ui.textFaint : ui.textSoft,
+        opacity: disabled && big ? 0.55 : 1, transition: 'background 0.12s',
+      }}>
       {children}
     </button>
   )
@@ -950,7 +973,8 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
   }, [workspace, preset])
   const openInspector = useCallback((id: InspectorId) => setWorkspace(current => activateInspector(current, id)), [])
   const [codeModalTab, setCodeModalTab] = useState<CodeTab | null>(null)
-  const [showThemes, setShowThemes] = useState(false)
+  // The flowchart window floating over the code (FloatingDiagram.tsx).
+  const [showFlow, setShowFlow] = useState(false)
   const [showSandboxGuide, setShowSandboxGuide] = useState(false)
   // The Words dialog: every word the panels use, explained; opened at one word, or at the top.
   const [wordsAt, setWordsAt] = useState<GlossaryId | 'top' | null>(null)
@@ -1124,7 +1148,13 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
   })
 
   // Auto-play
-  usePlaybackTicker(playing && !!execution, SPEED_CONFIG[playSpeed] ?? SPEED_CONFIG['1x'], totalSteps, setStep, setPlaying)
+  // While a diagram is on screen, play a little slower so its marker can be
+  // seen gliding from one box to the next; the glide gets shorter at high speed.
+  const diagramsShown = showFlow || workspace.panes.some(p => p.active === 'diagrams')
+  const baseSpeed = SPEED_CONFIG[playSpeed] ?? SPEED_CONFIG['1x']
+  const playbackSpeed = diagramsShown ? { ...baseSpeed, interval: Math.max(400, baseSpeed.interval * 1.5) } : baseSpeed
+  const moveMs = playing ? Math.min(520, Math.round(playbackSpeed.interval * 0.8)) : 450
+  usePlaybackTicker(playing && !!execution, playbackSpeed, totalSteps, setStep, setPlaying)
 
   // Breakpoint gutter decorations
   useEffect(() => {
@@ -1438,6 +1468,12 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
     ...((execution?.frames?.length ?? 0) > 0 ? [{ id: 'screen' as const, label: 'Screen' }] : []),
   ]
   const visibleOutput = useMemo(() => outputAtStep(execution, step), [execution, step])
+  // One diagram panel, shown in the Diagrams tab and in the floating window.
+  const diagramPanel = <DiagramPanel lang={lang} source={project ? '' : source} run={execution} step={step} snapshot={dockSnapshot}
+    stale={!!execution && (project ? !!execution.files && source !== ranSource : source !== ranSource)}
+    classes={diagramClasses} view={diagramView} setView={setDiagramView}
+    comparison={comparison} pin={setComparison} moveMs={moveMs}
+    seek={s => { setPlaying(false); setStep(s) }} show={showInEditor} />
   const renderInspector = (tabId: InspectorId) => (
     <div ref={tabId === 'events' ? eventListRef : undefined} style={{ height: '100%', overflow: 'auto', minWidth: 0 }}>
             {tabId === 'explain' && (
@@ -1581,11 +1617,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
             {tabId === 'heap' && (
               <HeapPanel snapshot={heapSnapshot} heapDelta={currentEvent?.heapDelta} />
             )}
-            {tabId === 'diagrams' && <DiagramPanel lang={lang} source={project ? '' : source} run={execution} step={step} snapshot={dockSnapshot}
-              stale={!!execution && (project ? !!execution.files && source !== ranSource : source !== ranSource)}
-              classes={diagramClasses} view={diagramView} setView={setDiagramView}
-              comparison={comparison} pin={setComparison}
-              seek={s => { setPlaying(false); setStep(s) }} show={showInEditor} />}
+            {tabId === 'diagrams' && diagramPanel}
             {tabId === 'picture' && (
               <Picture events={execution?.events ?? []} step={step} snapshot={dockSnapshot}
                 source={(project ? execution?.files?.[currentFile ?? viewed] : lastRunSourceRef.current) ?? source} lang={lang} />
@@ -1717,99 +1749,36 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
           ))}
         </div>
 
-        {(lang === 'js' || lang === 'ts') && (
-          <Btn onClick={() => setShowSandboxGuide(true)} title="See supported JavaScript and TypeScript features">
-            <Info size={12} /> Sandbox
-          </Btn>
-        )}
-
         {/* The learning library (library.ts) */}
         <Btn onClick={() => setLibraryOpen(true)} title="Browse examples with notes, in every language">
           <BookOpen size={12} /> Library
         </Btn>
-
-        {/* One file from disk (programLink.ts): its language comes from its extension */}
-        <Btn onClick={() => fileInputRef.current?.click()} title="Open a source file from your computer to step through">
-          <FileUp size={12} /> Open file
-        </Btn>
         <input ref={fileInputRef} type="file" accept={FILE_ACCEPT} hidden aria-label="Source file to open"
           onChange={e => { openFile(e.target.files?.[0]); e.target.value = '' }} />
 
-        {shareable && !project && (
-          <Btn onClick={copyLink} active={!!linkCopied} title="Copy a link that opens this program in CodeLens">
-            <Link2 size={12} /> {linkCopied ? 'Link copied' : 'Copy link'}
-          </Btn>
-        )}
-
-        {/* Desktop app: a whole project folder, stepped through across its files (projectSession.ts) */}
-        {pythonEnv && canOpenProjects() && (
-          <Btn onClick={openProject} active={!!project} title="Open a folder with a Python program in it and step through all its files">
-            <FolderOpen size={12} /> Open project
-          </Btn>
-        )}
-
-        {/* Desktop app: CodeLens's Python environment and its packages (PackagesDialog.tsx) */}
-        {lang === 'py' && pythonEnv && (
-          <Btn onClick={() => setShowPackages(true)} title="The Python packages CodeLens's environment has: install, change version, remove">
-            <Package size={12} /> Packages
-          </Btn>
-        )}
-
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
-          {/* Structure/Tokens/AST — buttons along the header, not a body
-              column: these are on-demand detail views, not something that
-              should permanently claim width from Run/Data's visualizations. */}
-          {CODE_TABS.map(({ id, label, icon: Icon }) => (
-            <Btn key={id} onClick={() => setCodeModalTab(id)} title={`View ${label}`}>
-              <Icon size={12} />
-              <span className="cl-wide-label">{label}</span>
-            </Btn>
-          ))}
-
-          {/* Watch window toggle */}
-          <Btn
-            onClick={() => setShowWatch(v => !v)}
-            active={showWatch}
-            title="Open floating watch window"
-          >
-            <Eye size={12} />
-            <span className="cl-wide-label">Watch</span>
-          </Btn>
-
-          {/* What heap, frame, #1 and the other words in the panels mean */}
-          <Btn onClick={() => setWordsAt('top')} active={!!wordsAt} title="What the words in the panels mean (heap, frame, #1, …)">
-            <BookA size={12} />
-            <span className="cl-wide-label">Words</span>
-          </Btn>
-
-          {/* Theme picker — now recolors the whole UI, not just the editor */}
-          <div style={{ position: 'relative' }}>
-            <Btn onClick={() => setShowThemes(v => !v)} active={showThemes} title={`Theme: ${activeTheme.label}`}>
-              <Palette size={12} />
-              <span className="cl-wide-label">{activeTheme.label}</span>
-            </Btn>
-            {showThemes && (
-              <div style={{
-                position: 'absolute', top: '110%', right: 0, zIndex: 100,
-                background: ui.panelBg, border: `1px solid ${ui.borderStrong}`, borderRadius: 8,
-                padding: 4, minWidth: 140,
-              }}>
-                {CODELENS_THEMES.map(t => (
-                  <div
-                    key={t.id}
-                    onClick={() => { setThemeId(t.id); setShowThemes(false) }}
-                    style={{
-                      padding: '6px 10px', borderRadius: 5, cursor: 'pointer', fontSize: 12,
-                      background: themeId === t.id ? ui.border : 'transparent',
-                      color: themeId === t.id ? ui.accentBright : ui.textSoft,
-                    }}
-                  >
-                    {t.label}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          {/* Everything else in one menu (ToolsMenu.tsx), so the header stays readable. */}
+          <ToolsMenu tools={[
+            // Structure/Tokens/AST: on-demand detail views in a full-size dialog.
+            ...CODE_TABS.map(({ id, label, icon }) => ({ icon, label, onClick: () => setCodeModalTab(id),
+              hint: id === 'structure' ? 'Functions, classes and what calls what' : id === 'tokens' ? 'The words the parser sees' : 'The syntax tree of the program' })),
+            { icon: Eye, label: 'Watch', hint: 'A floating window of values you choose', onClick: () => setShowWatch(v => !v), active: showWatch },
+            { icon: BookA, label: 'Words', hint: 'What heap, frame, #1 and the other words mean', onClick: () => setWordsAt('top') },
+            { icon: FileUp, label: 'Open file', hint: 'Step through a source file from your computer', onClick: () => fileInputRef.current?.click() },
+            ...(shareable && !project ? [{ icon: Link2, label: linkCopied ? 'Link copied' : 'Copy link', hint: 'A link that opens this program here', onClick: copyLink, active: !!linkCopied }] : []),
+            ...((lang === 'js' || lang === 'ts') ? [{ icon: Info, label: 'Sandbox', hint: 'The JavaScript and TypeScript features CodeLens runs', onClick: () => setShowSandboxGuide(true) }] : []),
+            // Desktop app: a whole project folder (projectSession.ts) and the Python packages (PackagesDialog.tsx).
+            ...(pythonEnv && canOpenProjects() ? [{ icon: FolderOpen, label: 'Open project', hint: 'A folder with a Python program, across all its files', onClick: openProject, active: !!project }] : []),
+            ...(lang === 'py' && pythonEnv ? [{ icon: Package, label: 'Packages', hint: "Install or remove packages in CodeLens's Python", onClick: () => setShowPackages(true) }] : []),
+          ]}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: ui.textSoft, padding: '0 4px' }}>
+              <Palette size={14} color={ui.accent} /> Theme
+              <select value={themeId} onChange={e => setThemeId(e.target.value as typeof themeId)}
+                style={{ marginLeft: 'auto', background: ui.border, color: ui.textBright, border: `1px solid ${ui.borderStrong}`, borderRadius: 6, padding: '4px 8px', fontSize: 12 }}>
+                {CODELENS_THEMES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
+              </select>
+            </label>
+          </ToolsMenu>
 
           {/* Run button */}
           {running ? (
@@ -1880,105 +1849,6 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
           onView={setViewed} onChange={updateProject} onClose={() => switchProject(null)} />
       )}
 
-      {/* ── Video-style playback controls ── */}
-      {execution && (
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: 6,
-          padding: '5px 12px', borderBottom: `1px solid ${ui.border}`,
-          background: ui.bg, flexShrink: 0, flexWrap: 'wrap',
-        }}>
-          <span style={{
-            fontSize: 10,
-            fontWeight: 700,
-            borderRadius: 99,
-            padding: '2px 7px',
-            color: execution.status === 'completed' ? ui.green
-              : execution.status === 'limit' || execution.status === 'unsupported' ? ui.amber
-                : execution.status === 'stopped' ? ui.textSoft
-                  : ui.red,
-            border: `1px solid ${execution.status === 'completed' ? ui.green
-              : execution.status === 'limit' || execution.status === 'unsupported' ? ui.amber
-                : execution.status === 'stopped' ? ui.borderStrong
-                  : ui.red}66`,
-          }}>
-            {execution.status === 'completed' ? 'Completed'
-              : execution.status === 'limit' ? 'Limit reached'
-                : execution.status === 'unsupported' ? 'Unsupported feature'
-                : execution.status === 'stopped' ? 'Stopped'
-                  : execution.status === 'syntax-error' ? 'Syntax error'
-                    : 'Runtime error'}
-          </span>
-          {/* Step controls */}
-          <Btn onClick={() => { setPlaying(false); setStep(0) }} disabled={step === 0} title="Jump to start">
-            <SkipForward size={11} style={{ transform: 'scaleX(-1)' }} />
-          </Btn>
-          <Btn onClick={() => { setPlaying(false); setStep(s => Math.max(0, s - 1)) }} disabled={step === 0} title="Step back">
-            <StepBack size={11} /> Back
-          </Btn>
-          <Btn onClick={() => { setPlaying(false); setStep(s => Math.min(totalSteps - 1, s + 1)) }} disabled={step >= totalSteps - 1} title="Step forward">
-            <StepForward size={11} /> Step
-          </Btn>
-          <Btn onClick={() => { setPlaying(false); setStep(totalSteps - 1) }} disabled={step >= totalSteps - 1} title="Jump to end">
-            <SkipForward size={11} />
-          </Btn>
-
-          {/* Continue to breakpoint */}
-          {breakpoints.size > 0 && (
-            <>
-              <div style={{ width: 1, height: 16, background: ui.border, margin: '0 2px' }} />
-              <Btn
-                onClick={handleContinue}
-                disabled={!execution || step >= totalSteps - 1}
-                title="Continue to next breakpoint (F8)"
-              >
-                <span style={{ fontSize: 10 }}>⬤</span> Continue
-              </Btn>
-            </>
-          )}
-
-          {/* Play / pause */}
-          <div style={{ width: 1, height: 16, background: ui.border, margin: '0 2px' }} />
-          <Btn
-            onClick={() => setPlaying(p => !p)}
-            disabled={step >= totalSteps - 1 && !playing}
-            active={playing}
-            title={playing ? 'Pause' : 'Play through'}
-          >
-            {playing ? <><Pause size={11} /> Pause</> : <><Play size={11} /> Play</>}
-          </Btn>
-
-          {/* Scrubber */}
-          <input
-            type="range" min={0} max={Math.max(0, totalSteps - 1)} value={step}
-            onChange={e => { setPlaying(false); setStep(Number(e.target.value)) }}
-            disabled={totalSteps === 0}
-            style={{ flex: 1, minWidth: 80, accentColor: ui.accentSolid }}
-          />
-          <span style={{ fontSize: 10, color: ui.textFaint, whiteSpace: 'nowrap', fontFamily: 'JetBrains Mono, monospace' }}>
-            {totalSteps === 0 ? '0/0' : `${step + 1}/${totalSteps}`}
-          </span>
-
-          {/* Speed */}
-          <div style={{ display: 'flex', gap: 2, borderLeft: `1px solid ${ui.border}`, paddingLeft: 6 }}>
-            {Object.keys(SPEED_CONFIG).map(sp => (
-              <button key={sp} onClick={() => setPlaySpeed(sp)} style={{
-                background: playSpeed === sp ? ui.accentBgSolid : 'transparent',
-                border: `1px solid ${playSpeed === sp ? ui.accentSolid : ui.border}`,
-                color: playSpeed === sp ? ui.accentBright : ui.textFaint,
-                borderRadius: 4, padding: '2px 5px', cursor: 'pointer',
-                fontSize: 10, fontFamily: 'JetBrains Mono, monospace',
-              }}>{sp}</button>
-            ))}
-          </div>
-
-          {execution.error && !execution.limit && (
-            <span style={{ fontSize: 10, color: execution.status === 'unsupported' ? ui.amber : ui.red }}>
-              {execution.error.type}: {execution.error.message}
-            </span>
-          )}
-        </div>
-      )}
-
       {execution?.limit && (
         <div role="alert" style={{
           display: 'flex', alignItems: 'flex-start', gap: 10,
@@ -2005,15 +1875,6 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
             {execution.error.message}
           </div>
         </div>
-      )}
-
-      {/* ── Stack depth meter ── */}
-      {execution && (
-        <StackDepthMeter
-          events={execution.events}
-          step={step}
-          onSeek={(s) => { setPlaying(false); setStep(s) }}
-        />
       )}
 
       {/* Each step's explanation, read out by screen readers as the step changes. */}
@@ -2051,7 +1912,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
 
       {/* ── Body ── */}
       <div style={{
-        flex: 1, display: 'flex', alignItems: 'stretch',
+        flex: 1, display: 'flex', alignItems: 'stretch', position: 'relative',
         gap: 0, padding: 10, minHeight: 0, overflow: 'hidden',
       }}>
         {/* Left: editor — flex-grow unless manually resized */}
@@ -2077,8 +1938,9 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
               <button type="button" aria-pressed={showCalls} onClick={() => setShowCalls(v => !v)}
                 title="Show active calls. Hollow circle at the caller, filled circle at the function. The last six calls are shown."
                 style={{ color: showCalls ? ui.accentBright : ui.textMuted, cursor: 'pointer', fontSize: 11, whiteSpace: 'nowrap' }}>○─● Calls</button>
-              <button type="button" onClick={() => openInspector('diagrams')} title="Follow the flowchart and UML diagrams"
-                style={{ color: ui.accentBright, fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Diagrams ↗</button>
+              <button type="button" aria-pressed={showFlow} onClick={() => setShowFlow(v => !v)} title="Show or hide the flowchart window over the code"
+                style={{ color: showFlow ? ui.accentBright : ui.textMuted, fontSize: 11, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+                <Workflow size={12} /> Flowchart</button>
               <span style={{ fontSize: 10, color: ui.textFaint, marginLeft: 'auto' }}>
                 {lang === 'ts' ? 'TypeScript' : lang === 'py' ? 'Python' : lang === 'go' ? 'Go' : lang === 'c' ? 'C' : lang === 'cpp' ? 'C++' : lang === 'cs' ? 'C#' : 'JavaScript'}
               </span>
@@ -2177,7 +2039,88 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
           <InspectorWorkspace preset={preset} onPreset={changePreset} state={workspace} onChange={setWorkspace} tabs={inspectorTabs} render={renderInspector} />
         </HeapPreviewContext.Provider>
 
+        {showFlow && <FloatingDiagram onClose={() => setShowFlow(false)}>{diagramPanel}</FloatingDiagram>}
+
       </div>
+
+      {/* ── Playback, at the bottom: the stack timeline, then the controls ── */}
+      {execution && (
+        <StackDepthMeter
+          events={execution.events}
+          step={step}
+          onSeek={(s) => { setPlaying(false); setStep(s) }}
+        />
+      )}
+      {execution && (
+        <div role="toolbar" aria-label="Playback" style={{
+          display: 'flex', alignItems: 'center', gap: 6,
+          padding: '7px 12px', borderTop: `1px solid ${ui.border}`,
+          background: ui.headerBg, flexShrink: 0, flexWrap: 'wrap',
+        }}>
+          <span title={execution.error && !execution.limit ? `${execution.error.type}: ${execution.error.message}` : undefined} style={{
+            fontSize: 10, fontWeight: 700, borderRadius: 99, padding: '2px 8px',
+            color: execution.status === 'completed' ? ui.green
+              : execution.status === 'limit' || execution.status === 'unsupported' ? ui.amber
+                : execution.status === 'stopped' ? ui.textSoft
+                  : ui.red,
+            border: `1px solid ${execution.status === 'completed' ? ui.green
+              : execution.status === 'limit' || execution.status === 'unsupported' ? ui.amber
+                : execution.status === 'stopped' ? ui.borderStrong
+                  : ui.red}66`,
+          }}>
+            {execution.status === 'completed' ? 'Completed'
+              : execution.status === 'limit' ? 'Limit reached'
+                : execution.status === 'unsupported' ? 'Unsupported feature'
+                : execution.status === 'stopped' ? 'Stopped'
+                  : execution.status === 'syntax-error' ? 'Syntax error'
+                    : 'Runtime error'}
+          </span>
+          {/* Step controls: icons, with their meaning in the name and tooltip */}
+          <IconBtn label="Jump to start" onClick={() => { setPlaying(false); setStep(0) }} disabled={step === 0}>
+            <SkipForward size={14} style={{ transform: 'scaleX(-1)' }} />
+          </IconBtn>
+          <IconBtn label="Step back" onClick={() => { setPlaying(false); setStep(s => Math.max(0, s - 1)) }} disabled={step === 0}>
+            <StepBack size={14} />
+          </IconBtn>
+          <IconBtn label={playing ? 'Pause' : 'Play through'} big active={playing}
+            onClick={() => setPlaying(p => !p)} disabled={step >= totalSteps - 1 && !playing}>
+            {playing ? <Pause size={16} /> : <Play size={16} />}
+          </IconBtn>
+          <IconBtn label="Step forward" onClick={() => { setPlaying(false); setStep(s => Math.min(totalSteps - 1, s + 1)) }} disabled={step >= totalSteps - 1}>
+            <StepForward size={14} />
+          </IconBtn>
+          <IconBtn label="Jump to end" onClick={() => { setPlaying(false); setStep(totalSteps - 1) }} disabled={step >= totalSteps - 1}>
+            <SkipForward size={14} />
+          </IconBtn>
+          {breakpoints.size > 0 && (
+            <Btn onClick={handleContinue} disabled={!execution || step >= totalSteps - 1} title="Continue to next breakpoint (F8)">
+              <span style={{ fontSize: 10, color: ui.red }}>⬤</span> Continue
+            </Btn>
+          )}
+
+          {/* Scrubber */}
+          <input
+            type="range" min={0} max={Math.max(0, totalSteps - 1)} value={step}
+            aria-label="Step in the run"
+            onChange={e => { setPlaying(false); setStep(Number(e.target.value)) }}
+            disabled={totalSteps === 0}
+            style={{ flex: 1, minWidth: 120, accentColor: ui.accentSolid, margin: '0 6px' }}
+          />
+          <span style={{ fontSize: 11, color: ui.textSoft, whiteSpace: 'nowrap', fontFamily: 'JetBrains Mono, monospace' }}>
+            {totalSteps === 0 ? '0/0' : `${step + 1}/${totalSteps}`}
+          </span>
+          <select aria-label="Playback speed" title="Playback speed" value={playSpeed} onChange={e => setPlaySpeed(e.target.value)} style={{
+            background: ui.border, color: ui.textSoft, border: `1px solid ${ui.borderStrong}`, borderRadius: 6,
+            padding: '4px 6px', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', cursor: 'pointer',
+          }}>
+            {Object.keys(SPEED_CONFIG).map(sp => <option key={sp} value={sp}>{sp}</option>)}
+          </select>
+          {/* The flowchart floats over the code, just above these controls (FloatingDiagram.tsx). */}
+          <Btn onClick={() => setShowFlow(v => !v)} active={showFlow} title={showFlow ? 'Hide the flowchart window' : 'Show the flowchart over the code'}>
+            <Workflow size={13} /> Flowchart
+          </Btn>
+        </div>
+      )}
 
       {/* ── Code detail modal (Structure / Tokens / AST) ── */}
       {/* Triggered from header buttons, not a body column — these are
