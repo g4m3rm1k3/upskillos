@@ -503,7 +503,7 @@
     },
     {
       "id": "dp-lab",
-      "label": "Dynamic Programming Lab",
+      "label": "DP Workstation",
       "kind": "lab",
       "path": "/lab/dp-lab"
     },

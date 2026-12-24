@@ -87,7 +87,7 @@
 | Database Design Lab | `database-lab` | lab | `/lab/database-lab` |
 | Decomp Lab | `decomp-lab` | lab | `/decomp-lab` |
 | Discrete Math Lab | `discrete-math-lab` | lab | `/lab/discrete-math-lab` |
-| Dynamic Programming Lab | `dp-lab` | lab | `/lab/dp-lab` |
+| DP Workstation | `dp-lab` | lab | `/lab/dp-lab` |
 | Drone Lab | `drone-lab` | lab | `/drone-lab` |
 | Arrays & Memory Lab | `dsa-arrays-lab` | lab | `/lab/dsa-arrays-lab` |
 | Linked Lists Lab | `dsa-linked-lists-lab` | lab | `/lab/dsa-linked-lists-lab` |
