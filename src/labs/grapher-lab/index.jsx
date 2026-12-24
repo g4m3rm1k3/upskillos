@@ -142,7 +142,7 @@ function Workbench({ step, index, store, setStore, dark, pictureColors }) {
   const allPass = checks && !checks.error && checks.results.every(r => r.pass)
 
   return <section className={`gr-bench ${step.picture ? 'gr-bench-picture' : ''}`} aria-label="Workbench">
-    <div className="gr-bench-bar"><span className="gr-file"><i aria-hidden="true" />grapher.js</span><span className="gr-muted">{store.project.split('\n').length} lines · saved in this browser</span></div>
+    <div className="gr-bench-bar"><span className="gr-file"><i aria-hidden="true" />grapher.js</span><span className="gr-muted">{store.project.split('\n').length} lines · saved in this browser · Ctrl+Enter runs · Esc leaves the editor</span></div>
     <div className="gr-editor"><ProjectEditor code={store.project} onChange={project => setStore(s => ({ ...s, project }))} onRun={check} dark={dark} /></div>
     <div className="gr-bench-actions">
       <button type="button" className="gr-primary" onClick={check} disabled={busy}>▶ Run the checks</button>

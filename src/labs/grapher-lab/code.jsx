@@ -30,9 +30,13 @@ export function ProjectEditor({ code, onChange, onRun, dark }) {
   run.current = onRun
   return <Editor height="100%" language="javascript" value={code} theme={dark ? 'gr-dark' : 'gr-light'}
     beforeMount={defineThemes} onChange={value => onChange(value ?? '')}
-    onMount={(editor, monaco) => editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => run.current())}
+    onMount={(editor, monaco) => {
+      editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => run.current())
+      // Tab indents code here, so Escape is the keyboard way out: it moves focus to the Run button.
+      editor.addCommand(monaco.KeyCode.Escape, () => editor.getContainerDomNode().closest('.gr-bench')?.querySelector('.gr-bench-actions button')?.focus(), '!suggestWidgetVisible && !findWidgetVisible && !parameterHintsVisible')
+    }}
     loading={<pre className="gr-code gr-editor-loading">{code}</pre>}
-    options={{ ariaLabel: 'grapher.js, your project', minimap: { enabled: false }, fontSize: 13.5, lineHeight: 21, fontFamily: "'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace", padding: { top: 10, bottom: 10 }, scrollBeyondLastLine: false, automaticLayout: true, tabSize: 2, overviewRulerLanes: 0, scrollbar: { verticalScrollbarSize: 8 }, wordWrap: 'off' }} />
+    options={{ ariaLabel: 'grapher.js, your project. Ctrl+Enter runs the checks; Escape leaves the editor.', minimap: { enabled: false }, fontSize: 13.5, lineHeight: 21, fontFamily: "'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace", padding: { top: 10, bottom: 10 }, scrollBeyondLastLine: false, automaticLayout: true, tabSize: 2, overviewRulerLanes: 0, scrollbar: { verticalScrollbarSize: 8 }, wordWrap: 'off' }} />
 }
 
 const highlight = code => Prism.highlight(code, Prism.languages.javascript, 'javascript')
