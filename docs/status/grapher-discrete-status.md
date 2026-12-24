@@ -75,3 +75,31 @@ Plan: [../plans/grapher-discrete-plan.md](../plans/grapher-discrete-plan.md). Ow
   - names:check found 0 undefined names.
   - Browser, light 1600×1000 and dark 1200×800, on step `gr-gt-walks`: the comments appear and can be switched off, the connection jump works, and CodeLens loaded `gr-lg-eval` and ran it to the end (297 steps).
   - The one page error, a localStorage SecurityError, comes from a sandboxed frame and appeared in earlier reviews too.
+
+## Visual teaching pass (2026-12-24, uncommitted)
+
+- **Measured first.** 202 of the 387 steps had neither a picture nor an interactive widget. The gaps were the middle of calculus (Modules 12–17), most of linear algebra (18–23) and nearly all of discrete maths (38–44). Now 63 steps have neither; about half of those are calculator plumbing (Modules 1–3 and 34–37, plus `gr-lg-command` and `gr-nt-command`).
+- **`pictures.js`.** It gives 139 steps a picture: Modules 7–23 and 38–45.
+  - `curriculum.js` gives a step its picture from there when the step file has none.
+  - Each picture is drawn by the learner's own functions and has a caption saying what to look at. Many show cases side by side: limits, continuity, rank and invertibility.
+  - Shared helpers sit in `HELP`. `trim` keeps only the helpers a picture calls, including helpers that other helpers use, so the picture code a learner opens stays short.
+  - `steps/graphs.js` now exports `NET` and `CITY`, so the new network pictures draw like the old ones.
+  - `pictures.test.js` checks that every picture belongs to a real step and is the one that step shows. `curriculum.test.js` already draws every picture with the reference code.
+- **"What this step draws".** In the lesson, before the code to type, `ExpectedPicture` in `index.jsx` draws the step's picture with the lab's own finished files, `referenceFiles(index + 1)`.
+  - A learner sees the target before typing, and can compare it with *Your picture* afterwards.
+  - It follows the light or dark theme and plays animations.
+  - It appears even when the learner's project is empty.
+  - The owner suggested adding screenshots to the lessons; drawing the picture live keeps it in step with the code and the theme, with no image files.
+- **Checks:**
+  - grapher-lab suite with themeUse: 14 files, 3943 passed;
+  - typecheck clean;
+  - names:check found 0 undefined names.
+  - Every new picture was looked at in the browser, light theme, with the finished reference project loaded, and fixed where text was cut off or overlapped. A sample was also checked in dark.
+  - The lesson figure was checked with an empty project, in light 1600×1000 and dark 1200×800.
+- **Next, in order:**
+  1. Pictures for the remaining concept steps: `gr-ph-velocity-data`, `gr-faces`, `gr-normal`, Modules 26–33 (`gr-partials`, `gr-differential`, `gr-hessian`, `gr-jacobian`, `gr-newton-system`, `gr-second-derivative-test`, `gr-ph-equilibrium`, `gr-triple-integral`, `gr-ph-inertia`, `gr-spherical`, `gr-potential`, `gr-div-curl-3d`, `gr-ode-order`, `gr-heun`, `gr-rk4`, `gr-is-solution`, `gr-separable`, `gr-growth-decay`, `gr-rk4-system`, `gr-characteristic-ode`, `gr-ph-rk4-motion`, `gr-complex-polar`, `gr-complex-eigen`, `gr-fourier-coefficients`), and the workshop and extras steps that compute something drawable (`gr-ws-line-meet`, `gr-ws-circle-line`, `gr-ws-circles`, `gr-ws-circumcircle`, `gr-x-sum`, `gr-x-croots`).
+  2. The plumbing steps (tokens, command parsing) need diagrams rather than graphs, if any.
+- **How to review pictures.** These scratch scripts live in the session scratchpad and may be gone:
+  - dump `referenceFiles(STEPS.length)` into the `grapher-lab-v1` localStorage key;
+  - open `#/lab/grapher-lab?step=<id>` and screenshot `.gr-picture`;
+  - put nine on a contact sheet.

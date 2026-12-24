@@ -227,7 +227,33 @@ function CopyLink({ step }) {
   return <button type="button" className="gr-copy-link" onClick={copy} title="A link that opens the lab at this step">{copied ? 'Link copied' : 'Copy link'}</button>
 }
 
-function Lesson({ step, index, done, dark, store, setStore, go }) {
+/** The picture this step draws, drawn by the lab's own finished code for the step. A learner sees
+ *  what they are building before typing, and has something to compare their own picture with. */
+function ExpectedPicture({ step, index, colors }) {
+  const canvas = useRef(null)
+  const [frames, setFrames] = useState(null)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    if (!step.picture || !colors) return
+    let live = true
+    setFrames(null); setFailed(false)
+    runInSandbox(referenceFiles(index + 1), [], { picture: step.picture, colors }).then(response => {
+      if (!live) { response.bitmap?.close?.(); return }
+      if (response.error || response.pictureError) { setFailed(true); return }
+      if (response.frames) { setFrames(response.frames); return }
+      const bitmap = response.bitmap, target = canvas.current
+      if (bitmap && target) { target.width = bitmap.width; target.height = bitmap.height; target.getContext('2d').drawImage(bitmap, 0, 0); bitmap.close?.() }
+    })
+    return () => { live = false }
+  }, [step.id, colors]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!step.picture || failed) return null
+  return <figure className="gr-expected">
+    {frames ? <FramePlayer frames={frames} colors={colors} label={`What this step draws: ${step.title}`} /> : <canvas ref={canvas} width={1280} height={800} role="img" aria-label={`What this step draws: ${step.title}`} />}
+    <figcaption><strong>What this step draws.</strong> The lab drew this with its own finished code for this step. When your code is in, <em>Your picture</em> on the right should match it.</figcaption>
+  </figure>
+}
+
+function Lesson({ step, index, done, dark, pictureColors, store, setStore, go }) {
   const comments = store.codeComments !== false
   return <article className="gr-lesson">
     <header className="gr-lesson-header">
@@ -245,6 +271,7 @@ function Lesson({ step, index, done, dark, store, setStore, go }) {
     <section className="gr-card gr-type"><div className="gr-eyebrow">Type it into your project →</div><h2>The code</h2>
       <p className="gr-muted">Typing it yourself, rather than pasting, is how the shape of the code sticks. Read each line note as you go. <span className="gr-legend"><span className="gr-diff-sign gr-diff-added">+</span> add · <span className="gr-diff-sign gr-diff-removed">−</span> remove</span></p>
       {step.project && <div className="gr-project-note"><h3>{step.project.title}</h3><Md>{step.project.text}</Md></div>}
+      <ExpectedPicture step={step} index={index} colors={pictureColors} />
       <label className="gr-comments-toggle"><input type="checkbox" checked={comments} onChange={e => { const on = e.target.checked; setStore(s => ({ ...s, codeComments: on })) }} /> Write each line's note into the code as a comment (Copy copies them too)</label>
       <CodePiece step={step} index={index} comments={comments} />
       <LensPanel step={step} index={index} />
@@ -444,7 +471,7 @@ export default function GrapherLab() {
       {tab === 'build' && <div className="gr-panes">
         <div className="gr-scroll" ref={scroller}>
           {missing > 0 && <p className="gr-notice gr-notice-warn" role="status">{missing} earlier step{missing > 1 ? 's are' : ' is'} not checked yet, so your project may be missing pieces this step needs. Go back, or use <strong>Reset to the start of this step</strong> to load the reference project.</p>}
-          <Lesson step={step} index={index} done={store.done[step.id]} dark={colors.dark} store={store} setStore={setStore} go={go} />
+          <Lesson step={step} index={index} done={store.done[step.id]} dark={colors.dark} pictureColors={pictureColors} store={store} setStore={setStore} go={go} />
           <footer className="gr-footer"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous step</button><span>{index + 1} of {STEPS.length}</span><button type="button" className="gr-primary" disabled={index === STEPS.length - 1} onClick={() => go(STEPS[index + 1])}>Next step →</button></footer>
         </div>
         <Workbench step={step} index={index} store={store} setStore={setStore} dark={colors.dark} pictureColors={pictureColors} />

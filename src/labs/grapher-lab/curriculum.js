@@ -51,6 +51,7 @@ import { vectorsPhysics, transformationsPhysics, systemsPhysics, determinantsPhy
 import { integralsPhysics, applicationsPhysics, curveCalculusPhysics, sequencesPhysics, taylorPhysics } from './steps/physics-energy.js'
 import { shapePhysics, areasPhysics, exactPhysics, curvesPhysics, implicitPhysics } from './steps/physics-throw.js'
 import { planePhysics, functionsPhysics, slopesPhysics, limitsPhysics } from './steps/physics-motion.js'
+import { PICTURES } from './pictures.js'
 
 // Phase P: physics steps sit inside a module, just before its closing (explain-it-back) step.
 const weave = (steps, physics) => [...steps.slice(0, -1), ...physics, steps.at(-1)]
@@ -62,4 +63,6 @@ const weaveAfter = (steps, physics) => {
 }
 
 export const STEPS = [...numbers, ...parser, ...names, ...weave(plane, planePhysics), ...weave(functions, functionsPhysics), ...weave(slopes, slopesPhysics), ...weave(limits, limitsPhysics), ...weave(shape, shapePhysics), ...weave(areas, areasPhysics), ...weaveAfter(exact, exactPhysics), ...weave(curves, curvesPhysics), ...weave(implicit, implicitPhysics), ...weave(integrals, integralsPhysics), ...weave(applications, applicationsPhysics), ...weave(curveCalculus, curveCalculusPhysics), ...weave(sequences, sequencesPhysics), ...weave(taylor, taylorPhysics), ...weave(vectorsLA, vectorsPhysics), ...weave(transformations, transformationsPhysics), ...weave(systems, systemsPhysics), ...weave(determinants, determinantsPhysics), ...weave(leastSquaresSteps, leastSquaresPhysics), ...weave(eigen, eigenPhysics), ...weave(space, spacePhysics), ...surfaces, ...weave(partials, partialsPhysics), ...weave(optimization, optimizationPhysics), ...weave(multipleIntegrals, multiplePhysics), ...weave(vectorFields, fieldsPhysics), ...weave(numericalOde, numericalPhysics), ...weave(exactOde, exactOdePhysics), ...weave(systemsOde, systemsOdePhysics), ...weave(capstone, capstonePhysics), ...commandSteps, ...moreCommands, ...workshop, ...extras, ...logic, ...sets, ...integers, ...recursion, ...counting, ...probability, ...recurrences, ...graphs]
+// A step whose file gives it no picture takes one from pictures.js.
+for (const step of STEPS) if (!step.picture && PICTURES[step.id]) step.picture = PICTURES[step.id]
 export const MODULES = [...new Set(STEPS.map(step => step.module))]

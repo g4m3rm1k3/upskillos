@@ -6,7 +6,8 @@ const t = String.raw
 const M = 'Graphs and trees'
 
 // The pictures share this drawing helper: nodes on a circle, edges as lines, weights in the middle.
-const NET = `function network(g, { nodeColour = () => colors.ink, edgeColour = () => colors.grid, label = v => v } = {}) {
+// Also used by pictures.js, so the new graph pictures draw networks the same way.
+export const NET = `function network(g, { nodeColour = () => colors.ink, edgeColour = () => colors.grid, label = v => v } = {}) {
   const n = g.nodes.length, cx = view.width / 2, cy = view.height / 2, r = Math.min(cx, cy) - 50
   const at = {}
   g.nodes.forEach((v, i) => { const a = 2 * Math.PI * i / n - Math.PI / 2; at[v] = [cx + r * Math.cos(a), cy + r * Math.sin(a)] })
@@ -27,7 +28,7 @@ const NET = `function network(g, { nodeColour = () => colors.ink, edgeColour = (
   })
 }
 `
-const CITY = 'A-B 4, A-C 1, C-B 2, B-D 5, C-D 8, D-E 3, B-E 9, E-F 2, D-F 6'
+export const CITY = 'A-B 4, A-C 1, C-B 2, B-D 5, C-D 8, D-E 3, B-E 9, E-F 2, D-F 6'
 
 export const graphs = [
   {
