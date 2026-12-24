@@ -67,7 +67,29 @@ export const SANDBOX_HTML = `<!DOCTYPE html>
 </head>
 <body>
 <div id="app"></div>
+<p id="__empty__" style="display:none;margin:24px;font:14px/1.6 system-ui,sans-serif;color:#64748b"></p>
 <div id="__err__" style="position:fixed;bottom:0;left:0;right:0;background:#fee2e2;color:#991b1b;font:13px/1.5 monospace;padding:8px 12px;display:none;white-space:pre-wrap;z-index:9999;max-height:40%;overflow:auto"></div>
+<script>
+// The preview is sandboxed without allow-same-origin, so the browser's own
+// localStorage and sessionStorage throw a SecurityError when touched. Lessons
+// 09 and 12 save to localStorage, so give the preview an in-memory stand-in
+// with the same methods: saving works while the preview stays open.
+for (const name of ['localStorage', 'sessionStorage']) {
+  let works = false
+  try { window[name].length; works = true } catch {}
+  if (works) continue
+  const data = new Map()
+  const store = {
+    get length() { return data.size },
+    key: i => [...data.keys()][i] ?? null,
+    getItem: k => (data.has(String(k)) ? data.get(String(k)) : null),
+    setItem: (k, v) => { data.set(String(k), String(v)) },
+    removeItem: k => { data.delete(String(k)) },
+    clear: () => data.clear(),
+  }
+  try { Object.defineProperty(window, name, { value: store, configurable: true }) } catch {}
+}
+</script>
 <script type="module">
 // ── Console intercept ─────────────────────────────────────────────────────────
 const _origLog   = console.log
@@ -267,7 +289,25 @@ async function getStripTS() {
 // ── Compile + run ─────────────────────────────────────────────────────────────
 const blobUrls = []
 
+// A mounted app whose template is empty renders nothing, and a blank white
+// pane reads as "the preview is broken". Say what happened instead, and hide
+// the note as soon as the app puts anything on the page.
+const emptyHint = document.getElementById('__empty__')
+let emptyWatch = null
+function showEmptyHint() {
+  const app = document.getElementById('app')
+  const isEmpty = () => !app.textContent.trim() && !app.querySelector('img,svg,canvas,input,button,textarea,select,video,iframe')
+  emptyWatch?.disconnect()
+  if (!isEmpty()) { emptyHint.style.display = 'none'; return }
+  emptyHint.textContent = 'The app is running, but it has drawn nothing yet: its <template> is empty. Put an element inside it in App.vue, for example <h1>Hello</h1>, then press Run.'
+  emptyHint.style.display = 'block'
+  emptyWatch = new MutationObserver(() => { if (!isEmpty()) { emptyHint.style.display = 'none'; emptyWatch.disconnect() } })
+  emptyWatch.observe(app, { childList: true, subtree: true, characterData: true })
+}
+
 async function run(files) {
+  emptyWatch?.disconnect()
+  emptyHint.style.display = 'none'
   // Clean up old blob URLs
   for (const url of blobUrls) URL.revokeObjectURL(url)
   blobUrls.length = 0
@@ -394,6 +434,7 @@ async function run(files) {
 
   try {
     await import(entryUrl)
+    showEmptyHint()
     parent.postMessage({ type: 'ready' }, '*')
   } catch(e) {
     console.error(e.message ?? String(e))
