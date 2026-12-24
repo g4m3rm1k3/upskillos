@@ -366,3 +366,8 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .gr-project-note h3 { margin: 0 0 4px; font-size: 14px; }
 .gr-explain-back textarea { width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--app-line-strong); background: var(--app-panel); color: var(--app-text); font: inherit; resize: vertical; }
 .gr-explain-back label { display: block; }
+/* The ε–δ widget: the part of the curve inside the δ window, green when it stays in the ε band. */
+.gr-inside { fill: none; stroke: var(--app-ok); stroke-width: 3.5; }
+.gr-outside { fill: none; stroke: var(--app-chart-red); stroke-width: 3.5; }
+.gr-delta { fill: color-mix(in srgb, var(--app-chart-blue, var(--accent)) 14%, transparent); stroke: none; }
+.gr-hole { fill: var(--app-panel); stroke: var(--app-text); stroke-width: 2; }

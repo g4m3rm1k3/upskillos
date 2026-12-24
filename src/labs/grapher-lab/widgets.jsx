@@ -6,7 +6,7 @@ import { referenceSource } from './reference.js'
 import { loadFunctions } from './runner-core.js'
 import { TreeView, fmtNumber } from './values.jsx'
 import { CrossProduct, GradientView, RotatePlane, SpaceView, SurfaceView } from './widgets-space.jsx'
-import { AreaFunction, Bisection, Differences, ErrorTable, MarchingCell, Newton, Parametric, PolarPoint, Riemann, Secant, SignGrid } from './widgets-calculus.jsx'
+import { AreaFunction, Bisection, Differences, EpsilonDelta, ErrorTable, MarchingCell, Newton, Parametric, PolarPoint, Riemann, Secant, SignGrid } from './widgets-calculus.jsx'
 
 // The reference engine as it stands at the end of a step's module, so a widget never knows more
 // than the learner's calculator will by then.
@@ -362,6 +362,7 @@ export function Widget({ step, dark }) {
   if (step.widget === 'marching-cell') return <MarchingCell />
   if (step.widget === 'derive') return <DeriveExplorer key={step.id} step={step} />
   if (step.widget === 'riemann') return <Riemann key={step.id} />
+  if (step.widget === 'epsilon-delta') return <EpsilonDelta />
   if (step.widget === 'error-table') return <ErrorTable />
   if (step.widget === 'area-function') return <AreaFunction />
   if (step.widget === 'samples') return <Samples />

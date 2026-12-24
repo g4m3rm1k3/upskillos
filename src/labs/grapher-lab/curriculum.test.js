@@ -6,9 +6,7 @@ import { grade, runDirect, runProgram } from './runner-core.js'
 import { referenceFiles, referenceSource, unexplainedLines } from './reference.js'
 import { checkProject } from './modules.js'
 
-// Modules reworked for the masterclass: each opens with recall questions (except the first) and ends
-// with an explain-it-back question. Raise this as each phase finishes.
-const MASTERCLASS_MODULES = 12
+// Every module opens with recall questions (except the first) and ends with an explain-it-back question.
 
 const run = (source, calls) => { try { return runDirect(source, calls) } catch (error) { return calls.map(() => ({ ok: false, error: error.message })) } }
 
@@ -26,7 +24,7 @@ describe('Grapher Lab curriculum', () => {
   })
 
   it('opens reworked modules with recall and closes them with explain it back', () => {
-    MODULES.slice(0, MASTERCLASS_MODULES).forEach((module, m) => {
+    MODULES.forEach((module, m) => {
       const steps = STEPS.filter(s => s.module === module)
       if (m > 0) expect(steps[0].recall?.length, module + ' recall').toBeGreaterThanOrEqual(3)
       expect(steps.at(-1).explainBack, module + ' explain it back').toBeTruthy()

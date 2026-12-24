@@ -186,5 +186,7 @@ Each phase ends with tests, a browser pass, and a push to main.
 | A | done 2026-12-24: files and tabs (layout.js, modules.js, reference.js, migrate.js), change view, import checks, line-notes test with NOTES_PENDING (89 steps, 353 lines to explain in B and C) |
 | B | done 2026-12-24: modules 1–5 have a note for every line, project notes on new files, recall at module starts, proofs (place value, binary 0.1, recursion ends, linear map, inverse map, zoom), explain-it-back at module ends. Tools: scripts/grapher-notes.mjs, scripts/grapher-fields.mjs |
 | C1 | done 2026-12-24: modules 6–12 reworked: every line explained (the pending list is gone; the test is strict), recall, proofs (IVT, bisection, centred difference, Newton, Fermat, trapezoid, FTC, product/power/chain rules, polar, interpolation, rotation, cross/dot, gradient), explain it back |
-| C2 | next: new Calculus 1 modules (limits; derivative as a limit and differentiability; shape of a graph, optimization, MVT, L'Hôpital; antiderivatives) |
+| C2a | done 2026-12-24: new module Limits and continuity (9 steps after Roots and slopes: approach, one-sided, limit, at infinity, continuity, holes, kinds of break, ε–δ with a widget, differentiability) and 6 problems |
+| C2b | next: The shape of a graph (second derivative, concavity, inflections, MVT, optimization on an interval, L'Hôpital, curve sketch) |
+| C2c | then: Implicit differentiation and related rates (after Curves beyond y = f(x)) |
 | D–H | not started |

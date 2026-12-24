@@ -344,3 +344,44 @@ export function MarchingCell() {
     <p className="gr-pv-step" role="status">{points.length} crossing{points.length === 1 ? '' : 's'}: {points.length === 0 ? 'no curve in this cell' : points.length === 2 ? 'one segment' : 'a saddle, two segments (paired in order round the square)'}</p>
   </div>
 }
+
+const LIMIT_CASES = [
+  { label: 'x² near 2', f: x => x * x, a: 2, L: 4, xmin: 0, xmax: 4, ymin: -1, ymax: 9 },
+  { label: 'sin(x)/x near 0', f: x => Math.sin(x) / x, a: 0, L: 1, xmin: -4, xmax: 4, ymin: -0.5, ymax: 1.5 },
+  { label: 'sign(x) near 0, try L = 1', f: x => Math.sign(x), a: 0, L: 1, xmin: -2, xmax: 2, ymin: -1.6, ymax: 1.6 },
+]
+
+/** The ε–δ game: pick a tolerance ε around L, then find a δ around a that keeps f inside it. */
+export function EpsilonDelta() {
+  const [which, setWhich] = useState(0)
+  const [eps, setEps] = useState(0.5)
+  const [delta, setDelta] = useState(0.4)
+  const c = LIMIT_CASES[which], F = frame(c.xmin, c.xmax, c.ymin, c.ymax)
+  // Sample the δ window, skipping x = a itself: a limit ignores the value at a.
+  const xs = Array.from({ length: 201 }, (_, i) => c.a - delta + 2 * delta * i / 200).filter(x => x !== c.a)
+  const escape = xs.find(x => !(Math.abs(c.f(x) - c.L) < eps))
+  const halve = () => { let d = 1; for (let k = 0; k < 30; k++) { const ok = Array.from({ length: 200 }, (_, i) => d * (i + 1) / 200).every(t => Math.abs(c.f(c.a + t) - c.L) < eps && Math.abs(c.f(c.a - t) - c.L) < eps); if (ok) { setDelta(round(d, 4)); return } d /= 2 } setDelta(0.001) }
+  const piece = x0 => { let d = '', pen = false; for (let i = 0; i <= 200; i++) { const x = c.a - delta + 2 * delta * i / 200, y = c.f(x); if (!Number.isFinite(y) || x === c.a) { pen = false; continue } d += `${pen ? 'L' : 'M'}${F.X(x).toFixed(1)},${F.Y(y).toFixed(1)}`; pen = true } return d }
+  return <div className="gr-widget">
+    <div className="gr-widget-bar" role="group" aria-label="Function">
+      {LIMIT_CASES.map((item, i) => <button key={item.label} type="button" aria-pressed={i === which} onClick={() => setWhich(i)}>{item.label}</button>)}
+    </div>
+    <div className="gr-widget-bar">
+      <label>ε = <strong className="gr-v-number">{eps}</strong><input type="range" min="0.05" max="1" step="0.05" value={eps} onChange={e => setEps(Number(e.target.value))} aria-label="Epsilon, the tolerance around L" /></label>
+      <label>δ = <strong className="gr-v-number">{delta}</strong><input type="range" min="0.01" max="1" step="0.01" value={delta} onChange={e => setDelta(Number(e.target.value))} aria-label="Delta, the window around a" /></label>
+      <button type="button" onClick={halve}>Find a δ by halving</button>
+    </div>
+    <svg viewBox={`0 0 ${F.W} ${F.H}`} className="gr-mini-plot gr-wide" role="img" aria-label={`f near x = ${c.a}. Band L ± ε is ${c.L - eps} to ${c.L + eps}; window a ± δ. ${escape === undefined ? 'Every point stays in the band.' : 'Some points escape the band.'}`}>
+      <rect x={10} y={F.Y(c.L + eps)} width={F.W - 20} height={Math.max(F.Y(c.L - eps) - F.Y(c.L + eps), 1)} className="gr-band" />
+      <rect x={F.X(c.a - delta)} y={10} width={Math.max(F.X(c.a + delta) - F.X(c.a - delta), 1)} height={F.H - 20} className="gr-strip gr-delta" />
+      <Axes F={F} xmin={c.xmin} xmax={c.xmax} ymin={c.ymin} ymax={c.ymax} />
+      <path d={F.curve(c.f)} className="gr-true-curve" />
+      <path d={piece()} className={escape === undefined ? 'gr-inside' : 'gr-outside'} />
+      <circle cx={F.X(c.a)} cy={F.Y(c.L)} r={4.5} className="gr-hole" />
+    </svg>
+    <p className={escape === undefined ? 'gr-feedback gr-success' : 'gr-feedback'} role="status">{escape === undefined
+      ? <>Every x within δ of {c.a} (except {c.a} itself) gives f(x) within ε of {c.L}. This δ wins for this ε.</>
+      : <>At x ≈ {round(escape, 4)}, f(x) ≈ {round(c.f(escape), 4)} is not within ε of {c.L}. Shrink δ{which === 2 ? ', or see why no δ can ever work here' : ''}.</>}</p>
+    <p className="gr-muted">The limit is L when you can win for <em>every</em> ε, however small. For sign(x) at 0, any window holds points on both sides, at −1 and 1, so a small ε always loses: there is no limit.</p>
+  </div>
+}
