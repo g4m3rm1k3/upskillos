@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, Check, Compass, Download, Eye, FileText, FolderDown, Link2, ListPlus, Plus, RotateCcw, SlidersHorizontal, Table2, Trash2, Wand2, X } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, Check, Compass, Download, Eye, FileCode, FileText, FolderDown, Link2, ListPlus, Plus, RotateCcw, SlidersHorizontal, Table2, Trash2, Wand2, X } from 'lucide-react'
 import Diagram from './Diagram.jsx'
 import DepDiagram from './DepDiagram.jsx'
 import { arrange } from './layout.js'
@@ -1030,8 +1030,9 @@ export default function DocsView({ design, commitTyping, details, onExport, proj
       {filledMsg && <span className="ss-ok" role="status">{filledMsg}</span>}
       <span className="ss-sep" />
       <button type="button" className="ss-btn-sm ss-primary" onClick={() => tryExport('word')} title="A Word document with the diagrams in it"><FileText size={13} /> Word (.docx)</button>
+      <button type="button" className="ss-btn-sm" onClick={() => tryExport('html')} title="One web page with the diagrams in it: opens in any browser, and prints to PDF"><FileCode size={13} /> HTML</button>
       <button type="button" className="ss-btn-sm" onClick={() => tryExport('md')}><Download size={13} /> Markdown with images</button>
-      <button type="button" className="ss-btn-sm" onClick={() => tryExport('zip')} title="Word, Markdown, the diagrams as PNGs, schema.sql, the seed scripts and the design file"><FolderDown size={13} /> Zip with everything</button>
+      <button type="button" className="ss-btn-sm" onClick={() => tryExport('zip')} title="Word, HTML, Markdown, the diagrams as PNG and SVG, schema.sql, the seed scripts and the design file"><FolderDown size={13} /> Zip with everything</button>
       {checks.length > 0 && (
         <button type="button" className="ss-btn-sm dv-checkcount" onClick={() => setPending('none')} title="What to look at before exporting">
           {serious ? `⚠ ${serious} to check` : `ℹ ${checks.length} note${checks.length === 1 ? '' : 's'}`}

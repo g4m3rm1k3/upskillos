@@ -8,11 +8,10 @@
 // Exported pictures are drawn on white paper, whatever theme the studio is in.
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 import { activities, activityMermaid, layoutSequence, layoutStates, layoutUseCases, parseSequence, parseStates, sequenceMermaid, stateMermaid, useCaseMermaid, useCases } from './uml.js'
 import { ActivityShapes, SequenceShapes, StateShapes, SvgFrame, UseCaseShapes, activityLayout, stateBox, useCaseBox } from './Uml.jsx'
 import { svgText, svgToPngBlob } from '../schema-studio/exportPng.js'
+import { markdownToHtml, mermaidOf } from '../schema-studio/exportHtml.jsx'
 
 const fileName = s => String(s).trim().replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'diagram'
 
@@ -53,15 +52,6 @@ export function diagramFor(diagrams, mermaid) {
   return diagrams.find(g => norm(g.mermaid) === t) || null
 }
 
-// The text of a hast node (react-markdown's tree).
-const hastText = n => (n?.type === 'text' ? n.value : (n?.children || []).map(hastText).join(''))
-// The Mermaid text of a <pre> that holds a ```mermaid block, or null.
-function mermaidOf(node) {
-  const code = node?.children?.find(c => c.tagName === 'code')
-  const cls = code?.properties?.className
-  return code && (Array.isArray(cls) ? cls : [cls]).includes('language-mermaid') ? hastText(code) : null
-}
-
 // ── On the page ─────────────────────────────────────────────────────────────
 export function DiagramFigure({ g, source }) {
   return (
@@ -90,23 +80,15 @@ export function diagramComponents(diagrams, { source = true } = {}) {
 }
 
 // ── For the files ───────────────────────────────────────────────────────────
-// White paper and dark ink, in the theme's accent colour, for a document that may be printed.
-const PAPER = {
-  '--app-panel': '#ffffff', '--app-bg': '#ffffff', '--app-sunk': '#f1f5f9', '--app-text': '#0f172a', '--app-heading': '#0f172a',
-  '--app-muted': '#475569', '--app-line': '#e2e8f0', '--app-line-strong': '#94a3b8',
-  '--app-accent': 'rgb(var(--tw-custom-brand-600))', '--app-accent-soft': 'rgb(var(--tw-custom-brand-600) / 0.1)',
-}
-
 // Each diagram drawn off screen on paper, as SVG text and, with png, a PNG blob:
 // [{ ...diagram, svg, png, width, height }]. The drawing has to be in the page for its
 // computed (theme) styles to be copied into the file.
 export async function renderDiagrams(diagrams, { png = false } = {}) {
   if (!diagrams.length) return []
   const host = document.createElement('div')
-  host.className = 'rs-root rs-print'
+  host.className = 'rs-root app-paper' // light colours, whatever the theme (theme-tokens.css)
   host.setAttribute('aria-hidden', 'true')
   Object.assign(host.style, { position: 'fixed', left: '-100000px', top: '0', display: 'block', height: 'auto', minHeight: '0' })
-  for (const [k, v] of Object.entries(PAPER)) host.style.setProperty(k, v)
   document.body.appendChild(host)
   const root = createRoot(host)
   try {
@@ -144,45 +126,7 @@ export async function docxImages(rendered, url) {
   return images
 }
 
-const escapeHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-
-// A whole HTML document: one file, the diagrams inside it as SVG, styled for reading and
-// printing (the browser's Print → Save as PDF makes a PDF of it).
-export async function htmlDocument(md, rendered, title) {
-  const { renderToStaticMarkup } = await import('react-dom/server')
-  const pre = function Pre({ node, children }) {
-    const text = mermaidOf(node)
-    const g = text != null && diagramFor(rendered, text)
-    return g ? <figure className="diagram" dangerouslySetInnerHTML={{ __html: g.svg }} /> : <pre>{children}</pre>
-  }
-  const body = renderToStaticMarkup(<ReactMarkdown remarkPlugins={[remarkGfm]} components={{ pre }}>{md}</ReactMarkdown>)
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)}</title>
-<style>
-  body { margin: 0; background: #f8fafc; color: #0f172a; font: 15px/1.6 Inter, 'Segoe UI', system-ui, sans-serif; }
-  main { max-width: 960px; margin: 32px auto; background: #fff; padding: 40px 56px; border: 1px solid #e2e8f0; border-radius: 10px; }
-  h1 { font-size: 28px; margin: 0 0 16px; } h2 { font-size: 21px; margin: 32px 0 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; } h3 { font-size: 17px; margin: 22px 0 8px; }
-  table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; font-size: 13.5px; }
-  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; } th { background: #f1f5f9; }
-  pre { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; overflow-x: auto; font-size: 13px; }
-  code { font-family: 'Cascadia Code', Consolas, Menlo, monospace; }
-  figure.diagram { margin: 12px 0 20px; text-align: center; overflow-x: auto; }
-  figure.diagram svg { max-width: 100%; height: auto; }
-  @media print {
-    body { background: #fff; } main { margin: 0; padding: 0; border: 0; max-width: none; }
-    h2, h3 { break-after: avoid; } figure.diagram, tr { break-inside: avoid; }
-  }
-</style>
-</head>
-<body>
-<main>
-${body}
-</main>
-</body>
-</html>
-`
+// A whole HTML document: one file, the diagrams inside it as SVG (exportHtml.jsx).
+export function htmlDocument(md, rendered, title) {
+  return markdownToHtml(md, { title, mermaid: text => diagramFor(rendered, text)?.svg || null })
 }

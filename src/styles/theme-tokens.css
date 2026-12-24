@@ -1,7 +1,9 @@
 /* The app's colours by purpose. Every lab, tool and game should use these.
    They follow the theme the learner picked, in light and dark, with no extra code.
-   Guide: docs/contributing/theming.md */
-:root {
+   Guide: docs/contributing/theming.md
+   .app-paper takes these light values in any theme: for what is drawn to be saved or printed
+   (a diagram exported into a Word or HTML document), which goes on white paper. */
+:root, .app-paper {
   color-scheme: light;                                 /* inputs and scrollbars follow the theme too */
   --app-bg: rgb(var(--tw-custom-slate-50));            /* the page behind everything */
   --app-panel: #ffffff;                                /* cards and panels on the page */

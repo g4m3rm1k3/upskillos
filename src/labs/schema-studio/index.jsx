@@ -28,7 +28,7 @@ import { pendingCount } from './scratch.js'
 import { fillFromDesign, syncDesign } from './links.js'
 import { arrange, focusDesign } from './layout.js'
 import { validateDesign } from './validate.js'
-import { downloadBlob, downloadPngZip, downloadText, safeFileName, svgBlob, svgSize, svgToPngBlob } from './exportPng.js'
+import { downloadBlob, downloadPngZip, downloadText, safeFileName, svgBlob, svgSize, svgText, svgToPngBlob } from './exportPng.js'
 import './studio.css'
 import DesignStudioFrame from '../DesignStudioFrame.jsx'
 
@@ -71,12 +71,13 @@ function useHistory(initial) {
   return { design: state.present, commit, preview, undo, redo, reset, canUndo: state.past.length > 0, canRedo: state.future.length > 0 }
 }
 
-// Rendered off-screen only while exporting: each sheet is a static diagram to turn into a PNG.
+// Rendered off-screen only while exporting: each sheet is a static diagram to turn into a PNG,
+// in the light theme's colours (app-paper), as it goes on white paper.
 function ExportSheets({ sheets, details, nf, onReady }) {
   const refs = useRef([])
   useLayoutEffect(() => { onReady(refs.current.slice(0, sheets.length)) }, [sheets, onReady])
   return (
-    <div className="ss-offscreen" aria-hidden="true">
+    <div className="ss-offscreen app-paper" aria-hidden="true">
       {sheets.map((s, i) => (s.table
         ? <DepDiagram key={s.name} table={s.table} title={s.title} svgRef={el => { refs.current[i] = el }} />
         : <Diagram key={s.name} design={s.design} interactive={false} details={details} nf={nf} pad={24} svgRef={el => { refs.current[i] = el }} />))}
@@ -298,12 +299,15 @@ export default function SchemaStudio() {
   }
   // The design document: a Markdown write-up with its images, the SQL and the design file.
   // The document is the one on the Docs tab (refreshed from the design) when there is one.
-  // The design document (Docs tab): 'word' saves the .docx alone, 'md' the Markdown with its
-  // images, 'zip' everything.
+  // The design document (Docs tab): 'word' saves the .docx alone, 'html' one web page with the
+  // diagrams in it, 'md' the Markdown with its images, 'zip' everything.
   function exportDocs(kind = 'zip') {
     if (!design.tables.length) {
       // No tables yet means no diagrams: the Markdown is the whole document.
-      if (kind === 'md') downloadText(designDoc(design, { data: docDataOf(design) }), `${safeFileName(docTitle(docDataOf(design)))}_database_design.md`)
+      const data = docDataOf(design)
+      const base = `${safeFileName(docTitle(data))}_database_design`
+      if (kind === 'md') downloadText(designDoc(design, { data }), `${base}.md`)
+      if (kind === 'html') import('./exportHtml.jsx').then(async ({ markdownToHtml }) => downloadBlob(new Blob([await markdownToHtml(designDoc(design, { data }), { title: docTitle(data) })], { type: 'text/html;charset=utf-8' }), `${base}.html`))
       return
     }
     const data = docDataOf(design)
@@ -338,6 +342,18 @@ export default function SchemaStudio() {
     doneJobs.current.add(job)
     try {
       if (job.kind === 'docs') {
+        // One web page with every diagram inside it as an SVG: opens anywhere, prints to PDF.
+        const html = async () => {
+          const { markdownToHtml } = await import('./exportHtml.jsx')
+          const pictures = {}
+          svgs.forEach((svg, i) => { pictures[job.sheets[i].name] = svgText(svg) })
+          return new Blob([await markdownToHtml(job.doc, { title: job.title, svgs: pictures })], { type: 'text/html;charset=utf-8' })
+        }
+        if (job.mode === 'html') {
+          downloadBlob(await html(), `${job.base}.html`)
+          setStatus(`Saved ${job.base}.html with ${svgs.length} diagrams: open it in a browser; Print → Save as PDF makes a PDF.`)
+          return
+        }
         // Each diagram as a high-resolution PNG (zoomable in Word), laid out at its drawn size,
         // and as an SVG for the zip.
         const pngs = []
@@ -361,8 +377,8 @@ export default function SchemaStudio() {
           downloadBlob(docx, `${job.base}.docx`)
           setStatus(`Saved ${job.base}.docx with ${pngs.length} diagrams.`)
         } else {
-          await downloadPngZip([{ name: `${job.base}.docx`, blob: docx }, ...job.files, ...pngs, ...svgFiles], `${job.base}.zip`)
-          setStatus(`Saved ${job.base}.zip: Word, Markdown, schema.sql, seed scripts and ${pngs.length} diagrams as PNG and SVG.`)
+          await downloadPngZip([{ name: `${job.base}.docx`, blob: docx }, { name: `${job.base}.html`, blob: await html() }, ...job.files, ...pngs, ...svgFiles], `${job.base}.zip`)
+          setStatus(`Saved ${job.base}.zip: Word, HTML, Markdown, schema.sql, seed scripts and ${pngs.length} diagrams as PNG and SVG.`)
         }
       } else if (job.kind === 'diagram') {
         downloadBlob(await svgToPngBlob(svgs[0]), 'diagram.png')

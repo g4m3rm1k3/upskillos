@@ -68,6 +68,10 @@ A lab opens in a window the learner can resize, so Tailwind's `lg:`, which measu
 
 Keep a fixed colour when it carries a meaning of its own: the red axis in a 3D view, the suits on playing cards. Check that it can be read on both a light and a dark background.
 
+## Drawing for a saved document
+
+A diagram exported into a Word, HTML or PDF document goes on white paper, so it must not take the dark theme. Draw it inside an element with the `app-paper` class: every `--app-*` colour there takes its light value, whatever theme the learner picked. Schema Studio's export sheets and Requirements Studio's exported diagrams (`src/labs/requirements-studio/diagrams.jsx`) do this.
+
 ## Moving an older lab to the theme
 
 Most older labs already name their colours at the top of their stylesheet. Point those names at the shared ones and the rest of the file stays as it is:
