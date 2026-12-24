@@ -205,7 +205,7 @@ export default function GrapherLab() {
           <ol>{items.map(s => <li key={s.id}><button type="button" aria-current={s.id === step.id ? 'step' : undefined} onClick={() => go(s)}><span className={store.done[s.id] ? 'gr-status gr-complete' : 'gr-status'}>{store.done[s.id] ? '✓' : pad(STEPS.indexOf(s) + 1)}</span>{s.title}</button></li>)}</ol>
         </details>
       })}
-        <div className="gr-coming"><div className="gr-module-num">…</div><p>Coming next: exact derivatives, curves beyond y = f(x), and 3D surfaces with a 3D Graphs page.</p></div>
+        <div className="gr-coming"><div className="gr-module-num">…</div><p>Coming next: curves beyond y = f(x), and 3D surfaces with a 3D Graphs page.</p></div>
       </nav>
     </aside>
     <main className="gr-main">

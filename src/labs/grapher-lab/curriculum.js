@@ -7,7 +7,8 @@ import { plane } from './steps/plane.js'
 import { functions } from './steps/functions.js'
 import { slopes } from './steps/slopes.js'
 import { areas } from './steps/areas.js'
+import { exact } from './steps/exact.js'
 
-export const STEPS = [...numbers, ...parser, ...names, ...plane, ...functions, ...slopes, ...areas]
+export const STEPS = [...numbers, ...parser, ...names, ...plane, ...functions, ...slopes, ...areas, ...exact]
 export const MODULES = [...new Set(STEPS.map(step => step.module))]
 export const PARTS = [['The calculator\'s brain', MODULES.slice(0, 5)], ['Calculus on the screen', MODULES.slice(5)]]

@@ -310,13 +310,47 @@ function LiveGraph({ step, dark }) {
   </div>
 }
 
-const STARTS = { 'gr-trees': '2+3*4', 'gr-evaluate': '(2+3)*4', 'gr-parse-sums': '10-4-3', 'gr-parse-products': '2*3+4*5', 'gr-parentheses': '((1+2)*(3+4))-1', 'gr-powers': '2^3^2', 'gr-unary-minus': '-3^2+(-3)^2', 'gr-calculate': '2+3*(4-1)^2/9', 'gr-calls': 'sqrt(16)+abs(-4)', 'gr-implicit': '6/2(1+2)', 'gr-variables': 'x^2-2x', 'gr-make-function': 'x^2/4-1' }
+const DERIVE_STARTS = { 'gr-d-sums': 'x + 3 - x', 'gr-d-products': 'x * sin(1) / x', 'gr-d-powers': 'x^3 + 2^x', 'gr-d-chain': 'sin(x^2)', 'gr-simplify': 'x^3 - 4x', 'gr-derive': 'x^2 sin(x)' }
+const DERIVE_NAMES = ['tokenize', 'parse', 'evaluate', 'diff', 'simplify', 'toText']
+
+/** The derivative tree the learner's rules build, as far as this step has got. */
+function DeriveExplorer({ step }) {
+  const [text, setText] = useState(DERIVE_STARTS[step.id] || 'x^2')
+  const engine = useMemo(() => loadFunctions(snapshot(STEPS, STEPS.findIndex(s => s.id === step.id) + 1), DERIVE_NAMES), [step.id])
+  const result = useMemo(() => {
+    try {
+      const tree = engine.parse(engine.tokenize(text))
+      const raw = engine.diff(tree, 'x')
+      const tidy = engine.simplify ? engine.simplify(raw) : null
+      const at = 1.3, h = 1e-5
+      const exact = engine.evaluate(raw, { x: at })
+      const numeric = (engine.evaluate(tree, { x: at + h }) - engine.evaluate(tree, { x: at - h })) / (2 * h)
+      return { raw, tidy, exact, numeric, at }
+    } catch (e) { return { error: e.message } }
+  }, [engine, text])
+  const shown = result.tidy || result.raw
+  return <div className="gr-widget">
+    <div className="gr-widget-bar"><label>f(x) = <input value={text} onChange={e => setText(e.target.value)} spellCheck={false} aria-label="Function to differentiate" /></label></div>
+    {result.error ? <p className="gr-feedback gr-error" role="alert">{result.error}</p> : <>
+      <dl className="gr-readout">
+        <div><dt>diff builds</dt><dd className="gr-v-string">{engine.toText(result.raw)}</dd></div>
+        {result.tidy && <div><dt>simplified</dt><dd className="gr-v-string"><strong>{engine.toText(result.tidy)}</strong></dd></div>}
+      </dl>
+      <div className="gr-tree" role="img" aria-label={`Derivative tree: ${engine.toText(shown)}`}>{shown.type === 'binary' || shown.type === 'call' ? <TreeView node={shown} /> : <span className="gr-leaf gr-leaf-final">{shown.type === 'number' ? fmtNumber(shown.value) : shown.name}</span>}</div>
+      <p className="gr-pv-step" role="status">At x = {result.at}: exact slope {fmtNumber(Number(result.exact.toPrecision(10)))}, numeric slope {fmtNumber(Number(result.numeric.toPrecision(10)))}{Math.abs(result.exact - result.numeric) < 1e-6 * Math.max(1, Math.abs(result.exact)) ? ': they agree.' : ': they differ!'}</p>
+    </>}
+    <p className="gr-muted">Drawn with your rules as they stand after this step. Try a product or a power before its step, and diff says it can't yet.</p>
+  </div>
+}
+
+const STARTS = { 'gr-to-text': '(1+2)*3^2-4', 'gr-trees': '2+3*4', 'gr-evaluate': '(2+3)*4', 'gr-parse-sums': '10-4-3', 'gr-parse-products': '2*3+4*5', 'gr-parentheses': '((1+2)*(3+4))-1', 'gr-powers': '2^3^2', 'gr-unary-minus': '-3^2+(-3)^2', 'gr-calculate': '2+3*(4-1)^2/9', 'gr-calls': 'sqrt(16)+abs(-4)', 'gr-implicit': '6/2(1+2)', 'gr-variables': 'x^2-2x', 'gr-make-function': 'x^2/4-1' }
 
 export function Widget({ step, dark }) {
   if (step.widget === 'differences') return <Differences />
   if (step.widget === 'bisection') return <Bisection />
   if (step.widget === 'secant') return <Secant />
   if (step.widget === 'newton') return <Newton />
+  if (step.widget === 'derive') return <DeriveExplorer key={step.id} step={step} />
   if (step.widget === 'riemann') return <Riemann key={step.id} />
   if (step.widget === 'error-table') return <ErrorTable />
   if (step.widget === 'area-function') return <AreaFunction />

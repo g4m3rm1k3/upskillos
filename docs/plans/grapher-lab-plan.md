@@ -75,7 +75,7 @@ Part B — graphing in 2D
   intersections.
 - **M7 Areas under curves**: Riemann sums (left, right, midpoint) and drawing them; trapezoid and Simpson
   rules with their error orders; the area function and the fundamental theorem; area between two graphs.
-- **M7b Exact derivatives**: printing a tree back to text; a symbolic derivative on the tree (constant,
+- **M8 Exact derivatives**: printing a tree back to text; a symbolic derivative on the tree (constant,
   sum, product, quotient, power and chain rules); simplifying it; a derive command checked against the
   numeric derivative.
 - **M7 Beyond y = f(x)**: parametric curves, polar curves, implicit curves by marching squares.
@@ -104,7 +104,7 @@ numbers.
 | 2 | M3 |
 | 3 | Canvas steps; M4–M5 |
 | 4 | Calculator tab (Calculator + 2D Graphs pages), problem sets for M1–M5 |
-| 5 | M6, M7, M7b |
+| 5 | M6, M7, M8 |
 | 6 | M7 |
 | 7 | M8–M9, 3D Graphs page |
 | 8 | M10, problem sets, full UI review (light/dark, maximized/resized, keyboard) |
@@ -127,4 +127,5 @@ numbers.
 | 4 | Done 2026-12-23: Build / Calculator / Problems tabs. Calculator tab: 1.1 Calculator (history replayed through `run`, := and ans) and 1.2 Graphs (4 functions sharing Calculator memory, drag/zoom computed in the host with the reference maths, drawing done by the learner's drawGraph/drawTrace in the sandbox, one draw in flight). Engine switch; missing pieces fall back to the reference with the step that adds them. Problems tab: 23 problems for M1–M5, answers read as expressions, "Open in Calculator/Graphs". problems.test.js checks prefilled lines. Browser pass light. |
 | 5a | Done 2026-12-23: M6 Roots and slopes (10 steps: table, signChanges, bisect, roots with the asymptote filter, slope and drawLineThrough, derivative and derivativeOf, drawTangent, newton, extrema, intersections). Widgets: differences table, bisection stepper, secant with shrinking h, Newton stepper; live graph draws tangents on hover. 10 problems for M6 (console-checked in problems.test.js). PARTS split into "The calculator's brain" and "Calculus on the screen". Browser pass light. |
 | 5b | Done 2026-12-23: M7 Areas under curves (7 steps: riemann, the where parameter, drawRiemann with negative fillRect heights, trapezoid, simpson, areaFunction and the fundamental theorem, areaBetween crossing to crossing). Widgets: Riemann strips with rule and n, error table (÷2, ÷4, ÷16 per doubling), area function beside cos. 7 problems for M7. Browser pass dark. |
-| 5c | Next: M7b exact derivatives |
+| 5c | Done 2026-12-23: M8 Exact derivatives (7 steps: toText, diff with constant/variable/sum rules, product and quotient rules, power rule with hasVariable and the variable-exponent rule, chain rule with a DERIVATIVES table, simplify bottom-up with constant folding, derive). Widget: derive explorer drawn with the rules as they stand after each step, checking exact against numeric slope. 6 problems for M8. Browser pass light. Note: later 3D modules are renumbered M9 (curves beyond y = f(x)), M10–M11 (3D), M12 (finished calculator). |
+| 6 | Next: curves beyond y = f(x) (parametric, polar, implicit) |
