@@ -31,7 +31,8 @@ import { multipleIntegrals } from './steps/multiple-integrals.js'
 import { vectorFields } from './steps/vector-fields.js'
 import { numericalOde } from './steps/numerical-ode.js'
 import { exactOde } from './steps/exact-ode.js'
+import { systemsOde } from './steps/systems-ode.js'
 import { commandSteps } from './steps/commands.js'
 
-export const STEPS = [...numbers, ...parser, ...names, ...plane, ...functions, ...slopes, ...limits, ...shape, ...areas, ...exact, ...curves, ...implicit, ...integrals, ...applications, ...curveCalculus, ...sequences, ...taylor, ...vectorsLA, ...transformations, ...systems, ...determinants, ...leastSquaresSteps, ...eigen, ...space, ...surfaces, ...partials, ...optimization, ...multipleIntegrals, ...vectorFields, ...numericalOde, ...exactOde, ...commandSteps]
+export const STEPS = [...numbers, ...parser, ...names, ...plane, ...functions, ...slopes, ...limits, ...shape, ...areas, ...exact, ...curves, ...implicit, ...integrals, ...applications, ...curveCalculus, ...sequences, ...taylor, ...vectorsLA, ...transformations, ...systems, ...determinants, ...leastSquaresSteps, ...eigen, ...space, ...surfaces, ...partials, ...optimization, ...multipleIntegrals, ...vectorFields, ...numericalOde, ...exactOde, ...systemsOde, ...commandSteps]
 export const MODULES = [...new Set(STEPS.map(step => step.module))]
