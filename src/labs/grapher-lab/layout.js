@@ -31,7 +31,7 @@ const GROUPS = {
   'space.js': 'project rotate2 rotateZ rotateX toCamera line3 drawAxes3 dragCamera',
   'surfaces.js': 'surfaceGrid drawWireframe gridFaces faceDepth drawSurface heightColor drawContours gradient drawGraph3D',
   'commands.js': 'splitArgs COMMANDS readCommand',
-  'series.js': 'sequence drawSequence partialSums geometricSum termTest integralTest factorial ratioTest alternatingSum',
+  'series.js': 'sequence drawSequence partialSums geometricSum termTest integralTest factorial ratioTest alternatingSum powerSeries radiusOfConvergence taylorCoefficients taylorPolynomial lagrangeBound taylorTable taylorText',
 }
 
 export const HOME = Object.fromEntries(Object.entries(GROUPS).flatMap(([file, names]) => names.split(' ').map(name => [name, file])))
