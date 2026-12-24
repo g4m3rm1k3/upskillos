@@ -140,6 +140,70 @@ function UnitCircle() {
   </div>
 }
 
+const VIEW = { xmin: -10, xmax: 10, ymin: -6.25, ymax: 6.25, width: 640, height: 400 }
+const round = (v, d = 2) => Number(v.toFixed(d))
+
+/** The same spot named two ways: canvas pixels (down from the top-left) and graph coordinates (up from the origin). */
+function TwoCoords() {
+  const [p, setP] = useState({ px: 448, py: 120 })
+  const x = VIEW.xmin + p.px / VIEW.width * (VIEW.xmax - VIEW.xmin), y = VIEW.ymax - p.py / VIEW.height * (VIEW.ymax - VIEW.ymin)
+  const move = event => { const box = event.currentTarget.getBoundingClientRect(); setP({ px: Math.round((event.clientX - box.left) / box.width * 640), py: Math.round((event.clientY - box.top) / box.height * 400) }) }
+  const key = event => { const d = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[event.key]; if (d) { event.preventDefault(); setP(q => ({ px: Math.min(640, Math.max(0, q.px + d[0])), py: Math.min(400, Math.max(0, q.py + d[1])) })) } }
+  return <div className="gr-widget">
+    <p className="gr-muted">Move the pointer over the canvas (or focus it and use the arrow keys).</p>
+    <svg viewBox="0 0 640 400" className="gr-mini-plot gr-wide" tabIndex={0} onPointerMove={move} onKeyDown={key} role="img" aria-label={`Pixel (${p.px}, ${p.py}) is the point (${round(x)}, ${round(y)}) on the graph`}>
+      {Array.from({ length: 11 }, (_, i) => <line key={`v${i}`} x1={i * 64} x2={i * 64} y1={0} y2={400} className="gr-gridline" />)}
+      {Array.from({ length: 8 }, (_, i) => <line key={`h${i}`} x1={0} x2={640} y1={8 + i * 64} y2={8 + i * 64} className="gr-gridline" />)}
+      <line x1={0} x2={640} y1={200} y2={200} className="gr-axis" /><line x1={320} x2={320} y1={0} y2={400} className="gr-axis" />
+      <text x={8} y={22} className="gr-svg-text gr-pixel-text">(0, 0) pixel</text>
+      <text x={326} y={194} className="gr-svg-text gr-graph-text">(0, 0) graph</text>
+      <line x1={0} y1={0} x2={p.px} y2={p.py} className="gr-pixel-ray" />
+      <circle cx={p.px} cy={p.py} r={7} className="gr-dot gr-dot-on" />
+    </svg>
+    <dl className="gr-readout gr-readout-row">
+      <div><dt className="gr-pixel-text">canvas pixel</dt><dd>({p.px}, {p.py})</dd></div>
+      <div><dt className="gr-graph-text">graph point</dt><dd>({round(x)}, {round(y)})</dd></div>
+    </dl>
+  </div>
+}
+
+/** Two number lines: x on the window, pixels on the canvas, joined by the linear map. */
+function MapX() {
+  const [x, setX] = useState(3)
+  const t = (x - VIEW.xmin) / (VIEW.xmax - VIEW.xmin), px = t * VIEW.width
+  const X = v => 20 + (v + 10) / 20 * 380, P = v => 20 + v / 640 * 380
+  return <div className="gr-widget">
+    <div className="gr-widget-bar"><label>x = <strong className="gr-v-number">{x}</strong><input type="range" min="-10" max="10" step="0.5" value={x} onChange={e => setX(Number(e.target.value))} aria-label="x on the graph" /></label></div>
+    <svg viewBox="0 0 420 150" className="gr-mini-plot gr-wide" role="img" aria-label={`x = ${x} maps to pixel ${round(px, 1)}`}>
+      <text x={20} y={22} className="gr-svg-text">graph x</text><line x1={20} x2={400} y1={40} y2={40} className="gr-axis" />
+      {[-10, -5, 0, 5, 10].map(v => <g key={v}><line x1={X(v)} x2={X(v)} y1={35} y2={45} className="gr-axis" /><text x={X(v)} y={60} className="gr-svg-text gr-mid">{v}</text></g>)}
+      <text x={20} y={100} className="gr-svg-text">canvas pixel</text><line x1={20} x2={400} y1={115} y2={115} className="gr-axis" />
+      {[0, 160, 320, 480, 640].map(v => <g key={v}><line x1={P(v)} x2={P(v)} y1={110} y2={120} className="gr-axis" /><text x={P(v)} y={138} className="gr-svg-text gr-mid">{v}</text></g>)}
+      <line x1={X(x)} y1={40} x2={P(px)} y2={115} className="gr-map-line" />
+      <circle cx={X(x)} cy={40} r={6} className="gr-dot gr-dot-on" /><circle cx={P(px)} cy={115} r={6} className="gr-dot gr-dot-on" />
+    </svg>
+    <p className="gr-pv-step" role="status">t = ({x} − (−10)) ÷ 20 = {round(t, 3)} &nbsp;→&nbsp; pixel = {round(t, 3)} × 640 = <strong>{round(px, 1)}</strong></p>
+  </div>
+}
+
+/** niceStep and ticks for any window width. */
+function NiceStep() {
+  const [power, setPower] = useState(1.36)
+  const range = Number((10 ** power).toPrecision(3))
+  const raw = range / 10, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p
+  const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p
+  const marks = []
+  for (let k = Math.ceil(-range / 2 / step); k * step <= range / 2 + step * 1e-9; k++) marks.push(Number((k * step).toPrecision(12)))
+  return <div className="gr-widget">
+    <div className="gr-widget-bar"><label>Window width = <strong className="gr-v-number">{range}</strong><input type="range" min="-1.5" max="4" step="0.02" value={power} onChange={e => setPower(Number(e.target.value))} aria-label="Width of the window" /></label></div>
+    <p className="gr-pv-step" role="status">raw = {Number(raw.toPrecision(3))} = {Number(f.toPrecision(3))} × {Number(p.toPrecision(3))} &nbsp;→&nbsp; step = <strong>{Number(step.toPrecision(3))}</strong> ({marks.length} ticks)</p>
+    <svg viewBox="0 0 420 60" className="gr-mini-plot gr-wide" role="img" aria-label={`Ticks from ${-range / 2} to ${range / 2}`}>
+      <line x1={10} x2={410} y1={24} y2={24} className="gr-axis" />
+      {marks.map(m => { const x = 10 + (m + range / 2) / range * 400; return <g key={m}><line x1={x} x2={x} y1={16} y2={32} className="gr-axis" /><text x={x} y={50} className="gr-svg-text gr-mid">{m}</text></g> })}
+    </svg>
+  </div>
+}
+
 const STARTS = { 'gr-trees': '2+3*4', 'gr-evaluate': '(2+3)*4', 'gr-parse-sums': '10-4-3', 'gr-parse-products': '2*3+4*5', 'gr-parentheses': '((1+2)*(3+4))-1', 'gr-powers': '2^3^2', 'gr-unary-minus': '-3^2+(-3)^2', 'gr-calculate': '2+3*(4-1)^2/9', 'gr-calls': 'sqrt(16)+abs(-4)', 'gr-implicit': '6/2(1+2)', 'gr-variables': 'x^2-2x', 'gr-make-function': 'x^2/4-1' }
 
 export function Widget({ step }) {
@@ -148,5 +212,8 @@ export function Widget({ step }) {
   if (step.widget === 'e-limit') return <ELimit />
   if (step.widget === 'substitution') return <Substitution key={step.id} start={STARTS[step.id] || 'x^2'} engine={engineFor(step)} />
   if (step.widget === 'unit-circle') return <UnitCircle />
+  if (step.widget === 'two-coords') return <TwoCoords />
+  if (step.widget === 'map-x') return <MapX />
+  if (step.widget === 'nice-step') return <NiceStep />
   return null
 }

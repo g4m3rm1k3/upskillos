@@ -76,13 +76,16 @@ function Lesson({ step, index, done }) {
       <CodePiece step={step} index={index} />
       <h3>Line by line</h3>
       <dl className="gr-explain">{step.explain.map((line, i) => <div key={i}><dt><CodeView code={line.code.trim()} inline /></dt><dd><Md>{line.meaning}</Md></dd></div>)}</dl>
+      {step.picture && <details className="gr-picture-code"><summary>The picture code: the lab runs this after your code to draw the picture</summary><CodeView code={step.picture.trim()} label="Picture code" /><p className="gr-muted">It uses <code>view</code>, which the lab provides: x from −10 to 10 and y from −6.25 to 6.25, on a canvas 640 pixels wide and 400 tall.</p></details>}
       {step.trace && <><h3>Trace it</h3><div className="gr-table-wrap"><table className="gr-trace"><caption>{step.trace.title}</caption><thead><tr>{step.trace.columns.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{step.trace.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>)}</tbody></table></div></>}
     </section>
     <Quiz key={step.id} items={step.quiz} />
   </article>
 }
 
-function Workbench({ step, index, store, setStore, dark }) {
+function Workbench({ step, index, store, setStore, dark, pictureColors }) {
+  const picture = useRef(null)
+  const [pictureError, setPictureError] = useState(null)
   const [entries, setEntries] = useState([])
   const [checks, setChecks] = useState(null)
   const [input, setInput] = useState('')
@@ -90,19 +93,33 @@ function Workbench({ step, index, store, setStore, dark }) {
   const [confirmReset, setConfirmReset] = useState(false)
   const [notice, setNotice] = useState(null)
   const log = useRef(null)
-  useEffect(() => { setEntries([]); setChecks(null); setConfirmReset(false); setNotice(null) }, [step.id])
+  useEffect(() => { setEntries([]); setChecks(null); setConfirmReset(false); setNotice(null); setPictureError(null); if (step.picture && pictureColors) draw() }, [step.id, pictureColors]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { log.current?.scrollTo?.({ top: log.current.scrollHeight }) }, [entries, checks])
 
+  const options = { picture: step.picture || '', colors: pictureColors }
+  function show(response) {
+    if (!step.picture) return
+    setPictureError(response.error ? 'Nothing drawn: your code stopped first (see below).' : response.pictureError)
+    const bitmap = response.bitmap, target = picture.current
+    if (bitmap && target) { target.width = bitmap.width; target.height = bitmap.height; target.getContext('2d').drawImage(bitmap, 0, 0); bitmap.close?.() }
+  }
   async function tryCall(call) {
     if (!call.trim()) return
     setBusy(true)
-    const response = await runInSandbox(store.project, [call])
+    const response = await runInSandbox(store.project, [call], options)
+    show(response)
     setEntries(list => [...list.slice(-30), { call, response }])
+    setBusy(false)
+  }
+  async function draw() {
+    setBusy(true)
+    show(await runInSandbox(store.project, [], options))
     setBusy(false)
   }
   async function check() {
     setBusy(true)
-    const response = await runInSandbox(store.project, step.checks.map(c => c.call))
+    const response = await runInSandbox(store.project, step.checks.map(c => c.call), options)
+    show(response)
     const results = step.checks.map((c, i) => ({ check: c, pass: !response.error && grade(c, response.results?.[i]), result: response.results?.[i] }))
     setChecks({ error: response.error, results })
     if (!response.error && results.every(r => r.pass)) setStore(s => ({ ...s, done: { ...s.done, [step.id]: { assisted: Boolean(s.assisted[step.id]), at: new Date().toISOString() } } }))
@@ -121,7 +138,7 @@ function Workbench({ step, index, store, setStore, dark }) {
   }
   const allPass = checks && !checks.error && checks.results.every(r => r.pass)
 
-  return <section className="gr-bench" aria-label="Workbench">
+  return <section className={`gr-bench ${step.picture ? 'gr-bench-picture' : ''}`} aria-label="Workbench">
     <div className="gr-bench-bar"><span className="gr-file"><i aria-hidden="true" />grapher.js</span><span className="gr-muted">{store.project.split('\n').length} lines · saved in this browser</span></div>
     <div className="gr-editor"><ProjectEditor code={store.project} onChange={project => setStore(s => ({ ...s, project }))} onRun={check} dark={dark} /></div>
     <div className="gr-bench-actions">
@@ -130,6 +147,10 @@ function Workbench({ step, index, store, setStore, dark }) {
       <button type="button" className={confirmReset ? 'gr-danger' : ''} onClick={reset} onBlur={() => setConfirmReset(false)}>{confirmReset ? 'Click again: replace my code' : 'Reset to the start of this step'}</button>
     </div>
     {notice && <p className="gr-notice" role="status">{notice}</p>}
+    {step.picture && <div className="gr-picture">
+      <canvas ref={picture} width={1280} height={800} role="img" aria-label="The picture your code draws" />
+      <div className="gr-picture-bar"><span className="gr-eyebrow">Your picture</span>{pictureError ? <span className="gr-error-text">The picture code stopped: {pictureError}</span> : <span className="gr-muted">Drawn by grapher.js with this step's picture code.</span>}<button type="button" onClick={draw} disabled={busy}>↻ Redraw</button></div>
+    </div>}
     <div className="gr-console" ref={log} aria-live="polite">
       {checks && <div className={`gr-feedback ${allPass ? 'gr-success' : ''}`}>
         <h3>{checks.error ? 'Your code stopped before the checks could run' : allPass ? (index + 1 < STEPS.length ? 'All checks pass. On to the next step.' : 'All checks pass.') : 'Not yet. Each line says what to fix.'}</h3>
@@ -150,8 +171,24 @@ function Workbench({ step, index, store, setStore, dark }) {
   </section>
 }
 
+// The theme's colours as plain rgb() strings, for drawing code that runs in the worker.
+function usePictureColors(root, dark) {
+  const [value, setValue] = useState(null)
+  useEffect(() => {
+    if (!root.current) return
+    const probe = document.createElement('span')
+    root.current.appendChild(probe)
+    const read = name => { probe.style.color = `var(${name})`; return getComputedStyle(probe).color }
+    setValue({ bg: read('--app-panel'), grid: read('--app-line'), axis: read('--app-muted'), text: read('--app-muted'), ink: read('--app-text'), curves: ['--app-chart-blue', '--app-chart-red', '--app-chart-green', '--app-chart-purple', '--app-chart-orange', '--app-chart-teal'].map(read) })
+    probe.remove()
+  }, [root, dark])
+  return value
+}
+
 export default function GrapherLab() {
   const colors = useThemeColors()
+  const root = useRef(null)
+  const pictureColors = usePictureColors(root, colors.dark)
   const [store, setStore] = useState(readStore)
   const [menu, setMenu] = useState(true)
   const scroller = useRef(null)
@@ -163,7 +200,7 @@ export default function GrapherLab() {
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(store)) } catch { /* storage full or blocked: work lasts until the lab closes */ } }, [store])
   const go = s => { setStore(prev => ({ ...prev, current: s.id })); scroller.current?.scrollTo?.({ top: 0 }) }
 
-  return <div className={`gr-lab ${colors.dark ? 'gr-dark' : ''} ${menu ? '' : 'gr-menu-closed'}`} style={hue(step.module)}>
+  return <div ref={root} className={`gr-lab ${colors.dark ? 'gr-dark' : ''} ${menu ? '' : 'gr-menu-closed'}`} style={hue(step.module)}>
     <aside className="gr-sidebar" aria-label="Curriculum">
       <div className="gr-brand"><span className="gr-brand-icon" aria-hidden="true">ƒ</span><div>Grapher Lab<small>Build a 2D/3D graphing calculator</small></div></div>
       <div className="gr-progress"><strong>{doneCount} / {STEPS.length}</strong> steps checked<div className="gr-bar"><i style={{ width: `${100 * doneCount / STEPS.length}%` }} /></div></div>
@@ -189,7 +226,7 @@ export default function GrapherLab() {
           <Lesson step={step} index={index} done={store.done[step.id]} />
           <footer className="gr-footer"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous step</button><span>{index + 1} of {STEPS.length}</span><button type="button" className="gr-primary" disabled={index === STEPS.length - 1} onClick={() => go(STEPS[index + 1])}>Next step →</button></footer>
         </div>
-        <Workbench step={step} index={index} store={store} setStore={setStore} dark={colors.dark} />
+        <Workbench step={step} index={index} store={store} setStore={setStore} dark={colors.dark} pictureColors={pictureColors} />
       </div>
     </main>
   </div>

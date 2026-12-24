@@ -2,7 +2,7 @@
 // it, so each check tests something the step added. Try-it calls run on the reference.
 import { describe, expect, it } from 'vitest'
 import { STEPS } from './curriculum.js'
-import { grade, runDirect } from './runner-core.js'
+import { grade, runDirect, runProgram } from './runner-core.js'
 import { snapshot } from './project.js'
 
 const run = (source, calls) => { try { return runDirect(source, calls) } catch (error) { return calls.map(() => ({ ok: false, error: error.message })) } }
@@ -29,6 +29,11 @@ describe('Grapher Lab curriculum', () => {
     it('fails at least one check before the step', () => {
       const results = run(before, step.checks.map(c => c.call))
       expect(step.checks.some((check, i) => !grade(check, results[i]))).toBe(true)
+    })
+
+    it('draws its picture without an error', () => {
+      if (!step.picture) return
+      expect(runProgram(after, [], step.picture).pictureError).toBe(null)
     })
 
     it('runs its try-it calls', () => {
