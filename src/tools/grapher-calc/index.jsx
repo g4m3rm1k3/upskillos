@@ -1,5 +1,5 @@
-// The calculator built in Grapher Lab, as a tool window over any page: the same Calculator, Graphs
-// and 3D Graphs pages and the same Help menu. It runs the reference engine (the lab's finished
+// The calculator built in Grapher Lab, as a tool window over any page: the same pages (Calculator,
+// Graphs, 3D Graphs, Simulation, Geometry, Matrix, Logic, Networks) and the same Help menu. It runs the reference engine (the lab's finished
 // solution) unless "My code" is chosen, which runs the learner's own project from the lab.
 // Its pages and history are kept apart from the lab's, under their own storage key.
 import { useEffect, useRef, useState } from 'react'

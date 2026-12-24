@@ -36,6 +36,14 @@ import { capstone } from './steps/capstone.js'
 import { moreCommands } from './steps/more-commands.js'
 import { workshop } from './steps/workshop.js'
 import { extras } from './steps/extras.js'
+import { logic } from './steps/logic.js'
+import { sets } from './steps/sets.js'
+import { integers } from './steps/integers.js'
+import { recursion } from './steps/recursion.js'
+import { counting } from './steps/counting.js'
+import { probability } from './steps/probability.js'
+import { recurrences } from './steps/recurrences.js'
+import { graphs } from './steps/graphs.js'
 import { commandSteps } from './steps/commands.js'
 import { numericalPhysics, exactOdePhysics, systemsOdePhysics, capstonePhysics } from './steps/physics-orbits.js'
 import { spacePhysics, partialsPhysics, optimizationPhysics, multiplePhysics, fieldsPhysics } from './steps/physics-space.js'
@@ -53,5 +61,5 @@ const weaveAfter = (steps, physics) => {
   return [...steps.slice(0, -1), closing, ...physics.slice(0, -1), { ...physics.at(-1), explainBack }]
 }
 
-export const STEPS = [...numbers, ...parser, ...names, ...weave(plane, planePhysics), ...weave(functions, functionsPhysics), ...weave(slopes, slopesPhysics), ...weave(limits, limitsPhysics), ...weave(shape, shapePhysics), ...weave(areas, areasPhysics), ...weaveAfter(exact, exactPhysics), ...weave(curves, curvesPhysics), ...weave(implicit, implicitPhysics), ...weave(integrals, integralsPhysics), ...weave(applications, applicationsPhysics), ...weave(curveCalculus, curveCalculusPhysics), ...weave(sequences, sequencesPhysics), ...weave(taylor, taylorPhysics), ...weave(vectorsLA, vectorsPhysics), ...weave(transformations, transformationsPhysics), ...weave(systems, systemsPhysics), ...weave(determinants, determinantsPhysics), ...weave(leastSquaresSteps, leastSquaresPhysics), ...weave(eigen, eigenPhysics), ...weave(space, spacePhysics), ...surfaces, ...weave(partials, partialsPhysics), ...weave(optimization, optimizationPhysics), ...weave(multipleIntegrals, multiplePhysics), ...weave(vectorFields, fieldsPhysics), ...weave(numericalOde, numericalPhysics), ...weave(exactOde, exactOdePhysics), ...weave(systemsOde, systemsOdePhysics), ...weave(capstone, capstonePhysics), ...commandSteps, ...moreCommands, ...workshop, ...extras]
+export const STEPS = [...numbers, ...parser, ...names, ...weave(plane, planePhysics), ...weave(functions, functionsPhysics), ...weave(slopes, slopesPhysics), ...weave(limits, limitsPhysics), ...weave(shape, shapePhysics), ...weave(areas, areasPhysics), ...weaveAfter(exact, exactPhysics), ...weave(curves, curvesPhysics), ...weave(implicit, implicitPhysics), ...weave(integrals, integralsPhysics), ...weave(applications, applicationsPhysics), ...weave(curveCalculus, curveCalculusPhysics), ...weave(sequences, sequencesPhysics), ...weave(taylor, taylorPhysics), ...weave(vectorsLA, vectorsPhysics), ...weave(transformations, transformationsPhysics), ...weave(systems, systemsPhysics), ...weave(determinants, determinantsPhysics), ...weave(leastSquaresSteps, leastSquaresPhysics), ...weave(eigen, eigenPhysics), ...weave(space, spacePhysics), ...surfaces, ...weave(partials, partialsPhysics), ...weave(optimization, optimizationPhysics), ...weave(multipleIntegrals, multiplePhysics), ...weave(vectorFields, fieldsPhysics), ...weave(numericalOde, numericalPhysics), ...weave(exactOde, exactOdePhysics), ...weave(systemsOde, systemsOdePhysics), ...weave(capstone, capstonePhysics), ...commandSteps, ...moreCommands, ...workshop, ...extras, ...logic, ...sets, ...integers, ...recursion, ...counting, ...probability, ...recurrences, ...graphs]
 export const MODULES = [...new Set(STEPS.map(step => step.module))]

@@ -22,6 +22,15 @@ export const COMMAND_HELP = [
   { name: 'frac', usage: 'frac(expression)', inputs: [1], example: 'frac(1/3 + 1/4)', does: 'The answer as an exact fraction, by continued fractions.' },
   { name: 'base', usage: 'base(number, base)', inputs: [2], example: 'base(255, 16)', does: 'A whole number written in base 2 to 36.' },
   { name: 'croots', usage: 'croots(polynomial, variable, degree)', inputs: [3], example: 'croots(x^3 - 1, x, 3)', does: 'Every root of a polynomial, complex ones included.' },
+  { name: 'logic', usage: 'logic(formula)', inputs: [1], example: 'logic(p or not p)', does: 'Tautology, contradiction or contingency, from the truth table. Use not, and, or, -> and <->.' },
+  { name: 'gcd', usage: 'gcd(a, b)', inputs: [2], example: 'gcd(84, 36)', does: 'Greatest common divisor, by Euclid\'s algorithm.' },
+  { name: 'lcm', usage: 'lcm(a, b)', inputs: [2], example: 'lcm(4, 6)', does: 'Least common multiple.' },
+  { name: 'mod', usage: 'mod(a, n)', inputs: [2], example: 'mod(-7, 3)', does: 'The remainder on dividing by n, always from 0 to n − 1.' },
+  { name: 'powmod', usage: 'powmod(base, exponent, n)', inputs: [3], example: 'powmod(3, 200, 7)', does: 'baseᵉˣᵖᵒⁿᵉⁿᵗ mod n by repeated squaring, without the giant power.' },
+  { name: 'factor', usage: 'factor(n)', inputs: [1], example: 'factor(360)', does: 'The prime factors of a whole number, smallest first.' },
+  { name: 'isPrime', usage: 'isPrime(n)', inputs: [1], example: 'isPrime(97)', does: 'Whether a whole number is prime.' },
+  { name: 'nCr', usage: 'nCr(n, r)', inputs: [2], example: 'nCr(52, 5)', does: 'Ways to choose r things from n, order not mattering.' },
+  { name: 'nPr', usage: 'nPr(n, r)', inputs: [2], example: 'nPr(10, 3)', does: 'Ways to arrange r things chosen from n, in order.' },
 ]
 const BY_NAME = Object.fromEntries(COMMAND_HELP.map(c => [c.name, c]))
 

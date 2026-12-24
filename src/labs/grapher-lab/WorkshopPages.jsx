@@ -10,7 +10,7 @@ import { GEOMETRY_CALLS, GEOMETRY_START, MATRIX_EXAMPLES, MATRIX_START, SIM_CALL
 const num = v => typeof v === 'number' ? fmtNumber(Number(v.toPrecision(6))) : String(v)
 
 /** Run a sandbox job after the inputs settle, ignoring answers to inputs that have since changed. */
-function useSandboxJob(job, deps, delay = 350) {
+export function useSandboxJob(job, deps, delay = 350) {
   const [out, setOut] = useState(null)
   const [busy, setBusy] = useState(false)
   useEffect(() => {

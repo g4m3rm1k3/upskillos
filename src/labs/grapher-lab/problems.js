@@ -3,6 +3,7 @@
 // `open` says which page to open and what to put there.
 
 import { PHYSICS_PROBLEMS } from './problems-physics.js'
+import { DISCRETE_PROBLEMS } from './problems-discrete.js'
 
 const CORE_PROBLEMS = [
   // Module 1
@@ -204,5 +205,5 @@ const CORE_PROBLEMS = [
   { id: 'p-cmd-d', module: 'The finished calculator', prompt: 'Use `d(x^3 sin(x), x)` to get the derivative formula, then evaluate it at x = 0. (By hand: the product rule.)', answer: 0, tolerance: 1e-9, open: { page: 'calculator', line: 'd(x^3 sin(x), x)' } },
 ]
 
-/** Every problem: the core sets, then the physics woven into the modules (problems-physics.js). */
-export const PROBLEMS = [...CORE_PROBLEMS, ...PHYSICS_PROBLEMS]
+/** Every problem: the core sets, the physics woven into the modules (problems-physics.js), then discrete maths. */
+export const PROBLEMS = [...CORE_PROBLEMS, ...PHYSICS_PROBLEMS, ...DISCRETE_PROBLEMS]

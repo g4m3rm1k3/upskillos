@@ -4,6 +4,7 @@
 //   solution  the whole working by hand, ending in the answer.
 // The learner opens them one at a time on the Problems tab. Text is Markdown with $…$ maths.
 import { PHYSICS_SOLUTIONS } from './solutions-physics.js'
+import { DISCRETE_SOLUTIONS } from './solutions-discrete.js'
 
 const t = String.raw
 
@@ -708,4 +709,4 @@ From the first equation A = (−5.3 − 5C)/4. Into the second: $-6.625 - 6.25C 
 }
 
 /** Help for every problem: the core sets, then the physics (solutions-physics.js). */
-export const SOLUTIONS = { ...CORE_SOLUTIONS, ...PHYSICS_SOLUTIONS }
+export const SOLUTIONS = { ...CORE_SOLUTIONS, ...PHYSICS_SOLUTIONS, ...DISCRETE_SOLUTIONS }
