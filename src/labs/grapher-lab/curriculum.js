@@ -2,7 +2,8 @@
 // project already contains, so steps are never reordered once published (ids are progress keys).
 import { numbers } from './steps/numbers.js'
 import { parser } from './steps/parser.js'
+import { names } from './steps/names.js'
 
-export const STEPS = [...numbers, ...parser]
+export const STEPS = [...numbers, ...parser, ...names]
 export const MODULES = [...new Set(STEPS.map(step => step.module))]
 export const PARTS = [['The calculator\'s brain', MODULES]]

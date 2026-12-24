@@ -6,10 +6,13 @@ import { snapshot } from './project.js'
 import { loadFunctions } from './runner-core.js'
 import { TreeView, fmtNumber } from './values.jsx'
 
-let engine = null
-function referenceEngine() {
-  if (!engine) engine = loadFunctions(snapshot(STEPS, STEPS.findIndex(s => s.id === 'gr-calculate') + 1), ['tokenize', 'parse', 'evaluate'])
-  return engine
+// The reference engine as it stands at the end of a step's module, so a widget never knows more
+// than the learner's calculator will by then.
+const engines = {}
+export function engineFor(step) {
+  const last = STEPS.findLastIndex(s => s.module === step.module)
+  engines[last] ??= loadFunctions(snapshot(STEPS, last + 1), ['tokenize', 'parse', 'evaluate', 'makeFunction'])
+  return engines[last]
 }
 
 /** Horner's rule, one digit at a time. */
@@ -32,40 +35,118 @@ function PlaceValue() {
   </div>
 }
 
+// The next node evaluate would finish first: a name, a call whose input is a number, or an operation on two numbers.
 function findReducible(node) {
+  if (node.type === 'name') return node
+  if (node.type === 'call') return findReducible(node.arg) || (node.arg.type === 'number' ? node : null)
   if (node.type !== 'binary') return null
   const inner = findReducible(node.left) || findReducible(node.right)
   if (inner) return inner
   return node.left.type === 'number' && node.right.type === 'number' ? node : null
 }
-const replaceNode = (node, target, value) => node === target ? { type: 'number', value } : node.type === 'binary' ? { ...node, left: replaceNode(node.left, target, value), right: replaceNode(node.right, target, value) } : node
+const replaceNode = (node, target, value) => node === target ? { type: 'number', value }
+  : node.type === 'binary' ? { ...node, left: replaceNode(node.left, target, value), right: replaceNode(node.right, target, value) }
+  : node.type === 'call' ? { ...node, arg: replaceNode(node.arg, target, value) } : node
 const symbol = op => ({ '*': '×', '/': '÷', '-': '−' }[op] || op)
+const describe = node => node.type === 'name' ? node.name : node.type === 'call' ? `${node.name}(${fmtNumber(node.arg.value)})` : `${fmtNumber(node.left.value)} ${symbol(node.op)} ${fmtNumber(node.right.value)}`
 
 /** Type an expression, see its tree, and collapse it from the bottom up. */
-function TreeExplorer({ start }) {
+function TreeExplorer({ start, engine }) {
   const [text, setText] = useState(start)
-  const parsed = useMemo(() => { try { return { tree: referenceEngine().parse(referenceEngine().tokenize(text)) } } catch (e) { return { error: e.message } } }, [text])
+  const parsed = useMemo(() => { try { return { tree: engine.parse(engine.tokenize(text)) } } catch (e) { return { error: e.message } } }, [text, engine])
   const [tree, setTree] = useState(null)
   const current = tree || parsed.tree
   const next = current && findReducible(current)
-  const nextValue = next && referenceEngine().evaluate(next)
+  let nextValue = null, stuck = null
+  if (next) { try { nextValue = engine.evaluate(next) } catch (e) { stuck = e.message } }
   return <div className="gr-widget">
     <div className="gr-widget-bar">
       <label>Expression <input value={text} onChange={e => { setText(e.target.value); setTree(null) }} spellCheck={false} /></label>
-      <button type="button" className="gr-primary" disabled={!next} onClick={() => setTree(replaceNode(current, next, nextValue))}>Collapse one step</button>
+      <button type="button" className="gr-primary" disabled={!next || stuck} onClick={() => setTree(replaceNode(current, next, nextValue))}>Collapse one step</button>
       <button type="button" disabled={!tree} onClick={() => setTree(null)}>Start again</button>
     </div>
     {parsed.error ? <p className="gr-feedback gr-error" role="alert">{parsed.error}</p> : <>
       <div className="gr-tree gr-tree-big" role="img" aria-label="Expression tree">{current.type === 'number' ? <span className="gr-leaf gr-leaf-final">{fmtNumber(current.value)}</span> : <TreeView node={current} active={next} />}</div>
-      <p className="gr-pv-step" role="status">{next ? <>Next: {fmtNumber(next.left.value)} {symbol(next.op)} {fmtNumber(next.right.value)} = <strong>{fmtNumber(nextValue)}</strong></> : <>Done: the whole tree is <strong>{fmtNumber(current.value)}</strong></>}</p>
+      <p className="gr-pv-step" role="status">{stuck ? <span className="gr-error-text">{stuck}</span> : next ? <>Next: {describe(next)} = <strong>{fmtNumber(nextValue)}</strong></> : <>Done: the whole tree is <strong>{fmtNumber(current.value)}</strong></>}</p>
     </>}
   </div>
 }
 
-const STARTS = { 'gr-trees': '2+3*4', 'gr-evaluate': '(2+3)*4', 'gr-parse-sums': '10-4-3', 'gr-parse-products': '2*3+4*5', 'gr-parentheses': '((1+2)*(3+4))-1', 'gr-powers': '2^3^2', 'gr-unary-minus': '-3^2+(-3)^2', 'gr-calculate': '2+3*(4-1)^2/9' }
+/** Compound interest paid in n pieces creeps up to e. */
+function ELimit() {
+  const [power, setPower] = useState(0)
+  const n = Math.round(10 ** power)
+  const value = (1 + 1 / n) ** n
+  const rows = [1, 2, 4, 12, 365, 10000]
+  return <div className="gr-widget">
+    <div className="gr-widget-bar"><label>Pieces n = <strong className="gr-v-number">{n}</strong><input type="range" min="0" max="5" step="0.05" value={power} onChange={e => setPower(Number(e.target.value))} aria-label="Number of interest payments, n" /></label></div>
+    <p className="gr-pv-step" role="status">(1 + 1/{n})<sup>{n}</sup> = <strong>{value.toFixed(6)}</strong> &nbsp; e = {Math.E.toFixed(6)}</p>
+    <div className="gr-meter" aria-hidden="true"><i style={{ width: `${100 * (value - 2) / (Math.E - 2) || 0}%` }} /><span>2</span><span>e</span></div>
+    <table className="gr-trace gr-small"><thead><tr><th scope="col">paid</th><th scope="col">n</th><th scope="col">(1 + 1/n)ⁿ</th></tr></thead><tbody>{rows.map((r, i) => <tr key={r}><td>{['yearly', 'half-yearly', 'quarterly', 'monthly', 'daily', '10 000 times'][i]}</td><td>{r}</td><td>{((1 + 1 / r) ** r).toFixed(5)}</td></tr>)}</tbody></table>
+  </div>
+}
+
+/** Substitute values of x into an expression; the dots are the first graph. */
+function Substitution({ engine, start }) {
+  const [text, setText] = useState(start)
+  const [x, setX] = useState(2)
+  const f = useMemo(() => { try { return { fn: engine.makeFunction(text, 'x') } } catch (e) { return { error: e.message } } }, [text, engine])
+  const xs = Array.from({ length: 21 }, (_, i) => -5 + i * 0.5)
+  let points = [], value = null, error = f.error
+  if (f.fn) { try { points = xs.map(v => [v, f.fn(v)]); value = f.fn(x) } catch (e) { error = e.message } }
+  const finite = points.filter(([, y]) => Number.isFinite(y))
+  const ys = finite.map(([, y]) => y), lo = Math.min(0, ...ys), hi = Math.max(1, ...ys)
+  const W = 320, H = 170, sx = v => 10 + (v + 5) / 10 * (W - 20), sy = v => H - 10 - (v - lo) / (hi - lo || 1) * (H - 20)
+  return <div className="gr-widget">
+    <div className="gr-widget-bar">
+      <label>f(x) = <input value={text} onChange={e => setText(e.target.value)} spellCheck={false} aria-label="Expression in x" /></label>
+      <label className="gr-slider">x = <strong className="gr-v-number">{x}</strong><input type="range" min="-5" max="5" step="0.5" value={x} onChange={e => setX(Number(e.target.value))} aria-label="Value of x" /></label>
+    </div>
+    {error ? <p className="gr-feedback gr-error" role="alert">{error}</p> : <div className="gr-sub">
+      <p className="gr-pv-step" role="status">f({x}) = <strong>{fmtNumber(value)}</strong></p>
+      <svg viewBox={`0 0 ${W} ${H}`} className="gr-mini-plot" role="img" aria-label={`Dots for f(x) at 21 values of x from −5 to 5`}>
+        <line x1={sx(-5)} x2={sx(5)} y1={sy(0)} y2={sy(0)} className="gr-axis" /><line x1={sx(0)} x2={sx(0)} y1={8} y2={H - 8} className="gr-axis" />
+        {finite.map(([px, py]) => <circle key={px} cx={sx(px)} cy={sy(py)} r={px === x ? 6 : 3.2} className={px === x ? 'gr-dot gr-dot-on' : 'gr-dot'} />)}
+      </svg>
+    </div>}
+  </div>
+}
+
+/** Angle on the unit circle: degrees, radians as arc length, cos across and sin up. */
+function UnitCircle() {
+  const [degrees, setDegrees] = useState(30)
+  const rad = degrees * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad)
+  const R = 80, cx = 110, cy = 100, px = cx + R * c, py = cy - R * s
+  const large = degrees > 180 ? 1 : 0
+  return <div className="gr-widget">
+    <div className="gr-widget-bar"><label>Angle <strong className="gr-v-number">{degrees}°</strong><input type="range" min="0" max="360" step="5" value={degrees} onChange={e => setDegrees(Number(e.target.value))} aria-label="Angle in degrees" /></label></div>
+    <div className="gr-circle-row">
+      <svg viewBox="0 0 220 200" className="gr-mini-plot gr-circle" role="img" aria-label={`Unit circle at ${degrees} degrees`}>
+        <line x1={20} x2={200} y1={cy} y2={cy} className="gr-axis" /><line x1={cx} x2={cx} y1={10} y2={190} className="gr-axis" />
+        <circle cx={cx} cy={cy} r={R} className="gr-ring" />
+        {degrees > 0 && degrees < 360 && <path d={`M ${cx + R} ${cy} A ${R} ${R} 0 ${large} 0 ${px} ${py}`} className="gr-arc" />}
+        {degrees === 360 && <circle cx={cx} cy={cy} r={R} className="gr-arc" />}
+        <line x1={cx} y1={cy} x2={px} y2={py} className="gr-radius" />
+        <line x1={cx} y1={cy} x2={px} y2={cy} className="gr-cos" /><line x1={px} y1={cy} x2={px} y2={py} className="gr-sin" />
+        <circle cx={px} cy={py} r={5} className="gr-dot gr-dot-on" />
+      </svg>
+      <dl className="gr-readout">
+        <div><dt>degrees</dt><dd>{degrees}°</dd></div>
+        <div><dt className="gr-arc-text">radians (arc length)</dt><dd>{rad.toFixed(4)}{degrees % 45 === 0 && degrees ? ` = ${{ 45: 'π/4', 90: 'π/2', 135: '3π/4', 180: 'π', 225: '5π/4', 270: '3π/2', 315: '7π/4', 360: '2π' }[degrees]}` : ''}</dd></div>
+        <div><dt className="gr-cos-text">cos (across)</dt><dd>{c.toFixed(4)}</dd></div>
+        <div><dt className="gr-sin-text">sin (up)</dt><dd>{s.toFixed(4)}</dd></div>
+      </dl>
+    </div>
+  </div>
+}
+
+const STARTS = { 'gr-trees': '2+3*4', 'gr-evaluate': '(2+3)*4', 'gr-parse-sums': '10-4-3', 'gr-parse-products': '2*3+4*5', 'gr-parentheses': '((1+2)*(3+4))-1', 'gr-powers': '2^3^2', 'gr-unary-minus': '-3^2+(-3)^2', 'gr-calculate': '2+3*(4-1)^2/9', 'gr-calls': 'sqrt(16)+abs(-4)', 'gr-implicit': '6/2(1+2)', 'gr-variables': 'x^2-2x', 'gr-make-function': 'x^2/4-1' }
 
 export function Widget({ step }) {
   if (step.widget === 'place-value') return <PlaceValue />
-  if (step.widget === 'tree') return <TreeExplorer key={step.id} start={STARTS[step.id] || '2+3*4'} />
+  if (step.widget === 'tree') return <TreeExplorer key={step.id} start={STARTS[step.id] || '2+3*4'} engine={engineFor(step)} />
+  if (step.widget === 'e-limit') return <ELimit />
+  if (step.widget === 'substitution') return <Substitution key={step.id} start={STARTS[step.id] || 'x^2'} engine={engineFor(step)} />
+  if (step.widget === 'unit-circle') return <UnitCircle />
   return null
 }

@@ -52,7 +52,7 @@ function CodePiece({ step, index }) {
     if (op.replace) {
       const range = findFunction(before, op.replace), old = range ? before.slice(range[0], range[1]) : ''
       marked = newLines(old, code)
-      where = <>Replace your whole <code>{op.replace}</code> function with this version. The highlighted lines are the changes.</>
+      where = <>Replace your whole <code>{op.replace}</code> {/^[A-Z_]+$/.test(op.replace) ? 'table' : 'function'} with this version. The highlighted lines are the changes.</>
     } else where = <>Add this to the <strong>end</strong> of grapher.js.</>
     before = applyStep(before, { code: [op] })
     return <div key={i} className="gr-piece"><p className="gr-where"><span className="gr-badge">{op.replace ? 'Change' : 'Add'}</span><span>{where}</span></p><CodeView code={code} label="Code to type" copy marked={marked} /></div>
@@ -174,7 +174,7 @@ export default function GrapherLab() {
           <ol>{items.map(s => <li key={s.id}><button type="button" aria-current={s.id === step.id ? 'step' : undefined} onClick={() => go(s)}><span className={store.done[s.id] ? 'gr-status gr-complete' : 'gr-status'}>{store.done[s.id] ? '✓' : pad(STEPS.indexOf(s) + 1)}</span>{s.title}</button></li>)}</ol>
         </details>
       })}
-        <div className="gr-coming"><div className="gr-module-num">…</div><p>Coming next: names and functions, 2D graphs, calculus tools, 3D surfaces, and a TI-Nspire-style calculator that runs your own engine.</p></div>
+        <div className="gr-coming"><div className="gr-module-num">…</div><p>Coming next: 2D graphs, calculus tools, 3D surfaces, and a TI-Nspire-style calculator that runs your own engine.</p></div>
       </nav>
     </aside>
     <main className="gr-main">

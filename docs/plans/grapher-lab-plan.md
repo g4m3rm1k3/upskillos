@@ -114,5 +114,6 @@ numbers.
 
 | Phase | State |
 |---|---|
-| 1 | Done 2026-12-23, uncommitted: shell, sandbox, project model, widgets (place value, tree explorer), M1 (5 steps) + M2 (9 steps). 58 curriculum tests. Browser pass: light 1600×1000 and dark 1200×800, insert → check → try-it → endless loop stopped → reset → tree collapse. Not yet done: keyboard-only pass. |
-| 2 | Next: M3 names and functions |
+| 1 | Done 2026-12-23, pushed in b11df554: shell, sandbox, project model, widgets (place value, tree explorer), M1 (5 steps) + M2 (9 steps). 58 curriculum tests. Browser pass: light 1600×1000 and dark 1200×800, insert → check → try-it → endless loop stopped → reset → tree collapse. Not yet done: keyboard-only pass. |
+| 2 | Done 2026-12-23: M3 (10 steps: names, π and e, variables/scope, calls and domain, implicit multiplication, trig and radians with `deg`, makeFunction, `:=` variables and functions, `ans`). Widgets: e limit, substitution dots, unit circle; tree explorer reads names and calls. Browser pass light 1600×1000. |
+| 3 | Next: canvas steps, M4–M5 |

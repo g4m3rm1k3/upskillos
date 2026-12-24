@@ -4,9 +4,9 @@
 // project after step n, which drives "Insert it for me", "Reset to the start of this step",
 // the widgets and the tests.
 
-/** Find `function name(` at the start of a line and return [start, end) of the whole function. */
+/** Find `function name(` or `const name =` at the start of a line; return [start, end) of the whole block. */
 export function findFunction(source, name) {
-  const match = new RegExp(`^function ${name}\\s*\\(`, 'm').exec(source)
+  const match = new RegExp(`^(?:function ${name}\\s*\\(|const ${name}\\s*=)`, 'm').exec(source)
   if (!match) return null
   const open = source.indexOf('{', match.index + match[0].length)
   if (open < 0) return null

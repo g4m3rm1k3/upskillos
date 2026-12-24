@@ -4,10 +4,12 @@
 export const fmtNumber = n => Number.isNaN(n) ? 'NaN' : !Number.isFinite(n) ? (n > 0 ? 'Infinity' : '-Infinity') : String(n)
 
 const isToken = v => v && typeof v === 'object' && !Array.isArray(v) && typeof v.type === 'string' && 'value' in v && Object.keys(v).length === 2
-const isTree = v => v && typeof v === 'object' && (v.type === 'number' && Object.keys(v).length === 2 || v.type === 'binary' && isTree(v.left) && isTree(v.right))
+const isTree = v => v && typeof v === 'object' && (v.type === 'number' && Object.keys(v).length === 2 || v.type === 'name' && typeof v.name === 'string' || v.type === 'call' && isTree(v.arg) || v.type === 'binary' && isTree(v.left) && isTree(v.right))
 
 export function TreeView({ node, active }) {
   if (node.type === 'number') return <span className="gr-leaf">{fmtNumber(node.value)}</span>
+  if (node.type === 'name') return <span className={`gr-leaf gr-leaf-name ${node === active ? 'gr-leaf-active' : ''}`}>{node.name}</span>
+  if (node.type === 'call') return <div className={`gr-tnode ${node === active ? 'gr-tnode-active' : ''}`}><span className="gr-op gr-op-call">{node.name}</span><div className="gr-kids gr-kids-one"><div className="gr-kid"><TreeView node={node.arg} active={active} /></div></div></div>
   return <div className={`gr-tnode ${node === active ? 'gr-tnode-active' : ''}`}>
     <span className="gr-op">{node.op === '*' ? '×' : node.op === '/' ? '÷' : node.op === '-' ? '−' : node.op}</span>
     <div className="gr-kids"><div className="gr-kid"><TreeView node={node.left} active={active} /></div><div className="gr-kid"><TreeView node={node.right} active={active} /></div></div>
@@ -35,6 +37,6 @@ export function ValueView({ value }) {
   if (Array.isArray(value) && value.length && value.every(isToken)) {
     return <span className="gr-tokens" aria-label={`${value.length} tokens`}>{value.map((token, i) => <span key={i} className={`gr-token gr-token-${token.type}`} title={`type: ${token.type}`}>{typeof token.value === 'number' ? fmtNumber(token.value) : token.value}</span>)}</span>
   }
-  if (isTree(value) && value.type === 'binary') return <div className="gr-tree" role="img" aria-label={`Expression tree, top operator ${value.op}`}><TreeView node={value} /></div>
+  if (isTree(value) && value.type !== 'number') return <div className="gr-tree" role="img" aria-label={`Expression tree, top operator ${value.op}`}><TreeView node={value} /></div>
   return <code className="gr-v-json">{literal(value)}</code>
 }

@@ -142,6 +142,39 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .gr-kid:last-child::before { right: 50%; left: -5px; border-right: 1.5px solid var(--app-line-strong); border-top-right-radius: 8px; }
 .gr-kids::before { content: ''; position: absolute; top: 0; left: 50%; height: 0; border-left: 1.5px solid var(--app-line-strong); }
 
+/* Tree: names and calls */
+.gr-leaf-name { color: var(--tok-name); border-color: color-mix(in srgb, var(--tok-name) 50%, transparent); font-style: italic; font-family: var(--serif); font-size: 15px; }
+.gr-leaf-active { background: var(--accent); color: var(--app-panel); border-color: var(--accent); }
+.gr-op-call { border-radius: 8px; color: var(--tok-name); border-color: var(--tok-name); background: color-mix(in srgb, var(--tok-name) 12%, var(--app-panel)); }
+.gr-kids-one > .gr-kid::before { left: 50%; right: auto; border: 0; border-left: 1.5px solid var(--app-line-strong); border-radius: 0; }
+
+/* Widgets: sliders, mini plots, unit circle */
+.gr-widget-bar .gr-slider { flex: 0 1 260px; }
+.gr-widget-bar input[type=range] { flex: 1; padding: 0; accent-color: var(--accent); }
+.gr-meter { position: relative; height: 10px; background: var(--app-sunk); border-radius: 99px; margin: 8px 0 18px; }
+.gr-meter i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.gr-meter span { position: absolute; top: 12px; font: 11px var(--mono); color: var(--app-muted); }
+.gr-meter span:last-child { right: 0; }
+.gr-small { font-size: 12px; }
+.gr-mini-plot { width: 100%; max-width: 420px; display: block; background: var(--app-panel); border: 1px solid var(--app-line); border-radius: 10px; }
+.gr-axis { stroke: var(--app-line-strong); stroke-width: 1.2; }
+.gr-dot { fill: var(--accent); opacity: .75; }
+.gr-dot-on { opacity: 1; stroke: var(--app-panel); stroke-width: 2; }
+.gr-circle-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 10px; }
+.gr-circle { max-width: 240px; }
+.gr-ring { fill: none; stroke: var(--app-line-strong); stroke-width: 1.5; }
+.gr-arc { fill: none; stroke: var(--app-chart-orange); stroke-width: 4; stroke-linecap: round; }
+.gr-radius { stroke: var(--app-text); stroke-width: 1.5; }
+.gr-cos { stroke: var(--app-chart-blue); stroke-width: 3.5; }
+.gr-sin { stroke: var(--app-chart-red); stroke-width: 3.5; }
+.gr-readout { margin: 0; display: grid; gap: 6px; font-size: 13px; }
+.gr-readout div { display: grid; grid-template-columns: 150px auto; }
+.gr-readout dt { color: var(--app-muted); font-weight: 600; }
+.gr-readout dd { margin: 0; font-family: var(--mono); }
+.gr-arc-text { color: var(--app-chart-orange) !important; }
+.gr-cos-text { color: var(--app-chart-blue) !important; }
+.gr-sin-text { color: var(--app-chart-red) !important; }
+
 /* Workbench */
 .gr-bench { display: grid; grid-template-rows: auto minmax(220px, 1.4fr) auto auto minmax(140px, 1fr) auto auto; min-height: 0; border-left: 1px solid var(--app-line); background: var(--app-panel); }
 .gr-bench-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--app-line); background: var(--app-sunk); }
