@@ -5,7 +5,7 @@ import { STEPS } from './curriculum.js'
 import { snapshot } from './project.js'
 import { loadFunctions } from './runner-core.js'
 import { TreeView, fmtNumber } from './values.jsx'
-import { RotatePlane, SpaceView } from './widgets-space.jsx'
+import { CrossProduct, GradientView, RotatePlane, SpaceView, SurfaceView } from './widgets-space.jsx'
 import { AreaFunction, Bisection, Differences, ErrorTable, MarchingCell, Newton, Parametric, PolarPoint, Riemann, Secant, SignGrid } from './widgets-calculus.jsx'
 
 // The reference engine as it stands at the end of a step's module, so a widget never knows more
@@ -353,6 +353,9 @@ export function Widget({ step, dark }) {
   if (step.widget === 'newton') return <Newton />
   if (step.widget === 'space-view') return <SpaceView key={step.id} step={step} />
   if (step.widget === 'rotate-plane') return <RotatePlane />
+  if (step.widget === 'surface-view') return <SurfaceView key={step.id} step={step} />
+  if (step.widget === 'cross-product') return <CrossProduct />
+  if (step.widget === 'gradient') return <GradientView />
   if (step.widget === 'parametric') return <Parametric />
   if (step.widget === 'polar-point') return <PolarPoint />
   if (step.widget === 'sign-grid') return <SignGrid />

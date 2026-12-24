@@ -72,4 +72,11 @@ export const PROBLEMS = [
   { id: 'p-order', module: 'Points in space', prompt: 'Send (0, 1, 0) through a camera with turn = π/2 and tilt = π/2 (spin first, then tilt). What is its x?', answer: -1, tolerance: 1e-9, console: 'toCamera([0, 1, 0], { turn: Math.PI / 2, tilt: Math.PI / 2 })[0]' },
   { id: 'p-pixel', module: 'Points in space', prompt: 'With view3 = { width: 640, height: 400, scale: 50 } and no rotation, which pixel row does (2, 0, −1) land on?', answer: 250, console: 'project([2, 0, -1], { width: 640, height: 400, scale: 50 })[1]' },
   { id: 'p-persp', module: 'Points in space', prompt: 'With the eye at distance d = 8, by what factor is a point at depth 24 shrunk?', answer: 0.25 },
+  // Module 11
+  { id: 'p-faces', module: 'Surfaces', prompt: 'A surface grid has n = 10 gaps each way. How many faces does gridFaces make?', answer: 100, console: 'gridFaces(surfaceGrid((x, y) => 0, 5, 10)).length' },
+  { id: 'p-cross-area', module: 'Surfaces', prompt: 'What is the area of the parallelogram spanned by (2, 1, 0) and (0, 1, 3)? (The length of their cross product.)', answer: 7, tolerance: 1e-9, console: 'Math.hypot(...cross([2, 1, 0], [0, 1, 3]))' },
+  { id: 'p-angle', module: 'Surfaces', prompt: 'What angle, in degrees, lies between (1, 0, 0) and (1, 1, 0)? Use the dot product of the unit arrows.', answer: 45, tolerance: 1e-6, console: 'Math.acos(dot3([1, 0, 0], normalize([1, 1, 0]))) * 180 / Math.PI' },
+  { id: 'p-contour', module: 'Surfaces', prompt: 'The level curve of f(x, y) = x² + y² at height 9 is a circle. What is its radius?', answer: 3 },
+  { id: 'p-steepest', module: 'Surfaces', prompt: 'On the surface z = x²y, how steep is the steepest climb at (2, 3)? (The length of the gradient; 3 decimal places.)', answer: Math.sqrt(160), tolerance: 1e-3, console: 'Math.hypot(...gradient(makeFunction2("x^2 y", "x", "y"), 2, 3))' },
+  { id: 'p-hottest', module: 'Surfaces', prompt: 'The temperature on a plate is T = 50 − x² − 2y² + 4x. At the hottest point the gradient is (0, 0). Find that point by setting both partial derivatives to 0. What is the temperature there?', answer: 54 },
 ]

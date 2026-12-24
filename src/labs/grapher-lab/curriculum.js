@@ -10,7 +10,8 @@ import { areas } from './steps/areas.js'
 import { exact } from './steps/exact.js'
 import { curves } from './steps/curves.js'
 import { space } from './steps/space.js'
+import { surfaces } from './steps/surfaces.js'
 
-export const STEPS = [...numbers, ...parser, ...names, ...plane, ...functions, ...slopes, ...areas, ...exact, ...curves, ...space]
+export const STEPS = [...numbers, ...parser, ...names, ...plane, ...functions, ...slopes, ...areas, ...exact, ...curves, ...space, ...surfaces]
 export const MODULES = [...new Set(STEPS.map(step => step.module))]
 export const PARTS = [['The calculator\'s brain', MODULES.slice(0, 5)], ['Calculus on the screen', MODULES.slice(5, 9)], ['3D', MODULES.slice(9)]]
