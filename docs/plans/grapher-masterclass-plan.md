@@ -191,5 +191,6 @@ Each phase ends with tests, a browser pass, and a push to main.
 | C2c | done 2026-12-24: new module Implicit differentiation and related rates (4 steps: implicitSlope from two partials, slope at a point with tangent picture, related rates, normal line) and 4 problems |
 | D1 | done 2026-12-24: new module Antiderivatives: integrating exactly (8 steps after Implicit differentiation: isAntiderivative, power rule backwards with ln|x|, linearity, monomials, table with linear inside, substitution, parts, definite integrals vs Simpson) and 5 problems |
 | D2 | done 2026-12-24: new module Improper integrals and applications (9 steps: limit table, toInfinity by substitution with a settle test, singular ends and the settle refactor, disks, shells, arc length, surface area, average value and work, centroid) and 5 problems |
-| D3 | next: parametric and polar calculus, then sequences and series, then power series and Taylor |
+| D3 | done 2026-12-24: new module Calculus on parametric and polar curves (7 steps: parametric slope, cycloid tangent, parametric length, surveyor's area formula, polar slope, polar area, polar length) and 4 problems |
+| D4 | next: sequences and series (partial sums plotted, convergence tests), then power series and Taylor |
 | E–H | not started |
