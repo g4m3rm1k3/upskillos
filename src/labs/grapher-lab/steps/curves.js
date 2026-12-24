@@ -18,6 +18,8 @@ export const curves = [
     notation: [{ tex: t`\big(x(t),\, y(t)\big), \quad t_0 \le t \le t_1`, say: 'A parametric curve.' }],
     widget: 'parametric',
     predict: { question: 'Where is the point (cos t, sin t) at t = π/2, and at t = π?', answer: '(0, 1) at the top, then (−1, 0) on the left. It runs anticlockwise.' },
+    recall: [{"q":"What is the chain rule, in words?","a":"The derivative of an outside function of an inside function is the outside's derivative, at the inside, times the inside's derivative. Rates multiply."},{"q":"Why does simplify work bottom-up?","a":"So the branches are already simplified when a node looks at them: 0 + (x × 0) needs the inside folded to 0 first."},{"q":"From module 7: what does Simpson's rule do to an odd number of strips?","a":"Rounds it up to the next even number, because it fits parabolas over pairs of strips."},{"q":"From module 5: what do toWorldX and toScreenX have to do with each other?","a":"Each undoes the other: one maps x to a pixel column, the other a pixel column back to x."}],
+    project: {"title":"curves.js","text":"Curves that are not graphs of y = f(x) go in **curves.js**: parametric, polar and implicit curves. They reuse the screen maps from plot.js, so curves.js imports them."},
     code: [{ append: `function sampleParametric(fx, fy, t0, t1, count) {
   const points = []
   for (let i = 0; i <= count; i = i + 1) {
@@ -27,8 +29,12 @@ export const curves = [
   return points
 }` }],
     explain: [
+      { code: 'function sampleParametric(fx, fy, t0, t1, count) {', meaning: 'Sample a curve given as two functions of time, x = fx(t) and y = fy(t), from t0 to t1.' },
+      { code: 'const points = []', meaning: 'The [x, y] points along the curve.' },
+      { code: 'for (let i = 0; i <= count; i = i + 1) {', meaning: 'count + 1 evenly spaced times, including both ends.' },
       { code: '    const t = t0 + (t1 - t0) * i / count', meaning: 'Evenly spaced times from t0 to t1: count gaps, count + 1 samples.' },
       { code: '    points.push([fx(t), fy(t)])', meaning: 'Where the point is at time t. Note: t is not stored; only the position.' },
+      { code: 'return points', meaning: 'The points in time order: the order the pen should visit them.' },
     ],
     picture: `drawGraph(ctx, view, [])
 for (const [x, y] of sampleParametric(t => 4 * Math.cos(t), t => 4 * Math.sin(t), 0, 2 * Math.PI, 24)) {
@@ -71,9 +77,21 @@ for (const [x, y] of sampleParametric(t => 4 * Math.cos(t), t => 4 * Math.sin(t)
   ctx.stroke()
 }` }],
     explain: [
+      { code: 'function drawPath(ctx, view, points, color) {', meaning: 'Join a list of points with straight lines, lifting the pen at gaps. plotFunction did this for one y per x; this works for any order of points.' },
+      { code: 'ctx.strokeStyle = color', meaning: 'The path\'s colour.' },
+      { code: 'ctx.lineWidth = 2.5', meaning: 'Curve thickness, as for graphs.' },
+      { code: 'ctx.beginPath()', meaning: 'One path for the whole curve.' },
+      { code: 'let penDown = false', meaning: 'The pen starts lifted: the first point is a move, not a line.' },
+      { code: 'penDown = false', meaning: 'A point that is not a real number breaks the path: lift the pen.' },
+      { code: 'for (const [x, y] of points) {', meaning: 'Visit the points in order.' },
       { code: '    if (!Number.isFinite(x) || !Number.isFinite(y)) {', meaning: 'Either coordinate missing: lift the pen. (In plotFunction x was always fine; here both can fail.)' },
+      { code: 'continue', meaning: 'Skip to the next point.' },
+      { code: 'const px = toScreenX(x, view)', meaning: 'The point\'s pixel column…' },
+      { code: 'const py = toScreenY(y, view)', meaning: '…and row.' },
       { code: '    if (penDown) ctx.lineTo(px, py)', meaning: 'Join to the previous point...' },
       { code: '    else ctx.moveTo(px, py)', meaning: '...or, after a gap or at the start, just move there.' },
+      { code: 'penDown = true', meaning: 'After a real point the pen is down.' },
+      { code: 'ctx.stroke()', meaning: 'Draw the whole path at once.' },
     ],
     picture: `drawGraph(ctx, view, [])
 drawPath(ctx, view, sampleParametric(t => 4 * Math.cos(t), t => 4 * Math.sin(t), 0, 2 * Math.PI, 24), colors.curves[0])
@@ -103,6 +121,7 @@ drawPath(ctx, view, sampleParametric(t => 4 * Math.cos(t), t => 4 * Math.sin(t),
   drawPath(ctx, view, sampleParametric(fx, fy, t0, t1, 1000), color)
 }` }],
     explain: [
+      { code: 'function plotParametric(ctx, view, fx, fy, t0, t1, color) {', meaning: 'Sample the curve with 1000 points and draw it: enough for smooth circles and spirals at this size.' },
       { code: '  drawPath(ctx, view, sampleParametric(fx, fy, t0, t1, 1000), color)', meaning: 'Sample the motion, then draw the path: two pieces you have, joined.' },
     ],
     picture: `drawGraph(ctx, view, [])
@@ -130,10 +149,12 @@ plotParametric(ctx, view, t => t * Math.cos(t) / 3, t => t * Math.sin(t) / 3, 0,
     notation: [{ tex: t`x = r\cos\theta \qquad y = r\sin\theta \qquad r = \sqrt{x^2 + y^2}`, say: 'Polar to Cartesian and back.' }],
     widget: 'polar-point',
     predict: { question: 'Where is (r, θ) = (2, π/2)? And (√2, π/4)?', answer: '(0, 2), straight up. (1, 1): distance √2 at 45°.' },
+    proof: {"title":"Why x = r cos θ and y = r sin θ","claim":"The point at distance r from the origin, at angle θ from the positive x-axis, is (r cos θ, r sin θ).","steps":["On the unit circle (r = 1), the point at angle θ is (cos θ, sin θ): that is the definition of cos and sin.","The point at distance r on the same ray is r times as far along it, so each coordinate is r times as big: similar triangles.","Going back: r = √(x² + y²) by Pythagoras, and θ is the angle of the ray. A negative r points the other way along the ray, which is why some rose curves draw their petals twice."]},
     code: [{ append: `function polarPoint(r, theta) {
   return [r * Math.cos(theta), r * Math.sin(theta)]
 }` }],
     explain: [
+      { code: 'function polarPoint(r, theta) {', meaning: 'Turn a distance r and an angle theta into an ordinary (x, y) point: x = r cos θ, y = r sin θ.' },
       { code: '  return [r * Math.cos(theta), r * Math.sin(theta)]', meaning: 'Go to angle θ on the unit circle, then stretch by r.' },
     ],
     tryIt: ['polarPoint(2, Math.PI / 2)', 'polarPoint(Math.SQRT2, Math.PI / 4)', 'polarPoint(-2, 0)', 'Math.atan2(1, 1) * 4'],
@@ -161,6 +182,7 @@ plotParametric(ctx, view, t => t * Math.cos(t) / 3, t => t * Math.sin(t) / 3, 0,
   plotParametric(ctx, view, t => r(t) * Math.cos(t), t => r(t) * Math.sin(t), t0, t1, color)
 }` }],
     explain: [
+      { code: 'function plotPolar(ctx, view, r, t0, t1, color) {', meaning: 'A polar curve r = f(θ) is a parametric curve in disguise: x(θ) = r(θ) cos θ and y(θ) = r(θ) sin θ.' },
       { code: '  plotParametric(ctx, view, t => r(t) * Math.cos(t), t => r(t) * Math.sin(t), t0, t1, color)', meaning: 'Build x(θ) and y(θ) from r(θ) with polar-to-Cartesian, and hand them to plotParametric.' },
     ],
     picture: `drawGraph(ctx, view, [])
@@ -198,7 +220,12 @@ plotPolar(ctx, view, makeFunction("2(1 + cos(t))", "t"), 0, 2 * Math.PI, colors.
 }` }],
     explain: [
       { code: 'function makeFunction2(text, a, b, memory) {', meaning: 'Like makeFunction, but with two variable names, usually "x" and "y".' },
+      { code: 'const tree = parse(tokenize(text))', meaning: 'Parse once, as makeFunction does.' },
+      { code: 'return function (x, y) {', meaning: 'This time the function takes two numbers.' },
+      { code: 'const scope = Object.assign({}, memory)', meaning: 'A fresh scope each call, starting from the stored definitions.' },
+      { code: 'scope[a] = x', meaning: 'The first variable gets the first number.' },
       { code: '    scope[b] = y', meaning: 'Both variables go into the scope before evaluating the tree.' },
+      { code: 'return evaluate(tree, scope)', meaning: 'Evaluate the one tree with both values in place.' },
     ],
     picture: `drawGraph(ctx, view, [])
 const F = makeFunction2("x^2 + y^2 - 16", "x", "y")
@@ -228,11 +255,13 @@ for (let x = -9; x <= 9; x = x + 1) {
     ],
     notation: [{ tex: t`t = \frac{f_p}{f_p - f_q} \qquad \text{crossing} = p + t\,(q - p)`, say: 'Linear interpolation to the zero.' }],
     predict: { question: 'p = (0, 0) with value 2, q = (10, 0) with value −3. Where is the crossing?', answer: 't = 2/5: the point (4, 0).' },
+    proof: {"title":"Where a straight line crosses zero","claim":"If F changes in a straight line from fp at p to fq at q, it is zero at fraction $t = \\dfrac{fp}{fp - fq}$ of the way.","steps":["Along the edge, F is $fp + t(fq - fp)$ for t from 0 to 1.","Set it to 0: $t = \\dfrac{-fp}{fq - fp} = \\dfrac{fp}{fp - fq}$.","If fp and fq have opposite signs, the bottom is bigger than the top in size and has the same sign, so 0 < t < 1: the crossing really is on the edge. This guess is called linear interpolation."]},
     code: [{ append: `function crossing(p, q, fp, fq) {
   const t = fp / (fp - fq)
   return [p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]
 }` }],
     explain: [
+      { code: 'function crossing(p, q, fp, fq) {', meaning: 'Where along the edge from p to q does F cross zero, if F is fp at p and fq at q? Assume F changes in a straight line between them.' },
       { code: '  const t = fp / (fp - fq)', meaning: 'How far along the edge F reaches 0, if it changes in a straight line. Only call this when the signs differ, so fp − fq is never 0.' },
       { code: '  return [p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]', meaning: 'Move that fraction of the way from p to q, in x and in y.' },
     ],
@@ -270,11 +299,16 @@ for (let x = -9; x <= 9; x = x + 1) {
   return segments
 }` }],
     explain: [
+      { code: 'function cellSegments(F, view, px, py, size) {', meaning: 'Marching squares, one cell: look at F on the four corners of a small square of pixels and return the bits of curve inside it.' },
       { code: '  const corners = [[px, py], [px + size, py], [px + size, py + size], [px, py + size]]', meaning: 'The four corners in order round the square, in pixels.' },
       { code: '  const values = corners.map(c => F(toWorldX(c[0], view), toWorldY(c[1], view)))', meaning: 'F at each corner, after turning the pixel into world coordinates.' },
+      { code: 'const points = []', meaning: 'The points where the curve crosses the cell\'s edges.' },
+      { code: 'for (let i = 0; i < 4; i = i + 1) {', meaning: 'Go round the four edges: corner i to the next corner.' },
       { code: '    const j = (i + 1) % 4', meaning: 'The next corner round; % 4 wraps corner 3 back to corner 0, closing the square.' },
       { code: '    if ((values[i] < 0) !== (values[j] < 0)) points.push(crossing(corners[i], corners[j], values[i], values[j]))', meaning: 'One corner negative and the other not: the curve crosses this edge, at the interpolated point. Counting 0 as "not negative" matters: with values[i] * values[j] < 0, a corner exactly on the curve (F = 0) would hide the crossing, and the curve would show gaps wherever it passes through a grid point.' },
+      { code: 'const segments = []', meaning: 'Pair up the crossing points into line segments.' },
       { code: '  for (let k = 0; k + 1 < points.length; k = k + 2) segments.push([points[k], points[k + 1]])', meaning: 'Pair the crossings up: points 0 and 1, then 2 and 3.' },
+      { code: 'return segments', meaning: 'Usually none or one segment; two when the curve passes through the cell twice.' },
     ],
     tryIt: ['cellSegments((x, y) => x, view, 316, 100, 8)', 'cellSegments((x, y) => x, view, 100, 100, 8)', 'cellSegments((x, y) => x * y, view, 316, 196, 8)'],
     checks: [
@@ -297,6 +331,7 @@ for (let x = -9; x <= 9; x = x + 1) {
       'Smaller cells follow the curve more closely but take longer: halving the size means four times as many cells.',
     ],
     predict: { question: 'Roughly how many 8-pixel cells cover a 640 × 400 canvas?', answer: '80 × 50 = 4000 cells, each needing 4 values of F (shared corners could save three quarters of that).' },
+    explainBack: {"prompt":"Explain how the lab draws x² + y² = 9 without ever solving for y.","model":"makeEquation turns the equation into one function F(x, y) = (x² + y²) − 9, which is zero exactly on the circle, negative inside and positive outside. plotImplicit covers the canvas with 8-pixel squares and looks at F's sign on each square's four corners. Where two neighbouring corners differ in sign, the curve must cross that edge, and linear interpolation estimates where. The crossing points in each square are joined into short segments. Squares fully inside or outside have no crossings and draw nothing. Together the segments trace the circle, even though no step ever solved for y."},
     code: [
       { append: `function plotImplicit(ctx, view, F, color) {
   const size = 8
@@ -314,9 +349,15 @@ for (let x = -9; x <= 9; x = x + 1) {
 }` },
     ],
     explain: [
+      { code: 'function plotImplicit(ctx, view, F, color) {', meaning: 'Draw the curve F(x, y) = 0 by running marching squares over the whole canvas.' },
+      { code: 'const size = 8', meaning: 'Cells 8 pixels wide: fine enough to look smooth, coarse enough to be quick (80 × 50 cells).' },
+      { code: 'ctx.strokeStyle = color', meaning: 'The curve\'s colour.' },
+      { code: 'ctx.lineWidth = 2.5', meaning: 'The same thickness as other curves.' },
       { code: '  for (let px = 0; px < view.width; px = px + size) {', meaning: 'Columns of cells across the screen...' },
       { code: '    for (let py = 0; py < view.height; py = py + size) {', meaning: '...and rows of cells down it: every cell once.' },
       { code: '      for (const [a, b] of cellSegments(F, view, px, py, size)) line(ctx, a[0], a[1], b[0], b[1])', meaning: 'Draw each segment the cell found.' },
+      { code: 'function makeEquation(text, memory) {', meaning: 'Turn an equation such as x^2 + y^2 = 9 into a function F(x, y) that is zero exactly on its curve.' },
+      { code: 'const sides = text.split(\'=\')', meaning: 'The left side and the right side of the equation.' },
       { code: "  return makeFunction2('(' + sides[0] + ') - (' + sides[1] + ')', 'x', 'y', memory)", meaning: 'left = right becomes (left) − (right), a function of x and y that is 0 exactly on the curve.' },
     ],
     picture: `drawGraph(ctx, view, [])

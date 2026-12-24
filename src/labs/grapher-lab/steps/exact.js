@@ -42,6 +42,8 @@ export const exact = [
     ],
     widget: 'tree',
     predict: { question: 'How does 2*x^2 - 1 print with a bracket round every operation?', answer: '((2 * (x ^ 2)) - 1)' },
+    recall: [{"q":"What does the fundamental theorem say about A(x), the area under f from a to x?","a":"A′(x) = f(x): the rate the area grows is the height of the curve."},{"q":"Why is the trapezoid sum the average of the left and right sums?","a":"Averaging counts every inner point in full and the two end points half, exactly the trapezoid formula."},{"q":"From module 6: what does newton(f, x) do if f′(x) = 0?","a":"It divides by zero: the tangent is flat and never meets the axis. Start from another guess."},{"q":"From module 2: what tree does 2 * x + 1 give?","a":"+ at the top, with a * node (2 and x) on the left and 1 on the right."}],
+    project: {"title":"symbolic.js","text":"Exact calculus works on trees, not on numbers, so it goes in its own file, **symbolic.js**. It imports num, bin and parse from parse.js (to build and read trees) and evaluate from evaluate.js (to fold constants)."},
     code: [{ append: `function toText(node) {
   if (node.type === 'number') return String(node.value)
   if (node.type === 'name') return node.name
@@ -52,7 +54,11 @@ export const exact = [
   return '(' + toText(node.left) + ' ' + node.op + ' ' + toText(node.right) + ')'
 }` }],
     explain: [
+      { code: 'function toText(node) {', meaning: 'Write a tree back as text, so we can read the formulas that the derivative code builds.' },
       { code: '  if (node.type === \'number\') return String(node.value)', meaning: 'A number leaf prints as itself.' },
+      { code: 'if (node.type === \'name\') return node.name', meaning: 'A name is written as itself.' },
+      { code: 'if (node.type === \'call\') {', meaning: 'A function call: its name, then its argument.' },
+      { code: 'const inside = toText(node.arg)', meaning: 'Write the argument first (recursion again).' },
       { code: '    return node.name + (node.arg.type === \'binary\' ? inside : \'(\' + inside + \')\')', meaning: 'A binary argument already brings its own brackets: sin(x + 1), not sin((x + 1)).' },
       { code: '  return \'(\' + toText(node.left) + \' \' + node.op + \' \' + toText(node.right) + \')\'', meaning: 'Print both children (recursion again), with the operator between and brackets round.' },
     ],
@@ -82,8 +88,12 @@ export const exact = [
     code: [{ append: `${BASIC}
 ${END}` }],
     explain: [
+      { code: 'function diff(node, v) {', meaning: 'The derivative of a tree with respect to the variable v, as a new tree. It reads the tree and builds another; nothing is evaluated.' },
+      { code: 'if (node.type === \'number\') return num(0)', meaning: 'A constant does not change, so its rate of change is 0.' },
       { code: '  if (node.type === \'name\') return num(node.name === v ? 1 : 0)', meaning: 'The variable we differentiate by gives 1; any other name is a constant and gives 0.' },
+      { code: 'if (node.type === \'binary\') {', meaning: 'For an operator node, first find the derivatives of both branches.' },
       { code: '    const dl = diff(node.left, v)', meaning: 'Differentiate each side first: recursion down the tree.' },
+      { code: 'const dr = diff(node.right, v)', meaning: 'The right branch\'s derivative.' },
       { code: '    if (node.op === \'+\' || node.op === \'-\') return bin(node.op, dl, dr)', meaning: 'Sum rule: a new + or − node joining the two derivatives.' },
       { code: '  throw new Error(\'I can\\\'t differentiate \' + toText(node) + \' yet\')', meaning: 'Anything without a rule yet stops with a clear message.' },
     ],
@@ -113,6 +123,7 @@ ${END}` }],
     notation: [{ tex: t`(uv)' = u'v + uv' \qquad \left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}`, say: 'The product and quotient rules.' }],
     widget: 'derive',
     predict: { question: 'Use the product rule on x · x · x (that is (x · x) · x) at x = 2.', answer: 'u = x·x, u′ = 2x = 4, u = 4; v = x = 2, v′ = 1. u′v + uv′ = 8 + 4 = 12. Same as 3x² at 2.' },
+    proof: {"title":"The product rule","claim":"$(fg)' = f'g + fg'$.","steps":["Add and subtract the same thing: $f(x+h)g(x+h) - f(x)g(x) = f(x+h)[g(x+h) - g(x)] + g(x)[f(x+h) - f(x)]$.","Divide by h. The first part is $f(x+h) \\cdot \\tfrac{g(x+h) - g(x)}{h} \\to f(x)g'(x)$; the second is $g(x) \\cdot \\tfrac{f(x+h) - f(x)}{h} \\to g(x)f'(x)$.","Picture a rectangle with sides f and g. Growing both sides a little adds a strip $f \\cdot \\Delta g$, a strip $g \\cdot \\Delta f$ and a tiny corner $\\Delta f \\Delta g$, which vanishes faster than the strips."]},
     code: [{ replace: 'diff', code: `${BASIC}
 ${PRODUCT}
 ${END}` }],
@@ -144,6 +155,7 @@ ${END}` }],
     notation: [{ tex: t`(u^n)' = n\,u^{n-1}\,u' \qquad (a^x)' = a^x \ln a`, say: 'The power rule, and the rule for a variable exponent.' }],
     widget: 'derive',
     predict: { question: 'Slope of 2ˣ at x = 0?', answer: '2⁰ · ln 2 = ln 2 ≈ 0.693.' },
+    proof: {"title":"The power rule for whole numbers","claim":"$\\dfrac{d}{dx} x^n = n x^{n-1}$ for n = 1, 2, 3, …","steps":["Multiply out $(x + h)^n = (x + h)(x + h)\\cdots(x + h)$. Choosing x from every bracket gives $x^n$.","Choosing h from exactly one bracket and x from the rest can happen in n ways, giving $n x^{n-1} h$. Every other choice has $h^2$ or more.","So $\\dfrac{(x+h)^n - x^n}{h} = n x^{n-1} + (\\text{terms with } h)$, which tends to $n x^{n-1}$. The rule holds for every real exponent too; the code's other branch, for exponents containing x, uses $a^b = e^{b \\ln a}$."]},
     code: [
       { append: `function call(name, arg) {
   return { type: 'call', name: name, arg: arg }
@@ -161,9 +173,16 @@ ${POWER}
 ${END}` },
     ],
     explain: [
+      { code: 'function call(name, arg) {', meaning: 'Build a call node, such as ln(x), in one line. The rules below need it.' },
+      { code: 'return { type: \'call\', name: name, arg: arg }', meaning: 'The same shape the parser makes for sin(x).' },
+      { code: 'function hasVariable(node, v) {', meaning: 'Does this tree contain the variable at all? x^3 and 2^x need different rules, and this tells them apart.' },
+      { code: 'if (node.type === \'name\') return node.name === v', meaning: 'A name contains v only if it is v.' },
+      { code: 'if (node.type === \'number\') return false', meaning: 'A number never does.' },
+      { code: 'if (node.type === \'call\') return hasVariable(node.arg, v)', meaning: 'A call contains v if its argument does.' },
       { code: '  return hasVariable(node.left, v) || hasVariable(node.right, v)', meaning: 'A binary node contains the variable if either side does.' },
       { code: "    if (node.op === '^' && !hasVariable(node.right, v)) {", meaning: 'A fixed exponent: use the power rule.' },
       { code: "      return bin('*', bin('*', node.right, bin('^', node.left, bin('-', node.right, num(1)))), dl)", meaning: 'n · u^(n − 1) · u′. The exponent n − 1 is left as a tree; tidying will work it out.' },
+      { code: 'if (node.op === \'^\') {', meaning: 'The exponent contains the variable, as in 2^x or x^x. The power rule does not apply; see the line below.' },
       { code: "      return bin('*', node, bin('+', bin('*', dr, call('ln', node.left)), bin('/', bin('*', node.right, dl), node.left)))", meaning: 'u^w · (w′ · ln u + w · u′ / u). node itself is u^w, reused as a subtree.' },
     ],
     tryIt: [d('x^3'), dAt('x^3', 2), dAt('2^x', 0), 'Math.log(2)', dAt('e^x', 1)],
@@ -190,6 +209,7 @@ ${END}` },
     notation: [{ tex: t`\frac{d}{dx} f\big(u(x)\big) = f'\big(u(x)\big)\; u'(x)`, say: 'The chain rule.' }],
     widget: 'derive',
     predict: { question: 'What is the slope of sin(x²) at x = √π (where x² = π)?', answer: 'cos(π) · 2√π = −2√π ≈ −3.545.' },
+    proof: {"title":"The chain rule","claim":"If y = f(u) and u = g(x), then $\\dfrac{dy}{dx} = \\dfrac{dy}{du} \\cdot \\dfrac{du}{dx}$.","steps":["A small change Δx makes u change by Δu, which makes y change by Δy.","Write $\\dfrac{\\Delta y}{\\Delta x} = \\dfrac{\\Delta y}{\\Delta u} \\cdot \\dfrac{\\Delta u}{\\Delta x}$ (when Δu ≠ 0). As Δx shrinks, Δu shrinks too, and the two fractions tend to f′(u) and g′(x).","Rates multiply: if u changes 3 times as fast as x, and y 2 times as fast as u, then y changes 6 times as fast as x. Leibniz's notation makes it look like cancelling fractions, which is why he chose it."]},
     code: [
       { append: `const DERIVATIVES = {
   sin: u => call('cos', u),
@@ -207,8 +227,16 @@ ${CHAIN}
 ${END.split('\n').slice(1).join('\n')}` },
     ],
     explain: [
+      { code: 'const DERIVATIVES = {', meaning: 'A table of the derivatives of the built-in functions, each written as a tree-building function of the inside, u.' },
       { code: "  sin: u => call('cos', u),", meaning: 'Each entry takes the inside tree u and builds the outside derivative at u: here cos(u).' },
+      { code: 'cos: u => bin(\'*\', num(-1), call(\'sin\', u)),', meaning: 'The derivative of cos is −sin.' },
+      { code: 'tan: u => bin(\'/\', num(1), bin(\'^\', call(\'cos\', u), num(2))),', meaning: 'The derivative of tan is 1/cos².' },
+      { code: 'exp: u => call(\'exp\', u),', meaning: 'e^x is its own derivative: the only function (apart from multiples of it) with that property.' },
+      { code: 'ln: u => bin(\'/\', num(1), u),', meaning: 'The derivative of ln is 1/u.' },
+      { code: 'sqrt: u => bin(\'/\', num(1), bin(\'*\', num(2), call(\'sqrt\', u))),', meaning: 'sqrt(u) = u^(1/2), so the power rule gives 1/(2 sqrt(u)).' },
+      { code: 'if (node.type === \'call\') {', meaning: 'A function applied to something: the chain rule.' },
       { code: '    const rule = DERIVATIVES[node.name]', meaning: 'Look up the rule for this function by name.' },
+      { code: 'if (!rule) throw new Error(\'I don\\\'t know the derivative of \' + node.name)', meaning: 'A function missing from the table is an honest error, not a wrong answer.' },
       { code: '    return bin(\'*\', rule(node.arg), diff(node.arg, v))', meaning: 'The chain rule: f′(inside) times the derivative of the inside.' },
     ],
     tryIt: [`toText(diff(${tree('sin(x)')}, "x"))`, dAt('sin(x^2)', 'Math.sqrt(Math.PI)'), dAt('exp(3x)', 0), dAt('sqrt(1+x^2)', 1), d('abs(x)')],
@@ -254,10 +282,21 @@ ${END.split('\n').slice(1).join('\n')}` },
   return bin(node.op, l, r)
 }` }],
     explain: [
+      { code: 'function simplify(node) {', meaning: 'Tidy a tree with algebra rules, working bottom-up: simplify the branches first, then this node.' },
+      { code: 'if (node.type === \'call\') return call(node.name, simplify(node.arg))', meaning: 'Simplify inside a call, keep the call.' },
+      { code: 'if (node.type !== \'binary\') return node', meaning: 'A number or a name is already as simple as it gets.' },
+      { code: 'const l = simplify(node.left)', meaning: 'The left branch, simplified first.' },
       { code: '  const r = simplify(node.right)', meaning: 'Children first: bottom-up.' },
       { code: '  const isNum = (n, value) => n.type === \'number\' && (value === undefined || n.value === value)', meaning: 'A small helper: is n a number, or a particular number?' },
       { code: '  if (isNum(l) && isNum(r)) return num(evaluate(bin(node.op, l, r)))', meaning: 'Constant folding: both sides numbers, so calculate it with evaluate.' },
+      { code: 'if (node.op === \'+\' && isNum(l, 0)) return r', meaning: '0 + r = r.' },
+      { code: 'if ((node.op === \'+\' || node.op === \'-\') && isNum(r, 0)) return l', meaning: 'l + 0 = l and l − 0 = l.' },
       { code: "  if (node.op === '*' && (isNum(l, 0) || isNum(r, 0))) return num(0)", meaning: 'Anything times 0 is 0. (This ignores 0 × ∞, which a symbolic tool may.)' },
+      { code: 'if (node.op === \'*\' && isNum(l, 1)) return r', meaning: '1 · r = r.' },
+      { code: 'if ((node.op === \'*\' || node.op === \'/\') && isNum(r, 1)) return l', meaning: 'l · 1 = l and l / 1 = l.' },
+      { code: 'if (node.op === \'/\' && isNum(l, 0)) return num(0)', meaning: '0 divided by anything (non-zero) is 0.' },
+      { code: 'if (node.op === \'^\' && isNum(r, 1)) return l', meaning: 'l¹ = l.' },
+      { code: 'if (node.op === \'^\' && isNum(r, 0)) return num(1)', meaning: 'l⁰ = 1.' },
       { code: '  return bin(node.op, l, r)', meaning: 'No rule applies: rebuild the node from its tidied children.' },
     ],
     tryIt: [`toText(simplify(diff(${tree('3x')}, "x")))`, `toText(simplify(diff(${tree('x^3')}, "x")))`, `toText(simplify(diff(${tree('x^2+5x-7')}, "x")))`, `toText(simplify(${tree('(2+3)*x^1')}))`],
@@ -281,10 +320,12 @@ ${END.split('\n').slice(1).join('\n')}` },
     ],
     widget: 'derive',
     predict: { question: 'What should derive("x^2 + 5x - 7", "x") print?', answer: '((2 * x) + 5): the derivative 2x + 5, in full brackets.' },
+    explainBack: {"prompt":"Explain how derive(\"sin(x^2)\", \"x\") produces its answer, naming each stage and each rule used.","model":"The text is tokenized and parsed into a tree: a call node sin whose argument is the power node x^2. diff reads that tree without evaluating it. At the call node it uses the chain rule: look up sin in the DERIVATIVES table, which builds cos(u) with u = x^2, and multiply by the derivative of the inside. The inside is a power with a constant exponent, so the power rule gives 2 · x^(2 − 1) · 1. The raw tree is cluttered (times 1, 2 − 1), so simplify works bottom-up: it folds 2 − 1 to 1, removes x^1 and × 1. toText then writes the tree back as text, giving cos(x^2) times 2x."},
     code: [{ append: `function derive(text, v) {
   return toText(simplify(diff(parse(tokenize(text)), v)))
 }` }],
     explain: [
+      { code: 'function derive(text, v) {', meaning: 'The whole pipeline in one call: text to tokens to tree, differentiate, simplify, back to text.' },
       { code: '  return toText(simplify(diff(parse(tokenize(text)), v)))', meaning: 'Read it inside out: tokens, tree, derivative tree, tidied tree, text.' },
     ],
     picture: `const text = "x^3/8 - 3x/2"

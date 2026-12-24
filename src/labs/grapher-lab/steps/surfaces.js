@@ -26,6 +26,8 @@ export const surfaces = [
     notation: [{ tex: t`p_{ij} = \big(x_i,\; y_j,\; f(x_i, y_j)\big), \qquad x_i = -R + \tfrac{2R}{n}\,i`, say: 'The grid point in row i, column j.' }],
     widget: 'surface-view',
     predict: { question: 'How many points in a grid with n = 4 gaps each way?', answer: '5 × 5 = 25.' },
+    recall: [{"q":"What does toCamera do to a point, in order?","a":"Turns it about z by the camera's turn, then tips it about x by the tilt."},{"q":"Why do far points look smaller with perspective, and how does project do it?","a":"It multiplies by d/(d + depth): farther points are divided by more."},{"q":"From module 9: what does makeFunction2 give back?","a":"A function of two numbers, (x, y) → value, from one parsed tree."},{"q":"From module 7: what is the area function's derivative?","a":"The original function: A′(x) = f(x), the fundamental theorem."}],
+    project: {"title":"surfaces.js","text":"Surfaces z = f(x, y) get **surfaces.js**: grids, faces, shading and contours. The arrow arithmetic they need (cross and dot products) will go in a separate file, vectors.js, because Part 4 builds a lot more on it."},
     code: [{ append: `function surfaceGrid(f, R, n) {
   const grid = []
   for (let i = 0; i <= n; i = i + 1) {
@@ -40,9 +42,16 @@ export const surfaces = [
   return grid
 }` }],
     explain: [
+      { code: 'function surfaceGrid(f, R, n) {', meaning: 'Sample the surface z = f(x, y) on an n × n grid of squares covering −R to R in both x and y.' },
+      { code: 'const grid = []', meaning: 'A list of rows; each row a list of [x, y, z] points.' },
+      { code: 'for (let i = 0; i <= n; i = i + 1) {', meaning: 'n + 1 rows, including both edges.' },
       { code: '    const x = -R + 2 * R * i / n', meaning: 'The i-th x, from −R to R in n steps.' },
+      { code: 'const row = []', meaning: 'The points of this row.' },
+      { code: 'for (let j = 0; j <= n; j = j + 1) {', meaning: 'n + 1 points along the row.' },
+      { code: 'const y = -R + 2 * R * j / n', meaning: 'Evenly spaced y values, the same way as x.' },
       { code: '      row.push([x, y, f(x, y)])', meaning: 'One 3D point: the floor position and the height above it.' },
       { code: '    grid.push(row)', meaning: 'A row for each x: grid[i][j] is the point at x_i, y_j.' },
+      { code: 'return grid', meaning: '(n + 1)² points of the surface.' },
     ],
     picture: `${SETUP}
 for (const row of surfaceGrid(f, 5, 16)) for (const p of row) {
@@ -79,6 +88,11 @@ for (const row of surfaceGrid(f, 5, 16)) for (const p of row) {
   }
 }` }],
     explain: [
+      { code: 'function drawWireframe(ctx, view3, camera, grid, color) {', meaning: 'Join each grid point to its neighbours: a net draped over the surface.' },
+      { code: 'ctx.strokeStyle = color', meaning: 'The net\'s colour.' },
+      { code: 'ctx.lineWidth = 1', meaning: 'Thin lines, so the net does not hide itself.' },
+      { code: 'for (let i = 0; i < grid.length; i = i + 1) {', meaning: 'Every row…' },
+      { code: 'for (let j = 0; j < grid[i].length; j = j + 1) {', meaning: '…and every point in it.' },
       { code: '      if (j + 1 < grid[i].length) line3(ctx, view3, camera, grid[i][j], grid[i][j + 1])', meaning: 'Join to the next point along the row, if there is one.' },
       { code: '      if (i + 1 < grid.length) line3(ctx, view3, camera, grid[i][j], grid[i + 1][j])', meaning: 'Join to the next point down the column, if there is one.' },
     ],
@@ -112,8 +126,12 @@ drawWireframe(ctx, view3, camera, surfaceGrid(f, 5, 20), colors.curves[0])`,
   return faces
 }` }],
     explain: [
+      { code: 'function gridFaces(grid) {', meaning: 'Turn the grid into faces: each small square of four neighbouring points is one patch of surface.' },
+      { code: 'const faces = []', meaning: 'The list of four-cornered faces.' },
       { code: '  for (let i = 0; i + 1 < grid.length; i = i + 1) {', meaning: 'Every row except the last starts a square.' },
+      { code: 'for (let j = 0; j + 1 < grid[i].length; j = j + 1) {', meaning: 'Stop one short of the edge: a face needs a next row and a next column.' },
       { code: '      faces.push([grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]])', meaning: 'Its four corners in order round the square, so joining them in turn traces the edge.' },
+      { code: 'return faces', meaning: 'n × n faces for an (n + 1) × (n + 1) grid.' },
     ],
     tryIt: ['gridFaces(surfaceGrid((x, y) => 0, 1, 1))', 'gridFaces(surfaceGrid((x, y) => 0, 5, 30)).length'],
     checks: [
@@ -160,10 +178,22 @@ drawWireframe(ctx, view3, camera, surfaceGrid(f, 5, 20), colors.curves[0])`,
 }` },
     ],
     explain: [
+      { code: 'function faceDepth(face, camera) {', meaning: 'How far away a face is from the camera: the average depth of its four corners.' },
+      { code: 'let total = 0', meaning: 'The sum of the corners\' depths.' },
       { code: '  for (const p of face) total = total + toCamera(p, camera)[1]', meaning: 'Add up the camera depth (the y in camera coordinates) of each corner.' },
+      { code: 'return total / face.length', meaning: 'The average.' },
+      { code: 'function drawSurface(ctx, view3, camera, faces, paint) {', meaning: 'Fill every face, farthest first, so near faces paint over far ones: the painter\'s algorithm.' },
       { code: '  const sorted = faces.slice().sort((a, b) => faceDepth(b, camera) - faceDepth(a, camera))', meaning: 'slice() copies the list so the original is not reordered. The comparison b − a sorts largest depth first: far to near.' },
+      { code: 'ctx.lineWidth = 0.5', meaning: 'A hairline edge round each face…' },
+      { code: 'ctx.strokeStyle = colors.bg', meaning: '…in the background colour, which shows the grid without drawing attention.' },
+      { code: 'for (const face of sorted) {', meaning: 'Paint in order from back to front.' },
+      { code: 'ctx.beginPath()', meaning: 'A fresh outline for this face.' },
+      { code: 'for (const p of face) {', meaning: 'Visit the four corners.' },
+      { code: 'const [px, py] = project(toCamera(p, camera), view3)', meaning: 'Where the corner appears on screen.' },
       { code: '      ctx.lineTo(px, py)', meaning: 'Trace the face\'s outline on the screen. (lineTo on a fresh path starts it, like a moveTo.)' },
+      { code: 'ctx.closePath()', meaning: 'Join the last corner back to the first.' },
       { code: '    ctx.fillStyle = paint(face)', meaning: 'paint is a function that picks the colour for each face: one colour for now, height and light soon.' },
+      { code: 'ctx.fill()', meaning: 'Fill the face with the colour paint chose.' },
       { code: '    ctx.stroke()', meaning: 'A thin outline in the background colour keeps the grid visible.' },
     ],
     picture: `${SETUP}
@@ -194,6 +224,7 @@ drawSurface(ctx, view3, camera, gridFaces(surfaceGrid(f, 5, 24)), face => colors
   return 'hsl(' + Math.round(240 * (1 - t)) + ', 70%, 55%)'
 }` }],
     explain: [
+      { code: 'function heightColor(z, zmin, zmax) {', meaning: 'Colour by height: low is blue, high is red, like a weather map.' },
       { code: '  const t = Math.max(0, Math.min(1, (z - zmin) / (zmax - zmin)))', meaning: 'The fraction of the way from zmin to zmax, clamped to [0, 1].' },
       { code: "  return 'hsl(' + Math.round(240 * (1 - t)) + ', 70%, 55%)'", meaning: 'Blue (240) at the bottom, red (0) at the top, green in the middle.' },
     ],
@@ -223,6 +254,8 @@ drawSurface(ctx, view3, camera, gridFaces(surfaceGrid(f, 5, 24)), face => height
     notation: [{ tex: t`u \times v = \begin{pmatrix} u_2v_3 - u_3v_2 \\ u_3v_1 - u_1v_3 \\ u_1v_2 - u_2v_1 \end{pmatrix}`, say: 'The cross product.' }],
     widget: 'cross-product',
     predict: { question: 'What is (1, 0, 0) × (0, 1, 0)? And (0, 1, 0) × (1, 0, 0)?', answer: '(0, 0, 1): x × y = z. Swapped: (0, 0, −1).' },
+    project: {"title":"vectors.js","text":"**vectors.js** holds arithmetic on arrows: subtracting points, cross and dot products, lengths. Nothing in it draws. In Part 4 it grows into matrices."},
+    proof: {"title":"The cross product is at right angles to both arrows","claim":"$u \\cdot (u \\times v) = 0$ and $v \\cdot (u \\times v) = 0$.","steps":["Write $w = u \\times v = (u_2v_3 - u_3v_2,\\; u_3v_1 - u_1v_3,\\; u_1v_2 - u_2v_1)$.","Then $u \\cdot w = u_1u_2v_3 - u_1u_3v_2 + u_2u_3v_1 - u_2u_1v_3 + u_3u_1v_2 - u_3u_2v_1$. Every term appears once with + and once with −: the total is 0.","The same happens for v. An arrow whose dot product with u is 0 is at right angles to u (see the next proof), so w is at right angles to both: it is the face's normal."]},
     code: [{ append: `function sub3(b, a) {
   return [b[0] - a[0], b[1] - a[1], b[2] - a[2]]
 }
@@ -231,7 +264,9 @@ function cross(u, v) {
   return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
 }` }],
     explain: [
+      { code: 'function sub3(b, a) {', meaning: 'The arrow from point a to point b: subtract coordinate by coordinate.' },
       { code: '  return [b[0] - a[0], b[1] - a[1], b[2] - a[2]]', meaning: 'The arrow from a to b: how far to go in x, in y and in z.' },
+      { code: 'function cross(u, v) {', meaning: 'The cross product: a new arrow at right angles to both u and v, as long as the area of the parallelogram they span.' },
       { code: '  return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]', meaning: 'Each part uses the other two coordinates, cycling x → y → z → x. (Indexes 0, 1, 2 are x, y, z.)' },
     ],
     tryIt: ['cross([1, 0, 0], [0, 1, 0])', 'cross([0, 1, 0], [1, 0, 0])', 'cross([1, 2, 3], [4, 5, 6])', 'sub3([4, 6, 8], [1, 2, 3])'],
@@ -265,7 +300,10 @@ function faceNormal(face) {
   return normalize(cross(sub3(face[1], face[0]), sub3(face[3], face[0])))
 }` }],
     explain: [
+      { code: 'function normalize(v) {', meaning: 'Shrink or stretch an arrow to length 1, keeping its direction.' },
       { code: '  const length = Math.hypot(v[0], v[1], v[2])', meaning: 'Math.hypot is √(a² + b² + c²): Pythagoras in 3D.' },
+      { code: 'return [v[0] / length, v[1] / length, v[2] / length]', meaning: 'Divide every coordinate by the length.' },
+      { code: 'function faceNormal(face) {', meaning: 'The direction a face is facing: the cross product of two of its edges, made length 1.' },
       { code: '  return normalize(cross(sub3(face[1], face[0]), sub3(face[3], face[0])))', meaning: 'The two edges leaving corner 0, crossed, then scaled to length 1.' },
     ],
     tryIt: [`faceNormal(${FLAT})`, 'faceNormal([[0, 0, 0], [1, 0, 1], [1, 1, 1], [0, 1, 0]])', 'normalize([3, 0, 4])'],
@@ -289,6 +327,7 @@ function faceNormal(face) {
     ],
     notation: [{ tex: t`u \cdot v = u_1v_1 + u_2v_2 + u_3v_3 = |u|\,|v|\cos\theta`, say: 'The dot product, and its meaning as an angle.' }],
     predict: { question: 'Light straight down from above, ℓ = (0, 0, 1). How bright is a flat floor face? A vertical wall?', answer: 'Floor: n = (0, 0, 1), dot product 1, full brightness. Wall: n ⊥ ℓ, dot product 0, only ambient light.' },
+    proof: {"title":"Why the dot product measures the angle","claim":"$u \\cdot v = |u|\\,|v| \\cos\\theta$, where θ is the angle between the arrows.","steps":["The third side of the triangle formed by u and v is u − v. By the law of cosines, $|u - v|^2 = |u|^2 + |v|^2 - 2|u||v|\\cos\\theta$.","Multiply out the left with coordinates: $|u - v|^2 = (u - v) \\cdot (u - v) = |u|^2 + |v|^2 - 2\\, u \\cdot v$.","Compare: $u \\cdot v = |u||v|\\cos\\theta$. For length-1 arrows it is just cos θ: 1 when the face looks straight at the sun, 0 when side-on. So $u \\cdot v = 0$ means a right angle."]},
     code: [
       { append: `function dot3(u, v) {
   return u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
@@ -299,6 +338,7 @@ function faceNormal(face) {
 }` },
     ],
     explain: [
+      { code: 'function dot3(u, v) {', meaning: 'The dot product of two 3D arrows: multiply matching coordinates and add. For arrows of length 1 it is the cosine of the angle between them.' },
       { code: '  return u[0] * v[0] + u[1] * v[1] + u[2] * v[2]', meaning: 'Multiply matching coordinates and add. (Named dot3 because dot already draws a dot.)' },
       { code: 'function heightColor(z, zmin, zmax, light = 1) {', meaning: 'A new parameter for brightness, from 0 to 1; leaving it out keeps the old colours.' },
       { code: "  return 'hsl(' + Math.round(240 * (1 - t)) + ', 70%, ' + Math.round(20 + 35 * light) + '%)'", meaning: 'Lightness runs from 20% (in shadow, ambient only) to 55% (facing the light).' },
@@ -336,6 +376,8 @@ drawSurface(ctx, view3, camera, gridFaces(surfaceGrid(f, 5, 30)), face => height
   }
 }` }],
     explain: [
+      { code: 'function drawContours(ctx, view, f, levels, color) {', meaning: 'A contour map: the curve f(x, y) = c for each height c, drawn on the flat plane like the lines on a hiking map.' },
+      { code: 'for (const c of levels) {', meaning: 'One curve per height.' },
       { code: '    plotImplicit(ctx, view, (x, y) => f(x, y) - c, color)', meaning: 'Each level is an implicit curve: f(x, y) − c = 0. This draws on the 2D view, from above.' },
     ],
     picture: `drawGraph(ctx, view, [])
@@ -362,11 +404,14 @@ drawContours(ctx, view, f, [-0.5, 0, 0.5, 1, 1.5, 2, 2.5], colors.curves[0])`,
     notation: [{ tex: t`\nabla f = \left(\frac{\partial f}{\partial x},\ \frac{\partial f}{\partial y}\right) \approx \left(\frac{f(x+h, y) - f(x-h, y)}{2h},\ \frac{f(x, y+h) - f(x, y-h)}{2h}\right)`, say: 'The gradient and its central-difference estimate.' }],
     widget: 'gradient',
     predict: { question: 'Gradient of f = x² + y² at (1, 2)?', answer: '(2x, 2y) = (2, 4): pointing straight away from the origin, across the circular contours.' },
+    proof: {"title":"Why the gradient points uphill","claim":"Of all directions, the slope of f is steepest along ∇f, and that slope is |∇f|.","steps":["Walking a small step in the direction of a length-1 arrow d, f changes by about $\\frac{\\partial f}{\\partial x} d_1 + \\frac{\\partial f}{\\partial y} d_2 = \\nabla f \\cdot d$ per unit step.","By the dot product proof, $\\nabla f \\cdot d = |\\nabla f| \\cos\\theta$, where θ is the angle between d and ∇f.","This is largest when θ = 0: walking along ∇f. Across it (θ = 90°) the slope is 0, so the gradient is at right angles to the contour lines, which is what the picture shows."]},
     code: [{ append: `function gradient(f, x, y) {
   const h = 1e-5
   return [(f(x + h, y) - f(x - h, y)) / (2 * h), (f(x, y + h) - f(x, y - h)) / (2 * h)]
 }` }],
     explain: [
+      { code: 'function gradient(f, x, y) {', meaning: 'The gradient: the slope in the x direction and the slope in the y direction, as one arrow. It points straight uphill.' },
+      { code: 'const h = 1e-5', meaning: 'The same small step as the one-variable derivative.' },
       { code: '  return [(f(x + h, y) - f(x - h, y)) / (2 * h), (f(x, y + h) - f(x, y - h)) / (2 * h)]', meaning: 'Nudge x with y fixed, then y with x fixed: one central difference for each partial derivative.' },
     ],
     picture: `drawGraph(ctx, view, [])
@@ -397,6 +442,7 @@ for (let x = -8; x <= 8; x = x + 2) for (let y = -4; y <= 4; y = y + 2) {
       'If the surface has no finite heights at all (say √(−1 − x²)), there is nothing to draw. Faces with a missing corner are skipped.',
     ],
     predict: { question: 'With a 30 × 30 grid, how many faces will drawGraph3D fill?', answer: '900, fewer if some corners are not finite.' },
+    explainBack: {"prompt":"Explain how drawGraph3D shades a surface so it looks solid, mentioning the painter's algorithm, normals and the light.","model":"The surface is sampled on a grid and cut into four-cornered faces. To hide the back, faces are sorted by their average depth from the camera and painted farthest first, so nearer faces cover farther ones: the painter's algorithm. Each face's colour comes from two things. Its height picks the hue, from blue (low) to red (high). Its brightness comes from the light: the cross product of two edges gives the face's normal, the direction it faces, made length 1, and the dot product of the normal with the direction of the sun is the cosine of the angle between them. Faces turned to the sun are bright and faces turned away are dark, which is what makes it look solid."},
     code: [{ append: `function drawGraph3D(ctx, view3, camera, f) {
   ctx.fillStyle = colors.bg
   ctx.fillRect(0, 0, view3.width, view3.height)
@@ -414,9 +460,19 @@ for (let x = -8; x <= 8; x = x + 2) for (let y = -4; y <= 4; y = y + 2) {
   })
 }` }],
     explain: [
+      { code: 'function drawGraph3D(ctx, view3, camera, f) {', meaning: 'The whole 3D picture, for the 3D Graphs page: background, axes, then the shaded surface.' },
+      { code: 'ctx.fillStyle = colors.bg', meaning: 'Background colour first…' },
+      { code: 'ctx.fillRect(0, 0, view3.width, view3.height)', meaning: '…over the whole canvas, which wipes the last frame.' },
+      { code: 'drawAxes3(ctx, view3, camera)', meaning: 'The axes go behind the surface.' },
+      { code: 'const grid = surfaceGrid(f, 5, 30)', meaning: 'A 30 × 30 grid from −5 to 5: 900 faces, smooth enough and quick to sort.' },
       { code: '  const heights = grid.flat().map(p => p[2]).filter(Number.isFinite)', meaning: 'flat() turns the table into one list of points; keep each z that is a real number.' },
+      { code: 'if (heights.length === 0) return', meaning: 'If the function is undefined everywhere, there is nothing to draw.' },
       { code: '  const zmin = Math.min(...heights)', meaning: '...heights spreads the list into separate arguments for Math.min.' },
+      { code: 'const zmax = Math.max(...heights)', meaning: 'The highest point, for the colour scale.' },
       { code: '  const faces = gridFaces(grid).filter(face => face.every(p => Number.isFinite(p[2])))', meaning: 'Skip any face with a missing corner, the 3D version of lifting the pen.' },
+      { code: 'const sun = normalize([-1, -1, 2])', meaning: 'The light comes from above and a little to the side, made length 1.' },
+      { code: 'drawSurface(ctx, view3, camera, faces, face => {', meaning: 'Paint the faces, choosing each colour from its height and its light.' },
+      { code: 'const z = (face[0][2] + face[1][2] + face[2][2] + face[3][2]) / 4', meaning: 'The face\'s height is the average of its corners\'.' },
       { code: '    return heightColor(z, zmin, zmax, Math.abs(dot3(faceNormal(face), sun)))', meaning: 'Colour from height, brightness from the light: the last four steps in one line.' },
     ],
     picture: `const view3 = { width: canvas.width, height: canvas.height, scale: 30, distance: 14 }

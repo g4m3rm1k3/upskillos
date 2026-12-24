@@ -41,6 +41,8 @@ export const commandSteps = [
       'This is the bracket-matching idea from the parser, in its simplest form. It is also how the lab finds where a function ends in your files: by counting braces.',
     ],
     predict: { question: 'Split "f(1, 2), 3" by hand. How many arguments?', answer: 'Two: "f(1, 2)" and "3". The first comma is at depth 1, inside f( ).' },
+    recall: [{"q":"How does the painter's algorithm decide which face shows?","a":"It paints all faces from farthest to nearest, so nearer ones cover farther ones."},{"q":"What does the cross product of two edges of a face give?","a":"An arrow at right angles to the face: its normal."},{"q":"From module 9: how is an equation such as x² + y² = 9 turned into something marching squares can draw?","a":"It becomes F(x, y) = left − right, which is zero exactly on the curve."},{"q":"From module 6: what does roots() do to make sure it returns roots, not asymptotes?","a":"Keeps only points where |f| is tiny after bisection."}],
+    project: {"title":"commands.js","text":"Commands like zeros and integral are the calculator's own language, so they live in **commands.js**. Each command uses tools from calculus.js, symbolic.js and calculator.js."},
     code: [{ append: `function splitArgs(text) {
   const args = []
   let depth = 0
@@ -57,10 +59,18 @@ export const commandSteps = [
   return args
 }` }],
     explain: [
+      { code: 'function splitArgs(text) {', meaning: 'Split "x^2, x, 3" at the commas, but not at commas inside brackets such as max(a, b).' },
+      { code: 'const args = []', meaning: 'The pieces found so far.' },
+      { code: 'let depth = 0', meaning: 'How many brackets are open right now.' },
+      { code: 'let start = 0', meaning: 'Where the current piece began.' },
+      { code: 'for (let i = 0; i < text.length; i = i + 1) {', meaning: 'Read the text one character at a time.' },
       { code: '    if (text[i] === \'(\') depth = depth + 1', meaning: 'Going into a bracket.' },
+      { code: 'if (text[i] === \')\') depth = depth - 1', meaning: 'A closing bracket: one fewer open.' },
       { code: '    if (text[i] === \',\' && depth === 0) {', meaning: 'A comma outside every bracket ends an argument.' },
       { code: '      args.push(text.slice(start, i).trim())', meaning: 'Keep the text since the last separator, without spaces at either end.' },
+      { code: 'start = i + 1', meaning: 'The next piece begins after the comma.' },
       { code: '  args.push(text.slice(start).trim())', meaning: 'Whatever follows the last comma is the final argument.' },
+      { code: 'return args', meaning: 'The pieces, trimmed of spaces.' },
     ],
     trace: { title: 'splitArgs("f(1,2), 3")', columns: ['i', 'char', 'depth after', 'action'], rows: [['1', '(', '1', ''], ['3', ',', '1', 'inside: skip'], ['5', ')', '0', ''], ['6', ',', '0', 'push "f(1,2)"'], ['end', '', '0', 'push "3"']] },
     tryIt: ['splitArgs("x^2 - 2, x")', 'splitArgs("f(1, 2), 3")', 'splitArgs("sin(x)")'],
@@ -93,7 +103,12 @@ function readCommand(line) {
   return { name: name, args: splitArgs(text.slice(open + 1, -1)) }
 }` }],
     explain: [
+      { code: 'const COMMANDS = {', meaning: 'A table of commands, name to function, like FUNCTIONS. Each gets its arguments as text, plus the memory.' },
       { code: N_DERIV.trim(), meaning: 'Text in, number out: makeFunction reads the expression (memory makes your own definitions available), calculate reads the point, and derivative from Module 6 does the work.' },
+      { code: 'function readCommand(line) {', meaning: 'Is this line a command such as nDeriv(x^2, x, 3)? If so, return its name and arguments; if not, null.' },
+      { code: 'const text = line.trim()', meaning: 'Ignore spaces round the line.' },
+      { code: 'const open = text.indexOf(\'(\')', meaning: 'Where the first bracket is.' },
+      { code: 'const name = text.slice(0, open)', meaning: 'Everything before it is the would-be command name.' },
       { code: '  if (open < 1 || !(name in COMMANDS) || !text.endsWith(\')\')) return null', meaning: 'Not a command: no name before the first bracket, a name that is not in the table, or text after the last bracket. null means "not mine".' },
       { code: '  return { name: name, args: splitArgs(text.slice(open + 1, -1)) }', meaning: 'Everything between the first ( and the final ), split into arguments.' },
     ],
@@ -118,6 +133,7 @@ function readCommand(line) {
       'A command can return a list (zeros will) or text (d will), not only a number. Only numbers are kept as ans, so ans/2 still makes sense afterwards.',
     ],
     predict: { question: 'After this step, what does run("nDeriv(x^3, x, 2)", {}) give? And run("2+3", {})?', answer: '12, the slope of x³ at 2. And 5, as always.' },
+    project: {"title":"Two files that import each other","text":"run (in calculator.js) now uses readCommand and COMMANDS from commands.js, and commands.js uses calculate and makeFunction from calculator.js. Files that import each other are allowed in JavaScript: functions are ready before any code runs, so the calls work. But it is a warning sign: the two files are tangled. A cleaner design puts run itself in commands.js, the top of the stack, so lower files never look up. Keep the circle for now, and notice it."},
     code: [{ replace: 'run', code: `function run(line, memory) {
   const command = readCommand(line)
   if (command) {
@@ -128,8 +144,10 @@ function readCommand(line) {
 ${RUN_TAIL}` }],
     explain: [
       { code: '  const command = readCommand(line)', meaning: 'Is this line a command? null if not.' },
+      { code: 'if (command) {', meaning: 'It is a command: run it instead of calculating.' },
       { code: '    const value = COMMANDS[command.name](command.args, memory)', meaning: 'Look the command up by name and call it with its arguments and the memory.' },
       { code: "    if (typeof value === 'number') memory.ans = value", meaning: 'Keep numbers as ans; lists and formulas are shown but not kept.' },
+      { code: 'return value', meaning: 'Show whatever the command gave: a number, a list or a formula.' },
     ],
     tryIt: ['run("nDeriv(x^3, x, 2)", {})', 'run("2+3", {})', '(() => { const m = {}; run("f(x):=x^2", m); return run("nDeriv(f(x), x, 5)", m) })()'],
     checks: [
@@ -196,8 +214,10 @@ ${RUN_TAIL}` }],
       'Like any numerical solver, it finds real solutions in the window. x² = −1 gets none, and solutions beyond ±10 are missed: zoom out, or substitute.',
     ],
     predict: { question: 'What should solve(cos(x) = x, x) give?', answer: 'One solution, about 0.739085 (the Dottie number: press cos repeatedly on a calculator in radians and you get it).' },
+    explainBack: {"prompt":"Explain what happens, file by file and function by function, when you type solve(cos(x) = x, x) on the Calculator page.","model":"The Calculator page calls run in calculator.js with the line. run asks readCommand (commands.js) whether it is a command: the text before the first bracket is solve, which is in COMMANDS, so splitArgs breaks the inside at the top-level comma into \"cos(x) = x\" and \"x\". The solve command splits the first argument at = and asks zeros for the roots of (cos(x)) − (x). zeros uses makeFunction (calculator.js), which parses the text once into a tree and returns a function of x, then roots (calculus.js): sign changes across −10 to 10, bisection to pin each one, and a check that f is really near zero. The answer is the list {0.7390851332}."},
     code: [{ replace: 'COMMANDS', code: commands(N_DERIV, ZEROS, D, SOLVE) }],
     explain: [
+      { code: 'solve: (args, memory) => {', meaning: 'solve(left = right, x): move everything to one side and find the zeros of left − right.' },
       { code: "    const sides = args[0].split('=')", meaning: 'The equation\'s two sides.' },
       { code: "    return COMMANDS.zeros(['(' + sides[0] + ') - (' + sides[1] + ')', args[1]], memory)", meaning: 'Reuse the zeros command on (left) − (right): a command built from a command.' },
     ],

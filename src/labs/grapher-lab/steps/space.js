@@ -28,10 +28,13 @@ export const space = [
     notation: [{ tex: t`(x, y, z) \;\mapsto\; \left(\tfrac{w}{2} + s\,x,\;\; \tfrac{h}{2} - s\,z\right)`, say: 'Orthographic projection along the y-axis, onto a screen w by h with s pixels per unit.' }],
     widget: 'space-view',
     predict: { question: 'Looking along y, where do the 8 corners of a cube from −2 to 2 land on the screen?', answer: 'Only 4 places: each front corner hides exactly the corner behind it. The cube looks like a square.' },
+    recall: [{"q":"How does a polar curve r = f(θ) become a parametric curve?","a":"x(θ) = f(θ) cos θ, y(θ) = f(θ) sin θ."},{"q":"Why does marching squares count 0 as not negative?","a":"So a grid corner lying exactly on the curve still makes a sign change with a negative neighbour: no gaps where the curve passes through corners."},{"q":"From module 8: what is the derivative of x³ · sin(x)?","a":"Product rule: 3x² sin(x) + x³ cos(x)."},{"q":"From module 6: why does bisection need a sign change to start?","a":"It keeps the half where the sign changes; with no change there may be no root to trap."}],
+    project: {"title":"space.js","text":"3D gets its own file, **space.js**: points in space, rotations and the camera. It only needs line from plot.js to draw."},
     code: [{ append: `function project(q, view3) {
   return [view3.width / 2 + q[0] * view3.scale, view3.height / 2 - q[2] * view3.scale]
 }` }],
     explain: [
+      { code: 'function project(q, view3) {', meaning: 'Put a 3D point on the flat screen: keep its x (across) and z (up), and drop y (depth). The centre of the canvas is the origin.' },
       { code: '  return [view3.width / 2 + q[0] * view3.scale, view3.height / 2 - q[2] * view3.scale]', meaning: 'The middle of the screen is the origin. x goes right; z goes up, so it is subtracted from the row. q[1], the depth, is not used at all.' },
     ],
     picture: `${SETUP}
@@ -63,10 +66,12 @@ for (const p of cube) {
     notation: [{ tex: t`\begin{pmatrix} x' \\ y' \end{pmatrix} = \begin{pmatrix} \cos a & -\sin a \\ \sin a & \cos a \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix}`, say: 'The rotation matrix: each column is where a unit arrow lands.' }],
     widget: 'rotate-plane',
     predict: { question: 'Turn (2, 1) by a half turn, a = π. Where does it go?', answer: 'cos π = −1, sin π = 0: (−2, −1), straight through the origin to the other side.' },
+    proof: {"title":"Where the rotation formula comes from","claim":"Turning (x, y) by angle a gives $(x\\cos a - y\\sin a,\\; x\\sin a + y\\cos a)$.","steps":["Write the point as $x \\cdot (1, 0) + y \\cdot (0, 1)$: x steps east and y steps north.","Turning by a sends (1, 0) to (cos a, sin a), and sends (0, 1), which is a quarter turn ahead, to (−sin a, cos a).","A rotation keeps sums and stretches: turning the sum of two arrows is the same as turning each and adding. So the point goes to $x(\\cos a, \\sin a) + y(-\\sin a, \\cos a)$, which is the formula.","Maps that keep sums and stretches are called **linear**. They are what Part 4, linear algebra, is about, and a rotation is the first example: it is decided entirely by where it sends (1, 0) and (0, 1)."]},
     code: [{ append: `function rotate2(x, y, a) {
   return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]
 }` }],
     explain: [
+      { code: 'function rotate2(x, y, a) {', meaning: 'Turn the point (x, y) about the origin by angle a, anticlockwise. Every 3D rotation in this module is built from this one.' },
       { code: '  return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]', meaning: 'x lots of (cos a, sin a) plus y lots of (−sin a, cos a): where the two unit arrows land, mixed in the point\'s own amounts.' },
     ],
     tryIt: ['rotate2(1, 0, Math.PI / 2)', 'rotate2(2, 1, Math.PI)', 'rotate2(3, 4, 0.7)', 'Math.hypot(...rotate2(3, 4, 0.7))'],
@@ -95,6 +100,7 @@ for (const p of cube) {
   return [x, y, p[2]]
 }` }],
     explain: [
+      { code: 'function rotateZ(p, a) {', meaning: 'Spin a 3D point about the vertical z-axis: x and y turn, the height z stays. This is the camera\'s turn.' },
       { code: '  const [x, y] = rotate2(p[0], p[1], a)', meaning: 'Turn the floor position (x, y). The const [x, y] = … unpacks the two numbers rotate2 returns.' },
       { code: '  return [x, y, p[2]]', meaning: 'The height p[2] is kept as it was.' },
     ],
@@ -128,6 +134,7 @@ for (const p of cube) {
   return [p[0], y, z]
 }` }],
     explain: [
+      { code: 'function rotateX(p, a) {', meaning: 'Tip a 3D point about the x-axis: y and z turn, x stays. This is the camera\'s tilt.' },
       { code: '  const [y, z] = rotate2(p[1], p[2], a)', meaning: 'The same 2D turn, applied to the pair (y, z).' },
       { code: '  return [p[0], y, z]', meaning: 'x is the axis, so it stays.' },
     ],
@@ -161,6 +168,7 @@ for (const p of cube) {
   return rotateX(rotateZ(p, camera.turn), camera.tilt)
 }` }],
     explain: [
+      { code: 'function toCamera(p, camera) {', meaning: 'Where a point appears from the camera: first turn the world about z, then tilt it about x.' },
       { code: '  return rotateX(rotateZ(p, camera.turn), camera.tilt)', meaning: 'Read inside out: rotateZ happens first, then rotateX tilts the result.' },
     ],
     picture: `${SETUP}
@@ -192,7 +200,9 @@ for (const p of cube) {
   line(ctx, x1, y1, x2, y2)
 }` }],
     explain: [
+      { code: 'function line3(ctx, view3, camera, a, b) {', meaning: 'Draw a straight line between two 3D points. A straight line stays straight after rotating and projecting, so two ends are enough.' },
       { code: '  const [x1, y1] = project(toCamera(a, camera), view3)', meaning: 'One end: world → camera coordinates → pixel.' },
+      { code: 'const [x2, y2] = project(toCamera(b, camera), view3)', meaning: 'The other end, the same way.' },
       { code: '  line(ctx, x1, y1, x2, y2)', meaning: 'Join the two pixels with the line function from Module 4.' },
     ],
     picture: `${SETUP}
@@ -231,9 +241,17 @@ for (const [a, b] of edges) line3(ctx, view3, camera, a, b)`,
   }
 }` }],
     explain: [
+      { code: 'function drawAxes3(ctx, view3, camera) {', meaning: 'Draw the x, y and z axes from −4 to 4, each with its letter, as the camera sees them.' },
+      { code: 'const L = 4', meaning: 'How far each axis reaches, in world units.' },
       { code: '  const ends = { x: [L, 0, 0], y: [0, L, 0], z: [0, 0, L] }', meaning: 'The positive end of each axis, looked up by its name.' },
+      { code: 'ctx.strokeStyle = colors.axis', meaning: 'Axes in the theme\'s axis colour.' },
+      { code: 'ctx.fillStyle = colors.text', meaning: 'Letters in the text colour.' },
+      { code: 'ctx.lineWidth = 1.5', meaning: 'As thick as the 2D axes.' },
+      { code: 'for (const name of [\'x\', \'y\', \'z\']) {', meaning: 'The same steps for each axis.' },
+      { code: 'const end = ends[name]', meaning: 'The positive end of this axis.' },
       { code: '    line3(ctx, view3, camera, end.map(v => -v), end)', meaning: 'From the negative end (every coordinate negated) to the positive end.' },
       { code: '    const [px, py] = project(toCamera(end.map(v => v * 1.15), camera), view3)', meaning: 'A little beyond the end, for the label.' },
+      { code: 'ctx.fillText(name, px, py)', meaning: 'Write the axis letter just past its end.' },
     ],
     picture: `${SETUP}
 drawAxes3(ctx, view3, camera)
@@ -297,11 +315,13 @@ for (const [a, b] of edges) line3(ctx, view3, camera, a, b)`,
     ],
     widget: 'space-view',
     predict: { question: 'Starting from turn 0, tilt 0, the mouse moves 50 pixels right and 20 up (dy = −20). What camera results?', answer: 'turn 0.5, tilt −0.2.' },
+    explainBack: {"prompt":"Explain how a point in 3D space ends up as a pixel, from the camera angles to the screen.","model":"First the point is turned about the vertical z-axis by the camera's turn (rotateZ), which spins the world like a turntable. Then it is tipped about the x-axis by the camera's tilt (rotateX). Both rotations are the 2D rotation formula applied to two of the three coordinates, leaving the third alone. Now the camera looks along the y direction. project then drops the depth y, keeps x as across and z as up, scales to pixels and puts the origin at the centre; with perspective it also shrinks far points by d/(d + depth). Dragging the mouse changes turn and tilt, and redrawing moves every point."},
     code: [{ append: `function dragCamera(camera, dx, dy) {
   const tilt = camera.tilt + dy / 100
   return { turn: camera.turn + dx / 100, tilt: Math.max(-Math.PI / 2, Math.min(Math.PI / 2, tilt)) }
 }` }],
     explain: [
+      { code: 'function dragCamera(camera, dx, dy) {', meaning: 'Turn a mouse drag into a new camera: across turns, up and down tilts. 100 pixels of drag is one radian.' },
       { code: '  const tilt = camera.tilt + dy / 100', meaning: 'Up and down drags tilt: 100 pixels per radian.' },
       { code: '  return { turn: camera.turn + dx / 100, tilt: Math.max(-Math.PI / 2, Math.min(Math.PI / 2, tilt)) }', meaning: 'Sideways drags spin. Math.min then Math.max clamp the tilt between −π/2 and π/2, like clamp in drawLabels.' },
     ],

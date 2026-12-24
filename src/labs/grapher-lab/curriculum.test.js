@@ -6,23 +6,9 @@ import { grade, runDirect, runProgram } from './runner-core.js'
 import { referenceFiles, referenceSource, unexplainedLines } from './reference.js'
 import { checkProject } from './modules.js'
 
-// Steps written before every line had its own note. The masterclass rework (docs/plans/grapher-masterclass-plan.md,
-// phases B and C) explains their lines and takes them off this list; nothing may be added to it.
-const NOTES_PENDING = new Set([
-  'gr-table', 'gr-sign-change', 'gr-bisection', 'gr-roots', 'gr-secant', 'gr-derivative',
-  'gr-tangent', 'gr-newton', 'gr-extrema', 'gr-intersections', 'gr-riemann', 'gr-draw-riemann',
-  'gr-trapezoid', 'gr-simpson', 'gr-area-function', 'gr-area-between', 'gr-to-text', 'gr-d-sums',
-  'gr-d-powers', 'gr-d-chain', 'gr-simplify', 'gr-derive', 'gr-param-sample', 'gr-draw-path',
-  'gr-parametric', 'gr-polar-coords', 'gr-polar', 'gr-two-variables', 'gr-edge-crossing', 'gr-cell',
-  'gr-implicit-curves', 'gr-space', 'gr-rotate-plane', 'gr-rotate-z', 'gr-rotate-x', 'gr-camera',
-  'gr-line3', 'gr-axes3', 'gr-orbit', 'gr-surface-grid', 'gr-wireframe', 'gr-faces',
-  'gr-painter', 'gr-height-colour', 'gr-cross', 'gr-normal', 'gr-light', 'gr-contours',
-  'gr-gradient', 'gr-graph3d', 'gr-split-args', 'gr-read-command', 'gr-run-commands', 'gr-cmd-solve',
-])
-
 // Modules reworked for the masterclass: each opens with recall questions (except the first) and ends
 // with an explain-it-back question. Raise this as each phase finishes.
-const MASTERCLASS_MODULES = 5
+const MASTERCLASS_MODULES = 12
 
 const run = (source, calls) => { try { return runDirect(source, calls) } catch (error) { return calls.map(() => ({ ok: false, error: error.message })) } }
 
@@ -77,9 +63,7 @@ describe('Grapher Lab curriculum', () => {
     })
 
     it('explains every line it adds or changes', () => {
-      const missing = unexplainedLines(index)
-      if (NOTES_PENDING.has(id)) expect(missing.length, 'every line now has a note: take this step off NOTES_PENDING').toBeGreaterThan(0)
-      else expect(missing).toEqual([])
+      expect(unexplainedLines(index)).toEqual([])
     })
 
     it('quotes explained lines from its own code', () => {

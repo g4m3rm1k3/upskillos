@@ -19,6 +19,8 @@ export const slopes = [
     notation: [{ tex: t`\Delta f = f(x + \Delta x) - f(x) \qquad \text{rate} = \frac{\Delta f}{\Delta x}`, say: 'How much f changes over one step, and the rate of change.' }],
     widget: 'differences',
     predict: { question: 'For f(x) = x³, what are the first differences from x = 0 to 4 in steps of 1? Are the second differences constant?', answer: 'Values 0, 1, 8, 27, 64; first differences 1, 7, 19, 37; second 6, 12, 18: not constant (the third differences are, all 6).' },
+    recall: [{"q":"How does plotFunction avoid drawing a vertical line through the asymptote of 1/x?","a":"It lifts the pen when the jump between neighbouring points is more than a screen's height, and at values that are not finite."},{"q":"Zooming by k = 0.5 about (2, 1): where does the left edge xmin = −10 go?","a":"2 + (−10 − 2) × 0.5 = −4."},{"q":"From module 3: what does run do with the line a := 5, then with a^2?","a":"Stores 5 under a and shows 5; then calculates a^2 with a = 5 and shows 25 (and stores it as ans)."},{"q":"From module 1: why does the tokenizer reject \"2 # 3\"?","a":"# is not a digit, point, space, letter or known operator, so it throws an error naming the symbol and its position."}],
+    project: {"title":"calculus.js","text":"Numerical calculus gets its own file, **calculus.js**: tables, roots, slopes and areas. It takes functions as plain JavaScript functions (made by makeFunction), so it does not need the parser at all."},
     code: [{ append: `function table(f, start, step, count) {
   const rows = []
   for (let i = 0; i < count; i = i + 1) {
@@ -28,8 +30,12 @@ export const slopes = [
   return rows
 }` }],
     explain: [
+      { code: 'function table(f, start, step, count) {', meaning: 'A table of values, like the Lists & Spreadsheet page: count rows, starting at x = start, going up by step.' },
+      { code: 'const rows = []', meaning: 'Each row will be a pair [x, f(x)].' },
+      { code: 'for (let i = 0; i < count; i = i + 1) {', meaning: 'One pass per row. Using i × step (rather than adding step again and again) keeps rounding errors from piling up.' },
       { code: '    const x = Number((start + i * step).toPrecision(12))', meaning: 'Work out each x from the start, not by adding step again and again, so rounding errors cannot pile up. toPrecision tidies 0.30000000000000004.' },
       { code: '    rows.push([x, f(x)])', meaning: 'One row of the table: x and its value.' },
+      { code: 'return rows', meaning: 'The finished table, top row first.' },
     ],
     picture: `const f = ${CUBIC}
 drawGraph(ctx, view, [f])
@@ -56,6 +62,7 @@ for (const [x, y] of table(f, -6, 1, 13)) dot(ctx, toScreenX(x, view), toScreenY
     ],
     notation: [{ tex: t`f(a)\,f(b) < 0 \ \text{and}\ f \text{ continuous} \;\Rightarrow\; f(c) = 0 \text{ for some } c \in (a, b)`, say: 'The intermediate value theorem.' }],
     predict: { question: 'Scanning x² − 2 from −3 to 3 in steps of 1, which intervals show a sign change?', answer: 'Values 7, 2, −1, −2, −1, 2, 7: sign changes on [−2, −1] and [1, 2], trapping −√2 and √2.' },
+    proof: {"title":"Why a sign change means a root","claim":"If f is continuous on [a, b] (its graph has no jumps) and f(a), f(b) have opposite signs, then f(c) = 0 for some c between a and b. This is the **intermediate value theorem**.","steps":["Halve the interval. At the midpoint m, either f(m) = 0 (done) or f(m) has the opposite sign to one of the ends. Keep that half: it still has a sign change.","Repeat for ever. The intervals are nested, each half the last, so their left ends rise and their right ends fall towards one single number c.","f(a_k) ≤ 0 ≤ f(b_k) (or the other way round) at every stage, and both ends close in on c. Because f has no jumps, f(c) cannot be anything but 0.","Continuity matters: 1/x changes sign between −1 and 1 but is never 0. Its graph jumps at x = 0. That is why roots() checks |f(r)| is tiny before keeping a root."]},
     code: [{ append: `function signChanges(f, a, b, count) {
   const found = []
   let x0 = a
@@ -70,9 +77,17 @@ for (const [x, y] of table(f, -6, 1, 13)) dot(ctx, toScreenX(x, view), toScreenY
   return found
 }` }],
     explain: [
+      { code: 'function signChanges(f, a, b, count) {', meaning: 'Walk from a to b in count equal steps and report every small interval where f changes sign: each one holds a root.' },
+      { code: 'const found = []', meaning: 'The intervals found so far, as [left, right] pairs.' },
+      { code: 'let x0 = a', meaning: 'The left end of the current small interval.' },
+      { code: 'let y0 = f(a)', meaning: 'The value at the left end, kept so each value is worked out only once.' },
+      { code: 'for (let i = 1; i <= count; i = i + 1) {', meaning: 'Step through the right ends of the count small intervals.' },
       { code: '    const x1 = a + (b - a) * i / count', meaning: 'The i-th of count equal steps from a to b.' },
+      { code: 'const y1 = f(x1)', meaning: 'The value at the right end.' },
       { code: '    if (y0 * y1 < 0 || y1 === 0) found.push([x0, x1])', meaning: 'Opposite signs multiply to a negative. A value of exactly 0 is a root too; counting only the right end means it is not found twice. NaN never passes either test.' },
       { code: '    x0 = x1', meaning: 'Slide along: this sample becomes the left end of the next interval.' },
+      { code: 'y0 = y1', meaning: 'Slide along: this right end is the next interval\'s left end.' },
+      { code: 'return found', meaning: 'Every interval where the sign changed. An even number of roots close together can hide from this test, which is why the steps are small.' },
     ],
     picture: `const f = ${CUBIC}
 drawGraph(ctx, view, [f])
@@ -101,6 +116,7 @@ for (const [a, b] of signChanges(f, view.xmin, view.xmax, 20)) ctx.fillRect(toSc
     notation: [{ tex: t`\text{width after } n \text{ halvings} = \frac{b-a}{2^n}`, say: 'Bisection gains one binary digit per step.' }],
     widget: 'bisection',
     predict: { question: 'Bisecting x² − 2 on [1, 2]: what are the first two midpoints, and which half is kept each time?', answer: 'm = 1.5: f = 0.25 > 0, keep [1, 1.5]. m = 1.25: f = −0.4375 < 0, keep [1.25, 1.5].' },
+    proof: {"title":"How fast bisection closes in","claim":"After k halvings, the middle of the interval is within $\\dfrac{b - a}{2^{k+1}}$ of a root.","steps":["The root is always inside the current interval, because each halving keeps the half with the sign change.","Each halving halves the width: after k of them it is $(b - a)/2^k$.","The middle of an interval is at most half its width from any point inside it, so the error is at most $(b - a)/2^{k+1}$.","Every halving earns one more binary digit, about 0.3 decimal digits. 60 halvings take any interval narrower than a computer number can resolve."]},
     code: [{ append: `function bisect(f, a, b) {
   let fa = f(a)
   for (let i = 0; i < 60; i = i + 1) {
@@ -116,10 +132,16 @@ for (const [a, b] of signChanges(f, view.xmin, view.xmax, 20)) ctx.fillRect(toSc
   return (a + b) / 2
 }` }],
     explain: [
+      { code: 'function bisect(f, a, b) {', meaning: 'Find a root inside [a, b], where f(a) and f(b) have opposite signs, by halving the interval over and over.' },
+      { code: 'let fa = f(a)', meaning: 'The sign at the left end is all we need to remember.' },
       { code: '  for (let i = 0; i < 60; i = i + 1) {', meaning: '60 halvings: more than enough for full precision.' },
+      { code: 'const m = (a + b) / 2', meaning: 'The midpoint.' },
+      { code: 'const fm = f(m)', meaning: 'The value there decides which half keeps the root.' },
       { code: '    if (fa * fm <= 0) {', meaning: 'The signs at a and m differ (or f(m) is 0): the root is in the left half.' },
       { code: '      b = m', meaning: 'Keep [a, m].' },
       { code: '      a = m', meaning: 'Otherwise keep [m, b]. f(a) changes too, so remember the new fa.' },
+      { code: 'fa = fm', meaning: 'The left end moved to m, so its value is fm now.' },
+      { code: 'return (a + b) / 2', meaning: 'After 60 halvings the interval is narrower than a computer number can show; its middle is the root.' },
     ],
     picture: `const f = ${CUBIC}
 drawGraph(ctx, view, [f])
@@ -150,6 +172,7 @@ ${mark('signChanges(f, view.xmin, view.xmax, 20).map(([a, b]) => bisect(f, a, b)
     .filter(r => Math.abs(f(r)) < 1e-6)
 }` }],
     explain: [
+      { code: 'function roots(f, view) {', meaning: 'Every root you can see in the view: find the sign changes, one per pixel column, then pin each one down by bisection.' },
       { code: '  return signChanges(f, view.xmin, view.xmax, view.width)', meaning: 'One interval per pixel column, so every visible crossing is caught.' },
       { code: '    .map(([a, b]) => bisect(f, a, b))', meaning: 'map turns each interval into a root, using bisect.' },
       { code: '    .filter(r => Math.abs(f(r)) < 1e-6)', meaning: 'filter keeps only the real roots: where f is truly close to 0, not at an asymptote.' },
@@ -192,9 +215,13 @@ function drawLineThrough(ctx, view, x0, y0, m, color) {
   line(ctx, 0, toScreenY(left, view), view.width, toScreenY(right, view))
 }` }],
     explain: [
+      { code: 'function slope(f, a, b) {', meaning: 'The slope of the line through (a, f(a)) and (b, f(b)): rise over run.' },
       { code: '  return (f(b) - f(a)) / (b - a)', meaning: 'Rise over run.' },
+      { code: 'function drawLineThrough(ctx, view, x0, y0, m, color) {', meaning: 'Draw the whole straight line through (x0, y0) with slope m, from the left edge of the view to the right.' },
       { code: '  const left = y0 + m * (view.xmin - x0)', meaning: 'Point-slope form at the left edge of the window...' },
       { code: '  const right = y0 + m * (view.xmax - x0)', meaning: '...and at the right edge.' },
+      { code: 'ctx.strokeStyle = color', meaning: 'The line takes the colour it is given.' },
+      { code: 'ctx.lineWidth = 1.5', meaning: 'Thinner than a curve, so the curve stays the main thing.' },
       { code: '  line(ctx, 0, toScreenY(left, view), view.width, toScreenY(right, view))', meaning: 'Join the two edges: a straight line right across the screen.' },
     ],
     picture: `const f = ${CUBIC}
@@ -225,6 +252,7 @@ dot(ctx, toScreenX(0, view), toScreenY(f(0), view), colors.ink)`,
     notation: [{ tex: t`f'(x) = \lim_{h\to 0}\frac{f(x+h) - f(x)}{h} \;\approx\; \frac{f(x+h) - f(x-h)}{2h}`, say: 'The derivative, and the central-difference estimate of it.' }],
     widget: 'secant',
     predict: { question: 'Using what you saw with x², guess the derivative of x² at x = 3. And at any x?', answer: '6. In general 2x: the slopes at 1, 2, 3 are 2, 4, 6.' },
+    proof: {"title":"Why the centred difference is so accurate","claim":"$\\dfrac{f(x+h) - f(x-h)}{2h} = f'(x) + \\dfrac{h^2}{6} f'''(x) + \\dots$, while $\\dfrac{f(x+h) - f(x)}{h} = f'(x) + \\dfrac{h}{2} f''(x) + \\dots$","steps":["Near x, a smooth f is close to its Taylor polynomial: $f(x \\pm h) = f(x) \\pm h f'(x) + \\tfrac{h^2}{2} f''(x) \\pm \\tfrac{h^3}{6} f'''(x) + \\dots$ (Part 3 builds these).","Subtract the two: the $f(x)$ and $f''$ terms cancel, leaving $2h f'(x) + \\tfrac{h^3}{3} f'''(x) + \\dots$. Divide by $2h$.","So the centred error shrinks like $h^2$, the one-sided error like $h$. With $h = 10^{-5}$ that is about $10^{-10}$ against $10^{-5}$.","h cannot shrink for ever: f(x + h) − f(x − h) subtracts two nearly equal numbers, and rounding errors (about $10^{-16}$) get divided by $2h$. $10^{-5}$ balances the two errors."]},
     code: [{ append: `function derivative(f, x) {
   const h = 1e-5
   return (f(x + h) - f(x - h)) / (2 * h)
@@ -234,8 +262,10 @@ function derivativeOf(f) {
   return x => derivative(f, x)
 }` }],
     explain: [
+      { code: 'function derivative(f, x) {', meaning: 'The slope of f at the single point x, estimated from a very short secant.' },
       { code: '  const h = 1e-5', meaning: '1e-5 means 1 × 10⁻⁵ = 0.00001: small, but not so small that rounding error takes over.' },
       { code: '  return (f(x + h) - f(x - h)) / (2 * h)', meaning: 'The central difference: the slope of a tiny secant centred on x.' },
+      { code: 'function derivativeOf(f) {', meaning: 'The derivative as a whole new function, f′, which can be graphed, rooted or differentiated again.' },
       { code: '  return x => derivative(f, x)', meaning: 'A new function, f′: give it an x and it gives the slope of f there. A closure again.' },
     ],
     picture: `const f = ${CUBIC}
@@ -267,6 +297,7 @@ drawGraph(ctx, view, [f, derivativeOf(f)])`,
   dot(ctx, toScreenX(a, view), toScreenY(f(a), view), color)
 }` }],
     explain: [
+      { code: 'function drawTangent(ctx, view, f, a, color) {', meaning: 'The tangent line at x = a: through the point on the curve, with the curve\'s slope there.' },
       { code: '  drawLineThrough(ctx, view, a, f(a), derivative(f, a), color)', meaning: 'The line through (a, f(a)) with the curve\'s slope at a.' },
       { code: '  dot(ctx, toScreenX(a, view), toScreenY(f(a), view), color)', meaning: 'Mark the point where the tangent touches.' },
     ],
@@ -295,6 +326,7 @@ for (const a of [-4, -2, 1, 4]) drawTangent(ctx, view, f, a, colors.curves[1])`,
     notation: [{ tex: t`x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}`, say: 'Newton\'s method.' }],
     widget: 'newton',
     predict: { question: 'Newton for x² − 2 from x = 1: what are the next two values?', answer: '1/2 + 1 = 1.5; then 0.75 + 0.6667 = 1.41667. √2 = 1.41421…: already three digits.' },
+    proof: {"title":"Where Newton's step comes from","claim":"The tangent line at x crosses zero at $x - \\dfrac{f(x)}{f'(x)}$.","steps":["The tangent line at x is $y = f(x) + f'(x)(t - x)$: it passes through the point on the curve with the curve's slope.","Set y = 0 and solve for t: $f'(x)(t - x) = -f(x)$, so $t = x - f(x)/f'(x)$, if $f'(x) \\ne 0$.","Near a simple root, the error after a step is roughly a constant times the square of the error before it, so the number of correct digits roughly doubles each step.","If $f'(x) = 0$ the tangent is flat and never crosses zero: the step divides by zero. Start somewhere else."]},
     code: [{ append: `function newton(f, x) {
   for (let i = 0; i < 50; i = i + 1) {
     const step = f(x) / derivative(f, x)
@@ -304,6 +336,8 @@ for (const a of [-4, -2, 1, 4]) drawTangent(ctx, view, f, a, colors.curves[1])`,
   return x
 }` }],
     explain: [
+      { code: 'function newton(f, x) {', meaning: 'Newton\'s method: start from a guess x and slide down the tangent line to where it crosses zero, again and again.' },
+      { code: 'for (let i = 0; i < 50; i = i + 1) {', meaning: 'At most 50 slides. Near a root each slide roughly doubles the correct digits, so a good start needs about five.' },
       { code: '    const step = f(x) / derivative(f, x)', meaning: 'How far the tangent slides to reach the axis.' },
       { code: '    x = x - step', meaning: 'The new guess.' },
       { code: '    if (Math.abs(step) < 1e-12) return x', meaning: 'Once the steps are tiny, the guess has settled: stop early.' },
@@ -337,6 +371,7 @@ for (let i = 0; i < 4; i = i + 1) {
     ],
     notation: [{ tex: t`f'(c) = 0,\ f''(c) > 0 \Rightarrow \text{minimum} \qquad f'(c) = 0,\ f''(c) < 0 \Rightarrow \text{maximum}`, say: 'The second derivative test.' }],
     predict: { question: 'For x³/8 − 3x/2, f′(x) = 3x²/8 − 3/2. Where is f′ = 0, and which point is the maximum?', answer: 'x² = 4, so x = ±2. f″(x) = 3x/4 is negative at −2 (maximum, y = 2) and positive at 2 (minimum, y = −2).' },
+    proof: {"title":"Why the slope is zero at a peak","claim":"If f has a highest point at an inside point c of an interval, and f′(c) exists, then f′(c) = 0. (Fermat)","steps":["To the right of c, f(c + h) ≤ f(c), so the secant slope $\\dfrac{f(c+h) - f(c)}{h} \\le 0$ for small h > 0.","To the left, h < 0 flips the sign of the bottom: the secant slope is ≥ 0.","Both kinds of secant slope approach f′(c), so f′(c) ≤ 0 and f′(c) ≥ 0: it is 0.","The converse is false: x³ has slope 0 at 0 but no peak or valley there. That is why extrema() also checks the second derivative."]},
     code: [{ append: `function extrema(f, view) {
   const df = derivativeOf(f)
   return roots(df, view).map(x => {
@@ -345,9 +380,11 @@ for (let i = 0; i < 4; i = i + 1) {
   })
 }` }],
     explain: [
+      { code: 'function extrema(f, view) {', meaning: 'The turning points of f in the view: where the slope is zero, and whether each is a peak or a valley.' },
       { code: '  const df = derivativeOf(f)', meaning: 'f′ as a function.' },
       { code: '  return roots(df, view).map(x => {', meaning: 'Every root of f′ in view is a candidate turning point.' },
       { code: "    const kind = derivative(df, x) < 0 ? 'max' : 'min'", meaning: 'The second derivative test: the slope of f′. The ? : picks the first value when the test is true, the second otherwise.' },
+      { code: 'return { x: x, y: f(x), kind: kind }', meaning: 'Each turning point as its position and its kind.' },
     ],
     picture: `const f = ${CUBIC}
 drawGraph(ctx, view, [f, derivativeOf(f)])
@@ -377,10 +414,12 @@ for (const p of extrema(f, view)) {
     ],
     notation: [{ tex: t`f(x) = g(x) \iff f(x) - g(x) = 0`, say: 'Crossings of two graphs are roots of their difference.' }],
     predict: { question: 'Where do y = x and y = x²/4 meet?', answer: 'x = x²/4 means x(x/4 − 1) = 0: x = 0 and x = 4. Points (0, 0) and (4, 4).' },
+    explainBack: {"prompt":"Explain how the lab finds all the roots of a function in the view, from sign changes to the final list. Why does it check |f(r)| at the end?","model":"roots() first walks across the view in one small step per pixel column and notes every step where f changes sign: by the intermediate value theorem each such interval holds a root, if f is continuous there. Then bisection halves each interval 60 times, keeping the half with the sign change, so each root is pinned to full precision. Finally it keeps only points where f is really almost zero: at an asymptote like the one of 1/x the sign also changes, but there is no root, only a jump, and |f| there is huge."},
     code: [{ append: `function intersections(f, g, view) {
   return roots(x => f(x) - g(x), view).map(x => [x, f(x)])
 }` }],
     explain: [
+      { code: 'function intersections(f, g, view) {', meaning: 'Where the graphs of f and g cross: the roots of their difference f − g.' },
       { code: '  return roots(x => f(x) - g(x), view).map(x => [x, f(x)])', meaning: 'Build the difference as a new function, find its roots, and turn each into the point where the graphs meet.' },
     ],
     picture: `const f = makeFunction("x^2/4", "x")

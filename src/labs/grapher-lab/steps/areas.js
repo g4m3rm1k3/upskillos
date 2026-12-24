@@ -16,6 +16,7 @@ export const areas = [
     notation: [{ tex: t`\int_a^b f(x)\,dx \;\approx\; \sum_{i=0}^{n-1} f(a + i h)\, h, \qquad h = \frac{b-a}{n}`, say: 'The integral of f from a to b, estimated by n left rectangles.' }],
     widget: 'riemann',
     predict: { question: 'Estimate the area under x² from 0 to 1 with 4 left rectangles. Is it too big or too small?', answer: 'Heights 0, 1/16, 4/16, 9/16, each times 1/4: 14/64 = 0.21875. Too small: x² climbs, so the left end is the lowest point of each strip. The exact area is 1/3.' },
+    recall: [{"q":"Why is the centred difference (f(x+h) − f(x−h))/2h better than (f(x+h) − f(x))/h?","a":"Its error shrinks like h² instead of h: the second-derivative terms cancel."},{"q":"Newton's method from x = 1 for f(x) = x² − 2: what is the next guess?","a":"1 − (1 − 2)/2 = 1.5. Then 1.41666…, closing in on √2."},{"q":"At a turning point, what is the slope, and how does extrema() decide peak or valley?","a":"Slope 0. The second derivative: negative means a peak (max), positive a valley (min)."},{"q":"From module 4: why does niceStep only ever choose 1, 2 or 5 times a power of ten?","a":"Those gaps give labels people read at a glance: 0, 2, 4, … or 0, 5, 10, … rather than 0, 3.7, 7.4."}],
     code: [{ append: `function riemann(f, a, b, n) {
   const h = (b - a) / n
   let total = 0
@@ -25,8 +26,12 @@ export const areas = [
   return total
 }` }],
     explain: [
+      { code: 'function riemann(f, a, b, n) {', meaning: 'Approximate the area under f from a to b with n rectangles of equal width.' },
       { code: '  const h = (b - a) / n', meaning: 'The width of each strip.' },
+      { code: 'let total = 0', meaning: 'The sum of the rectangle areas so far.' },
+      { code: 'for (let i = 0; i < n; i = i + 1) {', meaning: 'One pass per rectangle.' },
       { code: '    total = total + f(a + i * h) * h', meaning: 'Strip i starts at a + i·h. Its rectangle is f there (height) times h (width).' },
+      { code: 'return total', meaning: 'The estimated area. More rectangles, better estimate.' },
     ],
     trace: { title: 'riemann(x => x * x, 0, 1, 4)', columns: ['i', 'left end', 'height', 'area', 'total'], rows: [['0', '0', '0', '0', '0'], ['1', '0.25', '0.0625', '0.015625', '0.015625'], ['2', '0.5', '0.25', '0.0625', '0.078125'], ['3', '0.75', '0.5625', '0.140625', '0.21875']] },
     tryIt: ['riemann(x => x * x, 0, 1, 4)', 'riemann(x => x * x, 0, 1, 100)', 'riemann(x => x * x, 0, 1, 10000)', 'riemann(Math.sin, 0, 2 * Math.PI, 100)'],
@@ -99,7 +104,14 @@ export const areas = [
   ctx.globalAlpha = 1
 }` }],
     explain: [
+      { code: 'function drawRiemann(ctx, view, f, a, b, n, where, color) {', meaning: 'Draw the n rectangles that riemann adds up, so you can see the area it measures.' },
+      { code: 'const h = (b - a) / n', meaning: 'Each rectangle\'s width in world units.' },
+      { code: 'const y0 = toScreenY(0, view)', meaning: 'Rectangles stand on the x-axis.' },
       { code: '  const width = toScreenX(a + h, view) - toScreenX(a, view)', meaning: 'The strip width, in pixels.' },
+      { code: 'ctx.fillStyle = color', meaning: 'Rectangles are filled, not outlined.' },
+      { code: 'ctx.globalAlpha = 0.3', meaning: 'See-through, so the curve stays visible behind them.' },
+      { code: 'for (let i = 0; i < n; i = i + 1) {', meaning: 'One rectangle per pass.' },
+      { code: 'const x = toScreenX(a + i * h, view)', meaning: 'The rectangle\'s left edge in pixels.' },
       { code: '    const top = toScreenY(f(a + (i + where) * h), view)', meaning: 'The row of the rectangle\'s height, sampled where riemann samples it.' },
       { code: '    ctx.fillRect(x, y0, width, top - y0)', meaning: 'From the axis to the top. Above the axis top − y0 is negative, and the rectangle grows upwards.' },
       { code: '  ctx.globalAlpha = 1', meaning: 'Back to solid, so later drawing is not faded.' },
@@ -129,6 +141,7 @@ ctx.fillText("midpoint sum, 10 strips: " + riemann(f, -5, 5, 10, 0.5).toFixed(4)
     ],
     notation: [{ tex: t`T_n = h\left(\tfrac12 f(x_0) + f(x_1) + \cdots + f(x_{n-1}) + \tfrac12 f(x_n)\right)`, say: 'The trapezoid rule with n strips.' }],
     predict: { question: 'The trapezoid rule for x² on [0, 1] with 4 strips?', answer: 'The average of left 0.21875 and right 0.46875: 0.34375. A little above 1/3, because x² bends upwards.' },
+    proof: {"title":"The trapezoid rule is an average","claim":"The trapezoid sum is the average of the left and the right Riemann sums.","steps":["Left sum: $h[f(x_0) + f(x_1) + \\dots + f(x_{n-1})]$. Right sum: $h[f(x_1) + \\dots + f(x_n)]$.","Their average is $h[\\tfrac12 f(x_0) + f(x_1) + \\dots + f(x_{n-1}) + \\tfrac12 f(x_n)]$: inner points in full, the two ends halved.","That is exactly the code: (f(a) + f(b))/2 plus the inner values, times h. When f is rising, the left sum is too small and the right too big, and the average cancels most of both errors."]},
     code: [{ append: `function trapezoid(f, a, b, n) {
   const h = (b - a) / n
   let total = (f(a) + f(b)) / 2
@@ -138,8 +151,11 @@ ctx.fillText("midpoint sum, 10 strips: " + riemann(f, -5, 5, 10, 0.5).toFixed(4)
   return total * h
 }` }],
     explain: [
+      { code: 'function trapezoid(f, a, b, n) {', meaning: 'Like riemann, but each strip is a trapezoid: a slanted top that joins the curve at both edges.' },
+      { code: 'const h = (b - a) / n', meaning: 'The width of each strip.' },
       { code: '  let total = (f(a) + f(b)) / 2', meaning: 'The two end points count half.' },
       { code: '  for (let i = 1; i < n; i = i + 1) {', meaning: 'Every inside point, x₁ to xₙ₋₁, counts fully.' },
+      { code: 'total = total + f(a + i * h)', meaning: 'Inner edges are shared by two trapezoids, so each counts in full; the two outer edges counted half above.' },
       { code: '  return total * h', meaning: 'Multiply by the width once at the end, not in every step.' },
     ],
     tryIt: ['trapezoid(x => x * x, 0, 1, 4)', 'trapezoid(Math.sin, 0, Math.PI, 10)', '[10, 20, 40].map(n => trapezoid(Math.sin, 0, Math.PI, n) - 2)'],
@@ -175,8 +191,13 @@ ctx.fillText("midpoint sum, 10 strips: " + riemann(f, -5, 5, 10, 0.5).toFixed(4)
   return total * h / 3
 }` }],
     explain: [
+      { code: 'function simpson(f, a, b, n) {', meaning: 'Simpson\'s rule: fit a parabola over each pair of strips. It is exact for cubics and very accurate for smooth curves.' },
       { code: '  if (n % 2 === 1) n = n + 1', meaning: '% is the remainder: an odd n leaves 1 when divided by 2, so round it up to even.' },
+      { code: 'const h = (b - a) / n', meaning: 'The width of each strip.' },
+      { code: 'let total = f(a) + f(b)', meaning: 'The two ends have weight 1.' },
+      { code: 'for (let i = 1; i < n; i = i + 1) {', meaning: 'The inner points, which alternate between weight 4 and weight 2.' },
       { code: '    const weight = i % 2 === 1 ? 4 : 2', meaning: 'Odd points are parabola middles (weight 4); even inside points are shared ends (weight 2).' },
+      { code: 'total = total + weight * f(a + i * h)', meaning: 'Add each inner value with its weight: 1, 4, 2, 4, …, 2, 4, 1.' },
       { code: '  return total * h / 3', meaning: 'The h/3 from the area under one parabola.' },
     ],
     tryIt: ['simpson(x => x * x, 0, 1, 2)', 'simpson(x => x ** 3, 0, 2, 2)', 'simpson(Math.sin, 0, Math.PI, 10) - 2', '[10, 20].map(n => simpson(Math.sin, 0, Math.PI, n) - 2)'],
@@ -202,10 +223,12 @@ ctx.fillText("midpoint sum, 10 strips: " + riemann(f, -5, 5, 10, 0.5).toFixed(4)
     notation: [{ tex: t`\frac{d}{dx}\int_a^x f(t)\,dt = f(x) \qquad \int_a^b f(x)\,dx = F(b) - F(a)\ \text{ when } F' = f`, say: 'The fundamental theorem, both ways round.' }],
     widget: 'area-function',
     predict: { question: 'f(x) = 2x and a = 0. What is the area A(3)? What is A(x) in general, and its slope?', answer: 'A triangle, ½ × 3 × 6 = 9. In general x², whose slope is 2x: f again.' },
+    proof: {"title":"The fundamental theorem of calculus","claim":"If A(x) is the area under a continuous f from a to x, then A′(x) = f(x).","steps":["A(x + h) − A(x) is the area of a thin strip from x to x + h.","That strip lies between two rectangles of width h: one as tall as the lowest value of f on the strip, one as tall as the highest. So $m_h \\cdot h \\le A(x+h) - A(x) \\le M_h \\cdot h$.","Divide by h: the slope of A's secant is between $m_h$ and $M_h$. As h shrinks, both close in on f(x), because f is continuous.","So the slope of A at x is f(x). Areas and slopes undo each other: this is why an integral can be found from an antiderivative, the method of Newton and Leibniz."]},
     code: [{ append: `function areaFunction(f, a) {
   return x => simpson(f, a, x, 200)
 }` }],
     explain: [
+      { code: 'function areaFunction(f, a) {', meaning: 'A new function A(x): the area under f from a fixed start a up to x. The fundamental theorem says A′ = f.' },
       { code: '  return x => simpson(f, a, x, 200)', meaning: 'A new function: give it x and it measures the area from a to x with Simpson\'s rule. Like derivativeOf, it builds a function from a function.' },
     ],
     picture: `const f = makeFunction("cos(x)", "x")
@@ -232,6 +255,7 @@ drawRiemann(ctx, view, f, 0, 4, 80, 0.5, colors.curves[0])`,
     ],
     notation: [{ tex: t`\text{area} = \sum_i \left|\int_{x_i}^{x_{i+1}} \big(f(x) - g(x)\big)\,dx\right|`, say: 'Add the areas of the pieces between neighbouring crossings.' }],
     predict: { question: 'y = x and y = x²/4 cross at 0 and 4. What area lies between them?', answer: '∫₀⁴ (x − x²/4) dx = 8 − 64/12 = 8/3 ≈ 2.667.' },
+    explainBack: {"prompt":"Explain why Simpson's rule beats the Riemann sum for the same number of strips, and what areaBetween has to do at the crossing points.","model":"A Riemann sum puts a flat top on each strip, so on a sloping curve every strip is wrong by a little triangle; the error shrinks only in proportion to the strip width. The trapezoid rule uses a slanted top, the average of the left and right sums, which cancels most of that. Simpson's rule fits a parabola through each pair of strips, which follows curvature too, so its error shrinks like the fourth power of the width. areaBetween finds where f and g cross, integrates f − g between neighbouring crossings, and adds the sizes (absolute values), because between some crossings f is on top and between others g is, and the signed areas would cancel."},
     code: [{ append: `function areaBetween(f, g, view) {
   const xs = intersections(f, g, view).map(p => p[0])
   let total = 0
@@ -241,9 +265,12 @@ drawRiemann(ctx, view, f, 0, 4, 80, 0.5, colors.curves[0])`,
   return total
 }` }],
     explain: [
+      { code: 'function areaBetween(f, g, view) {', meaning: 'The total area enclosed between two curves, counting every region as positive.' },
       { code: '  const xs = intersections(f, g, view).map(p => p[0])', meaning: 'Just the x of each crossing, left to right.' },
+      { code: 'let total = 0', meaning: 'The sum of the regions\' areas.' },
       { code: '  for (let i = 0; i + 1 < xs.length; i = i + 1) {', meaning: 'Each neighbouring pair of crossings, xs[i] and xs[i + 1], bounds one piece.' },
       { code: '    total = total + Math.abs(simpson(x => f(x) - g(x), xs[i], xs[i + 1], 200))', meaning: 'The area of the piece, made positive.' },
+      { code: 'return total', meaning: 'The whole enclosed area.' },
     ],
     picture: `const f = makeFunction("sin(x)", "x")
 const g = makeFunction("0.3x", "x")
