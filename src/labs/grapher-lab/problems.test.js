@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { MODULES, STEPS } from './curriculum.js'
 import { PROBLEMS } from './problems.js'
 import { snapshot } from './project.js'
-import { loadFunctions, matches } from './runner-core.js'
+import { loadFunctions, matches, runDirect } from './runner-core.js'
 
 const { calculate } = loadFunctions(snapshot(STEPS, STEPS.length), ['calculate'])
 
@@ -14,5 +14,10 @@ describe('Grapher Lab problems', () => {
   })
   it.each(PROBLEMS.filter(p => p.open?.page === 'calculator' && !/:=|ans/.test(p.open.line)).map(p => [p.id, p]))('%s: the prefilled line gives the answer', (id, p) => {
     expect(matches(calculate(p.open.line), p.answer, p.tolerance ?? 1e-6)).toBe(true)
+  })
+  it.each(PROBLEMS.filter(p => p.console).map(p => [p.id, p]))('%s: the console call gives the answer', (id, p) => {
+    const [result] = runDirect(snapshot(STEPS, STEPS.length), [p.console])
+    expect(result.ok, result.error).toBe(true)
+    expect(matches(result.value, p.answer, p.tolerance ?? 1e-6)).toBe(true)
   })
 })

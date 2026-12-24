@@ -69,9 +69,13 @@ Part B — graphing in 2D
 - **M5 Drawing functions**: sampling one point per pixel; gaps where a function is undefined;
   asymptotes (`tan x`, `1/x`) and limits; several functions; pan (translation); zoom about the mouse
   (scaling about a point); trace.
-- **M6 Calculus tools**: tables; roots by bisection (intermediate value theorem); numeric derivative and
-  tangent lines; Newton's method; minimum and maximum; intersections; Riemann, trapezoid and Simpson
-  sums with their errors; a symbolic derivative on the tree (sum, product, chain rules) and simplifying it.
+- **M6 Roots and slopes**: tables and differences; sign changes (intermediate value theorem); bisection;
+  every root on screen; secant slopes and point-slope lines; numeric derivative (central difference) and
+  f′ as a function; tangent lines; Newton's method; turning points and the second derivative test;
+  intersections.
+- **M6b Areas and exact derivatives**: Riemann, trapezoid and Simpson sums with their errors; the area
+  function and the fundamental theorem; a symbolic derivative on the tree (sum, product, chain rules) and
+  simplifying it.
 - **M7 Beyond y = f(x)**: parametric curves, polar curves, implicit curves by marching squares.
 
 Part C — 3D
@@ -98,7 +102,7 @@ numbers.
 | 2 | M3 |
 | 3 | Canvas steps; M4–M5 |
 | 4 | Calculator tab (Calculator + 2D Graphs pages), problem sets for M1–M5 |
-| 5 | M6 |
+| 5 | M6, M6b |
 | 6 | M7 |
 | 7 | M8–M9, 3D Graphs page |
 | 8 | M10, problem sets, full UI review (light/dark, maximized/resized, keyboard) |
@@ -119,4 +123,5 @@ numbers.
 | 3a | Done 2026-12-23: canvas runs in the worker (OffscreenCanvas at 2×, ImageBitmap back; `record()` recorder for checks; standard `view`; picture code shown in the step). M4 (8 steps: pixels, toScreenX, toScreenY, axes, niceStep, ticks, grid, labels with clamp). Widgets: two coordinate systems, x→pixel map, nice step. Workbench is a flex column (grid rows shifted when the notice appeared and hid the picture). Browser pass light and dark. |
 | 3b | Done 2026-12-23: M5 (9 steps: toWorldX/Y as inverse maps, sampling and aliasing, plotFunction as a polyline, gaps (pen up on non-finite), asymptotes (pen up on jumps over a screen height), drawGraph and translations, pan/dragView, zoom about a point, trace). Widgets: samples, 1/x limits, a live graph (drag, wheel, keys, trace) drawn by the reference engine. Browser pass light. |
 | 4 | Done 2026-12-23: Build / Calculator / Problems tabs. Calculator tab: 1.1 Calculator (history replayed through `run`, := and ans) and 1.2 Graphs (4 functions sharing Calculator memory, drag/zoom computed in the host with the reference maths, drawing done by the learner's drawGraph/drawTrace in the sandbox, one draw in flight). Engine switch; missing pieces fall back to the reference with the step that adds them. Problems tab: 23 problems for M1–M5, answers read as expressions, "Open in Calculator/Graphs". problems.test.js checks prefilled lines. Browser pass light. |
-| 5 | Next: M6 calculus tools |
+| 5a | Done 2026-12-23: M6 Roots and slopes (10 steps: table, signChanges, bisect, roots with the asymptote filter, slope and drawLineThrough, derivative and derivativeOf, drawTangent, newton, extrema, intersections). Widgets: differences table, bisection stepper, secant with shrinking h, Newton stepper; live graph draws tangents on hover. 10 problems for M6 (console-checked in problems.test.js). PARTS split into "The calculator's brain" and "Calculus on the screen". Browser pass light. |
+| 5b | Next: M6b areas and exact derivatives |

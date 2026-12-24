@@ -299,3 +299,7 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
   .gr-panes { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
   .gr-bench { border-left: 0; border-top: 1px solid var(--app-line); }
 }
+
+/* Widgets: roots and slopes */
+.gr-lab .gr-widget-bar button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--app-panel); font-weight: 600; }
+.gr-band { fill: color-mix(in srgb, var(--accent) 16%, transparent); }

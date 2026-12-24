@@ -5,6 +5,7 @@ import { STEPS } from './curriculum.js'
 import { snapshot } from './project.js'
 import { loadFunctions } from './runner-core.js'
 import { TreeView, fmtNumber } from './values.jsx'
+import { Bisection, Differences, Newton, Secant } from './widgets-calculus.jsx'
 
 // The reference engine as it stands at the end of a step's module, so a widget never knows more
 // than the learner's calculator will by then.
@@ -250,8 +251,8 @@ function Asymptote() {
   </div>
 }
 
-const LIVE = ['makeFunction', 'drawGraph', 'dragView', 'zoom', 'drawTrace', 'toWorldX', 'toWorldY']
-const FEATURES = { 'gr-pan': ['pan'], 'gr-zoom': ['pan', 'zoom'], 'gr-trace': ['pan', 'zoom', 'trace'] }
+const LIVE = ['makeFunction', 'drawGraph', 'dragView', 'zoom', 'drawTrace', 'drawTangent', 'toWorldX', 'toWorldY']
+const FEATURES = { 'gr-pan': ['pan'], 'gr-zoom': ['pan', 'zoom'], 'gr-trace': ['pan', 'zoom', 'trace'], 'gr-tangent': ['pan', 'zoom', 'tangent'] }
 
 /** A real, interactive grapher, drawn by the reference version of the learner's own code. */
 function LiveGraph({ step, dark }) {
@@ -269,8 +270,8 @@ function LiveGraph({ step, dark }) {
     const ctx = element.getContext('2d')
     ctx.setTransform(2, 0, 0, 2, 0, 0)
     ctx.font = '12px system-ui, sans-serif'
-    try { engine.drawGraph(ctx, view, fns.list); if (features.includes('trace') && hover !== null) fns.list.forEach(f => engine.drawTrace(ctx, view, f, hover)) } catch { /* a bad function shows its error below */ }
-  }, [engine, view, fns, hover, features])
+    try { engine.drawGraph(ctx, view, fns.list); if (features.includes('trace') && hover !== null) fns.list.forEach(f => engine.drawTrace(ctx, view, f, hover)); if (features.includes('tangent') && hover !== null) fns.list.forEach((f, i) => engine.drawTangent(ctx, view, f, engine.toWorldX(hover, view), colors.curves[i % colors.curves.length])) } catch { /* a bad function shows its error below */ }
+  }, [engine, view, fns, hover, features, colors])
   const scale = () => 640 / canvas.current.getBoundingClientRect().width
   const at = event => { const box = canvas.current.getBoundingClientRect(); return [(event.clientX - box.left) * scale(), (event.clientY - box.top) * scale()] }
   useEffect(() => {
@@ -286,7 +287,7 @@ function LiveGraph({ step, dark }) {
     if (d) { event.preventDefault(); setView(v => engine.dragView(v, d[0], d[1])) }
     if (features.includes('zoom') && (event.key === '+' || event.key === '=' || event.key === '-')) { event.preventDefault(); setView(v => engine.zoom(v, event.key === '-' ? 1.25 : 0.8, (v.xmin + v.xmax) / 2, (v.ymin + v.ymax) / 2)) }
   }
-  const hint = ['Drag to pan', features.includes('zoom') && 'scroll or + / − to zoom about the mouse', features.includes('trace') && 'hover to trace'].filter(Boolean).join(' · ')
+  const hint = ['Drag to pan', features.includes('zoom') && 'scroll or + / − to zoom about the mouse', features.includes('trace') && 'hover to trace', features.includes('tangent') && 'hover to draw the tangent'].filter(Boolean).join(' · ')
   return <div className="gr-widget" ref={box}>
     <div className="gr-widget-bar">
       {texts.map((text, i) => <label key={i}><span className="gr-swatch" style={{ background: colors?.curves[i] }} />f{i + 1}(x) = <input value={text} onChange={e => setTexts(list => list.map((t, j) => j === i ? e.target.value : t))} spellCheck={false} aria-label={`Function ${i + 1}`} /></label>)}
@@ -312,6 +313,10 @@ function LiveGraph({ step, dark }) {
 const STARTS = { 'gr-trees': '2+3*4', 'gr-evaluate': '(2+3)*4', 'gr-parse-sums': '10-4-3', 'gr-parse-products': '2*3+4*5', 'gr-parentheses': '((1+2)*(3+4))-1', 'gr-powers': '2^3^2', 'gr-unary-minus': '-3^2+(-3)^2', 'gr-calculate': '2+3*(4-1)^2/9', 'gr-calls': 'sqrt(16)+abs(-4)', 'gr-implicit': '6/2(1+2)', 'gr-variables': 'x^2-2x', 'gr-make-function': 'x^2/4-1' }
 
 export function Widget({ step, dark }) {
+  if (step.widget === 'differences') return <Differences />
+  if (step.widget === 'bisection') return <Bisection />
+  if (step.widget === 'secant') return <Secant />
+  if (step.widget === 'newton') return <Newton />
   if (step.widget === 'samples') return <Samples />
   if (step.widget === 'asymptote') return <Asymptote />
   if (step.widget === 'live-graph') return <LiveGraph key={step.id} step={step} dark={dark} />
