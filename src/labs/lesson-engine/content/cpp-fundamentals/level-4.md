@@ -155,6 +155,20 @@ int main() {
 
 **SE lens:** `const&` is the idiomatic way to pass any object you do not intend to modify and do not want to copy. The rule of thumb: pass built-in types (`int`, `double`, etc.) by value (they are small); pass objects and arrays by `const&` (they may be large).
 
+```check
+`int a = 1, b = 2; int& r = a; r = b;` What are `a`, `b` and `r` afterwards?
+- [x] `a` is 2, `b` is 2, `r` still refers to `a` :: `r = b` assigns b's value through r into a; a reference can never be re-pointed at another variable.
+- [ ] `r` now refers to `b`, and `a` is still 1 :: References can't be reseated; that's a pointer behaviour.
+- [ ] It doesn't compile :: It compiles; it just doesn't do what it looks like.
+```
+
+```check
+Why write `void print(const string& s)` instead of `void print(string s)`?
+- [ ] It's required for strings :: Both forms compile.
+- [x] It avoids copying the string, and `const` promises the function won't change the caller's string :: Cheap to call, and safe.
+- [ ] It makes the string mutable :: `const` does the opposite.
+```
+
 ## Pointers vs References
 
 Both references and pointers can alias another variable. The differences:
@@ -168,7 +182,19 @@ Use a reference when the alias will always refer to a valid object and will neve
 
 ## Challenge: swap
 
-Write a function `void swap(int& a, int& b)` that exchanges the values of `a` and `b`. After calling `swap(x, y)`, the caller's `x` and `y` must be swapped. No temporary variable hint is given — figure out the mechanics from what you know about references.
+Write `void swap(int& a, int& b)` that exchanges the values of `a` and `b` through the references, so the caller's variables change.
+
+One more case to get right: `swap(x, x)`, where both references refer to the **same** variable, must leave `x` unchanged. (The well-known XOR trick without a temporary turns `x` into 0 in exactly that case.)
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`a` and `b` are other names for the caller's variables: assigning to them assigns to the originals.
+---
+Use a temporary: `int t = a; a = b; b = t;`. It's correct for every input, including the same variable twice.
+---
+Avoid `a ^= b; b ^= a; a ^= b;`: when `a` and `b` are the same variable, the first step sets it to 0.
+```
 
 ```challenge
 void swap(int& a, int& b) {
@@ -179,16 +205,121 @@ void swap(int& a, int& b) {
 ```test
 int x = 3, y = 7;
 swap(x, y);
-assert x == 7
-assert y == 3
-
-int p = 0, q = 0;
-swap(p, q);
-assert p == 0
-assert q == 0
-
+assert x == 7 && y == 3
 int m = -5, n = 5;
 swap(m, n);
-assert m == 5
-assert n == -5
+assert m == 5 && n == -5
+int same = 42;
+swap(same, same);
+assert same == 42
+int big = 2147483647, small = -2147483647;
+swap(big, small);
+assert big == -2147483647 && small == 2147483647
+```
+
+```solution
+void swap(int& a, int& b) {
+    int t = a;
+    a = b;
+    b = t;
+}
+```
+
+## Challenge: min_max_out
+
+Return two results at once through reference parameters. Write `void minMax(const int arr[], int size, int& minOut, int& maxOut)`:
+
+- Set `minOut` and `maxOut` to the smallest and largest elements.
+- If `size` is 0 there's no answer: leave both outputs exactly as they were.
+- `const int arr[]` promises not to change the array.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Return early when `size == 0`, before touching the outputs.
+---
+Start both from `arr[0]` and walk the rest once, updating whichever applies.
+---
+Work in local variables and assign `minOut` and `maxOut` at the end, or assign them directly: both are fine.
+```
+
+```challenge
+void minMax(const int arr[], int size, int& minOut, int& maxOut) {
+    // TODO
+}
+```
+
+```test
+int values[] = {4, -2, 9, 0, 9};
+int lo = 100, hi = -100;
+minMax(values, 5, lo, hi);
+assert lo == -2 && hi == 9
+int single[] = {7};
+minMax(single, 1, lo, hi);
+assert lo == 7 && hi == 7
+int untouchedLo = 11, untouchedHi = 22;
+minMax(values, 0, untouchedLo, untouchedHi);
+assert untouchedLo == 11 && untouchedHi == 22
+int negatives[] = {-8, -3, -12};
+minMax(negatives, 3, lo, hi);
+assert lo == -12 && hi == -3
+```
+
+```solution
+void minMax(const int arr[], int size, int& minOut, int& maxOut) {
+    if (size == 0) return;
+    int lo = arr[0];
+    int hi = arr[0];
+    for (int i = 1; i < size; i++) {
+        if (arr[i] < lo) lo = arr[i];
+        if (arr[i] > hi) hi = arr[i];
+    }
+    minOut = lo;
+    maxOut = hi;
+}
+```
+
+## Challenge: safe_divide
+
+A function that can fail returns `bool` for success and its results through references. Write `bool safeDivide(int a, int b, int& quotient, int& remainder)`:
+
+- Division by zero is impossible: return `false` and leave both outputs unchanged.
+- One more `int` division overflows: the smallest `int` (`-2147483647 - 1`) divided by `-1` would be 2,147,483,648, one more than the largest `int`. Return `false` for that too.
+- Otherwise set `quotient = a / b` and `remainder = a % b` and return `true`. C++ division truncates toward zero, so `-7 / 2` is `-3` and `-7 % 2` is `-1`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Check the two failure cases first and `return false;` before assigning anything.
+---
+The smallest int: `a == -2147483647 - 1 && b == -1`. (`-2147483648` as a literal is parsed as minus a number too big for `int`.)
+---
+Then assign the outputs and `return true;`.
+```
+
+```challenge
+bool safeDivide(int a, int b, int& quotient, int& remainder) {
+    // TODO
+    return false;
+}
+```
+
+```test
+int q = 0, r = 0;
+assert safeDivide(17, 5, q, r) && q == 3 && r == 2
+assert safeDivide(-7, 2, q, r) && q == -3 && r == -1
+assert safeDivide(7, -2, q, r) && q == -3 && r == 1
+q = 99; r = 98;
+assert !safeDivide(5, 0, q, r) && q == 99 && r == 98
+assert !safeDivide(-2147483647 - 1, -1, q, r) && q == 99 && safeDivide(-2147483647 - 1, 1, q, r) && q == -2147483647 - 1
+```
+
+```solution
+bool safeDivide(int a, int b, int& quotient, int& remainder) {
+    if (b == 0) return false;
+    if (a == -2147483647 - 1 && b == -1) return false;
+    quotient = a / b;
+    remainder = a % b;
+    return true;
+}
 ```
