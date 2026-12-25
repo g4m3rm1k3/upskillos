@@ -1,0 +1,14 @@
+{
+  "level-0.md": {
+    "Challenge: git_three_states": "echo \"console.log('bye')\" > app.js\necho \"todo\" > notes.txt\ngit add notes.txt\ngit status"
+  },
+  "level-2.md": {
+    "Challenge: branch_workflow": "git checkout -b fix/login\necho \"login()\" > app.js\ngit add app.js\ngit commit -m \"Fix login button\"\ngit checkout main\ngit merge fix/login\ngit branch -d fix/login"
+  },
+  "level-5.md": {
+    "Challenge: git_reset": "git commit --amend -m \"Add logout\""
+  },
+  "level-6.md": {
+    "Challenge: find_the_bad_commit": "git bisect start\ngit bisect bad\ngit bisect good v1.0\ncat app.js\ngit bisect bad\ncat app.js\ngit bisect good\ngit bisect reset\ngit revert HEAD~3 --no-edit"
+  }
+}

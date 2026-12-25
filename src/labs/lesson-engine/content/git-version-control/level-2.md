@@ -104,6 +104,13 @@ Prefer fast-forward for small features (use --rebase).
 Merge commits are appropriate for significant features.
 ```
 
+```check
+`main` has no new commits since `fix/login` branched off. What does `git merge fix/login` do on `main`?
+- [x] Moves `main` forward to `fix/login`'s commit: a fast-forward, no merge commit :: There is nothing to combine, so the branch pointer just moves.
+- [ ] Creates a merge commit :: Only when both branches have new commits (or with `--no-ff`).
+- [ ] Refuses until you rebase :: A fast-forward needs nothing extra.
+```
+
 ## Merge conflicts
 
 ```bash
@@ -150,22 +157,75 @@ VSCode and GitHub Desktop show conflicts visually with buttons:
 
 ## Challenge: branch_workflow
 
-Answer questions about branching.
+Fix a bug on its own branch, then bring it into `main`:
 
-```challenge javascript
-const answers = {
-  // What command creates AND switches to a new branch called 'fix/login'?
-  createAndSwitch: '',
-  // What command merges 'feature/auth' into the current branch?
-  merge: '',
-  // What command deletes branch 'old-feature' after merging?
-  deleteBranch: '',
-};
+1. Create and switch to a branch `fix/login`.
+2. Change `app.js` to contain `login()` and commit it with the message `Fix login button`.
+3. Switch back to `main` and merge `fix/login`.
+4. Delete `fix/login`.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them.
+
+```hint
+`git switch -c fix/login` creates the branch and moves to it (`git checkout -b` is the older spelling).
+---
+`git merge fix/login` from `main`; here it is a fast-forward.
+---
+`git branch -d fix/login` deletes it; `-d` refuses if it isn't merged yet.
 ```
 
-```test
-assert answers.createAndSwitch.includes('fix/login')
-assert (answers.createAndSwitch.includes('checkout -b') || answers.createAndSwitch.includes('switch -c'))
-assert answers.merge.includes('merge') && answers.merge.includes('feature/auth')
-assert answers.deleteBranch.includes('branch') && answers.deleteBranch.includes('-d') && answers.deleteBranch.includes('old-feature')
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "console.log('hi')" > app.js
+git add app.js
+git commit -m "Add app"
+```
+
+```solution
+git switch -c fix/login
+echo "login()" > app.js
+git commit -am "Fix login button"
+git switch main
+git merge fix/login
+git branch -d fix/login
+```
+
+## Challenge: resolve_conflict
+
+`main` and `feature` both changed the first line of `title.txt`, differently. Merge `feature` into `main` and resolve the conflict so the file reads `The Dungeon Explorer` (both ideas kept). Finish the merge with the message `Merge feature`.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them.
+
+```hint
+`git merge feature` stops with CONFLICT; `cat title.txt` shows both versions between `<<<<<<<` and `>>>>>>>`.
+---
+Write the resolved text: `echo "The Dungeon Explorer" > title.txt`, then `git add title.txt` to mark it resolved.
+---
+`git commit -m "Merge feature"` creates the merge commit, with both branches as parents.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "Dungeon" > title.txt
+git add title.txt
+git commit -m "Add title"
+git switch -c feature
+echo "Dungeon Explorer" > title.txt
+git commit -am "Longer title"
+git switch main
+echo "The Dungeon" > title.txt
+git commit -am "Add article"
+```
+
+```solution
+git merge feature
+echo "The Dungeon Explorer" > title.txt
+git add title.txt
+git commit -m "Merge feature"
 ```

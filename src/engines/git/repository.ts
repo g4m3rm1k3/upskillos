@@ -564,17 +564,19 @@ export class GitRepository {
     for (const { name, to } of updates) this.remoteBranches[`origin/${name}`] = to
     return updates
   }
-  push(name = this.head, { setUpstream = false, force = false } = {}): { from?: string; to: string } {
+  /** `named`: the remote and branch were given (`git push origin x`), which works without an
+   *  upstream and, as in Git, doesn't set one; only -u does. */
+  push(name = this.head, { setUpstream = false, force = false, named = false } = {}): { from?: string; to: string } {
     const to = this.branches[name]
     if (!to) throw new GitError(`error: src refspec ${name} does not match any`)
-    if (!setUpstream && !this.upstream.has(name)) {
+    if (!setUpstream && !named && !this.upstream.has(name)) {
       throw new GitError(`fatal: The current branch ${name} has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin ${name}`)
     }
     const from = this.server[name] as string | undefined
     if (from && !force && !this.isAncestor(from, to)) {
       throw new GitError(` ! [rejected]        ${name} -> ${name} (fetch first)\nerror: failed to push some refs to 'origin'\nhint: Updates were rejected because the remote contains work that you do not have locally.\nhint: Use 'git pull' before pushing again.`)
     }
-    this.upstream.add(name)
+    if (setUpstream) this.upstream.add(name)
     this.server[name] = to
     this.remoteBranches[`origin/${name}`] = to
     return { from, to }

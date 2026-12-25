@@ -92,6 +92,20 @@ In a code review, focus on:
 
 **CS lens:** A pull request is a **patch** — a description of changes from one state to another. The diff format (unified diff) was standardized in the 1980s. `git diff` output and GitHub PR diffs use the same format. Understanding diff format means you can apply patches manually (`git apply`), read email-based code reviews (used in Linux kernel development), and understand what any automated tool is doing to your code.
 
+```check
+Which pull request title helps a reviewer most?
+- [ ] `Changes` :: The reviewer learns nothing before opening it.
+- [ ] `feature/password-hashing` :: That is the branch name, not what the change does.
+- [x] `Hash passwords with bcrypt before storing them` :: It says what changes and why it matters, in one line.
+```
+
+```check
+What belongs in "How to test" in a pull request description?
+- [x] Steps a reviewer can follow to see it work: "register a user, check the stored password starts with $2b$" :: Something they can repeat and check.
+- [ ] "Tested locally" :: That says it was tested, not how to check it.
+- [ ] The list of files changed :: The diff already shows that.
+```
+
 ## Reviewing code on GitHub
 
 ```text
@@ -127,22 +141,81 @@ Bad review feedback:
 
 ## Challenge: pr_description
 
-Write a good pull request description.
+A pull request starts as a pushed branch. Prepare one for the password-hashing change:
 
-```challenge javascript
-// Context: you added password hashing to the user registration endpoint
-// The change: import bcrypt, hash password before storing, add bcrypt to package.json
+1. Create and switch to `feature/password-hashing`.
+2. Create `hash.js` containing `bcrypt.hash(password)` and commit it as `Hash passwords before storing them`.
+3. Add `bcrypt` to `deps.txt` (it holds `express` now; afterwards it is `express` then `bcrypt` on the next line) and commit it as `Add bcrypt dependency`.
+4. Push the branch with its upstream set, ready for the pull request.
 
-const prDescription = {
-  title: '',      // write a clear PR title
-  whatChanged: '', // describe what changed (1-2 sentences)
-  howToTest: '',   // how a reviewer should verify it works
-};
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them.
+
+```hint
+One commit per idea makes the review easier: the code, then the dependency.
+---
+`echo "bcrypt" >> deps.txt` adds a line to the end of the file.
+---
+`git push -u origin feature/password-hashing`
 ```
 
-```test
-assert prDescription.title.length > 10
-assert prDescription.whatChanged.length > 20
-assert prDescription.howToTest.length > 20
-assert !prDescription.title.toLowerCase().includes('stuff') && !prDescription.title.toLowerCase().includes('changes')
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "console.log('hi')" > app.js
+git add app.js
+git commit -m "Add app"
+echo "express" > deps.txt
+git add deps.txt
+git commit -m "Add deps"
+git push -u origin main
+compare: head branches files staged remote
+```
+
+```solution
+git switch -c feature/password-hashing
+echo "bcrypt.hash(password)" > hash.js
+git add hash.js
+git commit -m "Hash passwords before storing them"
+echo "bcrypt" >> deps.txt
+git commit -am "Add bcrypt dependency"
+git push -u origin feature/password-hashing
+```
+
+## Challenge: respond_to_review
+
+The reviewer asked for the function to be named `hashPassword`. You are on `feature/password-hashing`, already pushed. Change `hash.js` to contain `hashPassword(password)`, commit it as `Rename to hashPassword`, and push, so the pull request updates. Don't rewrite the commits the reviewer has already seen.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them.
+
+```hint
+A new commit on the same branch updates the pull request.
+---
+`git commit -am "Rename to hashPassword"`
+---
+The branch already has an upstream, so plain `git push` is enough; no force needed.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "console.log('hi')" > app.js
+git add app.js
+git commit -m "Add app"
+git push -u origin main
+git switch -c feature/password-hashing
+echo "bcrypt.hash(password)" > hash.js
+git add hash.js
+git commit -m "Hash passwords before storing them"
+git push -u origin feature/password-hashing
+compare: head branches files staged remote
+```
+
+```solution
+echo "hashPassword(password)" > hash.js
+git commit -am "Rename to hashPassword"
+git push
 ```

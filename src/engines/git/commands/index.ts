@@ -13,7 +13,8 @@ import { SERVER } from './server'
 import { fail, isIn, line, lines, type GitCommand } from './shared'
 import { splitWords } from './words'
 
-export type CommandResult = { clear: true } | { clear?: false; lines: Line[] }
+/** `error` is Git's message when it refused a command (the lines show it in red too). */
+export type CommandResult = { clear: true } | { clear?: false; lines: Line[]; error?: string }
 
 const COMMANDS: Record<string, GitCommand> = {
   ...CHANGES, ...HISTORY, ...BRANCHES, ...SERVER, ...INSIDE,
@@ -65,7 +66,7 @@ export function runCommandLine(git: GitRepository, input: string): CommandResult
     } catch (error) {
       if (!(error instanceof GitError)) throw error
       out.push(...lines(error.message, 'red'))
-      break
+      return { lines: out, error: error.message }
     }
   }
   return { lines: out }

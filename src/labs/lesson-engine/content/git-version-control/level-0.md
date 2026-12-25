@@ -74,6 +74,20 @@ This is why git add exists — it's not about "saving", it's about choosing.
 
 **CS lens:** Git uses a **directed acyclic graph** (DAG) to store history. Each commit is a node pointing to its parent commit. A branch is just a pointer to a node. This makes branching and merging O(1) operations — creating a branch is just writing a pointer. Git stores file content as **content-addressable objects** — each file version is stored by the SHA-1 hash of its content. If two files have identical content, Git stores one copy.
 
+```check
+You edit `app.js` and run `git add app.js`. Where is the change now?
+- [ ] Committed to the repository :: Nothing is committed until `git commit`.
+- [x] In the staging area: it will go into the next commit :: `add` copies the file as it is now into the index.
+- [ ] Still only in the working folder :: `add` has moved it into the staging area.
+```
+
+```check
+After `git add app.js`, you edit `app.js` again. What does the next commit contain?
+- [x] The version from when you ran `git add` :: The staging area holds a copy; later edits stay in the working folder until you add again.
+- [ ] The newest version :: Git commits what is staged, not what is on disk.
+- [ ] Nothing, the file changed :: The staged copy is still committed.
+```
+
 ## Installing and configuring Git
 
 ```bash
@@ -113,21 +127,64 @@ These don't have to match your GitHub account, but they typically should.
 
 ## Challenge: git_three_states
 
-Match each git command to its effect.
+The repository has one commit containing `app.js`. Put files into each of the three states:
 
-```challenge javascript
-const gitCommands = {
-  'git add file.js':          '',  // moves file.js to ___
-  'git commit -m "msg"':      '',  // moves staged changes to ___
-  'git status':               '',  // shows files in ___ states
-};
+1. Create `notes.txt` containing `todo` and **stage** it.
+2. Change `app.js` to contain `console.log('bye')` but **don't** stage it.
+3. Don't commit.
+
+Afterwards `notes.txt` is staged, `app.js` is modified but not staged, and the history still has one commit.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them.
+
+```hint
+`echo "todo" > notes.txt` writes a file in this terminal.
+---
+`git add notes.txt` stages it. Leave `app.js` out of `git add`.
+---
+Run `git status` to see the states before you run the tests.
 ```
 
-```test
-assert gitCommands['git add file.js'] !== ''
-assert gitCommands['git commit -m "msg"'] !== ''
-assert gitCommands['git status'] !== ''
-assert gitCommands['git add file.js'].toLowerCase().includes('staging')
-assert gitCommands['git commit -m "msg"'].toLowerCase().includes('repositor')
-assert gitCommands['git status'].toLowerCase().includes('three') || gitCommands['git status'].toLowerCase().includes('all')
+```challenge bash
+# Your commands, one per line:
+```
+
+```test git
+echo "console.log('hi')" > app.js
+git add app.js
+git commit -m "Add app"
+```
+
+```solution
+echo "todo" > notes.txt
+git add notes.txt
+echo "console.log('bye')" > app.js
+```
+
+## Challenge: first_commit
+
+Start a history from nothing: create `readme.md` containing `# Dungeon Explorer`, stage it and commit it with the message `Add readme`.
+
+Your commands run in a practice Git terminal, one per line, in an empty repository. **▶ Run Tests** shows what each command printed, then compares the repository with the answer's.
+
+```hint
+Three steps: write the file, `git add`, `git commit -m "…"`.
+---
+`echo "# Dungeon Explorer" > readme.md`
+---
+`git commit -m "Add readme"`
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+git status
+```
+
+```solution
+echo "# Dungeon Explorer" > readme.md
+git add readme.md
+git commit -m "Add readme"
 ```

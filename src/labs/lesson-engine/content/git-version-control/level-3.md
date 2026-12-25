@@ -79,6 +79,20 @@ Better workflow: always use branches for your work.
 
 **CS lens:** A remote is a **distributed replica** of the repository DAG. `git fetch` downloads new commits (nodes and edges) from the remote. `git push` uploads your local commits to the remote. Neither operation modifies working files — only the `.git/` directory is updated. `git merge origin/main` is the operation that actually updates your working files.
 
+```check
+What is the difference between `git fetch` and `git pull`?
+- [x] `fetch` downloads the server's commits and updates `origin/main`; `pull` does that and then merges into your branch :: Fetch first when you want to look before mixing.
+- [ ] `fetch` uploads, `pull` downloads :: Uploading is `push`.
+- [ ] They are the same command :: `pull` = `fetch` + merge (or rebase).
+```
+
+```check
+Why does the first push of a new branch use `-u` (`--set-upstream`)?
+- [ ] Without it the push fails :: You can push without it; you'd then name the remote and branch every time.
+- [x] It records `origin/feature` as the branch's upstream, so plain `git push` and `git pull` know where to go :: After that, `git status` also tells you how far ahead or behind you are.
+- [ ] It pushes every branch :: That is `--all`.
+```
+
 ## Cloning a repository
 
 ```bash
@@ -116,23 +130,71 @@ After cloning:
 
 ## Challenge: remote_commands
 
-Fill in the correct git commands.
+The repository's `origin` remote is set up, and `main` is already on the server. Share new work:
 
-```challenge javascript
-const commands = {
-  // Push local 'feature/auth' branch to remote 'origin' for the first time:
-  pushNewBranch: '',
-  // Pull latest changes from origin main into current branch:
-  pullMain: '',
-  // Clone a repo from https://github.com/alice/myapp.git:
-  clone: '',
-};
+1. Create and switch to `feature/auth`.
+2. Create `auth.js` containing `login()`, commit it as `Add login`.
+3. Push `feature/auth` to `origin` and set it as the upstream.
+
+The grader also compares the branches on the server.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them.
+
+```hint
+`git switch -c feature/auth`, then the file, `git add`, `git commit`.
+---
+The first push of a new branch: `git push -u origin feature/auth`.
+---
+`git status` afterwards says the branch is up to date with `origin/feature/auth`.
 ```
 
-```test
-assert commands.pushNewBranch.includes('push') && commands.pushNewBranch.includes('origin') && commands.pushNewBranch.includes('feature/auth')
-assert commands.pushNewBranch.includes('-u') || commands.pushNewBranch.includes('--set-upstream')
-assert commands.pullMain.includes('pull') && (commands.pullMain.includes('origin') || commands.pullMain.includes('main'))
-assert commands.clone.includes('clone') && commands.clone.includes('myapp')
-assert commands.clone.includes('github') || commands.clone.includes('.git') || commands.clone.includes('https')
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "console.log('hi')" > app.js
+git add app.js
+git commit -m "Add app"
+git push -u origin main
+compare: head branches files staged remote
+```
+
+```solution
+git switch -c feature/auth
+echo "login()" > auth.js
+git add auth.js
+git commit -m "Add login"
+git push -u origin feature/auth
+```
+
+## Challenge: pull_teammate
+
+A teammate has pushed a commit to `main` on the server since you last looked. Bring it into your local `main`, so your history and files match the server.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them.
+
+```hint
+`git fetch` downloads it; `git log --oneline --all` shows `origin/main` ahead of `main`.
+---
+`git pull` fetches and merges in one step. Here it is a fast-forward.
+---
+Afterwards `team-notes.txt` is in your working folder.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "console.log('hi')" > app.js
+git add app.js
+git commit -m "Add app"
+git push -u origin main
+teammate
+compare: head branches files staged remote
+```
+
+```solution
+git pull
 ```
