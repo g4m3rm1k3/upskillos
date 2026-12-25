@@ -18,23 +18,24 @@ import { stage13 } from './steps/stage13.js'
 import { stage14 } from './steps/stage14.js'
 import { stage15 } from './steps/stage15.js'
 import { stage16 } from './steps/stage16.js'
+import { deeperGeometry, deeperLanguages, deeperLogic, deeperNetworks, deeperOS, deeperProcessor, deeperSpeed } from './steps/deeper.js'
 
 export const FILE = 'codes.js'
 
 export const STAGES = [
   { id: 'stage-0', title: 'Stage 0 · Codes', question: 'How can a meaning travel as a signal?', steps: stage0 },
-  { id: 'stage-1', title: 'Stage 1 · Logic', question: 'How can matter make a decision?', steps: stage1 },
+  { id: 'stage-1', title: 'Stage 1 · Logic', question: 'How can matter make a decision?', steps: [...stage1, ...deeperLogic] },
   { id: 'stage-2', title: 'Stage 2 · Memory', question: 'How can a machine remember?', steps: stage2 },
-  { id: 'stage-2b', title: 'Stage 2 · Processor', question: 'How can a machine follow instructions?', steps: stage3 },
+  { id: 'stage-2b', title: 'Stage 2 · Processor', question: 'How can a machine follow instructions?', steps: [...stage3, ...deeperProcessor] },
   { id: 'stage-3', title: 'Stage 3 · Assembly', question: 'How can text become machine action?', steps: stage4 },
   { id: 'stage-3b', title: 'Stage 3 · A bigger machine', question: 'How can code use lists and call itself back?', steps: stage5 },
-  { id: 'stage-4', title: 'Stage 4 · Languages', question: 'How can a language express ideas the hardware lacks?', steps: stage6 },
-  { id: 'stage-5', title: 'Stage 5 · Speed', question: 'Why are some solutions vastly faster than others?', steps: stage7 },
-  { id: 'stage-6', title: 'Stage 6 · Operating systems', question: 'How can many programs share one machine safely?', steps: stage8 },
+  { id: 'stage-4', title: 'Stage 4 · Languages', question: 'How can a language express ideas the hardware lacks?', steps: [...stage6, ...deeperLanguages] },
+  { id: 'stage-5', title: 'Stage 5 · Speed', question: 'Why are some solutions vastly faster than others?', steps: [...stage7, ...deeperSpeed] },
+  { id: 'stage-6', title: 'Stage 6 · Operating systems', question: 'How can many programs share one machine safely?', steps: [...stage8, ...deeperOS] },
   { id: 'stage-7', title: 'Stage 7 · Storage', question: 'How can data survive crashes and be found fast?', steps: stage9 },
-  { id: 'stage-8', title: 'Stage 8 · Networks', question: 'How do machines talk when messages can be lost?', steps: stage10 },
+  { id: 'stage-8', title: 'Stage 8 · Networks', question: 'How do machines talk when messages can be lost?', steps: [...stage10, ...deeperNetworks] },
   { id: 'stage-9', title: 'Stage 9 · Large systems', question: 'How do many machines act as one service, when some are always failing?', steps: stage11 },
-  { id: 'stage-10', title: 'Stage 10 · Geometry and physics', question: 'How does a computer compute with space and motion?', steps: stage12 },
+  { id: 'stage-10', title: 'Stage 10 · Geometry and physics', question: 'How does a computer compute with space and motion?', steps: [...stage12, ...deeperGeometry] },
   { id: 'stage-11', title: 'Stage 11 · Parallel computing', question: 'How can many processors work at once without corrupting shared data?', steps: stage13 },
   { id: 'stage-12', title: 'Stage 12 · Learning', question: 'How can a program get better from examples instead of being written step by step?', steps: stage14 },
   { id: 'stage-13', title: 'Stage 13 · Products', question: 'How does a program become something people use, without breaking?', steps: stage15 },

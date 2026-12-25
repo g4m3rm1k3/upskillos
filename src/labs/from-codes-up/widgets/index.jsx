@@ -30,8 +30,17 @@ import { BackpropWidget, ClassifyWidget, DescentWidget, FitWidget, NeuronWidget,
 import { ReducerWidget, SaveWidget, ScreenWidget, ShrinkWidget, SoakWidget, UndoWidget } from './Products.jsx'
 import { BenchWidget, ClaimWidget, CrossoverWidget, InventWidget, PermutationWidget, SynthWidget } from './Invention.jsx'
 import { DLatchWidget, FeedbackWidget, FlipFlopWidget, SrLatchWidget } from './Memory.jsx'
+import { CacheWidget, ClockSpeedWidget, CmosWidget, FloatWidget, HammingWidget, MachinesWidget, PixelsWidget, VirtualWidget } from './Deeper.jsx'
 
 export const WIDGETS = {
+  cmos: CmosWidget,
+  clockspeed: ClockSpeedWidget,
+  machines: MachinesWidget,
+  cache: CacheWidget,
+  virtual: VirtualWidget,
+  hamming: HammingWidget,
+  float: FloatWidget,
+  pixels: PixelsWidget,
   lamp: LampWidget,
   morse: MorseWidget,
   braille: BrailleWidget,

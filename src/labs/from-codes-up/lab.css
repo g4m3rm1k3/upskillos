@@ -1122,3 +1122,71 @@ table.fcu-hl { border-radius: 0; }
 .fcu-m-lamps span:nth-child(5n) { margin-right: 7px; }
 .fcu-m-lamps span { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--app-line); }
 .fcu-m-lamps span.on { background: var(--accent); border-color: var(--accent); }
+
+/* ── Going deeper widgets (widgets/Deeper.jsx) ── */
+.fcu-d-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 10px; }
+.fcu-lab .fcu-d-bit { display: inline-flex; flex-direction: column; align-items: center; min-width: 40px; padding: 2px 8px 4px; font: 700 16px var(--mono); }
+.fcu-lab .fcu-d-bit small { font: 11px var(--mono); color: var(--app-muted); }
+.fcu-lab .fcu-d-bit[aria-pressed="true"] { background: var(--accent); color: var(--app-on-accent); border-color: var(--accent); }
+.fcu-lab .fcu-d-bit[aria-pressed="true"] small { color: inherit; }
+.fcu-d-cmos { max-width: 420px; }
+.fcu-d-sw line { stroke: var(--app-text); stroke-width: 2; stroke-linecap: round; }
+.fcu-d-sw .fcu-d-blade { stroke: var(--app-muted); stroke-width: 3; }
+.fcu-d-sw.on .fcu-d-blade, .fcu-d-sw.on line { stroke: var(--data); }
+.fcu-d-bubble { fill: var(--app-panel); stroke: var(--app-text); stroke-width: 1.5; }
+.fcu-d-rail { stroke: var(--app-text); stroke-width: 4; stroke-linecap: round; }
+.fcu-d-rail.live { stroke: var(--data); }
+.fcu-d-node { fill: var(--app-text); }
+.fcu-d-node.v1 { fill: var(--accent); } .fcu-d-node.vshort, .fcu-d-node.vfloat { fill: var(--refuse); }
+.fcu-d-out { font: 700 13px var(--mono); fill: var(--app-text); }
+.fcu-d-out.v1 { fill: var(--accent); } .fcu-d-out.vshort, .fcu-d-out.vfloat { fill: var(--refuse); }
+.fcu-d-settle { stroke: none; rx: 2; }
+.fcu-d-settle.ok { fill: color-mix(in srgb, var(--done) 60%, transparent); }
+.fcu-d-settle.late { fill: color-mix(in srgb, var(--refuse) 65%, transparent); }
+.fcu-d-crit text { fill: var(--accent) !important; font-weight: 700; }
+.fcu-d-crit rect { stroke: var(--accent); stroke-width: 1.5; }
+.fcu-d-deadline { stroke: var(--check); stroke-width: 2; stroke-dasharray: 5 4; }
+.fcu-d-edge path { fill: none; stroke: var(--app-line); stroke-width: 2; }
+.fcu-d-edge.now path { stroke: var(--accent); stroke-width: 3; }
+.fcu-d-state { fill: var(--app-panel); stroke: var(--app-text); stroke-width: 2; }
+.fcu-d-state.now { fill: color-mix(in srgb, var(--accent) 30%, var(--app-panel)); stroke: var(--accent); }
+.fcu-d-state.inner { fill: none; stroke-width: 1.5; }
+.fcu-schematic .fcu-d-state + text, .fcu-schematic g > text:not([class]) { fill: var(--app-text); font: 700 13px var(--mono); }
+.fcu-d-tape { display: flex; flex-wrap: wrap; gap: 3px; margin: 6px 0; font: 700 16px var(--mono); }
+.fcu-d-tape span { min-width: 26px; padding: 4px 0; text-align: center; border: 1px solid var(--app-line); border-radius: 4px; background: var(--app-panel); }
+.fcu-d-tape span.read { color: var(--app-muted); }
+.fcu-d-tape span.now { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--app-panel)); box-shadow: 0 3px 0 var(--accent); }
+.fcu-d-tape.big span { min-width: 32px; font-size: 18px; }
+.fcu-d-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; max-width: 340px; }
+.fcu-d-grid span { padding: 4px 0; text-align: center; font: 11px var(--mono); border-radius: 4px; border: 1px solid var(--app-line); color: var(--app-muted); }
+.fcu-d-grid span.hit { background: color-mix(in srgb, var(--done) 30%, var(--app-panel)); color: var(--app-text); }
+.fcu-d-grid span.miss { background: color-mix(in srgb, var(--refuse) 30%, var(--app-panel)); color: var(--app-text); }
+.fcu-d-grid span.now { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fcu-d-addr { display: flex; gap: 2px; font: 700 22px var(--mono); margin: 4px 0; }
+.fcu-d-addr span { padding: 2px 8px; border-radius: 6px; }
+.fcu-d-addr .page { background: color-mix(in srgb, var(--accent) 25%, var(--app-panel)); }
+.fcu-d-addr .off { background: color-mix(in srgb, var(--data) 20%, var(--app-panel)); }
+.fcu-d-frames { display: grid; gap: 3px; font: 12px var(--mono); }
+.fcu-d-frames div { display: flex; gap: 8px; align-items: center; padding: 4px 8px; border-radius: 5px; border: 1px solid var(--app-line); }
+.fcu-d-frames div span { margin-left: auto; color: var(--app-muted); }
+.fcu-d-frames div.a { background: color-mix(in srgb, var(--data) 16%, var(--app-panel)); }
+.fcu-d-frames div.b { background: color-mix(in srgb, var(--check) 16%, var(--app-panel)); }
+.fcu-d-frames div.now { outline: 2px solid var(--accent); }
+.fcu-d-word { display: flex; gap: 4px; flex-wrap: wrap; }
+.fcu-lab .fcu-d-word button { display: inline-flex; flex-direction: column; align-items: center; min-width: 32px; padding: 2px 4px 4px; font: 700 17px var(--mono); }
+.fcu-lab .fcu-d-word button small { font: 10px var(--mono); color: var(--app-muted); }
+.fcu-lab .fcu-d-word button.check { border-style: dashed; }
+.fcu-lab .fcu-d-word button.flipped { background: var(--refuse); color: var(--app-on-accent); border-color: var(--refuse); }
+.fcu-d-group { fill: color-mix(in srgb, var(--data) 7%, transparent); stroke: var(--data); stroke-width: 2; }
+.fcu-d-group.fail { fill: color-mix(in srgb, var(--refuse) 12%, transparent); stroke: var(--refuse); stroke-width: 3; }
+.fcu-d-pos { font: 700 18px var(--mono); fill: var(--app-text); }
+.fcu-d-culprit .fcu-d-pos { fill: var(--refuse); font-size: 22px; }
+.fcu-d-tick { stroke: var(--app-muted); stroke-width: 1.5; }
+.fcu-d-tick.now { stroke: var(--accent); stroke-width: 3; }
+.fcu-d-want { fill: var(--data); }
+.fcu-d-pixels { display: grid; gap: 1px; max-width: 520px; background: var(--app-line); border: 1px solid var(--app-line); }
+.fcu-d-pixels span { aspect-ratio: 1; background: var(--app-panel); }
+.fcu-d-pixels span.on { background: var(--data); }
+.fcu-d-pixels span.now { background: var(--accent); }
+.fcu-d-contact { fill: var(--app-panel); stroke: var(--app-text); stroke-width: 1.5; }
+.fcu-d-sw.on .fcu-d-contact { stroke: var(--data); fill: var(--data); }

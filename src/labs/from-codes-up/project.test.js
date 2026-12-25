@@ -7,9 +7,9 @@ const squash = t => t.replace(/\s+/g, '')
 
 describe('the project files', () => {
   it('every lesson writes into its stage file, and the reference never fails the checks on files', () => {
-    for (const k of [0, 10, 40, 97]) expect(checkFiles(referenceFiles(k))).toEqual([])
+    for (const k of [0, 10, 40, STEPS.length - 1]) expect(checkFiles(referenceFiles(k))).toEqual([])
     expect(fileOf(STEPS[0])).toBe('signals.js')
-    expect(fileOf(STEPS[97])).toBe('invention.js')
+    expect(fileOf(STEPS.at(-1))).toBe('invention.js')
   })
 
   it('splitting an old codes.js puts every lesson\'s code back in its own file, in order', () => {
@@ -21,7 +21,7 @@ describe('the project files', () => {
   })
 
   it('the joined files pass the same checks as the one file did', () => {
-    for (const k of [5, 30, 60, 97]) {
+    for (const k of [5, 30, 60, STEPS.length - 1]) {
       const { source, error } = joinFiles(referenceFiles(k))
       expect(error).toBeUndefined()
       const step = STEPS[k], results = runDirect(source, step.checks.map(c => c.call))
@@ -45,7 +45,7 @@ describe('the project files', () => {
   })
 
   it('maps which file uses which, and lower layers never use higher ones in the reference', () => {
-    const { uses } = projectMap(referenceFiles(97))
+    const { uses } = projectMap(referenceFiles(STEPS.length - 1))
     expect(Object.keys(uses['logic.js'])).toContain('signals.js')
     const order = FILES.map(f => f.name)
     for (const [file, from] of Object.entries(uses)) for (const other of Object.keys(from)) expect(order.indexOf(other), `${file} uses ${other}`).toBeLessThan(order.indexOf(file))
