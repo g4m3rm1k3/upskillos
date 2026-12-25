@@ -146,6 +146,20 @@ app.get('/api/dashboard/:userId', async (req, res) => {
 
 **CS lens:** The optimisation applied three separate transformations: (1) memoisation (user cache), (2) parallelisation (simultaneous queries), and (3) batch processing (N+1 → 1 query). Each addresses a different aspect of the performance model. Together they reduce the execution time from 320ms to 25ms — a 12.8× speedup. This is Amdahl's Law in action: the bottleneck (N+1 at 78% of time) was eliminated first, producing most of the speedup. The remaining 22% (user and order queries) was further reduced by caching and parallelisation.
 
+```check
+Average response time is 80 ms, but users complain the app is slow. What should you look at?
+- [x] The tail: p95 and p99. A few very slow requests barely move the average but are what users notice :: A user making 20 requests per page hits the p95 on most page loads.
+- [ ] Nothing; 80 ms is fast :: The average hides the slow requests.
+- [ ] The fastest requests :: They're not the ones causing complaints.
+```
+
+```check
+What is the right order for a performance fix?
+- [ ] Optimise everything that looks slow, then measure :: Most of that work won't matter.
+- [x] Measure, find the biggest bottleneck, fix only that, measure again :: The next bottleneck is often somewhere else entirely.
+- [ ] Rewrite in a faster language :: The bottleneck is usually I/O or an algorithm, which a rewrite keeps.
+```
+
 ## Performance anti-patterns
 
 ```text
@@ -185,60 +199,187 @@ ANTI-PATTERN: INFINITE CACHE TTL
 
 ## Challenge: optimise_user_stats
 
-Implement an optimised user statistics function.
+Write `getUserStats(userIds, db, cache)`, returning `{ [userId]: { name, email, orderCount, totalSpent, averageOrderValue } }`.
 
-```challenge
+- Check the cache first (`cache.get('stats:' + id)`); only ids that miss go to the database.
+- Load the missing users with **one** `db.queryUsers(ids)` and their orders with **one** `db.queryOrdersByUser(ids)` (orders carry `user_id`), started **at the same time**.
+- A user with no orders has `orderCount: 0`, `totalSpent: 0` and `averageOrderValue: 0`, not `NaN`.
+- Cache each computed result under `'stats:' + id`. An id the database doesn't know is left out of the result and not cached.
+- If every id was cached, make no database calls at all.
+
+Each database call takes 30 ms in the tests.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Split the ids into cached results and a `missing` list first. If `missing` is empty, return.
+---
+`Promise.all([db.queryUsers(missing), db.queryOrdersByUser(missing)])` runs both at once. Group the orders by `user_id` in one pass with a `Map`.
+---
+`averageOrderValue: orders.length ? totalSpent / orders.length : 0`.
+```
+
+```challenge javascript
 async function getUserStats(userIds, db, cache) {
-  // userIds: string[]
-  // db: object with:
-  //   queryUsers(ids): returns { id, name, email }[]
-  //   queryOrdersByUser(ids): returns { id, user_id, total, status }[]
-  // cache: object with get(key)/set(key, value) interface
-  //
-  // For each userId:
-  //   1. Check cache for 'stats:' + userId
-  //   2. If cache miss: compute stats from db results
-  //   3. Cache the computed stats
-  //
-  // Return: { [userId]: { name, email, orderCount, totalSpent, averageOrderValue } }
-  //
-  // EFFICIENCY REQUIREMENTS:
-  //   - Load ALL users in ONE db.queryUsers() call
-  //   - Load ALL orders in ONE db.queryOrdersByUser() call
-  //   - Both loads should happen in PARALLEL
-  //   - Skip db calls for users already in cache
+  // cache first, then two parallel queries for the rest
 }
 ```
 
 ```test
-const dbCalls = { users: [], orders: [] }
-const db = {
-  queryUsers: async (ids) => { dbCalls.users.push(ids); return ids.map(id => ({ id, name: 'User' + id, email: id + '@test.com' })) },
-  queryOrdersByUser: async (ids) => { dbCalls.orders.push(ids); return [
-    { id: 'o1', user_id: '1', total: 100, status: 'completed' },
-    { id: 'o2', user_id: '1', total: 50,  status: 'completed' },
-    { id: 'o3', user_id: '2', total: 200, status: 'pending'   },
-  ]}
-}
-
+const calls = { users: [], orders: [] }
+const delay = () => new Promise((resolve) => setTimeout(resolve, 30))
+const db = { queryUsers: async (ids) => { calls.users.push(ids); await delay(); return ids.filter((id) => id !== '9').map((id) => ({ id, name: 'User' + id, email: id + '@test.com' })) }, queryOrdersByUser: async (ids) => { calls.orders.push(ids); await delay(); return [{ id: 'o1', user_id: '1', total: 100 }, { id: 'o2', user_id: '1', total: 50 }, { id: 'o3', user_id: '2', total: 200 }].filter((o) => ids.some((id) => id === o.user_id)) } }
 const store = new Map()
-const cache = { get: k => store.get(k), set: (k,v) => store.set(k,v) }
-
+const cache = { get: (k) => store.get(k), set: (k, v) => store.set(k, v) }
+const started = Date.now()
 const stats = await getUserStats(['1', '2', '3'], db, cache)
-
-assert stats['1'].orderCount === 2 && stats['1'].totalSpent === 150 && Math.abs(stats['1'].averageOrderValue - 75) < 0.01
-assert stats['2'].orderCount === 1 && stats['2'].totalSpent === 200
-assert stats['3'].orderCount === 0 && stats['3'].totalSpent === 0
-
-// Only ONE db call each, in parallel — not one call per user
-assert dbCalls.users.length === 1 && dbCalls.orders.length === 1
-
-// Results cached
-assert store.has('stats:1') && store.has('stats:2')
-
-// Second call: use cache (no new db calls)
-dbCalls.users.length = 0
-dbCalls.orders.length = 0
+const elapsed = Date.now() - started
+assert stats['1'].orderCount === 2 && stats['1'].totalSpent === 150 && stats['1'].averageOrderValue === 75 && stats['1'].name === 'User1'
+assert stats['3'].orderCount === 0 && stats['3'].totalSpent === 0 && stats['3'].averageOrderValue === 0
+assert calls.users.length === 1 && calls.orders.length === 1 && elapsed < 55
+assert store.has('stats:1') && store.get('stats:2').totalSpent === 200
+calls.users.length = 0; calls.orders.length = 0
+const again = await getUserStats(['1', '4', '9'], db, cache)
+assert calls.users[0].join() === '4,9' && calls.orders[0].join() === '4,9' && again['1'].totalSpent === 150 && again['4'].orderCount === 0 && !('9' in again) && !store.has('stats:9')
+calls.users.length = 0; calls.orders.length = 0
 await getUserStats(['1', '2'], db, cache)
-assert dbCalls.users.length === 0 && dbCalls.orders.length === 0
+assert calls.users.length === 0 && calls.orders.length === 0
+```
+
+```solution
+async function getUserStats(userIds, db, cache) {
+  const result = {}
+  const missing = []
+  for (const id of userIds) {
+    const cached = cache.get(`stats:${id}`)
+    if (cached) result[id] = cached
+    else missing.push(id)
+  }
+  if (missing.length === 0) return result
+
+  const [users, orders] = await Promise.all([db.queryUsers(missing), db.queryOrdersByUser(missing)])
+  const ordersByUser = new Map(missing.map((id) => [id, []]))
+  for (const order of orders) ordersByUser.get(order.user_id)?.push(order)
+
+  for (const user of users) {
+    const own = ordersByUser.get(user.id) ?? []
+    const totalSpent = own.reduce((sum, order) => sum + order.total, 0)
+    const stats = {
+      name: user.name,
+      email: user.email,
+      orderCount: own.length,
+      totalSpent,
+      averageOrderValue: own.length ? totalSpent / own.length : 0,
+    }
+    cache.set(`stats:${user.id}`, stats)
+    result[user.id] = stats
+  }
+  return result
+}
+```
+
+## Challenge: latency_percentiles
+
+Write `percentiles(values, ps)`, the numbers a performance dashboard shows. It returns an object like `{ p50, p95, p99 }` for the percentiles in `ps` (default `[50, 95, 99]`).
+
+Use the **nearest-rank** method: sort the values numerically; the p-th percentile is the value at rank `ceil(p / 100 * n)` (ranks count from 1), and `p0` is the smallest value.
+
+- Don't change the array you were given.
+- An empty array throws `Error('no values')`.
+
+In the first test, 95 requests take 20 ms and 5 are slow. The p95 is still 20 ms and the p99 is 1200 ms: five slow requests in a hundred, invisible in the median.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`const sorted = [...values].sort((a, b) => a - b)`: copy, then sort numerically (the default sort puts 100 before 9).
+---
+Rank: `Math.max(1, Math.ceil((p / 100) * sorted.length))`, then `sorted[rank - 1]`.
+---
+`Object.fromEntries(ps.map((p) => [`p${p}`, ...]))` builds the result.
+```
+
+```challenge javascript
+function percentiles(values, ps = [50, 95, 99]) {
+  // nearest-rank percentiles, e.g. { p50, p95, p99 }
+}
+```
+
+```test
+const latencies = [...Array.from({ length: 95 }, () => 20), 30, 40, 900, 1200, 3000]
+const result = percentiles(latencies)
+assert result.p50 === 20 && result.p95 === 20 && result.p99 === 1200
+const small = percentiles([5, 1, 4, 2, 3], [0, 20, 50, 100])
+assert small.p0 === 1 && small.p20 === 1 && small.p50 === 3 && small.p100 === 5
+const input = [3, 1, 2]
+percentiles(input)
+assert input.join() === '3,1,2' && percentiles([10, 9, 100], [50]).p50 === 10
+let threw = ''
+try { percentiles([]) } catch (error) { threw = error.message }
+assert threw === 'no values' && Object.keys(percentiles([1])).join() === 'p50,p95,p99'
+```
+
+```solution
+function percentiles(values, ps = [50, 95, 99]) {
+  if (values.length === 0) throw new Error('no values')
+  const sorted = [...values].sort((a, b) => a - b)
+  const at = (p) => sorted[Math.max(1, Math.ceil((p / 100) * sorted.length)) - 1]
+  return Object.fromEntries(ps.map((p) => [`p${p}`, at(p)]))
+}
+```
+
+## Challenge: profile_summary
+
+A sampling profiler records the call stack every few milliseconds; a flame graph is drawn from those samples. Write the summary behind it: `summarizeProfile(samples, intervalMs = 1)`.
+
+Each sample is a stack from outermost to innermost, like `['main', 'handleRequest', 'parseJson']`. For each function:
+
+- `self`: time spent **in** it, the samples where it's the innermost frame, times `intervalMs`;
+- `total`: time spent in it **or anything it called**, the samples that contain it anywhere. A recursive function appearing three times in one sample counts once.
+
+Return `[{ name, self, total }]` sorted by `self` (largest first), then `total` (largest first), then name. Skip empty samples. Self time is where to optimise; a function with a large total and no self time is just on the path.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep a `Map` from name to `{ name, self, total }`.
+---
+For each sample: add `intervalMs` to `total` for each name in `new Set(stack)` (the `Set` removes recursion's repeats), and to `self` for `stack[stack.length - 1]`.
+---
+Sort with `(a, b) => b.self - a.self || b.total - a.total || a.name.localeCompare(b.name)`.
+```
+
+```challenge javascript
+function summarizeProfile(samples, intervalMs = 1) {
+  // [{ name, self, total }], sorted
+}
+```
+
+```test
+const samples = [['main', 'handleRequest', 'parseJson'], ['main', 'handleRequest', 'parseJson'], ['main', 'handleRequest', 'render', 'formatDate'], ['main', 'handleRequest', 'render'], ['main', 'gc'], ['main', 'fib', 'fib', 'fib']]
+const profile = summarizeProfile(samples, 10)
+const byName = Object.fromEntries(profile.map((f) => [f.name, f]))
+assert profile[0].name === 'parseJson' && profile[0].self === 20 && profile[0].total === 20
+assert byName.main.self === 0 && byName.main.total === 60 && byName.handleRequest.total === 40 && byName.handleRequest.self === 0
+assert byName.render.self === 10 && byName.render.total === 20 && byName.fib.total === 10 && byName.fib.self === 10
+assert profile.map((f) => f.name).join() === 'parseJson,render,fib,formatDate,gc,main,handleRequest'
+assert summarizeProfile([[]]).length === 0 && summarizeProfile([['a']]).map((f) => f.self).join() === '1'
+```
+
+```solution
+function summarizeProfile(samples, intervalMs = 1) {
+  const stats = new Map()
+  const entryFor = (name) => {
+    if (!stats.has(name)) stats.set(name, { name, self: 0, total: 0 })
+    return stats.get(name)
+  }
+
+  for (const stack of samples) {
+    if (stack.length === 0) continue
+    for (const name of new Set(stack)) entryFor(name).total += intervalMs
+    entryFor(stack[stack.length - 1]).self += intervalMs
+  }
+
+  return [...stats.values()].sort((a, b) => b.self - a.self || b.total - a.total || a.name.localeCompare(b.name))
+}
 ```

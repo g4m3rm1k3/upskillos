@@ -128,6 +128,20 @@ EXPLAIN KEY TERMS:
     → Usually the database chooses this automatically when beneficial.
 ```
 
+```check
+A page lists 50 posts and their authors, loading each author with its own query. How many queries run?
+- [ ] 1 :: That's what a join or a batched load would do.
+- [ ] 2 :: That's the batched version: posts, then all authors in one query.
+- [x] 51 :: One for the posts plus one per post: the N+1 problem. Each query is fast; the round trips add up.
+```
+
+```check
+`EXPLAIN` shows `Seq Scan on orders` for `WHERE user_id = 42` on a large table. What does it mean?
+- [x] The database reads every row to find the matching ones; an index on `user_id` would let it jump to them :: Cost grows with the table size instead of with the number of matches.
+- [ ] The query is cached :: A plan says how rows are found, not whether results are cached.
+- [ ] The table is sorted by `user_id` :: A sequential scan says nothing about order.
+```
+
 ## Index design
 
 ```sql
@@ -225,43 +239,217 @@ const [user1, user2, user3] = await Promise.all([
 
 ## Challenge: batch_loader
 
-Implement a DataLoader that batches key lookups within the same event loop tick.
+Write `createBatchLoader(batchFn, { maxBatchSize })`, the DataLoader pattern. It returns `load(key)`, which returns a promise.
 
-```challenge
-function createBatchLoader(batchFn) {
-  // batchFn: async (keys: string[]) → values[] (same order and length as keys)
-  //
-  // Returns: async load(key) function
-  //   Multiple calls to load() within the same microtask tick are collected.
-  //   After the current synchronous code finishes, batchFn is called ONCE with all keys.
-  //   Each load(key) Promise resolves with the corresponding value from batchFn's result.
-  //   Duplicate keys: batchFn is called with deduplicated keys;
-  //                   both callers receive the same value.
+- Every `load` call made in the same tick is collected, and `batchFn(keys)` runs once after the current code finishes, with each key **once**.
+- `batchFn` resolves to values in the same order as the keys. A value that's an `Error` rejects only that key's promise.
+- `load` remembers keys it has loaded: loading the same key again returns the same promise, with no new batch. A key that failed is forgotten, so loading it again retries.
+- If `batchFn` rejects, or returns the wrong number of values, every promise in that batch rejects; the wrong-count error is `Error('batchFn returned 1 values for 2 keys')`.
+- Batches hold at most `maxBatchSize` keys (default: no limit).
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep a queue of `{ key, resolve, reject }`. When the first item joins an empty queue, schedule the flush with `queueMicrotask(flush)`: it runs right after the current synchronous code.
+---
+A `Map` from key to promise does both the deduplication and the remembering. Delete the key from it when its promise rejects.
+---
+`flush` takes the whole queue, splits it into slices of `maxBatchSize`, and for each slice awaits `batchFn(keys)` and settles each item, or rejects them all in the `catch`.
+```
+
+```challenge javascript
+function createBatchLoader(batchFn, { maxBatchSize = Infinity } = {}) {
+  // return load(key)
 }
 ```
 
 ```test
-const batchLog = []
+const batches = []
+const loader = createBatchLoader(async (keys) => { batches.push([...keys]); return keys.map((k) => (k === 'missing' ? new Error(`no item ${k}`) : { id: k })) }, { maxBatchSize: 3 })
+const items = await Promise.all(['1', '2', '1', '3'].map((k) => loader(k)))
+assert batches.length === 1 && batches[0].join() === '1,2,3' && items[0] === items[2] && items[3].id === '3'
+await loader('1')
+assert batches.length === 1
+batches.length = 0
+await Promise.all(['a', 'b', 'c', 'd', 'e'].map((k) => loader(k)))
+assert batches.map((b) => b.join('')).join('|') === 'abc|de'
+batches.length = 0
+const outcome = await Promise.allSettled([loader('missing'), loader('ok')])
+await loader('missing').catch(() => {})
+assert outcome[0].status === 'rejected' && outcome[0].reason.message === 'no item missing' && outcome[1].value.id === 'ok' && batches.length === 2
+const broken = createBatchLoader(async (keys) => keys.slice(1))
+const brokenResults = await Promise.allSettled([broken('x'), broken('y')])
+assert brokenResults.every((r) => r.status === 'rejected') && brokenResults[0].reason.message === 'batchFn returned 1 values for 2 keys'
+const failing = createBatchLoader(async () => { throw new Error('db down') })
+const failed = await Promise.allSettled([failing('p'), failing('q')])
+assert failed.every((r) => r.status === 'rejected' && r.reason.message === 'db down')
+```
 
-const loadItem = createBatchLoader(async (keys) => {
-  batchLog.push([...keys])   // record what was batched
-  return keys.map(k => ({ id: k, name: 'item-' + k }))
-})
+```solution
+function createBatchLoader(batchFn, { maxBatchSize = Infinity } = {}) {
+  const loaded = new Map()
+  let queue = []
 
-// All three called before any microtask runs → batched into ONE call
-const [a, b, c] = await Promise.all([loadItem('1'), loadItem('2'), loadItem('3')])
-assert a.name === 'item-1' && b.name === 'item-2' && c.name === 'item-3'
-assert batchLog.length === 1 && batchLog[0].length === 3
+  async function dispatch(batch) {
+    const keys = batch.map((item) => item.key)
+    try {
+      const values = await batchFn(keys)
+      if (!Array.isArray(values) || values.length !== keys.length) {
+        throw new Error(`batchFn returned ${values?.length} values for ${keys.length} keys`)
+      }
+      batch.forEach((item, i) => (values[i] instanceof Error ? item.reject(values[i]) : item.resolve(values[i])))
+    } catch (error) {
+      batch.forEach((item) => item.reject(error))
+    }
+  }
 
-// Duplicate keys should not cause duplicate batch entries
-batchLog.length = 0
-const [d, e] = await Promise.all([loadItem('x'), loadItem('x')])
-assert d.name === 'item-x' && e.name === 'item-x'
-assert batchLog[0].filter(k => k === 'x').length === 1   // deduplicated
+  function flush() {
+    const pending = queue
+    queue = []
+    for (let i = 0; i < pending.length; i += maxBatchSize) dispatch(pending.slice(i, i + maxBatchSize))
+  }
 
-// Sequential awaits → separate batch calls, one per tick
-batchLog.length = 0
-await loadItem('p')
-await loadItem('q')
-assert batchLog.length === 2
+  return function load(key) {
+    if (loaded.has(key)) return loaded.get(key)
+    const promise = new Promise((resolve, reject) => {
+      queue.push({
+        key,
+        resolve,
+        reject: (error) => {
+          loaded.delete(key)
+          reject(error)
+        },
+      })
+      if (queue.length === 1) queueMicrotask(flush)
+    })
+    loaded.set(key, promise)
+    return promise
+  }
+}
+```
+
+## Challenge: fix_n_plus_one
+
+This runs one query per user:
+
+```text
+const users = await db.users.findMany(userIds)
+for (const user of users) user.orders = await db.orders.findByUser(user.id)
+```
+
+Write `loadUsersWithOrders(userIds, db)` with **two** queries, started at the same time: `db.users.findMany(ids)` and `db.orders.findByUserIds(ids)` (all orders for those users, each with a `userId`). Then join them in memory.
+
+- Return the users in the order of `userIds` (the database returns them in any order), each with an `orders` array (empty if none).
+- Ids with no user in the database are left out.
+
+The tests count the queries and time them: each takes 30 ms.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`const [users, orders] = await Promise.all([db.users.findMany(userIds), db.orders.findByUserIds(userIds)])`.
+---
+Group the orders once: a `Map` from user id to an array, filled in one pass over the orders. Filtering all orders for each user would be a nested loop again.
+---
+Build a `Map` of users by id, then `userIds.filter((id) => usersById.has(id)).map((id) => ({ ...usersById.get(id), orders: ordersByUser.get(id) }))`.
+```
+
+```challenge javascript
+async function loadUsersWithOrders(userIds, db) {
+  // two queries in parallel, joined in memory
+}
+```
+
+```test
+const queries = []
+const delay = () => new Promise((resolve) => setTimeout(resolve, 30))
+const db = { users: { findMany: async (ids) => { queries.push('users'); await delay(); return ids.filter((id) => id !== 'ghost').reverse().map((id) => ({ id, name: `User ${id}` })) } }, orders: { findByUserIds: async () => { queries.push('orders'); await delay(); return [{ id: 'o1', userId: 'u2', total: 5 }, { id: 'o2', userId: 'u1', total: 7 }, { id: 'o3', userId: 'u2', total: 9 }] } } }
+const started = Date.now()
+const result = await loadUsersWithOrders(['u1', 'u2', 'u3', 'ghost'], db)
+const elapsed = Date.now() - started
+assert queries.length === 2 && elapsed < 55
+assert result.map((user) => user.id).join() === 'u1,u2,u3'
+assert result[1].orders.map((order) => order.id).join() === 'o1,o3' && result[0].orders.length === 1 && result[2].orders.length === 0
+assert result[0].name === 'User u1' && Array.isArray(result[2].orders)
+```
+
+```solution
+async function loadUsersWithOrders(userIds, db) {
+  const [users, orders] = await Promise.all([
+    db.users.findMany(userIds),
+    db.orders.findByUserIds(userIds),
+  ])
+
+  const ordersByUser = new Map(userIds.map((id) => [id, []]))
+  for (const order of orders) ordersByUser.get(order.userId)?.push(order)
+
+  const usersById = new Map(users.map((user) => [user.id, user]))
+  return userIds
+    .filter((id) => usersById.has(id))
+    .map((id) => ({ ...usersById.get(id), orders: ordersByUser.get(id) }))
+}
+```
+
+## Challenge: index_choice
+
+A composite index on `(user_id, status, created_at)` is sorted by `user_id`, then `status`, then `created_at`, like a phone book sorted by surname then first name. It only helps a query from its **leftmost** column onward. Write the planner's choice: `bestIndex(query, indexes)`.
+
+`query` is `{ equals: [...columns], orderBy }` (`orderBy` optional); each index is an array of column names. For one index:
+
+- `columnsUsed`: how many of its leading columns the query filters with `equals`, counting from the first and stopping at the first one it doesn't filter.
+- `sortsForFree`: the column right after those is the query's `orderBy`, so rows come out already sorted.
+
+Return `{ index, columnsUsed, sortsForFree }` for the best index: most `columnsUsed`, then `sortsForFree`, then the earliest in the list. An index with no used columns that doesn't sort for free can't help. If none can, return `null`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Count the prefix: `let used = 0; while (used < index.length && query.equals.includes(index[used])) used++`.
+---
+`sortsForFree` is `query.orderBy !== undefined && index[used] === query.orderBy`.
+---
+Keep the best candidate; replace it only when the new one has more columns, or the same number and sorts for free when the best doesn't.
+```
+
+```challenge javascript
+function bestIndex(query, indexes) {
+  // { index, columnsUsed, sortsForFree } or null
+}
+```
+
+```test
+const indexes = [['status'], ['user_id', 'created_at'], ['user_id', 'status', 'created_at'], ['created_at']]
+const best = bestIndex({ equals: ['user_id', 'status'], orderBy: 'created_at' }, indexes)
+assert best.index === indexes[2] && best.columnsUsed === 2 && best.sortsForFree === true
+assert bestIndex({ equals: ['status'] }, [['user_id', 'status']]) === null
+const byUser = bestIndex({ equals: ['user_id'], orderBy: 'created_at' }, indexes)
+assert byUser.index === indexes[1] && byUser.columnsUsed === 1 && byUser.sortsForFree === true
+const sortOnly = bestIndex({ equals: ['email'], orderBy: 'created_at' }, indexes)
+assert sortOnly.index === indexes[3] && sortOnly.columnsUsed === 0 && sortOnly.sortsForFree === true
+assert bestIndex({ equals: ['status', 'user_id'] }, [['user_id', 'created_at', 'status']]).columnsUsed === 1 && bestIndex({ equals: ['status'] }, indexes).index === indexes[0] && bestIndex({ equals: ['user_id'], orderBy: 'created_at' }, [['user_id', 'status'], ['user_id', 'created_at']]).index[1] === 'created_at'
+```
+
+```solution
+function evaluateIndex(index, query) {
+  let used = 0
+  while (used < index.length && query.equals.includes(index[used])) used++
+  const sortsForFree = query.orderBy !== undefined && index[used] === query.orderBy
+  return { index, columnsUsed: used, sortsForFree }
+}
+
+function isBetter(candidate, best) {
+  if (!best) return true
+  if (candidate.columnsUsed !== best.columnsUsed) return candidate.columnsUsed > best.columnsUsed
+  return candidate.sortsForFree && !best.sortsForFree
+}
+
+function bestIndex(query, indexes) {
+  let best = null
+  for (const index of indexes) {
+    const candidate = evaluateIndex(index, query)
+    if (candidate.columnsUsed === 0 && !candidate.sortsForFree) continue
+    if (isBetter(candidate, best)) best = candidate
+  }
+  return best
+}
 ```
