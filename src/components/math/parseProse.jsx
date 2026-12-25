@@ -8,6 +8,7 @@
  *  - $...$    inline LaTeX via KatexInline
  *  - \command  bare LaTeX without delimiters (e.g. "\lim_{x\to 3}\frac{…}")
  *  - **bold** via <strong>
+ *  - [label](#/route) and [label](https://…) links
  *  - {{algebra:topicId|linkText}} popovers
  *  - Plain text spans
  */
@@ -103,6 +104,22 @@ function eatPostMathBreak(text, i, parts, keyNext) {
   return i
 }
 
+/**
+ * A Markdown link starting at text[i] === '['. Only a hash route or an http(s) address counts, so
+ * an interval such as [0, 1] or a list in brackets stays text. Returns { label, href, end } or null.
+ */
+export function matchLink(text, i) {
+  const close = text.indexOf('](', i + 1)
+  if (close === -1) return null
+  const label = text.slice(i + 1, close)
+  if (!label || label.includes('\n') || label.includes('[')) return null
+  const end = text.indexOf(')', close + 2)
+  if (end === -1) return null
+  const href = text.slice(close + 2, end)
+  if (!/^(#\/|https?:\/\/)[^\s()]+$/.test(href)) return null
+  return { label, href, end: end + 1 }
+}
+
 export function parseProse(text) {
   if (!text) return []
   const parts = []
@@ -178,6 +195,26 @@ export function parseProse(text) {
         i = end + 1
         continue
       }
+    }
+
+    // [label](#/route) or [label](https://…) — a Markdown link. An in-app route stays a plain anchor,
+    // which InAppLinks turns into router navigation; an outside page opens in a new tab.
+    if (text[i] === '[') {
+      const link = matchLink(text, i)
+      if (link) {
+        const outside = !link.href.startsWith('#/')
+        parts.push(
+          <a key={`a${keyIdx++}`} href={link.href} className="text-app-accent underline underline-offset-2 hover:opacity-80"
+            {...(outside ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+            {parseProse(link.label)}
+          </a>
+        )
+        i = link.end
+        continue
+      }
+      parts.push(<span key={`t${keyIdx++}`}>[</span>)
+      i++
+      continue
     }
 
     // \[...\] display math — render as block KaTeX
@@ -284,7 +321,8 @@ export function parseProse(text) {
     const nextTooltip   = text.indexOf('<span class="tooltip" data-tooltip="', i)
     const nextNewline   = text.indexOf('\n', i)
     const nextBacktick  = text.indexOf('`', i)
-    const candidates = [nextBold, nextAsterisk, nextDollar, nextAlg, nextDisplay, nextInline, nextBackslash, nextTooltip, nextNewline, nextBacktick].filter(v => v !== -1)
+    const nextBracket   = text.indexOf('[', i)
+    const candidates = [nextBold, nextAsterisk, nextDollar, nextAlg, nextDisplay, nextInline, nextBackslash, nextTooltip, nextNewline, nextBacktick, nextBracket].filter(v => v !== -1)
     const stop = candidates.length ? Math.min(...candidates) : text.length
     if (stop > i) {
       parts.push(<span key={`t${keyIdx++}`}>{text.slice(i, stop)}</span>)
