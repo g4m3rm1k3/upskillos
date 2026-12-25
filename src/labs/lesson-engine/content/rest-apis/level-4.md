@@ -206,6 +206,20 @@ async function createProduct(req, res, next) {
 }
 ```
 
+```check
+`GET /api/v1/products?limit=10abc`. What should a careful API do?
+- [x] Treat it as invalid: use the default (or return 400), because `parseInt('10abc')` silently returning 10 hides a client bug :: Strict parsing makes mistakes visible.
+- [ ] Return 10 items: `parseInt` worked :: It worked by ignoring part of the input.
+- [ ] Return 500 :: Bad client input is never a server error.
+```
+
+```check
+Why does `POST /products` answer `201 Created` with a `Location` header?
+- [ ] Browsers need it to show the page :: API clients aren't browsers.
+- [x] It tells the client the new resource's URL (with its server-assigned id) without guessing or a second search :: The body usually carries the created resource too.
+- [ ] 201 is required for any POST :: A POST that doesn't create anything returns 200 or 204.
+```
+
 ## Validation helper
 
 ```javascript
@@ -255,63 +269,265 @@ function validateProductBody(body) {
 
 ## Challenge: productApiUtils
 
-Implement core utility functions for the product API.
+Two utilities for the product API, written strictly: every query value is untrusted text.
 
-```challenge
-function extractFilters(queryParams) {
-  // queryParams: object with optional keys: category, min_price, max_price,
-  //              sort, order, limit, cursor
-  //
-  // Returns a sanitised filters object:
-  //   {
-  //     category: string | null,
-  //     minPrice: number | null,
-  //     maxPrice: number | null,
-  //     sort: 'name' | 'price' | 'created_at',   (default: 'created_at')
-  //     order: 'asc' | 'desc',                    (default: 'desc')
-  //     limit: number,                             (clamped to 1–100, default: 20)
-  //     cursor: string | null,
-  //   }
-  //
-  // Whitelist: sort must be one of ['name', 'price', 'created_at'] (default: 'created_at')
-  //            order must be one of ['asc', 'desc'] (default: 'desc')
-  //            limit: parseInt, clamp to [1, 100], default 20
-  //            min_price / max_price: parseFloat, null if NaN
+`extractFilters(query)`, where `query` values are strings or missing, returns `{ category, minPrice, maxPrice, sort, order, limit, cursor }`:
+
+- `category`: the trimmed string if non-empty, else `null`.
+- `min_price`, `max_price`: only plain decimals like `'5'` or `'5.99'` become numbers; anything else (`'5abc'`, `'-3'`, `''`) is `null`. `parseFloat('5abc')` is 5, which is exactly the bug. If both are set and min is more than max, swap them.
+- `sort`: `'name'`, `'price'` or `'created_at'`, else `'created_at'`. `order`: `'asc'` or `'desc'`, else `'desc'`.
+- `limit`: digits only, clamped to 1 to 100; anything else gives 20.
+- `cursor`: a string of base64url characters (`A-Z a-z 0-9 - _`), else `null`.
+
+`buildProductResponse(product)` builds `{ data: { id, name, price, category, description, createdAt }, links: { self } }`:
+
+- `id` as a string. `price` as a number: Postgres sends `numeric` columns as strings like `'9.99'`. `description` is `null` when missing. `createdAt` is an ISO string, whether `created_at` is a `Date` or already a string.
+- `self` is `/api/v1/products/<id>`, with the id URL-encoded.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Two patterns do most of the work: `/^\d+(\.\d+)?$/` for prices and `/^\d+$/` for the limit. Test them before converting.
+---
+For the allowlists, `['name', 'price', 'created_at'].includes(query.sort) ? query.sort : 'created_at'`.
+---
+`created_at instanceof Date ? created_at.toISOString() : created_at`, and `encodeURIComponent(String(product.id))`.
+```
+
+```challenge javascript
+function extractFilters(query) {
+  // strictly parsed filters with safe defaults
 }
 
 function buildProductResponse(product) {
-  // product: { id, name, price, category, description, created_at }
-  // Returns the public API representation:
-  //   {
-  //     data: {
-  //       id: string (convert to string),
-  //       name: string,
-  //       price: number,
-  //       category: string,
-  //       description: string | null,
-  //       createdAt: string (rename created_at → camelCase)
-  //     },
-  //     links: { self: '/api/v1/products/<id>' }
-  //   }
+  // { data, links }
 }
 ```
 
 ```test
-// extractFilters: defaults
 const f1 = extractFilters({})
-assert f1.sort === 'created_at' && f1.order === 'desc' && f1.limit === 20
+assert f1.sort === 'created_at' && f1.order === 'desc' && f1.limit === 20 && f1.category === null && f1.minPrice === null && f1.cursor === null
+const f2 = extractFilters({ sort: 'price', order: 'asc', limit: '10', category: ' electronics ', min_price: '5.99', cursor: 'eyJsYXN0SWQiOjN9' })
+assert f2.sort === 'price' && f2.order === 'asc' && f2.limit === 10 && f2.category === 'electronics' && f2.minPrice === 5.99 && f2.cursor === 'eyJsYXN0SWQiOjN9'
+const f3 = extractFilters({ sort: 'price; DROP TABLE', order: 'up', limit: '10abc', min_price: '5abc', max_price: '-3', cursor: '<script>' })
+assert f3.sort === 'created_at' && f3.order === 'desc' && f3.limit === 20 && f3.minPrice === null && f3.maxPrice === null && f3.cursor === null
+assert extractFilters({ limit: '500' }).limit === 100 && extractFilters({ limit: '0' }).limit === 1 && extractFilters({ min_price: '50', max_price: '10' }).minPrice === 10 && extractFilters({ min_price: '50', max_price: '10' }).maxPrice === 50 && extractFilters({ category: '   ' }).category === null
+const resp = buildProductResponse({ id: 42, name: 'USB-C Cable', price: '9.99', category: 'electronics', created_at: new Date('2026-01-01T00:00:00Z') })
+assert resp.data.id === '42' && resp.data.price === 9.99 && resp.data.description === null && resp.data.createdAt === '2026-01-01T00:00:00.000Z' && !('created_at' in resp.data) && resp.links.self === '/api/v1/products/42'
+assert buildProductResponse({ id: 'a/b', name: 'x', price: 1, category: 'c', description: 'd', created_at: '2026-02-02T00:00:00Z' }).links.self === '/api/v1/products/a%2Fb' && buildProductResponse({ id: 1, name: 'x', price: 1, category: 'c', description: 'd', created_at: '2026-02-02T00:00:00Z' }).data.createdAt === '2026-02-02T00:00:00Z'
+```
 
-// extractFilters: valid values pass through and coerce types
-const f2 = extractFilters({ sort: 'price', order: 'asc', limit: '10', category: 'electronics', min_price: '5.99' })
-assert f2.sort === 'price' && f2.limit === 10 && f2.minPrice === 5.99
+```solution
+const PRICE = /^\d+(\.\d+)?$/
+const pick = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback)
+const price = (text) => (typeof text === 'string' && PRICE.test(text) ? Number(text) : null)
 
-// extractFilters: invalid/malicious input falls back to safe defaults and clamps
-const f3 = extractFilters({ sort: 'malicious_column', limit: '200' })
-assert f3.sort === 'created_at' && f3.limit === 100
+function extractFilters(query) {
+  let minPrice = price(query.min_price)
+  let maxPrice = price(query.max_price)
+  if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) [minPrice, maxPrice] = [maxPrice, minPrice]
 
-// buildProductResponse: renames and coerces fields
-const resp = buildProductResponse({ id: 42, name: 'USB-C Cable', price: 9.99, category: 'electronics', description: null, created_at: '2026-01-01T00:00:00Z' })
-assert resp.data.id === '42' && resp.data.createdAt === '2026-01-01T00:00:00Z'
-assert !('created_at' in resp.data)
-assert resp.links.self === '/api/v1/products/42'
+  const category = typeof query.category === 'string' && query.category.trim() !== '' ? query.category.trim() : null
+  const limit = typeof query.limit === 'string' && /^\d+$/.test(query.limit) ? Math.min(100, Math.max(1, Number(query.limit))) : 20
+  const cursor = typeof query.cursor === 'string' && /^[A-Za-z0-9_-]+$/.test(query.cursor) ? query.cursor : null
+
+  return {
+    category,
+    minPrice,
+    maxPrice,
+    sort: pick(query.sort, ['name', 'price', 'created_at'], 'created_at'),
+    order: pick(query.order, ['asc', 'desc'], 'desc'),
+    limit,
+    cursor,
+  }
+}
+
+function buildProductResponse(product) {
+  const createdAt = product.created_at instanceof Date ? product.created_at.toISOString() : product.created_at
+  return {
+    data: {
+      id: String(product.id),
+      name: product.name,
+      price: Number(product.price),
+      category: product.category,
+      description: product.description ?? null,
+      createdAt,
+    },
+    links: { self: `/api/v1/products/${encodeURIComponent(String(product.id))}` },
+  }
+}
+```
+
+## Challenge: validate_product
+
+`POST` creates a product and needs every required field; `PATCH` changes some fields and needs at least one. One validator serves both. Write `validateProductInput(body, { partial })`, returning `{ ok: true, value }` or `{ ok: false, errors }`, where each error is `{ field, code }`.
+
+- A body that isn't a plain object: `[{ field: 'body', code: 'NOT_AN_OBJECT' }]`.
+- Known fields: `name`, `price`, `category`, `description`. Each other key is `{ field: <key>, code: 'UNKNOWN_FIELD' }`, reported first, in key order. (Silently ignoring them hides typos like `prise`.)
+- `name`: a string, 1 to 200 characters after trimming. `price`: a finite number above 0, at most 1,000,000, with at most two decimal places (`19.99` yes, `1.005` no). `category`: one of `electronics`, `books`, `home`, `toys`. `description`: a string of at most 2000 characters, or `null`.
+- A bad value is `code: 'INVALID'`. When `partial` is false, a missing `name`, `price` or `category` is `code: 'REQUIRED'`; `description` is optional.
+- Errors after the unknown fields come in the order name, price, category, description.
+- A partial update with no known fields: `[{ field: 'body', code: 'EMPTY_UPDATE' }]`.
+- `value` holds only the fields that were sent, with `name` trimmed. For a full create, a missing `description` becomes `null`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Make a table of field rules: `{ name: (v) => typeof v === 'string' && v.trim().length >= 1 && v.trim().length <= 200, ... }`, then loop over it in order.
+---
+Two decimal places, safely with floats: `Math.abs(price * 100 - Math.round(price * 100)) < 1e-6`.
+---
+For each rule: if the key isn't in the body, push `REQUIRED` when the field is required and the update isn't partial; otherwise check the value, and copy it to `value` if it's valid.
+```
+
+```challenge javascript
+function validateProductInput(body, { partial = false } = {}) {
+  // { ok: true, value } or { ok: false, errors: [{ field, code }] }
+}
+```
+
+```test
+const full = validateProductInput({ name: '  Desk Lamp ', price: 19.99, category: 'home' })
+assert full.ok === true && full.value.name === 'Desk Lamp' && full.value.price === 19.99 && full.value.description === null && Object.keys(full.value).length === 4
+const missing = validateProductInput({ name: 'Lamp' })
+assert missing.ok === false && missing.errors.map((e) => `${e.field}:${e.code}`).join() === 'price:REQUIRED,category:REQUIRED'
+const bad = validateProductInput({ prise: 5, name: '', price: 1.005, category: 'weapons', description: 7, id: 99 })
+assert bad.errors.map((e) => `${e.field}:${e.code}`).join() === 'prise:UNKNOWN_FIELD,id:UNKNOWN_FIELD,name:INVALID,price:INVALID,category:INVALID,description:INVALID'
+assert validateProductInput({ price: 0 }, { partial: true }).errors[0].code === 'INVALID' && validateProductInput({ price: '9.99' }, { partial: true }).ok === false && validateProductInput({ price: Infinity }, { partial: true }).ok === false && validateProductInput({ price: 1000000 }, { partial: true }).ok === true
+const patch = validateProductInput({ price: 25 }, { partial: true })
+assert patch.ok === true && Object.keys(patch.value).join() === 'price' && validateProductInput({}, { partial: true }).errors[0].code === 'EMPTY_UPDATE' && validateProductInput({ description: null }, { partial: true }).value.description === null
+assert validateProductInput([], {}).errors[0].code === 'NOT_AN_OBJECT' && validateProductInput(null).errors[0].field === 'body' && validateProductInput({ name: 'x'.repeat(201), price: 1, category: 'toys' }).errors[0].field === 'name'
+```
+
+```solution
+const CATEGORIES = ['electronics', 'books', 'home', 'toys']
+
+const RULES = {
+  name: { required: true, valid: (v) => typeof v === 'string' && v.trim().length >= 1 && v.trim().length <= 200 },
+  price: {
+    required: true,
+    valid: (v) => typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 1000000 && Math.abs(v * 100 - Math.round(v * 100)) < 1e-6,
+  },
+  category: { required: true, valid: (v) => CATEGORIES.includes(v) },
+  description: { required: false, valid: (v) => v === null || (typeof v === 'string' && v.length <= 2000) },
+}
+
+function validateProductInput(body, { partial = false } = {}) {
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+    return { ok: false, errors: [{ field: 'body', code: 'NOT_AN_OBJECT' }] }
+  }
+
+  const errors = Object.keys(body).filter((key) => !Object.hasOwn(RULES, key)).map((key) => ({ field: key, code: 'UNKNOWN_FIELD' }))
+  const value = {}
+
+  for (const [field, rule] of Object.entries(RULES)) {
+    if (!Object.hasOwn(body, field)) {
+      if (rule.required && !partial) errors.push({ field, code: 'REQUIRED' })
+      continue
+    }
+    if (!rule.valid(body[field])) errors.push({ field, code: 'INVALID' })
+    else value[field] = field === 'name' ? body[field].trim() : body[field]
+  }
+
+  if (errors.length > 0) return { ok: false, errors }
+  if (partial && Object.keys(value).length === 0) return { ok: false, errors: [{ field: 'body', code: 'EMPTY_UPDATE' }] }
+  if (!partial && !Object.hasOwn(value, 'description')) value.description = null
+  return { ok: true, value }
+}
+```
+
+## Challenge: product_api
+
+Put the pieces together: a small in-memory product API. Write `createProductApi(seed, now)`, returning `handle({ method, path, query, body })` → `{ status, headers, body }`. `seed` is an array of products `{ id, name, price, category, created_at }` with numeric ids; `now()` gives the creation time as an ISO string.
+
+- `GET /api/v1/products`: 200, `{ data: [...] }`. `query.category` filters; `query.sort` (`name` or `price`, else by id) with `query.order` (`asc` default, or `desc`).
+- `POST /api/v1/products`: a body with a non-empty string `name` and a positive number `price` (and an optional `category`). Invalid: 400 with `{ error: { code: 'VALIDATION_FAILED' } }`. Valid: 201, the new product (next id: one more than the largest so far, never reused) with `created_at: now()`, and `Location: /api/v1/products/<id>`.
+- `GET`, `PATCH`, `DELETE /api/v1/products/<id>`: the id must be all digits and exist, else 404 with code `PRODUCT_NOT_FOUND`. GET: 200 and the product. PATCH: only `name` and `price` may change, each validated as above; an empty or invalid patch is 400. 200 and the updated product. DELETE: 204, body `null`.
+- Another method on a valid path: 405 with an `Allow` header (`'GET, POST'` for the collection, `'GET, PATCH, DELETE'` for an item). Any other path: 404 with code `NOT_FOUND`.
+- Never hand out the stored objects: callers changing a returned product mustn't change the API's data.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Route by matching the path against `/^\/api\/v1\/products\/?$/` and `/^\/api\/v1\/products\/([^/]+)$/` first, then switch on the method.
+---
+Keep products in a `Map` by id, and `nextId = Math.max(0, ...seed.map((p) => p.id)) + 1`. Copy on the way in and on the way out: `{ ...product }`.
+---
+Sort a copy: `[...list].sort((a, b) => (a[field] < b[field] ? -1 : a[field] > b[field] ? 1 : 0))`, then `reverse()` for `desc`.
+```
+
+```challenge javascript
+function createProductApi(seed, now = () => new Date().toISOString()) {
+  // return handle({ method, path, query, body })
+}
+```
+
+```test
+const api = createProductApi([{ id: 1, name: 'Lamp', price: 30, category: 'home', created_at: '2026-01-01' }, { id: 2, name: 'Atlas', price: 45, category: 'books', created_at: '2026-01-02' }, { id: 5, name: 'Kite', price: 12, category: 'toys', created_at: '2026-01-03' }], () => '2026-06-01T00:00:00.000Z')
+const list = api({ method: 'GET', path: '/api/v1/products', query: { sort: 'price', order: 'desc' } })
+assert list.status === 200 && list.body.data.map((p) => p.id).join() === '2,1,5' && api({ method: 'GET', path: '/api/v1/products/', query: { category: 'toys' } }).body.data.map((p) => p.name).join() === 'Kite'
+const created = api({ method: 'POST', path: '/api/v1/products', query: {}, body: { name: 'Mug', price: 8 } })
+assert created.status === 201 && created.body.id === 6 && created.headers.Location === '/api/v1/products/6' && created.body.created_at === '2026-06-01T00:00:00.000Z' && api({ method: 'POST', path: '/api/v1/products', query: {}, body: { name: '', price: -1 } }).status === 400
+const patched = api({ method: 'PATCH', path: '/api/v1/products/6', query: {}, body: { price: 9 } })
+patched.body.price = 999
+assert patched.status === 200 && api({ method: 'GET', path: '/api/v1/products/6', query: {} }).body.price === 9 && api({ method: 'PATCH', path: '/api/v1/products/6', query: {}, body: { id: 1 } }).status === 400 && api({ method: 'PATCH', path: '/api/v1/products/6', query: {}, body: {} }).status === 400
+const removed = api({ method: 'DELETE', path: '/api/v1/products/6', query: {} })
+assert removed.status === 204 && removed.body === null && api({ method: 'GET', path: '/api/v1/products/6', query: {} }).body.error.code === 'PRODUCT_NOT_FOUND' && api({ method: 'POST', path: '/api/v1/products', query: {}, body: { name: 'Pen', price: 2 } }).body.id === 7
+assert api({ method: 'PUT', path: '/api/v1/products/1', query: {} }).status === 405 && api({ method: 'PUT', path: '/api/v1/products/1', query: {} }).headers.Allow === 'GET, PATCH, DELETE' && api({ method: 'DELETE', path: '/api/v1/products', query: {} }).headers.Allow === 'GET, POST' && api({ method: 'GET', path: '/api/v1/products/1abc', query: {} }).status === 404 && api({ method: 'GET', path: '/api/v1/users', query: {} }).body.error.code === 'NOT_FOUND'
+```
+
+```solution
+const failure = (status, code, headers = {}) => ({ status, headers, body: { error: { code } } })
+const validName = (v) => typeof v === 'string' && v.trim() !== ''
+const validPrice = (v) => typeof v === 'number' && Number.isFinite(v) && v > 0
+
+function createProductApi(seed, now = () => new Date().toISOString()) {
+  const products = new Map(seed.map((product) => [product.id, { ...product }]))
+  let nextId = Math.max(0, ...seed.map((product) => product.id)) + 1
+
+  function list(query) {
+    let items = [...products.values()]
+    if (query.category) items = items.filter((product) => product.category === query.category)
+    const field = ['name', 'price'].includes(query.sort) ? query.sort : 'id'
+    items.sort((a, b) => (a[field] < b[field] ? -1 : a[field] > b[field] ? 1 : 0))
+    if (query.order === 'desc') items.reverse()
+    return { status: 200, headers: {}, body: { data: items.map((product) => ({ ...product })) } }
+  }
+
+  function create(body) {
+    if (!body || !validName(body.name) || !validPrice(body.price)) return failure(400, 'VALIDATION_FAILED')
+    const product = { id: nextId++, name: body.name.trim(), price: body.price, category: body.category ?? null, created_at: now() }
+    products.set(product.id, product)
+    return { status: 201, headers: { Location: `/api/v1/products/${product.id}` }, body: { ...product } }
+  }
+
+  function update(product, body) {
+    const keys = body ? Object.keys(body) : []
+    if (keys.length === 0 || keys.some((key) => key !== 'name' && key !== 'price')) return failure(400, 'VALIDATION_FAILED')
+    if ('name' in body && !validName(body.name)) return failure(400, 'VALIDATION_FAILED')
+    if ('price' in body && !validPrice(body.price)) return failure(400, 'VALIDATION_FAILED')
+    if ('name' in body) product.name = body.name.trim()
+    if ('price' in body) product.price = body.price
+    return { status: 200, headers: {}, body: { ...product } }
+  }
+
+  return function handle({ method, path, query = {}, body }) {
+    if (/^\/api\/v1\/products\/?$/.test(path)) {
+      if (method === 'GET') return list(query)
+      if (method === 'POST') return create(body)
+      return failure(405, 'METHOD_NOT_ALLOWED', { Allow: 'GET, POST' })
+    }
+
+    const match = /^\/api\/v1\/products\/([^/]+)$/.exec(path)
+    if (!match) return failure(404, 'NOT_FOUND')
+    if (!['GET', 'PATCH', 'DELETE'].includes(method)) return failure(405, 'METHOD_NOT_ALLOWED', { Allow: 'GET, PATCH, DELETE' })
+
+    const product = /^\d+$/.test(match[1]) ? products.get(Number(match[1])) : undefined
+    if (!product) return failure(404, 'PRODUCT_NOT_FOUND')
+    if (method === 'GET') return { status: 200, headers: {}, body: { ...product } }
+    if (method === 'PATCH') return update(product, body)
+    products.delete(product.id)
+    return { status: 204, headers: {}, body: null }
+  }
+}
 ```

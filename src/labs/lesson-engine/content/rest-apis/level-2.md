@@ -56,7 +56,7 @@ NULL vs omitted fields:
 
 Never return all records in a single response. A collection with 1 million records in a 500MB JSON response will time out, run out of memory, and crash clients.
 
-```javascript
+```text
 // CURSOR-BASED PAGINATION (recommended for production):
 // Returns a stable page of results + a cursor for the next page
 // Cursor: an opaque string encoding the position in the result set
@@ -81,7 +81,7 @@ Never return all records in a single response. A collection with 1 million recor
 // Returns the next 20 users, and so on until hasNextPage is false
 ```
 
-```javascript
+```text
 // OFFSET-BASED PAGINATION (simpler, but has issues):
 // GET /users?page=3&per_page=20
 {
@@ -177,6 +177,20 @@ async function getUsers(queryParams) {
 
 **CS lens:** The sort field whitelist is a **trust boundary** check (from the web-security series): `sortField` comes from the client and cannot be parameterised in SQL (column names can't be `?` parameters). By whitelisting allowed sort fields, we prevent SQL injection via the `ORDER BY` clause. An attacker sending `sort=(SELECT password FROM users LIMIT 1)` gets `ORDER BY created_at` instead. This is the same principle as the table name whitelist in the injection lesson: parameterisation is for values; whitelisting is for structural SQL elements.
 
+```check
+Why do large APIs prefer cursor pagination over `?page=3`?
+- [x] Offsets shift when rows are added or deleted, so items get skipped or repeated; a cursor says "after this item", and the database can seek straight to it :: Offset also gets slower as the page number grows.
+- [ ] Cursors are shorter to type :: They're usually longer.
+- [ ] Page numbers aren't allowed in REST :: They're allowed; they just behave worse on changing data.
+```
+
+```check
+`GET /products?sort=price;DROP TABLE products` arrives. What protects you?
+- [ ] URL-encoding the sort value :: Encoding doesn't stop it being pasted into SQL.
+- [x] An allowlist: the sort field must be one of the names you chose, and it's never pasted into SQL otherwise :: Column names can't be query parameters, so they have to come from your list.
+- [ ] Using POST instead of GET :: The method doesn't change what you do with the value.
+```
+
 ## API versioning
 
 APIs evolve. A field you add today may need to change name next year. Versioning lets old clients continue working while new features are introduced.
@@ -229,54 +243,188 @@ VERSIONING STRATEGY:
 
 ## Challenge: buildPaginatedResponse
 
-Build a consistent paginated API response.
+Build cursor pagination that survives rows being deleted between pages. Write `buildPaginatedResponse(allItems, limit, cursor)`:
 
-```challenge
+- `allItems`: `{ id, name }` objects with numeric ids in ascending order. `limit`: an integer from 1 to 100, else throw `Error('limit must be an integer from 1 to 100')`.
+- `cursor`: `null` for the first page, or the **base64url** encoding (`+` → `-`, `/` → `_`, no `=` padding) of the JSON `{"lastId":N}`.
+- A cursor that doesn't decode, isn't JSON, or has no numeric `lastId`: throw `Error('Invalid cursor')`. Never trust a cursor: it's client input.
+- `data`: up to `limit` items with `id > lastId`. Use the **id**, not a position, so a deleted item doesn't shift the next page.
+- `pagination`: `{ hasNextPage, cursor, limit }`, where `cursor` encodes the last returned item's id, or is `null` when there is no next page.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Encode: `btoa(JSON.stringify({ lastId })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')`.
+---
+Decode inside `try`/`catch`: reverse the replacements, pad with `=` to a multiple of 4, `atob`, `JSON.parse`; then check `typeof lastId === 'number'`.
+---
+Take `limit + 1` items: if you got more than `limit`, there's a next page.
+```
+
+```challenge javascript
 function buildPaginatedResponse(allItems, limit, cursor) {
-  // allItems: array of { id, name } objects with NUMERIC ids in ascending order
-  // limit: how many items to return per page (positive integer)
-  // cursor: a string (serialised cursor) or null for the first page
-  //         The cursor encodes the id of the LAST item on the previous page.
-  //         cursor format: base64 of JSON string '{"lastId":N}'
-  //         When cursor is null, start from the beginning.
-  //
-  // Returns:
-  //   {
-  //     data: [...],           // up to `limit` items whose id > lastId (or all if no cursor)
-  //     pagination: {
-  //       hasNextPage: boolean,
-  //       cursor: string | null,   // cursor for next page, or null if no next page
-  //       limit: number
-  //     }
-  //   }
-  //
-  // HINT for decoding/encoding the cursor:
-  //   decode: JSON.parse(atob(cursor))   → { lastId: N }
-  //   encode: btoa(JSON.stringify({ lastId: item.id }))
-  //   (atob/btoa are global base64 encode/decode functions)
+  // { data, pagination: { hasNextPage, cursor, limit } }
 }
 ```
 
 ```test
-const items = [
-  { id: 1, name: 'Alice' },
-  { id: 2, name: 'Bob' },
-  { id: 3, name: 'Carol' },
-  { id: 4, name: 'Dave' },
-  { id: 5, name: 'Eve' },
-]
-
-// First page
+const errorOf = (fn) => { try { fn(); return 'no error' } catch (error) { return error.message } }
+const items = [1, 2, 3, 4, 5].map((id) => ({ id, name: `Item ${id}` }))
 const page1 = buildPaginatedResponse(items, 2, null)
-assert page1.data.length === 2 && page1.data[0].id === 1 && page1.data[1].id === 2
-assert page1.pagination.hasNextPage === true && typeof page1.pagination.cursor === 'string'
-
-// Second page using the cursor from page 1
+assert page1.data.map((item) => item.id).join() === '1,2' && page1.pagination.hasNextPage === true && /^[A-Za-z0-9_-]+$/.test(page1.pagination.cursor) && page1.pagination.limit === 2
 const page2 = buildPaginatedResponse(items, 2, page1.pagination.cursor)
-assert page2.data[0].id === 3 && page2.data[1].id === 4
-
-// Third page (only 1 item left) — no next page, no cursor
 const page3 = buildPaginatedResponse(items, 2, page2.pagination.cursor)
-assert page3.data.length === 1 && page3.data[0].id === 5
-assert page3.pagination.hasNextPage === false && page3.pagination.cursor === null
+assert page2.data.map((item) => item.id).join() === '3,4' && page3.data.map((item) => item.id).join() === '5' && page3.pagination.hasNextPage === false && page3.pagination.cursor === null
+const afterDelete = buildPaginatedResponse(items.filter((item) => item.id !== 2), 2, page1.pagination.cursor)
+assert afterDelete.data.map((item) => item.id).join() === '3,4' && /^[A-Za-z0-9_-]+$/.test(buildPaginatedResponse([{ id: 10 }, { id: 20 }], 1, null).pagination.cursor) && buildPaginatedResponse(items, 5, null).pagination.hasNextPage === false
+assert errorOf(() => buildPaginatedResponse(items, 2, 'not-a-cursor!')) === 'Invalid cursor' && errorOf(() => buildPaginatedResponse(items, 2, btoa('{"lastId":"3"}'))) === 'Invalid cursor' && errorOf(() => buildPaginatedResponse(items, 2, btoa('nope'))) === 'Invalid cursor'
+assert errorOf(() => buildPaginatedResponse(items, 0, null)) === 'limit must be an integer from 1 to 100' && errorOf(() => buildPaginatedResponse(items, '2', null)) === 'limit must be an integer from 1 to 100' && buildPaginatedResponse(items, 100, null).data.length === 5
+```
+
+```solution
+const encodeCursor = (lastId) => btoa(JSON.stringify({ lastId })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+
+function decodeCursor(cursor) {
+  try {
+    const base64 = cursor.replace(/-/g, '+').replace(/_/g, '/')
+    const { lastId } = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')))
+    if (typeof lastId !== 'number') throw new Error('no lastId')
+    return lastId
+  } catch {
+    throw new Error('Invalid cursor')
+  }
+}
+
+function buildPaginatedResponse(allItems, limit, cursor) {
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error('limit must be an integer from 1 to 100')
+  const lastId = cursor === null ? -Infinity : decodeCursor(cursor)
+  const page = allItems.filter((item) => item.id > lastId).slice(0, limit + 1)
+  const hasNextPage = page.length > limit
+  const data = page.slice(0, limit)
+  return {
+    data,
+    pagination: { hasNextPage, cursor: hasNextPage ? encodeCursor(data[data.length - 1].id) : null, limit },
+  }
+}
+```
+
+## Challenge: parse_list_query
+
+Turn a list endpoint's query string into a validated description of what to fetch. Write `parseListQuery(query, spec)`:
+
+- `query` is the raw query string, with or without the leading `?`: `'status=active,pending&sort=-created_at,name'`. Parse it with `URLSearchParams`, which handles `%20` and `+`.
+- `spec.filters` maps each filterable field to its allowed values, or to `null` for any value. Values are comma-separated and trimmed, empty ones dropped, and a repeated parameter (`status=a&status=b`) adds to the list.
+- `sort` is a comma-separated list of fields, each optionally prefixed with `-` for descending. Fields must be in `spec.sortable`. Without `sort`, use `spec.defaultSort`, written the same way.
+- Return `{ ok: true, filters, sort }` with `filters` like `{ status: ['active', 'pending'] }` and `sort` like `[{ field: 'created_at', direction: 'desc' }, { field: 'name', direction: 'asc' }]`.
+- Or `{ ok: false, errors }`, collecting **every** problem, in the order the parameters appear: `'Unknown parameter: x'`, `'Invalid value for status: x'`, `'Cannot sort by: x'`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`for (const [name, raw] of new URLSearchParams(query))` visits every pair in order, repeats included.
+---
+Look up filters with `Object.hasOwn(spec.filters, name)` so `toString` isn't a filter.
+---
+Parse sort with a helper you can call for both the parameter and `spec.defaultSort`: `field.startsWith('-') ? { field: field.slice(1), direction: 'desc' } : { field, direction: 'asc' }`.
+```
+
+```challenge javascript
+function parseListQuery(query, spec) {
+  // { ok: true, filters, sort } or { ok: false, errors }
+}
+```
+
+```test
+const spec = { filters: { status: ['active', 'pending', 'closed'], category: null }, sortable: ['created_at', 'name', 'price'], defaultSort: '-created_at' }
+const ok = parseListQuery('?status=active, pending&sort=-price,name&category=home%20office', spec)
+assert ok.ok === true && ok.filters.status.join() === 'active,pending' && ok.filters.category.join() === 'home office' && ok.sort.map((s) => `${s.field}:${s.direction}`).join() === 'price:desc,name:asc'
+const plain = parseListQuery('', spec)
+assert plain.ok === true && Object.keys(plain.filters).length === 0 && plain.sort.length === 1 && plain.sort[0].field === 'created_at' && plain.sort[0].direction === 'desc'
+assert parseListQuery('status=active&status=closed,', spec).filters.status.join() === 'active,closed'
+const bad = parseListQuery('colour=red&status=active,deleted&sort=password,-name&toString=1', spec)
+assert bad.ok === false && bad.errors.join(' | ') === 'Unknown parameter: colour | Invalid value for status: deleted | Cannot sort by: password | Unknown parameter: toString'
+assert parseListQuery('sort=-', spec).ok === false && parseListQuery('category=a+b', spec).filters.category.join() === 'a b'
+```
+
+```solution
+const parseSortField = (text) => (text.startsWith('-') ? { field: text.slice(1), direction: 'desc' } : { field: text, direction: 'asc' })
+const splitList = (raw) => raw.split(',').map((part) => part.trim()).filter((part) => part !== '')
+
+function parseListQuery(query, spec) {
+  const filters = {}
+  let sort = splitList(spec.defaultSort).map(parseSortField)
+  const errors = []
+
+  for (const [name, raw] of new URLSearchParams(query)) {
+    if (name === 'sort') {
+      sort = splitList(raw).map(parseSortField)
+      for (const { field } of sort) {
+        if (!spec.sortable.includes(field)) errors.push(`Cannot sort by: ${field}`)
+      }
+    } else if (Object.hasOwn(spec.filters, name)) {
+      const allowed = spec.filters[name]
+      for (const value of splitList(raw)) {
+        if (allowed !== null && !allowed.includes(value)) errors.push(`Invalid value for ${name}: ${value}`)
+        else (filters[name] ??= []).push(value)
+      }
+    } else {
+      errors.push(`Unknown parameter: ${name}`)
+    }
+  }
+
+  return errors.length > 0 ? { ok: false, errors } : { ok: true, filters, sort }
+}
+```
+
+## Challenge: to_api_json
+
+Database rows use `snake_case`, JavaScript APIs use `camelCase`, and some values don't survive `JSON.stringify` the way you'd hope. Write `toApiJson(value)`, returning a converted copy (the input is untouched):
+
+- Object keys: `snake_case` → `camelCase` (`created_at` → `createdAt`, `id_v2` → `idV2`), at every depth, inside arrays too.
+- Keys starting with `_` are private: leave them out. Properties whose value is `undefined` are left out.
+- `Date` → its ISO string. `bigint` → a string (`JSON.stringify` throws on a bigint; and ids past 2^53 lose digits as numbers).
+- `null`, strings, numbers and booleans are kept as they are.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Recurse: arrays `map(toApiJson)`; `instanceof Date` first, since a Date is also an object; `typeof value === 'bigint'`.
+---
+Keys: `key.replace(/_([a-z0-9])/g, (_, ch) => ch.toUpperCase())`.
+---
+For objects, loop over `Object.entries(value)`, `continue` for `_` keys and `undefined` values, and build a new object.
+```
+
+```challenge javascript
+function toApiJson(value) {
+  // deep camelCase copy, safe for JSON
+}
+```
+
+```test
+const row = { order_id: 12345678901234567890n, created_at: new Date('2026-03-01T10:00:00Z'), _internal_note: 'refund risk', line_items: [{ product_id: 7, unit_price: 9.5, gift_wrap: undefined }], shipping_address: { post_code: 'AB1 2CD', id_v2: null, address_line_2: 'Flat 4' }, is_paid: false }
+const out = toApiJson(row)
+assert out.orderId === '12345678901234567890' && out.createdAt === '2026-03-01T10:00:00.000Z' && out.isPaid === false
+assert !('_internalNote' in out) && !('internalNote' in out) && !('_internal_note' in out) && !/refund/.test(JSON.stringify(out))
+assert out.lineItems[0].productId === 7 && out.lineItems[0].unitPrice === 9.5 && !('giftWrap' in out.lineItems[0]) && Object.keys(out.lineItems[0]).join() === 'productId,unitPrice'
+assert out.shippingAddress.postCode === 'AB1 2CD' && out.shippingAddress.idV2 === null && out.shippingAddress.addressLine2 === 'Flat 4' && row.created_at instanceof Date && 'order_id' in row
+assert toApiJson([1, 'a_b', null]).join() === '1,a_b,' && toApiJson(null) === null && typeof JSON.stringify(out) === 'string'
+```
+
+```solution
+const toCamel = (key) => key.replace(/_([a-z0-9])/g, (_, ch) => ch.toUpperCase())
+
+function toApiJson(value) {
+  if (Array.isArray(value)) return value.map(toApiJson)
+  if (value instanceof Date) return value.toISOString()
+  if (typeof value === 'bigint') return value.toString()
+  if (value === null || typeof value !== 'object') return value
+
+  const result = {}
+  for (const [key, inner] of Object.entries(value)) {
+    if (key.startsWith('_') || inner === undefined) continue
+    result[toCamel(key)] = toApiJson(inner)
+  }
+  return result
+}
 ```

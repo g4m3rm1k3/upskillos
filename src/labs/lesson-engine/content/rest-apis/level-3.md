@@ -35,8 +35,10 @@ AUTHENTICATION FLOW:
   4. When the token expires, the client gets 401 and must re-authenticate (or use a refresh token).
 
 BEARER TOKEN RULES:
-  → Store tokens in HttpOnly cookies (web clients) or secure storage (mobile)
-    NEVER in localStorage (XSS-vulnerable)
+  → Web apps: prefer an HttpOnly cookie, which JavaScript can't read (the browser then
+    sends the cookie instead of an Authorization header, so add CSRF protection).
+    If page JavaScript must hold the token, keep it in memory, never in localStorage
+    (any XSS can read localStorage). Mobile apps: the platform's secure storage.
   → Include the token on EVERY request to authenticated endpoints
   → The token is a secret — treat it like a password
   → Send over HTTPS only — a token over plain HTTP is immediately compromised
@@ -58,7 +60,8 @@ function requireAuth(req, res, next) {
   const token = authHeader.slice(7)  // 'Bearer '.length === 7
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET)
+    // pin the algorithm, so a token can't choose its own (alg: none)
+    const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] })
     req.user = { id: payload.userId, role: payload.role }
     next()
   } catch (err) {
@@ -114,6 +117,8 @@ class SlidingWindowRateLimiter {
     await this._redis.zremrangebyscore(key, 0, windowStart)
 
     // ZCARD: count requests in the current window
+    // (check-then-add isn't atomic across servers; production code runs these steps
+    //  in one MULTI transaction or Lua script)
     const count = await this._redis.zcard(key)
 
     if (count >= this._limit) {
@@ -129,7 +134,8 @@ class SlidingWindowRateLimiter {
     }
 
     // Add this request to the window
-    await this._redis.zadd(key, now, `${now}`)
+    // a unique member: two requests in the same millisecond must count twice
+    await this._redis.zadd(key, now, `${now}-${crypto.randomUUID()}`)
     await this._redis.pexpire(key, this._windowMs)   // auto-expire the key
 
     return {
@@ -167,6 +173,8 @@ function createRateLimitMiddleware(limiter) {
 }
 ```
 
+**What this shows:**
+
 ```text
 RATE LIMIT DESIGN:
   WHAT TO RATE LIMIT:
@@ -187,11 +195,25 @@ RATE LIMIT DESIGN:
 
 **CS lens:** The sliding window rate limiter is an implementation of the **sorted set** data structure. Redis sorted sets store elements with associated scores. By using timestamps as scores, `ZREMRANGEBYSCORE` efficiently removes expired elements (those with score < window start) and `ZCARD` counts remaining elements — both O(log N). This is more accurate than a fixed window (which can allow 2× the limit at window boundaries) and more space-efficient than storing individual timestamps in a list.
 
+```check
+A client times out on `POST /payments` and retries. How does an idempotency key prevent a double charge?
+- [x] The server stores the first response under the key; a retry with the same key gets that stored response instead of running the payment again :: The client generates the key once per intended payment.
+- [ ] The key makes POST requests faster, so they don't time out :: It doesn't change speed.
+- [ ] The server rejects all retries :: A retry must still get the answer, or the client never learns the payment succeeded.
+```
+
+```check
+A token bucket has capacity 10 and refills 1 token per second. What does it allow?
+- [ ] Exactly 1 request every second, never more :: That's a fixed-rate queue.
+- [x] Bursts of up to 10 requests at once, then an average of 1 per second :: Capacity sets the burst size, refill sets the long-run rate.
+- [ ] 10 requests per second :: Only for the first second, until the bucket is empty.
+```
+
 ## API design patterns
 
 Professional REST APIs use consistent patterns across all endpoints to reduce cognitive load for developers using the API.
 
-```javascript
+```text
 // PATTERN 1: CONSISTENT RESPONSE ENVELOPE
 // All responses use the same wrapper structure
 // Success responses:
@@ -220,19 +242,23 @@ Professional REST APIs use consistent patterns across all endpoints to reduce co
 // Server stores: key → { result, expiresAt }
 // If the same key is received again within the expiry window:
 //   → Return the cached result (don't process again)
-//   → Use 200 (not 201) to indicate replay
+//   → Same status and body as the first time: a replayed 201 is still a 201
 
 async function processWithIdempotency(idempotencyKey, handler) {
   const cached = await cache.get(`idempotency:${idempotencyKey}`)
-  if (cached) return { status: 200, body: cached, replayed: true }
+  if (cached) return { ...cached, replayed: true }
 
-  const result = await handler()
+  const result = { status: 201, body: await handler() }
   await cache.set(`idempotency:${idempotencyKey}`, result, 'EX', 86400)  // 24h TTL
-  return { status: 201, body: result, replayed: false }
+  return { ...result, replayed: false }
 }
+// Two requests arriving together can both miss the cache. Real systems claim the key
+// first (Redis SET NX) or share the in-flight work, as the idempotency challenge does.
 ```
 
-```javascript
+**What this shows:**
+
+```text
 // PATTERN 3: HATEOAS — Hypermedia as the Engine of Application State
 // (Optional but powerful: responses include links to related actions)
 // Common in mature APIs (GitHub API, Stripe API, Shopify API)
@@ -268,57 +294,251 @@ async function processWithIdempotency(idempotencyKey, handler) {
 
 ## Challenge: apiMiddlewarePipeline
 
-Implement a middleware pipeline that applies auth and rate limiting.
+Express, Koa and most API frameworks are a **pipeline** of middleware. Each one can act before and after the rest, or stop the request. Write:
 
-```challenge
-function createApiMiddleware(options) {
-  // options: { rateLimitPerMinute: number, requireAuth: boolean }
-  //
-  // Returns: async function middleware(request) → response
-  //
-  // request shape: {
-  //   path: string,
-  //   method: string,
-  //   headers: { authorization?: string, 'idempotency-key'?: string },
-  //   body: any,
-  //   ip: string,
-  // }
-  //
-  // MIDDLEWARE LOGIC (in order):
-  //
-  // 1. RATE LIMIT CHECK:
-  //    Track call count per IP in a plain object (simulated in-memory store).
-  //    If ip has been called more than options.rateLimitPerMinute times:
-  //      return { status: 429, body: { error: { code: 'RATE_LIMIT_EXCEEDED' } } }
-  //
-  // 2. AUTH CHECK (if options.requireAuth is true):
-  //    Check request.headers.authorization starts with 'Bearer '
-  //    If missing or invalid format:
-  //      return { status: 401, body: { error: { code: 'AUTHENTICATION_REQUIRED' } } }
-  //
-  // 3. PASS THROUGH:
-  //    If all checks pass: return { status: 200, body: { ok: true } }
-  //
-  // The in-memory store must persist across calls to the returned middleware.
+`compose(middlewares)` returns `run(ctx)`, a function returning a promise. Each middleware is `(ctx, next)`, where `next()` runs the rest of the chain and returns a promise. So `a` before, `b` before, the handler, `b` after, `a` after: the "onion". A middleware that doesn't call `next` stops the chain. Calling `next()` twice in one middleware rejects with `Error('next() called multiple times')`. A middleware that throws (even synchronously) rejects the promise, so an outer middleware can catch it.
+
+Then two middlewares for an API whose `ctx` is `{ request: { path, headers }, state: {}, status, body }`:
+
+- `errorHandler`: runs the rest; if it throws, sets `ctx.status` to the error's `status` (default 500) and `ctx.body` to `{ error: { code, message } }`. For a 500 the code is `INTERNAL_ERROR` and the message `'Something went wrong'`; otherwise the error's `code` and `message`.
+- `requireBearer`: with `authorization: 'Bearer <token>'`, sets `ctx.state.token` and continues; otherwise sets status 401 and body `{ error: { code: 'AUTHENTICATION_REQUIRED', message: 'Bearer token required' } }`, and stops.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Inside `run`, keep `let index = -1` and a `dispatch(i)` function: if `i <= index`, `next` was called twice; set `index = i`, then call `middlewares[i](ctx, () => dispatch(i + 1))`.
+---
+Wrap the call: `try { return Promise.resolve(fn(ctx, next)) } catch (error) { return Promise.reject(error) }`. Past the end of the list, return `Promise.resolve()`.
+---
+`errorHandler` is `try { await next() } catch (error) { ... }`. Use `/^Bearer (\S+)$/` for the header.
+```
+
+```challenge javascript
+function compose(middlewares) {
+  // return run(ctx)
+}
+
+async function errorHandler(ctx, next) {
+}
+
+async function requireBearer(ctx, next) {
 }
 ```
 
 ```test
-// Rate limiting
-const limited = createApiMiddleware({ rateLimitPerMinute: 2, requireAuth: false })
-const req = { path: '/users', method: 'GET', headers: {}, body: null, ip: '1.2.3.4' }
+const log = []
+const run = compose([async (ctx, next) => { log.push('a1'); await next(); log.push('a2') }, async (ctx, next) => { log.push('b1'); await next(); log.push('b2') }, (ctx) => { log.push('h'); ctx.body = 'ok' }])
+const ctx = {}
+await run(ctx)
+assert log.join() === 'a1,b1,h,b2,a2' && ctx.body === 'ok'
+const twice = compose([async (ctx, next) => { await next(); await next() }])
+const stopped = []
+await compose([(ctx, next) => { stopped.push('gate') }, () => stopped.push('handler')])({})
+assert (await twice({}).then(() => 'no error', (e) => e.message)) === 'next() called multiple times' && stopped.join() === 'gate'
+const api = compose([errorHandler, requireBearer, (ctx) => { if (ctx.request.path === '/boom') throw new Error('db password=hunter2'); if (ctx.request.path === '/missing') { const e = new Error('Order 9 not found'); e.status = 404; e.code = 'ORDER_NOT_FOUND'; throw e } ctx.status = 200; ctx.body = { token: ctx.state.token } }])
+const call = async (path, headers = {}) => { const c = { request: { path, headers }, state: {} }; await api(c); return c }
+const syncRun = compose([() => { throw new Error('sync') }])
+let pending
+try { pending = syncRun({}) } catch { pending = 'threw' }
+assert pending instanceof Promise && (await pending.then(() => '', (e) => e.message)) === 'sync'
+const okCall = await call('/x', { authorization: 'Bearer abc' })
+const anon = await call('/x')
+assert okCall.status === 200 && okCall.body.token === 'abc' && anon.status === 401 && anon.body.error.code === 'AUTHENTICATION_REQUIRED' && (await call('/x', { authorization: 'Basic abc' })).status === 401
+const boom = await call('/boom', { authorization: 'Bearer abc' })
+const missing = await call('/missing', { authorization: 'Bearer abc' })
+assert boom.status === 500 && boom.body.error.code === 'INTERNAL_ERROR' && !/hunter2/.test(JSON.stringify(boom.body)) && missing.status === 404 && missing.body.error.code === 'ORDER_NOT_FOUND' && missing.body.error.message === 'Order 9 not found'
+```
 
-assert (await limited(req)).status === 200
-assert (await limited(req)).status === 200
-const r3 = await limited(req)
-assert r3.status === 429 && r3.body.error.code === 'RATE_LIMIT_EXCEEDED'
+```solution
+function compose(middlewares) {
+  return function run(ctx) {
+    let index = -1
+    function dispatch(i) {
+      if (i <= index) return Promise.reject(new Error('next() called multiple times'))
+      index = i
+      const middleware = middlewares[i]
+      if (!middleware) return Promise.resolve()
+      try {
+        return Promise.resolve(middleware(ctx, () => dispatch(i + 1)))
+      } catch (error) {
+        return Promise.reject(error)
+      }
+    }
+    return dispatch(0)
+  }
+}
 
-// Different IP is not rate-limited
-assert (await limited({ ...req, ip: '5.6.7.8' })).status === 200
+async function errorHandler(ctx, next) {
+  try {
+    await next()
+  } catch (error) {
+    const status = error.status ?? 500
+    ctx.status = status
+    ctx.body = status === 500
+      ? { error: { code: 'INTERNAL_ERROR', message: 'Something went wrong' } }
+      : { error: { code: error.code, message: error.message } }
+  }
+}
 
-// Auth required: no token is rejected, valid Bearer token is accepted
-const authed = createApiMiddleware({ rateLimitPerMinute: 100, requireAuth: true })
-const noAuth = await authed({ ...req, ip: '9.9.9.9', headers: {} })
-assert noAuth.status === 401 && noAuth.body.error.code === 'AUTHENTICATION_REQUIRED'
-assert (await authed({ ...req, ip: '10.0.0.1', headers: { authorization: 'Bearer valid-token-123' } })).status === 200
+async function requireBearer(ctx, next) {
+  const match = /^Bearer (\S+)$/.exec(ctx.request.headers.authorization ?? '')
+  if (!match) {
+    ctx.status = 401
+    ctx.body = { error: { code: 'AUTHENTICATION_REQUIRED', message: 'Bearer token required' } }
+    return
+  }
+  ctx.state.token = match[1]
+  await next()
+}
+```
+
+## Challenge: token_bucket
+
+Write a token-bucket rate limiter: `createRateLimiter({ capacity, refillPerSecond, now })`, returning `take(key)`.
+
+- Each key has its own bucket, starting full (`capacity` tokens). Tokens refill continuously at `refillPerSecond`, never above `capacity`.
+- `take(key)` spends one token if there's at least one: `{ allowed: true, remaining, retryAfterSeconds: 0, headers }`. Otherwise `{ allowed: false, remaining: 0, retryAfterSeconds, headers }`, where `retryAfterSeconds` is the whole number of seconds (rounded up) until a full token is back.
+- `remaining` is the whole tokens left (rounded down).
+- `headers` always has `RateLimit-Limit` and `RateLimit-Remaining` (strings); a refusal adds `Retry-After`.
+
+`now` returns milliseconds (default `Date.now`); the tests use a fake clock.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Store `{ tokens, updatedAt }` per key in a `Map`. On each `take`, first add `(time - updatedAt) / 1000 * refillPerSecond` tokens, capped with `Math.min(capacity, ...)`, and set `updatedAt = time`.
+---
+Keep `tokens` as a fraction; only round when you report: `Math.floor(tokens)` for remaining, `Math.ceil((1 - tokens) / refillPerSecond)` for the wait.
+---
+Build the headers object last so it reflects the final count.
+```
+
+```challenge javascript
+function createRateLimiter({ capacity, refillPerSecond, now = () => Date.now() }) {
+  // return take(key)
+}
+```
+
+```test
+let clock = 0
+const take = createRateLimiter({ capacity: 3, refillPerSecond: 1, now: () => clock })
+const results = [take('ada'), take('ada'), take('ada'), take('ada')]
+assert results.map((r) => r.allowed).join() === 'true,true,true,false' && results.map((r) => r.remaining).join() === '2,1,0,0'
+assert results[3].retryAfterSeconds === 1 && results[3].headers['Retry-After'] === '1' && results[0].headers['RateLimit-Limit'] === '3' && results[1].headers['RateLimit-Remaining'] === '1' && !('Retry-After' in results[0].headers)
+clock = 500
+const half = take('ada')
+assert half.allowed === false && half.retryAfterSeconds === 1 && take('bo').allowed === true
+clock = 1000
+const back = take('ada')
+clock = 60000
+const full = take('ada')
+assert back.allowed === true && back.remaining === 0 && full.remaining === 2
+const slow = createRateLimiter({ capacity: 1, refillPerSecond: 0.5, now: () => clock })
+slow('x')
+assert slow('x').retryAfterSeconds === 2
+```
+
+```solution
+function createRateLimiter({ capacity, refillPerSecond, now = () => Date.now() }) {
+  const buckets = new Map()
+
+  return function take(key) {
+    const time = now()
+    const bucket = buckets.get(key) ?? { tokens: capacity, updatedAt: time }
+    bucket.tokens = Math.min(capacity, bucket.tokens + ((time - bucket.updatedAt) / 1000) * refillPerSecond)
+    bucket.updatedAt = time
+    buckets.set(key, bucket)
+
+    if (bucket.tokens >= 1) {
+      bucket.tokens -= 1
+      const remaining = Math.floor(bucket.tokens)
+      return { allowed: true, remaining, retryAfterSeconds: 0, headers: { 'RateLimit-Limit': String(capacity), 'RateLimit-Remaining': String(remaining) } }
+    }
+
+    const retryAfterSeconds = Math.ceil((1 - bucket.tokens) / refillPerSecond)
+    return {
+      allowed: false,
+      remaining: 0,
+      retryAfterSeconds,
+      headers: { 'RateLimit-Limit': String(capacity), 'RateLimit-Remaining': '0', 'Retry-After': String(retryAfterSeconds) },
+    }
+  }
+}
+```
+
+## Challenge: idempotency_keys
+
+Make `POST /payments` safe to retry. Write `createIdempotentHandler(handler)`, returning `async handle(key, body)`. `handler(body)` is async and returns `{ status, headers, body }`.
+
+- No key (`undefined`): just call the handler.
+- A new key: call the handler and remember the response under the key, along with the request body (compare bodies with `JSON.stringify`).
+- The same key and the same body again: return the remembered response **without** calling the handler, with the header `Idempotent-Replayed: 'true'` added to a copy.
+- The same key with a different body: `{ status: 422, headers: {}, body: { error: { code: 'IDEMPOTENCY_KEY_REUSED' } } }`. The client has a bug; don't guess which request it meant.
+- Two requests with the same key **at the same time**: the handler still runs once; both get its response.
+- If the handler throws, or returns a status of 500 or more, forget the key, so a retry really runs again. Rethrow the error.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Store the **promise** of the response, not the response: `entries.set(key, { fingerprint, promise })` before you `await`, so a concurrent second call finds it.
+---
+Start the handler with `Promise.resolve().then(() => handler(body))`, which turns a synchronous throw into a rejection too.
+---
+In the first caller: `try { const response = await promise; if (response.status >= 500) entries.delete(key); return response } catch (error) { entries.delete(key); throw error }`.
+```
+
+```challenge javascript
+function createIdempotentHandler(handler) {
+  // return async handle(key, body)
+}
+```
+
+```test
+let calls = 0
+const charge = createIdempotentHandler(async (body) => { calls++; return { status: 201, headers: { Location: `/payments/${calls}` }, body: { id: calls, amount: body.amount } } })
+const a = await charge('k1', { amount: 50 })
+const b = await charge('k1', { amount: 50 })
+assert a.status === 201 && b.body.id === a.body.id && calls === 1 && b.headers['Idempotent-Replayed'] === 'true' && a.headers['Idempotent-Replayed'] === undefined && b.headers.Location === '/payments/1'
+const reused = await charge('k1', { amount: 99 })
+assert reused.status === 422 && reused.body.error.code === 'IDEMPOTENCY_KEY_REUSED' && calls === 1
+const [c1, c2] = await Promise.all([charge('k2', { amount: 5 }), charge('k2', { amount: 5 })])
+assert calls === 2 && c1.body.id === c2.body.id
+await charge(undefined, { amount: 1 }); await charge(undefined, { amount: 1 })
+assert calls === 4
+let attempts = 0
+const flaky = createIdempotentHandler(async () => { attempts++; if (attempts === 1) throw new Error('timeout'); if (attempts === 2) return { status: 503, headers: {}, body: null }; return { status: 200, headers: {}, body: 'done' } })
+const firstTry = await flaky('k', {}).then(() => 'ok', (e) => e.message)
+const secondTry = await flaky('k', {})
+assert firstTry === 'timeout' && secondTry.status === 503 && (await flaky('k', {})).body === 'done' && attempts === 3
+```
+
+```solution
+function createIdempotentHandler(handler) {
+  const entries = new Map()
+
+  return async function handle(key, body) {
+    if (key === undefined) return handler(body)
+    const fingerprint = JSON.stringify(body)
+    const existing = entries.get(key)
+
+    if (existing) {
+      if (existing.fingerprint !== fingerprint) {
+        return { status: 422, headers: {}, body: { error: { code: 'IDEMPOTENCY_KEY_REUSED' } } }
+      }
+      const response = await existing.promise
+      return { ...response, headers: { ...response.headers, 'Idempotent-Replayed': 'true' } }
+    }
+
+    const promise = Promise.resolve().then(() => handler(body))
+    entries.set(key, { fingerprint, promise })
+    try {
+      const response = await promise
+      if (response.status >= 500) entries.delete(key)
+      return response
+    } catch (error) {
+      entries.delete(key)
+      throw error
+    }
+  }
+}
 ```

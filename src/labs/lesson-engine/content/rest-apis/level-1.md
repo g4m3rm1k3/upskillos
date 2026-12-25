@@ -94,11 +94,25 @@ This distinction matters for error logging, alerting, and retry logic.
 
 **CS lens:** Status codes are a **discriminated union** (also called a tagged union or variant type) at the protocol level. The first digit tags the response with its class (success/redirect/client-error/server-error), and the remaining two digits specify the case within that class. Any code that processes HTTP responses can branch on the first digit before inspecting the full code: `if (status >= 400) { handle error }`. This is the same pattern as TypeScript's discriminated unions (`{ type: 'error', message: string } | { type: 'success', data: T }`) — the tag (type/first-digit) narrows the possible values.
 
+```check
+A client sends JSON with a missing required field. Which status fits?
+- [x] 400 Bad Request (or 422), with details naming the field :: A client error the client can fix; say exactly what to fix.
+- [ ] 500 Internal Server Error :: Nothing broke on the server; 5xx tells the client to retry, which won't help.
+- [ ] 200 with `{ "success": false }` :: Caches, monitoring and client libraries all read the status code; a 200 hides the failure from them.
+```
+
+```check
+Why should a 500 response never include the exception's message?
+- [ ] It's too long for JSON :: Length isn't the issue.
+- [x] Internal messages leak details (SQL, file paths, even secrets) to anyone who can trigger an error; log them server-side with a request id instead :: The client gets a generic message and an id to quote.
+- [ ] Browsers refuse to display them :: They display whatever you send.
+```
+
 ## Consistent error response format
 
 Every error response should return a structured body in a consistent format so that clients can parse errors programmatically.
 
-```javascript
+```text
 // CONSISTENT ERROR FORMAT — the same structure for every error in your API
 // This lets clients write a single error handler for all cases
 
@@ -160,10 +174,11 @@ function createApiError(status, code, message, details = null) {
 
 // Usage in route handlers:
 app.get('/users/:id', async (req, res, next) => {
-  const id = parseInt(req.params.id, 10)
-  if (isNaN(id)) {
+  // parseInt('42abc') is 42, so test the whole string instead
+  if (!/^\d+$/.test(req.params.id)) {
     return next(createApiError(400, 'INVALID_ID', 'User ID must be a positive integer'))
   }
+  const id = Number(req.params.id)
 
   const user = await db.query('SELECT * FROM users WHERE id = ?', [id])
   if (!user) {
@@ -188,6 +203,8 @@ app.use((err, req, res, next) => {
   res.status(status).json(body)
 })
 ```
+
+**What this shows:**
 
 ```text
 ERROR RESPONSE RULES:
@@ -222,33 +239,227 @@ ERROR RESPONSE RULES:
 
 ## Challenge: statusCodeRouter
 
-Return the correct status code and error structure for each scenario.
+Your handlers return plain outcome objects; one function turns them into HTTP. Write `resolveRequest(outcome)`, returning `{ status, headers, body }` (`headers` is always an object, `{}` if empty). Error bodies are `{ error: { code, message } }` with a non-empty string `message`.
 
-```challenge
-function resolveRequest(scenario) {
-  // Returns: { status: number, body: object }
-  //
-  // Scenarios:
-  //   'get-existing-user'   → 200, body: { id: 42, name: 'Alice' }
-  //   'create-user'         → 201, body: { id: 43, name: 'Bob' }, headers: { Location: '/users/43' }
-  //   'delete-user'         → 204, body: null
-  //   'user-not-found'      → 404, body: { error: { code: 'USER_NOT_FOUND', message: string } }
-  //   'missing-email-field' → 400, body: { error: { code: 'MISSING_REQUIRED_FIELD', ... } }
-  //   'no-auth-token'       → 401, body: { error: { code: 'AUTHENTICATION_REQUIRED', ... } }
-  //   'wrong-role'          → 403, body: { error: { code: 'FORBIDDEN', ... } }
+| `outcome.type` | status | details |
+|---|---|---|
+| `'found'` | 200 | body `{ data: outcome.data }` |
+| `'created'` | 201 | body `{ data }`, header `Location: outcome.location` |
+| `'deleted'` | 204 | body `null` |
+| `'invalid'` | 400 | code `VALIDATION_FAILED`, plus `details: outcome.fields` in the error |
+| `'unauthenticated'` | 401 | code `AUTHENTICATION_REQUIRED`, header `WWW-Authenticate: Bearer` |
+| `'forbidden'` | 403 | code `FORBIDDEN` |
+| `'not-found'` | 404 | code `<RESOURCE>_NOT_FOUND` from `outcome.resource` (`'order'` → `ORDER_NOT_FOUND`), message `'order 9 was not found'` from `outcome.id` |
+| `'conflict'` | 409 | code `CONFLICT`, message `outcome.message` |
+| `'rate-limited'` | 429 | code `RATE_LIMITED`, header `Retry-After` (a string) from `outcome.retryAfterSeconds` |
+| anything else | 500 | code `INTERNAL_ERROR`, message `'Something went wrong'`; never the text of `outcome.error` |
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A `switch (outcome.type)` with one `case` per row and `default` for the 500.
+---
+A helper keeps the bodies uniform: `const failure = (code, message, extra = {}) => ({ error: { code, message, ...extra } })`.
+---
+Header values are strings: `String(outcome.retryAfterSeconds)`.
+```
+
+```challenge javascript
+function resolveRequest(outcome) {
+  // { status, headers, body }
 }
 ```
 
 ```test
-const get = resolveRequest('get-existing-user')
-assert get.status === 200 && get.body.id === 42
-const create = resolveRequest('create-user')
-assert create.status === 201 && create.body.id === 43
-const del = resolveRequest('delete-user')
-assert del.status === 204 && del.body === null
-const notFound = resolveRequest('user-not-found')
-assert notFound.status === 404 && notFound.body.error.code === 'USER_NOT_FOUND'
-const missingField = resolveRequest('missing-email-field')
-assert missingField.status === 400 && missingField.body.error.code === 'MISSING_REQUIRED_FIELD'
-assert resolveRequest('no-auth-token').status === 401 && resolveRequest('wrong-role').status === 403
+const found = resolveRequest({ type: 'found', data: { id: 42 } })
+assert found.status === 200 && found.body.data.id === 42 && typeof found.headers === 'object'
+const created = resolveRequest({ type: 'created', data: { id: 43 }, location: '/users/43' })
+assert created.status === 201 && created.headers.Location === '/users/43' && resolveRequest({ type: 'deleted' }).status === 204 && resolveRequest({ type: 'deleted' }).body === null
+const invalid = resolveRequest({ type: 'invalid', fields: [{ field: 'email', message: 'is required' }] })
+assert invalid.status === 400 && invalid.body.error.code === 'VALIDATION_FAILED' && invalid.body.error.details[0].field === 'email' && invalid.body.error.message.length > 0
+const anon = resolveRequest({ type: 'unauthenticated' })
+const missing = resolveRequest({ type: 'not-found', resource: 'order', id: 9 })
+assert anon.status === 401 && anon.headers['WWW-Authenticate'] === 'Bearer' && resolveRequest({ type: 'forbidden' }).status === 403 && missing.status === 404 && missing.body.error.code === 'ORDER_NOT_FOUND' && missing.body.error.message === 'order 9 was not found'
+const limited = resolveRequest({ type: 'rate-limited', retryAfterSeconds: 30 })
+assert limited.status === 429 && limited.headers['Retry-After'] === '30' && resolveRequest({ type: 'conflict', message: 'Email already registered' }).body.error.message === 'Email already registered' && resolveRequest({ type: 'conflict', message: 'x' }).status === 409
+const crash = resolveRequest({ type: 'error', error: new Error('connect ECONNREFUSED db-password=hunter2') })
+assert crash.status === 500 && crash.body.error.code === 'INTERNAL_ERROR' && !/hunter2|ECONNREFUSED/.test(JSON.stringify(crash)) && resolveRequest({ type: 'weird' }).status === 500
+```
+
+```solution
+const failure = (code, message, extra = {}) => ({ error: { code, message, ...extra } })
+
+function resolveRequest(outcome) {
+  switch (outcome.type) {
+    case 'found':
+      return { status: 200, headers: {}, body: { data: outcome.data } }
+    case 'created':
+      return { status: 201, headers: { Location: outcome.location }, body: { data: outcome.data } }
+    case 'deleted':
+      return { status: 204, headers: {}, body: null }
+    case 'invalid':
+      return { status: 400, headers: {}, body: failure('VALIDATION_FAILED', 'Some fields are invalid', { details: outcome.fields }) }
+    case 'unauthenticated':
+      return { status: 401, headers: { 'WWW-Authenticate': 'Bearer' }, body: failure('AUTHENTICATION_REQUIRED', 'Sign in to continue') }
+    case 'forbidden':
+      return { status: 403, headers: {}, body: failure('FORBIDDEN', 'You do not have access to this resource') }
+    case 'not-found':
+      return {
+        status: 404,
+        headers: {},
+        body: failure(`${outcome.resource.toUpperCase()}_NOT_FOUND`, `${outcome.resource} ${outcome.id} was not found`),
+      }
+    case 'conflict':
+      return { status: 409, headers: {}, body: failure('CONFLICT', outcome.message) }
+    case 'rate-limited':
+      return { status: 429, headers: { 'Retry-After': String(outcome.retryAfterSeconds) }, body: failure('RATE_LIMITED', 'Too many requests') }
+    default:
+      return { status: 500, headers: {}, body: failure('INTERNAL_ERROR', 'Something went wrong') }
+  }
+}
+```
+
+## Challenge: conditional_requests
+
+ETags let a client ask "has this changed?" (and get an empty 304 instead of the whole resource), and stop two people overwriting each other's edits. `hashOf(text)` is given. Write two functions; request header names are lower-case.
+
+`conditionalGet(headers, resource)`:
+- The ETag is `"<hashOf(JSON.stringify(resource))>"`, quotes included.
+- If `if-none-match` is `*`, or is a comma-separated list containing this ETag (ignoring a `W/` prefix: for GET, weak tags match too): `{ status: 304, headers: { ETag }, body: null }`.
+- Otherwise `{ status: 200, headers: { ETag, 'Cache-Control': 'no-cache' }, body: resource }`.
+
+`conditionalPut(headers, current, changes)`, for an update that must not overwrite someone else's:
+- No `if-match`: `{ status: 428, ... }` (Precondition Required).
+- `if-match` isn't exactly the current ETag: 412 (Precondition Failed). The comparison is strong: a `W/` tag never matches.
+- Otherwise save `{ ...current, ...changes }` and return `{ status: 200, headers: { ETag: <the new tag> }, body: <the saved resource> }`.
+
+For 428 and 412, `headers` is `{}` and `body` is an error object.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Write `etagOf(resource)` first; both functions use it.
+---
+For `if-none-match`: `header.split(',').map((tag) => tag.trim().replace(/^W\//, ''))`, then `includes(etag)`.
+---
+`if-match` compares the whole header string to the ETag with `===`. A weak tag starts with `W/`, so it can't be equal.
+```
+
+```challenge javascript
+function hashOf(text) {
+  let hash = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193) >>> 0
+  }
+  return hash.toString(16)
+}
+
+function conditionalGet(headers, resource) {
+  // 304 when the client's copy is current, else 200 with an ETag
+}
+
+function conditionalPut(headers, current, changes) {
+  // 428 without If-Match, 412 when stale, else save and return the new ETag
+}
+```
+
+```test
+const product = { id: 1, name: 'Lamp', price: 30 }
+const first = conditionalGet({}, product)
+const tag = first.headers.ETag
+assert first.status === 200 && /^"[0-9a-f]+"$/.test(tag) && first.body.name === 'Lamp' && first.headers['Cache-Control'] === 'no-cache'
+assert conditionalGet({ 'if-none-match': tag }, product).status === 304 && conditionalGet({ 'if-none-match': tag }, product).body === null && conditionalGet({ 'if-none-match': `"zzz", W/${tag}` }, product).status === 304 && conditionalGet({ 'if-none-match': '*' }, product).status === 304
+assert conditionalGet({ 'if-none-match': tag }, { ...product, price: 35 }).status === 200 && conditionalGet({ 'if-none-match': '"zzz"' }, product).status === 200
+assert conditionalPut({}, product, { price: 35 }).status === 428 && conditionalPut({ 'if-match': '"stale"' }, product, { price: 35 }).status === 412 && conditionalPut({ 'if-match': `W/${tag}` }, product, { price: 35 }).status === 412
+const saved = conditionalPut({ 'if-match': tag }, product, { price: 35 })
+assert saved.status === 200 && saved.body.price === 35 && saved.body.name === 'Lamp' && saved.headers.ETag !== tag && saved.headers.ETag === conditionalGet({}, saved.body).headers.ETag && product.price === 30
+```
+
+```solution
+function hashOf(text) {
+  let hash = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193) >>> 0
+  }
+  return hash.toString(16)
+}
+
+const etagOf = (resource) => `"${hashOf(JSON.stringify(resource))}"`
+
+function conditionalGet(headers, resource) {
+  const etag = etagOf(resource)
+  const header = headers['if-none-match']
+  if (header !== undefined) {
+    const tags = header.split(',').map((tag) => tag.trim().replace(/^W\//, ''))
+    if (header.trim() === '*' || tags.includes(etag)) return { status: 304, headers: { ETag: etag }, body: null }
+  }
+  return { status: 200, headers: { ETag: etag, 'Cache-Control': 'no-cache' }, body: resource }
+}
+
+function conditionalPut(headers, current, changes) {
+  const header = headers['if-match']
+  if (header === undefined) return { status: 428, headers: {}, body: { error: { code: 'PRECONDITION_REQUIRED' } } }
+  if (header !== etagOf(current)) return { status: 412, headers: {}, body: { error: { code: 'PRECONDITION_FAILED' } } }
+  const saved = { ...current, ...changes }
+  return { status: 200, headers: { ETag: etagOf(saved) }, body: saved }
+}
+```
+
+## Challenge: retry_policy
+
+A client library has to decide, after each failed attempt, whether to try again. Retrying the wrong request charges a card twice; never retrying turns every blip into an outage. Write `shouldRetry(request, response, attempt)`:
+
+- `request` is `{ method, headers }`; `response` is `{ status, headers }`, or `null` when the network failed before any response; `attempt` is how many attempts have been made so far (1 after the first).
+- Return `{ retry: false }`, or `{ retry: true, delayMs }`.
+- At most 4 attempts in total.
+- Only **safe to repeat** requests are retried: `GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS` (any letter case), or any method sent with an `idempotency-key` header.
+- Only **retryable failures**: a network failure, or status 408, 429, 500, 502, 503 or 504. (A 400 or 404 will fail the same way every time.)
+- The delay: a numeric `retry-after` response header in seconds, times 1000; otherwise exponential back-off, `100 * 2 ** (attempt - 1)`: 100, 200, then 400.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Three guards that return `{ retry: false }` early: too many attempts, not repeatable, not a retryable failure.
+---
+`const retryable = response === null || RETRYABLE_STATUSES.includes(response.status)`.
+---
+`const seconds = Number(response?.headers?.['retry-after'])`; use it when `Number.isFinite(seconds)` and the header was there.
+```
+
+```challenge javascript
+function shouldRetry(request, response, attempt) {
+  // { retry: false } or { retry: true, delayMs }
+}
+```
+
+```test
+const get = { method: 'GET', headers: {} }
+const unavailable = { status: 503, headers: {} }
+assert shouldRetry(get, unavailable, 1).retry === true && shouldRetry(get, unavailable, 1).delayMs === 100 && shouldRetry(get, unavailable, 2).delayMs === 200 && shouldRetry(get, unavailable, 3).delayMs === 400 && shouldRetry(get, unavailable, 4).retry === false
+assert shouldRetry({ method: 'POST', headers: {} }, unavailable, 1).retry === false && shouldRetry({ method: 'post', headers: { 'idempotency-key': 'k1' } }, unavailable, 1).retry === true && shouldRetry({ method: 'delete', headers: {} }, null, 1).retry === true
+assert shouldRetry(get, { status: 404, headers: {} }, 1).retry === false && shouldRetry(get, { status: 400, headers: {} }, 1).retry === false && shouldRetry(get, { status: 501, headers: {} }, 1).retry === false
+assert shouldRetry(get, { status: 429, headers: { 'retry-after': '7' } }, 1).delayMs === 7000 && shouldRetry(get, { status: 408, headers: { 'retry-after': 'soon' } }, 2).delayMs === 200
+assert shouldRetry({ method: 'PATCH', headers: {} }, null, 1).retry === false && shouldRetry(get, null, 1).delayMs === 100
+assert shouldRetry(get, { status: 502, headers: {} }, 2).delayMs === 200 && shouldRetry({ method: 'OPTIONS', headers: {} }, { status: 504, headers: {} }, 1).retry === true && shouldRetry({ method: 'HEAD', headers: {} }, { status: 500, headers: {} }, 1).retry === true
+```
+
+```solution
+const REPEATABLE_METHODS = ['GET', 'HEAD', 'PUT', 'DELETE', 'OPTIONS']
+const RETRYABLE_STATUSES = [408, 429, 500, 502, 503, 504]
+const MAX_ATTEMPTS = 4
+
+function shouldRetry(request, response, attempt) {
+  if (attempt >= MAX_ATTEMPTS) return { retry: false }
+  const repeatable = REPEATABLE_METHODS.includes(request.method.toUpperCase()) || request.headers['idempotency-key'] !== undefined
+  if (!repeatable) return { retry: false }
+  const retryable = response === null || RETRYABLE_STATUSES.includes(response.status)
+  if (!retryable) return { retry: false }
+
+  const header = response?.headers?.['retry-after']
+  const seconds = Number(header)
+  if (header !== undefined && Number.isFinite(seconds)) return { retry: true, delayMs: seconds * 1000 }
+  return { retry: true, delayMs: 100 * 2 ** (attempt - 1) }
+}
 ```

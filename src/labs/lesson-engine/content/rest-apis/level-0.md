@@ -105,6 +105,20 @@ RESOURCE DESIGN RULES:
     ✓ GET /products?category=electronics&sort=price&order=asc
 ```
 
+```check
+Which of these is a REST-style URL for "the comments on post 7"?
+- [x] `GET /posts/7/comments` :: A noun path for the collection, nested under its parent; the method says what to do.
+- [ ] `GET /getCommentsForPost?id=7` :: A verb in the path is RPC style; the HTTP method already is the verb.
+- [ ] `POST /posts/7/comments/list` :: Reading is a GET, and `list` is a verb again.
+```
+
+```check
+Statelessness means each request carries everything the server needs. Which design breaks it?
+- [ ] Sending a bearer token with every request :: That's exactly how a stateless request identifies itself.
+- [x] `POST /next-page` that returns the page after "whatever you asked for last", remembered by the server :: The server is keeping per-client conversation state; put the cursor in the request instead.
+- [ ] Storing users in a database :: Resource state on the server is fine; statelessness is about the conversation.
+```
+
 ## CRUD mapped to HTTP
 
 The four basic data operations (Create, Read, Update, Delete) map directly to HTTP methods:
@@ -140,42 +154,148 @@ PUT vs PATCH:
 
 ## Challenge: restDesign
 
-Design REST endpoints for a given scenario.
+Generate the standard endpoint table for a resource. Write `designEndpoints(resource, options)`:
 
-```challenge
-function designEndpoints(scenario) {
-  // Returns an array of endpoint descriptions for the given scenario.
-  // Each endpoint: { method, path, statusCode, description }
-  //
-  // Scenarios and their expected endpoints:
-  //
-  // 'user-crud':
-  //   The four standard CRUD operations for a User resource.
-  //   Users are at /users. Individual users at /users/:id.
-  //   Create → POST 201, Read all → GET 200, Read one → GET 200, Delete → DELETE 204
-  //
-  // 'order-with-items':
-  //   Get all orders: GET /orders → 200
-  //   Get a specific order: GET /orders/:id → 200
-  //   Get items in an order: GET /orders/:id/items → 200
-  //   Add an item to an order: POST /orders/:id/items → 201
+- `resource` is a singular camelCase name: `'user'`, `'orderItem'`, `'category'`.
+- Its path segment is kebab-case and plural: `orderItem` → `order-items`. Plurals: a consonant + `y` becomes `ies` (`category` → `categories`, but `key` → `keys`); a name ending in `s`, `x`, `ch` or `sh` adds `es` (`address` → `addresses`); otherwise add `s`.
+- `options.parent` nests the collection under one parent: `designEndpoints('orderItem', { parent: 'order' })` uses `/orders/:orderId/order-items`.
+- Return six endpoints, in this order, each `{ action, method, path, status }`:
+  `list` GET collection 200, `create` POST collection 201, `read` GET item 200, `replace` PUT item 200, `update` PATCH item 200, `delete` DELETE item 204. The item path is the collection path plus `/:id`.
+- `options.readOnly: true` keeps only the two GET endpoints.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Write a helper `toPathSegment(name)`: first kebab-case with `name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()`, then pluralise.
+---
+Test the plural rules in order: `/[^aeiou]y$/` for `ies`, `/(s|x|ch|sh)$/` for `es`.
+---
+Build `base` (with the parent prefix if there is one) and `item = `${base}/:id``, then write the six objects out as an array and `filter` for `readOnly`.
+```
+
+```challenge javascript
+function designEndpoints(resource, options = {}) {
+  // six { action, method, path, status } objects
 }
 ```
 
 ```test
-const userEndpoints = designEndpoints('user-crud')
-assert Array.isArray(userEndpoints) && userEndpoints.length >= 4
+const users = designEndpoints('user')
+assert users.length === 6 && users.map((e) => e.action).join() === 'list,create,read,replace,update,delete' && users.map((e) => e.method).join() === 'GET,POST,GET,PUT,PATCH,DELETE'
+assert users[0].path === '/users' && users[2].path === '/users/:id' && users.map((e) => e.status).join() === '200,201,200,200,200,204'
+const items = designEndpoints('orderItem', { parent: 'order' })
+assert items[0].path === '/orders/:orderId/order-items' && items[5].path === '/orders/:orderId/order-items/:id'
+assert designEndpoints('category')[0].path === '/categories' && designEndpoints('key')[0].path === '/keys' && designEndpoints('address')[0].path === '/addresses' && designEndpoints('batch')[0].path === '/batches'
+const reports = designEndpoints('salesReport', { readOnly: true, parent: 'company' })
+assert reports.length === 2 && reports.every((e) => e.method === 'GET') && reports[1].path === '/companies/:companyId/sales-reports/:id'
+```
 
-const methods = userEndpoints.map(e => e.method)
-assert methods.includes('POST') && methods.includes('GET') && methods.includes('DELETE')
+```solution
+function toPathSegment(name) {
+  const kebab = name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+  if (/[^aeiou]y$/.test(kebab)) return kebab.slice(0, -1) + 'ies'
+  if (/(s|x|ch|sh)$/.test(kebab)) return kebab + 'es'
+  return kebab + 's'
+}
 
-const paths = userEndpoints.map(e => e.path)
-assert paths.some(p => p === '/users' || p === '/users/') && paths.some(p => p.includes('/users/') && p.includes(':id'))
+function designEndpoints(resource, options = {}) {
+  const { parent = null, readOnly = false } = options
+  const prefix = parent ? `/${toPathSegment(parent)}/:${parent}Id` : ''
+  const base = `${prefix}/${toPathSegment(resource)}`
+  const item = `${base}/:id`
+  const endpoints = [
+    { action: 'list', method: 'GET', path: base, status: 200 },
+    { action: 'create', method: 'POST', path: base, status: 201 },
+    { action: 'read', method: 'GET', path: item, status: 200 },
+    { action: 'replace', method: 'PUT', path: item, status: 200 },
+    { action: 'update', method: 'PATCH', path: item, status: 200 },
+    { action: 'delete', method: 'DELETE', path: item, status: 204 },
+  ]
+  return readOnly ? endpoints.filter((endpoint) => endpoint.method === 'GET') : endpoints
+}
+```
 
-const statuses = userEndpoints.map(e => e.statusCode)
-assert statuses.includes(201) && statuses.includes(200) && statuses.includes(204)
+## Challenge: route_matcher
 
-const orderEndpoints = designEndpoints('order-with-items')
-assert orderEndpoints.length >= 4 && orderEndpoints.some(e => e.path.includes('/orders/') && e.path.includes('/items'))
-assert orderEndpoints.some(e => e.method === 'POST' && e.path.includes('/items'))
+Every REST framework starts with a router: given a method and a URL, find the handler and pull out the path parameters. Write `createRouter()`, returning `{ add, resolve }`:
+
+- `add(method, pattern, name)` registers a route; patterns look like `/users/:id/orders/:orderId`.
+- `resolve(method, url)` returns `{ status: 200, name, params }`. The query string is ignored, a trailing slash doesn't matter, methods are case-insensitive, and parameter values are URL-decoded (`a%20b` → `a b`).
+- When several routes match, the one with more **literal** segments wins, whatever the order they were added: `/users/me` beats `/users/:id`.
+- If the path matches some route but not with this method: `{ status: 405, allow }`, where `allow` lists the methods that do match, in the order added, without repeats, joined by `', '`. That's what the `Allow` header of a real 405 carries.
+- A parameter that can't be decoded (`%E0`): `{ status: 400 }`. No route at all: `{ status: 404 }`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Split paths with `path.split('/').filter(Boolean)`, which also removes the trailing slash. Cut the query string first: `url.split('?')[0]`.
+---
+A helper `matchParts(patternParts, parts)` returns the params object or `null`. Compare lengths first; `:name` segments capture, others must be equal.
+---
+Loop over all routes: remember the best same-method match (count literal segments for its score) and collect the methods of other matches for the 405. Wrap `decodeURIComponent` in `try`/`catch` for the 400.
+```
+
+```challenge javascript
+function createRouter() {
+  // return { add(method, pattern, name), resolve(method, url) }
+}
+```
+
+```test
+const router = createRouter()
+router.add('GET', '/users', 'listUsers'); router.add('POST', '/users', 'createUser'); router.add('GET', '/users/:id', 'getUser'); router.add('DELETE', '/users/:id', 'deleteUser'); router.add('GET', '/users/me', 'getMe'); router.add('GET', '/users/:userId/orders/:orderId', 'getOrder')
+const hit = router.resolve('GET', '/users/42?expand=orders')
+assert hit.status === 200 && hit.name === 'getUser' && hit.params.id === '42'
+assert router.resolve('get', '/users/me').name === 'getMe' && router.resolve('GET', '/users/').name === 'listUsers' && router.resolve('GET', '/users/me').params.id === undefined
+const nested = router.resolve('GET', '/users/7/orders/a%20b')
+assert nested.name === 'getOrder' && nested.params.userId === '7' && nested.params.orderId === 'a b'
+assert router.resolve('PUT', '/users/42').status === 405 && router.resolve('PUT', '/users/42').allow === 'GET, DELETE' && router.resolve('PATCH', '/users').allow === 'GET, POST' && router.resolve('PUT', '/users/me').allow === 'GET, DELETE'
+assert router.resolve('GET', '/products').status === 404 && router.resolve('GET', '/users/1/2').status === 404 && router.resolve('GET', '/users/%E0').status === 400
+```
+
+```solution
+const splitPath = (path) => path.split('/').filter(Boolean)
+
+function matchParts(patternParts, parts) {
+  if (patternParts.length !== parts.length) return null
+  const params = {}
+  for (let i = 0; i < parts.length; i++) {
+    if (patternParts[i].startsWith(':')) params[patternParts[i].slice(1)] = decodeURIComponent(parts[i])
+    else if (patternParts[i] !== parts[i]) return null
+  }
+  return params
+}
+
+function createRouter() {
+  const routes = []
+
+  return {
+    add(method, pattern, name) {
+      const parts = splitPath(pattern)
+      routes.push({ method: method.toUpperCase(), parts, name, literals: parts.filter((part) => !part.startsWith(':')).length })
+    },
+    resolve(method, url) {
+      const wanted = method.toUpperCase()
+      const parts = splitPath(url.split('?')[0])
+      let best = null
+      const allowed = []
+      try {
+        for (const route of routes) {
+          const params = matchParts(route.parts, parts)
+          if (!params) continue
+          if (route.method !== wanted) {
+            if (!allowed.includes(route.method)) allowed.push(route.method)
+          } else if (!best || route.literals > best.route.literals) {
+            best = { route, params }
+          }
+        }
+      } catch {
+        return { status: 400 }
+      }
+      if (best) return { status: 200, name: best.route.name, params: best.params }
+      if (allowed.length > 0) return { status: 405, allow: allowed.join(', ') }
+      return { status: 404 }
+    },
+  }
+}
 ```
