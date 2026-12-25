@@ -15,6 +15,13 @@ export const stage15 = [
     id: 'fcu-13-1-reducer', stage: STAGE, num: '13.1', minutes: 35,
     title: 'Events and state: one function changes everything',
     makes: 'An app as plain state, events as plain data, and a reducer that turns one into the next',
+    walk: [
+      {"say": "Every app holds **state**. Here it is a to-do list: items, each with an id, its text and whether it is done, plus **nextId**, the id the next new item will get. The list has milk (id 1) and bread (id 2), so nextId is 3.", "ask": {"kind": "number", "prompt": "You add \"eggs\". What id does it get?", "answer": 3, "hint": "It takes nextId.", "why": "eggs gets 3, and nextId becomes 4."}},
+      {"say": "Everything a person does becomes an **event**, a small piece of data such as { type: \"toggle\", id: 2 }. One function, the **reducer**, takes the state and one event and returns the next state. The events are add, toggle (flip done), remove, and clear (drop every done item).", "ask": {"kind": "number", "prompt": "milk, bread and eggs, with bread done. After a clear event, how many items are left?", "answer": 2, "hint": "Only done items go.", "why": "bread is dropped; milk and eggs stay."}},
+      {"say": "An add with empty text is ignored: the reducer hands back the state unchanged, so nextId stays where it was.", "ask": {"kind": "number", "prompt": "nextId is 4 and the event is an add with text \"\". What is nextId after it?", "answer": 4, "hint": "Nothing was added.", "why": "No item was made, so no id was used up."}},
+      {"say": "The reducer never changes the old state; it builds a new one, copying what stays the same.", "ask": {"kind": "choice", "prompt": "Why does that matter?", "options": ["The starting state plus the list of events replays the whole app exactly", "It uses less memory"], "answer": "The starting state plus the list of events replays the whole app exactly", "hint": "Think of a bug you want to see again.", "why": "No state is ever modified, so the same events always rebuild the same states: bugs replay, states compare, and undo comes almost free (13.3)."}},
+      {"say": "Below you write todoReducer for the four events, and applyAll, which runs a list of events from a start."},
+    ],
     board: [
       `Every app holds **state**: here, a list of to-do items, each with an id, its text and whether it is done, plus the next id to hand out. Everything a person does (type an item, tick it, delete it) becomes an **event**: a small piece of data such as \`{ type: "toggle", id: 2 }\`.
 
@@ -89,6 +96,12 @@ function todoReducer(state, ev) {
     id: 'fcu-13-2-screen', stage: STAGE, num: '13.2', minutes: 30,
     title: 'Drawing a screen: render, then redraw only what changed',
     makes: 'A render function from state to a grid of characters, and the list of cells that differ between two renders',
+    walk: [
+      {"say": "A **render** function turns state into what the person sees. Here the screen is 6 rows of exactly 24 characters: one row per item, like [x] 2 bread, and a last row such as \"2 items, 1 done\". It depends only on the state.", "ask": {"kind": "number", "prompt": "How many character cells does the screen have?", "answer": 144, "hint": "6 × 24.", "why": "144 cells, and the same state always fills them the same way."}},
+      {"say": "Redrawing all 144 cells for every event is wasteful. Instead compare the new screen with the old one cell by cell and send only the cells that differ: a **diff**.", "ask": {"kind": "number", "prompt": "The list has milk and bread, none done. You tick milk. How many cells change?", "answer": 2, "hint": "The x in milk's row, and something in the last row.", "why": "[ ] becomes [x], and \"0 done\" becomes \"1 done\": 2 cells of 144."}},
+      {"say": "Remove milk instead and bread moves up a row, so most of row one and the count change: 15 cells. Still far fewer than 144.", "ask": {"kind": "choice", "prompt": "Render the same state twice and diff. How many cells change?", "options": ["None", "All 144"], "answer": "None", "hint": "Render depends only on the state.", "why": "Same state, same screen, empty diff. Web frameworks use this idea, the \"virtual DOM\": render as cheap data, diff it, touch the real screen only where it changed."}},
+      {"say": "Below you write changedCells, which lists every [row, column, new character] that differs."},
+    ],
     board: [
       `A **render** function turns state into what the person sees. Here the screen is a grid of characters, a fixed number of rows of fixed width: one row per item, like \`[x] 2 bread\`, then a count. It depends on nothing but the state, so the same state always draws the same screen.
 
@@ -157,6 +170,12 @@ function changedCells(a, b) {
     id: 'fcu-13-3-undo', stage: STAGE, num: '13.3', minutes: 30,
     title: 'Undo and redo: a history of states',
     makes: 'A past, a present and a future; undo and redo as moves along them; and a new edit dropping the future',
+    walk: [
+      {"say": "Keep three things: the **past** (earlier states), the **present**, and the **future** (states you undid). Doing something pushes the present onto the past and makes the reducer's answer the new present. Start empty, add milk, add bread.", "ask": {"kind": "number", "prompt": "How many states are in the past now?", "answer": 2, "hint": "The empty list, and the list with only milk.", "why": "Empty and milk-only are behind you; milk-and-bread is the present."}},
+      {"say": "**Undo** moves the present to the front of the future and takes the last past state as the present.", "ask": {"kind": "number", "prompt": "After one undo, how many items does the present have?", "answer": 1, "hint": "Which state was last in the past?", "why": "The milk-only list is back, and milk-and-bread waits in the future. **Redo** moves it back."}},
+      {"say": "Now, instead of redo, you add eggs. Doing something new **empties the future**.", "ask": {"kind": "choice", "prompt": "Can you still redo to milk-and-bread?", "options": ["Yes", "No"], "answer": "No", "hint": "What was just emptied?", "why": "That state belonged to a road you left: the present is now milk-and-eggs, and redoing bread on top of it would make no sense."}},
+      {"say": "This is cheap because states share everything they didn't change, and safe because no state is ever modified. Below you write makeHistory, record, undo and redo."},
+    ],
     board: [
       `Keep three things: the **past** (a list of earlier states), the **present** state, and the **future** (states you undid). Doing something new pushes the present onto the past, makes the reducer's answer the new present, and **empties the future**: after undoing and then editing, the old "redo" path no longer makes sense. **Undo** moves the present to the front of the future and takes the last past state as the present; **redo** does the reverse.
 
@@ -231,6 +250,12 @@ function redo(h) {
     id: 'fcu-13-4-save', stage: STAGE, num: '13.4', minutes: 35,
     title: 'Saving and loading, across versions',
     makes: 'State written as text with a version number, read back exactly, and the old format migrated',
+    walk: [
+      {"say": "To keep the list after the app closes, **serialise** it: turn the state into text (JSON), save it, and **parse** it back at start. The test is the **round trip**: load(save(state)) must equal state exactly.", "ask": {"kind": "choice", "prompt": "Saving drops nextId, and loading guesses it from the items. Does the round trip pass?", "options": ["Not always", "Always"], "answer": "Not always", "hint": "Add three items, remove the last. What's nextId? What would you guess?", "why": "nextId is 4, but the items end at 2, so a guess gives 3 and id 3 gets reused. Save everything the state holds."}},
+      {"say": "Files from last year's version are still on people's disks. Version 1 saved plain lines, x|milk for a done item and a space instead of x for one not done, with no ids. Loading must **migrate** them: ids 1, 2, 3… in order, and nextId one more than the last.", "ask": {"kind": "number", "prompt": "Version 1 text: \"x|milk\" then \" |bread\". What id does bread get?", "answer": 2, "hint": "In order, from 1.", "why": "milk is 1, bread is 2."}},
+      {"say": "Same file, the counter.", "ask": {"kind": "number", "prompt": "And nextId?", "answer": 3, "hint": "One more than the last id.", "why": "The last id is 2, so nextId is 3."}},
+      {"say": "Below you write saveTodo (version 2 JSON) and loadTodo, which reads both versions."},
+    ],
     board: [
       `To keep the list after the app closes, **serialise** it: turn the state into text (here JSON), save the text, and **parse** it back when the app starts. The test of a save format is the **round trip**: load(save(state)) must equal state, exactly.
 
@@ -291,6 +316,12 @@ function loadTodo(text) {
     id: 'fcu-13-5-shrink', stage: STAGE, num: '13.5', minutes: 40,
     title: 'Testing with random sessions, and shrinking a failure',
     makes: 'Seeded random event lists, invariants checked after every event, and a failing list cut down to its essence',
+    walk: [
+      {"say": "Instead of hand-written cases, state **invariants**, things true after every event: ids all different, every id below nextId, no empty text. Then run random sessions from seeds and check after each event: **property-based testing**.", "ask": {"kind": "choice", "prompt": "Items have ids 1, 2, 2. Which invariant breaks?", "options": ["Ids all different", "No empty text"], "answer": "Ids all different", "hint": "Look at the ids.", "why": "Two items share id 2, so toggle 2 would hit the wrong one."}},
+      {"say": "A random failure is long and noisy. **Shrinking**: try removing one event; if it still fails, keep the shorter list and start again; stop when no single removal still fails.", "ask": {"kind": "number", "prompt": "The list [1, 5, 2, 7, 3] fails whenever it contains 7. How many items are left after shrinking?", "answer": 1, "hint": "Every item but 7 can go.", "why": "Only [7] is left: the one item that matters."}},
+      {"say": "The buggy reducer makes a new id from the number of items plus 1 instead of from nextId. Add a (id 1), add b (id 2), remove 1, add c.", "ask": {"kind": "number", "prompt": "What id does the buggy reducer give c?", "answer": 2, "hint": "How many items are there when c is added?", "why": "One item is left, so 1 + 1 = 2: the same id as b. Those four events are exactly what shrinking finds."}},
+      {"say": "Below you write shrink and run it on a 30-event random failure until four events are left."},
+    ],
     board: [
       `Instead of writing test cases by hand, state **invariants**, things that must be true after every event whatever happened: ids are all different, every id is below nextId, no item has empty text. Then generate random sessions (lists of events, from a seed so any failure can be replayed) and check the invariants after each event. This is **property-based testing**.
 
@@ -397,6 +428,11 @@ function shrink(events, fails) {
     id: 'fcu-13-6-gate', stage: STAGE, num: '13.6', minutes: 35,
     title: 'Gate: the app survives a soak test',
     makes: 'Every session checked for invariants, a clean render, working undo and an exact save/load round trip',
+    walk: [
+      {"say": "A **soak test** runs the whole product under many sessions. After every event it checks four things: the invariants (13.5), the screen is 6 rows of 24 (13.2), undo then redo returns to the same states (13.3), and loading the saved text gives the same state (13.4).", "ask": {"kind": "number", "prompt": "200 seeds, 30 events each. How many times are the four checks run?", "answer": 6000, "hint": "200 × 30.", "why": "6000 rounds, each with all four checks."}},
+      {"say": "The soak collects every seed that fails. It is never told what the bug is.", "ask": {"kind": "choice", "prompt": "Which check catches the buggy reducer's repeated ids?", "options": ["The invariants", "The screen size"], "answer": "The invariants", "hint": "Which one is about ids?", "why": "\"Ids all different\" fails the moment it hands out a used id."}},
+      {"say": "Below you write soak: your reducer must pass all 200 sessions, and the buggy one must be caught."},
+    ],
     board: [
       `A **soak test** runs the whole product, not one piece, under many sessions. For each seed, run its events through the history (13.3) and after every event check four things: the invariants hold (13.5); the screen renders to exactly ROWS lines of WIDTH (13.2); undo gets back exactly the state from before the event, and redo returns to the present; and loading the saved text gives exactly the same state (13.4). Collect every seed that fails any of them.
 

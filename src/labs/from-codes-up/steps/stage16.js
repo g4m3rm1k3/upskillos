@@ -16,6 +16,12 @@ export const stage16 = [
     id: 'fcu-14-1-claim', stage: STAGE, num: '14.1', minutes: 30,
     title: 'A claim you can test',
     makes: 'An idea written as a measurable claim, and the fraction of trials where it holds',
+    walk: [
+      {"say": "Inventing starts with an idea, but an idea that can't be wrong can't be checked either. Write a **claim** with a measurement in it.", "ask": {"kind": "choice", "prompt": "Which can be tested?", "options": ["On nearly sorted lists of 64, insertion sort makes fewer comparisons than merge sort", "Insertion sort is good sometimes"], "answer": "On nearly sorted lists of 64, insertion sort makes fewer comparisons than merge sort", "hint": "Which could a measurement prove false?", "why": "It names the lists, the measure and the winner, so a count can show it wrong. \"Good sometimes\" can't fail."}},
+      {"say": "Don't try one list: make many, each from a seed so anyone can rebuild them, and count how often the claim holds. A tie is not a win.", "ask": {"kind": "number", "prompt": "30 lists: the claim wins on 27, ties on 1, loses on 2. What is the win rate?", "answer": 0.9, "within": 0.001, "hint": "27 / 30.", "why": "Only real wins count: 27 / 30 = 0.9."}},
+      {"say": "Then test it where you expect it to fail: on random lists, insertion sort should lose.", "ask": {"kind": "choice", "prompt": "It wins on random lists too. What should you suspect?", "options": ["The test is broken", "Insertion sort is best"], "answer": "The test is broken", "hint": "Stage 5 measured random lists.", "why": "A claim that holds everywhere usually means the measure counts the wrong thing."}},
+      {"say": "Below you write winRate and test the claim on both kinds of list."},
+    ],
     board: [
       `Inventing starts with an idea, but "insertion sort is good sometimes" can't be wrong, so it can't be checked either. Write it as a **claim** with a measurement in it: *on lists that are nearly sorted (64 numbers, 5 neighbouring pairs swapped), insertion sort makes fewer comparisons than merge sort.* Now it can fail.
 
@@ -86,6 +92,13 @@ function winRate(sortA, sortB, make, seeds) {
     id: 'fcu-14-2-bench', stage: STAGE, num: '14.2', minutes: 30,
     title: 'Fair benchmarks: the mean and the spread',
     makes: 'Every contender measured on the same lists, summarised by its mean and how far results spread from it',
+    walk: [
+      {"say": "A **benchmark** measures each contender on a set of inputs. It is fair only if every contender gets the same inputs, which seeds make easy. Report the **mean**: the total over the count.", "ask": {"kind": "number", "prompt": "Results 2, 4, 4, 4, 5, 5, 7, 9. What is the mean?", "answer": 5, "hint": "Total 40, count 8.", "why": "40 / 8 = 5."}},
+      {"say": "And the **spread**. The **standard deviation** is the square root of the mean of squared distances from the mean. The distances from 5 are −3, −1, −1, −1, 0, 0, 2, 4.", "ask": {"kind": "number", "prompt": "What is the mean of their squares?", "answer": 4, "hint": "9 + 1 + 1 + 1 + 0 + 0 + 4 + 16, over 8.", "why": "32 / 8 = 4."}},
+      {"say": "Take the square root.", "ask": {"kind": "number", "prompt": "What is the standard deviation?", "answer": 2, "hint": "√4.", "why": "2: single results typically wander about 2 from the mean."}},
+      {"say": "Merge sort's comparisons barely move between random lists of 64 (spread about 4); insertion sort's swing by hundreds.", "ask": {"kind": "choice", "prompt": "Whose single run tells you more?", "options": ["Merge sort's", "Insertion sort's"], "answer": "Merge sort's", "hint": "Small spread.", "why": "With a small spread one run sits near the mean; with a big one a single run can mislead."}},
+      {"say": "Below you write stdDev, benchmark and report."},
+    ],
     board: [
       `A **benchmark** measures each contender on a set of inputs. It is fair only if every contender gets **the same** inputs: a sort tested on easier lists would look better for no reason. Seeds make that easy: the same seeds give the same lists.
 
@@ -147,6 +160,12 @@ function stdDev(xs) {
     id: 'fcu-14-3-permutation', stage: STAGE, num: '14.3', minutes: 40,
     title: 'Is the difference real? A permutation test',
     makes: 'How often shuffling the labels alone produces a gap as big as the one measured',
+    walk: [
+      {"say": "Two contenders' means differ. Is it real, or luck? Suppose they were really the same: then the labels A and B on the numbers mean nothing. So pool the numbers, **shuffle**, split them into groups of the original sizes, and measure the gap between the means. Do it thousands of times.", "ask": {"kind": "number", "prompt": "1000 shuffles; 3 give a gap at least as big as the real one. What fraction is that?", "answer": 0.003, "within": 0.0001, "hint": "3 / 1000.", "why": "0.003: that fraction is the **p-value**."}},
+      {"say": "A small p, say below 0.01, means chance rarely makes a gap that big.", "ask": {"kind": "choice", "prompt": "p = 0.003. Is the difference real?", "options": ["Yes, very likely", "No, it's luck"], "answer": "Yes, very likely", "hint": "Compare with 0.01.", "why": "Shuffling only matched it 3 times in 1000, so luck is a poor explanation. A p of 0.88 would mean the gap is ordinary."}},
+      {"say": "Shuffling uses **Fisher–Yates**: from the end backwards, swap each position with a random position at or before it. For a list of 4, the last position has 4 choices, the next 3, then 2, then 1.", "ask": {"kind": "number", "prompt": "How many different runs of choices are there?", "answer": 24, "hint": "4 × 3 × 2 × 1.", "why": "24, and there are exactly 24 orders of 4 items, one run each: every order equally likely."}},
+      {"say": "Below you write the shuffle and permutationTest, seeded so anyone can rerun them."},
+    ],
     board: [
       `Suppose the two contenders were really the same. Then the labels "A" and "B" on the measurements are arbitrary, and any relabelling is as likely as the real one. So: pool all the numbers, **shuffle** them, split them into two groups of the original sizes, and measure the gap between the group means. Do that thousands of times. If shuffled gaps as big as the real one are common, the real gap could easily be luck. If they almost never happen, the difference is real.
 
@@ -214,6 +233,12 @@ function permutationTest(a, b, seed, rounds) {
     id: 'fcu-14-4-reproduce', stage: STAGE, num: '14.4', minutes: 30,
     title: 'Reproducing a claim, and finding its edge',
     makes: 'A textbook result re-measured: the list size from which merge sort stays ahead of insertion sort',
+    walk: [
+      {"say": "Textbooks say merge sort beats insertion sort \"for large lists\". A researcher **reproduces** a claim: measure it again from scratch, and find where it starts to hold.", "ask": {"kind": "choice", "prompt": "Why do real sorting libraries care where that edge is?", "options": ["They switch to insertion sort for small pieces", "To print a warning"], "answer": "They switch to insertion sort for small pieces", "hint": "Below the edge, which sort wins?", "why": "Below the edge insertion sort is cheaper, so a library hands small pieces to it."}},
+      {"say": "The **crossover** is the smallest size from which merge sort is lower at that size **and every larger size** measured. Suppose merge wins at size 4, loses at 5, and wins at 6, 7 and 8.", "ask": {"kind": "number", "prompt": "What is the crossover?", "answer": 6, "hint": "From where does it stay ahead?", "why": "At 4 it won once, then lost at 5, so 4 doesn't count. From 6 it wins at every size after."}},
+      {"say": "Then rerun with more seeds. With 30 seeds the crossover is 6; with 100 it is 5.", "ask": {"kind": "choice", "prompt": "What does that tell you?", "options": ["The edge isn't pinned down to one size yet", "The code is wrong"], "answer": "The edge isn't pinned down to one size yet", "hint": "A result that moves with more data…", "why": "The two sorts are close there, so the measured edge wobbles. Report it as about 5 to 6, not one exact size."}},
+      {"say": "Below you write meanCompares and crossover."},
+    ],
     board: [
       `Textbooks say merge sort beats insertion sort "for large lists". Stage 5 showed it at 256. A researcher **reproduces** a claim rather than trusting it: re-measure from scratch, and find where it starts to hold. That edge matters: real libraries switch to insertion sort for small pieces precisely because of it.
 
@@ -274,6 +299,12 @@ function crossover(sizes, seeds) {
     id: 'fcu-14-5-synth', stage: STAGE, num: '14.5', minutes: 40,
     title: 'Searching for programs nobody wrote',
     makes: 'A program synthesiser: expressions built from small pieces, duplicates removed by testing, until one fits the examples',
+    walk: [
+      {"say": "Give examples instead of code: x = 1 gives 2, x = 2 gives 5, x = 3 gives 10. A **synthesiser** searches for a formula, smallest expressions first: x, 1, 2; then pairs of them joined with +, − or ×.", "ask": {"kind": "number", "prompt": "The formula 1 + x × x fits those. What does it give at x = 4?", "answer": 17, "hint": "1 + 16.", "why": "17. It was found by search, not written by anyone."}},
+      {"say": "The search explodes. From 3 expressions, joining any two (order matters) with 3 operations gives 3 × 3 × 3 new ones.", "ask": {"kind": "number", "prompt": "How many?", "answer": 27, "hint": "3 × 3 × 3.", "why": "27, and the next round joins all of those with each other: far more."}},
+      {"say": "**Pruning by behaviour**: run each expression on the example inputs; if its outputs match an expression already kept, drop it.", "ask": {"kind": "choice", "prompt": "On inputs 1, 2, 3, x + x gives 2, 4, 6 and 2 × x gives 2, 4, 6. Keep both?", "options": ["No, drop the later one", "Yes, keep both"], "answer": "No, drop the later one", "hint": "Can they build anything different?", "why": "They behave the same on every example, so whatever one builds, the other builds too: keeping both only doubles the work."}},
+      {"say": "Below you write synthesize, which returns the first expression that fits every example."},
+    ],
     board: [
       `Give examples instead of code: x = 1 gives 2, x = 2 gives 5, x = 3 gives 10. Find a formula. A **synthesiser** searches: start with the smallest expressions (x, 1, 2), then build bigger ones by joining two existing ones with +, − or ×, and test each against the examples. The first that matches is the answer, and because small ones are tried first it is one of the simplest.
 
@@ -362,6 +393,12 @@ function synthesize(examples, rounds) {
     id: 'fcu-14-6-gate', stage: STAGE, num: '14.6', minutes: 40,
     title: 'Gate: invent a sort and prove it',
     makes: 'A merge sort that skips merges already in order, beating both parents on a mixed workload, with p < 0.01',
+    walk: [
+      {"say": "Real data is often partly sorted. The invention: **merge sort that checks first**. After sorting the two halves, compare the left half's last item with the right half's first. If left's last ≤ right's first, they are already in order: join them with that one comparison.", "ask": {"kind": "number", "prompt": "Halves [1, 2, 3, 4] and [5, 6, 7, 8]. How many comparisons to join them?", "answer": 1, "hint": "Just the check.", "why": "4 ≤ 5, so one comparison and no merge."}},
+      {"say": "The same trick works inside each half too, so a sorted half of 4 costs 3 comparisons.", "ask": {"kind": "number", "prompt": "So how many for the whole sorted list of 8?", "answer": 7, "hint": "3 + 3 + 1.", "why": "7, one per gap between neighbours. Plain merge sort spends more."}},
+      {"say": "On purely random lists the halves are almost never in order, so the check is wasted every time.", "ask": {"kind": "choice", "prompt": "On random lists, how does it compare with plain merge sort?", "options": ["Slightly worse", "Better"], "answer": "Slightly worse", "hint": "One extra comparison, usually for nothing.", "why": "It pays the check and then merges anyway. A fair report states that cost next to the gain."}},
+      {"say": "Below you write skipMergeSort and prove the claim on a mixed workload: fewer comparisons than both sorts, p below 0.01 over 100 seeds."},
+    ],
     board: [
       `Real data is often partly sorted. Merge sort ignores that; insertion sort exploits it but is terrible on random data. An invention: **merge sort that checks first**. After sorting the two halves, compare the last item of the left half with the first of the right. If left's last ≤ right's first, the halves are already in order: join them with that one comparison instead of merging.
 
