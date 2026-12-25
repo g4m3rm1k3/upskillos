@@ -81,6 +81,13 @@ SELECT * FROM courses WHERE author_id IS NOT NULL;
 
 **CS lens:** `WHERE` implements **predicate logic** — a mathematical function from a row to `TRUE`/`FALSE`. The database evaluates the predicate for every row (in a full table scan) or uses an **index** to find matching rows without scanning. An index is a B-tree data structure that maps column values to row locations — like the index at the back of a book. Without an index on the `WHERE` column, large tables are slow.
 
+```check
+What does `WHERE price = NULL` return?
+- [ ] Every row whose price is missing :: That is `WHERE price IS NULL`.
+- [x] No rows at all :: Comparing with NULL gives unknown, never true. Use `IS NULL`.
+- [ ] An error :: SQL accepts it; it just never matches.
+```
+
 ## AND, OR, NOT — combining conditions
 
 ```sql
@@ -122,17 +129,68 @@ SELECT * FROM courses WHERE created_at BETWEEN '2026-01-01' AND '2026-06-30';
 
 ## Challenge: select_where
 
-Write a SELECT statement that retrieves `title` and `author_id` from `courses` where `author_id = 1`. Use only those two columns — do not use `SELECT *`.
+Retrieve the `title` and `author_id` of every course whose `author_id` is `1`. Only those two columns.
+
+Your query runs on the lesson's table, then on a second table you can't see, and what it returns is compared with the answer's: the same columns, the same rows, in the same order when the task asks for one.
+
+```hint
+`SELECT title, author_id FROM courses`, then a `WHERE`.
+---
+`WHERE author_id = 1`: a single `=` compares in SQL.
+---
+`SELECT title, author_id FROM courses WHERE author_id = 1;`
+```
 
 ```challenge sql
 -- Your SELECT statement:
 ```
 
-```test
-var q = code.trim().toLowerCase().replace(/\s+/g, ' ')
-assert q.startsWith('select') && !q.includes('select *')
-assert q.includes('title') && q.includes('author_id')
-assert q.includes('from courses') && q.includes('where')
-assert q.includes('author_id = 1') || q.includes('author_id=1')
-assert !q.includes('name') && !q.includes('email')
+```test rows
+CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, author_id INTEGER, price REAL);
+INSERT INTO courses (title, author_id, price) VALUES
+  ('Python Fundamentals', 1, 0), ('CSS Mastery', 1, 25), ('JavaScript', 2, 19), ('SQL Basics', 2, 0),
+  ('Go in Practice', 3, 35), ('Algorithms', 1, 45), ('Rust for Beginners', 3, 15), ('Docker', 2, 29);
+---
+CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, author_id INTEGER, price REAL);
+INSERT INTO courses (title, author_id, price) VALUES
+  ('Zig', 3, 12), ('Elixir', 2, 40), ('C', 1, 8), ('Haskell', 3, 50), ('Bash', 2, 5), ('Kotlin', 1, 31), ('Ada', 4, 20);
+```
+
+```solution
+SELECT title, author_id FROM courses WHERE author_id = 1;
+```
+
+## Challenge: cheap_from_two_authors
+
+List the `title` of courses by author `1` **or** author `3` that cost **less than 30**.
+
+Watch the precedence: `AND` is applied before `OR`.
+
+Your query runs on the lesson's table, then on a second table you can't see, and what it returns is compared with the answer's: the same columns, the same rows, in the same order when the task asks for one.
+
+```hint
+`a OR b AND c` means `a OR (b AND c)`: an author-1 course of any price would get in.
+---
+Brackets group the two authors: `(author_id = 1 OR author_id = 3) AND price < 30`.
+---
+`author_id IN (1, 3)` is another way to write the bracketed part.
+```
+
+```challenge sql
+-- Your query:
+```
+
+```test rows
+CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, author_id INTEGER, price REAL);
+INSERT INTO courses (title, author_id, price) VALUES
+  ('Python Fundamentals', 1, 0), ('CSS Mastery', 1, 25), ('JavaScript', 2, 19), ('SQL Basics', 2, 0),
+  ('Go in Practice', 3, 35), ('Algorithms', 1, 45), ('Rust for Beginners', 3, 15), ('Docker', 2, 29);
+---
+CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, author_id INTEGER, price REAL);
+INSERT INTO courses (title, author_id, price) VALUES
+  ('Zig', 3, 12), ('Elixir', 2, 40), ('C', 1, 8), ('Haskell', 3, 50), ('Bash', 2, 5), ('Kotlin', 1, 31), ('Ada', 4, 20);
+```
+
+```solution
+SELECT title FROM courses WHERE (author_id = 1 OR author_id = 3) AND price < 30;
 ```

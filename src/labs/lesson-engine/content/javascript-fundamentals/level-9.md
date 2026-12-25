@@ -59,10 +59,7 @@ console.log(circleArea(5))
 console.log(circleCircumference(5))
 ```
 
-```text
-78.53975
-31.4159
-```
+In a project with `geometry.js` from above in the same folder, this prints `78.53975` and then `31.4159`. Examples that import from another file need both files, so the one-file runner on this page can't run them; it would report that `circleArea` is not a function.
 
 `{ circleArea, circleCircumference }` — import only what you need. Unused exports are not loaded into the current scope. The path `'./geometry.js'` is relative to the current file — `./` means "same directory."
 
@@ -116,12 +113,16 @@ emitter.emit("data", "hello")
 emitter.emit("data", "world")
 ```
 
-```text
-Received: hello
-Received: world
-```
+With `event-emitter.js` beside it, this prints `Received: hello` and then `Received: world`: each `emit` calls every handler registered for that event.
 
 `import EventEmitter from './event-emitter.js'` — the local name (`EventEmitter`) can be anything; it refers to whatever was the default export.
+
+```check
+`geometry.js` has `export function circleArea(r) { ... }` and no default export. Which import works?
+- [x] `import { circleArea } from './geometry.js'` :: A named export is imported by its name, inside curly braces.
+- [ ] `import circleArea from './geometry.js'` :: Without braces you ask for the default export, and this file has none.
+- [ ] `import { area } from './geometry.js'` :: Inside the braces the name must match the export. To use a different local name, write `circleArea as area`.
+```
 
 ## Re-exporting — Building an Index Module
 
@@ -162,6 +163,14 @@ Write a function `makeRegistry()` that returns an object with two methods: `regi
 
 This is the same encapsulation pattern from Level 6 (closures) — the registry data must be private. The returned object is the only way to interact with it.
 
+```hint
+Inside `makeRegistry`, create the private store: `const entries = {}`. Nothing outside can reach it except through the methods you return.
+---
+Return an object with two methods (method shorthand, from Level 6): `register(name, value) { entries[name] = value }` and `lookup(name) { ... }`.
+---
+A name that was never registered gives `undefined`, but the tests want `null`. `entries[name] ?? null` gives exactly that.
+```
+
 ```challenge
 function makeRegistry() {
   // TODO: return { register, lookup }
@@ -176,4 +185,33 @@ assert reg.lookup("pi") === 3.14159
 assert reg.lookup("e") === 2.71828
 assert reg.lookup("unknown") === null
 assert typeof reg.register === "function"
+```
+
+## Challenge: fix_the_fallback
+
+`readSetting(settings, name, fallback)` should return the setting's value, or `fallback` when that setting is missing. It uses `||`, which works like Python's `or`: it gives the left side if it is truthy, otherwise the right side.
+
+That breaks for settings whose real value is falsy. A volume of `0` or an empty title `""` gets replaced by the fallback. Fix it so that only a missing value (`undefined` or `null`) falls back. The operator for that is in Default Exports above.
+
+```hint
+Run the tests. The cases that fail are the ones where the setting exists but is `0`, `""` or `false`.
+---
+`||` falls back on any falsy value. `??` falls back only on `null` and `undefined`.
+---
+`return settings[name] ?? fallback`
+```
+
+```challenge
+function readSetting(settings, name, fallback) {
+  return settings[name] || fallback
+}
+```
+
+```test
+assert readSetting({ volume: 7 }, "volume", 5) === 7
+assert readSetting({}, "volume", 5) === 5
+assert readSetting({ volume: 0 }, "volume", 5) === 0
+assert readSetting({ title: "" }, "title", "Untitled") === ""
+assert readSetting({ muted: false }, "muted", true) === false
+assert readSetting({ theme: null }, "theme", "dark") === "dark"
 ```

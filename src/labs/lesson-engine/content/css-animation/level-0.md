@@ -75,6 +75,13 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 **CS lens:** The browser **interpolates** between two values during a transition. For colors, it interpolates through a color space (sRGB by default). For numbers, it interpolates linearly modified by the easing function. For transforms, it decomposes the transform matrix and interpolates each component. Transitions that change non-interpolatable properties (like `display`) will fire after the transition ends.
 
+```check
+Where does `transition` go so the button eases back when the pointer leaves, too?
+- [x] On `.btn`, the resting state :: The resting rule always applies, so its transition runs for both changes, into hover and out of it.
+- [ ] On `.btn:hover` only :: Then it only applies while hovering: going in eases, coming out snaps back.
+- [ ] In a `@keyframes` rule :: Keyframes are for animations that run on their own; a transition reacts to a state change.
+```
+
 ## transition: all — use sparingly
 
 `transition: all 300ms ease` transitions every property that changes. Convenient but costly — the browser must check all properties on every frame. Target specific properties.
@@ -125,13 +132,27 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 ## Challenge: hover_transition
 
-Add a transition to a button that smoothly animates background on hover.
+Make the button respond smoothly when the pointer rests on it:
 
-1. `.btn` — `transition: background 250ms ease, transform 250ms ease`
-2. `.btn:hover` — `background: #4f46e5`, `transform: translateY(-2px)`
+1. `.btn`: background and transform both transition over `250ms` with `ease`
+2. `.btn:hover`: background `#4f46e5`, lifted with `translateY(-2px)`
+
+The grader hovers over the button.
+
+The grader skips straight to where each transition or animation ends, and reads the timing you set (duration, easing) from your CSS.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+The transition goes on the resting state (`.btn`), so it runs both ways: in and out of hover.
+---
+`transition: background 250ms ease, transform 250ms ease;`
+---
+`.btn:hover { background: #4f46e5; transform: translateY(-2px); }`
+```
 
 ```html
-<button class="btn" id="hover-btn">Hover Me</button>
+<button class="btn" id="hover-btn" data-check="button">Hover Me</button>
 ```
 
 ```challenge
@@ -154,12 +175,82 @@ body { background: #0f172a; padding: 40px; font-family: system-ui; display: flex
 }
 ```
 
-```test
-var btn = getComputedStyle(document.querySelector('.btn'))
-assert btn.transition.includes('background') || btn.transitionProperty.includes('background')
-assert btn.transition.includes('transform') || btn.transitionProperty.includes('transform')
-var rules = Array.from(document.styleSheets[0].cssRules)
-var cssText = rules.map(r => r.cssText || '').join(' ')
-assert cssText.includes('translateY')
-assert cssText.includes('4f46e5') || cssText.includes('hover')
+```solution
+body { background: #0f172a; padding: 40px; font-family: system-ui; display: flex; align-items: center; justify-content: center; min-height: 200px; }
+
+.btn {
+  background: #6366f1;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 250ms ease, transform 250ms ease;
+}
+
+.btn:hover {
+  background: #4f46e5;
+  transform: translateY(-2px);
+}
+```
+
+```test page
+widths: 1024
+props: background-color transform transition-duration transition-timing-function
+hover: button
+```
+
+## Challenge: focus_glow
+
+When the field gets focus, its border turns `#6366f1` and a soft ring appears (`box-shadow: 0 0 0 3px rgb(99 102 241 / 0.35)`). Both changes take `150ms` with `ease-out`.
+
+The grader clicks into the field.
+
+The grader skips straight to where each transition or animation ends, and reads the timing you set (duration, easing) from your CSS.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`:focus` matches the field while it has focus.
+---
+`.field { transition: border-color 150ms ease-out, box-shadow 150ms ease-out; }`
+---
+`.field:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgb(99 102 241 / 0.35); outline: none; }`
+```
+
+```html
+<label style="font-family:system-ui;">Email <input class="field" data-check="field"></label>
+```
+
+```challenge
+.field {
+  border: 2px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 15px;
+}
+```
+
+```solution
+.field {
+  border: 2px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 15px;
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.field:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgb(99 102 241 / 0.35);
+  outline: none;
+}
+```
+
+```test page
+widths: 1024
+props: border-top-color box-shadow transition-duration transition-timing-function
+click: field
 ```

@@ -27,7 +27,7 @@ for row in reader:
     print(row)
 ```
 
-```text
+```output
 ['name', 'age', 'city']
 ['Alice', '28', 'London']
 ['Bob', '35', 'Paris']
@@ -58,7 +58,7 @@ for row in reader:
     print(row["name"], "is", row["age"], "years old.")
 ```
 
-```text
+```output
 Alice is 28 years old.
 Bob is 35 years old.
 ```
@@ -86,7 +86,7 @@ for row in reader:
     print(f"{product_name}: £{unit_price:.2f} × {quantity} = £{unit_price * quantity:.2f}")
 ```
 
-```text
+```output
 Columns: ['product', 'price', 'stock']
 Apple: £1.20 × 500 = £600.00
 Banana: £0.50 × 1200 = £600.00
@@ -115,7 +115,7 @@ writer.writerow(["Bob", 87])
 print(output.getvalue())
 ```
 
-```text
+```output
 name,score
 Alice,92
 Bob,87
@@ -125,6 +125,13 @@ Bob,87
 `output.getvalue()` returns the entire contents of the `StringIO` buffer as a string. In real code, replace `io.StringIO()` with `open("output.csv", "w", newline="")` — the `newline=""` argument prevents `csv.writer` from adding extra blank lines on Windows.
 
 **SE lens:** Always use `csv.writer` to write CSV, never string concatenation. Fields containing commas, quotes, or newlines must be quoted — `csv.writer` handles this automatically. Manual concatenation silently produces malformed CSV for any such field.
+
+```check
+How many pieces does `'Ada,"London, UK",36'.split(",")` give?
+- [ ] 3 :: That's how many fields there are, and what `csv.reader` finds. `split` doesn't know about the quotes.
+- [x] 4 :: `split(",")` cuts at every comma, including the one inside the quotes: `'"London'` and `' UK"'` become two pieces.
+- [ ] 2 :: There are three commas, so four pieces.
+```
 
 ## Challenge: average_column
 
@@ -141,6 +148,14 @@ def average_column(csv_text, column_name):
     pass
 ```
 
+```hint
+`csv.DictReader(io.StringIO(csv_text))` gives one dictionary per row, keyed by the header.
+---
+Collect `float(row[column_name])` for each row.
+---
+`return round(sum(values) / len(values), 2)`
+```
+
 ```test
 data = "name,score\nAlice,88\nBob,92\nEve,75"
 assert average_column(data, "score") == 85.0
@@ -149,4 +164,31 @@ assert average_column(data2, "price") == round((1.20 + 0.50 + 3.00) / 3, 2)
 assert average_column("x,y\n0,0\n10,5", "y") == 2.5
 assert average_column("val\n4\n4\n4", "val") == 4.0
 assert average_column("a,b\n1,3\n2,7", "b") == 5.0
+```
+
+## Challenge: column_values
+
+This function reads one column out of CSV text with `split(",")`. It works until a field holds a comma inside quotes, like an address. Run the tests, then rewrite it with the `csv` module so quoted fields stay whole.
+
+```challenge
+def column_values(csv_text, column):
+    lines = csv_text.splitlines()
+    header = lines[0].split(",")
+    index = header.index(column)
+    return [line.split(",")[index] for line in lines[1:]]
+```
+
+```hint
+`csv.DictReader` understands quotes: `import csv, io` and read `io.StringIO(csv_text)`.
+---
+Each row is a dictionary, so the column is `row[column]`, with no index to work out.
+---
+`return [row[column] for row in csv.DictReader(io.StringIO(csv_text))]`
+```
+
+```test
+assert column_values("name,city\nAda,London\nBo,Paris", "city") == ["London", "Paris"]
+assert column_values('name,city\nAda,"London, UK"\nBo,Paris', "city") == ["London, UK", "Paris"]
+assert column_values('name,city\n"Smith, J",Leeds', "name") == ["Smith, J"]
+assert column_values("a\n1\n2", "a") == ["1", "2"]
 ```

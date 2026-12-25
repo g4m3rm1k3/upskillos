@@ -1,0 +1,151 @@
+{
+  "_partial": "Python Fundamentals is being brought to the bar a few levels at a time (docs/status/lesson-engine-overhaul-status.md, D1); only the levels listed here are tested.",
+  "level-0.md": {
+    "Challenge: introduce_yourself": "def introduce(name, language):\n    return \"My name is \" + name + \" and I write \" + language + \".\"\n",
+    "Challenge: return_not_print": "def full_name(first, last):\n    return first + \" \" + last\n"
+  },
+  "level-1.md": {
+    "Challenge: step_counter": "def steps_to_meters(step_count):\n    return step_count / 1000 * 800\n",
+    "Challenge: fence_length": "def fence_length(width, height):\n    return 2 * (width + height) - 1\n"
+  },
+  "level-2.md": {
+    "Challenge: distance_between": "def distance_between(x1, y1, x2, y2):\n    return ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5\n",
+    "Challenge: fix_the_discount": "def total_price(price, quantity, discount):\n    subtotal = price * quantity\n    saved = subtotal * discount\n    total = subtotal - saved\n    return total\n"
+  },
+  "level-3.md": {
+    "Challenge: safe_divide": "def divide(numerator, denominator):\n    return numerator / denominator\n",
+    "Challenge: three_errors": "def receipt_line(item, quantity, price):\n    total = quantity * price\n    return item + \": \" + str(quantity) + \" x \" + str(price) + \" = \" + str(total)\n"
+  },
+  "level-4.md": {
+    "Challenge: join_words": "def join_words(separator, word_a, word_b, word_c):\n    return word_a + separator + word_b + separator + word_c\n",
+    "Challenge: stat_line": "def stat_line(label, value, unit):\n    return label + \": \" + str(value) + \" \" + unit\n"
+  },
+  "level-5.md": {
+    "Challenge: swap_and_compute": "def largest_minus_smallest(value_a, value_b):\n    return abs(value_a - value_b)\n",
+    "Challenge: three_years_growth": "def price_after_three_years(price, rate):\n    price = price * (1 + rate)\n    price = price * (1 + rate)\n    price = price * (1 + rate)\n    return price\n"
+  },
+  "level-6.md": {
+    "Challenge: describe_value": "def describe_value(value):\n    return type(value).__name__ + \": \" + str(value)\n",
+    "Challenge: add_form_numbers": "def add_form_numbers(first, second):\n    return int(first) + int(second)\n"
+  },
+  "level-7.md": {
+    "Challenge: bmi": "def bmi(weight_kg, height_m):\n    return round(weight_kg / (height_m ** 2), 1)\n",
+    "Challenge: minutes_to_hours": "def minutes_to_hours(total_minutes):\n    return str(total_minutes // 60) + \"h \" + str(total_minutes % 60) + \"m\"\n"
+  },
+  "level-8.md": {
+    "Challenge: initials": "def initials(first_name, last_name):\n    return first_name[0] + \".\" + last_name[0] + \".\"\n",
+    "Challenge: mask_card": "def mask_card(number):\n    return \"****\" + number[-4:]\n"
+  },
+  "level-9.md": {
+    "Challenge: clean_name": "def clean_name(raw_input):\n    return raw_input.strip().title()\n",
+    "Challenge: slugify": "def slugify(title):\n    return title.strip().lower().replace(\" \", \"-\")\n"
+  },
+  "level-10.md": {
+    "Challenge: format_reading": "def format_reading(sensor_name, value, unit):\n    return f\"{sensor_name}: {value:.2f} {unit}\"\n",
+    "Challenge: receipt_row": "def receipt_row(item, price):\n    return f\"{item:<10}{price:>8.2f}\"\n"
+  },
+  "level-11.md": {
+    "Challenge: annotate_calculation": "def hypotenuse(leg_a, leg_b):\n    \"\"\"Return the hypotenuse of a right triangle whose legs are leg_a and leg_b.\"\"\"\n    return (leg_a ** 2 + leg_b ** 2) ** 0.5\n",
+    "Challenge: comment_is_right": "def shipping_cost(weight_kg):\n    # 5.00 base charge, plus 1.50 for every whole kilogram\n    return 5 + 1.5 * (weight_kg // 1)\n"
+  },
+  "level-12.md": {
+    "Challenge: parse_coordinates": "def parse_coordinates(coordinate_text):\n    parts = coordinate_text.split(\",\")\n    return float(parts[0]) + float(parts[1])\n",
+    "Challenge: parse_price": "def parse_price(text):\n    return float(text.strip().replace(\"$\", \"\"))\n"
+  },
+  "level-13.md": {
+    "Challenge: is_leap_year": "def is_leap_year(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n",
+    "Challenge: can_ride": "def can_ride(height_cm, with_adult):\n    return height_cm >= 140 or (height_cm >= 120 and with_adult)\n"
+  },
+  "level-14.md": {
+    "Challenge: classify_bmi": "def classify_bmi(bmi_value):\n    if bmi_value < 18.5:\n        return \"Underweight\"\n    elif bmi_value < 25.0:\n        return \"Normal\"\n    elif bmi_value < 30.0:\n        return \"Overweight\"\n    else:\n        return \"Obese\"\n",
+    "Challenge: ticket_price": "def ticket_price(age):\n    if age < 5:\n        return 0\n    elif age < 18:\n        return 8\n    elif age >= 65:\n        return 9\n    else:\n        return 12\n"
+  },
+  "level-15.md": {
+    "Challenge: sum_of_digits": "def sum_of_digits(number):\n    total = 0\n    while number > 0:\n        total = total + number % 10\n        number = number // 10\n    return total\n",
+    "Challenge: years_to_double": "def years_to_double(rate):\n    amount = 1.0\n    years = 0\n    while amount < 2:\n        amount = amount * (1 + rate)\n        years = years + 1\n    return years\n"
+  },
+  "level-16.md": {
+    "Challenge: count_vowels": "def count_vowels(text):\n    count = 0\n    for ch in text:\n        if ch.lower() in \"aeiou\":\n            count = count + 1\n    return count\n",
+    "Challenge: longest_word": "def longest_word(sentence):\n    best = \"\"\n    for word in sentence.split():\n        if len(word) > len(best):\n            best = word\n    return best\n"
+  },
+  "level-17.md": {
+    "Challenge: multiplication_table": "def multiplication_table(number, up_to):\n    total = 0\n    for i in range(1, up_to + 1):\n        total = total + number * i\n    return total\n",
+    "Challenge: countdown": "def countdown(start):\n    text = \"\"\n    for i in range(start, 0, -1):\n        text = text + str(i) + \" \"\n    return text + \"Liftoff!\"\n"
+  },
+  "level-18.md": {
+    "Challenge: fizzbuzz": "def fizzbuzz(number):\n    if number % 3 == 0 and number % 5 == 0:\n        return \"FizzBuzz\"\n    elif number % 3 == 0:\n        return \"Fizz\"\n    elif number % 5 == 0:\n        return \"Buzz\"\n    return str(number)\n",
+    "Challenge: greet_with_default": "def greet(name, greeting=\"Hello\"):\n    return greeting + \", \" + name + \"!\"\n"
+  },
+  "level-19.md": {
+    "Challenge: make_counter": "def running_total(values_list):\n    total = 0\n    for value in values_list:\n        total = total + value\n    return total\n",
+    "Challenge: no_global_total": "def basket_total(prices):\n    total = 0\n    for price in prices:\n        total = total + price\n    return total\n"
+  },
+  "level-20.md": {
+    "Challenge: reverse_list": "def reverse_list(items):\n    result = []\n    for i in range(len(items) - 1, -1, -1):\n        result = result + [items[i]]\n    return result\n",
+    "Challenge: grid_sum": "def grid_sum(grid):\n    total = 0\n    for row in grid:\n        for number in row:\n            total = total + number\n    return total\n"
+  },
+  "level-21.md": {
+    "Challenge: top_three": "def top_three(scores):\n    return sorted(scores, reverse=True)[:3]\n",
+    "Challenge: remove_duplicates": "def remove_duplicates(items):\n    result = []\n    for item in items:\n        if item not in result:\n            result.append(item)\n    return result\n"
+  },
+  "level-22.md": {
+    "Challenge: parse_rgb": "def parse_rgb(hex_colour):\n    return (int(hex_colour[1:3], 16), int(hex_colour[3:5], 16), int(hex_colour[5:7], 16))\n",
+    "Challenge: closest_point": "def closest_point(points):\n    best = points[0]\n    for x, y in points:\n        if x * x + y * y < best[0] * best[0] + best[1] * best[1]:\n            best = (x, y)\n    return best\n"
+  },
+  "level-23.md": {
+    "Challenge: word_frequency": "def word_frequency(sentence):\n    counts = {}\n    for word in sentence.split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts\n",
+    "Challenge: group_by_length": "def group_by_length(words):\n    groups = {}\n    for word in words:\n        length = len(word)\n        if length not in groups:\n            groups[length] = []\n        groups[length].append(word)\n    return groups\n"
+  },
+  "level-24.md": {
+    "Challenge: common_elements": "def common_elements(list_a, list_b):\n    return sorted(set(list_a) & set(list_b))\n",
+    "Challenge: missing_students": "def missing_students(enrolled, present):\n    return sorted(set(enrolled) - set(present))\n"
+  },
+  "level-25.md": {
+    "Challenge: statistics_summary": "def statistics_summary(numbers):\n    import math\n    mean = sum(numbers) / len(numbers)\n    variance = sum((x - mean) ** 2 for x in numbers) / len(numbers)\n    return {\"mean\": round(mean, 2), \"variance\": round(variance, 2), \"std_dev\": round(math.sqrt(variance), 2)}\n",
+    "Challenge: days_between": "def days_between(start, end):\n    from datetime import date\n    return (date.fromisoformat(end) - date.fromisoformat(start)).days\n"
+  },
+  "level-26.md": {
+    "Challenge: safe_average": "def safe_average(numbers):\n    if len(numbers) == 0:\n        raise ValueError(\"Cannot average an empty list\")\n    return sum(numbers) / len(numbers)\n",
+    "Challenge: parse_age": "def parse_age(text):\n    try:\n        age = int(text)\n    except ValueError:\n        raise ValueError(\"Age must be a whole number\")\n    if age < 0:\n        raise ValueError(\"Age can't be negative\")\n    return age\n"
+  },
+  "level-27.md": {
+    "Challenge: even_squares": "def even_squares(limit):\n    return [n * n for n in range(2, limit + 1, 2)]\n",
+    "Challenge: long_word_lengths": "def long_word_lengths(words):\n    return {word: len(word) for word in words if len(word) > 3}\n"
+  },
+  "level-28.md": {
+    "Challenge: count_lines_and_words": "def count_lines_and_words(text):\n    lines = 0\n    words = 0\n    for line in text.splitlines():\n        if line.strip() == \"\":\n            continue\n        lines += 1\n        words += len(line.split())\n    return (lines, words)\n",
+    "Challenge: parse_config": "def parse_config(text):\n    settings = {}\n    for line in text.splitlines():\n        line = line.strip()\n        if line == \"\" or line.startswith(\"#\"):\n            continue\n        key, value = line.split(\"=\", 1)\n        settings[key.strip()] = value.strip()\n    return settings\n"
+  },
+  "level-29.md": {
+    "Challenge: is_palindrome": "def is_palindrome(text):\n    cleaned = text.replace(\" \", \"\").lower()\n    return cleaned == cleaned[::-1]\n",
+    "Challenge: approx_equal": "def approx_equal(a, b, tolerance=1e-9):\n    return abs(a - b) <= tolerance\n"
+  },
+  "level-30.md": {
+    "Challenge: flatten_and_sum": "def flatten_and_sum(nested):\n    total = 0\n    for inner in nested:\n        for number in inner:\n            total = total + number\n    return total\n",
+    "Challenge: guard_clauses": "def checkout_message(logged_in, cart_size, has_address):\n    if not logged_in:\n        return \"Please log in\"\n    if cart_size == 0:\n        return \"Your cart is empty\"\n    if not has_address:\n        return \"Add a delivery address\"\n    return \"Ready to pay\"\n"
+  },
+  "level-31.md": {
+    "Challenge: clamp": "def clamp(value: int, minimum: int, maximum: int) -> int:\n    if value < minimum:\n        return minimum\n    if value > maximum:\n        return maximum\n    return value\n",
+    "Challenge: average_or_none": "from typing import Optional\n\ndef average_or_none(values: list[float]) -> Optional[float]:\n    if not values:\n        return None\n    return sum(values) / len(values)\n"
+  },
+  "level-32.md": {
+    "Challenge: parse_requirements": "def parse_requirements(requirements_text):\n    result = []\n    for line in requirements_text.splitlines():\n        line = line.strip()\n        if line == \"\" or line.startswith(\"#\"):\n            continue\n        name, version = line.split(\"==\")\n        result.append((name, version))\n    return sorted(result)\n",
+    "Challenge: outdated_packages": "def outdated_packages(installed, required):\n    return sorted(name for name, version in required.items() if installed.get(name) != version)\n"
+  },
+  "level-33.md": {
+    "Challenge: to_snake_case": "def to_snake_case(name):\n    result = \"\"\n    for i, ch in enumerate(name):\n        if ch.isupper() and i > 0:\n            result += \"_\"\n        result += ch.lower()\n    return result\n",
+    "Challenge: to_camel_case": "def to_camel_case(name):\n    words = name.split(\"_\")\n    return words[0] + \"\".join(word.capitalize() for word in words[1:])\n"
+  },
+  "level-34.md": {
+    "Challenge: extract_names": "def extract_names(json_text):\n    import json\n    people = json.loads(json_text)\n    return sorted(person[\"name\"] for person in people if person[\"active\"])\n",
+    "Challenge: make_report": "def make_report(name, scores):\n    import json\n    average = sum(scores) / len(scores)\n    return json.dumps({\"name\": name, \"average\": average, \"passed\": average >= 50})\n"
+  },
+  "level-35.md": {
+    "Challenge: average_column": "def average_column(csv_text, column_name):\n    import csv\n    import io\n    values = [float(row[column_name]) for row in csv.DictReader(io.StringIO(csv_text))]\n    return round(sum(values) / len(values), 2)\n",
+    "Challenge: column_values": "def column_values(csv_text, column):\n    import csv\n    import io\n    return [row[column] for row in csv.DictReader(io.StringIO(csv_text))]\n"
+  },
+  "level-36.md": {
+    "Challenge: query_high_scorers": "def query_high_scorers(scores, threshold):\n    import sqlite3\n    conn = sqlite3.connect(\":memory:\")\n    conn.execute(\"CREATE TABLE scores (name TEXT, score INTEGER)\")\n    conn.executemany(\"INSERT INTO scores VALUES (?, ?)\", scores)\n    rows = conn.execute(\"SELECT name FROM scores WHERE score > ? ORDER BY name\", (threshold,)).fetchall()\n    return [name for (name,) in rows]\n",
+    "Challenge: safe_query": "def find_ages(people, name):\n    import sqlite3\n    conn = sqlite3.connect(\":memory:\")\n    conn.execute(\"CREATE TABLE people (name TEXT, age INTEGER)\")\n    conn.executemany(\"INSERT INTO people VALUES (?, ?)\", people)\n    rows = conn.execute(\"SELECT age FROM people WHERE name = ?\", (name,)).fetchall()\n    return [age for (age,) in rows]\n"
+  }
+}

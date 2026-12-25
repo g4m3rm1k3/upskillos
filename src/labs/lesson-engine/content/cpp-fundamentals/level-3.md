@@ -109,7 +109,7 @@ int main() {
 }
 ```
 
-```text
+```output
 10
 20
 30
@@ -145,7 +145,7 @@ int main() {
 }
 ```
 
-```text
+```output
 15
 ```
 

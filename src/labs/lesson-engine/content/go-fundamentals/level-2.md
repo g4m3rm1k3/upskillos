@@ -61,7 +61,7 @@ if (err3 !== noError) {
 }
 ```
 
-```text
+```output
 result: 5
 error: division by zero
 parse error: strconv: cannot parse "abc" as integer
@@ -249,7 +249,7 @@ function showCommonMistakes() {
 showCommonMistakes()
 ```
 
-```text
+```output
 mistake 1: always check err immediately, never skip
 mistake 2: wrap errors with context at every call boundary
 mistake 3: panic is for programming errors, not user/network errors

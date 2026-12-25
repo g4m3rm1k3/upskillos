@@ -56,6 +56,13 @@ tr:nth-child(even) { background: #1e293b; }
 tr:nth-child(odd)  { background: #0f172a; }
 ```
 
+```check
+Which items of a five-item list does `li:nth-child(2n+1)` match?
+- [ ] 2 and 4 :: That is `2n` (even). Try n = 0, 1, 2: `2n+1` gives 1, 3, 5.
+- [x] 1, 3 and 5 :: With n = 0, 1, 2 the formula gives 1, 3 and 5: the odd items, the same as `odd`.
+- [ ] Only the 3rd :: `2n+1` is a pattern for every n, not a single position.
+```
+
 ## :first-of-type vs :first-child
 
 `:first-child` matches only if the element is the *first child of its parent* — regardless of type. `:first-of-type` matches the first element of that *type* within the parent. The `<p>` here is not the first child (the `<h2>` is), but it is the first `<p>`.
@@ -91,37 +98,106 @@ p:last-of-type  { font-size: 0.85rem; color: #475569; border-top: 1px solid #334
 
 ## Challenge: structure
 
-Style the 5-item list using structural pseudo-classes.
+Style the five-item list by position. The items have no classes or IDs.
 
-1. Set `color` of the **first** `<li>` to `rgb(59, 130, 246)`
-2. Set `color` of the **last** `<li>` to `rgb(239, 68, 68)`
-3. Set `background-color` of **even** `<li>` elements to `rgb(30, 41, 59)`
-4. Set `font-weight` of the **3rd** `<li>` to `700`
+1. the **first** item: colour `rgb(59, 130, 246)`
+2. the **last** item: colour `rgb(239, 68, 68)`
+3. the **even** items (2nd, 4th): background `rgb(30, 41, 59)`
+4. the **third** item: bold (`700`)
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`li:first-child` and `li:last-child` pick the ends.
+---
+`:nth-child()` takes a number, a keyword or a formula: `li:nth-child(even)` or `li:nth-child(2n)`.
+---
+`li:nth-child(3) { font-weight: 700; }`
+```
 
 ```html
 <ul>
-  <li id="a">Item 1</li>
-  <li id="b">Item 2</li>
-  <li id="c">Item 3</li>
-  <li id="d">Item 4</li>
-  <li id="e">Item 5</li>
+  <li data-check="item 1">Item 1</li>
+  <li data-check="item 2">Item 2</li>
+  <li data-check="item 3">Item 3</li>
+  <li data-check="item 4">Item 4</li>
+  <li data-check="item 5">Item 5</li>
 </ul>
 ```
 
 ```challenge
-/* Style by position — no classes or IDs */
-
+/* Style by position */
 ```
 
-```test
-var a = document.querySelector('#a')
-var b = document.querySelector('#b')
-var c = document.querySelector('#c')
-var d = document.querySelector('#d')
-var e = document.querySelector('#e')
-assert getComputedStyle(a).color === 'rgb(59, 130, 246)'
-assert getComputedStyle(e).color === 'rgb(239, 68, 68)'
-assert getComputedStyle(b).backgroundColor === 'rgb(30, 41, 59)'
-assert getComputedStyle(d).backgroundColor === 'rgb(30, 41, 59)'
-assert getComputedStyle(c).fontWeight === '700'
+```solution
+li:first-child {
+  color: rgb(59, 130, 246);
+}
+
+li:last-child {
+  color: rgb(239, 68, 68);
+}
+
+li:nth-child(even) {
+  background-color: rgb(30, 41, 59);
+}
+
+li:nth-child(3) {
+  font-weight: 700;
+}
+```
+
+```test page
+widths: 1024
+props: color background-color font-weight
+```
+
+## Challenge: lead_paragraph
+
+The article's first paragraph is the lead and should be bigger, `1.25rem`; its last paragraph is a footnote in grey `#64748b`.
+
+The starting CSS uses `:first-child`, and nothing happens. Find out why, then fix it so the first and last **paragraphs** are styled.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`p:first-child` matches a `<p>` only when it is the first child of its parent. Here the first child is the `<h2>`.
+---
+`:first-of-type` counts only elements of the same tag: `p:first-of-type` is the first paragraph, wherever it sits.
+---
+`p:last-of-type { color: #64748b; }`
+```
+
+```html
+<article>
+  <h2 data-check="heading">Why selectors matter</h2>
+  <p data-check="lead">Selectors decide which elements a rule reaches.</p>
+  <p data-check="body">Most bugs in stylesheets are selectors that reach too much or too little.</p>
+  <p data-check="footnote">Examples use the Chrome DevTools.</p>
+</article>
+```
+
+```challenge
+p:first-child {
+  font-size: 1.25rem;
+}
+
+p:last-child {
+  color: #64748b;
+}
+```
+
+```solution
+p:first-of-type {
+  font-size: 1.25rem;
+}
+
+p:last-of-type {
+  color: #64748b;
+}
+```
+
+```test page
+widths: 1024
+props: font-size color
 ```

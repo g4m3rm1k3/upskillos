@@ -76,7 +76,7 @@ suite.test('TestDivideByZero', t => {
 suite.run()
 ```
 
-```text
+```output
 ok   mymath.TestAdd
 ok   mymath.TestDivideByZero
 
@@ -237,7 +237,7 @@ function explainPhilosophy() {
 explainPhilosophy()
 ```
 
-```text
+```output
 Axiom: "Explicit is better than implicit"
   · errors as return values (visible at call site)
   · uppercase = exported (in the name itself)

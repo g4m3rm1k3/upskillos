@@ -92,6 +92,13 @@ main p  { color: #94a3b8; font-size: 14px; line-height: 1.6; margin: 0; }
 
 Two nested flex containers, no absolute positioning, no floats, and it works at any height.
 
+```check
+`.card-body` has `flex: 1`, but `.card` is an ordinary block. What does `flex: 1` do?
+- [ ] It fills the card :: `flex` only works on flex items, and an item is a child of a flex container.
+- [x] Nothing :: Its parent isn't a flex container, so it isn't a flex item and `flex` is ignored.
+- [ ] It makes the body a flex container :: `flex` sizes an item; `display: flex` makes a container.
+```
+
 ## Nested flex for a card component
 
 A card with an image, body content, and a footer tag row — three levels of flex nesting inside a grid of cards.
@@ -153,20 +160,30 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 ## Challenge: nested_flex
 
-Create a card with nested flex: outer column, inner row footer.
+Build the card with flex inside flex:
 
-1. `.card` — `display: flex`, `flex-direction: column`
-2. `.card-footer` — `display: flex`, `flex-direction: row`, `justify-content: space-between`, `align-items: center`
+1. `.card`: a flex column
+2. `.card-footer`: a flex row with the tag at the left end and the duration at the right end, centred vertically
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A flex item can be a flex container itself; the two don't interfere.
+---
+`.card { display: flex; flex-direction: column; }`
+---
+`.card-footer { display: flex; justify-content: space-between; align-items: center; }`
+```
 
 ```html
-<div class="card" style="background:#1e293b;border-radius:10px;overflow:hidden;width:280px;">
+<div class="card" style="background:#1e293b;border-radius:10px;overflow:hidden;width:280px;" data-check="card">
   <div class="card-body" style="padding:16px;flex:1;">
-    <h3 id="card-title" style="color:#e2e8f0;margin:0 0 8px;">Course Title</h3>
+    <h3 id="card-title" style="color:#e2e8f0;margin:0 0 8px;" data-check="title">Course Title</h3>
     <p style="color:#94a3b8;font-size:13px;margin:0;">Course description here.</p>
   </div>
-  <div class="card-footer" style="padding:12px 16px;border-top:1px solid #334155;">
-    <span id="tag" style="background:#334155;color:#94a3b8;padding:2px 8px;border-radius:9999px;font-size:12px;">CSS</span>
-    <span id="dur" style="color:#64748b;font-size:12px;">8 min</span>
+  <div class="card-footer" style="padding:12px 16px;border-top:1px solid #334155;" data-check="footer">
+    <span id="tag" style="background:#334155;color:#94a3b8;padding:2px 8px;border-radius:9999px;font-size:12px;" data-check="tag">CSS</span>
+    <span id="dur" style="color:#64748b;font-size:12px;" data-check="duration">8 min</span>
   </div>
 </div>
 ```
@@ -181,12 +198,86 @@ Create a card with nested flex: outer column, inner row footer.
 }
 ```
 
-```test
-var card = getComputedStyle(document.querySelector('.card'))
-var footer = getComputedStyle(document.querySelector('.card-footer'))
-assert card.display === 'flex'
-assert card.flexDirection === 'column'
-assert footer.display === 'flex'
-assert footer.justifyContent === 'space-between'
-assert footer.alignItems === 'center'
+```solution
+.card {
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui;
+}
+
+.card-footer {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+```
+
+```test page
+widths: 1024
+props: display
+```
+
+## Challenge: media_object
+
+Build the comment layout, the "media object":
+
+- the avatar is a fixed `48px` square at the left, and never shrinks
+- the text column takes the rest, `12px` from the avatar
+- inside the text column, the name sits at the left and the time at the right of one row
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Outer row: `.comment { display: flex; gap: 12px; align-items: flex-start; }`.
+---
+`.avatar { flex: 0 0 48px; height: 48px; }`. `.body { flex: 1; }`.
+---
+Inner row: `.head { display: flex; justify-content: space-between; }`.
+```
+
+```html
+<div class="comment" style="width:360px;" data-check="comment">
+  <div class="avatar" data-check="avatar"></div>
+  <div class="body" data-check="body">
+    <div class="head" data-check="head"><strong data-check="name">Ada</strong><span data-check="time">2h ago</span></div>
+    <p style="margin:4px 0 0;" data-check="text">Flexbox inside flexbox: each container lays out only its own children.</p>
+  </div>
+</div>
+```
+
+```challenge
+.avatar {
+  background: #94a3b8;
+  border-radius: 50%;
+}
+```
+
+```solution
+.comment {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.avatar {
+  flex: 0 0 48px;
+  height: 48px;
+  background: #94a3b8;
+  border-radius: 50%;
+}
+
+.body {
+  flex: 1;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+}
+```
+
+```test page
+widths: 1024
+props: display
 ```

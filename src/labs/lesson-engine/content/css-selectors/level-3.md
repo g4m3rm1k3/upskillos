@@ -81,6 +81,13 @@ input:not(:placeholder-shown):valid   { border-color: #10b981; }
 input:not(:placeholder-shown):invalid { border-color: #ef4444; }
 ```
 
+```check
+An empty `<input type="email">` without `required`: which does it match?
+- [ ] `:invalid`, because it is empty :: An empty field is only invalid when it is required.
+- [x] `:valid` :: Nothing is required and there is no bad value, so it is valid. That is why styling `:valid` green paints untouched optional fields green.
+- [ ] Neither, until something is typed :: Validity is always worked out, from the first moment, typed or not.
+```
+
 ## :checked — pure CSS toggle patterns
 
 When the checkbox is checked, the adjacent label changes style. No JavaScript. Click the checkbox to see it change.
@@ -114,37 +121,106 @@ input[type="checkbox"] { accent-color: #10b981; width: 16px; height: 16px; curso
 
 ## Challenge: form states
 
-Apply styles purely with form pseudo-classes.
+Style the form with form pseudo-classes, so the styles follow the state of each control:
 
-1. Set `opacity` of any `:disabled` input to `0.4`
-2. Set `cursor` of any `:disabled` input to `not-allowed`
-3. Set `border-left` of `:required` inputs to `3px solid rgb(245, 158, 11)`
-4. Set `color` of the `<label>` after the `:checked` checkbox to `rgb(16, 185, 129)`
-5. Set `font-weight` of that same label to `600`
+1. a disabled input: opacity `0.4` and the `not-allowed` cursor
+2. a required input: a left border `3px solid rgb(245, 158, 11)`
+3. the label right after a **checked** checkbox: colour `rgb(16, 185, 129)` and weight `600`
+
+The grader also unticks the checkbox, and the label must go back to normal.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`:disabled` and `:required` match inputs in those states: `input:disabled { ... }`.
+---
+A label after a checkbox is reached with `+`: `input:checked + label`.
+---
+Because it is a state, not an attribute, the style goes away by itself when the box is unticked.
+```
 
 ```html
-<input id="off" type="text" value="Disabled" disabled>
-<input id="req" type="text" placeholder="Required field" required>
-<input id="chk" type="checkbox" checked>
-<label id="lbl">Task complete</label>
+<input type="text" value="Disabled" disabled data-check="disabled input">
+<input type="text" placeholder="Required field" required data-check="required input">
+<input type="checkbox" checked data-check="checkbox">
+<label data-check="label">Task complete</label>
 ```
 
 ```challenge
 /* Use form pseudo-classes */
-
 ```
 
-```test
-var off = document.querySelector('#off')
-var req = document.querySelector('#req')
-var lbl = document.querySelector('#lbl')
-var sOff = getComputedStyle(off)
-var sReq = getComputedStyle(req)
-var sLbl = getComputedStyle(lbl)
-assert sOff.opacity === '0.4'
-assert sOff.cursor === 'not-allowed'
-assert sReq.borderLeftWidth === '3px'
-assert sReq.borderLeftColor === 'rgb(245, 158, 11)'
-assert sLbl.color === 'rgb(16, 185, 129)'
-assert sLbl.fontWeight === '600'
+```solution
+input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+input:required {
+  border-left: 3px solid rgb(245, 158, 11);
+}
+
+input:checked + label {
+  color: rgb(16, 185, 129);
+  font-weight: 600;
+}
+```
+
+```test page
+widths: 1024
+props: opacity cursor border-left-width border-left-color color font-weight
+click: checkbox
+```
+
+## Challenge: live_validation
+
+Each email field gets a `2px` border. Once something has been typed into it, the border should be green `#16a34a` for a valid address and red `#dc2626` for an invalid one. An empty field keeps the grey border.
+
+Every field has a placeholder, so "nothing typed" is the same as "the placeholder is showing".
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`input:invalid` turns red, but an empty optional email field is `:valid`, and would turn green before anyone types.
+---
+`:placeholder-shown` matches while the field is empty. `:not(:placeholder-shown)` means "something has been typed".
+---
+`input:not(:placeholder-shown):invalid { border-color: #dc2626; }` and the same with `:valid` for green.
+```
+
+```html
+<input type="email" placeholder="you@example.com" data-check="empty field">
+<input type="email" placeholder="you@example.com" value="ada@example.com" data-check="valid field">
+<input type="email" placeholder="you@example.com" value="not-an-email" data-check="invalid field">
+```
+
+```challenge
+input {
+  border: 2px solid #cbd5e1;
+  padding: 6px;
+  display: block;
+  margin: 8px 0;
+}
+```
+
+```solution
+input {
+  border: 2px solid #cbd5e1;
+  padding: 6px;
+  display: block;
+  margin: 8px 0;
+}
+
+input:not(:placeholder-shown):valid {
+  border-color: #16a34a;
+}
+
+input:not(:placeholder-shown):invalid {
+  border-color: #dc2626;
+}
+```
+
+```test page
+widths: 1024
+props: border-top-color border-top-width
 ```

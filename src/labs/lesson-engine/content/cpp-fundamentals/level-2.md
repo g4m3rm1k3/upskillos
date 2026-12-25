@@ -29,7 +29,7 @@ int main() {
 }
 ```
 
-```text
+```output
 32
 212
 98.6
@@ -61,7 +61,7 @@ int main() {
 }
 ```
 
-```text
+```output
 5
 0
 10
@@ -94,7 +94,7 @@ int main() {
 }
 ```
 
-```text
+```output
 --------------------
 Result: 42
 --------------------
@@ -125,7 +125,7 @@ int main() {
 }
 ```
 
-```text
+```output
 16
 20.25
 ```
@@ -159,7 +159,7 @@ int factorial(int n) {
 }
 ```
 
-```text
+```output
 120
 1
 ```

@@ -96,6 +96,13 @@ DELETE FROM users WHERE id = 4;
 
 **SE lens:** Every web API endpoint ultimately maps to one or more SQL operations. `GET /users` → `SELECT`. `POST /users` → `INSERT`. `PATCH /users/1` → `UPDATE`. `DELETE /users/1` → `DELETE`. Understanding SQL is understanding what your backend is actually doing when it "talks to the database." Knowing SQL means you can diagnose performance issues, understand query costs, and design schemas that scale.
 
+```check
+Which of the four operations is `SELECT`?
+- [x] Read :: SELECT reads rows and changes nothing.
+- [ ] Create :: Creating rows is INSERT.
+- [ ] Update :: Changing rows is UPDATE.
+```
+
 ## Popular SQL databases
 
 SQL is a standard — the same core syntax works across implementations. The differences are in advanced features, performance, and deployment model.
@@ -125,16 +132,66 @@ advanced syntax and functions, not in SELECT/FROM/WHERE/JOIN.
 
 ## Challenge: sql_basics
 
-Write a SQL SELECT statement that retrieves `name` and `email` from a table called `students` where `active = 1`. Do not use `SELECT *` — name the columns explicitly.
+Retrieve the `name` and `email` of every student whose `active` is `1`, from the `students` table. Name the two columns; don't use `SELECT *`.
+
+Your query runs on the lesson's table, then on a second table you can't see, and what it returns is compared with the answer's: the same columns, the same rows, in the same order when the task asks for one.
+
+```hint
+A query reads in this order: `SELECT` the columns, `FROM` the table, `WHERE` the condition.
+---
+`SELECT *` returns every column (here also `id` and `active`), so the result wouldn't match.
+---
+`SELECT name, email FROM students WHERE active = 1;`
+```
 
 ```challenge sql
 -- Write your SELECT statement:
 ```
 
-```test
-var q = code.trim().toLowerCase().replace(/\s+/g, ' ')
-assert q.startsWith('select') && !q.includes('select *')
-assert q.includes('name') && q.includes('email')
-assert q.includes('from students') && q.includes('where')
-assert q.includes('active') && (q.includes('= 1') || q.includes('=1'))
+```test rows
+CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, active INTEGER);
+INSERT INTO students (name, email, active) VALUES
+  ('Ada', 'ada@example.com', 1), ('Grace', 'grace@example.com', 0), ('Linus', 'linus@example.com', 1),
+  ('Margaret', 'margaret@example.com', 1), ('Dennis', 'dennis@example.com', 0);
+---
+CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, active INTEGER);
+INSERT INTO students (name, email, active) VALUES
+  ('Ken', 'ken@example.com', 0), ('Barbara', 'barbara@example.com', 1), ('Alan', 'alan@example.com', 0);
+```
+
+```solution
+SELECT name, email FROM students WHERE active = 1;
+```
+
+## Challenge: inactive_emails
+
+The school wants to email students who stopped coming. Retrieve just the `email` of every student whose `active` is `0`.
+
+Your query runs on the lesson's table, then on a second table you can't see, and what it returns is compared with the answer's: the same columns, the same rows, in the same order when the task asks for one.
+
+```hint
+One column this time: `SELECT email`.
+---
+The condition is the other value: `active = 0`.
+---
+`SELECT email FROM students WHERE active = 0;`
+```
+
+```challenge sql
+-- Your query:
+```
+
+```test rows
+CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, active INTEGER);
+INSERT INTO students (name, email, active) VALUES
+  ('Ada', 'ada@example.com', 1), ('Grace', 'grace@example.com', 0), ('Linus', 'linus@example.com', 1),
+  ('Margaret', 'margaret@example.com', 1), ('Dennis', 'dennis@example.com', 0);
+---
+CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, active INTEGER);
+INSERT INTO students (name, email, active) VALUES
+  ('Ken', 'ken@example.com', 0), ('Barbara', 'barbara@example.com', 1), ('Alan', 'alan@example.com', 0);
+```
+
+```solution
+SELECT email FROM students WHERE active = 0;
 ```

@@ -32,7 +32,7 @@ class Program
 }
 ```
 
-```text
+```output
 Caught: Index was outside the bounds of the array.
 Program continues
 ```
@@ -68,7 +68,7 @@ class Program
 }
 ```
 
-```text
+```output
 Caught: Something went wrong
 Finally always runs
 ```
@@ -105,7 +105,7 @@ class Program
 }
 ```
 
-```text
+```output
 5
 Error: Cannot divide by zero
 ```
@@ -147,7 +147,7 @@ class Program
 }
 ```
 
-```text
+```output
 Age set to 25
 Caught custom exception: Age cannot be negative: -5
 ```

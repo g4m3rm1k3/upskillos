@@ -106,6 +106,13 @@ By the end of this lesson you will understand the 8-point grid and why multiples
 .btn-secondary { padding: var(--space-2) var(--space-4); background: transparent; color: #475569; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; }
 ```
 
+```check
+On an 8-point spacing scale, which of these gaps doesn't belong?
+- [ ] 16px :: 16 is 2 × 8, on the scale.
+- [x] 13px :: 13 isn't a multiple of 8 (or of the 4px half-step). Values off the scale are what makes spacing look slightly wrong.
+- [ ] 24px :: 24 is 3 × 8, on the scale.
+```
+
 ## Padding vs margin
 
 ```html
@@ -146,47 +153,160 @@ By the end of this lesson you will understand the 8-point grid and why multiples
 
 ## Challenge: spacing_card
 
-Apply consistent spacing using the scale.
+The card's spacing was picked by eye: `13px` here, `7px` there. Put it on the scale with the tokens:
+
+1. the card: padding `--space-6`, and its three children stacked with `--space-4` between them (a flex column with `gap`)
+2. the button: padding `--space-2` top and bottom, `--space-4` left and right, and only as wide as its text
+3. no other margins: the gap does the spacing
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`display: flex; flex-direction: column; gap: var(--space-4);` spaces the children evenly.
+---
+Set `margin: 0` on the title and text, or their default margins add to the gap.
+---
+A flex child stretches across the column; `align-self: flex-start` keeps the button as wide as its text.
+```
 
 ```html
-<div id="spacing-card">
-  <h2 class="card-title">Card Title</h2>
-  <p class="card-text">Some card content here.</p>
-  <button class="card-btn">Action</button>
+<div id="spacing-card" data-check="card">
+  <h2 class="card-title" data-check="title">Card Title</h2>
+  <p class="card-text" data-check="text">Some card content here.</p>
+  <button class="card-btn" data-check="button">Action</button>
 </div>
 ```
 
-```challenge css
+```challenge
 :root {
+  --space-1: 4px;
   --space-2: 8px;
   --space-4: 16px;
   --space-6: 24px;
 }
+
 #spacing-card {
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
+  max-width: 300px;
+}
+
+.card-title { font-size: 1.25rem; font-weight: 700; }
+.card-text  { font-size: 0.9rem; color: #475569; }
+.card-btn   { background: #6366f1; color: white; border: none; border-radius: 6px; }
+
+#spacing-card { padding: 13px; }
+.card-title { margin: 7px 0; }
+.card-text { margin: 0 0 11px; }
+.card-btn { padding: 5px 13px; }
+```
+
+```solution
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+}
+
+#spacing-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  max-width: 300px;
+}
+
+.card-title { font-size: 1.25rem; font-weight: 700; }
+.card-text  { font-size: 0.9rem; color: #475569; }
+.card-btn   { background: #6366f1; color: white; border: none; border-radius: 6px; }
+
+#spacing-card {
   padding: var(--space-6);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  max-width: 300px;
 }
-.card-title { margin: 0; font-size: 1.25rem; font-weight: 700; }
-.card-text  { margin: 0; font-size: 0.9rem; color: #475569; }
-.card-btn   { padding: var(--space-2) var(--space-4); background: #6366f1; color: white; border: none; border-radius: 6px; cursor: pointer; align-self: flex-start; }
+
+.card-title,
+.card-text {
+  margin: 0;
+}
+
+.card-btn {
+  padding: var(--space-2) var(--space-4);
+  align-self: flex-start;
+}
 ```
 
-```test
-const card = document.querySelector('#spacing-card')
-const style = getComputedStyle(card)
-const padding = parseFloat(style.paddingTop)
-assert padding >= 16
-assert style.display === 'flex' || style.display === 'grid'
-const gap = parseFloat(style.gap || style.rowGap || '0')
-assert gap >= 8
-const btn = document.querySelector('.card-btn')
-const btnPad = parseFloat(getComputedStyle(btn).paddingLeft)
-assert btnPad >= 8
-assert getComputedStyle(card).borderRadius !== '0px'
+```test page
+widths: 1024
+props: padding-top padding-left
+```
+
+## Challenge: grouped_fields
+
+In the form every gap is the same `12px`, so you can't see which label belongs to which field. Show the grouping with spacing:
+
+- each label sits `--space-1` (4px) above its own field
+- each label-and-field group is `--space-6` (24px) from the next
+
+Each group is already wrapped in a `.field`.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Proximity: things that are close together read as one group.
+---
+`.field { display: flex; flex-direction: column; gap: var(--space-1); }` brings each label to its field.
+---
+`.form { display: flex; flex-direction: column; gap: var(--space-6); }` separates the groups.
+```
+
+```html
+<form class="form" style="width:280px;" data-check="form">
+  <div class="field" data-check="name group"><label for="n" data-check="name label">Name</label><input id="n" data-check="name field"></div>
+  <div class="field" data-check="email group"><label for="e" data-check="email label">Email</label><input id="e" data-check="email field"></div>
+</form>
+```
+
+```challenge
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+}
+
+.form label,
+.form input {
+  display: block;
+  margin-bottom: 12px;
+}
+```
+
+```solution
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+```
+
+```test page
+widths: 1024
+props: display
 ```

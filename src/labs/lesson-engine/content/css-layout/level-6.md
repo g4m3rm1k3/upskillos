@@ -63,6 +63,13 @@ Each `position` value has a different containing block rule:
 /* No edits needed — this step shows the rule table */
 ```
 
+```check
+`#box` is `300px` wide with `16px` of padding and `position: relative`. An absolute child has `width: 50%`. How wide is the child's box?
+- [ ] 150px :: For an absolute element the percentage is of the padding box, which includes the padding.
+- [x] 166px :: The padding box is 300 + 16 + 16 = 332px, and half of it is 166px.
+- [ ] 134px :: That would be half of the width minus the padding. The padding is added, not taken away.
+```
+
 ## transform breaks fixed positioning
 
 A transformed ancestor becomes the containing block for `position: fixed` descendants — the fixed element anchors to the transformed element instead of the viewport. Try adding `transform: translateX(0)` to `#wrapper` and see `#modal` shift.
@@ -92,34 +99,108 @@ A transformed ancestor becomes the containing block for `position: fixed` descen
 
 ## Challenge: containing block
 
-Demonstrate the absolute-vs-relative containing block distinction. `#inner` must be positioned relative to `#box`, not the viewport.
+`#inner` must sit in the bottom-right corner of `#box`, not of the page:
 
-1. Set `position` of `#box` to `relative`
-2. Set `position` of `#inner` to `absolute`, `bottom` to `0`, `right` to `0`
-3. Set `background-color` of `#box` to `rgb(30, 41, 59)`
-4. Set `background-color` of `#inner` to `rgb(99, 102, 241)`
-5. Set `width` of `#inner` to `50%`
+1. `#box`: `position: relative`, background `rgb(30, 41, 59)`
+2. `#inner`: `position: absolute`, `bottom: 0` and `right: 0`, half as wide as `#box`, background `rgb(99, 102, 241)`
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`position: relative` on `#box` makes it the containing block for its absolute children.
+---
+For an absolute element, `width: 50%` is half of the containing block's padding box: the width plus padding.
+---
+`#inner { position: absolute; bottom: 0; right: 0; width: 50%; background-color: rgb(99, 102, 241); }`
+```
 
 ```html
-<div id="box" style="width:300px;height:200px;padding:16px;">
-  <div id="inner" style="height:60px;color:white;padding:8px;">Inner</div>
+<div id="box" style="width:300px;height:200px;padding:16px;" data-check="box">
+  <div id="inner" style="height:60px;color:white;padding:8px;" data-check="inner">Inner</div>
 </div>
 ```
 
 ```challenge
 /* Make #inner position relative to #box */
-
 ```
 
-```test
-var box = document.querySelector('#box')
-var inner = document.querySelector('#inner')
-var sBox = getComputedStyle(box)
-var sIn = getComputedStyle(inner)
-assert sBox.position === 'relative'
-assert sIn.position === 'absolute'
-assert sIn.bottom === '0px'
-assert sIn.right === '0px'
-assert sBox.backgroundColor === 'rgb(30, 41, 59)'
-assert sIn.backgroundColor === 'rgb(99, 102, 241)'
+```solution
+#box {
+  position: relative;
+  background-color: rgb(30, 41, 59);
+}
+
+#inner {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 50%;
+  background-color: rgb(99, 102, 241);
+}
+```
+
+```test page
+widths: 1024
+props: position background-color
+```
+
+## Challenge: trapped_modal
+
+The modal's backdrop has `position: fixed; inset: 0`, so it should cover the whole window. Instead it covers only the card it sits in.
+
+The card has a `transform` left over from an old animation. Find out why that matters, and fix the card rule.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Normally a fixed element's containing block is the window.
+---
+An ancestor with a `transform` (even `translate(0, 0)`) becomes the containing block for fixed descendants, so the backdrop is trapped in the card.
+---
+Remove the `transform` line from `.card`.
+```
+
+```html
+<div class="card" data-check="card">
+  Card
+  <div class="backdrop" data-check="backdrop">Modal</div>
+</div>
+```
+
+```challenge
+.card {
+  width: 240px;
+  height: 120px;
+  margin: 40px;
+  background: #e0e7ff;
+  transform: translate(0, 0);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  color: white;
+}
+```
+
+```solution
+.card {
+  width: 240px;
+  height: 120px;
+  margin: 40px;
+  background: #e0e7ff;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  color: white;
+}
+```
+
+```test page
+widths: 1024
+props: position
 ```

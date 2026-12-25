@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect } from 'vitest'
-import { buildTestHarness, parseTestResults, runSqlTests, runTests, runCSSTests } from './testRunner'
+import { buildTestHarness, parseTestResults, runSqlTests, runTests, runCSSTests, splitComparison, splitPythonComparison } from './testRunner'
 import { runJSInline } from '../../utils/inlineRunner.js'
 import type { Executor } from './types'
 
@@ -212,5 +212,64 @@ describe('CSS iframe results', () => {
     window.dispatchEvent(new MessageEvent('message', { source: frame.contentWindow, data: { type: '__OC_CSS__', results } }))
     expect(await pending).toEqual(results)
     expect(frame.isConnected).toBe(false)
+  })
+})
+
+describe('failed checks say what they got', () => {
+  it('splits one plain comparison and refuses anything else', () => {
+    expect(splitComparison("g.display === 'flex'")).toEqual({ left: 'g.display', op: '===', right: "'flex'" })
+    expect(splitComparison("f('a === b') !== 3")).toEqual({ left: "f('a === b')", op: '!==', right: '3' })
+    expect(splitComparison('a >= 3')).toBeNull()
+    expect(splitComparison('a === 1 && b === 2')).toBeNull()
+    expect(splitComparison('xs.every(x => x > 0) === true')).toEqual({ left: 'xs.every(x => x > 0)', op: '===', right: 'true' })
+    expect(splitComparison('ok ? a === 1 : false')).toBeNull()
+  })
+
+  it('reports expected and got, and evaluates a side-effecting left side once', () => {
+    const userCode = `let n = 0; function next() { return ++n }`
+    const testCode = `assert next() === 5
+assert n === 1
+assert 'x' !== 'x'
+assert next() > 100`
+    const results = parseTestResults(runJSHarness(buildTestHarness(userCode, testCode, 'javascript')))
+    expect(results.map(r => [r.passed, r.detail])).toEqual([
+      [false, 'expected 5, got 1'],
+      [true, undefined],
+      [false, 'expected anything but "x"'],
+      [false, 'Assertion failed'],
+    ])
+  })
+})
+
+describe('Python checks say what they got', () => {
+  it('splits only one plain == or != comparison', () => {
+    expect(splitPythonComparison('greet("Ann") == "Hi Ann"')).toEqual({ left: 'greet("Ann")', op: '==', right: '"Hi Ann"' })
+    expect(splitPythonComparison('f(a, b) != [1, 2]')).toEqual({ left: 'f(a, b)', op: '!=', right: '[1, 2]' })
+    expect(splitPythonComparison('x == 1, "message"')).toBeNull()
+    expect(splitPythonComparison('x == 1 and y == 2')).toBeNull()
+    expect(splitPythonComparison('x == 1  # note')).toBeNull()
+    expect(splitPythonComparison('"a and b" == s')).toEqual({ left: '"a and b"', op: '==', right: 's' })
+    expect(splitPythonComparison('x in xs')).toBeNull()
+    expect(splitPythonComparison('x >= 2')).toBeNull()
+  })
+
+  it('reads a failure detail written after |=>, even when the label holds a |', () => {
+    const results = parseTestResults([
+      "__OC_TEST__FAIL|assert a | b == 3|=>expected 3, got 1",
+      '__OC_TEST__FAIL|assert x',
+      '__OC_TEST__PASS|assert y',
+    ])
+    expect(results.map(r => [r.label, r.passed, r.detail])).toEqual([
+      ['assert a | b == 3', false, 'expected 3, got 1'],
+      ['assert x', false, 'Assertion failed'],
+      ['assert y', true, undefined],
+    ])
+  })
+
+  it('builds a harness that evaluates each side once', () => {
+    const h = buildTestHarness('', 'assert nxt() == 5', 'python')
+    expect(h).toContain('__l = (nxt())')
+    expect(h).toContain('__r = (5)')
+    expect(h.split('\n').filter(l => !l.includes('print(') && l.includes('nxt()'))).toHaveLength(1)
   })
 })

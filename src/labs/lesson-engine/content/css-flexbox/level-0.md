@@ -68,6 +68,13 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 The cross axis is always perpendicular to the main axis. When `flex-direction: row`, items flow left-to-right and the cross axis runs top-to-bottom.
 
+```check
+A container has `display: flex; flex-direction: column`. Along which direction does `justify-content` now act?
+- [ ] Still horizontally :: `justify-content` works on the main axis, and `column` turns the main axis vertical.
+- [x] Vertically :: The main axis follows `flex-direction`. In a column it runs top to bottom, so `justify-content` places items vertically.
+- [ ] Both :: Each alignment property has one axis: `justify-content` the main axis, `align-items` the cross axis.
+```
+
 ## flex-direction: column — the card stack
 
 The most common use of `flex-direction: column` is a card that needs to push a button to the bottom regardless of content length. See how items within each card align vertically.
@@ -111,17 +118,23 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 ## Challenge: flex_container
 
-Make `.container` a flexbox with items arranged in a column. The test checks the computed layout.
+Make `.container` a flex container that stacks its boxes in a column, `12px` apart.
 
-1. Set `display: flex` on `.container`
-2. Set `flex-direction: column` on `.container`
-3. Set `gap: 12px` on `.container`
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`display: flex` turns the container on; its children become flex items.
+---
+The default direction is a row. `flex-direction: column` stacks them.
+---
+`gap: 12px` puts space between the items only, not around the outside.
+```
 
 ```html
-<div class="container">
-  <div class="box" id="b1">Box 1</div>
-  <div class="box" id="b2">Box 2</div>
-  <div class="box" id="b3">Box 3</div>
+<div class="container" data-check="container">
+  <div class="box" data-check="box 1">Box 1</div>
+  <div class="box" data-check="box 2">Box 2</div>
+  <div class="box" data-check="box 3">Box 3</div>
 </div>
 ```
 
@@ -138,12 +151,67 @@ Make `.container` a flexbox with items arranged in a column. The test checks the
 }
 ```
 
-```test
-var c = getComputedStyle(document.querySelector('.container'))
-assert c.display === 'flex'
-assert c.flexDirection === 'column'
-assert c.gap === '12px'
-var b1 = document.querySelector('#b1').getBoundingClientRect()
-var b2 = document.querySelector('#b2').getBoundingClientRect()
-assert b2.top > b1.top   // column direction stacks boxes vertically
+```solution
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.box {
+  background: #3b82f6;
+  color: white;
+  padding: 16px;
+  border-radius: 6px;
+}
+```
+
+```test page
+widths: 1024
+props: display flex-direction
+```
+
+## Challenge: dialog_buttons
+
+In the dialog's button bar the HTML has **Save** first, so keyboard users reach it first. The design shows the buttons the other way round, **Cancel** then **Save**, at the right-hand end of the bar.
+
+Do it with one flex direction, without changing the HTML.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`flex-direction: row-reverse` lays the items out from the end of the row backwards.
+---
+That both reverses their order and packs them against the right-hand edge.
+---
+`.actions { display: flex; flex-direction: row-reverse; gap: 8px; }`
+```
+
+```html
+<div class="actions" data-check="bar">
+  <button data-check="save">Save</button>
+  <button data-check="cancel">Cancel</button>
+</div>
+```
+
+```challenge
+.actions {
+  padding: 12px;
+  background: #f1f5f9;
+}
+```
+
+```solution
+.actions {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 8px;
+  padding: 12px;
+  background: #f1f5f9;
+}
+```
+
+```test page
+widths: 375 1024
+props: display
 ```

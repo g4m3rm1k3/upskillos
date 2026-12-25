@@ -1,0 +1,11 @@
+{
+  "level-1.md": {
+    "Challenge: margin_escape": ".panel {\n  overflow: hidden;\n  background: #e0e7ff;\n}\n\n.panel h3 {\n  margin-top: 24px;\n}\n"
+  },
+  "level-5.md": {
+    "Challenge: clear_the_footer": ".photo {\n  float: left;\n  width: 120px;\n  height: 120px;\n  margin-right: 12px;\n  background: #94a3b8;\n}\n\n.footer {\n  clear: left;\n  border-top: 1px solid #cbd5e1;\n  padding-top: 8px;\n}\n"
+  },
+  "level-7.md": {
+    "Challenge: blob_behind_text": ".card {\n  position: relative;\n  z-index: 0;\n  width: 240px;\n  min-height: 100px;\n  padding: 16px;\n  background: #e0e7ff;\n}\n\n.blob {\n  position: absolute;\n  bottom: 8px;\n  right: 8px;\n  width: 40px;\n  height: 40px;\n  border-radius: 50%;\n  background: #f59e0b;\n  z-index: -1;\n}\n"
+  }
+}

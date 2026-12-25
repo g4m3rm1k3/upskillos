@@ -76,6 +76,13 @@ body { background: #0f172a; padding: 20px; font-family: system-ui; }
 
 **CS lens:** `repeat(auto-fit, minmax(200px, 1fr))` is an algorithm. The browser solves it on every layout pass: "how many columns of at least 200px fit in this container?" — computes `floor(containerWidth / 200)`, creates that many columns, distributes remaining space as `1fr`. This is the same bin-packing problem as word wrapping.
 
+```check
+What is the main advantage of an intrinsic layout like `repeat(auto-fit, minmax(160px, 1fr))` over breakpoints?
+- [ ] It works in older browsers :: Grid and `minmax()` are modern features.
+- [x] It adapts to the space the component actually has, not to the window's width :: The same grid works in a narrow sidebar or a wide page, with no numbers to keep in step.
+- [ ] It is shorter to type :: Sometimes, but that isn't why it matters.
+```
+
 ## Combining intrinsic layout with a max breakpoint
 
 No media queries for the grid itself — only for the outer container's padding. This is the real pattern: use intrinsic layout for item flow, media queries for spacing/global layout.
@@ -142,17 +149,27 @@ body { background: #0f172a; margin: 0; font-family: system-ui; }
 
 ## Challenge: intrinsic_grid
 
-Create a responsive grid using auto-fit and minmax — no media queries.
+Make the items a grid that fits as many `160px`-minimum columns as the width allows, sharing spare space, `12px` apart, with no media queries.
 
-1. `.grid` — `display: grid`, `grid-template-columns: repeat(auto-fit, minmax(160px, 1fr))`, `gap: 12px`
+The grader checks 375px, 768px and 1280px.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`repeat(auto-fit, minmax(160px, 1fr))` decides the number of columns from the width.
+---
+`gap: 12px` between rows and columns.
+---
+The grader checks that the stylesheet has no `@media`.
+```
 
 ```html
-<div class="grid">
-  <div class="item" id="i1">Item 1</div>
-  <div class="item" id="i2">Item 2</div>
-  <div class="item" id="i3">Item 3</div>
-  <div class="item" id="i4">Item 4</div>
-  <div class="item" id="i5">Item 5</div>
+<div class="grid" data-check="grid">
+  <div class="item" data-check="item 1">Item 1</div>
+  <div class="item" data-check="item 2">Item 2</div>
+  <div class="item" data-check="item 3">Item 3</div>
+  <div class="item" data-check="item 4">Item 4</div>
+  <div class="item" data-check="item 5">Item 5</div>
 </div>
 ```
 
@@ -165,14 +182,73 @@ body { background: #0f172a; padding: 20px; font-family: system-ui; }
 }
 ```
 
-```test
-var grid = getComputedStyle(document.querySelector('.grid'))
-assert grid.display === 'grid'
-var cols = grid.gridTemplateColumns
-assert cols.includes('minmax') || cols !== 'none'
-var gap = parseFloat(grid.gap || grid.columnGap)
-assert gap >= 10
-var rules = Array.from(document.styleSheets[0].cssRules)
-var hasMedia = rules.some(r => r.constructor.name === 'CSSMediaRule')
-assert !hasMedia
+```solution
+body { background: #0f172a; padding: 20px; font-family: system-ui; }
+.item { background: #6366f1; color: white; padding: 20px; border-radius: 8px; font-weight: 700; text-align: center; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+```
+
+```test page
+widths: 375 768 1280
+props: display
+forbid: @media
+```
+
+## Challenge: sidebar_wraps
+
+The sidebar should sit beside the main column when there is room, and drop below it when there isn't, with no media query:
+
+- the row wraps
+- the sidebar starts at `200px` and may grow a little
+- the main column starts at `400px` and takes nearly all the spare room (`flex-grow: 999`)
+
+The grader checks 375px and 1024px.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`flex-wrap: wrap` lets the main column move to a new line when the two bases don't fit side by side.
+---
+`.sidebar { flex: 1 1 200px; }` and `.main { flex: 999 1 400px; }`: the huge grow factor gives the spare width to the main column.
+---
+When they wrap, each is alone on its line and fills it.
+```
+
+```html
+<div class="layout" data-check="layout">
+  <aside class="sidebar" data-check="sidebar">Sidebar</aside>
+  <main class="main" data-check="main">Main column</main>
+</div>
+```
+
+```challenge
+.layout {
+  display: flex;
+  gap: 16px;
+}
+
+.sidebar { background: #e0e7ff; padding: 12px; }
+.main { background: #f1f5f9; padding: 12px; }
+```
+
+```solution
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.sidebar { background: #e0e7ff; padding: 12px; flex: 1 1 200px; }
+.main { background: #f1f5f9; padding: 12px; flex: 999 1 400px; }
+```
+
+```test page
+widths: 375 1024
+props: display
+forbid: @media
 ```

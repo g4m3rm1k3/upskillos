@@ -1,0 +1,8 @@
+{
+  "level-0.md": {
+    "Challenge: hover_transition": "body { background: #0f172a; padding: 40px; font-family: system-ui; display: flex; align-items: center; justify-content: center; min-height: 200px; }\n\n.btn {\n  background: #6366f1;\n  color: white;\n  border: none;\n  padding: 12px 24px;\n  border-radius: 8px;\n  font-size: 15px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: all 250ms ease;\n}\n.btn:hover { background: #4f46e5; transform: translateY(-2px); }\n"
+  },
+  "level-2.md": {
+    "Challenge: keyframe_spin": "body { background: #0f172a; padding: 40px; font-family: system-ui; display: flex; align-items: center; justify-content: center; min-height: 200px; }\n\n.loader-wrap { display: flex; align-items: center; justify-content: center; }\n@keyframes spin { to { transform: rotate(1turn); } }\n.loader {\n  width: 40px;\n  height: 40px;\n  border: 4px solid #334155;\n  border-top-color: #6366f1;\n  border-radius: 50%;\n  animation: spin 1000ms infinite linear;\n}\n"
+  }
+}

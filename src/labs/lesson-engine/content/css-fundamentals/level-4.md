@@ -106,6 +106,13 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; display: flex
 
 Use a **unitless** value (like `1.6`) — it scales proportionally with font-size. Professional defaults: body text 1.5–1.7, headings 1.1–1.3.
 
+```check
+A `<div>` has `font-size: 10px; line-height: 2em`, and a paragraph inside it has `font-size: 30px`. What is the paragraph's line height?
+- [x] 20px :: `2em` is turned into 20px on the div, and that fixed length is what the paragraph inherits. Its bigger text then overlaps.
+- [ ] 60px :: That is what a unitless `line-height: 2` would give: the factor is inherited and applied to 30px.
+- [ ] 30px :: Line height isn't reset to the font size; it inherits the parent's value.
+```
+
 ## letter-spacing and word-spacing
 
 `letter-spacing` adjusts the space between characters. Tight tracking on large headings and wide tracking on small all-caps labels — two classic typographic techniques.
@@ -225,15 +232,26 @@ The size and family are required in the shorthand. Note: using `font` shorthand 
 
 ## Challenge: text_styles
 
-Style the elements below so that:
-1. `#heading` has `font-size: 2rem`, `font-weight: 700`, `line-height: 1.2`, `letter-spacing: -0.02em`
-2. `#body-text` has `font-size: 1rem`, `line-height: 1.6`, `font-weight: 400`
-3. `#label` has `font-size: 0.75rem`, `font-weight: 600`, `text-transform: uppercase`, `letter-spacing: 0.1em`
+Style the three kinds of text:
+
+1. `#heading`: `2rem`, bold (`700`), line height `1.2`, letter spacing `-0.02em`
+2. `#body-text`: `1rem`, normal weight (`400`), line height `1.6`
+3. `#label`: `0.75rem`, weight `600`, all capitals, letter spacing `0.1em`
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+The properties are `font-size`, `font-weight`, `line-height` and `letter-spacing`.
+---
+Write `line-height` without a unit: `1.2` means 1.2 times the element's font size.
+---
+Capitals come from `text-transform: uppercase`, so the HTML text can stay as it is.
+```
 
 ```html
-<h1 id="heading">Article Title</h1>
-<p id="body-text">This is the body text of the article.</p>
-<span id="label">Category</span>
+<h1 id="heading" data-check="heading">Article Title</h1>
+<p id="body-text" data-check="body text">This is the body text of the article.</p>
+<span id="label" data-check="label">Category</span>
 ```
 
 ```challenge
@@ -250,12 +268,73 @@ Style the elements below so that:
 }
 ```
 
-```test
-var h = getComputedStyle(document.querySelector('#heading'))
-var b = getComputedStyle(document.querySelector('#body-text'))
-var l = getComputedStyle(document.querySelector('#label'))
-assert h.fontSize === '32px' && h.fontWeight === '700'
-assert h.lineHeight === '38.4px'
-assert b.fontSize === '16px' && b.fontWeight === '400' && b.lineHeight === '25.6px'
-assert l.fontSize === '12px' && l.fontWeight === '600' && l.textTransform === 'uppercase'
+```solution
+#heading {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+#body-text {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+#label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+```
+
+```test page
+widths: 1024
+props: font-size font-weight line-height letter-spacing text-transform
+```
+
+## Challenge: readable_paragraph
+
+Make the article paragraph comfortable to read:
+
+- `18px` text in slate `#334155`
+- line height `1.6`
+- lines no longer than about 65 characters: a `max-width` of `65ch`
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`ch` is the width of the "0" character in the current font, so `65ch` keeps lines to roughly 65 characters.
+---
+The width limit is `max-width`, not `width`: on a narrow phone the paragraph can still be narrower.
+---
+`.article p { font-size: 18px; line-height: 1.6; color: #334155; max-width: 65ch; }`
+```
+
+```html
+<article class="article">
+  <p data-check="paragraph">Typography is the craft of arranging type to make written language legible, readable and appealing. Line length, line height and contrast matter more than the choice of typeface. A line that runs too long makes the eye lose its place on the way back to the start of the next one.</p>
+</article>
+```
+
+```challenge
+.article p {
+
+}
+```
+
+```solution
+.article p {
+  font-size: 18px;
+  line-height: 1.6;
+  color: #334155;
+  max-width: 65ch;
+}
+```
+
+```test page
+widths: 375 1024
+props: font-size line-height color
 ```

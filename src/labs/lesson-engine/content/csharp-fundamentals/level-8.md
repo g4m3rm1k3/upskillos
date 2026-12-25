@@ -42,7 +42,7 @@ class Program
 }
 ```
 
-```text
+```output
 1
 2
 3
@@ -79,7 +79,7 @@ class Program
 }
 ```
 
-```text
+```output
 25
 ```
 
@@ -108,7 +108,7 @@ class Program
 }
 ```
 
-```text
+```output
 3.14159
 12.56636
 ```
@@ -142,7 +142,7 @@ class Program
 }
 ```
 
-```text
+```output
 ACC-001
 ```
 

@@ -49,6 +49,13 @@ A floated element is shifted to the left or right of its line box and allows inl
 When you need to clear floats without a visible element, the clearfix pseudo-element is the old pattern:
 `container::after { content: ''; display: table; clear: both; }` — before `display: flow-root` was added in 2017.
 
+```check
+An element has `clear: left`. What does it do?
+- [ ] It stops floating :: `clear` doesn't change the element's own float; it is about the floats before it.
+- [x] It moves down below any left floats that come before it :: `clear` keeps the element from sitting beside earlier floats on that side.
+- [ ] It removes the floats before it :: The floats stay where they are; only the cleared element moves.
+```
+
 ## BFC avoidance of floats
 
 A block that establishes a BFC will not overlap a sibling float — it shrinks its width to sit beside the float. Remove `display: flow-root` from `#main` and watch it slide under the sidebar.
@@ -81,34 +88,107 @@ A block that establishes a BFC will not overlap a sibling float — it shrinks i
 
 ## Challenge: float
 
-Float `#sidebar` left so that text in `#main` wraps around it, and contain the float with a BFC.
+Float the sidebar so the text wraps around it, and contain the float:
 
-1. Set `float` of `#sidebar` to `left`
-2. Set `width` of `#sidebar` to `120px` and `height` to `80px`
-3. Set `background-color` of `#sidebar` to `rgb(59, 130, 246)`
-4. Set `display` of `#container` to `flow-root` (contains the float)
-5. Set `background-color` of `#container` to `rgb(30, 41, 59)`
+1. `#sidebar`: floated left, `120px` by `80px`, background `rgb(59, 130, 246)`
+2. `#container`: `display: flow-root`, background `rgb(30, 41, 59)`
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`float: left` moves the sidebar to the left; the paragraph's lines wrap around it.
+---
+The paragraph is shorter than the float, so without a BFC the container would end before the sidebar does.
+---
+`#container { display: flow-root; background-color: rgb(30, 41, 59); }`
+```
 
 ```html
-<div id="container">
-  <div id="sidebar">Sidebar</div>
-  <p id="main">Main content that wraps around the floated sidebar element.</p>
+<div id="container" style="color:white;" data-check="container">
+  <div id="sidebar" data-check="sidebar">Sidebar</div>
+  <p id="main" style="margin:0;" data-check="main">Main content that wraps around the floated sidebar element.</p>
 </div>
 ```
 
 ```challenge
 /* Float the sidebar and contain it */
-
 ```
 
-```test
-var sidebar = document.querySelector('#sidebar')
-var container = document.querySelector('#container')
-var sS = getComputedStyle(sidebar)
-var sC = getComputedStyle(container)
-assert sS.float === 'left'
-assert sS.width === '120px'
-assert sS.backgroundColor === 'rgb(59, 130, 246)'
-assert sC.display === 'flow-root'
-assert sC.backgroundColor === 'rgb(30, 41, 59)'
+```solution
+#sidebar {
+  float: left;
+  width: 120px;
+  height: 80px;
+  background-color: rgb(59, 130, 246);
+}
+
+#container {
+  display: flow-root;
+  background-color: rgb(30, 41, 59);
+}
+```
+
+```test page
+widths: 1024
+props: float display background-color
+```
+
+## Challenge: clear_the_footer
+
+The article's image floats left. The footer should start below the image, across the full width. At the moment it squeezes in beside the image.
+
+Fix it on the footer.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+The footer comes after the float, so its text wraps around it like the paragraph's.
+---
+`clear` makes an element move below earlier floats.
+---
+`.footer { clear: both; }`; `clear: left` works here too.
+```
+
+```html
+<article style="width:420px;">
+  <div class="photo" data-check="photo"></div>
+  <p data-check="text">A short caption.</p>
+  <div class="footer" data-check="footer">Posted on 25 December</div>
+</article>
+```
+
+```challenge
+.photo {
+  float: left;
+  width: 120px;
+  height: 120px;
+  margin-right: 12px;
+  background: #94a3b8;
+}
+
+.footer {
+  border-top: 1px solid #cbd5e1;
+  padding-top: 8px;
+}
+```
+
+```solution
+.photo {
+  float: left;
+  width: 120px;
+  height: 120px;
+  margin-right: 12px;
+  background: #94a3b8;
+}
+
+.footer {
+  clear: both;
+  border-top: 1px solid #cbd5e1;
+  padding-top: 8px;
+}
+```
+
+```test page
+widths: 1024
+props: display
 ```

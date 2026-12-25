@@ -43,14 +43,20 @@ class BankAccount {
     return this.balance;
   }
 }
-```
-
-```text
 const account = new BankAccount("ACC-001", "Alice", 1000);
 account.deposit(500);
-account.getBalance()        // → 1500
-account.balance             // Error: Property 'balance' is private
-account.accountId = "XXX"   // Error: Cannot assign to 'accountId' — it is read-only
+console.log(account.getBalance());
+```
+
+```output
+1500
+```
+
+Reaching past the public methods is a compile error:
+
+```text
+account.balance             // Error: Property 'balance' is private and only accessible within class 'BankAccount'.
+account.accountId = "XXX"   // Error: Cannot assign to 'accountId' because it is a read-only property.
 ```
 
 `private balance` — only code inside `BankAccount` can read or write `balance`. External code must use `deposit`, `withdraw`, and `getBalance`. This is **encapsulation**: the implementation (a number) is hidden; the interface (deposit/withdraw/getBalance) is exposed.
@@ -83,14 +89,29 @@ class Course {
 
   getLevelCount(): number { return this.levelCount; }
 }
+const course = new Course("python-fundamentals", "Python Fundamentals", 37);
+console.log(course.id);
+console.log(course.title);
+console.log(course.getLevelCount());
 ```
 
+```output
+python-fundamentals
+Python Fundamentals
+37
+```
+
+The private parameter is private like any other field:
+
 ```text
-const course = new Course("python-fundamentals", "Python Fundamentals", 37);
-course.id          // → "python-fundamentals"
-course.title       // → "Python Fundamentals"
-course.levelCount  // Error: 'levelCount' is private
-course.getLevelCount()  // → 37
+course.levelCount  // Error: Property 'levelCount' is private and only accessible within class 'Course'.
+```
+
+```check
+`balance` is declared `private` in TypeScript. What happens when plain JavaScript code (no type checker) reads `account.balance` after compiling?
+- [x] It reads the value: `private` exists only for the type checker :: The compiled JavaScript has an ordinary property. Only `#balance` (a JavaScript private field) is private at runtime.
+- [ ] It throws an error :: Nothing in the compiled code checks access; the `private` keyword is erased.
+- [ ] It gives `undefined` :: The property is there with its value; only TypeScript code is stopped from reading it.
 ```
 
 **CS lens:** `private` in TypeScript is a **compile-time constraint** — it doesn't exist at runtime. The compiled JavaScript has no `private` keyword. TypeScript's `#field` syntax (JavaScript private fields) provides true runtime privacy. For production code requiring actual encapsulation at runtime, use `#field`. For development-time encapsulation (catching misuse in TypeScript codebases), `private` is sufficient and more readable.
@@ -135,18 +156,22 @@ class UserForm implements Serializable, Validatable {
     this.email = parsed.email;
   }
 }
-```
-
-```text
 const form = new UserForm();
 form.setName("Alice");
 form.setEmail("alice@example.com");
-form.validate()     // → true
-form.serialize()    // → '{"name":"Alice","email":"alice@example.com"}'
+console.log(form.validate());
+console.log(form.serialize());
 
 form.setEmail("invalid");
-form.validate()     // → false
-form.errors         // → ["Email is invalid"]
+console.log(form.validate());
+console.log(form.errors);
+```
+
+```output
+true
+{"name":"Alice","email":"alice@example.com"}
+false
+[ 'Email is invalid' ]
 ```
 
 **SE lens:** `implements` is a **contract declaration** — the class promises to provide everything the interface requires. TypeScript will immediately report an error if the promise is broken (a method is missing or has the wrong signature). This is the same principle as Go interfaces, but explicit. The power of `implements` over inheritance is that a class can implement multiple interfaces, mixing concerns from different contracts — while only being able to extend one base class.
@@ -169,6 +194,16 @@ Create a `Counter` class with:
 - `public decrement(): void` — decreases count by 1 (min 0)
 - `public getCount(): number` — returns current count
 
+The compiler checks that `count` really is private: code outside the class must not be able to read or set it.
+
+```hint
+Declare and initialise the field in one line inside the class: `private count: number = 0;`.
+---
+Methods use `this.count`: `increment(): void { this.count++ }`.
+---
+`decrement` must not go below 0: `if (this.count > 0) { this.count-- }`.
+```
+
 ```challenge typescript
 class Counter {
   // implement the class
@@ -177,6 +212,8 @@ class Counter {
 
 ```test
 var c = new Counter()
+rejects: new Counter().count
+rejects: new Counter().count = 5
 assert c.getCount() === 0
 c.increment()
 c.increment()
@@ -186,4 +223,36 @@ assert c.getCount() === 1
 c.decrement()
 c.decrement()
 assert c.getCount() === 0
+```
+
+## Challenge: implements_contract
+
+Write a class `Circle` that implements the `Shape` interface below. Its constructor takes the radius and keeps it as a **private** field, using the constructor parameter shorthand. `name` is `"circle"`, and `area()` returns `Math.PI * radius ** 2`.
+
+`implements Shape` makes TypeScript check that the class keeps the interface's promises: leave out `name` or `area` and it won't compile.
+
+```hint
+Start with `class Circle implements Shape { ... }`.
+---
+The shorthand puts the field in the constructor's parameter list: `constructor(private radius: number) {}`.
+---
+Add `name = "circle";` as a field and `area(): number { return Math.PI * this.radius ** 2 }` as a method.
+```
+
+```challenge typescript
+interface Shape {
+  name: string;
+  area(): number;
+}
+
+// TODO: class Circle implements Shape
+```
+
+```test
+assert new Circle(1).name === "circle"
+assert Math.round(new Circle(1).area() * 100) === 314
+assert Math.round(new Circle(2).area()) === 13
+assert new Circle(0).area() === 0
+accepts: const s: Shape = new Circle(3)
+rejects: new Circle(3).radius
 ```

@@ -178,11 +178,26 @@ renderTable(items, sortKey)
 `a[key].localeCompare(b[key])` — compares strings in locale-aware order. Returns negative, 0, or positive — the values `Array.sort` expects from its comparator.
 `tr.innerHTML = ...` — safe here because `item.name` and `item.price` come from the developer-controlled `items` array, not user input.
 
+```check
+After `const sorted = scores.sort((a, b) => b.score - a.score)`, what order is `scores` in?
+- [ ] Its original order :: `sort` doesn't make a copy. It rearranges the array it was called on.
+- [x] Sorted, the same as `sorted` :: `sort` sorts in place and returns that same array, so `sorted` and `scores` are one array.
+- [ ] Reversed :: The compare function decides the order. Here it is highest score first, applied to `scores` itself.
+```
+
 ## Challenge: render_scoreboard
 
 Write a function `renderScoreboard(containerId, scores)` where `scores` is an array of `{ name: string, score: number }` objects. Render an ordered list (`<ol>`) inside the container, with one `<li>` per entry showing `"Name: Score"`, sorted by score descending (highest first).
 
 `[...scores].sort((a, b) => b.score - a.score)` sorts descending. Append the `<ol>` to the container using `appendChild`.
+
+```hint
+Sort a copy first, so the caller's array stays as it was: `const ranked = [...scores].sort((a, b) => b.score - a.score)`.
+---
+Create the `<ol>`, then one `<li>` per entry with `textContent` set to `${entry.name}: ${entry.score}`.
+---
+Append each `<li>` to the `<ol>`, then append the `<ol>` to the container.
+```
 
 ```challenge
 function renderScoreboard(containerId, scores) {
@@ -199,4 +214,33 @@ assert ol.children.length === 3
 assert ol.children[0].textContent === "Linus: 99"
 assert ol.children[1].textContent === "Ada: 95"
 assert ol.children[2].textContent === "Grace: 88"
+```
+
+## Challenge: sort_without_mutating
+
+`rankByScore(players)` returns the players from highest score to lowest. The page keeps the original array to show the sign-up order elsewhere, but with the starting code, calling `rankByScore` scrambles that order too.
+
+Fix it so the function returns a sorted array and leaves `players` exactly as it was.
+
+```hint
+Run the tests. The ranking is right, but the "original order" test fails: `sort` rearranged `players` itself.
+---
+Sort a copy instead. `[...players]` makes a new array with the same objects in it.
+---
+`return [...players].sort((a, b) => b.score - a.score)`
+```
+
+```challenge
+function rankByScore(players) {
+  return players.sort((a, b) => b.score - a.score)
+}
+```
+
+```test
+const players = [{ name: "Ada", score: 95 }, { name: "Grace", score: 88 }, { name: "Linus", score: 99 }]
+const ranked = rankByScore(players)
+assert ranked.map(p => p.name).join() === "Linus,Ada,Grace"
+assert players.map(p => p.name).join() === "Ada,Grace,Linus"
+assert ranked !== players
+assert rankByScore([]).length === 0
 ```

@@ -108,7 +108,8 @@ export default function LessonView({ lesson, executor, ui, onBack, onBackToSerie
     setOutput(lines)
     if (lines.length > 0) {
       const hasPreview = lines.some(l => l.kind === 'preview')
-      setRightTab(prev => prev === 'debug' ? prev : hasPreview ? 'dom' : 'output')
+      // A challenge keeps its test results in front; the page preview is one click away.
+      setRightTab(prev => prev === 'debug' ? prev : hasPreview && !isChallenge ? 'dom' : 'output')
     }
   }
 
@@ -155,160 +156,11 @@ export default function LessonView({ lesson, executor, ui, onBack, onBackToSerie
     return output.slice(0, printsSeen)
   })()
 
-  const passed = testResults?.filter(r => r.passed).length ?? 0
-  const totalTests = testResults?.length ?? 0
-  const allPassed = hasResults && passed === totalTests
-
-  return (
-    <div className={`flex flex-col h-full ${ui.bg0}`}>
-
-      {/* Top bar — pl-20 clears macOS traffic-light buttons */}
-      <div className={`flex items-center gap-2 pl-20 pr-3 py-2 border-b ${ui.border} ${ui.bg1} shrink-0`}>
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-1 shrink-0">
-          {onBackToSeriesList && (
-            <>
-              <button
-                type="button"
-                onClick={onBackToSeriesList}
-                className={`text-xs font-medium ${ui.txt2} hover:text-brand-500 transition-colors bg-transparent border-none cursor-pointer`}
-              >All Series</button>
-              <span className={`text-xs ${ui.txt2} opacity-40`}>›</span>
-            </>
-          )}
-          {seriesLabel && onBack && (
-            <>
-              <button
-                type="button"
-                onClick={onBack}
-                className={`text-xs font-medium ${ui.txt2} hover:text-brand-500 transition-colors bg-transparent border-none cursor-pointer`}
-              >{seriesLabel}</button>
-              <span className={`text-xs ${ui.txt2} opacity-40`}>›</span>
-            </>
-          )}
-        </div>
-        <span className={`text-[13px] font-bold text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-sky-400 truncate flex-1 min-w-0`}>{lesson.title}</span>
-
-        {onEdit && (
-          <button
-            type="button"
-            onClick={onEdit}
-            title="Edit this lesson's raw markdown"
-            className={`text-xs font-medium px-3 py-1.5 rounded border ${ui.border} ${ui.bg1} ${ui.txt2} hover:text-brand-400 hover:border-brand-500/30 hover:bg-brand-500/5 transition-all cursor-pointer shrink-0`}
-          >✎ Edit</button>
-        )}
-
-        {/* Prev */}
-        <button
-          type="button"
-          onClick={() => navigate(Math.max(0, stepIdx - 1))}
-          disabled={stepIdx === 0}
-          className={`text-xs font-medium px-3 py-1.5 rounded border ${ui.border} ${ui.bg1} ${ui.txt2} hover:text-brand-400 hover:border-brand-500/30 hover:bg-brand-500/5 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-current disabled:hover:border-current transition-all cursor-pointer shrink-0`}
-        >← Prev</button>
-
-        {/* Step dots */}
-        <div className="flex items-center gap-1 shrink-0">
-          {lesson.steps.map((_, i) => (
-            <div
-              key={i}
-              onClick={() => navigate(i)}
-              className={`w-1.5 h-1.5 rounded-full cursor-pointer transition-all ${
-                i === stepIdx
-                  ? 'bg-brand-500 scale-125'
-                  : i < stepIdx
-                    ? 'bg-brand-500/40'
-                    : ui.bg2
-              }`}
-            />
-          ))}
-        </div>
-        <span className={`text-[11px] font-semibold ${ui.txt2} shrink-0 tabular-nums`}>{stepIdx + 1}/{total}</span>
-
-        {/* Next / Complete */}
-        {stepIdx === total - 1 ? (
-          allChallengesDone ? (
-            <button
-              type="button"
-              onClick={onComplete ?? onBack}
-              className={`text-xs font-medium px-3 py-1.5 rounded border border-brand-500/40 bg-brand-500/10 text-brand-500 hover:bg-brand-500/20 hover:border-brand-500/60 transition-all cursor-pointer shrink-0`}
-            >Next Lesson →</button>
-          ) : (
-            <span
-              title={`Pass ${challengeStepIndices.filter(i => !challengesPassed.has(i)).length} remaining challenge${challengeStepIndices.filter(i => !challengesPassed.has(i)).length !== 1 ? 's' : ''} to continue`}
-              className={`text-xs font-medium px-3 py-1.5 rounded border ${ui.border} ${ui.bg1} ${ui.txt2} opacity-50 cursor-not-allowed shrink-0 select-none`}
-            >🔒 Complete challenges</span>
-          )
-        ) : (
-          <button
-            type="button"
-            onClick={() => navigate(stepIdx + 1)}
-            className={`text-xs font-medium px-3 py-1.5 rounded border border-brand-500/40 bg-brand-500/10 text-brand-500 hover:bg-brand-500/20 hover:border-brand-500/60 transition-all cursor-pointer shrink-0`}
-          >Next →</button>
-        )}
-      </div>
-
-      {/* Split content */}
-      <div className="flex flex-1 min-h-0">
-
-        {/* Left — full-height code window */}
-        <div className={`flex flex-col flex-1 min-w-0 border-r ${ui.border}`}>
-          {step && (
-            step.project
-              ? <ProjectStep step={step} project={step.project} ui={ui} onResults={handleResults} onOutput={handleOutput} />
-              : isChallenge
-              ? <ChallengeStep step={step} executor={executor} ui={ui} onTrace={handleTrace} onSeek={handleSeek} onResults={handleResults} onOutput={handleOutput} />
-              : step.examples[0]
-                ? <RunExample snippet={step.examples[0]} snippets={step.examples} executor={executor} ui={ui} onTrace={handleTrace} onSeek={handleSeek} onOutput={handleOutput} onAutoPreview={handleAutoPreview} onOpenInCodeLens={onOpenInCodeLens} />
-                : (
-                  <div className={`flex-1 flex items-center justify-center ${ui.txt2} text-sm`}>
-                    No code for this step — read the Lesson tab.
-                  </div>
-                )
-          )}
-        </div>
-
-        {/* Right — tabbed panel */}
-        <div className={`w-[42%] shrink-0 flex flex-col`}>
-
-          {/* Tab bar — context-sensitive: Tree/CSS tabs only appear for web steps */}
-          <div className={`flex items-center px-2 pt-2 border-b ${ui.border} ${ui.bg1} shrink-0 gap-1 overflow-x-auto`}>
-            {((['lesson', 'output', 'dom', ...(isWebStep ? ['tree'] : []), ...(cssSnippet ? ['css'] : []), 'debug', 'tutor']) as RightTab[]).map(tab => {
-              const label = tab === 'lesson' ? 'Lesson'
-                : tab === 'output' ? (isChallenge ? 'Tests' : 'Output')
-                : tab === 'dom'    ? 'DOM'
-                : tab === 'tree'   ? 'Tree'
-                : tab === 'css'    ? 'Specificity'
-                : tab === 'debug'  ? 'Debug'
-                : 'Tutor (Δ)'
-              const isActive = rightTab === tab
-              const hasBadge =
-                (tab === 'debug' && hasTrace) ||
-                (tab === 'dom' && hasPreview) ||
-                (tab === 'output' && (hasOutput || hasResults))
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setRightTab(tab)}
-                  className={`relative px-4 py-1.5 text-[12px] font-medium rounded-t-lg border-t border-l border-r transition-colors cursor-pointer shrink-0 ${
-                    isActive
-                      ? `border-brand-500/30 ${ui.bg0} text-brand-500 shadow-[inset_0_1px_0_rgba(59,130,246,0.2)]`
-                      : `${ui.border} bg-transparent ${ui.txt2} hover:${ui.bg0} hover:text-brand-400`
-                  }`}
-                  style={{ marginBottom: isActive ? '-1px' : '0' }}
-                >
-                  {label}
-                  {hasBadge && (
-                    <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-brand-500 shadow-[0_0_4px_rgba(59,130,246,0.8)]" />
-                  )}
-                </button>
-              )
-            })}
-          </div>
-
-          {/* Lesson tab — prose + lenses */}
-          {rightTab === 'lesson' && step && (
+  // The step's reading (title, prose, CS/SE lenses). In the side panel beside code, or, for a step
+  // with no code at all, in the main area at a comfortable reading width.
+  const renderReading = (wide: boolean) => step && (
             <div className={`flex-1 overflow-y-auto ${styles.animateFadeIn}`}>
+              <div className={wide ? 'max-w-[72ch] mx-auto py-4' : ''}>
               {/* Step header */}
               <div className={`px-5 pt-6 pb-3 shrink-0`}>
                 {stepIdx === 0 && !step.title && (
@@ -364,7 +216,7 @@ export default function LessonView({ lesson, executor, ui, onBack, onBackToSerie
                           <span className="w-4 h-4 rounded-full bg-brand-500/20 flex items-center justify-center text-brand-400 text-[10px]">⚛</span>
                           CS Concept
                         </div>
-                        <p className={`text-[13.5px] leading-relaxed ${ui.txt1} m-0`}>{step.lenses.cs}</p>
+                        <div className={`text-[13.5px] leading-relaxed ${ui.txt1} m-0 [&_p]:m-0`}><ReactMarkdown remarkPlugins={[remarkGfm]}>{step.lenses.cs}</ReactMarkdown></div>
                       </div>
                     )}
                     {step.lenses?.se && (
@@ -374,14 +226,184 @@ export default function LessonView({ lesson, executor, ui, onBack, onBackToSerie
                           <span className="w-4 h-4 rounded-full bg-sky-500/20 flex items-center justify-center text-sky-400 text-[10px]">⚙</span>
                           SE Insight
                         </div>
-                        <p className={`text-[13.5px] leading-relaxed ${ui.txt1} m-0`}>{step.lenses.se}</p>
+                        <div className={`text-[13.5px] leading-relaxed ${ui.txt1} m-0 [&_p]:m-0`}><ReactMarkdown remarkPlugins={[remarkGfm]}>{step.lenses.se}</ReactMarkdown></div>
                       </div>
                     )}
                   </div>
                 )}
               </div>
+              </div>
             </div>
+  )
+
+  // A step with nothing to run: the reading takes the main area; the tutor opens beside it on request.
+  const readingOnly = !!step && !step.project && !isChallenge && !step.examples[0]
+
+  const passed = testResults?.filter(r => r.passed).length ?? 0
+  const totalTests = testResults?.length ?? 0
+  const allPassed = hasResults && passed === totalTests
+
+  return (
+    <div className={`flex flex-col h-full ${ui.bg0}`}>
+
+      {/* Top bar — pl-20 clears macOS traffic-light buttons */}
+      <div className={`flex items-center gap-2 pl-20 pr-3 py-2 border-b ${ui.border} ${ui.bg1} shrink-0`}>
+        {/* Breadcrumb */}
+        <div className="flex items-center gap-1 shrink-0">
+          {onBackToSeriesList && (
+            <>
+              <button
+                type="button"
+                onClick={onBackToSeriesList}
+                className={`text-xs font-medium ${ui.txt2} hover:text-brand-500 transition-colors bg-transparent border-none cursor-pointer`}
+              >All Series</button>
+              <span className={`text-xs ${ui.txt2} opacity-40`}>›</span>
+            </>
           )}
+          {seriesLabel && onBack && (
+            <>
+              <button
+                type="button"
+                onClick={onBack}
+                className={`text-xs font-medium ${ui.txt2} hover:text-brand-500 transition-colors bg-transparent border-none cursor-pointer`}
+              >{seriesLabel}</button>
+              <span className={`text-xs ${ui.txt2} opacity-40`}>›</span>
+            </>
+          )}
+        </div>
+        <span className={`text-[13px] font-bold text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-sky-400 truncate flex-1 min-w-0`}>{lesson.title}</span>
+
+        {readingOnly && (
+          <button
+            type="button"
+            onClick={() => setRightTab(t => t === 'tutor' ? 'lesson' : 'tutor')}
+            aria-pressed={rightTab === 'tutor'}
+            className={`text-xs font-medium px-3 py-1.5 rounded border ${ui.border} ${ui.bg1} ${rightTab === 'tutor' ? 'text-brand-500' : ui.txt2} hover:text-brand-400 transition-all cursor-pointer shrink-0`}
+          >{rightTab === 'tutor' ? 'Close tutor' : 'Ask the tutor (Δ)'}</button>
+        )}
+        {onEdit && (
+          <button
+            type="button"
+            onClick={onEdit}
+            title="Edit this lesson's raw markdown"
+            className={`text-xs font-medium px-3 py-1.5 rounded border ${ui.border} ${ui.bg1} ${ui.txt2} hover:text-brand-400 hover:border-brand-500/30 hover:bg-brand-500/5 transition-all cursor-pointer shrink-0`}
+          >✎ Edit</button>
+        )}
+
+        {/* Prev */}
+        <button
+          type="button"
+          onClick={() => navigate(Math.max(0, stepIdx - 1))}
+          disabled={stepIdx === 0}
+          className={`text-xs font-medium px-3 py-1.5 rounded border ${ui.border} ${ui.bg1} ${ui.txt2} hover:text-brand-400 hover:border-brand-500/30 hover:bg-brand-500/5 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-current disabled:hover:border-current transition-all cursor-pointer shrink-0`}
+        >← Prev</button>
+
+        {/* Step dots */}
+        <nav aria-label="Steps" className="flex items-center shrink-0">
+          {lesson.steps.map((st, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => navigate(i)}
+              title={`${i + 1}. ${st.title || lesson.title}${st.challenge ? ' (challenge)' : ''}`}
+              aria-label={`Step ${i + 1}: ${st.title || lesson.title}${st.challenge ? ', challenge' : ''}`}
+              aria-current={i === stepIdx ? 'step' : undefined}
+              className="p-1 bg-transparent border-none cursor-pointer rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
+            >
+              <span className={`block transition-all ${st.challenge ? 'w-2 h-2 rotate-45 rounded-[2px]' : 'w-2 h-2 rounded-full'} ${
+                i === stepIdx
+                  ? 'bg-brand-500 scale-125'
+                  : challengesPassed.has(i)
+                    ? 'bg-emerald-500'
+                    : i < stepIdx
+                      ? 'bg-brand-500/40'
+                      : ui.bg2
+              }`} />
+            </button>
+          ))}
+        </nav>
+        <span className={`text-[11px] font-semibold ${ui.txt2} shrink-0 tabular-nums`}>{stepIdx + 1}/{total}</span>
+
+        {/* Next / Complete */}
+        {stepIdx === total - 1 ? (
+          allChallengesDone ? (
+            <button
+              type="button"
+              onClick={onComplete ?? onBack}
+              className={`text-xs font-medium px-3 py-1.5 rounded border border-brand-500/40 bg-brand-500/10 text-brand-500 hover:bg-brand-500/20 hover:border-brand-500/60 transition-all cursor-pointer shrink-0`}
+            >Next Lesson →</button>
+          ) : (
+            <span
+              title={`Pass ${challengeStepIndices.filter(i => !challengesPassed.has(i)).length} remaining challenge${challengeStepIndices.filter(i => !challengesPassed.has(i)).length !== 1 ? 's' : ''} to continue`}
+              className={`text-xs font-medium px-3 py-1.5 rounded border ${ui.border} ${ui.bg1} ${ui.txt2} opacity-50 cursor-not-allowed shrink-0 select-none`}
+            >🔒 Complete challenges</span>
+          )
+        ) : (
+          <button
+            type="button"
+            onClick={() => navigate(stepIdx + 1)}
+            className={`text-xs font-medium px-3 py-1.5 rounded border border-brand-500/40 bg-brand-500/10 text-brand-500 hover:bg-brand-500/20 hover:border-brand-500/60 transition-all cursor-pointer shrink-0`}
+          >Next →</button>
+        )}
+      </div>
+
+      {/* Split content */}
+      <div className="flex flex-1 min-h-0">
+
+        {/* Left — full-height code window */}
+        <div className={`flex flex-col flex-1 min-w-0 ${readingOnly && rightTab !== 'tutor' ? '' : `border-r ${ui.border}`}`}>
+          {step && (
+            step.project
+              ? <ProjectStep step={step} project={step.project} ui={ui} onResults={handleResults} onOutput={handleOutput} />
+              : isChallenge
+              ? <ChallengeStep key={`${step.id}|${step.challenge?.code ?? ''}`} step={step} executor={executor} ui={ui} onTrace={handleTrace} onSeek={handleSeek} onResults={handleResults} onOutput={handleOutput} />
+              : step.examples[0]
+                ? <RunExample snippet={step.examples[0]} snippets={step.examples} executor={executor} ui={ui} onTrace={handleTrace} onSeek={handleSeek} onOutput={handleOutput} onAutoPreview={handleAutoPreview} onOpenInCodeLens={onOpenInCodeLens} />
+                : renderReading(true)
+          )}
+        </div>
+
+        {/* Right — tabbed panel */}
+        <div className={`w-[42%] shrink-0 flex flex-col ${readingOnly && rightTab !== 'tutor' ? 'hidden' : ''}`}>
+
+          {/* Tab bar — context-sensitive: Tree/CSS tabs only appear for web steps */}
+          <div className={`flex items-center px-2 pt-2 border-b ${ui.border} ${ui.bg1} shrink-0 gap-1 overflow-x-auto`}>
+            {((['lesson', 'output', 'dom', ...(isWebStep ? ['tree'] : []), ...(cssSnippet ? ['css'] : []), 'debug', 'tutor']) as RightTab[]).map(tab => {
+              const label = tab === 'lesson' ? 'Lesson'
+                : tab === 'output' ? (isChallenge ? 'Tests' : 'Output')
+                : tab === 'dom'    ? 'DOM'
+                : tab === 'tree'   ? 'Tree'
+                : tab === 'css'    ? 'Specificity'
+                : tab === 'debug'  ? 'Debug'
+                : 'Tutor (Δ)'
+              const isActive = rightTab === tab
+              const hasBadge =
+                (tab === 'debug' && hasTrace) ||
+                (tab === 'dom' && hasPreview) ||
+                (tab === 'output' && (hasOutput || hasResults))
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setRightTab(tab)}
+                  className={`relative px-3 py-1.5 text-[12px] font-medium rounded-t-lg border-t border-l border-r transition-colors cursor-pointer shrink-0 ${
+                    isActive
+                      ? `border-brand-500/30 ${ui.bg0} text-brand-500 shadow-[inset_0_1px_0_rgba(59,130,246,0.2)]`
+                      : `${ui.border} bg-transparent ${ui.txt2} hover:${ui.bg0} hover:text-brand-400`
+                  }`}
+                  style={{ marginBottom: isActive ? '-1px' : '0' }}
+                >
+                  {label}
+                  {hasBadge && (
+                    <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-brand-500 shadow-[0_0_4px_rgba(59,130,246,0.8)]" />
+                  )}
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Lesson tab — prose + lenses */}
+          {rightTab === 'lesson' && step && !readingOnly && renderReading(false)}
 
           {/* Output tab — console text only */}
           {rightTab === 'output' && (
@@ -398,8 +420,10 @@ export default function LessonView({ lesson, executor, ui, onBack, onBackToSerie
                     {testResults!.map((r, i) => (
                       <div key={i} className={`flex items-start gap-2 px-4 py-2.5 text-xs ${styles.codeFont}`}>
                         <span className={`shrink-0 mt-0.5 ${r.passed ? 'text-green-400' : 'text-red-400'}`}>{r.passed ? '✓' : '✗'}</span>
-                        <span className={ui.txt1}>{r.label}</span>
-                        {r.detail && <span className="text-red-400 ml-auto shrink-0">{r.detail}</span>}
+                        <span className="min-w-0 break-words">
+                          <span className={ui.txt1}>{r.label.replace(/^assert\s+/, '')}</span>
+                          {r.detail && <span className="block mt-0.5 text-red-400 whitespace-pre-line">{r.detail}</span>}
+                        </span>
                       </div>
                     ))}
                   </div>

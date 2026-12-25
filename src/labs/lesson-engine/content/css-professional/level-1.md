@@ -60,6 +60,13 @@ By the end of this lesson you will know which native HTML elements replace commo
 
 **CS lens:** `<dialog>` with `.showModal()` enables the browser's native **top-layer** — a separate rendering layer above everything else, including elements with `z-index: 999999`. This is why modal dialogs no longer need `z-index` management. The `::backdrop` pseudo-element is also rendered in the top layer. `<form method="dialog">` submits the form by closing the dialog, with `dialog.returnValue` set to the submitting button's `value` attribute — enabling confirm/cancel patterns without any event listeners.
 
+```check
+What is the difference between `dialog.show()` and `dialog.showModal()`?
+- [ ] None; they are two names for the same thing :: Only one of them makes the dialog modal.
+- [x] `showModal()` puts it in the top layer with a `::backdrop` and makes the rest of the page inert :: `show()` opens it in place with no backdrop, and the page behind still takes clicks.
+- [ ] `show()` can't be closed with Escape :: Escape closes modal dialogs; that is part of what `showModal()` gives you.
+```
+
 ## `<details>` and `<summary>`
 
 ```html
@@ -171,26 +178,52 @@ details[open] .accordion-header::after {
 
 ## Challenge: styled_dialog
 
-Style a dialog with a custom backdrop.
+The dialog opens with the browser's default look. Style it like the design:
+
+1. `.ch-dialog`: no border, corners rounded by `10px`, `2rem` of padding, shadow `0 8px 32px rgb(0 0 0 / 0.2)`, at least `280px` wide
+2. the backdrop behind it: `rgb(0 0 0 / 0.5)`
+
+The grader clicks "Open", then compares the open dialog.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+The dialog is an ordinary element for styling: `border`, `border-radius`, `padding`, `box-shadow`, `min-width`.
+---
+The dimmed layer behind a modal dialog is the `::backdrop` pseudo-element.
+---
+`.ch-dialog::backdrop { background: rgb(0 0 0 / 0.5); }`
+```
 
 ```html
-<button onclick="document.getElementById('ch-dialog').showModal()" class="ch-open-btn">Open</button>
-<dialog id="ch-dialog" class="ch-dialog">
+<button onclick="document.getElementById('ch-dialog').showModal()" class="ch-open-btn" data-check="open">Open</button>
+<dialog id="ch-dialog" class="ch-dialog" data-check="dialog">
   <p>Hello from the dialog!</p>
   <form method="dialog"><button>Close</button></form>
 </dialog>
 ```
 
-```challenge css
+```challenge
 .ch-open-btn {
   padding: 8px 16px;
   background: #6366f1;
   color: white;
   border: none;
   border-radius: 6px;
-  cursor: pointer;
   font-weight: 600;
 }
+```
+
+```solution
+.ch-open-btn {
+  padding: 8px 16px;
+  background: #6366f1;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
 .ch-dialog {
   border: none;
   border-radius: 10px;
@@ -198,17 +231,60 @@ Style a dialog with a custom backdrop.
   box-shadow: 0 8px 32px rgb(0 0 0 / 0.2);
   min-width: 280px;
 }
+
 .ch-dialog::backdrop {
   background: rgb(0 0 0 / 0.5);
 }
 ```
 
-```test
-const dialog = document.querySelector('#ch-dialog')
-assert dialog.tagName.toLowerCase() === 'dialog'
-const style = getComputedStyle(dialog)
-assert parseFloat(style.borderRadius) > 0
-assert style.boxShadow !== 'none'
-const btn = document.querySelector('.ch-open-btn')
-assert getComputedStyle(btn).cursor === 'pointer'
+```test page
+widths: 1024
+props: border-top-style border-top-left-radius padding-top box-shadow background-color::backdrop
+click: open
+```
+
+## Challenge: faq_open_state
+
+When an FAQ item is open, its question should stand out: bold (`700`) and indigo `#4f46e5`. Closed questions keep the normal look.
+
+The grader clicks the first question to open it, then compares.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A `<details>` element has the `open` attribute while it is open.
+---
+`details[open] > summary` styles the question of an open item only.
+---
+`details[open] > summary { font-weight: 700; color: #4f46e5; }`
+```
+
+```html
+<details data-check="item 1"><summary data-check="question 1">How long is a lesson?</summary><p>About ten minutes.</p></details>
+<details data-check="item 2"><summary data-check="question 2">Is it free?</summary><p>Yes.</p></details>
+```
+
+```challenge
+details {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 8px 0;
+}
+```
+
+```solution
+details {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 8px 0;
+}
+
+details[open] > summary {
+  font-weight: 700;
+  color: #4f46e5;
+}
+```
+
+```test page
+widths: 1024
+props: color font-weight
+click: question 1
 ```

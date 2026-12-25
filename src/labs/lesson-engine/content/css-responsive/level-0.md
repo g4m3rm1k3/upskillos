@@ -66,6 +66,13 @@ body { background: #0f172a; padding: 0; margin: 0; font-family: system-ui; }
 
 **CS lens:** The viewport is a **coordinate space** — all CSS lengths are relative to it or to ancestor elements. `vw`/`vh` create a direct dependency on the viewport coordinate space, bypassing all ancestor sizing. This is why they're perfect for full-bleed headers or hero sections.
 
+```check
+On a phone, why can `height: 100vh` be taller than the part of the page you can see?
+- [ ] Phones don't support `vh` :: They do; the question is which height it means.
+- [x] `vh` uses the largest viewport, as if the address bar were hidden :: When the bar is showing, 100vh overflows. `100dvh` follows the bar as it appears and disappears.
+- [ ] `vh` includes the keyboard :: The on-screen keyboard isn't part of either measurement by default.
+```
+
 ## The responsive size units comparison
 
 `px`, `%`, `vw`, `em`, `rem` — each measures space differently. The right unit for each job eliminates media query overrides.
@@ -120,13 +127,26 @@ body { background: #0f172a; padding: 20px; font-family: system-ui; }
 
 ## Challenge: viewport_units
 
-Style an element using viewport units.
+Size the hero with viewport units, so it scales with the window:
 
-1. `.hero` — `width: 100vw`, `min-height: 200px`, centre the content with flexbox
+1. `.hero`: at least half the window's height (`50vh`)
+2. the heading: `8vw`, so it grows with the window's width
+
+The grader checks a phone (375px) and a desktop (1024px) window, both 900px tall.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`1vh` is 1% of the window's height; `1vw` is 1% of its width.
+---
+`min-height: 50vh` is 450px in a 900px tall window; the hero can still grow if its content needs more.
+---
+`h1 { font-size: 8vw; }` is 30px on the phone and about 82px on the desktop.
+```
 
 ```html
-<div class="hero">
-  <h1 id="hero-title">Full Width Hero</h1>
+<div class="hero" data-check="hero">
+  <h1 id="hero-title" data-check="title">Full Width Hero</h1>
 </div>
 ```
 
@@ -143,11 +163,72 @@ body { margin: 0; background: #0f172a; font-family: system-ui; }
 h1 { color: white; font-size: 1.5rem; margin: 0; }
 ```
 
-```test
-var hero = getComputedStyle(document.querySelector('.hero'))
-assert hero.width !== '' && hero.minHeight !== ''
-assert parseFloat(hero.minHeight) >= 200
-assert hero.display === 'flex'
-assert hero.alignItems === 'center'
-assert hero.justifyContent === 'center'
+```solution
+body { margin: 0; background: #0f172a; font-family: system-ui; }
+
+.hero {
+  background: #6366f1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+}
+
+h1 { color: white; font-size: 8vw; margin: 0; }
+```
+
+```test page
+widths: 375 1024
+props: font-size
+```
+
+## Challenge: vmin_logo
+
+The splash logo is a square that should always fit the window whichever way round it is: `40vmin` wide and tall, so it uses 40% of the window's **smaller** side.
+
+The grader checks a narrow (375px) and a wide (1024px) window, both 900px tall.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`vmin` is 1% of whichever is smaller, width or height. `vmax` is the larger.
+---
+In the 375 by 900 window, 40vmin is 150px. In the 1024 by 900 one, it is 360px.
+---
+`.logo { width: 40vmin; height: 40vmin; }`
+```
+
+```html
+<div class="splash"><div class="logo" data-check="logo"></div></div>
+```
+
+```challenge
+.splash {
+  display: grid;
+  place-items: center;
+}
+
+.logo {
+  background: #6366f1;
+  border-radius: 24px;
+}
+```
+
+```solution
+.splash {
+  display: grid;
+  place-items: center;
+}
+
+.logo {
+  width: 40vmin;
+  height: 40vmin;
+  background: #6366f1;
+  border-radius: 24px;
+}
+```
+
+```test page
+widths: 375 1024
+props: display
 ```

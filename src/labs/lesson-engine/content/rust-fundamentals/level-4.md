@@ -80,7 +80,7 @@ console.log('rect area:', traits.call('Area', 'area', rect))
 console.log('rect desc:', traits.call('Area', 'description', rect))
 ```
 
-```text
+```output
 circle area: 78.5398
 circle desc: shape with area 78.54
 rect area: 24
@@ -136,7 +136,7 @@ console.log(largestWithBounds(numbers, {
 }))
 ```
 
-```text
+```output
 largest number: 9
 largest word: date
 Largest: 9
@@ -201,7 +201,7 @@ function demonstrateTraitComposition() {
 demonstrateTraitComposition()
 ```
 
-```text
+```output
 Dog says: woof
 Cat says: meow
 Fish does not implement Speaks

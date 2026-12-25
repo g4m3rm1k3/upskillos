@@ -37,7 +37,7 @@ class Program
 }
 ```
 
-```text
+```output
 Handler 1 ran
 Handler 2 ran
 ```
@@ -78,7 +78,7 @@ class Program
 }
 ```
 
-```text
+```output
 Got: hello
 no crash
 ```
@@ -120,7 +120,7 @@ class Program
 }
 ```
 
-```text
+```output
 Count is now 1
 Count is now 2
 Count is now 3

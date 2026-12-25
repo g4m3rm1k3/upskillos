@@ -34,7 +34,7 @@ console.log(counter())
 console.log(counter())
 ```
 
-```text
+```output
 1
 2
 3
@@ -78,13 +78,20 @@ console.log(addTen(3))
 console.log(addFive(100))
 ```
 
-```text
+```output
 8
 13
 105
 ```
 
 `makeAdder(5)` returns a function that closes over `addend = 5`. `makeAdder(10)` returns a different function that closes over `addend = 10`. They do not share state.
+
+```check
+With `makeCounter` from above: `const a = makeCounter()` and `const b = makeCounter()`, then `a()`, `a()`. What does `b()` return now?
+- [ ] `3` :: That would mean `a` and `b` share one `count`. Each call to `makeCounter` creates its own.
+- [x] `1` :: `b` closes over its own `count`, which nobody has touched yet. Its first call makes it 1.
+- [ ] `0` :: `increment` adds one before it returns, so the first call returns 1.
+```
 
 **Enable Debug and step through this.** Call `addFive(3)` and watch `addend` appear in the closure scope in the variables panel — it is `5`, from the call to `makeAdder(5)`.
 
@@ -119,7 +126,7 @@ console.log(account.withdraw(30))
 console.log(account.getBalance())
 ```
 
-```text
+```output
 150
 120
 120
@@ -144,7 +151,7 @@ console.log(makeMultiplier(3))
 console.log(makeMultiplier(10))
 ```
 
-```text
+```output
 [ 3, 6, 9, 12, 15 ]
 [ 10, 20, 30, 40, 50 ]
 ```
@@ -164,6 +171,14 @@ acc(20)  → 35
 
 The returned function takes one argument (the number to add). The running total must be stored in a closure — not passed as an argument.
 
+```hint
+Inside `makeAccumulator`, make a variable that can change: `let total = initialValue`.
+---
+Return a function that takes one number: `return function(amount) { ... }`. Because it is defined inside `makeAccumulator`, it can see `total`.
+---
+In that inner function, add to the total and return it: `total = total + amount` and then `return total`.
+```
+
 ```challenge
 function makeAccumulator(initialValue) {
   // TODO: return a function
@@ -177,4 +192,44 @@ assert acc1(5) === 15
 assert acc1(20) === 35
 const acc2 = makeAccumulator(100)
 assert acc2(50) === 150
+```
+
+## Challenge: once
+
+Write `once(fn)`. It returns a new function that calls `fn` the first time it is called and returns `fn`'s result. Every later call does **not** call `fn` again. It returns the result from the first call.
+
+This is used for set-up work that must happen only once, such as connecting to a database, whoever asks first.
+
+```text
+let runs = 0
+const setup = once(() => { runs = runs + 1; return "ready" })
+setup()   → "ready"   (runs is now 1)
+setup()   → "ready"   (runs is still 1)
+```
+
+```hint
+The returned function needs to remember two things between calls: whether `fn` has run yet, and what it returned. Both live in variables inside `once`.
+---
+`let called = false` and `let result`, then `return function() { ... }`. Inside, `if (!called)` runs `fn` and saves what it returns.
+---
+`if (!called) { result = fn(); called = true }`, then `return result` every time.
+```
+
+```challenge
+function once(fn) {
+  return function() {
+    return fn()
+  }
+}
+```
+
+```test
+let runs = 0
+const setup = once(() => { runs = runs + 1; return "ready" })
+assert setup() === "ready"
+assert setup() === "ready"
+assert runs === 1
+const roll = once(() => 4)
+assert roll() === 4
+assert roll() === 4
 ```

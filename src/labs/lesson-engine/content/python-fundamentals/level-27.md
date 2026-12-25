@@ -24,7 +24,7 @@ print(squares)
 print(numbers)
 ```
 
-```text
+```output
 [1, 4, 9, 16, 25]
 [1, 2, 3, 4, 5]
 ```
@@ -40,7 +40,7 @@ print(squares)
 print(numbers)
 ```
 
-```text
+```output
 [1, 4, 9, 16, 25]
 [1, 2, 3, 4, 5]
 ```
@@ -73,7 +73,7 @@ passing = [score for score in scores if score >= 60]
 print(passing)
 ```
 
-```text
+```output
 [88, 92, 75, 60, 95]
 ```
 
@@ -103,7 +103,7 @@ positive_doubled = [reading * 2 for reading in readings if reading > 0]
 print(positive_doubled)
 ```
 
-```text
+```output
 [30, 44, 82]
 ```
 
@@ -120,6 +120,13 @@ for reading in readings:
 
 Same result. The comprehension makes this four-line pattern one line.
 
+```check
+What is `[x * 2 for x in range(4) if x % 2 == 1]`?
+- [ ] `[0, 2, 4, 6]` :: The `if` keeps only odd `x`, before doubling.
+- [x] `[2, 6]` :: `range(4)` is 0–3; the odd ones are 1 and 3; doubled, 2 and 6.
+- [ ] `[1, 3]` :: Those are the `x` values that pass the filter; the comprehension keeps `x * 2`.
+```
+
 ## Comprehensions Work on Any Iterable
 
 Because a comprehension iterates over any iterable, it works equally on strings, ranges, tuples, and dictionaries — not only lists:
@@ -133,7 +140,7 @@ even_squares = [n ** 2 for n in range(1, 8) if n % 2 == 0]
 print(even_squares)
 ```
 
-```text
+```output
 ['H', 'E', 'L', 'L', 'O', 'W', 'O', 'R', 'L', 'D']
 [4, 16, 36]
 ```
@@ -174,7 +181,7 @@ word_lengths = {word: len(word) for word in words}
 print(word_lengths)
 ```
 
-```text
+```output
 {'hello': 5, 'world': 5, 'python': 6}
 ```
 
@@ -193,10 +200,42 @@ def even_squares(limit):
     pass
 ```
 
+```hint
+The numbers to square come from `range(2, limit + 1, 2)`.
+---
+`[n * n for n in ...]` squares each one.
+---
+`return [n * n for n in range(2, limit + 1, 2)]`
+```
+
 ```test
 assert even_squares(10) == [4, 16, 36, 64, 100]
 assert even_squares(2) == [4]
 assert even_squares(1) == []
 assert even_squares(6) == [4, 16, 36]
 assert even_squares(0) == []
+```
+
+## Challenge: long_word_lengths
+
+Write `long_word_lengths(words)` that returns a dictionary from each word longer than 3 letters to its length, in one dictionary comprehension: `["tree", "a", "forest"]` gives `{"tree": 4, "forest": 6}`.
+
+```challenge
+def long_word_lengths(words):
+    pass
+```
+
+```hint
+A dictionary comprehension has `key: value` before the `for`: `{word: len(word) for word in words}`.
+---
+Add the filter at the end: `if len(word) > 3`.
+---
+`return {word: len(word) for word in words if len(word) > 3}`
+```
+
+```test
+assert long_word_lengths(["tree", "a", "forest"]) == {"tree": 4, "forest": 6}
+assert long_word_lengths([]) == {}
+assert long_word_lengths(["hi", "yo", "cat"]) == {}
+assert long_word_lengths(["python", "is", "fun", "indeed"]) == {"python": 6, "indeed": 6}
 ```

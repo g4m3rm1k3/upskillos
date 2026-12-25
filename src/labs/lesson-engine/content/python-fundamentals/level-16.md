@@ -20,7 +20,7 @@ for character in word:
     print(character)
 ```
 
-```text
+```output
 P
 y
 t
@@ -44,7 +44,7 @@ for temp in temperatures:
     print(f"{temp}°C")
 ```
 
-```text
+```output
 22°C
 35°C
 18°C
@@ -63,7 +63,7 @@ for count in range(5):
     print(count)
 ```
 
-```text
+```output
 0
 1
 2
@@ -78,7 +78,7 @@ for number in range(1, 6):
     print(number)
 ```
 
-```text
+```output
 1
 2
 3
@@ -103,7 +103,7 @@ average = total / len(scores)
 print(f"Average: {average:.1f}")
 ```
 
-```text
+```output
 Average: 86.6
 ```
 
@@ -126,12 +126,25 @@ for name in names:
     print(f"Processing: {name}")
 ```
 
-```text
+```output
 Processing: Alice
 Processing: Bob
 ```
 
 The loop stops at `"STOP"` and never reaches `"Charlie"` or `"David"`.
+
+```check
+What does this print?
+
+    total = 0
+    for n in [1, 2, 3]:
+        total = n
+    print(total)
+
+- [ ] `6` :: That needs `total = total + n`. This line replaces `total` each time instead of adding to it.
+- [x] `3` :: Each pass rebinds `total` to the current `n`, so only the last one is left. A common accumulator bug.
+- [ ] `0` :: The loop body runs three times and changes `total` each time.
+```
 
 ## Challenge: count_vowels
 
@@ -150,6 +163,14 @@ def count_vowels(text):
     pass
 ```
 
+```hint
+Start a count at 0, then look at one character at a time: `for ch in text:`.
+---
+`ch.lower() in "aeiou"` is `True` for a vowel of either case. Add 1 to the count when it is.
+---
+`count = 0`, `for ch in text:`, `if ch.lower() in "aeiou": count = count + 1`, then `return count`.
+```
+
 ```test
 assert count_vowels("hello") == 2
 assert count_vowels("Python") == 1
@@ -157,4 +178,29 @@ assert count_vowels("aeiou") == 5
 assert count_vowels("rhythm") == 0
 assert count_vowels("Hello World") == 3
 assert count_vowels("") == 0
+```
+
+## Challenge: longest_word
+
+Write `longest_word(sentence)` that returns the longest word in a sentence of words separated by single spaces. If two words tie, return the one that comes first.
+
+```challenge
+def longest_word(sentence):
+    pass
+```
+
+```hint
+`sentence.split()` gives the words. Keep the best one so far in a variable.
+---
+Start with `best = ""`. For each word, replace `best` only when the word is *longer*: `len(word) > len(best)`. Using `>=` would let a later tie win.
+---
+`best = ""`, `for word in sentence.split():`, `if len(word) > len(best): best = word`, then `return best`.
+```
+
+```test
+assert longest_word("the quick brown fox") == "quick"
+assert longest_word("a bb ccc dd") == "ccc"
+assert longest_word("hello") == "hello"
+assert longest_word("tie tie two") == "tie"
+assert longest_word("ab cd efg hij") == "efg"
 ```

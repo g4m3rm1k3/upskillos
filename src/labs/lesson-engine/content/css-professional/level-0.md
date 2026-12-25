@@ -88,6 +88,13 @@ By the end of this lesson you will understand how cascade layers sit in the casc
 
 **CS lens:** The cascade is a priority algorithm with multiple inputs: origin (browser/user/author), `!important`, layers, specificity, and source order. `@layer` inserts a new step between origin and specificity — layers declared later in the `@layer` statement beat those declared earlier, regardless of selector specificity. A `.btn` rule in the `utilities` layer beats a `#header .nav .btn.primary` rule in the `components` layer. Layer position wins over specificity.
 
+```check
+`@layer base, theme;` comes first. Later in the file, `@layer base { ... }` is written after `@layer theme { ... }`. Which layer wins a conflict?
+- [ ] `base`, because its block comes later :: The order of the layer blocks doesn't matter once the order is declared.
+- [x] `theme` :: The first `@layer` statement fixes the order: `base` then `theme`. Later layers win.
+- [ ] Whichever has the more specific selector :: Specificity only matters inside one layer.
+```
+
 ## Layering third-party CSS
 
 ```html
@@ -130,40 +137,133 @@ By the end of this lesson you will understand how cascade layers sit in the casc
 
 ## Challenge: layer_priority
 
-Set up cascade layers so utilities always win over components.
+The utility class `.override-color` should turn the button red, but the component rule uses `#layer-test .comp-btn`, which is more specific, so the button stays indigo.
+
+Without changing either selector and without `!important`, put the rules into two layers, `components` and `utilities`, declared in that order, so utilities always win.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Between layers, the later layer in the order wins, whatever the specificity inside them.
+---
+Declare the order first: `@layer components, utilities;`
+---
+Then wrap each rule: `@layer components { ... }` and `@layer utilities { ... }`.
+```
 
 ```html
 <div id="layer-test">
-  <button class="comp-btn override-color">Button</button>
+  <button class="comp-btn override-color" data-check="button">Button</button>
 </div>
 ```
 
-```challenge css
+```challenge
+/* Components */
+#layer-test .comp-btn {
+  background: #6366f1;
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+}
+
+/* Utilities */
+.override-color {
+  background: #dc2626;
+}
+```
+
+```solution
 @layer components, utilities;
 
 @layer components {
-  .comp-btn {
+  #layer-test .comp-btn {
     background: #6366f1;
     color: white;
     padding: 8px 16px;
     border: none;
     border-radius: 6px;
-    cursor: pointer;
   }
 }
 
 @layer utilities {
-  .override-color { background: #dc2626; }
+  .override-color {
+    background: #dc2626;
+  }
 }
 ```
 
-```test
-const btn = document.querySelector('.comp-btn.override-color')
-const bg = getComputedStyle(btn).backgroundColor
-assert bg === 'rgb(220, 38, 38)' || bg.includes('220, 38, 38')
-assert getComputedStyle(btn).color.includes('255, 255, 255')
-assert getComputedStyle(btn).borderRadius !== '0px'
-const rules = Array.from(document.styleSheets[0].cssRules)
-const hasLayer = rules.some(r => r.constructor.name === 'CSSLayerStatementRule' || r.constructor.name === 'CSSLayerBlockRule' || (r.cssText || '').includes('@layer'))
-assert hasLayer
+```test page
+widths: 1024
+props: background-color color
+require: @layer utilities
+forbid: !important
+```
+
+## Challenge: layer_order_bug
+
+The design-system file below puts everything in layers, but the "Danger" utility doesn't apply: the button is still indigo.
+
+Find the one-line bug and fix it. Keep all the layer blocks as they are.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Read the first line: it decides which layer wins.
+---
+`@layer utilities, components;` puts components last, so components beat utilities.
+---
+Swap it: `@layer components, utilities;`
+```
+
+```html
+<div id="layer-test">
+  <button class="comp-btn override-color" data-check="button">Delete</button>
+</div>
+```
+
+```challenge
+@layer utilities, components;
+
+@layer components {
+  #layer-test .comp-btn {
+    background: #6366f1;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+  }
+}
+
+@layer utilities {
+  .override-color {
+    background: #dc2626;
+  }
+}
+```
+
+```solution
+@layer components, utilities;
+
+@layer components {
+  #layer-test .comp-btn {
+    background: #6366f1;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+  }
+}
+
+@layer utilities {
+  .override-color {
+    background: #dc2626;
+  }
+}
+```
+
+```test page
+widths: 1024
+props: background-color
+forbid: !important
 ```

@@ -33,7 +33,7 @@ class Program
 }
 ```
 
-```text
+```output
 True
 False
 ```
@@ -72,7 +72,7 @@ class Program
 }
 ```
 
-```text
+```output
 14
 ```
 
@@ -106,7 +106,7 @@ class Program
 }
 ```
 
-```text
+```output
 True
 False
 ```

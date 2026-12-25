@@ -66,7 +66,7 @@ async function demonstratePipeline() {
 demonstratePipeline()
 ```
 
-```text
+```output
 pipeline output: [ 16, 25, 36 ]
 ```
 
@@ -195,7 +195,7 @@ async function demonstrateTimeout() {
 demonstrateTimeout()
 ```
 
-```text
+```output
 fast result: done!
 slow timed out: operation timed out
 ```

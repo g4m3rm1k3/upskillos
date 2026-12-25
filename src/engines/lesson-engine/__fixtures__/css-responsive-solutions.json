@@ -1,0 +1,8 @@
+{
+  "level-1.md": {
+    "Challenge: media_query": ".card {\n  background: #6366f1;\n  color: white;\n  padding: 20px;\n  border-radius: 8px;\n  font-family: system-ui;\n  font-weight: 700;\n  text-align: center;\n  flex: 1;\n}\n\n.cards { display: flex; gap: 12px; flex-direction: column; }\n@media (width >= 600px) { .cards { flex-direction: row; } }\n"
+  },
+  "level-6.md": {
+    "Challenge: container_query": "body { background: #0f172a; padding: 20px; font-family: system-ui; }\n\n.card-wrapper { container: card / inline-size; }\n.card {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n}\n\n.card-img { width: 100%; aspect-ratio: 16/9; border-radius: 8px; }\n.card-body { padding: 4px; }\n\n@container card (width >= 400px) { .card { flex-direction: row; } .card-img { width: 40%; } }\n"
+  }
+}

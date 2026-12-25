@@ -81,7 +81,7 @@ function demonstrateConwaysLaw() {
 demonstrateConwaysLaw()
 ```
 
-```text
+```output
 [Functional Silos → Layered Architecture]
   Team: Frontend
     Components: UI, Forms, Pages
@@ -153,7 +153,7 @@ function demonstrateTeamTopologies() {
 demonstrateTeamTopologies()
 ```
 
-```text
+```output
 [Stream-aligned team] — PRIMARY — all other team types exist to support these
   Purpose: Owns a product stream end-to-end, from idea to production
   Example: Checkout squad: owns cart UI, order API, payments, fulfilment
@@ -235,7 +235,7 @@ function demonstrateDORAMetrics() {
 demonstrateDORAMetrics()
 ```
 
-```text
+```output
 DORA Four Key Metrics:
 
 Deployment Frequency

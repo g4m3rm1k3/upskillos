@@ -31,7 +31,7 @@ class Program
 }
 ```
 
-```text
+```output
 Hello, file!
 False
 ```
@@ -66,7 +66,7 @@ class Program
 }
 ```
 
-```text
+```output
 line1
 line2
 line3
@@ -95,7 +95,7 @@ class Program
 }
 ```
 
-```text
+```output
 first
 second
 
@@ -127,7 +127,7 @@ class Program
 }
 ```
 
-```text
+```output
 Caught: FileNotFoundException
 ```
 
@@ -160,7 +160,7 @@ class Program
 }
 ```
 
-```text
+```output
 written via StreamWriter
 ```
 

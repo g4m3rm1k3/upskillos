@@ -101,6 +101,13 @@ p  { font-size: 1rem; color: #e2e8f0; margin: 4px 0; }   /* 16px — always */
 
 `rem` is the preferred unit for **font sizes and spacing** in modern CSS. If the user changes their browser's base font size, `rem` values scale proportionally — `px` values do not.
 
+```check
+A button has `font-size: 20px` and `padding: 1em`. How much padding does it get?
+- [ ] 16px :: That would be `1rem`, from the root. `em` looks at the element itself.
+- [x] 20px :: On properties other than `font-size`, `em` means the element's own font size.
+- [ ] It depends on the parent's font size :: That is only true for `font-size` itself, which has nothing of its own to refer to.
+```
+
 ## Percentage — %
 
 Percentage is relative to the **parent element's** corresponding property. The two columns are each `50%` of their parent — they always add up to 100% no matter the parent's width.
@@ -204,17 +211,28 @@ Rule of thumb: font sizes → `rem`. Viewport fills → `vw`/`vh`. Parent-relati
 
 ## Challenge: units_mix
 
-The HTML below has a container with children. Write CSS so that:
-1. `#container` has `width: 400px` and `font-size: 20px`
-2. `#title` has `font-size: 2rem` (relative to root, not container)
-3. `#subtitle` has `font-size: 1em` relative to the container — which means it should compute to the container's `font-size` of 20px
-4. `#box` has `width: 50%` (half the container width = 200px)
+Set the sizes so that:
+
+1. `#container` is `400px` wide with a `20px` font size
+2. `#title` is `2rem`: twice the root font size, whatever its container says
+3. `#subtitle` is `1em`: the same size as the container's text
+4. `#box` is half as wide as the container
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`rem` is relative to the root (`html`) font size, which is `16px` here. `em` on `font-size` is relative to the parent's font size.
+---
+`#title { font-size: 2rem; }` gives 32px. `#subtitle { font-size: 1em; }` gives the container's 20px.
+---
+A percentage width is a share of the parent's width: `#box { width: 50%; }`.
+```
 
 ```html
-<div id="container">
-  <h2 id="title">Title</h2>
-  <p id="subtitle">Subtitle</p>
-  <div id="box" style="height:40px;background:#dbeafe;"></div>
+<div id="container" data-check="container">
+  <h2 id="title" data-check="title">Title</h2>
+  <p id="subtitle" data-check="subtitle">Subtitle</p>
+  <div id="box" style="height:40px;background:#dbeafe;" data-check="box"></div>
 </div>
 ```
 
@@ -240,15 +258,82 @@ html {
 }
 ```
 
-```test
-var root = getComputedStyle(document.documentElement)
-var container = getComputedStyle(document.querySelector('#container'))
-var title = getComputedStyle(document.querySelector('#title'))
-var subtitle = getComputedStyle(document.querySelector('#subtitle'))
-var box = getComputedStyle(document.querySelector('#box'))
-assert container.width === '400px'
-assert container.fontSize === '20px'
-assert title.fontSize === '32px'
-assert subtitle.fontSize === '20px'
-assert box.width === '200px'
+```solution
+html {
+  font-size: 16px;
+}
+
+#container {
+  width: 400px;
+  font-size: 20px;
+}
+
+#title {
+  font-size: 2rem;
+}
+
+#subtitle {
+  font-size: 1em;
+}
+
+#box {
+  width: 50%;
+}
+```
+
+```test page
+widths: 1024
+props: font-size width
+```
+
+## Challenge: nested_em_fix
+
+Every item in this list, including the items of the nested list, should have the same `19.2px` text: 1.2 times the root size.
+
+The starting CSS uses `em`, and the nested items come out bigger than the others. Fix it so every item is the same size.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Work out the nested item: `1.2em` of its parent `li`, which is already `1.2em` of the root. The two multiply.
+---
+`rem` always refers to the root font size, however deep the element sits.
+---
+`li { font-size: 1.2rem; }`
+```
+
+```html
+<ul>
+  <li data-check="item 1">Fruit
+    <ul>
+      <li data-check="nested item">Apples</li>
+    </ul>
+  </li>
+  <li data-check="item 2">Vegetables</li>
+</ul>
+```
+
+```challenge
+html {
+  font-size: 16px;
+}
+
+li {
+  font-size: 1.2em;
+}
+```
+
+```solution
+html {
+  font-size: 16px;
+}
+
+li {
+  font-size: 1.2rem;
+}
+```
+
+```test page
+widths: 1024
+props: font-size
 ```

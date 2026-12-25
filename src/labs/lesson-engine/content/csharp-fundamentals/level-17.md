@@ -34,7 +34,7 @@ class Program
 }
 ```
 
-```text
+```output
 Tools: 2
 Electronics: 1
 ```
@@ -69,7 +69,7 @@ class Program
 }
 ```
 
-```text
+```output
 Alice ordered Book
 Alice ordered Pen
 Bob ordered Laptop
@@ -101,7 +101,7 @@ class Program
 }
 ```
 
-```text
+```output
 True
 True
 3
@@ -139,7 +139,7 @@ class Program
 }
 ```
 
-```text
+```output
 9,8,5
 3,5,8,9
 ```

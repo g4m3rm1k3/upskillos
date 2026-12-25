@@ -70,6 +70,13 @@ body { background: #0f172a; padding: 20px; font-family: system-ui; }
 
 The `min-width` (mobile-first) approach is almost always better. You write the simple, narrow layout first. Media queries add complexity for larger screens. Since most users are on mobile, their devices parse less CSS.
 
+```check
+Does `@media (min-width: 600px)` apply when the window is exactly 600px wide?
+- [x] Yes :: `min-width: 600px` means "at least 600px", so 600 itself counts.
+- [ ] No, only from 601px :: "Minimum" includes the value itself.
+- [ ] Only on phones :: Media queries look at the window size, not the device type.
+```
+
 ## Common breakpoints
 
 There are no universal breakpoints. Base them on where your layout breaks, not on specific device widths. These are common starting points.
@@ -125,16 +132,25 @@ body { background: #0f172a; padding: 20px; font-family: system-ui; }
 
 ## Challenge: media_query
 
-Write a media query that changes the card layout at 600px.
+The three cards stack in a column on narrow windows. From `600px` wide, they sit in a row.
 
-1. `.cards` — default `flex-direction: column`
-2. `@media (min-width: 600px)` — `.cards` becomes `flex-direction: row`
+The grader checks 375px and 1024px.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Start with the narrow layout: `.cards { flex-direction: column; }`.
+---
+`@media (min-width: 600px) { ... }` applies only when the window is at least 600px wide.
+---
+Inside it: `.cards { flex-direction: row; }`.
+```
 
 ```html
-<div class="cards">
-  <div class="card" id="c1">Card One</div>
-  <div class="card" id="c2">Card Two</div>
-  <div class="card" id="c3">Card Three</div>
+<div class="cards" data-check="cards">
+  <div class="card" data-check="card 1">Card One</div>
+  <div class="card" data-check="card 2">Card Two</div>
+  <div class="card" data-check="card 3">Card Three</div>
 </div>
 ```
 
@@ -159,13 +175,98 @@ Write a media query that changes the card layout at 600px.
 /* add @media query here */
 ```
 
-```test
-var cards = getComputedStyle(document.querySelector('.cards'))
-assert cards.display === 'flex'
-var rules = Array.from(document.styleSheets[0].cssRules)
-var hasMedia = rules.some(r => r.constructor.name === 'CSSMediaRule')
-assert hasMedia
-var mediaRule = rules.find(r => r.constructor.name === 'CSSMediaRule')
-assert mediaRule !== undefined
-assert mediaRule.conditionText.includes('600')
+```solution
+.card {
+  background: #6366f1;
+  color: white;
+  padding: 20px;
+  border-radius: 8px;
+  font-family: system-ui;
+  font-weight: 700;
+  text-align: center;
+  flex: 1;
+}
+
+.cards {
+  display: flex;
+  gap: 12px;
+  flex-direction: column;
+}
+
+@media (min-width: 600px) {
+  .cards {
+    flex-direction: row;
+  }
+}
+```
+
+```test page
+widths: 375 1024
+props: display
+```
+
+## Challenge: hide_on_small
+
+The "Related links" panel sits beside the article on wide windows. On windows narrower than `600px` there is no room: hide it.
+
+The grader checks 375px and 1024px.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`max-width` queries match up to a size: `@media (max-width: 599px)`.
+---
+Hidden means removed from the layout: `display: none`.
+---
+`@media (max-width: 599px) { .related { display: none; } }`
+```
+
+```html
+<div class="page" data-check="page">
+  <article data-check="article">The article text.</article>
+  <aside class="related" data-check="related">Related links</aside>
+</div>
+```
+
+```challenge
+.page {
+  display: flex;
+  gap: 16px;
+}
+
+article {
+  flex: 1;
+}
+
+.related {
+  width: 200px;
+  background: #f1f5f9;
+}
+```
+
+```solution
+.page {
+  display: flex;
+  gap: 16px;
+}
+
+article {
+  flex: 1;
+}
+
+.related {
+  width: 200px;
+  background: #f1f5f9;
+}
+
+@media (max-width: 599px) {
+  .related {
+    display: none;
+  }
+}
+```
+
+```test page
+widths: 375 1024
+props: display
 ```

@@ -21,7 +21,7 @@ for (let index = 0; index < 5; index++) {
 }
 ```
 
-```text
+```output
 Step 0
 Step 1
 Step 2
@@ -52,7 +52,7 @@ while (number <= 1000) {
 console.log(number)
 ```
 
-```text
+```output
 1024
 ```
 
@@ -78,7 +78,7 @@ for (const number of numbers) {
 console.log(`First even: ${firstEven}`)
 ```
 
-```text
+```output
 First even: 2
 ```
 
@@ -86,7 +86,21 @@ First even: 2
 
 `===` — the **strict equality operator**. Returns `true` only when both value and type match. `2 === 2` → `true`. `"2" === 2` → `false`. Always prefer `===` over `==` in JavaScript; `==` performs type coercion and produces unexpected results.
 
+```check
+What does `"7" === 7` evaluate to?
+- [ ] `true` :: That is what `==` gives, because it converts the string first. `===` compares the types too.
+- [x] `false` :: One is a string and one is a number. `===` needs both the value and the type to match.
+- [ ] An error :: Comparing different types is allowed; the answer is just `false`.
+```
+
 `break` — when `number` is even, saves it and exits immediately. Without `break`, the loop would continue and `firstEven` would end up as the last even number.
+
+```check
+In the `firstEven` example, what would be printed if the `break` line were deleted?
+- [ ] `First even: 2` :: Without `break`, the loop keeps going after 2, and every later even number overwrites `firstEven`.
+- [x] `First even: 6` :: The loop visits every number, so `firstEven` ends as the last even one in the array: 6.
+- [ ] `First even: 8` :: 8 is even, but 4 and 6 come after it and overwrite it in turn.
+```
 
 ## for...of — Iterating Arrays (revisited)
 
@@ -103,7 +117,7 @@ for (const language of languages) {
 console.log(lengths)
 ```
 
-```text
+```output
 [ 6, 10, 4, 2 ]
 ```
 
@@ -128,7 +142,7 @@ for (const key in config) {
 }
 ```
 
-```text
+```output
 host: localhost
 port: 3000
 debug: true
@@ -155,7 +169,7 @@ for (const temp of temperatures) {
 console.log(warm)
 ```
 
-```text
+```output
 [ 22, 31, 28 ]
 ```
 
@@ -173,6 +187,14 @@ Use a `for` loop from `1` to `limit`. Use `%` to test divisibility. `String(numb
 
 Test multiples of 15 (both 3 and 5) before testing 3 and 5 individually, otherwise `"FizzBuzz"` cases will incorrectly match the earlier branch.
 
+```hint
+Loop with `for (let n = 1; n <= limit; n++)`. Use `<=`, because `limit` itself is included.
+---
+In the loop, check `n % 15 === 0` first, then `n % 3 === 0`, then `n % 5 === 0`, and `result.push(...)` the matching word.
+---
+In the `else` branch, push `String(n)`, not `n`. The tests compare with strings such as `"1"`.
+```
+
 ```challenge
 function fizzBuzz(limit) {
   const result = []
@@ -187,4 +209,36 @@ assert fizzBuzz(3)[2] === "Fizz"
 assert fizzBuzz(5)[4] === "Buzz"
 assert fizzBuzz(15)[14] === "FizzBuzz"
 assert fizzBuzz(5).length === 5
+```
+
+## Challenge: count_doublings
+
+Write `countDoublings(start, target)`: how many times must `start` be doubled before it is at least `target`?
+
+- `countDoublings(1, 1000)` → `10` (1, 2, 4, … 512, 1024: ten doublings)
+- `countDoublings(3, 4)` → `1`
+- `countDoublings(5, 5)` → `0`: it is already there
+
+You can't know the number of steps in advance, so this is a job for `while`, like the doubling example above.
+
+```hint
+Keep two variables that change: the current value (starting at `start`) and a count of doublings (starting at `0`).
+---
+The loop keeps going while the value is still too small: `while (value < target) { ... }`. Inside, double the value and add one to the count.
+---
+Return the count after the loop. When `start` already reaches `target`, the loop body never runs and the count is still `0`.
+```
+
+```challenge
+function countDoublings(start, target) {
+  // TODO
+}
+```
+
+```test
+assert countDoublings(1, 1000) === 10
+assert countDoublings(3, 4) === 1
+assert countDoublings(5, 5) === 0
+assert countDoublings(10, 1) === 0
+assert countDoublings(2, 1024) === 9
 ```

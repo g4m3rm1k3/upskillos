@@ -4,12 +4,13 @@ import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 import { parseLesson } from '../../engines/lesson-engine/parser'
 import { executeCode } from '../../engines/lesson-engine/executor'
 import LessonView from '../../engines/lesson-engine/LessonView'
+import PlacementTest from '../../engines/lesson-engine/PlacementTest'
 import { SERIES } from './series'
+import { SERIES_GROUPS } from './seriesGroups'
 import type { SeriesMeta } from './series'
 import type { ParsedLesson } from '../../engines/lesson-engine/types'
 import { resetSQLDatabase } from '../../utils/inlineRunner.js'
 import { GLASS_META } from '../../styles/courseColors.js'
-import CircularProgress from '../../components/ui/CircularProgress.jsx'
 import LessonSourceEditor from '../../components/lesson-builder/blocks/LessonSourceEditor.jsx'
 import { useDesktop } from '../../components/desktop/DesktopProvider.jsx'
 import { sendToCodeLens } from '../codelens/handoff.js'
@@ -1010,12 +1011,19 @@ interface Props {
   onBack?: () => void
 }
 
+// Parsed on demand by the placement test (stable, so its question list is computed once).
+const loadLesson = (file: string): ParsedLesson | null => (LESSON_FILES[file] ? parseLesson(LESSON_FILES[file]) : null)
+
 type View =
   | { kind: 'series-list' }
   | { kind: 'level-list'; series: SeriesMeta }
   | { kind: 'lesson'; lesson: ParsedLesson; series: SeriesMeta }
+  | { kind: 'placement'; series: SeriesMeta }
 
 const PROGRESS_KEY = 'oc-lesson-progress'
+// Levels the placement test passed the learner over ("series:level"). They are also in PROGRESS_KEY,
+// so locking and counts treat them as done; this set only changes how the level list labels them.
+const TESTED_OUT_KEY = 'oc-lesson-tested-out'
 // Where the learner is (a series, and the lesson file open in it), so a reload returns there instead
 // of to "Choose a series". Answers and completion are kept elsewhere; this is only the place.
 const PLACE_KEY = 'upskillos.lesson-engine.place'
@@ -1069,12 +1077,45 @@ export default function LessonEngineLab({ onBack }: Props) {
     })
   }
 
+  const [testedOut, setTestedOut] = useState<Set<string>>(() => {
+    try {
+      const raw = localStorage.getItem(TESTED_OUT_KEY)
+      return new Set(raw ? JSON.parse(raw) : [])
+    } catch { return new Set() }
+  })
+
   function resetSeriesProgress(seriesId: string) {
+    const keep = (prev: Set<string>) => new Set([...prev].filter(k => !k.startsWith(`${seriesId}:`)))
     setCompleted(prev => {
-      const next = new Set([...prev].filter(k => !k.startsWith(`${seriesId}:`)))
+      const next = keep(prev)
       try { localStorage.setItem(PROGRESS_KEY, JSON.stringify([...next])) } catch {}
       return next
     })
+    setTestedOut(prev => {
+      const next = keep(prev)
+      try { localStorage.setItem(TESTED_OUT_KEY, JSON.stringify([...next])) } catch {}
+      return next
+    })
+  }
+
+  // The placement test's result: every level before the starting point counts as done, marked
+  // tested out unless the learner had already completed it.
+  function acceptPlacement(series: SeriesMeta, startIndex: number) {
+    const skipped = series.levels.slice(0, startIndex).map(l => `${series.id}:${l.level}`)
+    setCompleted(prev => {
+      const next = new Set(prev)
+      const newlyOut = skipped.filter(k => !prev.has(k))
+      skipped.forEach(k => next.add(k))
+      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify([...next])) } catch {}
+      setTestedOut(out => {
+        const n = new Set(out)
+        newlyOut.forEach(k => n.add(k))
+        try { localStorage.setItem(TESTED_OUT_KEY, JSON.stringify([...n])) } catch {}
+        return n
+      })
+      return next
+    })
+    setView({ kind: 'level-list', series })
   }
 
   function openLesson(file: string, series: SeriesMeta) {
@@ -1092,7 +1133,19 @@ export default function LessonEngineLab({ onBack }: Props) {
         <SeriesListView ui={ui} onBack={onBack} onSelectSeries={s => setView({ kind: 'level-list', series: s })} completed={completed} />
       )}
       {view.kind === 'level-list' && (
-        <LevelListView ui={ui} series={view.series} completed={completed} available={LESSON_FILES} onBack={() => setView({ kind: 'series-list' })} onSelectLevel={file => openLesson(file, view.series)} onResetProgress={() => resetSeriesProgress(view.series.id)} />
+        <LevelListView ui={ui} series={view.series} completed={completed} available={LESSON_FILES} onBack={() => setView({ kind: 'series-list' })} onSelectLevel={file => openLesson(file, view.series)} onResetProgress={() => resetSeriesProgress(view.series.id)}
+          testedOut={testedOut} onPlacement={() => setView({ kind: 'placement', series: view.series })} />
+      )}
+      {view.kind === 'placement' && (
+        <PlacementTest
+          courseLabel={view.series.label}
+          levels={view.series.levels}
+          load={loadLesson}
+          executor={executeCode}
+          ui={ui}
+          onFinish={start => acceptPlacement(view.series, start)}
+          onCancel={() => setView({ kind: 'level-list', series: view.series })}
+        />
       )}
       {view.kind === 'lesson' && (() => {
         const currentIdx = view.series.levels.findIndex(l => l.level === view.lesson.level)
@@ -1225,6 +1278,53 @@ function SeriesListView({ ui, onBack, onSelectSeries, completed }: {
   onSelectSeries: (s: SeriesMeta) => void
   completed: Set<string>
 }) {
+  const [query, setQuery] = useState('')
+  const done = (s: SeriesMeta) => s.levels.filter(l => completed.has(`${s.id}:${l.level}`)).length
+  const q = query.trim().toLowerCase()
+  const matches = (s: SeriesMeta) => !q || s.label.toLowerCase().includes(q) || s.description.toLowerCase().includes(q) || s.lang.toLowerCase().includes(q)
+  const byId = new Map(SERIES.map(s => [s.id, s]))
+  const inProgress = SERIES.filter(s => { const d = done(s); return d > 0 && d < s.levels.length })
+  const groups = SERIES_GROUPS
+    .map(g => ({ ...g, items: g.series.map(id => byId.get(id)!).filter(Boolean).filter(matches) }))
+    .filter(g => g.items.length > 0)
+
+  const card = (s: SeriesMeta, wide = false) => {
+    const meta = getSeriesMeta(s)
+    const d = done(s)
+    const total = s.levels.length
+    const pct = total ? (d / total) * 100 : 0
+    const status = d === 0 ? 'Not started' : d === total ? 'Completed' : `${d} of ${total} done`
+    return (
+      <button
+        key={s.id}
+        type="button"
+        onClick={() => onSelectSeries(s)}
+        className={`group relative flex flex-col text-left p-4 rounded-2xl border cursor-pointer transition-all duration-200
+          ${ui.border} ${ui.bg1} hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500`}
+      >
+        <div className="flex items-center gap-3 mb-2">
+          <span className={`text-2xl w-11 h-11 shrink-0 flex items-center justify-center rounded-xl border ${meta.border} bg-white/50 dark:bg-black/20`} aria-hidden>
+            {/^[\x00-\x7F]+$/.test(s.emoji)
+              ? <span className={`text-[11px] font-black tracking-tight ${meta.text}`}>{s.emoji}</span>
+              : <span style={{ filter: `drop-shadow(${meta.glow})` }}>{s.emoji}</span>}
+          </span>
+          <span className="min-w-0">
+            <span className={`block font-bold leading-snug ${ui.txt1}`}>{s.label}</span>
+            <span className={`block text-xs ${d === total && d > 0 ? 'text-emerald-500' : ui.txt2}`}>{total} levels · {status}</span>
+          </span>
+          {wide && <span className={`ml-auto shrink-0 text-sm font-semibold ${meta.text}`}>Continue →</span>}
+        </div>
+        <span
+          className={`text-sm leading-relaxed ${ui.txt2} mb-3`}
+          style={{ display: '-webkit-box', WebkitLineClamp: wide ? 1 : 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+        >{s.description}</span>
+        <span className={`mt-auto block h-1.5 rounded-full overflow-hidden ${ui.bg2}`} aria-hidden>
+          <span className={`block h-full ${meta.bar}`} style={{ width: `${pct}%` }} />
+        </span>
+      </button>
+    )
+  }
+
   return (
     <div className="flex flex-col h-full">
       <div className={`flex items-center gap-3 px-4 py-2.5 border-b ${ui.border} ${ui.bg1} shrink-0 shadow-sm z-10 relative`}>
@@ -1235,47 +1335,42 @@ function SeriesListView({ ui, onBack, onSelectSeries, completed }: {
         )}
         <span className={`text-sm font-bold ${ui.txt1}`}>Learn to Code</span>
       </div>
-      <div className={`flex-1 overflow-y-auto p-6 lg:p-12 bg-gradient-to-br from-transparent to-black/5 dark:to-white/5`}>
-        <div className="max-w-7xl mx-auto">
-          <h1 className={`text-4xl font-black tracking-tight mb-2 ${ui.txt1}`}>Choose a series</h1>
-          <p className={`text-lg mb-10 ${ui.txt2} max-w-2xl`}>Write real code. Run it against real tests. See what's happening inside.</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {SERIES.map(s => {
-              const meta = getSeriesMeta(s);
-              const doneCount = s.levels.filter(l => completed.has(`${s.id}:${l.level}`)).length;
-              const progress = s.levels.length > 0 ? (doneCount / s.levels.length) * 100 : 0;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => onSelectSeries(s)}
-                  className={`relative flex flex-col text-left p-6 rounded-3xl border transition-all duration-300 cursor-pointer overflow-hidden group 
-                    ${ui.border} ${ui.bg1} hover:-translate-y-1 hover:shadow-xl`}
-                >
-                  <div className={`absolute inset-0 opacity-0 group-hover:opacity-5 transition-opacity duration-300 ${meta.bar}`} />
-                  <div className={`text-4xl mb-4 w-14 h-14 flex items-center justify-center rounded-2xl bg-white/50 dark:bg-black/20 backdrop-blur-sm border ${meta.border} shadow-sm group-hover:scale-110 transition-transform duration-300`}>
-                    <span style={{ filter: `drop-shadow(${meta.glow})` }}>{s.emoji}</span>
-                  </div>
-                  <div className={`font-black text-xl mb-2 bg-clip-text text-transparent bg-gradient-to-r ${meta.header}`}>
-                    {s.label}
-                  </div>
-                  <div className={`text-sm mb-6 leading-relaxed ${ui.txt2} opacity-80 group-hover:opacity-100 transition-opacity`}>
-                    {s.description}
-                  </div>
-                  
-                  <div className="mt-auto pt-4 flex w-full">
-                    <CircularProgress
-                      progress={progress}
-                      label={doneCount === s.levels.length ? "Completed" : (doneCount === 0 ? "Not started" : "In progress")}
-                      subLabel={`${doneCount}/${s.levels.length} complete`}
-                      colorClass={meta.text.split(' ')[0]} // Get the non-dark class for the stroke
-                      glow={meta.glow}
-                    />
-                  </div>
-                </button>
-              )
-            })}
+      <div className="flex-1 overflow-y-auto p-6 lg:p-10">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-wrap items-end gap-4 mb-8">
+            <div className="flex-1 min-w-[260px]">
+              <h1 className={`text-3xl font-black tracking-tight mb-1 ${ui.txt1}`}>Choose a course</h1>
+              <p className={`m-0 ${ui.txt2}`}>{SERIES.length} courses. Write real code, run it against real tests, and see what happens inside.</p>
+            </div>
+            <input
+              type="search"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder="Search courses"
+              aria-label="Search courses"
+              className={`w-72 max-w-full px-3 py-2 rounded-lg border text-sm ${ui.border} ${ui.bg1} ${ui.txt1} focus:outline focus:outline-2 focus:outline-brand-500`}
+            />
           </div>
+
+          {!q && inProgress.length > 0 && (
+            <section className="mb-10" aria-labelledby="le-continue">
+              <h2 id="le-continue" className={`text-lg font-bold mb-3 ${ui.txt1}`}>Continue</h2>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">{inProgress.map(s => card(s, true))}</div>
+            </section>
+          )}
+
+          {groups.map(g => (
+            <section key={g.id} className="mb-10" aria-labelledby={`le-group-${g.id}`}>
+              <div className="flex flex-wrap items-baseline gap-x-3 mb-3">
+                <h2 id={`le-group-${g.id}`} className={`text-lg font-bold m-0 ${ui.txt1}`}>{g.label}</h2>
+                <span className={`text-sm ${ui.txt2}`}>{g.blurb}</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">{g.items.map(s => card(s))}</div>
+            </section>
+          ))}
+          {groups.length === 0 && (
+            <p className={`text-center py-16 ${ui.txt2}`}>No course matches “{query}”. <button type="button" onClick={() => setQuery('')} className="text-brand-500 bg-transparent border-none cursor-pointer underline">Clear the search</button></p>
+          )}
         </div>
       </div>
     </div>
@@ -1284,10 +1379,12 @@ function SeriesListView({ ui, onBack, onSelectSeries, completed }: {
 
 // ── Level list ────────────────────────────────────────────────────────────────
 
-function LevelListView({ ui, series, completed, available, onBack, onSelectLevel, onResetProgress }: {
+function LevelListView({ ui, series, completed, testedOut, available, onBack, onSelectLevel, onResetProgress, onPlacement }: {
   ui: any
   series: SeriesMeta
   completed: Set<string>
+  testedOut: Set<string>
+  onPlacement: () => void
   available: Record<string, string>
   onBack: () => void
   onSelectLevel: (file: string) => void
@@ -1296,6 +1393,11 @@ function LevelListView({ ui, series, completed, available, onBack, onSelectLevel
   const doneCount = series.levels.filter(l => completed.has(`${series.id}:${l.level}`)).length
   const meta = getSeriesMeta(series)
   const progress = series.levels.length > 0 ? (doneCount / series.levels.length) * 100 : 0
+  // The main action: the first level that is open and not yet done.
+  const nextIdx = series.levels.findIndex((l, i) =>
+    !completed.has(`${series.id}:${l.level}`) && !!available[l.file] &&
+    (i === 0 || completed.has(`${series.id}:${series.levels[i - 1].level}`)))
+  const next = nextIdx >= 0 ? series.levels[nextIdx] : null
 
   return (
     <div className="flex flex-col h-full">
@@ -1315,15 +1417,17 @@ function LevelListView({ ui, series, completed, available, onBack, onSelectLevel
       <div className={`flex-1 overflow-y-auto p-6 lg:p-12 bg-gradient-to-br from-transparent to-black/5 dark:to-white/5`}>
         <div className="max-w-4xl mx-auto">
           {/* Hero Section */}
-          <div className="flex flex-col md:flex-row gap-8 items-start mb-12">
-            <div className={`text-6xl w-24 h-24 flex items-center justify-center rounded-3xl bg-white/50 dark:bg-black/20 backdrop-blur-md border ${meta.border} shadow-lg shrink-0`}>
-              <span style={{ filter: `drop-shadow(${meta.glow})` }}>{series.emoji}</span>
+          <div className="flex flex-col md:flex-row gap-6 items-start mb-8">
+            <div className={`text-4xl w-16 h-16 flex items-center justify-center rounded-2xl bg-white/50 dark:bg-black/20 backdrop-blur-md border ${meta.border} shadow-lg shrink-0`} aria-hidden>
+              {/^[\x00-\x7F]+$/.test(series.emoji)
+                ? <span className={`text-base font-black tracking-tight ${meta.text}`}>{series.emoji}</span>
+                : <span style={{ filter: `drop-shadow(${meta.glow})` }}>{series.emoji}</span>}
             </div>
             <div>
-              <h1 className={`text-4xl md:text-5xl font-black tracking-tight mb-3 bg-clip-text text-transparent bg-gradient-to-r ${meta.header}`}>
+              <h1 className={`text-3xl md:text-4xl font-black tracking-tight mb-2 bg-clip-text text-transparent bg-gradient-to-r ${meta.header}`}>
                 {series.label}
               </h1>
-              <p className={`text-lg mb-6 ${ui.txt2} max-w-2xl leading-relaxed`}>{series.description}</p>
+              <p className={`text-base mb-5 ${ui.txt2} max-w-2xl leading-relaxed`}>{series.description}</p>
               
               {/* Progress bar */}
               <div className="flex items-center gap-4 max-w-md">
@@ -1334,12 +1438,31 @@ function LevelListView({ ui, series, completed, available, onBack, onSelectLevel
                   {doneCount} / {series.levels.length} complete
                 </span>
               </div>
+              {doneCount < series.levels.length && (
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  {next && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectLevel(next.file)}
+                      className={`text-sm font-semibold px-5 py-2.5 rounded-lg border-none cursor-pointer text-white shadow-md hover:shadow-lg transition-shadow ${meta.bar}`}
+                    >{doneCount === 0 ? 'Start' : 'Continue'}: Level {next.level} · {next.title} →</button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onPlacement}
+                    className={`text-sm font-semibold px-4 py-2.5 rounded-lg border cursor-pointer ${meta.border} ${ui.bg1} ${ui.txt1} hover:shadow-md transition-shadow`}
+                  >Find my starting point</button>
+                </div>
+              )}
+              {doneCount === 0 && (
+                <p className={`mt-2 mb-0 text-sm ${ui.txt2}`}>Know some of this already? <em>Find my starting point</em> uses a few challenges to skip you ahead.</p>
+              )}
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 relative">
+          <div className="flex flex-col gap-2 relative">
             {/* Connecting line */}
-            <div className={`absolute left-7 top-6 bottom-6 w-0.5 ${ui.bg2} -z-10 rounded-full`} />
+            <div className={`absolute left-[2.15rem] top-6 bottom-6 w-0.5 ${ui.bg2} -z-10 rounded-full`} />
             
             {series.levels.map((lvl, idx) => {
               const isDone     = completed.has(`${series.id}:${lvl.level}`)
@@ -1354,31 +1477,32 @@ function LevelListView({ ui, series, completed, available, onBack, onSelectLevel
                   type="button"
                   onClick={() => isUnlocked && onSelectLevel(lvl.file)}
                   disabled={!isUnlocked}
-                  className={`relative text-left px-6 py-5 rounded-2xl border transition-all duration-300 flex items-center gap-5 group
+                  className={`relative text-left px-4 py-3 rounded-xl border transition-all duration-200 flex items-center gap-4 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500
+                    ${idx === nextIdx ? 'ring-2 ring-brand-500/40' : ''}
                     ${!isReady    ? `opacity-40 cursor-not-allowed ${ui.border} ${ui.bg1}` :
                       !isUnlocked ? `opacity-60 cursor-not-allowed ${ui.border} ${ui.bg1}` :
                       isDone      ? `cursor-pointer ${meta.border} bg-white/40 dark:bg-black/20 hover:scale-[1.01] hover:shadow-md` :
                                     `cursor-pointer ${meta.border} ${ui.bg1} hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/10`}`}
                 >
-                  <div className={`w-14 h-14 rounded-full flex items-center justify-center shrink-0 border-2 shadow-sm transition-colors duration-300
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border-2 shadow-sm transition-colors duration-300
                     ${isDone ? `border-emerald-500 bg-emerald-500/10 text-emerald-500` : 
                       isUnlocked ? `${meta.border} ${meta.bar} text-white` : 
                       `${ui.border} ${ui.bg2} ${ui.txt2}`}`}>
                     {isDone ? (
-                      <span className="text-xl font-black">✓</span>
+                      <span className="text-base font-black">✓</span>
                     ) : !isUnlocked ? (
-                      <span className="text-lg">🔒</span>
+                      <span className="text-sm" aria-label="Locked">🔒</span>
                     ) : (
-                      <span className="text-xl font-black">{lvl.level}</span>
+                      <span className="text-base font-black">{lvl.level}</span>
                     )}
                   </div>
                   
                   <div className="flex-1 min-w-0">
-                    <span className={`block text-xs font-bold uppercase tracking-widest mb-1
+                    <span className={`block text-[11px] font-bold uppercase tracking-widest mb-0.5
                       ${isDone ? 'text-emerald-500' : isUnlocked ? meta.text : ui.txt2}`}>
-                      Level {lvl.level}
+                      Level {lvl.level}{testedOut.has(`${series.id}:${lvl.level}`) ? ' · tested out' : ''}
                     </span>
-                    <span className={`block text-lg font-bold truncate ${isUnlocked ? ui.txt1 : ui.txt2}`}>
+                    <span className={`block text-base font-semibold truncate ${isUnlocked ? ui.txt1 : ui.txt2}`}>
                       {lvl.title}
                     </span>
                   </div>

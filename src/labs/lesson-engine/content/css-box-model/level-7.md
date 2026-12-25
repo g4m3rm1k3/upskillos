@@ -48,6 +48,13 @@ The classic bug. `#dropdown` is inside `#header` which has its own stacking cont
 #modal    { position: relative; z-index: 10; background: #6366f1; color: white; font-family: system-ui; padding: 16px; margin-top: 48px; border-radius: 8px; }
 ```
 
+```check
+`.content { position: relative; z-index: 1 }` holds a popup with `z-index: 9999`. A header beside it has `position: relative; z-index: 2`. Which is on top where they overlap?
+- [ ] The popup, 9999 is bigger :: The popup's 9999 only counts inside `.content`. Outside, `.content` competes as a whole, with 1.
+- [x] The header :: `.content` forms a stacking context with z-index 1, and everything inside it paints below the header's 2.
+- [ ] Whichever comes later in the HTML :: Source order only decides between equal z-index values in the same context.
+```
+
 ## What creates a stacking context
 
 Many properties trigger a new stacking context. `opacity < 1` is the most surprising one — it silently traps all descendants. Remove `opacity: 0.99` from `#parent` to see `#child` rise above `#outside`.
@@ -102,32 +109,109 @@ Creates a stacking context with no visual effect. Use it to contain a component'
 
 ## Challenge: stacking
 
-Make `#tooltip` appear on top of `#card` using z-index.
+Position the card and its tooltip and set their stacking order:
 
-1. Set `position` to `relative` on `#card` with `z-index: 1`
-2. Set `position` to `absolute` on `#tooltip` with `z-index: 10`
-3. Set `background-color` of `#tooltip` to `rgb(15, 23, 42)`
+1. `#card`: `position: relative` with `z-index: 1`
+2. `#tooltip`: `position: absolute` with `z-index: 10`, background `rgb(15, 23, 42)`, white text
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`z-index` only works on positioned elements (and flex or grid children), which is why both get a `position`.
+---
+`position: absolute` takes the tooltip out of the flow: it no longer pushes anything and shrinks to fit its text.
+---
+`#tooltip { position: absolute; z-index: 10; background-color: rgb(15, 23, 42); color: white; }`
+```
 
 ```html
-<div id="card" style="width:200px;height:100px;background:#1e293b;">
+<div id="card" style="width:200px;height:100px;background:#1e293b;color:#e2e8f0;" data-check="card">
   Card
-  <div id="tooltip">Tooltip</div>
+  <div id="tooltip" data-check="tooltip">Tooltip</div>
 </div>
 ```
 
 ```challenge
 /* Make tooltip appear on top */
-
 ```
 
-```test
-var card = document.querySelector('#card')
-var tip = document.querySelector('#tooltip')
-var sCard = getComputedStyle(card)
-var sTip = getComputedStyle(tip)
-assert sCard.position === 'relative'
-assert parseInt(sCard.zIndex) >= 1
-assert sTip.position === 'absolute'
-assert parseInt(sTip.zIndex) > parseInt(sCard.zIndex)
-assert sTip.backgroundColor === 'rgb(15, 23, 42)'
+```solution
+#card {
+  position: relative;
+  z-index: 1;
+}
+
+#tooltip {
+  position: absolute;
+  z-index: 10;
+  background-color: rgb(15, 23, 42);
+  color: white;
+}
+```
+
+```test page
+widths: 1024
+props: position z-index background-color color
+```
+
+## Challenge: popup_under_header
+
+The popup should show over the header, but the header covers it, even though the popup has `z-index: 9999`. The grader clicks at the popup's centre and checks what is hit there.
+
+Find out why, and fix it by changing the `.content` rule only.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`position: relative` with a `z-index` makes `.content` a stacking context. Everything inside it is stacked as one layer, at `.content`'s z-index of 1.
+---
+The header has z-index 2, so it covers the whole of `.content`, popup included, whatever the popup's own number.
+---
+Remove `z-index: 1` from `.content`. It is then no stacking context, and the popup's 9999 competes with the header directly.
+```
+
+```html
+<header style="position:relative;z-index:2;height:60px;background:#1e293b;color:white;padding:8px;" data-check="header">Site header</header>
+<main class="content">
+  <div class="popup" data-check="popup">New message from Ada</div>
+  <p>Page content.</p>
+</main>
+```
+
+```challenge
+.content {
+  position: relative;
+  z-index: 1;
+}
+
+.popup {
+  position: absolute;
+  top: -40px;
+  left: 40px;
+  z-index: 9999;
+  background: white;
+  border: 1px solid #cbd5e1;
+  padding: 12px;
+}
+```
+
+```solution
+.content {
+  position: relative;
+}
+
+.popup {
+  position: absolute;
+  top: -40px;
+  left: 40px;
+  z-index: 9999;
+  background: white;
+  border: 1px solid #cbd5e1;
+  padding: 12px;
+}
+```
+
+```test page
+widths: 1024
+props: on-top
 ```

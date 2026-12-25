@@ -59,7 +59,7 @@ function demonstrateDebtQuadrant() {
 demonstrateDebtQuadrant()
 ```
 
-```text
+```output
 Martin Fowler's Technical Debt Quadrant:
 
 [Reckless + Deliberate]
@@ -130,15 +130,15 @@ ranked.forEach(({ name, interestScore, priority }) => {
 })
 ```
 
-```text
+```output
 Debt Priority Analysis:
 
 [Score: 11] Auth middleware
          → CRITICAL — pay down immediately
 [Score: 10] Payment integration
          → CRITICAL — pay down immediately
-[Score:  5] Legacy report exporter
-         → MEDIUM — add to backlog
+[Score:  3] Legacy report exporter
+         → LOW — address opportunistically
 [Score:  2] Admin UI utils
          → LOW — address opportunistically
 ```
@@ -203,7 +203,9 @@ function demonstrateScaleQuality() {
 demonstrateScaleQuality()
 ```
 
-```text
+```output
+How quality requirements change with scale:
+
 At 1 engineer:
   Quality = "Does it work?"
   Code review: Author re-reads it

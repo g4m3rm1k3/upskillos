@@ -54,19 +54,19 @@ printEvaluation(productionModule)
 printEvaluation(prototypeModule)
 ```
 
-```text
+```output
 [PaymentProcessor]
-  correct: true
-  maintainable: true
-  reliable: true
-  evolvable: true
+  correct: ✓
+  maintainable: ✓
+  reliable: ✓
+  evolvable: ✓
   Production readiness: 4/4 (production ready)
 
 [HackathonDemoPayment]
-  correct: false
-  maintainable: false
-  reliable: false
-  evolvable: false
+  correct: ✗
+  maintainable: ✗
+  reliable: ✗
+  evolvable: ✗
   Production readiness: 0/4 (prototype only)
 ```
 
@@ -108,7 +108,7 @@ function demonstrateEngineeringQuestions() {
 demonstrateEngineeringQuestions()
 ```
 
-```text
+```output
 Feature: Add user delete endpoint
 
 Coding question:
@@ -181,23 +181,27 @@ function demonstrateTechnicalDebt() {
 demonstrateTechnicalDebt()
 ```
 
-```text
+```output
 [Deliberate debt (good)]
   Example: Hardcode the payment provider for the MVP launch. Ship in 2 weeks instead of 6.
-  Appropriate when: When time-to-market matters more than flexibility...
+  Appropriate when: When time-to-market matters more than flexibility; when you will fix it after validating the product
   Risk: Low — if you actually pay it down
 
 [Inadvertent debt (neutral)]
-  ...
+  Example: Used a simple O(n²) algorithm because O(n log n) wasn't needed yet.
+  Appropriate when: When you don't yet know what will need to scale
+  Risk: Low — will surface as a performance issue when it matters
 
 [Reckless debt (bad)]
-  ...
+  Example: Skipped tests because "we'll add them later." Never did.
+  Appropriate when: Never intentionally — this happens when teams have no engineering culture
+  Risk: High — compounds over time, slows all future changes
 
 Debt that is never paid down (5% monthly interest on 10 hours):
   Month 3: 11.6 hours of rework to fix
   Month 6: 13.4 hours of rework to fix
   Month 9: 15.5 hours of rework to fix
-  Month 12: 17.9 hours of rework to fix
+  Month 12: 18.0 hours of rework to fix
 ```
 
 **SE lens:** Ward Cunningham coined "technical debt" in 1992 to explain to non-engineers why code that "works" might still need refactoring. The metaphor: borrowing money (skipping engineering quality) lets you ship faster now but requires paying back with interest (slower velocity later). Reckless debt — skipping tests, ignoring coupling, writing code no one can understand — is like credit card debt at 30%: it compounds until the codebase is functionally bankrupt.

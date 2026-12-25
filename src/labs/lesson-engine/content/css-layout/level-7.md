@@ -53,6 +53,13 @@ Many CSS properties create a new stacking context. Once created, the z-index of 
 
 Other properties that create a stacking context: `opacity < 1`, `transform`, `filter`, `will-change: transform`, `isolation: isolate`.
 
+```check
+Which of these makes an element a stacking context?
+- [ ] `position: relative` on its own :: Positioning alone isn't enough; it needs a `z-index` other than `auto` too.
+- [x] `opacity: 0.99` :: Any opacity below 1 creates a stacking context, which is why fading an element can change what overlaps what.
+- [ ] `display: block` :: Display types other than flex/grid children with z-index don't create one.
+```
+
 ## isolation: isolate — scope without side effects
 
 `isolation: isolate` creates a stacking context with no visual side effects — no transform, no opacity change. Use it to scope z-index values to a component so they don't interact with the rest of the page.
@@ -85,36 +92,126 @@ Other properties that create a stacking context: `opacity < 1`, `transform`, `fi
 
 ## Challenge: stacking context
 
-Control paint order using `z-index` and `isolation`.
+Box B comes later in the HTML and overlaps box A, so it paints over it. Reverse that: A must show on top.
 
-1. Set `position` of `#a` to `relative`, `z-index` to `1`, `background-color` to `rgb(59, 130, 246)`
-2. Set `position` of `#b` to `relative`, `z-index` to `2`, `background-color` to `rgb(239, 68, 68)`
-3. Set `isolation` of `#wrapper` to `isolate`
-4. Set `background-color` of `#wrapper` to `rgb(15, 23, 42)`
+1. `#a`: `position: relative`, `z-index: 2`, background `rgb(59, 130, 246)`
+2. `#b`: `position: relative`, `z-index: 1`, background `rgb(239, 68, 68)`
+3. `#wrapper`: `isolation: isolate`, background `rgb(15, 23, 42)`, so these z-indexes stay inside it
+
+The grader clicks at A's centre and checks that A is what it hits.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Without `z-index`, later elements paint over earlier ones.
+---
+`z-index` needs a positioned element; the higher number paints on top.
+---
+`isolation: isolate` makes the wrapper a stacking context without giving it a `z-index` or `position`.
+```
 
 ```html
-<div id="wrapper" style="padding:16px;">
-  <div id="a" style="width:100px;height:60px;margin-bottom:-20px;">A</div>
-  <div id="b" style="width:100px;height:60px;margin-left:40px;">B</div>
+<div id="wrapper" style="padding:16px;color:white;" data-check="wrapper">
+  <div id="a" style="width:100px;height:60px;margin-bottom:-40px;" data-check="a">A</div>
+  <div id="b" style="width:100px;height:60px;margin-left:40px;" data-check="b">B</div>
 </div>
 ```
 
 ```challenge
 /* Control stacking order */
-
 ```
 
-```test
-var a = document.querySelector('#a')
-var b = document.querySelector('#b')
-var wrapper = document.querySelector('#wrapper')
-var sA = getComputedStyle(a)
-var sB = getComputedStyle(b)
-var sW = getComputedStyle(wrapper)
-assert sA.position === 'relative'
-assert parseInt(sA.zIndex) === 1
-assert sA.backgroundColor === 'rgb(59, 130, 246)'
-assert sB.backgroundColor === 'rgb(239, 68, 68)'
-assert sW.isolation === 'isolate'
-assert sW.backgroundColor === 'rgb(15, 23, 42)'
+```solution
+#a {
+  position: relative;
+  z-index: 2;
+  background-color: rgb(59, 130, 246);
+}
+
+#b {
+  position: relative;
+  z-index: 1;
+  background-color: rgb(239, 68, 68);
+}
+
+#wrapper {
+  isolation: isolate;
+  background-color: rgb(15, 23, 42);
+}
+```
+
+```test page
+widths: 1024
+props: position z-index background-color isolation on-top
+```
+
+## Challenge: blob_behind_text
+
+The card has a decorative orange blob in its bottom corner with `z-index: -1`, meant to sit behind the card's text. Instead it vanishes: it is painted behind the card's own background.
+
+Make the card a stacking context, so the blob stays inside it: above the card's background, still behind its text. The grader clicks at the blob's centre.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A negative z-index sends an element below its stacking context's background, and here that context is the whole page, so it goes under the card too.
+---
+If the card is a stacking context, the blob's -1 only counts inside the card: above the card's background, below its content.
+---
+`.card { isolation: isolate; }` does it without changing anything else.
+```
+
+```html
+<div class="card" data-check="card">
+  <p style="margin:0;">Pro plan</p>
+  <div class="blob" data-check="blob"></div>
+</div>
+```
+
+```challenge
+.card {
+  position: relative;
+  width: 240px;
+  min-height: 100px;
+  padding: 16px;
+  background: #e0e7ff;
+}
+
+.blob {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f59e0b;
+  z-index: -1;
+}
+```
+
+```solution
+.card {
+  position: relative;
+  isolation: isolate;
+  width: 240px;
+  min-height: 100px;
+  padding: 16px;
+  background: #e0e7ff;
+}
+
+.blob {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f59e0b;
+  z-index: -1;
+}
+```
+
+```test page
+widths: 1024
+props: on-top
 ```

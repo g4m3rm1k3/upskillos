@@ -47,7 +47,7 @@ function demonstrateStructs() {
 demonstrateStructs()
 ```
 
-```text
+```output
 center: 0 0
 area: 78.5398
 perimeter: 31.4159
@@ -101,7 +101,7 @@ for (const shape of shapes) {
 }
 ```
 
-```text
+```output
 Circle: area = 78.5398
 Rectangle: area = 24.0000
 Triangle: area = 6.0000
@@ -209,10 +209,10 @@ function demonstrateOption() {
 demonstrateOption()
 ```
 
-```text
+```output
 result: 5
 division by zero
-has value?: false
+has value? false
 ```
 
 **CS lens:** Tony Hoare, who invented the null reference in 1965, called it his "billion-dollar mistake" because of the crashes it caused over the following decades. `Option<T>` is the type-theoretically correct solution: absence of a value is encoded as `None`, a legitimate variant of the type. The compiler forces you to handle `None` everywhere an `Option` is used. `NullPointerException` in Java, `TypeError: Cannot read property of null` in JavaScript — neither can exist in safe Rust.
@@ -245,7 +245,7 @@ function showCommonMistakes() {
 showCommonMistakes()
 ```
 
-```text
+```output
 no value — handle the None case
 exhaustive match: compiler finds missing cases at build time
 ```

@@ -22,7 +22,7 @@ print(message.title())
 print(message.swapcase())
 ```
 
-```text
+```output
 HELLO, WORLD!
 hello, world!
 Hello, World!
@@ -36,6 +36,18 @@ hELLO, wORLD!
 
 These are useful for case-insensitive comparisons: `user_input.lower() == "yes"` matches `"YES"`, `"Yes"`, and `"yes"`.
 
+```check
+What does this print?
+
+    name = "ada"
+    name.upper()
+    print(name)
+
+- [x] `ada` :: Strings can't be changed. `name.upper()` makes a new string, `"ADA"`, and since nothing keeps it, it is thrown away.
+- [ ] `ADA` :: That needs `name = name.upper()`. A method never changes the string it is called on.
+- [ ] `None` :: `name` still holds `"ada"`; the line on its own only discards the new string.
+```
+
 ## strip(), lstrip(), rstrip() — Removing Whitespace
 
 User input almost always has unwanted whitespace. These methods remove it:
@@ -48,7 +60,7 @@ print(repr(raw_input.lstrip()))
 print(repr(raw_input.rstrip()))
 ```
 
-```text
+```output
 'hello'
 'hello   '
 '   hello'
@@ -70,7 +82,7 @@ print(sentence.replace("the", "a"))
 print(sentence.replace(" ", "_"))
 ```
 
-```text
+```output
 the dog sat on the mat
 a cat sat on a mat
 the_cat_sat_on_the_mat
@@ -90,7 +102,7 @@ print(parts[0])
 print(parts[2])
 ```
 
-```text
+```output
 ['Ada', 'Lovelace', '1815', 'mathematician']
 Ada
 1815
@@ -110,7 +122,7 @@ print(sentence)
 print(file_path)
 ```
 
-```text
+```output
 the quick brown fox
 Users/ada/documents
 ```
@@ -131,7 +143,7 @@ print(filename.startswith("report"))
 print(filename.startswith("summary"))
 ```
 
-```text
+```output
 True
 False
 True
@@ -154,7 +166,7 @@ print(text.count("a"))
 print(text.count("an"))
 ```
 
-```text
+```output
 1
 -1
 3
@@ -175,10 +187,42 @@ def clean_name(raw_input):
     pass
 ```
 
+```hint
+Each method returns a new string, so you can call the next method on it straight away.
+---
+`raw_input.strip()` removes the outer spaces; `.title()` then capitalises each word.
+---
+`return raw_input.strip().title()`
+```
+
 ```test
 assert clean_name("  ada lovelace  ") == "Ada Lovelace"
 assert clean_name("GRACE HOPPER") == "Grace Hopper"
 assert clean_name("alan turing") == "Alan Turing"
 assert clean_name("   LINUS TORVALDS   ") == "Linus Torvalds"
 assert clean_name("guido van rossum") == "Guido Van Rossum"
+```
+
+## Challenge: slugify
+
+A blog post's web address is made from its title: `"  Python Tips  "` becomes `python-tips`. This is called a **slug**. Write `slugify(title)` that strips the outer spaces, lowercases the title, and puts a `-` wherever there was a space.
+
+```challenge
+def slugify(title):
+    pass
+```
+
+```hint
+Three methods, chained: one strips, one lowercases, one replaces.
+---
+Strip first, so the outer spaces don't turn into dashes.
+---
+`return title.strip().lower().replace(" ", "-")`
+```
+
+```test
+assert slugify("Hello World") == "hello-world"
+assert slugify("  Python Tips  ") == "python-tips"
+assert slugify("Learn SQL Fast") == "learn-sql-fast"
+assert slugify("one") == "one"
 ```

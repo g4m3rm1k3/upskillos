@@ -2,7 +2,8 @@
 // and grader as the lesson page (skipped where a toolchain is missing, as on CI).
 //
 // A course joins by having __fixtures__/<course id>-solutions.json: for each lesson file, each
-// challenge's step title and a correct answer. For every lesson of that course:
+// challenge's step title and a correct answer (with a "_partial" note, only the lessons it lists).
+// For every lesson of that course:
 //   - every example followed by a ```text block prints exactly that text;
 //   - every challenge's starting code fails its tests (or the tests check nothing);
 //   - the stored answer passes all of them (or the challenge can't be solved).
@@ -48,6 +49,9 @@ const TOOLCHAIN: Record<string, () => boolean> = {
   cpp: () => has('g++', ['--version']) || has('clang++', ['--version']),
   csharp: () => has('dotnet', ['--version']),
   python: () => has('python', ['--version']),
+  // JavaScript runs in this process, through the page's own runner (inlineRunner.js).
+  javascript: () => true,
+  typescript: () => true,
 }
 
 // Each example and the ```text or ```output block right after it: the output the lesson shows
@@ -67,19 +71,29 @@ const tidy = (text: string) => text.replace(/\r\n/g, '\n').split('\n').map(l => 
 // it changes from run to run: "(a memory address, e.g. 0x7ffee4b3c3ac)", or "(unpredictable —
 // reading past the array)" for an example of undefined behaviour. It matches any one line.
 function matchesShownOutput(actual: string, shown: string) {
+  const same = (want: string[], got: string[]) =>
+    want.length === got.length && want.every((line, i) => /^\(.*\)$/.test(line) || line === got[i])
   const want = tidy(shown).split('\n')
   const got = tidy(actual).split('\n')
-  return want.length === got.length && want.every((line, i) => /^\(.*\)$/.test(line) || line === got[i])
+  // The desktop runtimes report printed lines one by one and may drop empty ones, so a shown
+  // blank line (a file's trailing newline, say) is also accepted as missing.
+  const filled = (lines: string[]) => lines.filter(line => line !== '')
+  return same(want, got) || same(filled(want), filled(got))
 }
 
+// Courses whose code needs a page are checked in a browser instead: scripts/lesson-engine-browser-check.cjs.
+const BROWSER_COURSES = ['html-dom']
 const courses = fs.readdirSync(FIXTURES)
   .filter(f => f.endsWith('-solutions.json') && f !== 'wpf-mastery-solutions.json')
+  .filter(f => !BROWSER_COURSES.includes(f.replace(/-solutions\.json$/, '')))
   .map(f => f.replace(/-solutions\.json$/, ''))
 
 for (const course of courses) {
   const solutions: Record<string, Record<string, string>> = JSON.parse(fs.readFileSync(path.join(FIXTURES, `${course}-solutions.json`), 'utf8'))
+  // A file with a "_partial" note covers only the lessons it lists (a course brought to the bar in stages).
+  const partial = '_partial' in solutions
   const dir = path.join(CONTENT, course)
-  const files = fs.readdirSync(dir).filter(f => f.endsWith('.md'))
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.md') && (!partial || f in solutions))
     .sort((a, b) => parseInt(a.replace(/\D/g, ''), 10) - parseInt(b.replace(/\D/g, ''), 10))
 
   describe(course, () => {
@@ -92,6 +106,17 @@ for (const course of courses) {
         for (const { code, expected } of examplesWithOutput(markdown, lesson.lang)) {
           const result = await executeCode(code, lesson.lang)
           const errors = result.lines.filter(l => l.kind === 'error').map(l => l.text)
+          // An example that shows an error on purpose (a traceback under it) passes when it raises
+          // the error the lesson names in its last line, e.g. "SyntaxError: '(' was never closed".
+          const named = tidy(expected).split('\n').pop() ?? ''
+          // JavaScript reports only the message ("x is not a function"), without the error's name.
+          if (errors.length && /^\w+(Error|Exception)\b/.test(named)) {
+            const [kind, ...rest] = named.split(':')
+            const message = rest.join(':').trim()
+            const text = errors.join('\n')
+            expect(text.includes(kind) || (!!message && text.includes(message)), `${code}\nraised: ${text}`).toBe(true)
+            continue
+          }
           expect(errors, code).toEqual([])
           const printed = result.lines.filter(l => l.kind === 'stdout').map(l => l.text).join('\n')
           if (!matchesShownOutput(printed, expected)) expect(tidy(printed), code).toBe(tidy(expected))

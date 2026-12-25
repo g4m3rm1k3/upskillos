@@ -28,18 +28,29 @@ function getFirstNumber(arr: number[]): number | undefined {
 function getFirst<T>(arr: T[]): T | undefined {
   return arr[0];
 }
+console.log(getFirst(["Python", "CSS", "JS"]));
+console.log(getFirst([1, 2, 3]));
+console.log(getFirst([true, false]));
+console.log(getFirst<string>(["Python", "CSS"]));
 ```
 
-```text
-getFirst(["Python", "CSS", "JS"])  // → "Python"  (TypeScript infers T = string)
-getFirst([1, 2, 3])                 // → 1          (TypeScript infers T = number)
-getFirst([true, false])             // → true        (TypeScript infers T = boolean)
-
-// You can also write the type argument explicitly:
-getFirst<string>(["Python", "CSS"]) // → "Python"
+```output
+Python
+1
+true
+Python
 ```
+
+TypeScript infers `T` from the argument each time: `string`, then `number`, then `boolean`. The last call writes the type argument out, `getFirst<string>`, which is allowed but rarely needed.
 
 `<T>` is the **type parameter** — a placeholder for a real type that TypeScript fills in at each call site. The name `T` is conventional but arbitrary. When TypeScript sees `getFirst(["Python", "CSS"])`, it infers `T = string` from the argument.
+
+```check
+What type does TypeScript give `x` in `const x = getFirst([1, 2, 3])`?
+- [ ] `number` :: `T` is `number`, but the function returns `T | undefined`: an empty array has no first element.
+- [x] `number | undefined` :: `T` is inferred as `number`, and the return type is `T | undefined`.
+- [ ] `any` :: Generics keep the type. `any` would throw it away, which is what generics avoid.
+```
 
 **CS lens:** Generics are **parametric polymorphism** — the function has a single implementation that works for any type, parameterized by that type. This is different from **ad-hoc polymorphism** (function overloading) where you write separate implementations. Parametric polymorphism was introduced by ML in 1973 and is the foundation of generic collections in Java, templates in C++, and generics in Rust. TypeScript's implementation is structural, not nominal.
 
@@ -74,16 +85,21 @@ const response: CourseResponse = {
   status: 200,
   message: "OK",
 };
+console.log(response.data.title, response.status);
 ```
+
+```output
+Python Fundamentals 200
+```
+
+`ApiResponse<Course>` is the same interface with `Course` put in place of `T`:
 
 ```text
 // ApiResponse<Course> expands to:
-// { data: Course; status: number; message: string; }
+{ data: Course; status: number; message: string; }
 
 // ApiResponse<string> expands to:
-// { data: string; status: number; message: string; }
-
-// The same interface structure — different data type.
+{ data: string; status: number; message: string; }
 ```
 
 ## Generic constraints — restricting T
@@ -99,16 +115,23 @@ function logLength<T extends HasLength>(value: T): T {
   console.log(`Length: ${value.length}`);
   return value;
 }
+logLength("hello");
+logLength([1, 2, 3]);
+logLength({ length: 10 });
 ```
 
+```output
+Length: 5
+Length: 3
+Length: 10
+```
+
+A number has no `length`, so it fails the constraint:
+
 ```text
-logLength("hello")          // → Length: 5 (strings have .length)
-logLength([1, 2, 3])        // → Length: 3 (arrays have .length)
-logLength({ length: 10 })   // → Length: 10 (objects with .length work too)
 logLength(42)
 //        ^^
 // Argument of type 'number' is not assignable to parameter of type 'HasLength'.
-// number doesn't have a .length property.
 ```
 
 **SE lens:** Generic constraints are the TypeScript version of **interface contracts** from Java. `T extends HasLength` says "I don't care what T is, as long as it has a `.length` property — I promise only to use that." This is a type-safe version of duck typing: "if it walks like a duck, it's a duck" — except the compiler verifies the walking before you run the code.
@@ -127,6 +150,14 @@ Write a generic function.
 
 Write `wrap<T>(value: T): { value: T }` that wraps any value in an object.
 
+```hint
+The signature is already written; only the body is missing.
+---
+Return an object with one property: `return { value: value }`, or the shorthand `return { value }`.
+---
+The grader also checks the type: `wrap("hello")` must have type `{ value: string }`, so keep `T` in the signature and don't change it to `any`.
+```
+
 ```challenge typescript
 function wrap<T>(value: T): { value: T } {
   // return the wrapped object
@@ -135,6 +166,7 @@ function wrap<T>(value: T): { value: T } {
 
 ```test
 var s = wrap("hello")
+rejects: const notNumber: { value: number } = wrap("hello")
 assert s.value === "hello"
 assert typeof s.value === "string"
 var n = wrap(42)
@@ -143,4 +175,32 @@ assert typeof n.value === "number"
 var a = wrap([1, 2, 3])
 assert Array.isArray(a.value)
 assert a.value.length === 3
+```
+
+## Challenge: last_item
+
+`last` returns the last element of an array. It works, but it is typed with `any`, so the caller loses the element type: `last(["a", "b"])` could be assigned to a number and TypeScript wouldn't object.
+
+Make it generic: `last<T>(items: T[]): T | undefined`. The result is `undefined` for an empty array, so the return type has to say so.
+
+```hint
+Put the type parameter after the name: `function last<T>(items: T[])`.
+---
+The return type is `T | undefined`: an empty array has no last element, and `items[items.length - 1]` is then `undefined`.
+---
+The body doesn't change. Only the types do.
+```
+
+```challenge typescript
+function last(items: any[]): any {
+  return items[items.length - 1];
+}
+```
+
+```test
+assert last([1, 2, 3]) === 3
+assert last(["only"]) === "only"
+assert last([]) === undefined
+rejects: const n: number = last(["a", "b"])
+accepts: const s: string | undefined = last(["a", "b"])
 ```

@@ -167,17 +167,35 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; display: flex
 
 `currentColor` makes properties respond to colour changes automatically — change `color` and the border, fill, and outline all update together.
 
+```check
+`.panel { border: 1px solid; color: #b91c1c; }` gives no colour for the border. What colour is it?
+- [ ] Black, the browser default :: A border without a colour isn't black by default. It uses the element's text colour.
+- [x] `#b91c1c`, the text colour :: A border colour left out defaults to `currentColor`, the element's own `color`.
+- [ ] No border is drawn without a colour :: A width and a style are enough to draw it. The colour comes from `currentColor`.
+```
+
 ## Challenge: inheritance_control
 
-The HTML has a `.card` with text and a link inside it. Write CSS so that:
-1. `.card` has `color: #0f172a` (very dark navy) and `font-family: Georgia, serif`
-2. `.card a` has `color: inherit` (so the link matches the surrounding text) and `text-decoration: underline`
-3. `.card .badge` has `color: white` and `background-color: #3b82f6`
+Inside the card:
+
+1. the text is very dark navy `#0f172a`, set in `Georgia, serif`
+2. the link has the same colour as the text around it (inherit it, don't repeat the colour) and stays underlined
+3. the badge has white text on blue `#3b82f6`
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Set `color` and `font-family` once, on `.card`. Most text properties inherit, so everything inside picks them up.
+---
+Links are the exception for colour: the browser's own stylesheet gives them blue. `color: inherit` tells the link to take its parent's colour instead.
+---
+`.card .badge` needs its own `color` and `background-color`; `background-color` never inherits.
+```
 
 ```html
-<div class="card" style="padding:20px;border:1px solid #e2e8f0;">
-  <p>Read our <a href="#">documentation</a> for details.</p>
-  <span class="badge" style="padding:4px 10px;border-radius:9999px;font-size:0.75rem;">New</span>
+<div class="card" style="padding:20px;border:1px solid #e2e8f0;" data-check="card">
+  <p data-check="paragraph">Read our <a href="#" data-check="link">documentation</a> for details.</p>
+  <span class="badge" style="padding:4px 10px;border-radius:9999px;font-size:0.75rem;" data-check="badge">New</span>
 </div>
 ```
 
@@ -195,14 +213,74 @@ The HTML has a `.card` with text and a link inside it. Write CSS so that:
 }
 ```
 
-```test
-var card = getComputedStyle(document.querySelector('.card'))
-var link = getComputedStyle(document.querySelector('.card a'))
-var badge = getComputedStyle(document.querySelector('.badge'))
-assert card.color === 'rgb(15, 23, 42)'
-assert card.fontFamily.includes('Georgia') || card.fontFamily.includes('georgia')
-assert link.color === 'rgb(15, 23, 42)'
-assert link.textDecoration.includes('underline')
-assert badge.color === 'rgb(255, 255, 255)'
-assert badge.backgroundColor === 'rgb(59, 130, 246)'
+```solution
+.card {
+  color: #0f172a;
+  font-family: Georgia, serif;
+}
+
+.card a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.card .badge {
+  color: white;
+  background-color: #3b82f6;
+}
+```
+
+```test page
+widths: 1024
+props: color background-color font-family text-decoration-line
+```
+
+## Challenge: icon_follows_text
+
+The alert's icon and border should always match its text colour, so that changing one colour, `color: #b45309` on `.alert`, recolours all three.
+
+Use `currentColor` for the border colour and the icon's background, instead of repeating `#b45309`.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`currentColor` means "this element's `color` value". The icon inherits `color` from `.alert`, so its `currentColor` is the same amber.
+---
+`.alert { color: #b45309; border: 2px solid currentColor; }`
+---
+The icon is an empty coloured dot: `.alert .icon { background-color: currentColor; }`. Don't give it a `color` of its own, or `currentColor` would follow that instead.
+```
+
+```html
+<div class="alert" style="padding:12px;display:flex;gap:8px;align-items:center;" data-check="alert">
+  <span class="icon" style="width:12px;height:12px;border-radius:50%;" data-check="icon"></span>
+  Payment is overdue
+</div>
+```
+
+```challenge
+.alert {
+  color: #b45309;
+  border: 2px solid #b45309;
+}
+
+.alert .icon {
+  background-color: black;
+}
+```
+
+```solution
+.alert {
+  color: #b45309;
+  border: 2px solid currentColor;
+}
+
+.alert .icon {
+  background-color: currentColor;
+}
+```
+
+```test page
+widths: 1024
+props: color background-color border-top-color
 ```

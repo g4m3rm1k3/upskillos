@@ -1,0 +1,34 @@
+{
+  "level-0.md": {
+    "Challenge: type_annotations": "function describe(name: string, level: number): string {\n  return `${name} — Level ${level}`\n}\n",
+    "Challenge: replace_any": "function total(prices: number[]): number {\n  return prices.reduce((sum, price) => sum + price, 0);\n}\n"
+  },
+  "level-1.md": {
+    "Challenge: interface_shape": "interface Book {\n  title: string;\n  author: string;\n  pages: number;\n  isbn?: string;\n}\n\nconst myBook: Book = {\n  title: \"Dune\",\n  author: \"Frank Herbert\",\n  pages: 412,\n};\n",
+    "Challenge: readonly_id": "interface Account {\n  readonly id: number;\n  owner: string;\n}\n\nfunction renameOwner(account: Account, owner: string): Account {\n  return { ...account, owner };\n}\n"
+  },
+  "level-2.md": {
+    "Challenge: union_type": "function formatId(id: string | number): string {\n  if (typeof id === \"string\") {\n    return `str:${id}`\n  }\n  return `num:${id}`\n}\n",
+    "Challenge: shape_area": "type Shape =\n  | { kind: \"circle\"; radius: number }\n  | { kind: \"square\"; side: number };\n\nfunction area(shape: Shape): number {\n  switch (shape.kind) {\n    case \"circle\":\n      return Math.PI * shape.radius ** 2;\n    case \"square\":\n      return shape.side ** 2;\n  }\n}\n"
+  },
+  "level-3.md": {
+    "Challenge: generic_function": "function wrap<T>(value: T): { value: T } {\n  return { value }\n}\n",
+    "Challenge: last_item": "function last<T>(items: T[]): T | undefined {\n  return items[items.length - 1];\n}\n"
+  },
+  "level-4.md": {
+    "Challenge: utility_types": "interface Product {\n  id: number;\n  name: string;\n  price: number;\n  stock: number;\n}\n\ntype ProductPreview = Pick<Product, 'id' | 'name'>;\ntype ProductUpdate = Partial<Product>;\n\nconst preview: ProductPreview = {\n  id: 1,\n  name: \"Desk lamp\",\n};\n",
+    "Challenge: omit_password": "interface User {\n  id: number;\n  name: string;\n  passwordHash: string;\n}\n\ntype PublicUser = Omit<User, \"passwordHash\">;\n\nfunction toPublic(user: User): PublicUser {\n  const { passwordHash, ...rest } = user;\n  return rest;\n}\n"
+  },
+  "level-5.md": {
+    "Challenge: type_guard": "function isString(value: unknown): value is string {\n  return typeof value === \"string\"\n}\n\nfunction processValue(value: unknown): string {\n  if (isString(value)) {\n    return value.toUpperCase();\n  }\n  return \"not a string\";\n}\n",
+    "Challenge: parse_guard": "interface Course {\n  id: string;\n  title: string;\n}\n\nfunction isCourse(value: unknown): value is Course {\n  return typeof value === \"object\" && value !== null &&\n    \"id\" in value && typeof value.id === \"string\" &&\n    \"title\" in value && typeof value.title === \"string\";\n}\n"
+  },
+  "level-6.md": {
+    "Challenge: class_access": "class Counter {\n  private count: number = 0\n\n  public increment(): void {\n    this.count++\n  }\n\n  public decrement(): void {\n    if (this.count > 0) this.count--\n  }\n\n  public getCount(): number {\n    return this.count\n  }\n}\n",
+    "Challenge: implements_contract": "interface Shape {\n  name: string;\n  area(): number;\n}\n\nclass Circle implements Shape {\n  name = \"circle\";\n  constructor(private radius: number) {}\n  area(): number {\n    return Math.PI * this.radius ** 2;\n  }\n}\n"
+  },
+  "level-7.md": {
+    "Challenge: export_import": "export function formatCourse(name: string): string {\n  return `Course: ${name}`;\n}\n",
+    "Challenge: export_type": "export type Grade = \"A\" | \"B\" | \"C\";\n\nexport function grade(score: number): Grade {\n  if (score >= 90) return \"A\";\n  if (score >= 70) return \"B\";\n  return \"C\";\n}\n"
+  }
+}

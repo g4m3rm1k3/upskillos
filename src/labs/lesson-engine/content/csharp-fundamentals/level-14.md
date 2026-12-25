@@ -32,7 +32,7 @@ class Program
 }
 ```
 
-```text
+```output
 7
 12
 ```
@@ -74,7 +74,7 @@ class Program
 }
 ```
 
-```text
+```output
 7
 25
 Hello, Alice
@@ -112,7 +112,7 @@ class Program
 }
 ```
 
-```text
+```output
 True
 False
 ```
@@ -139,7 +139,7 @@ class Program
 }
 ```
 
-```text
+```output
 12
 25
 ```

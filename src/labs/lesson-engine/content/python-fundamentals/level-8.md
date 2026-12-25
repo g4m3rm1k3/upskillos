@@ -45,7 +45,7 @@ print("Column A\tColumn B\tColumn C")
 print("The path is C:\\Users\\Ada")
 ```
 
-```text
+```output
 Line one
 Line two
 Line three
@@ -67,7 +67,7 @@ print(len(sentence))
 print(len(empty))
 ```
 
-```text
+```output
 6
 13
 0
@@ -101,7 +101,7 @@ print(last_char)
 print(second_last)
 ```
 
-```text
+```output
 P
 t
 n
@@ -130,7 +130,7 @@ print(last_three)
 print(all_but_last)
 ```
 
-```text
+```output
 Hello
 Python
 on!
@@ -143,6 +143,13 @@ Hello, Python
 - `[:-1]` — everything except the last character
 
 **Enable Debug and step through this.** Watch each slice variable get assigned and check that the indices match your expectation.
+
+```check
+`word = "Python"`. What is `word[1:4]`?
+- [ ] `"Pyt"` :: That is `word[0:3]`. Indexes start at 0, so index 1 is `y`.
+- [x] `"yth"` :: Indexes 1, 2 and 3: `y`, `t`, `h`. The stop index, 4, is left out.
+- [ ] `"ytho"` :: The stop index is not included: `[1:4]` stops before index 4.
+```
 
 ## Strings Are Immutable
 
@@ -163,7 +170,7 @@ capitalized = "H" + word[1:]
 print(capitalized)
 ```
 
-```text
+```output
 Hello
 ```
 
@@ -184,7 +191,7 @@ print("the" in sentence)
 print("THE" in sentence)
 ```
 
-```text
+```output
 True
 False
 True
@@ -204,10 +211,42 @@ def initials(first_name, last_name):
     pass
 ```
 
+```hint
+`first_name[0]` is the first letter of the first name.
+---
+Join four pieces: first initial, `"."`, last initial, `"."`.
+---
+`return first_name[0] + "." + last_name[0] + "."`
+```
+
 ```test
 assert initials("Grace", "Hopper") == "G.H."
 assert initials("Ada", "Lovelace") == "A.L."
 assert initials("Alan", "Turing") == "A.T."
 assert initials("Linus", "Torvalds") == "L.T."
 assert initials("Guido", "van Rossum") == "G.v."
+```
+
+## Challenge: mask_card
+
+A receipt never shows a full card number, only the last four digits: `"4111222233334444"` is printed as `"****4444"`. Write `mask_card(number)` that does this. `number` is a string of digits, and card numbers come in different lengths.
+
+```challenge
+def mask_card(number):
+    pass
+```
+
+```hint
+A negative index counts from the end, and a slice can leave out its stop.
+---
+`number[-4:]` is the last four characters, however long the number is.
+---
+`return "****" + number[-4:]`
+```
+
+```test
+assert mask_card("4111222233334444") == "****4444"
+assert mask_card("378282246310005") == "****0005"
+assert mask_card("5555666677778888") == "****8888"
+assert mask_card("1234") == "****1234"
 ```

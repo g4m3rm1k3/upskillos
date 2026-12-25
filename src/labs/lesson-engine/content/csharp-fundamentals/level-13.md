@@ -28,7 +28,7 @@ class Program
 }
 ```
 
-```text
+```output
 False
 True
 30
@@ -62,7 +62,7 @@ class Program
 }
 ```
 
-```text
+```output
 Caught: InvalidOperationException
 ```
 
@@ -86,7 +86,7 @@ class Program
 }
 ```
 
-```text
+```output
 -1
 25
 ```
@@ -116,7 +116,7 @@ class Program
 }
 ```
 
-```text
+```output
 no person
 Alice
 ```
@@ -149,7 +149,7 @@ class Program
 }
 ```
 
-```text
+```output
 False
 15
 ```

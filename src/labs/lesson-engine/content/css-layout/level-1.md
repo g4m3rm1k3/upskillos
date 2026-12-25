@@ -48,6 +48,13 @@ Several CSS property values create a BFC on the element they are applied to. Edi
 
 All of these also create a BFC: `overflow: hidden`, `overflow: auto`, `display: flex`, `display: grid`, `position: absolute`, `float: left`. `display: flow-root` is the modern choice — no clipping, no layout side effects.
 
+```check
+Which of these makes an element a new block formatting context?
+- [ ] `position: relative` :: A relatively positioned element stays in the flow and creates no new formatting context.
+- [x] `overflow: hidden` :: Any `overflow` other than `visible` creates a BFC; `display: flow-root` is the version without side effects.
+- [ ] `margin: 0` :: Margins have no effect on formatting contexts.
+```
+
 ## Margin collapse prevention
 
 Margins collapse between a parent and its first child when there is no barrier between them. A BFC on the parent prevents this. Try removing `display: flow-root` from `#outer` and watch the child's top margin punch through the parent.
@@ -77,35 +84,97 @@ Margins collapse between a parent and its first child when there is no barrier b
 
 ## Challenge: bfc
 
-Create a BFC on `#parent` to contain its floated child.
+The parent should wrap around its floated child:
 
-1. Set `display` of `#parent` to `flow-root` (creates a BFC)
-2. Set `float` of `#floated` to `left`
-3. Set `width` of `#floated` to `100px` and `height` to `80px`
-4. Set `background-color` of `#parent` to `rgb(30, 41, 59)`
+1. `#floated`: floated left, `100px` wide and `80px` tall
+2. `#parent`: background `rgb(30, 41, 59)`, and `display: flow-root` so it contains the float
 
-With `flow-root`, `#parent` must grow tall enough to contain `#floated`.
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A float leaves the normal flow, so a parent with only a float in it would collapse around it.
+---
+`display: flow-root` makes the parent a block formatting context, which grows to contain its floats.
+---
+`#floated { float: left; width: 100px; height: 80px; }`
+```
 
 ```html
-<div id="parent">
-  <div id="floated">Float</div>
-  <div id="child" style="margin-top:20px;">Child</div>
+<div id="parent" style="color:white;" data-check="parent">
+  <div id="floated" style="background:#3b82f6;" data-check="floated">Float</div>
+  <div id="child" data-check="child">Child</div>
 </div>
+<p data-check="after">The paragraph after the parent.</p>
 ```
 
 ```challenge
 /* Create a BFC to contain the float */
-
 ```
 
-```test
-var parent = document.querySelector('#parent')
-var floated = document.querySelector('#floated')
-var sP = getComputedStyle(parent)
-var sF = getComputedStyle(floated)
-assert sP.display === 'flow-root'
-assert sP.backgroundColor === 'rgb(30, 41, 59)'
-assert sF.float === 'left'
-assert sF.width === '100px'
-assert parseFloat(sP.height) >= 80
+```solution
+#parent {
+  display: flow-root;
+  background-color: rgb(30, 41, 59);
+}
+
+#floated {
+  float: left;
+  width: 100px;
+  height: 80px;
+}
+```
+
+```test page
+widths: 1024
+props: display float background-color
+```
+
+## Challenge: margin_escape
+
+The heading's `24px` top margin should be space **inside** the coloured panel. Instead the margin escapes through the panel's top, and the panel starts lower with the heading at its very top.
+
+Fix it on the panel by making it a block formatting context. Don't change the heading.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A child's top margin collapses through a parent that has no border, padding or BFC of its own.
+---
+A new block formatting context contains its children's margins.
+---
+`.panel { display: flow-root; }`
+```
+
+```html
+<p data-check="before">Text before the panel.</p>
+<div class="panel" data-check="panel">
+  <h3 data-check="heading">Heading inside the panel</h3>
+  <p>Panel text.</p>
+</div>
+```
+
+```challenge
+.panel {
+  background: #e0e7ff;
+}
+
+.panel h3 {
+  margin-top: 24px;
+}
+```
+
+```solution
+.panel {
+  display: flow-root;
+  background: #e0e7ff;
+}
+
+.panel h3 {
+  margin-top: 24px;
+}
+```
+
+```test page
+widths: 1024
+props: background-color
 ```

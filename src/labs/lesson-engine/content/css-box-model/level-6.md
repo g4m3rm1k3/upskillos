@@ -62,6 +62,13 @@ The most common sizing pattern: `width: 100%` so the element fills small screens
 #body-text { color: #94a3b8; font-family: system-ui; margin: 0; font-size: clamp(14px, 2vw, 18px); }
 ```
 
+```check
+`padding: clamp(12px, 3%, 24px)` inside a container 1000px wide. How much padding?
+- [ ] 30px, 3% of 1000 :: `clamp()` never goes above its maximum, 24px here.
+- [x] 24px :: 3% of the width is 30px, above the maximum, so the maximum is used.
+- [ ] 12px :: The minimum only applies when 3% would be smaller, below 400px of width.
+```
+
 ## aspect-ratio — maintain proportions
 
 Set `aspect-ratio: 16 / 9` and the height automatically tracks the width. The old approach required a padding-top hack. Change the width and watch the height follow.
@@ -97,35 +104,88 @@ Set `aspect-ratio: 16 / 9` and the height automatically tracks the width. The ol
 
 ## Challenge: responsive sizing
 
-Apply fluid sizing to make the elements responsive.
+Make the elements fluid. The grader checks a phone (375px) and a desktop (1024px):
 
-1. Set `width: 100%` and `max-width: 500px` on `#container`
-2. Set `min-height` of `#card` to `120px`
-3. Set `padding` of `#card` to `clamp(12px, 3%, 24px)`
-4. Set `aspect-ratio` of `#video` to `16 / 9` and `width` to `100%`
+1. `#container`: full width, but never wider than `500px`
+2. `#card`: at least `120px` tall, padding `clamp(12px, 3%, 24px)`
+3. `#video`: full width, always in a `16 / 9` shape
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`width: 100%; max-width: 500px;` fills a phone and stops at 500px on a desktop.
+---
+`min-height` lets the card grow with its content but never shrink below 120px.
+---
+`aspect-ratio: 16 / 9` works out the height from the width, so the video keeps its shape at every width.
+```
 
 ```html
-<div id="container" style="width:400px;">
-  <div id="card">Card</div>
+<div id="container" style="background:#f1f5f9;" data-check="container">
+  <div id="card" style="background:#e0e7ff;" data-check="card">Card</div>
 </div>
-<div id="video">Video embed</div>
+<div id="video" style="background:#0f172a;color:white;" data-check="video">Video embed</div>
 ```
 
 ```challenge
 /* Apply sizing constraints */
-
 ```
 
-```test
-var container = document.querySelector('#container')
-var card = document.querySelector('#card')
-var video = document.querySelector('#video')
-var sC = getComputedStyle(container)
-var sCard = getComputedStyle(card)
-var sV = getComputedStyle(video)
-assert sC.maxWidth === '500px'
-assert parseFloat(sCard.minHeight) >= 120
-assert parseFloat(sCard.paddingTop) >= 12 && parseFloat(sCard.paddingTop) <= 24
-assert sV.aspectRatio === '16 / 9'
-assert sV.width !== '0px'
+```solution
+#container {
+  width: 100%;
+  max-width: 500px;
+}
+
+#card {
+  min-height: 120px;
+  padding: clamp(12px, 3%, 24px);
+}
+
+#video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+```
+
+```test page
+widths: 375 1024
+props: padding-top
+```
+
+## Challenge: fluid_heading
+
+The page heading should grow with the screen: `5vw`, but never smaller than `1.5rem` (24px) or bigger than `3rem` (48px).
+
+Use one `clamp()` so there's no media query. The grader checks it at 320px, 768px and 1280px.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`clamp(min, preferred, max)` uses the middle value while it lies between the other two.
+---
+At 320px, 5vw is 16px, below the minimum, so 24px. At 768px it is 38.4px. At 1280px it is 64px, above the maximum, so 48px.
+---
+`h1 { font-size: clamp(1.5rem, 5vw, 3rem); }`
+```
+
+```html
+<h1 data-check="heading">Learn to build for the web</h1>
+```
+
+```challenge
+h1 {
+  font-size: 2rem;
+}
+```
+
+```solution
+h1 {
+  font-size: clamp(1.5rem, 5vw, 3rem);
+}
+```
+
+```test page
+widths: 320 768 1280
+props: font-size
 ```

@@ -50,7 +50,7 @@ class Program
 }
 ```
 
-```text
+```output
 Rex is an animal
 Rex says Woof
 ```
@@ -105,7 +105,7 @@ class Program
 }
 ```
 
-```text
+```output
 Woof
 Meow
 ...
@@ -151,7 +151,7 @@ class Program
 }
 ```
 
-```text
+```output
 ... then Woof
 ```
 
@@ -197,7 +197,7 @@ class Program
 }
 ```
 
-```text
+```output
 Area: 16
 ```
 

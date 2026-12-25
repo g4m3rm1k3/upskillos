@@ -42,7 +42,7 @@ class Program
 }
 ```
 
-```text
+```output
 Alice
 100
 ```
@@ -98,7 +98,7 @@ class Program
 }
 ```
 
-```text
+```output
 10
 ```
 
@@ -134,7 +134,7 @@ namespace Program
 }
 ```
 
-```text
+```output
 5
 ```
 

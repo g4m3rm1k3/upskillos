@@ -27,6 +27,13 @@ p         { color: #94a3b8; }    /* (0,0,1) — struck through in DevTools */
 
 Right-click the element and choose "Inspect". The Styles panel shows all matching rules, most-specific first. The Computed panel shows the final, resolved value for every property.
 
+```check
+In DevTools, a declaration in the Styles panel is shown struck through. What does that tell you?
+- [ ] The declaration is invalid :: An invalid one gets a warning icon. A strike-through means it was valid but beaten.
+- [x] Another rule set the same property and won the cascade :: The panel lists every rule that matched; struck-through values lost to a more specific or later declaration.
+- [ ] The element is hidden :: Visibility has nothing to do with it; the panel shows the same thing for visible elements.
+```
+
 ## Bug 1: A Rule That Is Not Applying
 
 The most common bug. Three causes: higher specificity is overriding it, a typo makes the value invalid, or the selector doesn't match. Here `.highlight` is overridden by `#msg` — see the orange applied, not yellow.
@@ -170,13 +177,21 @@ Never edit until you understand what you are editing. Changing one rule can casc
 
 ## Challenge: debugging_scenario
 
-The HTML and CSS below have a deliberate bug: the `.message` element should be green, but something is overriding it. Fix the CSS so the element's text colour is `rgb(22, 163, 74)` (green) and `font-size` is `1rem` (16px).
+The status message should be green, `rgb(22, 163, 74)`, at `1rem`, but an older rule keeps it red and small. Find out why, then fix the CSS: add, change or remove whatever you need.
 
-You can add, change, or remove any rule — but you must use at least one selector.
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Compare specificity: `#container p` is (1,0,1). A plain `.message` rule is (0,1,0), so it loses however late it comes.
+---
+Either make the fix at least as specific, `#container .message` is (1,1,0), or remove the colour and size from the old rule if nothing else needs them.
+---
+`#container .message { color: rgb(22, 163, 74); font-size: 1rem; }`
+```
 
 ```html
 <div id="container">
-  <p class="message">Status: OK</p>
+  <p class="message" data-check="message">Status: OK</p>
 </div>
 ```
 
@@ -187,13 +202,61 @@ You can add, change, or remove any rule — but you must use at least one select
 }
 
 /* Fix the cascade so .message is green at 16px */
-
 ```
 
-```test
-var el = getComputedStyle(document.querySelector('.message'))
-assert el.color === 'rgb(22, 163, 74)'   // green wins
-assert el.color !== 'rgb(220, 38, 38)'   // the buggy red rule no longer applies
-assert el.fontSize === '16px'
-assert el.fontSize !== '14px'   // the buggy 0.875rem no longer applies
+```solution
+#container p {
+  color: rgb(220, 38, 38);
+  font-size: 0.875rem;
+}
+
+#container .message {
+  color: rgb(22, 163, 74);
+  font-size: 1rem;
+}
+```
+
+```test page
+widths: 1024
+props: color font-size
+```
+
+## Challenge: invisible_box
+
+The coloured strip under the heading doesn't show at all. The element is there in the HTML and has a background colour, but it is an empty `<div>`.
+
+Find the reason with Bug 4 above, and make the strip show as a `4px` tall, `48px` wide bar in `#6366f1`.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+An empty block has no content, so its height is 0. A background on a 0px tall element paints nothing.
+---
+Give it a size: `height: 4px;` and `width: 48px;`.
+---
+The colour is already right. Only the size was missing.
+```
+
+```html
+<h2 data-check="heading">Pricing</h2>
+<div class="accent-bar" data-check="bar"></div>
+```
+
+```challenge
+.accent-bar {
+  background-color: #6366f1;
+}
+```
+
+```solution
+.accent-bar {
+  background-color: #6366f1;
+  height: 4px;
+  width: 48px;
+}
+```
+
+```test page
+widths: 1024
+props: background-color
 ```

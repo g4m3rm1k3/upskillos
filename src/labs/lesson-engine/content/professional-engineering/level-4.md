@@ -40,23 +40,23 @@ function demonstrateAmdahl() {
 demonstrateAmdahl()
 ```
 
-```text
+```output
 Serial portion: 5% (max speedup: 20.0x)
     1 cores: 1.00x █
-    2 cores: 1.91x ██
+    2 cores: 1.90x ██
     4 cores: 3.48x ███
     8 cores: 5.93x ██████
    16 cores: 9.14x █████████
-   64 cores: 14.23x ██████████████
+   64 cores: 15.42x ███████████████
     ∞ cores: 20.00x ████████████████████
 
 Serial portion: 20% (max speedup: 5.0x)
     1 cores: 1.00x █
     2 cores: 1.67x ██
-    4 cores: 2.50x ██
-    8 cores: 3.08x ███
-   16 cores: 3.56x ████
-   64 cores: 4.26x ████
+    4 cores: 2.50x ███
+    8 cores: 3.33x ███
+   16 cores: 4.00x ████
+   64 cores: 4.71x █████
     ∞ cores: 5.00x █████
 
 Serial portion: 50% (max speedup: 2.0x)
@@ -65,6 +65,7 @@ Serial portion: 50% (max speedup: 2.0x)
     4 cores: 1.60x ██
     8 cores: 1.78x ██
    16 cores: 1.88x ██
+   64 cores: 1.97x ██
     ∞ cores: 2.00x ██
 ```
 
@@ -193,7 +194,7 @@ function demonstrateCaching() {
 demonstrateCaching()
 ```
 
-```text
+```output
 Request sequence:
   [CACHE MISS] user:1 — querying database
   [CACHE MISS] user:2 — querying database
@@ -281,7 +282,7 @@ async function demonstrateCircuitBreaker() {
 demonstrateCircuitBreaker()
 ```
 
-```text
+```output
 --- Accumulating failures ---
   call 1 failed: downstream unavailable
   call 2 failed: downstream unavailable

@@ -99,6 +99,13 @@ body { background: #0f172a; padding: 16px; font-family: system-ui; }
 
 **CS lens:** Each media query creates an additive **CSS layer** — it adds rules rather than replacing them. This is the cascade at work: the most specific (or latest) matching rule wins. Mobile-first media queries are always additive, which is why they produce less CSS than desktop-first.
 
+```check
+In a mobile-first stylesheet, which layout is written outside any media query?
+- [x] The phone layout :: The base rules serve the smallest screens; `min-width` queries add to them as the window grows.
+- [ ] The desktop layout :: That is desktop first, which overrides with `max-width` queries.
+- [ ] Neither; everything goes in queries :: The base rules always apply, so they hold the simplest layout.
+```
+
 ## Mobile-first navigation pattern
 
 Navigation on mobile: a hamburger (hidden for this demo), stacked links. On tablet+: horizontal links. On desktop+: spaced nav bar.
@@ -155,15 +162,24 @@ body { background: #0f172a; margin: 0; font-family: system-ui; padding: 0; }
 
 ## Challenge: mobile_first
 
-Add a media query that changes the layout from column to row at 640px.
+Write the layout mobile first: the sidebar above the content by default, and side by side from `640px`.
 
-1. `.layout` — default `flex-direction: column`
-2. `@media (min-width: 640px)` — `.layout` flex-direction becomes `row`
+The grader checks 375px and 1024px.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Mobile first: the rules outside any media query are the phone layout.
+---
+`.layout { flex-direction: column; }` by default.
+---
+`@media (min-width: 640px) { .layout { flex-direction: row; } }`
+```
 
 ```html
-<div class="layout">
-  <aside class="sidebar" id="sb">Sidebar</aside>
-  <main class="content" id="ct">Main Content</main>
+<div class="layout" data-check="layout">
+  <aside class="sidebar" id="sb" data-check="sidebar">Sidebar</aside>
+  <main class="content" id="ct" data-check="content">Main Content</main>
 </div>
 ```
 
@@ -181,14 +197,89 @@ body { background: #0f172a; font-family: system-ui; padding: 16px; }
 /* write the media query */
 ```
 
-```test
-var layout = getComputedStyle(document.querySelector('.layout'))
-assert layout.display === 'flex'
-var rules = Array.from(document.styleSheets[0].cssRules)
-var mediaRule = rules.find(r => r.constructor.name === 'CSSMediaRule')
-assert mediaRule !== undefined
-assert mediaRule.conditionText.includes('640')
-var innerRules = Array.from(mediaRule.cssRules)
-var layoutRule = innerRules.find(r => r.selectorText === '.layout')
-assert layoutRule !== undefined
+```solution
+body { background: #0f172a; font-family: system-ui; padding: 16px; }
+.sidebar { background: #6366f1; color: white; padding: 16px; border-radius: 8px; font-weight: 700; font-size: 14px; }
+.content { background: #1e293b; color: #e2e8f0; padding: 16px; border-radius: 8px; flex: 1; font-size: 14px; }
+
+.layout {
+  display: flex;
+  gap: 12px;
+  flex-direction: column;
+}
+
+@media (min-width: 640px) {
+  .layout {
+    flex-direction: row;
+  }
+}
+```
+
+```test page
+widths: 375 1024
+props: display
+```
+
+## Challenge: rewrite_mobile_first
+
+The navigation is written desktop first: a row by default, and a `max-width` query that stacks the links on phones. It works, but every new rule has to be undone for small screens.
+
+Rewrite it mobile first so it looks the same at both widths: stacked by default, a row from `768px`, using only `min-width`.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Swap the roles: the stacked look becomes the base rule.
+---
+Then `@media (min-width: 768px) { .nav { flex-direction: row; gap: 24px; } }`.
+---
+The grader checks that no `max-width` query is left.
+```
+
+```html
+<nav class="nav" data-check="nav">
+  <a href="#" data-check="home">Home</a>
+  <a href="#" data-check="courses">Courses</a>
+  <a href="#" data-check="about">About</a>
+</nav>
+```
+
+```challenge
+.nav {
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+  padding: 12px;
+  background: #f1f5f9;
+}
+
+@media (max-width: 767px) {
+  .nav {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+```
+
+```solution
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: #f1f5f9;
+}
+
+@media (min-width: 768px) {
+  .nav {
+    flex-direction: row;
+    gap: 24px;
+  }
+}
+```
+
+```test page
+widths: 375 1024
+props: display
+forbid: max-width
 ```

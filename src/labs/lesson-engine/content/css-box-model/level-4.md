@@ -44,6 +44,13 @@ The content is cut at the boundary. The box stays the declared size. The element
 #overlay { padding: 8px 12px; font-size: 13px; background: rgba(0,0,0,0.6); }
 ```
 
+```check
+A box has `overflow: hidden` but no `height`. Its text is long. What gets cut off?
+- [ ] Everything after the first line :: Without a height, nothing limits the box. `overflow` only acts on what goes past the box's edges.
+- [x] Nothing: the box grows to fit the text :: An auto height grows with the content, so there is no overflow to hide.
+- [ ] The text is hidden completely :: `overflow: hidden` never hides content that fits inside the box.
+```
+
 ## overflow: auto — scroll only when needed
 
 A scrollbar appears only when the content actually overflows. The most common value for scrollable panels.
@@ -95,38 +102,99 @@ Single-line text cutoff with `…`. Three properties work together: `nowrap` pre
 
 ## Challenge: overflow
 
-Style the containers so overflow is handled correctly.
+Handle the text that doesn't fit:
 
-1. Set `height` to `80px` on `#clipped` and `overflow` to `hidden`
-2. Set `height` to `80px` on `#scrollable` and `overflow-y` to `auto`
-3. On `#truncated`: set `white-space` to `nowrap`, `overflow` to `hidden`, `text-overflow` to `ellipsis`, and `width` to `150px`
+1. `#clipped`: `80px` tall, and whatever doesn't fit is cut off
+2. `#scrollable`: `80px` tall, and scrolls vertically when the text doesn't fit
+3. `#truncated`: `150px` wide, one line, cut off with an ellipsis (…)
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`overflow: hidden` clips; `overflow-y: auto` adds a scrollbar only when it's needed.
+---
+An ellipsis needs three things together: `white-space: nowrap`, `overflow: hidden` and `text-overflow: ellipsis`.
+---
+The ellipsis only appears when the box has a width the text can overflow: `width: 150px`.
+```
 
 ```html
-<div id="clipped">
-  <p>This text is longer than the box. It should be clipped at the boundary.</p>
+<div id="clipped" style="background:#f1f5f9;" data-check="clipped">
+  <p>This text is longer than the box. It should be clipped at the boundary. More words so it really overflows the eighty pixels.</p>
 </div>
-<div id="scrollable">
-  <p>This text is longer than the box. A scrollbar should appear so the user can scroll to read it all.</p>
+<div id="scrollable" style="background:#f1f5f9;" data-check="scrollable">
+  <p>This text is longer than the box. A scrollbar should appear so the user can scroll to read it all. More words so it really overflows.</p>
 </div>
-<div id="truncated">This text should be truncated with an ellipsis</div>
+<div id="truncated" data-check="truncated">This text should be truncated with an ellipsis</div>
 ```
 
 ```challenge
 /* Control overflow */
-
 ```
 
-```test
-var clipped = document.querySelector('#clipped')
-var scrollable = document.querySelector('#scrollable')
-var truncated = document.querySelector('#truncated')
-var sC = getComputedStyle(clipped)
-var sS = getComputedStyle(scrollable)
-var sT = getComputedStyle(truncated)
-assert sC.height === '80px'
-assert sC.overflow === 'hidden'
-assert sS.height === '80px'
-assert sS.overflowY === 'auto' || sS.overflowY === 'scroll'
-assert sT.textOverflow === 'ellipsis'
-assert sT.whiteSpace === 'nowrap'
+```solution
+#clipped {
+  height: 80px;
+  overflow: hidden;
+}
+
+#scrollable {
+  height: 80px;
+  overflow-y: auto;
+}
+
+#truncated {
+  width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+```
+
+```test page
+widths: 375 1024
+props: overflow-x overflow-y text-overflow white-space
+```
+
+## Challenge: two_line_summary
+
+Each course card shows a summary of at most two lines; longer summaries are cut after the second line with an ellipsis.
+
+This needs a property the lesson hasn't shown: `line-clamp`. Most browsers still need it written the older way, together with two companions (see the hints).
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+The working combination in today's browsers: `display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;`.
+---
+It also needs `overflow: hidden`, or the lines after the second still show.
+---
+All of it goes on `.summary`. The card's height then fits exactly two lines.
+```
+
+```html
+<div class="card" style="width:260px;padding:12px;border:1px solid #cbd5e1;" data-check="card">
+  <h3 style="margin:0 0 6px;">Responsive Layout</h3>
+  <p class="summary" style="margin:0;line-height:1.5;" data-check="summary">Learn how to build pages that work on every screen, from a narrow phone to a wide desktop monitor, with flexbox, grid and media queries.</p>
+</div>
+```
+
+```challenge
+.summary {
+  /* At most two lines, then an ellipsis */
+}
+```
+
+```solution
+.summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+```
+
+```test page
+widths: 1024
+props: overflow-y
 ```

@@ -50,6 +50,13 @@ By the end of this lesson you will understand WCAG contrast ratios and how to ca
 
 **CS lens:** WCAG contrast ratio is calculated from relative luminance: `(L1 + 0.05) / (L2 + 0.05)` where L1 is the lighter colour's luminance. Luminance is a non-linear function of RGB: `L = 0.2126R + 0.7152G + 0.0722B` (after gamma correction). The formula weights green heavily because the human eye is most sensitive to green wavelengths. This is why yellow (#ffff00) has very high luminance even though it "feels" bright, and dark purple feels dark despite having some red and blue channels.
 
+```check
+What contrast ratio does WCAG AA require for normal-size body text?
+- [ ] 3:1 :: 3:1 is the minimum for large text (about 24px, or 19px bold) and for UI parts like borders.
+- [x] 4.5:1 :: Normal text needs at least 4.5:1 against its background. AAA raises that to 7:1.
+- [ ] 2:1 :: Far too low; that is roughly light grey on white.
+```
+
 ## Focus indicators
 
 ```html
@@ -148,37 +155,98 @@ By the end of this lesson you will understand WCAG contrast ratios and how to ca
 
 ## Challenge: accessible_button
 
-Make a button that passes WCAG AA contrast and has a visible focus ring.
+The button fails two accessibility checks:
 
-```html
-<button id="a11y-btn">Submit Form</button>
+1. white text on `#60a5fa` has a contrast ratio of about 2.5:1, under the 4.5:1 that WCAG AA asks for. Use `#1d4ed8` (about 6.7:1).
+2. `outline: none` removes the focus ring, so keyboard users can't see where they are. Add a ring for keyboard focus only: `:focus-visible` with `outline: 2px solid #1d4ed8` and `outline-offset: 3px`.
+
+The grader presses Tab to focus the button, then compares.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Change the `background` in the main rule.
+---
+`:focus-visible` matches when the browser decides a focus ring is needed, which is keyboard focus, not a mouse click.
+---
+`#a11y-btn:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 3px; }`
 ```
 
-```challenge css
+```html
+<button id="a11y-btn" data-check="button">Submit Form</button>
+```
+
+```challenge
 #a11y-btn {
   padding: 0.6rem 1.5rem;
-  background: #1d4ed8;
   color: #ffffff;
   border: none;
   border-radius: 6px;
   font-size: 1rem;
   font-weight: 600;
-  cursor: pointer;
   outline: none;
-}
-#a11y-btn:focus-visible {
-  outline: 2px solid #1d4ed8;
-  outline-offset: 3px;
-  box-shadow: 0 0 0 5px rgb(29 78 216 / 0.25);
+  background: #60a5fa;
 }
 ```
 
-```test
-const btn = document.querySelector('#a11y-btn')
-const style = getComputedStyle(btn)
-assert style.backgroundColor !== 'transparent'
-assert style.color === 'rgb(255, 255, 255)' || style.color.includes('255, 255, 255')
-assert style.cursor === 'pointer'
-assert style.fontSize !== ''
-assert parseFloat(style.fontSize) >= 14
+```solution
+#a11y-btn {
+  padding: 0.6rem 1.5rem;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  outline: none;
+  background: #1d4ed8;
+}
+
+#a11y-btn:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 3px;
+}
+```
+
+```test page
+widths: 1024
+props: background-color outline-style outline-width outline-color outline-offset
+key: Tab
+```
+
+## Challenge: links_not_by_colour
+
+The links in the paragraph differ from the text only by colour, and someone who can't tell the two colours apart can't find them. Mark them another way as well: underline them, with the line `2px` below the text (`text-underline-offset`).
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+WCAG asks that colour is never the only way information is shown.
+---
+`text-decoration: underline` brings the line back; the starting CSS removed it.
+---
+`.prose a { text-decoration: underline; text-underline-offset: 2px; }`
+```
+
+```html
+<p class="prose" data-check="paragraph">Read the <a href="#" data-check="guide link">setup guide</a> first, then <a href="#" data-check="lesson link">start lesson one</a>.</p>
+```
+
+```challenge
+.prose a {
+  color: #1d4ed8;
+  text-decoration: none;
+}
+```
+
+```solution
+.prose a {
+  color: #1d4ed8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+```
+
+```test page
+widths: 1024
+props: text-decoration-line text-underline-offset
 ```

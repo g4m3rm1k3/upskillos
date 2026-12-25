@@ -83,6 +83,13 @@ button { padding: 0.4rem 1rem; background: #334155; color: #f1f5f9; border: none
 
 **CS lens:** This is the **single responsibility principle** applied to the browser. JavaScript's responsibility: model the state (open/closed, active/inactive, loading/loaded). CSS's responsibility: render each state. State classes (`.is-open`, `.is-hidden`, `.is-loading`) are the interface between the two. This is exactly the same principle that makes React's declarative rendering powerful — you declare what state looks like, not how to mutate the DOM step by step.
 
+```check
+Why toggle a class rather than set `panel.style.display = "none"` in JavaScript?
+- [ ] Classes are faster :: Speed isn't the point; both are instant.
+- [x] The look stays in the CSS, where it can be changed, themed and animated without touching the script :: JavaScript says which state it is in; CSS says what that state looks like.
+- [ ] `element.style` doesn't work on divs :: It works on every element; the problem is where the decision lives.
+```
+
 ## Data attributes as state
 
 ```html
@@ -177,52 +184,132 @@ button { padding: 0.4rem 1rem; background: #334155; color: #f1f5f9; border: none
 
 ## Challenge: state_toggle
 
-Toggle a visible/hidden state using only a class, not style manipulation.
+The button's script toggles the class `panel-hidden` on the panel, but nothing happens: there is no CSS for that class yet.
+
+Write the rule so the panel is gone (`display: none`) while it has the class. The script stays as it is: JavaScript changes the state, CSS decides how each state looks.
+
+The grader clicks the button, then compares.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+The style for a state belongs in a class rule, not in `element.style` from JavaScript.
+---
+`.panel.panel-hidden` matches the panel only while it has the class.
+---
+`.panel.panel-hidden { display: none; }`
+```
 
 ```html
-<button id="toggle-btn" onclick="document.getElementById('toggle-panel').classList.toggle('panel-hidden')">Toggle Panel</button>
-<div id="toggle-panel" class="panel">
+<button id="toggle-btn" data-check="button" onclick="document.getElementById('toggle-panel').classList.toggle('panel-hidden')">Toggle Panel</button>
+<div id="toggle-panel" class="panel" data-check="panel">
   <p>I can be hidden and shown via class toggle.</p>
 </div>
 ```
 
-```challenge css
+```challenge
 .panel {
   padding: 1rem;
   background: #f1f5f9;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   margin-top: 0.75rem;
-  max-height: 200px;
-  opacity: 1;
-  overflow: hidden;
-  transition: max-height 300ms ease, opacity 200ms ease;
   font-family: system-ui, sans-serif;
   font-size: 0.875rem;
 }
-.panel.panel-hidden {
-  max-height: 0;
-  opacity: 0;
-}
+
 #toggle-btn {
   padding: 0.5rem 1rem;
   background: #6366f1;
   color: white;
   border: none;
   border-radius: 6px;
-  cursor: pointer;
   font-weight: 600;
 }
 ```
 
-```test
-const panel = document.querySelector('#toggle-panel')
-const btn   = document.querySelector('#toggle-btn')
-assert !panel.classList.contains('panel-hidden')
-assert panel.style.display === '' || panel.style.display === undefined
-btn.click()
-assert panel.classList.contains('panel-hidden')
-assert panel.style.display === '' || panel.style.display === undefined
-btn.click()
-assert !panel.classList.contains('panel-hidden')
+```solution
+.panel {
+  padding: 1rem;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  margin-top: 0.75rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.875rem;
+}
+
+#toggle-btn {
+  padding: 0.5rem 1rem;
+  background: #6366f1;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.panel.panel-hidden {
+  display: none;
+}
+```
+
+```test page
+widths: 1024
+props: display
+click: button
+```
+
+## Challenge: active_tab
+
+The tabs' script sets `data-state="active"` on the clicked tab and `data-state="inactive"` on the others. Style the active tab: background `#4f46e5`, white text. Inactive tabs keep the light look.
+
+The grader clicks the second tab, then compares.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Select by the attribute's value: `.tab[data-state="active"]`.
+---
+A data attribute can hold more than two states, unlike a class that is on or off.
+---
+`.tab[data-state="active"] { background: #4f46e5; color: white; }`
+```
+
+```html
+<div role="tablist">
+  <button class="tab" data-state="active" data-check="tab 1" onclick="for (const t of this.parentNode.children) t.dataset.state = t === this ? 'active' : 'inactive'">Overview</button>
+  <button class="tab" data-state="inactive" data-check="tab 2" onclick="for (const t of this.parentNode.children) t.dataset.state = t === this ? 'active' : 'inactive'">Lessons</button>
+  <button class="tab" data-state="inactive" data-check="tab 3" onclick="for (const t of this.parentNode.children) t.dataset.state = t === this ? 'active' : 'inactive'">Reviews</button>
+</div>
+```
+
+```challenge
+.tab {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #334155;
+}
+```
+
+```solution
+.tab {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.tab[data-state="active"] {
+  background: #4f46e5;
+  color: white;
+}
+```
+
+```test page
+widths: 1024
+props: background-color color
+click: tab 2
 ```

@@ -126,6 +126,13 @@ btn.addEventListener("click", handleClick)
 
 **SE lens:** Arrow functions defined inline as `addEventListener("click", () => { ... })` cannot be removed with `removeEventListener` — you have no reference to the specific function object. For disposable one-shot handlers, the `{ once: true }` option is cleaner: `element.addEventListener("click", handler, { once: true })` — the browser removes the listener automatically after the first fire.
 
+```check
+`btn.addEventListener("click", () => log("hi"))`, and later `btn.removeEventListener("click", () => log("hi"))`. Does the click still log?
+- [x] Yes: nothing was removed :: The two arrow functions look alike but are two different function objects. `removeEventListener` only removes the exact function that was added, so keep it in a variable.
+- [ ] No: the listener is removed :: The match is by function object, not by what the code says. A new arrow function is a new object.
+- [ ] It throws an error :: Removing a listener that isn't registered is silently ignored, which is why this bug is easy to miss.
+```
+
 ## Listening for Keyboard Events
 
 `"keydown"` fires whenever any key is pressed while the element (or `document`) has focus:
@@ -175,6 +182,14 @@ Write a function `onceCounter(buttonId, displayId, limit)` that:
 
 Store the handler in a named variable so it can be passed to `removeEventListener`.
 
+```hint
+Keep the count in a variable outside the handler (`let count = 0`), so it survives between clicks.
+---
+Write the handler as a named function: `` function handleClick() { count++; display.textContent = `Count: ${count}` ... } ``, and register it with `addEventListener("click", handleClick)`.
+---
+Inside the handler, after updating the text: `if (count === limit) { button.removeEventListener("click", handleClick) }`.
+```
+
 ```challenge
 function onceCounter(buttonId, displayId, limit) {
   // TODO
@@ -192,4 +207,42 @@ b.click(); b.click()
 assert document.querySelector("#d").textContent === "Count: 3"
 b.click(); b.click()
 assert document.querySelector("#d").textContent === "Count: 3"   // stops at the limit
+```
+
+## Challenge: enter_to_submit
+
+Write `onEnter(inputId, callback)`. Whenever the user presses **Enter** in the input, call `callback` with the input's current value. Other keys must do nothing.
+
+This is how a chat box or a search field sends what you typed without a button.
+
+```hint
+Listen for `"keydown"` on the input: `input.addEventListener("keydown", event => { ... })`.
+---
+`event.key` names the key that was pressed. For the Enter key it is the string `"Enter"`.
+---
+`if (event.key === "Enter") { callback(input.value) }`. Every other key falls through without calling anything.
+```
+
+```challenge
+function onEnter(inputId, callback) {
+  // TODO
+}
+```
+
+```test
+document.body.innerHTML = '<input id="chat">'
+const sent = []
+onEnter("chat", value => sent.push(value))
+const chat = document.querySelector("#chat")
+chat.value = "hello"
+chat.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true }))
+assert sent.length === 0
+chat.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))
+assert sent.length === 1
+assert sent[0] === "hello"
+chat.value = "again"
+chat.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))
+assert sent[1] === "again"
+chat.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", bubbles: true }))
+assert sent.length === 2
 ```

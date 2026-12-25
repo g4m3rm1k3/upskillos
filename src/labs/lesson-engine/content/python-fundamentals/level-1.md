@@ -25,7 +25,7 @@ print("Line three")
 
 Three statements. Python executes statement 1, then statement 2, then statement 3. The output appears in the same order. Predict the output before you click Run — then run it to verify.
 
-```text
+```output
 Line one
 Line two
 Line three
@@ -52,6 +52,12 @@ print(10 - 4)
 print("Hi" + "!")
 ```
 
+```output
+5
+6
+Hi!
+```
+
 **Enable Debug and step through this.** Notice that Python does not print `2 + 3` literally — it evaluates the expression first, then prints the result. The evaluating happens before the printing.
 
 **CS lens:** The distinction between statements and expressions is fundamental to how all programming languages work. In Python, an expression can appear wherever a value is needed — inside a function call, on the right side of an assignment, inside another expression. This composability is what makes `print(2 + (3 * 4))` legal: `3 * 4` evaluates to `12`, then `2 + 12` evaluates to `14`, then `print(14)` runs.
@@ -72,6 +78,10 @@ Step 3: call print(14)   → prints 14
 
 This is the same order you learned in school arithmetic: parentheses first, then multiplication, then addition. Python follows those same rules.
 
+**A new atom: `=` (assignment)**
+
+`result_one = 14` does not mean "result_one equals 14." It means "bind the name `result_one` to the value `14`." The `=` in Python is the **assignment operator** — it stores a value under a name so you can use that name later. Assignment is covered fully in Level 5. For now: the right side is evaluated first, then stored under the name on the left.
+
 ```python
 result_one = 2 + 3 * 4
 result_two = (2 + 3) * 4
@@ -81,14 +91,18 @@ print(result_two)
 
 Predict both outputs before running. `result_one` follows standard precedence (multiplication before addition). `result_two` uses parentheses to force addition first.
 
-```text
+```output
 14
 20
 ```
 
-**A new atom: `=` (assignment)**
-
-`result_one = 14` does not mean "result_one equals 14." It means "bind the name `result_one` to the value `14`." The `=` in Python is the **assignment operator** — it stores a value under a name so you can use that name later. Assignment is covered fully in Level 5. For now: the right side is evaluated first, then stored under the name on the left.
+```check
+What does `print(10 / 2)` show?
+- [ ] `5` :: Close, but `/` always gives a float, even when the division comes out even.
+- [x] `5.0` :: `/` always gives a float, so 10 / 2 is 5.0.
+- [ ] `5.00` :: Python shows a float with as few digits as it needs: `5.0`, not two decimal places.
+- [ ] `10 / 2` :: Python evaluates the expression before `print()` ever sees it; the text of the code isn't printed.
+```
 
 ## Mental Simulation: You Are the Interpreter
 
@@ -121,8 +135,8 @@ Work through it:
 - Line 4: evaluate `"Area:"` → `"Area:"`, evaluate `area` → `40`. Call `print("Area:", 40)`.
 - Line 5: evaluate `2 * (width + height)` → `2 * (8 + 5)` → `2 * 13` → `26`. Call `print("Perimeter:", 26)`.
 
-```text
-Area: 8
+```output
+Area: 40
 Perimeter: 26
 ```
 
@@ -145,10 +159,44 @@ def steps_to_meters(step_count):
     pass
 ```
 
+```hint
+How many meters is one step? 800 meters for 1,000 steps.
+---
+Divide by 1,000 to get the number of thousands, then multiply by 800: `step_count / 1000 * 800`.
+---
+`return step_count / 1000 * 800`
+```
+
 ```test
 assert steps_to_meters(1000) == 800.0
 assert steps_to_meters(2000) == 1600.0
 assert steps_to_meters(500) == 400.0
 assert steps_to_meters(0) == 0.0
 assert steps_to_meters(10000) == 8000.0
+```
+
+## Challenge: fence_length
+
+A rectangular garden is `width` meters by `height` meters. The fence goes all the way round, except for a gate 1 meter wide. Write `fence_length(width, height)` that returns how many meters of fence to buy.
+
+Think about the order Python evaluates in. Going round a rectangle covers each side twice, and the gate comes off once, at the end.
+
+```challenge
+def fence_length(width, height):
+    pass
+```
+
+```hint
+The distance all the way round a rectangle is `2 * (width + height)`.
+---
+Without the parentheses, `2 * width + height` doubles only the width, because `*` happens before `+`.
+---
+`return 2 * (width + height) - 1`
+```
+
+```test
+assert fence_length(8, 5) == 25
+assert fence_length(10, 10) == 39
+assert fence_length(3, 7) == 19
+assert fence_length(1, 1) == 3
 ```

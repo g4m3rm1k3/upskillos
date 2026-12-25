@@ -53,7 +53,7 @@ print(add_years("1815", 50))
 print(add_years("1906", 100))
 ```
 
-```text
+```output
 1865
 2006
 ```
@@ -88,7 +88,7 @@ print(parse_temperature("  98.6  "))
 print(parse_temperature("37.0"))
 ```
 
-```text
+```output
 98.6
 37.0
 ```
@@ -96,6 +96,14 @@ print(parse_temperature("37.0"))
 Without `.strip()`, `float("  98.6  ")` raises `ValueError: could not convert string to float: '  98.6  '`. Python's conversion functions do not strip whitespace automatically.
 
 **SE lens:** The pattern `value = convert(raw_input.strip())` is so common it should be a reflex. Any time you receive text from outside your code (user input, files, network responses), strip and convert before trusting the value.
+
+```check
+What does `int("3.5")` give?
+- [ ] `3` :: `int()` can cut a float down, as in `int(3.5)`, but it won't read a string that has a decimal point in it.
+- [ ] `4` :: `int()` never rounds, and here it can't read the string at all.
+- [ ] `3.5` :: `int()` only ever gives whole numbers.
+- [x] A `ValueError` :: `"3.5"` isn't written as a whole number, so `int()` refuses it. `float("3.5")` works, and `int(float("3.5"))` gives 3.
+```
 
 ## Challenge: parse_coordinates
 
@@ -110,10 +118,42 @@ def parse_coordinates(coordinate_text):
     pass
 ```
 
+```hint
+`coordinate_text.split(",")` gives a list of two strings: `["51.5", "-0.1"]`.
+---
+Convert each part with `float()`: `float(parts[0])` and `float(parts[1])`, then add them.
+---
+`parts = coordinate_text.split(",")` then `return float(parts[0]) + float(parts[1])`
+```
+
 ```test
 assert parse_coordinates("51.5,-0.1") == 51.4
 assert parse_coordinates("0.0,0.0") == 0.0
 assert parse_coordinates("90.0,180.0") == 270.0
 assert round(parse_coordinates("-33.9,151.2"), 1) == 117.3
 assert parse_coordinates("10.0,-10.0") == 0.0
+```
+
+## Challenge: parse_price
+
+A shop's price box gives you text like `"  $12.50 "`: spaces around it and a dollar sign in front. Write `parse_price(text)` that returns the price as a float: `parse_price("  $12.50 ")` returns `12.5`.
+
+```challenge
+def parse_price(text):
+    pass
+```
+
+```hint
+Clean the text before converting: `float()` can't read the `$`.
+---
+`.strip()` removes the spaces; `.replace("$", "")` removes the dollar sign.
+---
+`return float(text.strip().replace("$", ""))`
+```
+
+```test
+assert parse_price("$12.50") == 12.5
+assert parse_price("  $3.99  ") == 3.99
+assert parse_price("$100") == 100.0
+assert parse_price(" $0.05") == 0.05
 ```

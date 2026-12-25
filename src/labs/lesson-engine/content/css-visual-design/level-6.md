@@ -65,6 +65,13 @@ By the end of this lesson you will understand the three-tier token model (global
 
 **CS lens:** This three-layer token architecture mirrors the separation of concerns principle. Raw tokens are data (the full palette). Semantic tokens are interpretation (what each color means). Component tokens are application (how a specific component uses it). You can change a brand color by editing one raw token; every semantic and component token updates automatically via CSS variable references.
 
+```check
+Which token name will still make sense after a rebrand from blue to green?
+- [ ] `--blue-600` used directly in the button :: Primitive names describe the colour. After the rebrand the button would read `--blue-600` and be green, or need editing everywhere.
+- [x] `--color-primary`, set to the brand's colour :: A semantic name says what the colour is for. Only its value changes.
+- [ ] `--button-color-4f46e5` :: A hex value in the name goes stale the moment the value changes.
+```
+
 ## A complete token file
 
 ```html
@@ -147,41 +154,116 @@ By the end of this lesson you will understand the three-tier token model (global
 
 ## Challenge: design_tokens
 
-Apply design tokens to a button.
+The brand colour is changing from indigo to green, `#059669`. The button's background and the link's colour both repeat the old indigo by hand, so a rebrand means finding every copy.
 
-```html
-<button id="token-btn">Primary Action</button>
+Add one token, `--brand: #059669`, on `:root`, and use it in both places. The next rebrand is then a one-line change.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Declare the token once: `:root { --brand: #059669; }`.
+---
+Replace each hard-coded colour with `var(--brand)`.
+---
+The grader also checks that `var(--brand)` appears, because a page with `#059669` written twice looks the same.
 ```
 
-```challenge css
-:root {
-  --btn-bg:      hsl(245, 80%, 55%);
-  --btn-hover:   hsl(245, 80%, 42%);
-  --btn-text:    #ffffff;
-  --btn-radius:  8px;
-  --btn-pad-v:   10px;
-  --btn-pad-h:   20px;
+```html
+<button class="btn" data-check="button">Primary Action</button>
+<a href="#" class="link" data-check="link">Learn more</a>
+```
+
+```challenge
+.btn {
+  background: #4f46e5;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
 }
-#token-btn {
+
+.link {
+  color: #4f46e5;
+  margin-left: 12px;
+}
+```
+
+```solution
+:root {
+  --brand: #059669;
+}
+
+.btn {
+  background: var(--brand);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+}
+
+.link {
+  color: var(--brand);
+  margin-left: 12px;
+}
+```
+
+```test page
+widths: 1024
+props: background-color color
+require: var(--brand)
+```
+
+## Challenge: danger_variant
+
+The button reads its colours from component tokens, `--btn-bg` and `--btn-text`. Make the "Delete" button, `.btn.danger`, red `#dc2626` by overriding only the token, not `background`.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Component tokens are set on the component and read inside it. A variant changes the token, and the rule that uses it stays the same.
+---
+`.btn.danger { --btn-bg: #dc2626; }`
+---
+The grader checks that you override `--btn-bg` and don't set the background directly.
+```
+
+```html
+<button class="btn" data-check="save">Save</button>
+<button class="btn danger" data-check="delete">Delete</button>
+```
+
+```challenge
+.btn {
+  --btn-bg: #4f46e5;
+  --btn-text: white;
   background: var(--btn-bg);
   color: var(--btn-text);
   border: none;
-  border-radius: var(--btn-radius);
-  padding: var(--btn-pad-v) var(--btn-pad-h);
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: background 150ms;
+  border-radius: 8px;
+  padding: 10px 20px;
 }
-#token-btn:hover { background: var(--btn-hover); }
 ```
 
-```test
-const btn = document.querySelector('#token-btn')
-const style = getComputedStyle(btn)
-assert style.backgroundColor !== 'transparent'
-assert style.color === 'rgb(255, 255, 255)' || style.color.includes('255, 255, 255')
-assert style.cursor === 'pointer'
-assert parseFloat(style.borderRadius) > 0
-assert style.transition.includes('background')
+```solution
+.btn {
+  --btn-bg: #4f46e5;
+  --btn-text: white;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+}
+
+.btn.danger {
+  --btn-bg: #dc2626;
+}
+```
+
+```test page
+widths: 1024
+props: background-color color
+require: --btn-bg: #dc2626
 ```

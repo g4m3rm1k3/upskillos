@@ -119,6 +119,13 @@ p {
 }
 ```
 
+```check
+Which selector matches `<p class="note intro">`?
+- [x] `.note.intro` :: Two classes written together, with no space, mean one element that has both. This paragraph has both.
+- [ ] `.note .intro` :: The space means "an `.intro` inside a `.note`": two different elements. Here both classes are on the same one.
+- [ ] `.note,intro` :: The comma makes a list: `.note`, or an `<intro>` element. It matches this paragraph through `.note`, but `intro` without a dot is a tag name.
+```
+
 ## Specificity Intro
 
 When two rules target the same element and set the same property, the one with higher **specificity** wins. Here three rules compete for the same `<p>` — the ID selector wins because ID specificity outranks class, which outranks type.
@@ -142,17 +149,28 @@ The specificity ranking: **ID > class > type**. The full specificity system is c
 
 ## Challenge: selector_types
 
-The HTML below has three elements. Write CSS so that:
-1. The `<h1>` has `color: #1d4ed8` (blue)
-2. The element with class `"card"` has `background-color: #f0f9ff`
-3. The element with id `"cta"` has `background-color: #0ea5e9` (sky blue)
+Write CSS so that:
 
-Use a type selector for the `<h1>`, a class selector for `.card`, and an ID selector for `#cta`.
+1. the `<h1>` has blue text, `#1d4ed8`
+2. the element with class `card` has the background `#f0f9ff`
+3. the element with id `cta` has the background `#0ea5e9`
+
+Use a type selector for the `<h1>`, a class selector for the card and an ID selector for the button.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A type selector is the tag name, `h1`. A class selector starts with a dot, `.card`. An ID selector starts with `#`, `#cta`.
+---
+Write three separate rules, one per element.
+---
+`h1 { color: #1d4ed8; }`, then `.card` and `#cta` each with their own `background-color`.
+```
 
 ```html
-<h1>Welcome</h1>
-<div class="card" style="padding:16px;">Card content</div>
-<button id="cta" style="padding:12px 24px;border:none;cursor:pointer;">Sign Up</button>
+<h1 data-check="heading">Welcome</h1>
+<div class="card" style="padding:16px;" data-check="card">Card content</div>
+<button id="cta" style="padding:12px 24px;border:none;cursor:pointer;" data-check="button">Sign Up</button>
 ```
 
 ```challenge
@@ -161,14 +179,68 @@ Use a type selector for the `<h1>`, a class selector for `.card`, and an ID sele
 /* .card — class selector */
 
 /* #cta — ID selector */
-
 ```
 
-```test
-var h1 = document.querySelector('h1')
-var card = document.querySelector('.card')
-var cta = document.querySelector('#cta')
-assert getComputedStyle(h1).color === 'rgb(29, 78, 216)'
-assert getComputedStyle(card).backgroundColor === 'rgb(240, 249, 255)'
-assert getComputedStyle(cta).backgroundColor === 'rgb(14, 165, 233)'
-assert getComputedStyle(card).backgroundColor !== getComputedStyle(cta).backgroundColor   // targeted independently
+```solution
+h1 {
+  color: #1d4ed8;
+}
+
+.card {
+  background-color: #f0f9ff;
+}
+
+#cta {
+  background-color: #0ea5e9;
+}
+```
+
+```test page
+widths: 1024
+props: color background-color
+```
+
+## Challenge: active_link
+
+In the navigation below, every link should be slate grey `#475569`. The link for the current page, the one with the class `active`, should be blue `#1d4ed8` and bold (`font-weight: 700`).
+
+The footer link must keep the browser's default look: only links inside the navigation change.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Reach only the navigation's links with a descendant selector: `nav a { ... }`. The footer link isn't inside `<nav>`, so it stays as it is.
+---
+Then style the current one: `nav a.active { ... }`. Written with no space, `a.active` means a link that has the class.
+---
+`nav a.active` is more specific than `nav a`, so its colour wins wherever both match.
+```
+
+```html
+<nav>
+  <a href="#" data-check="home link">Home</a>
+  <a href="#" class="active" data-check="active link">Courses</a>
+  <a href="#" data-check="about link">About</a>
+</nav>
+<footer><a href="#" data-check="footer link">Contact</a></footer>
+```
+
+```challenge
+/* Style the navigation links here */
+```
+
+```solution
+nav a {
+  color: #475569;
+}
+
+nav a.active {
+  color: #1d4ed8;
+  font-weight: 700;
+}
+```
+
+```test page
+widths: 1024
+props: color font-weight
+```

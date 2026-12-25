@@ -1,0 +1,42 @@
+{
+  "level-0.md": {
+    "Challenge: describe_person": "function describePerson(name, birthYear, role) {\n  return `${name} (${birthYear}) was a ${role}.`\n}\n",
+    "Challenge: fix_the_total": "function totalLine(price, tax) {\n  return `Total: ${price + tax}`\n}\n"
+  },
+  "level-1.md": {
+    "Challenge: clamp": "function clamp(value, minimum, maximum) {\n  if (value < minimum) {\n    return minimum\n  } else if (value > maximum) {\n    return maximum\n  } else {\n    return value\n  }\n}\n",
+    "Challenge: greet_arrow": "const greet = (name, word = \"Hello\") => `${word}, ${name}!`\n"
+  },
+  "level-2.md": {
+    "Challenge: describe_range": "function describeRange(minimum, maximum) {\n  const span = maximum - minimum\n  return `Range: ${minimum} to ${maximum}, span: ${span}`\n}\n",
+    "Challenge: block_scope_bug": "function describeTemp(celsius) {\n  let label\n  if (celsius >= 25) {\n    label = \"hot\"\n  } else if (celsius >= 10) {\n    label = \"mild\"\n  } else {\n    label = \"cold\"\n  }\n  return label\n}\n"
+  },
+  "level-3.md": {
+    "Challenge: summarise_scores": "function summariseScores(scores) {\n  const total = scores.reduce((sum, s) => sum + s, 0)\n  const average = total / scores.length\n  const passing = scores.filter(s => s >= 70).length\n  return { total: total, average: average, passing: passing }\n}\n",
+    "Challenge: fahrenheit_above": "function fahrenheitAbove(celsius, minimum) {\n  return celsius.map(c => c * 9 / 5 + 32).filter(f => f >= minimum)\n}\n"
+  },
+  "level-4.md": {
+    "Challenge: count_words": "function countWords(sentence) {\n  const counts = {}\n  for (const word of sentence.split(\" \")) {\n    if (counts[word] === undefined) {\n      counts[word] = 1\n    } else {\n      counts[word] = counts[word] + 1\n    }\n  }\n  return counts\n}\n",
+    "Challenge: total_by_category": "function totalByCategory(expenses) {\n  const totals = {}\n  for (const { category, amount } of expenses) {\n    if (totals[category] === undefined) {\n      totals[category] = 0\n    }\n    totals[category] = totals[category] + amount\n  }\n  return totals\n}\n"
+  },
+  "level-5.md": {
+    "Challenge: fizz_buzz": "function fizzBuzz(limit) {\n  const result = []\n  for (let n = 1; n <= limit; n++) {\n    if (n % 15 === 0) {\n      result.push(\"FizzBuzz\")\n    } else if (n % 3 === 0) {\n      result.push(\"Fizz\")\n    } else if (n % 5 === 0) {\n      result.push(\"Buzz\")\n    } else {\n      result.push(String(n))\n    }\n  }\n  return result\n}\n",
+    "Challenge: count_doublings": "function countDoublings(start, target) {\n  let value = start\n  let count = 0\n  while (value < target) {\n    value = value * 2\n    count++\n  }\n  return count\n}\n"
+  },
+  "level-6.md": {
+    "Challenge: make_accumulator": "function makeAccumulator(initialValue) {\n  let total = initialValue\n  return function(amount) {\n    total = total + amount\n    return total\n  }\n}\n",
+    "Challenge: once": "function once(fn) {\n  let called = false\n  let result\n  return function() {\n    if (!called) {\n      result = fn()\n      called = true\n    }\n    return result\n  }\n}\n"
+  },
+  "level-7.md": {
+    "Challenge: stack": "class Stack {\n  constructor() {\n    this.items = []\n  }\n\n  push(item) {\n    this.items.push(item)\n  }\n\n  pop() {\n    return this.items.pop()\n  }\n\n  peek() {\n    return this.items[this.items.length - 1]\n  }\n\n  get size() {\n    return this.items.length\n  }\n}\n",
+    "Challenge: shape_family": "class Shape {\n  constructor(width, height) {\n    this.width = width\n    this.height = height\n  }\n  kind() { return \"shape\" }\n  area() { return 0 }\n  describe() { return `${this.kind()} with area ${this.area()}` }\n}\n\nclass Rectangle extends Shape {\n  kind() { return \"rectangle\" }\n  area() { return this.width * this.height }\n}\n\nclass Triangle extends Shape {\n  kind() { return \"triangle\" }\n  area() { return this.width * this.height / 2 }\n}\n"
+  },
+  "level-8.md": {
+    "Challenge: retry": "async function retry(asyncOperation, maxAttempts) {\n  let lastError\n  for (let attempt = 1; attempt <= maxAttempts; attempt++) {\n    try {\n      return await asyncOperation()\n    } catch (error) {\n      lastError = error\n    }\n  }\n  throw lastError\n}\n",
+    "Challenge: total_price": "async function totalPrice(ids, getPrice) {\n  const prices = await Promise.all(ids.map(id => getPrice(id)))\n  return prices.reduce((sum, price) => sum + price, 0)\n}\n"
+  },
+  "level-9.md": {
+    "Challenge: make_registry": "function makeRegistry() {\n  const entries = {}\n  return {\n    register(name, value) { entries[name] = value },\n    lookup(name) { return entries[name] ?? null },\n  }\n}\n",
+    "Challenge: fix_the_fallback": "function readSetting(settings, name, fallback) {\n  return settings[name] ?? fallback\n}\n"
+  }
+}

@@ -56,7 +56,7 @@ class Program
 }
 ```
 
-```text
+```output
 PASS: Add positive numbers
 PASS: Add resulting in zero
 PASS: Add negative numbers
@@ -106,7 +106,7 @@ class Program
 }
 ```
 
-```text
+```output
 FAIL: Add two different numbers (expected 5, got 4)
 ```
 
@@ -145,7 +145,7 @@ class Program
 }
 ```
 
-```text
+```output
 PASS: DivideByZero throws correctly
 ```
 

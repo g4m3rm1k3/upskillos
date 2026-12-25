@@ -36,6 +36,13 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 #f { grid-column: 2 / 3; grid-row: 3 / 4; background: #0891b2; }
 ```
 
+```check
+How many columns does `grid-column: 2 / 4` cover?
+- [ ] Three: 2, 3 and 4 :: The numbers are lines, not columns. Line 4 is where it ends.
+- [x] Two :: From line 2 to line 4 are the second and third columns.
+- [ ] One :: It covers everything between the two lines, which is two columns.
+```
+
 ## span — relative placement
 
 Instead of specifying start and end lines, `span N` means "take up N tracks." `grid-column: span 2` is "start wherever auto-flow puts me, span 2 columns."
@@ -100,19 +107,29 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 ## Challenge: grid_placement
 
-Place the items explicitly in a 3-column grid.
+Place the four items in the 3-column grid by line numbers:
 
-1. `#header` — `grid-column: 1 / -1` (full width)
-2. `#sidebar` — `grid-column: 1 / 2`, `grid-row: 2 / 3`
-3. `#main` — `grid-column: 2 / 4`, `grid-row: 2 / 3`
-4. `#footer` — `grid-column: 1 / -1` (full width)
+1. `#header`: the whole first row
+2. `#sidebar`: column 1 of the second row
+3. `#main`: columns 2 and 3 of the second row
+4. `#footer`: the whole third row
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Lines are numbered from 1 at the left edge. Three columns have lines 1 to 4.
+---
+`grid-column: 1 / -1` runs from the first line to the last: the full width.
+---
+`#main { grid-column: 2 / 4; grid-row: 2 / 3; }`
+```
 
 ```html
-<div class="grid" style="display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:60px 120px 40px;gap:8px;background:#1e293b;padding:10px;border-radius:10px;">
-  <div id="header" style="background:#1e1b4b;color:white;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-weight:700;">Header</div>
-  <div id="sidebar" style="background:#7c3aed;color:white;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-weight:600;">Sidebar</div>
-  <div id="main" style="background:#059669;color:white;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-weight:600;">Main</div>
-  <div id="footer" style="background:#0f172a;color:#64748b;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-size:13px;">Footer</div>
+<div class="grid" style="display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:60px 120px 40px;gap:8px;background:#1e293b;padding:10px;border-radius:10px;" data-check="grid">
+  <div id="header" style="background:#1e1b4b;color:white;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-weight:600;" data-check="header">Header</div>
+  <div id="sidebar" style="background:#7c3aed;color:white;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-weight:600;" data-check="sidebar">Sidebar</div>
+  <div id="main" style="background:#059669;color:white;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-weight:600;" data-check="main">Main</div>
+  <div id="footer" style="background:#0f172a;color:white;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-weight:600;" data-check="footer">Footer</div>
 </div>
 ```
 
@@ -134,13 +151,100 @@ Place the items explicitly in a 3-column grid.
 }
 ```
 
-```test
-var h  = getComputedStyle(document.querySelector('#header'))
-var sb = getComputedStyle(document.querySelector('#sidebar'))
-var m  = getComputedStyle(document.querySelector('#main'))
-var f  = getComputedStyle(document.querySelector('#footer'))
-assert h.gridColumnStart === '1' && (h.gridColumnEnd === '-1' || h.gridColumnEnd === '4')
-assert sb.gridColumnStart === '1' && sb.gridColumnEnd === '2'
-assert m.gridColumnStart === '2' && m.gridColumnEnd === '4'
-assert f.gridColumnStart === '1' && (f.gridColumnEnd === '-1' || f.gridColumnEnd === '4')
+```solution
+#header {
+  grid-column: 1 / -1;
+}
+
+#sidebar {
+  grid-column: 1 / 2;
+  grid-row: 2 / 3;
+}
+
+#main {
+  grid-column: 2 / 4;
+  grid-row: 2 / 3;
+}
+
+#footer {
+  grid-column: 1 / -1;
+}
+```
+
+```test page
+widths: 1024
+props: display
+```
+
+## Challenge: featured_tile
+
+In the 4-column grid of tiles, the first tile is featured: twice as wide and twice as tall as the others, wherever it lands. The other tiles flow around it.
+
+Use `span`, not line numbers.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`span 2` means "cover two tracks from wherever you are placed".
+---
+`.featured { grid-column: span 2; grid-row: span 2; }`
+---
+The grid already has `grid-auto-rows: 80px`, so two rows are 80 + gap + 80.
+```
+
+```html
+<div class="tiles" data-check="tiles">
+  <div class="tile featured" data-check="featured">Featured</div>
+  <div class="tile" data-check="tile 1">1</div>
+  <div class="tile" data-check="tile 2">2</div>
+  <div class="tile" data-check="tile 3">3</div>
+  <div class="tile" data-check="tile 4">4</div>
+  <div class="tile" data-check="tile 5">5</div>
+  <div class="tile" data-check="tile 6">6</div>
+</div>
+```
+
+```challenge
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 80px;
+  gap: 8px;
+}
+
+.tile {
+  background: #e0e7ff;
+  padding: 8px;
+}
+
+.featured {
+  background: #6366f1;
+  color: white;
+}
+```
+
+```solution
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 80px;
+  gap: 8px;
+}
+
+.tile {
+  background: #e0e7ff;
+  padding: 8px;
+}
+
+.featured {
+  grid-column: span 2;
+  grid-row: span 2;
+  background: #6366f1;
+  color: white;
+}
+```
+
+```test page
+widths: 1024
+props: display
 ```

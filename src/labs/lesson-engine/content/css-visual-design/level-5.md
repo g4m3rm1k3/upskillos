@@ -123,6 +123,13 @@ body { background: var(--bg-base); }
 .demo-main p  { margin: 0; color: var(--subtext); font-size: 0.875rem; }
 ```
 
+```check
+A site uses only `@media (prefers-color-scheme: dark)`. A learner wants dark mode on the site but light mode everywhere else on their computer. Can they have it?
+- [ ] Yes, the media query has a switch :: The media query only reads the operating system's setting.
+- [x] Not without a toggle on the site :: That needs the attribute pattern: a button sets `data-theme`, and the site's tokens follow it, defaulting to the system setting.
+- [ ] Yes, with browser zoom :: Zoom changes size, not colour scheme.
+```
+
 ## Dark mode pitfalls
 
 ```html
@@ -161,53 +168,149 @@ body { background: var(--bg-base); }
 
 ## Challenge: dark_mode_card
 
-Create a card that has light and dark mode variants using custom properties.
+Both cards share one set of rules. The second sits inside `data-theme="dark"` and should come out dark, by redefining the colour tokens there:
+
+| token | light | dark |
+|---|---|---|
+| `--mc-bg` | `#ffffff` | `#1e293b` |
+| `--mc-text` | `#0f172a` | `#f1f5f9` |
+| `--mc-subtext` | `#475569` | `#94a3b8` |
+| `--mc-border` | `#e2e8f0` | `#334155` |
+
+The card rules already use the tokens; the light values are set.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Custom properties inherit, so redefining them on an ancestor changes everything inside it.
+---
+`[data-theme="dark"] { --mc-bg: #1e293b; ... }`
+---
+Write all four tokens in that rule; the card rules stay as they are.
+```
 
 ```html
-<div id="mode-card">
-  <h3 class="mc-title">Themed Card</h3>
-  <p class="mc-body">This card adapts to light and dark mode.</p>
+<div class="mode-card" data-check="light card">
+  <h3 class="mc-title" data-check="light title">Themed Card</h3>
+  <p class="mc-body" data-check="light body">This card adapts to light and dark mode.</p>
+</div>
+<div data-theme="dark" style="background:#0f172a;padding:8px;">
+  <div class="mode-card" data-check="dark card">
+    <h3 class="mc-title" data-check="dark title">Themed Card</h3>
+    <p class="mc-body" data-check="dark body">This card adapts to light and dark mode.</p>
+  </div>
 </div>
 ```
 
-```challenge css
+```challenge
 :root {
   --mc-bg: #ffffff;
   --mc-text: #0f172a;
   --mc-subtext: #475569;
   --mc-border: #e2e8f0;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --mc-bg: #1e293b;
-    --mc-text: #f1f5f9;
-    --mc-subtext: #94a3b8;
-    --mc-border: #334155;
-  }
-}
-#mode-card {
-  background: var(--mc-bg);
-  border: 1px solid var(--mc-border);
+
+.mode-card {
   border-radius: 10px;
   padding: 1.5rem;
+  margin: 8px;
   max-width: 320px;
   font-family: system-ui, sans-serif;
 }
-.mc-title { margin: 0 0 0.5rem; color: var(--mc-text); font-size: 1.1rem; font-weight: 700; }
-.mc-body  { margin: 0; color: var(--mc-subtext); font-size: 0.9rem; }
+
+.mc-title { margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 700; }
+.mc-body  { margin: 0; font-size: 0.9rem; }
+
+.mode-card {
+  background: var(--mc-bg);
+  border: 1px solid var(--mc-border);
+}
+
+.mc-title { color: var(--mc-text); }
+.mc-body  { color: var(--mc-subtext); }
 ```
 
-```test
-const card = document.querySelector('#mode-card')
-const style = getComputedStyle(card)
-assert style.backgroundColor !== 'transparent'
-assert style.borderRadius !== '0px'
-const title = document.querySelector('.mc-title')
-const body  = document.querySelector('.mc-body')
-assert getComputedStyle(title).color !== getComputedStyle(body).color
-assert parseInt(getComputedStyle(title).fontWeight) >= 600
-const titleSize = parseFloat(getComputedStyle(title).fontSize)
-const bodySize  = parseFloat(getComputedStyle(body).fontSize)
-assert titleSize > bodySize
-assert getComputedStyle(card).borderRadius !== '0px'
+```solution
+:root {
+  --mc-bg: #ffffff;
+  --mc-text: #0f172a;
+  --mc-subtext: #475569;
+  --mc-border: #e2e8f0;
+}
+
+.mode-card {
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin: 8px;
+  max-width: 320px;
+  font-family: system-ui, sans-serif;
+}
+
+.mc-title { margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 700; }
+.mc-body  { margin: 0; font-size: 0.9rem; }
+
+.mode-card {
+  background: var(--mc-bg);
+  border: 1px solid var(--mc-border);
+}
+
+.mc-title { color: var(--mc-text); }
+.mc-body  { color: var(--mc-subtext); }
+
+[data-theme="dark"] {
+  --mc-bg: #1e293b;
+  --mc-text: #f1f5f9;
+  --mc-subtext: #94a3b8;
+  --mc-border: #334155;
+}
+```
+
+```test page
+widths: 1024
+props: background-color color border-top-color
+```
+
+## Challenge: soft_dark
+
+The dark panel uses pure black `#000000` with pure white text, which glares, and a shadow that is invisible on black.
+
+Soften it the way the lesson's pitfalls section describes: background `#0f172a`, text `#e2e8f0`, and replace the shadow with a `1px solid #334155` border.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Pure white on pure black is the highest contrast possible, and long text in it is tiring to read.
+---
+Shadows are dark; on a dark background they disappear. A light border separates the panel instead.
+---
+`.panel { background: #0f172a; color: #e2e8f0; border: 1px solid #334155; box-shadow: none; }`
+```
+
+```html
+<div style="background:#020617;padding:16px;"><div class="panel" data-check="panel">Dark panel with long text that someone reads for a while.</div></div>
+```
+
+```challenge
+.panel {
+  background: #000000;
+  color: #ffffff;
+  padding: 16px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 0.3);
+}
+```
+
+```solution
+.panel {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+}
+```
+
+```test page
+widths: 1024
+props: background-color color border-top-color border-top-width box-shadow
 ```

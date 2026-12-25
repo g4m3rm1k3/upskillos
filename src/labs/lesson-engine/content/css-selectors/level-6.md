@@ -73,6 +73,13 @@ article { background: #1e293b; padding: 24px; border-radius: 8px; max-width: 500
 #article-text::first-line { color: #e2e8f0; font-weight: 500; }
 ```
 
+```check
+You write `img::before { content: "Photo"; }`. What appears?
+- [ ] "Photo" before the image :: `::before` goes inside the element, before its content, and an `<img>` has no content box to put it in.
+- [x] Nothing :: An `<img>` is a replaced element: the image replaces its content, so `::before` and `::after` aren't drawn.
+- [ ] "Photo" in place of the image :: Generated content never replaces the element itself.
+```
+
 ## ::placeholder and ::selection
 
 Customise placeholder text and the colour users see when they highlight text.
@@ -104,33 +111,89 @@ input::placeholder { color: #475569; font-style: italic; }
 
 ## Challenge: pseudo-elements
 
-Style the HTML below using `::before` and `::placeholder`.
+Style the badge and the search box with pseudo-elements:
 
-1. Set `color` of `.badge` to `rgb(251, 191, 36)`
-2. Set `font-weight` of `.badge` to `700`
-3. Use `::before` on `.badge` to insert any non-empty string (`"★ "`, `"● "`, etc.)
-4. Set `color` of `input::placeholder` to `rgb(71, 85, 105)`
-5. Set `font-style` of `input::placeholder` to `italic`
+1. `.badge`: colour `rgb(251, 191, 36)`, bold (`700`)
+2. before the badge's text, insert a star and a space, `"★ "`, with `::before`
+3. the input's placeholder text: colour `rgb(71, 85, 105)`, italic
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`::before` needs a `content` property, or nothing is drawn: `.badge::before { content: "★ "; }`.
+---
+The placeholder has its own pseudo-element: `input::placeholder { ... }`.
+---
+The star inherits the badge's colour and weight, so it needs nothing else.
+```
 
 ```html
-<span class="badge" id="badge">Pro</span>
-<input id="inp" type="text" placeholder="Search...">
+<span class="badge" data-check="badge">Pro</span>
+<input type="text" placeholder="Search..." data-check="search">
 ```
 
 ```challenge
 /* Use pseudo-elements */
-
 ```
 
-```test
-var badge = document.querySelector('#badge')
-var inp = document.querySelector('#inp')
-var sBadge = getComputedStyle(badge)
-var sBefore = getComputedStyle(badge, '::before')
-var sPlaceholder = getComputedStyle(inp, '::placeholder')
-assert sBadge.color === 'rgb(251, 191, 36)'
-assert sBadge.fontWeight === '700'
-assert sBefore.content !== 'none' && sBefore.content !== ''
-assert sPlaceholder.color === 'rgb(71, 85, 105)'
-assert sPlaceholder.fontStyle === 'italic'
+```solution
+.badge {
+  color: rgb(251, 191, 36);
+  font-weight: 700;
+}
+
+.badge::before {
+  content: "★ ";
+}
+
+input::placeholder {
+  color: rgb(71, 85, 105);
+  font-style: italic;
+}
+```
+
+```test page
+widths: 1024
+props: color font-weight content::before color::placeholder font-style::placeholder
+```
+
+## Challenge: required_marker
+
+Labels of required fields have the class `required`. After their text, add a red asterisk with a space before it, `" *"`, in `#dc2626`, without touching the HTML.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Text after an element's content is `::after`: `.required::after { content: " *"; }`.
+---
+The generated text can have its own colour: `color: #dc2626` inside the same rule.
+---
+The other label has no class, so it gets no asterisk.
+```
+
+```html
+<label class="required" data-check="email label">Email</label>
+<label data-check="nickname label">Nickname</label>
+```
+
+```challenge
+label {
+  display: block;
+}
+```
+
+```solution
+label {
+  display: block;
+}
+
+.required::after {
+  content: " *";
+  color: #dc2626;
+}
+```
+
+```test page
+widths: 1024
+props: content::after color::after
 ```

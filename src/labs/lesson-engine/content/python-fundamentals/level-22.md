@@ -23,7 +23,7 @@ print(person[0])
 print(len(rgb_colour))
 ```
 
-```text
+```output
 (51.5074, -0.1278)
 Ada Lovelace
 3
@@ -60,7 +60,7 @@ city_name, latitude, longitude = location
 print(f"{city_name}: {latitude}, {longitude}")
 ```
 
-```text
+```output
 Cape Town: -33.9, 18.4
 ```
 
@@ -86,7 +86,7 @@ print(scores)
 print(employee)
 ```
 
-```text
+```output
 [88, 92, 75, 95]
 ('Ada', 35, 'Engineer')
 ```
@@ -108,11 +108,22 @@ avg, low, high = statistics([88, 92, 75, 95, 83])
 print(f"Average: {avg:.1f}, Low: {low}, High: {high}")
 ```
 
-```text
+```output
 Average: 86.6, Low: 75, High: 95
 ```
 
 `sum(iterable)` — returns the sum of all elements. The tuple `(average, min, max)` is created automatically by the comma in `return average, min(...), max(...)`.
+
+```check
+What happens here?
+
+    point = (3, 4)
+    point[0] = 5
+
+- [ ] `point` becomes `(5, 4)` :: That works for a list. A tuple can't be changed after it's made.
+- [x] A `TypeError` :: Tuples are immutable, so assigning to an element fails. Make a new tuple instead: `point = (5, point[1])`.
+- [ ] Python silently ignores it :: Python never ignores a failed assignment; it raises an error.
+```
 
 ## Challenge: parse_rgb
 
@@ -128,10 +139,42 @@ def parse_rgb(hex_colour):
     pass
 ```
 
+```hint
+Each colour is two characters: red is `hex_colour[1:3]`, green `[3:5]`, blue `[5:7]`.
+---
+`int(part, 16)` reads a pair as a hexadecimal number.
+---
+`return (int(hex_colour[1:3], 16), int(hex_colour[3:5], 16), int(hex_colour[5:7], 16))`
+```
+
 ```test
 assert parse_rgb("#FF0000") == (255, 0, 0)
 assert parse_rgb("#00FF00") == (0, 255, 0)
 assert parse_rgb("#0000FF") == (0, 0, 255)
 assert parse_rgb("#FF8000") == (255, 128, 0)
 assert parse_rgb("#000000") == (0, 0, 0)
+```
+
+## Challenge: closest_point
+
+Write `closest_point(points)` that returns the point nearest to `(0, 0)` from a list of `(x, y)` tuples. Distance from the origin grows with `x * x + y * y`, so you can compare that without a square root.
+
+```challenge
+def closest_point(points):
+    pass
+```
+
+```hint
+Unpack each point in the loop itself: `for x, y in points:`.
+---
+Keep the best point and its distance. Start with the first point: `best = points[0]`.
+---
+For each `(x, y)`: if `x * x + y * y` is less than `best[0] * best[0] + best[1] * best[1]`, set `best = (x, y)`. Return `best`.
+```
+
+```test
+assert closest_point([(3, 4), (1, 1), (5, 0)]) == (1, 1)
+assert closest_point([(0, 2)]) == (0, 2)
+assert closest_point([(-1, -1), (2, 2)]) == (-1, -1)
+assert closest_point([(3, 0), (0, 3), (1, 2)]) == (1, 2)
 ```

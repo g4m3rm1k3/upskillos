@@ -76,6 +76,13 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 `y` values above 1 or below 0 create overshoot — the element moves past its target then springs back. This is what makes animations feel physical rather than mechanical. The "bounce" and "anticipate" effects are pure `cubic-bezier()`, no JavaScript.
 
+```check
+What does `animation-fill-mode: both` do for a card that drops in after a delay?
+- [x] It shows the first keyframe during the delay and keeps the last one after the end :: Without it the card would sit in its final place during the delay, then jump up and drop.
+- [ ] It runs the animation forwards and then backwards :: That is `animation-direction: alternate`.
+- [ ] It repeats the animation twice :: That is `animation-iteration-count: 2`.
+```
+
 ## steps() — discrete animation
 
 `steps(n, end)` divides the animation into `n` equal discrete jumps with no interpolation. Perfect for sprite sheets, typewriter effects, and any animation that should not look smooth.
@@ -127,13 +134,25 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 ## Challenge: easing
 
-Add an animation with a custom cubic-bezier easing.
+Drop the card in with a little overshoot:
 
-1. `@keyframes drop` — `from { transform: translateY(-30px); opacity: 0; }` to `to { transform: translateY(0); opacity: 1; }`
-2. `.card` — `animation: drop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both`
+1. `@keyframes drop`: from `translateY(-30px)` and transparent, to its place (`translateY(0)`) and opaque
+2. `.card`: `drop` over `600ms` with `cubic-bezier(0.34, 1.56, 0.64, 1)`, keeping the first frame before it starts and the last after it ends (`both`)
+
+The grader samples the drop at the start and halfway through; the easing decides where the card is at the halfway point.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A `y` value above 1 in `cubic-bezier()` (here `1.56`) makes the motion overshoot and settle back.
+---
+`@keyframes drop { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }`
+---
+`animation: drop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;`
+```
 
 ```html
-<div class="card" id="drop-card">
+<div class="card" id="drop-card" data-check="card">
   <div style="font-size:1.5rem;">🎯</div>
   <div style="color:#e2e8f0; font-weight:700; margin-top:8px; font-size:14px;">Drop in</div>
 </div>
@@ -155,13 +174,69 @@ body { background: #0f172a; padding: 40px; font-family: system-ui; display: flex
 }
 ```
 
-```test
-var card = getComputedStyle(document.querySelector('.card'))
-assert card.animationName === 'drop'
-assert card.animationDuration === '600ms'
-var rules = Array.from(document.styleSheets[0].cssRules)
-var hasKeyframe = rules.some(r => r.constructor.name === 'CSSKeyframesRule')
-assert hasKeyframe
-var cssText = rules.map(r => r.cssText || '').join(' ')
-assert cssText.includes('cubic-bezier')
+```solution
+body { background: #0f172a; padding: 40px; font-family: system-ui; display: flex; justify-content: center; }
+
+@keyframes drop {
+  from { transform: translateY(-30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.card {
+  background: #1e293b;
+  padding: 24px 32px;
+  border-radius: 12px;
+  text-align: center;
+  animation: drop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+```
+
+```test page
+widths: 1024
+props: animation-name animation-duration animation-fill-mode opacity@0% transform@0% transform@50%
+```
+
+## Challenge: caret_blink
+
+The text cursor blinks: visible for the first half of each second, hidden for the second half, with **no fading** in between.
+
+1. `@keyframes blink`: `50%` is `opacity: 0` (0% and 100% are the caret's own opacity, 1)
+2. `.caret`: `blink`, `1s`, `step-end`, forever
+
+The grader samples the blink at a quarter and three quarters of the way through.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`step-end` holds each keyframe's value until the next one, then jumps.
+---
+With the default `ease`, a quarter of the way through the caret would already be half faded.
+---
+`@keyframes blink { 50% { opacity: 0; } }` and `.caret { animation: blink 1s step-end infinite; }`
+```
+
+```html
+<p style="font-family:monospace;font-size:20px;">npm run dev<span class="caret" data-check="caret">▌</span></p>
+```
+
+```challenge
+.caret {
+  color: #6366f1;
+}
+```
+
+```solution
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.caret {
+  color: #6366f1;
+  animation: blink 1s step-end infinite;
+}
+```
+
+```test page
+widths: 1024
+props: animation-name animation-duration animation-iteration-count opacity@25% opacity@75%
 ```

@@ -109,6 +109,13 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 **CS lens:** `@keyframes` defines a **timeline** — a function from `[0, 1]` to property values, interpolated by the easing function. The browser calculates the value at each frame by interpolating between the adjacent keyframes. `steps(n, end)` is a special easing that jumps in `n` discrete steps — used for sprite sheet animations and typewriter effects.
 
+```check
+In `animation: spin 1s linear infinite`, which part says how many times it runs?
+- [ ] `1s` :: That is the duration of one run.
+- [ ] `linear` :: That is the easing: how speed changes within a run.
+- [x] `infinite` :: The iteration count; a number such as `3` would stop after three runs.
+```
+
 ## animation shorthand breakdown
 
 Each animation sub-property in detail:
@@ -145,19 +152,32 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 ## Challenge: keyframe_spin
 
-Create a spinning loader animation.
+Make a spinning loader:
 
-1. `@keyframes spin` — `from { transform: rotate(0deg) }` to `to { transform: rotate(360deg) }`
-2. `.loader` — `animation: spin 1s linear infinite`
+1. `@keyframes spin`: from `rotate(0deg)` to `rotate(360deg)`
+2. `.loader`: runs `spin` for `1s`, at a constant speed (`linear`), forever
+
+The grader checks the animation's settings and samples the spin halfway through: the loader should be upside down.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`
+---
+`animation: spin 1s linear infinite;`: name, duration, easing, how many times.
+---
+`linear` matters for a spinner: the default `ease` speeds up and slows down every turn.
+```
 
 ```html
 <div class="loader-wrap">
-  <div class="loader" id="spin-loader"></div>
+  <div class="loader" id="spin-loader" data-check="loader"></div>
 </div>
 ```
 
 ```challenge
 body { background: #0f172a; padding: 40px; font-family: system-ui; display: flex; align-items: center; justify-content: center; min-height: 200px; }
+
 .loader-wrap { display: flex; align-items: center; justify-content: center; }
 
 @keyframes spin {
@@ -174,12 +194,72 @@ body { background: #0f172a; padding: 40px; font-family: system-ui; display: flex
 }
 ```
 
-```test
-var loader = getComputedStyle(document.querySelector('.loader'))
-assert loader.animationName === 'spin'
-assert loader.animationDuration === '1s'
-assert loader.animationIterationCount === 'infinite'
-var rules = Array.from(document.styleSheets[0].cssRules)
-var hasKeyframe = rules.some(r => r.constructor.name === 'CSSKeyframesRule')
-assert hasKeyframe
+```solution
+body { background: #0f172a; padding: 40px; font-family: system-ui; display: flex; align-items: center; justify-content: center; min-height: 200px; }
+
+.loader-wrap { display: flex; align-items: center; justify-content: center; }
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.loader {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #334155;
+  border-top-color: #6366f1;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+```
+
+```test page
+widths: 1024
+props: animation-name animation-duration animation-timing-function animation-iteration-count transform@50%
+```
+
+## Challenge: bounce
+
+The arrow bounces to invite a scroll: `0%` and `100%` at rest, `50%` raised `20px` (`translateY(-20px)`). The animation is named `bounce`, takes `800ms`, uses `ease-in-out`, and repeats forever.
+
+The grader samples the bounce at the start, a quarter of the way and halfway through.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Several percentages can share one keyframe: `0%, 100% { transform: translateY(0); }`.
+---
+`50% { transform: translateY(-20px); }`
+---
+`.arrow { animation: bounce 800ms ease-in-out infinite; }`
+```
+
+```html
+<div style="padding:40px;text-align:center;"><span class="arrow" data-check="arrow">↓</span></div>
+```
+
+```challenge
+.arrow {
+  display: inline-block;
+  font-size: 2rem;
+}
+```
+
+```solution
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+.arrow {
+  display: inline-block;
+  font-size: 2rem;
+  animation: bounce 800ms ease-in-out infinite;
+}
+```
+
+```test page
+widths: 1024
+props: animation-name animation-duration animation-iteration-count transform@0% transform@25% transform@50%
 ```

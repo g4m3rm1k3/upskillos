@@ -31,7 +31,7 @@ class Program
 }
 ```
 
-```text
+```output
 42
 ```
 
@@ -70,7 +70,7 @@ class Program
 }
 ```
 
-```text
+```output
 Starting
 Calculation started, not finished yet
 Result: 42
@@ -111,7 +111,7 @@ class Program
 }
 ```
 
-```text
+```output
 25
 ```
 

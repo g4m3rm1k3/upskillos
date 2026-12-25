@@ -25,7 +25,7 @@ print(person["birth_year"])
 print(len(person))
 ```
 
-```text
+```output
 Ada Lovelace
 1815
 3
@@ -49,7 +49,7 @@ del config["debug"]
 print(config)
 ```
 
-```text
+```output
 {'port': 9090, 'host': 'localhost'}
 ```
 
@@ -72,7 +72,7 @@ print(language)
 print(missing)
 ```
 
-```text
+```output
 dark
 English
 None
@@ -92,7 +92,7 @@ for name, score in scores.items():
     print(f"{name}: {score}")
 ```
 
-```text
+```output
 ['Alice', 'Bob', 'Charlie']
 [92, 87, 95]
 Alice: 92
@@ -113,7 +113,7 @@ print("France" in capitals)
 print("Spain" in capitals)
 ```
 
-```text
+```output
 True
 False
 ```
@@ -135,13 +135,20 @@ for word in text.split():
 print(word_counts)
 ```
 
-```text
+```output
 {'the': 3, 'cat': 2, 'sat': 1, 'on': 1, 'mat': 1}
 ```
 
 This is the **frequency count pattern** — one of the most common uses of dictionaries. Count how many times each unique value appears.
 
 **Enable Debug and step through this.** Watch the dictionary grow as each word is processed.
+
+```check
+`stock = {"apples": 3}`. What does `stock.get("pears")` give?
+- [ ] A `KeyError` :: That's what `stock["pears"]` does. `.get()` exists so a missing key doesn't stop the program.
+- [x] `None` :: `.get()` returns `None` for a missing key, or the default you pass: `stock.get("pears", 0)` gives 0.
+- [ ] `0` :: Only if you ask for it: `stock.get("pears", 0)`. Without a default it gives `None`.
+```
 
 ## Challenge: word_frequency
 
@@ -156,9 +163,41 @@ def word_frequency(sentence):
     pass
 ```
 
+```hint
+Start with an empty dictionary and go through `sentence.split()` one word at a time.
+---
+`counts.get(word, 0) + 1` is the new count, whether or not the word was seen before.
+---
+`counts = {}`, `for word in sentence.split(): counts[word] = counts.get(word, 0) + 1`, then `return counts`.
+```
+
 ```test
 assert word_frequency("the cat sat on the mat") == {"the": 2, "cat": 1, "sat": 1, "on": 1, "mat": 1}
 assert word_frequency("hello hello hello") == {"hello": 3}
 assert word_frequency("one") == {"one": 1}
 assert word_frequency("a b a b a") == {"a": 3, "b": 2}
+```
+
+## Challenge: group_by_length
+
+Write `group_by_length(words)` that returns a dictionary from word length to the list of words of that length, in the order they appear: `["a", "bb", "cc", "d"]` gives `{1: ["a", "d"], 2: ["bb", "cc"]}`.
+
+```challenge
+def group_by_length(words):
+    pass
+```
+
+```hint
+The key is `len(word)`. The value is a list you add to.
+---
+The first time a length appears there is no list yet: `if length not in groups: groups[length] = []`.
+---
+Then `groups[length].append(word)`. Return `groups` at the end.
+```
+
+```test
+assert group_by_length(["a", "bb", "cc", "d"]) == {1: ["a", "d"], 2: ["bb", "cc"]}
+assert group_by_length([]) == {}
+assert group_by_length(["hey"]) == {3: ["hey"]}
+assert group_by_length(["to", "be", "or", "not"]) == {2: ["to", "be", "or"], 3: ["not"]}
 ```

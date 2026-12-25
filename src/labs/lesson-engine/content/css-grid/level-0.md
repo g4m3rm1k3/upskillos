@@ -87,6 +87,13 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 `200px` — fixed column. `1fr` — fraction of remaining space. `auto` — sized to content. `2fr` — gets twice as much space as `1fr` tracks.
 
+```check
+A grid has `grid-template-columns: 1fr 1fr 1fr` and 7 items. How many rows does it get?
+- [ ] One, with 7 columns :: The columns are fixed at three; extra items start new rows.
+- [x] Three; the last row has one item :: Items fill a row of three, then wrap: 3 + 3 + 1.
+- [ ] Two; the seventh item is hidden :: Grid creates rows as needed (the implicit grid); nothing is hidden.
+```
+
 ## grid-template-rows — defining row tracks
 
 Row tracks work the same way as column tracks. When you don't define rows, the grid creates **implicit rows** automatically as items flow in.
@@ -138,18 +145,26 @@ Rows 1-3 are explicit (80px, 120px, auto). Row 4+ are implicit — sized by `gri
 
 ## Challenge: grid_container
 
-Create a 3-column grid with equal columns and a 16px gap.
+Lay out the six cells in three equal columns with a `16px` gap.
 
-1. `.grid` — `display: grid`, `grid-template-columns: 1fr 1fr 1fr`, `gap: 16px`
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`display: grid` on the container, then define its columns.
+---
+`grid-template-columns: 1fr 1fr 1fr` makes three columns that share the width equally.
+---
+`gap: 16px` sets the space between both rows and columns.
+```
 
 ```html
-<div class="grid">
-  <div class="cell" id="c1">1</div>
-  <div class="cell" id="c2">2</div>
-  <div class="cell" id="c3">3</div>
-  <div class="cell" id="c4">4</div>
-  <div class="cell" id="c5">5</div>
-  <div class="cell" id="c6">6</div>
+<div class="grid" data-check="grid">
+  <div class="cell" data-check="cell 1">1</div>
+  <div class="cell" data-check="cell 2">2</div>
+  <div class="cell" data-check="cell 3">3</div>
+  <div class="cell" data-check="cell 4">4</div>
+  <div class="cell" data-check="cell 5">5</div>
+  <div class="cell" data-check="cell 6">6</div>
 </div>
 ```
 
@@ -169,11 +184,80 @@ Create a 3-column grid with equal columns and a 16px gap.
 }
 ```
 
-```test
-var g = getComputedStyle(document.querySelector('.grid'))
-assert g.display === 'grid'
-var cols = g.gridTemplateColumns.split(' ')
-assert cols.length === 3
-assert cols[0] === cols[1] && cols[1] === cols[2]   // equal columns
-assert g.gap === '16px' || g.columnGap === '16px'
+```solution
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+.cell {
+  background: #6366f1;
+  color: white;
+  padding: 20px;
+  border-radius: 8px;
+  font-family: system-ui;
+  font-weight: 700;
+  text-align: center;
+}
+```
+
+```test page
+widths: 375 1024
+props: display
+```
+
+## Challenge: app_shell_rows
+
+The panel is `240px` tall and has three rows: a `48px` toolbar at the top, a `40px` status bar at the bottom, and the content in between taking whatever height is left.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`grid-template-rows` works like columns, down instead of across.
+---
+`1fr` takes the leftover height once the fixed rows are placed.
+---
+`.panel { display: grid; grid-template-rows: 48px 1fr 40px; }`
+```
+
+```html
+<div class="panel" data-check="panel">
+  <div class="toolbar" data-check="toolbar">Toolbar</div>
+  <div class="content" data-check="content">Content</div>
+  <div class="status" data-check="status">Ready</div>
+</div>
+```
+
+```challenge
+.panel {
+  height: 240px;
+  border: 1px solid #cbd5e1;
+}
+
+.toolbar, .status {
+  background: #1e293b;
+  color: white;
+  padding: 0 12px;
+}
+```
+
+```solution
+.panel {
+  display: grid;
+  grid-template-rows: 48px 1fr 40px;
+  height: 240px;
+  border: 1px solid #cbd5e1;
+}
+
+.toolbar, .status {
+  background: #1e293b;
+  color: white;
+  padding: 0 12px;
+}
+```
+
+```test page
+widths: 1024
+props: display
 ```

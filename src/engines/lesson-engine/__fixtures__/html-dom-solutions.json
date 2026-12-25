@@ -1,0 +1,49 @@
+{
+  "level-0.md": {
+    "Challenge: environment_info": "function environmentInfo() {\n  return {\n    hasDocument: typeof document !== \"undefined\",\n    hasConsole: typeof console !== \"undefined\",\n    windowType: typeof window,\n  }\n}\n",
+    "Challenge: set_title": "function setTitle(newTitle) {\n  const previous = document.title\n  document.title = newTitle\n  return previous\n}\n"
+  },
+  "level-1.md": {
+    "Challenge: find_and_count": "function findAndCount(selector) {\n  return {\n    found: document.querySelector(selector) !== null,\n    count: document.querySelectorAll(selector).length,\n  }\n}\n",
+    "Challenge: text_or_missing": "function textOf(selector) {\n  const element = document.querySelector(selector)\n  return element ? element.textContent : \"(missing)\"\n}\n"
+  },
+  "level-2.md": {
+    "Challenge: swap_content": "function swapContent(idA, idB) {\n  const a = document.getElementById(idA)\n  const b = document.getElementById(idB)\n  const saved = a.textContent\n  a.textContent = b.textContent\n  b.textContent = saved\n}\n",
+    "Challenge: safe_greeting": "function showGreeting(id, name) {\n  document.getElementById(id).textContent = `Hello, ${name}!`\n}\n"
+  },
+  "level-3.md": {
+    "Challenge: toggle_theme": "function toggleTheme(buttonId, targetId) {\n  const button = document.getElementById(buttonId)\n  const target = document.getElementById(targetId)\n  button.addEventListener(\"click\", () => {\n    const isDark = target.classList.toggle(\"dark\")\n    button.textContent = isDark ? \"Switch to light\" : \"Switch to dark\"\n  })\n}\n"
+  },
+  "level-4.md": {
+    "Challenge: build_list": "function buildList(containerId, items) {\n  const ul = document.createElement(\"ul\")\n  for (const text of items) {\n    const li = document.createElement(\"li\")\n    li.textContent = text\n    ul.append(li)\n  }\n  document.getElementById(containerId).append(ul)\n}\n",
+    "Challenge: render_cards": "function makeCard(title, body) {\n  const card = document.createElement(\"div\")\n  card.className = \"card\"\n  const heading = document.createElement(\"h4\")\n  heading.textContent = title\n  const text = document.createElement(\"p\")\n  text.textContent = body\n  card.append(heading, text)\n  return card\n}\n\nfunction renderCards(containerId, cards) {\n  const container = document.getElementById(containerId)\n  for (const card of cards) {\n    container.append(makeCard(card.title, card.body))\n  }\n}\n"
+  },
+  "level-5.md": {
+    "Challenge: remove_completed": "function removeCompleted(listId) {\n  const list = document.getElementById(listId)\n  for (const item of list.querySelectorAll(\".done\")) {\n    item.remove()\n  }\n}\n",
+    "Challenge: set_items": "function setItems(listId, items) {\n  const list = document.getElementById(listId)\n  list.replaceChildren()\n  for (const text of items) {\n    const li = document.createElement(\"li\")\n    li.textContent = text\n    list.append(li)\n  }\n}\n"
+  },
+  "level-6.md": {
+    "Challenge: once_counter": "function onceCounter(buttonId, displayId, limit) {\n  const button = document.getElementById(buttonId)\n  const display = document.getElementById(displayId)\n  let count = 0\n  function handleClick() {\n    count++\n    display.textContent = `Count: ${count}`\n    if (count === limit) {\n      button.removeEventListener(\"click\", handleClick)\n    }\n  }\n  button.addEventListener(\"click\", handleClick)\n}\n",
+    "Challenge: enter_to_submit": "function onEnter(inputId, callback) {\n  const input = document.getElementById(inputId)\n  input.addEventListener(\"keydown\", event => {\n    if (event.key === \"Enter\") {\n      callback(input.value)\n    }\n  })\n}\n"
+  },
+  "level-7.md": {
+    "Challenge: delegated_highlight": "function setupHighlight(tableId) {\n  const table = document.getElementById(tableId)\n  table.addEventListener(\"click\", event => {\n    if (event.target.tagName === \"TD\") {\n      event.target.classList.toggle(\"selected\")\n    }\n  })\n}\n",
+    "Challenge: stop_the_bubble": "function setupCard(cardId, statusId) {\n  const card = document.getElementById(cardId)\n  const status = document.getElementById(statusId)\n  const deleteButton = card.querySelector(\".delete\")\n\n  card.addEventListener(\"click\", () => {\n    status.textContent = \"Opened\"\n  })\n\n  deleteButton.addEventListener(\"click\", event => {\n    event.stopPropagation()\n    status.textContent = \"Deleted\"\n  })\n}\n"
+  },
+  "level-8.md": {
+    "Challenge: validate_form": "function validateForm(formId) {\n  const form = document.getElementById(formId)\n  form.addEventListener(\"submit\", event => {\n    event.preventDefault()\n    const username = form.querySelector(\"#username\").value.trim()\n    const email = form.querySelector(\"#email\").value.trim()\n    const error = document.querySelector(\"#error\")\n    if (username === \"\") {\n      error.textContent = \"Username required\"\n      return\n    }\n    if (!email.includes(\"@\")) {\n      error.textContent = \"Invalid email\"\n      return\n    }\n    document.querySelector(\"#result\").textContent = `Submitted: ${username} / ${email}`\n    error.textContent = \"\"\n  })\n}\n",
+    "Challenge: order_summary": "function orderSummary(formId) {\n  const form = document.getElementById(formId)\n  const size = form.querySelector(\"#size\").value\n  let summary = `Size: ${size}`\n  if (form.querySelector(\"#gift\").checked) {\n    summary = summary + \", gift wrapped\"\n  }\n  return summary\n}\n"
+  },
+  "level-9.md": {
+    "Challenge: filter_by_tag": "function filterByTag(listId, tag) {\n  const list = document.getElementById(listId)\n  for (const item of list.querySelectorAll(\"li\")) {\n    item.style.display = item.dataset.tag === tag ? \"\" : \"none\"\n  }\n}\n",
+    "Challenge: sum_data_prices": "function basketTotal(listId) {\n  let total = 0\n  for (const item of document.querySelectorAll(`#${listId} li`)) {\n    total = total + Number(item.dataset.price)\n  }\n  return total\n}\n"
+  },
+  "level-10.md": {
+    "Challenge: render_scoreboard": "function renderScoreboard(containerId, scores) {\n  const ranked = [...scores].sort((a, b) => b.score - a.score)\n  const ol = document.createElement(\"ol\")\n  for (const entry of ranked) {\n    const li = document.createElement(\"li\")\n    li.textContent = `${entry.name}: ${entry.score}`\n    ol.appendChild(li)\n  }\n  document.getElementById(containerId).appendChild(ol)\n}\n",
+    "Challenge: sort_without_mutating": "function rankByScore(players) {\n  return [...players].sort((a, b) => b.score - a.score)\n}\n"
+  },
+  "level-11.md": {
+    "Challenge: make_toggle_list": "function makeToggleList(containerId, items) {\n  const container = document.getElementById(containerId)\n  const state = items.map(() => false)\n  function render() {\n    const ul = document.createElement(\"ul\")\n    items.forEach((text, i) => {\n      const li = document.createElement(\"li\")\n      li.textContent = text\n      if (state[i]) li.classList.add(\"active\")\n      li.addEventListener(\"click\", () => {\n        state[i] = !state[i]\n        render()\n      })\n      ul.append(li)\n    })\n    container.replaceChildren(ul)\n  }\n  render()\n}\n",
+    "Challenge: counter_app": "function makeCounterApp(containerId) {\n  const state = { count: 0 }\n  const container = document.getElementById(containerId)\n  function render() {\n    const p = document.createElement(\"p\")\n    p.className = \"count\"\n    p.textContent = String(state.count)\n    const inc = document.createElement(\"button\")\n    inc.className = \"inc\"\n    inc.textContent = \"+\"\n    inc.addEventListener(\"click\", () => { state.count++; render() })\n    const reset = document.createElement(\"button\")\n    reset.className = \"reset\"\n    reset.textContent = \"Reset\"\n    reset.addEventListener(\"click\", () => { state.count = 0; render() })\n    container.replaceChildren(p, inc, reset)\n  }\n  render()\n}\n"
+  }
+}

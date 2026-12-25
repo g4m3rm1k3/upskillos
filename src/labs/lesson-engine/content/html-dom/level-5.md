@@ -41,11 +41,16 @@ removeBtn.addEventListener("click", () => {
 })
 ```
 
-```text
-Removed. Children remaining: 2
-```
+Nothing is printed until the button is clicked. After a click on **Remove Banana**, the console shows `Removed. Children remaining: 2`. A second click prints nothing: `#b` is gone, so `banana` is `null` and the `if` skips the body.
 
 `if (banana)` — guards against calling `.remove()` on `null` if the element does not exist or was already removed. After `remove()`, querying `#b` returns `null`.
+
+```check
+After `document.querySelector("#b").remove()`, what does `document.querySelector("#b")` return?
+- [x] `null` :: The element is no longer in the document, so a search of the document finds nothing.
+- [ ] The removed element :: A variable that still holds it can use it, but a search only looks at what is in the page.
+- [ ] An error is thrown :: Searching never throws for a missing element; it returns `null`.
+```
 
 **CS lens:** `remove()` unlinks the node from its parent and siblings in O(1) by updating the parent's `children` list and the adjacent siblings' `nextSibling`/`previousSibling` pointers. The node object itself remains in memory until the last JavaScript reference to it is dropped, at which point the garbage collector reclaims it.
 
@@ -133,9 +138,7 @@ refillBtn.addEventListener("click", () => {
 })
 ```
 
-```text
-Children after clear: 0
-```
+Again the output waits for a click. Clicking **Clear** prints `Children after clear: 0`.
 
 `items.replaceChildren()` — zero arguments means "replace all children with nothing."
 `items.replaceChildren(...newItems)` — the same method, with arguments, replaces all children with the provided nodes in one atomic operation.
@@ -180,7 +183,15 @@ Write a function `removeCompleted(listId)` that removes every `<li>` with the cl
 
 `element.querySelectorAll(selector)` — searches within the element, not the whole document. Use `list.querySelectorAll(".done")` to find only items inside that specific list.
 
-Iterating a `NodeList` and removing nodes during iteration is safe when you convert to an array first: `Array.from(nodeList).forEach(...)`.
+The list `querySelectorAll` returns is a snapshot: removing an element from the page doesn't change the list, so you can loop over it and remove as you go. (`element.children` is different: it is live and shrinks as you remove, so a loop over it skips elements. Copy it first with `Array.from(element.children)`.)
+
+```hint
+Find the list by id, then search only inside it: `list.querySelectorAll(".done")`.
+---
+Loop over what that returns and call `.remove()` on each item.
+---
+`for (const item of list.querySelectorAll(".done")) { item.remove() }`
+```
 
 ```challenge
 function removeCompleted(listId) {
@@ -199,4 +210,41 @@ assert document.querySelectorAll("#tasks .done").length === 0
 document.body.innerHTML = '<ul id="empty"><li class="done">All done</li></ul>'
 removeCompleted("empty")
 assert document.querySelectorAll("#empty li").length === 0
+```
+
+## Challenge: set_items
+
+`setItems(listId, items)` should make the list show exactly the strings in `items`, one `<li>` each. It is called again whenever the data changes, so a second call must **replace** the list's contents, not add to them.
+
+The starting code adds the new items but never clears the old ones. Run the tests to see the list grow, then fix it with one of the ways to empty a container from above.
+
+```hint
+Run the tests. After the second call the list has the old items and the new ones together.
+---
+Empty the list before adding: `list.replaceChildren()` with no arguments removes every child.
+---
+Or do both in one call: build the `<li>` elements first, then `list.replaceChildren(...newItems)` swaps them in.
+```
+
+```challenge
+function setItems(listId, items) {
+  const list = document.getElementById(listId)
+  for (const text of items) {
+    const li = document.createElement("li")
+    li.textContent = text
+    list.append(li)
+  }
+}
+```
+
+```test
+document.body.innerHTML = '<ul id="todo"><li>Old</li></ul>'
+setItems("todo", ["Write", "Test"])
+assert document.querySelectorAll("#todo li").length === 2
+assert document.querySelector("#todo li").textContent === "Write"
+setItems("todo", ["Ship"])
+assert document.querySelectorAll("#todo li").length === 1
+assert document.querySelector("#todo li").textContent === "Ship"
+setItems("todo", [])
+assert document.querySelectorAll("#todo li").length === 0
 ```

@@ -36,7 +36,7 @@ class Program
 }
 ```
 
-```text
+```output
 Count: 6
 First: 88
 88 92 95 83 91 77 
@@ -80,7 +80,7 @@ class Program
 }
 ```
 
-```text
+```output
 the: 3
 quick: 2
 brown: 1
@@ -126,7 +126,7 @@ class Program
 }
 ```
 
-```text
+```output
 Passing: 88, 92, 75, 95, 83, 91
 Sorted:  95, 92, 91, 88, 83, 75, 62
 Average: 83.7

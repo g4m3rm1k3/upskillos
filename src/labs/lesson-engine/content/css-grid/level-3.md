@@ -88,6 +88,13 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 .hero-layout > * { color: #e2e8f0; padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; display: flex; align-items: center; }
 ```
 
+```check
+What happens with `grid-template-areas: "a a" "a b" "c c"`?
+- [ ] Area `a` becomes an L shape :: Areas must be rectangles. An L-shaped one makes the value invalid.
+- [x] The whole declaration is ignored :: `a` isn't a rectangle, so the value is invalid and the browser drops it, as with any invalid CSS.
+- [ ] Only the bottom row is used :: An invalid value is dropped as a whole.
+```
+
 ## Responsive layout swap with areas
 
 The same HTML, two completely different layouts. On "mobile" (narrow), everything stacks. On "desktop" (wide), the named areas rearrange. Edit the grid-template-areas string to try different layouts.
@@ -149,18 +156,29 @@ body { background: #0f172a; padding: 16px; font-family: system-ui; display: flex
 
 ## Challenge: grid_areas
 
-Define a layout using named grid areas.
+Draw the page layout as a map of named areas:
 
-1. `.page` — `display: grid`, `grid-template-columns: 200px 1fr`, `grid-template-rows: 60px 1fr 40px`
-2. Use `grid-template-areas` with rows: `"header header"`, `"nav main"`, `"footer footer"`
-3. Assign items: `#header → header`, `#nav → nav`, `#main → main`, `#footer → footer`
+1. `.page`: a grid with columns `200px 1fr` and rows `60px 1fr 40px`
+2. areas: the header across the top row, nav and main in the middle row, the footer across the bottom row
+
+The items already have their `grid-area` names.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`grid-template-areas` takes one quoted string per row, with one name per column.
+---
+Repeating a name across cells makes the area span them: `"header header"`.
+---
+`grid-template-areas: "header header" "nav main" "footer footer";`
+```
 
 ```html
-<div class="page" style="background:#1e293b;padding:10px;border-radius:10px;min-height:200px;gap:8px;">
-  <div id="header" style="background:#1e1b4b;color:white;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-weight:700;">Header</div>
-  <div id="nav"    style="background:#0f172a;color:#94a3b8;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-size:13px;">Nav</div>
-  <div id="main"   style="background:#0f172a;color:#e2e8f0;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-size:13px;">Main</div>
-  <div id="footer" style="background:#0f172a;color:#64748b;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-size:12px;">Footer</div>
+<div class="page" style="background:#1e293b;padding:10px;border-radius:10px;min-height:200px;gap:8px;" data-check="page">
+  <div id="header" style="background:#1e1b4b;color:white;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-size:13px;" data-check="header">Header</div>
+  <div id="nav" style="background:#0f172a;color:#94a3b8;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-size:13px;" data-check="nav">Nav</div>
+  <div id="main" style="background:#0f172a;color:#e2e8f0;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-size:13px;" data-check="main">Main</div>
+  <div id="footer" style="background:#0f172a;color:#64748b;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-size:13px;" data-check="footer">Footer</div>
 </div>
 ```
 
@@ -175,13 +193,101 @@ Define a layout using named grid areas.
 #footer { grid-area: footer; }
 ```
 
-```test
-var page = getComputedStyle(document.querySelector('.page'))
-var h = getComputedStyle(document.querySelector('#header'))
-var n = getComputedStyle(document.querySelector('#nav'))
-assert page.display === 'grid'
-var cols = page.gridTemplateColumns.split(' ')
-assert cols.length === 2
-assert h.gridArea === 'header' || h.gridRowStart !== ''
-assert n.gridArea === 'nav' || n.gridColumnStart !== ''
+```solution
+.page {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  grid-template-rows: 60px 1fr 40px;
+  grid-template-areas:
+    "header header"
+    "nav    main"
+    "footer footer";
+}
+
+#header { grid-area: header; }
+#nav    { grid-area: nav; }
+#main   { grid-area: main; }
+#footer { grid-area: footer; }
+```
+
+```test page
+widths: 1024
+props: display
+```
+
+## Challenge: stack_on_phone
+
+The page layout from the first challenge is ready for desktops. On a phone, below `600px`, everything stacks in one column, in this order: header, main, nav, footer.
+
+Add a media query that redraws the map. Don't touch the items' `grid-area` names.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Inside `@media (max-width: 600px)`, give `.page` one column: `grid-template-columns: 1fr`.
+---
+Redraw the areas with one name per row, in the new order: `"header" "main" "nav" "footer"`.
+---
+The rows change too, one per area: `grid-template-rows: 60px auto auto 40px`.
+```
+
+```html
+<div class="page" style="background:#1e293b;padding:10px;border-radius:10px;min-height:200px;gap:8px;" data-check="page">
+  <div id="header" style="background:#1e1b4b;color:white;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-size:13px;" data-check="header">Header</div>
+  <div id="nav" style="background:#0f172a;color:#94a3b8;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-size:13px;" data-check="nav">Nav</div>
+  <div id="main" style="background:#0f172a;color:#e2e8f0;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-size:13px;" data-check="main">Main</div>
+  <div id="footer" style="background:#0f172a;color:#64748b;border-radius:6px;display:flex;align-items:center;padding:0 16px;font-family:system-ui;font-size:13px;" data-check="footer">Footer</div>
+</div>
+```
+
+```challenge
+.page {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  grid-template-rows: 60px 1fr 40px;
+  grid-template-areas:
+    "header header"
+    "nav    main"
+    "footer footer";
+}
+
+#header { grid-area: header; }
+#nav    { grid-area: nav; }
+#main   { grid-area: main; }
+#footer { grid-area: footer; }
+```
+
+```solution
+.page {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  grid-template-rows: 60px 1fr 40px;
+  grid-template-areas:
+    "header header"
+    "nav    main"
+    "footer footer";
+}
+
+#header { grid-area: header; }
+#nav    { grid-area: nav; }
+#main   { grid-area: main; }
+#footer { grid-area: footer; }
+
+@media (max-width: 600px) {
+  .page {
+    grid-template-columns: 1fr;
+    grid-template-rows: 60px auto auto 40px;
+    grid-template-areas:
+      "header"
+      "main"
+      "nav"
+      "footer";
+  }
+}
+```
+
+```test page
+widths: 375 1024
+props: display
+tolerance: 4
 ```

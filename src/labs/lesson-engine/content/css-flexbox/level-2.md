@@ -77,6 +77,13 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 #item-self-end    { align-self: flex-end; background: #dc2626; }
 ```
 
+```check
+A flex row is `200px` tall. Its items have no height set, and nothing sets `align-items`. How tall are they?
+- [ ] As tall as their text :: That is what `align-items: flex-start` would give. The default is different.
+- [x] 200px, the full height of the row :: The default is `align-items: stretch`, so items with no height fill the cross axis.
+- [ ] Zero, until a height is set :: Items always have at least their content's size, and by default they stretch.
+```
+
 ## The alignment grid — both axes at once
 
 With `justify-content` and `align-items` together, you control a 6×5 grid of possible positions. This demo lets you see a few key combinations — notice how the two properties work independently.
@@ -127,16 +134,27 @@ body { background: #0f172a; padding: 16px; font-family: system-ui; }
 
 ## Challenge: align_self
 
-Set the cross-axis alignment so:
-1. `.container` has `align-items: flex-start`
-2. `#middle` has `align-self: center`
-3. `#last` has `align-self: flex-end`
+In the `120px` tall row, place the boxes at three heights:
+
+1. all boxes at the top, set once on the container
+2. `#middle` overrides that and sits in the vertical middle
+3. `#last` sits at the bottom
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`align-items` on the container sets the cross-axis position for every item: `flex-start` is the top in a row.
+---
+`align-self` on one item overrides it for that item only.
+---
+`#middle { align-self: center; }` and `#last { align-self: flex-end; }`
+```
 
 ```html
-<div class="container" style="height:120px;gap:12px;">
-  <div class="box" id="first">First</div>
-  <div class="box" id="middle">Middle</div>
-  <div class="box" id="last">Last</div>
+<div class="container" style="height:120px;gap:12px;" data-check="container">
+  <div class="box" id="first" data-check="first">First</div>
+  <div class="box" id="middle" data-check="middle">Middle</div>
+  <div class="box" id="last" data-check="last">Last</div>
 </div>
 ```
 
@@ -161,15 +179,99 @@ Set the cross-axis alignment so:
 /* Set align-items on .container, align-self on #middle and #last */
 ```
 
-```test
-var c = getComputedStyle(document.querySelector('.container'))
-var m = getComputedStyle(document.querySelector('#middle'))
-var l = getComputedStyle(document.querySelector('#last'))
-assert c.alignItems === 'flex-start' || c.alignItems === 'start'
-assert m.alignSelf === 'center'
-assert l.alignSelf === 'flex-end' || l.alignSelf === 'end'
-var firstTop = document.querySelector('#first').getBoundingClientRect().top
-var middleTop = document.querySelector('#middle').getBoundingClientRect().top
-var lastTop = document.querySelector('#last').getBoundingClientRect().top
-assert middleTop > firstTop && lastTop > middleTop   // center/end sit lower than flex-start on the cross axis
+```solution
+.container {
+  display: flex;
+  align-items: flex-start;
+  background: #1e293b;
+  padding: 16px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.box {
+  background: #6366f1;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 6px;
+  font-family: system-ui;
+  font-weight: 600;
+}
+
+#middle {
+  align-self: center;
+}
+
+#last {
+  align-self: flex-end;
+}
+```
+
+```test page
+widths: 1024
+props: display
+```
+
+## Challenge: price_baseline
+
+The price is in big type and "/ month" in small type. In the design their text sits on one line, like words in a sentence: the bottoms of the letters line up.
+
+Centring doesn't do that (look at the preview with `align-items: center`). Use the alignment that lines up text.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`center` lines up the middles of the boxes. Different font sizes have different middles.
+---
+`align-items: baseline` lines up the first line of text in each item, the line the letters sit on.
+---
+`.price { display: flex; align-items: baseline; gap: 4px; }`
+```
+
+```html
+<div class="price" data-check="price">
+  <span class="amount" data-check="amount">$29</span>
+  <span class="period" data-check="period">/ month</span>
+</div>
+```
+
+```challenge
+.price {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.amount {
+  font-size: 48px;
+  font-weight: 700;
+}
+
+.period {
+  font-size: 14px;
+  color: #64748b;
+}
+```
+
+```solution
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.amount {
+  font-size: 48px;
+  font-weight: 700;
+}
+
+.period {
+  font-size: 14px;
+  color: #64748b;
+}
+```
+
+```test page
+widths: 1024
+props: display
 ```

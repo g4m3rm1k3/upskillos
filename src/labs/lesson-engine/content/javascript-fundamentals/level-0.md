@@ -36,7 +36,7 @@ console.log(typeof null)
 console.log(typeof undefined)
 ```
 
-```text
+```output
 string
 number
 number
@@ -65,7 +65,7 @@ console.log(year)
 console.log(isPopular)
 ```
 
-```text
+```output
 JavaScript
 1995
 true
@@ -92,7 +92,7 @@ console.log(pi)
 console.log(greeting)
 ```
 
-```text
+```output
 3.14159
 Hello
 ```
@@ -100,6 +100,13 @@ Hello
 `const` means "this name will always refer to this value." If you try `pi = 3` later, JavaScript throws `TypeError: Assignment to constant variable.`
 
 Use `const` by default. Use `let` only when you know the variable needs to change. This is not a rule about the value being immutable — it is a rule about the binding. `const list = []` is fine; the list can grow, but `list` will always point to the same list.
+
+```check
+Which of these lines throws `TypeError: Assignment to constant variable.`?
+- [ ] `const items = []; items.push(1)` :: `push` changes the array the name points to. The name `items` still points to the same array, so `const` has nothing to object to.
+- [x] `const count = 0; count = 1` :: `count = 1` tries to point the name at a different value. That rebinding is exactly what `const` forbids.
+- [ ] `let total = 0; total = 5` :: `let` allows rebinding; that is what it is for.
+```
 
 **SE lens:** Using `const` by default communicates intent. When a reader sees `const`, they know the binding will not change. When they see `let`, they look for where it changes. This reduces the mental load of reading code.
 
@@ -119,7 +126,7 @@ console.log(perimeter)
 console.log(diagonal)
 ```
 
-```text
+```output
 40
 26
 9.433981132056603
@@ -155,7 +162,7 @@ console.log("Born: " + birth)
 console.log(typeof ("Born: " + birth))
 ```
 
-```text
+```output
 Ada Lovelace
 Born: 1815
 string
@@ -164,6 +171,13 @@ string
 `"Born: " + birth` — one operand is a string, one is a number. JavaScript converts `birth` to `"1815"` automatically and concatenates. This automatic conversion is called **type coercion**. It produces a string.
 
 **CS lens:** Type coercion is one of JavaScript's most misunderstood features. The rule for `+`: if either operand is a string, convert the other to a string and concatenate. This is why `"1" + 2` gives `"12"` not `3`. The rule is consistent, but it surprises people who expect numeric addition.
+
+```check
+What does `"5" + 3` evaluate to?
+- [ ] `8` :: That would need both operands to be numbers. One of them is a string.
+- [x] `"53"` :: One operand is a string, so `+` turns the other into a string and joins them.
+- [ ] An error :: JavaScript doesn't refuse to mix them. It quietly converts, which is the source of the surprise.
+```
 
 ## Template Literals
 
@@ -179,7 +193,7 @@ console.log(`She created ${language}, a language used by millions.`)
 console.log(`Name length: ${name.length} characters`)
 ```
 
-```text
+```output
 Grace Hopper was born in 1906.
 She created COBOL, a language used by millions.
 Name length: 12 characters
@@ -201,6 +215,14 @@ A function in JavaScript is declared with `function name(parameters) { body }` �
 
 `return expression` — sends the expression's value back to the caller. Required for the tests to see your result.
 
+```hint
+The answer is one `return` line. Everything goes inside one pair of backticks.
+---
+Each value goes in its own slot: `${name}`, `${birthYear}`, `${role}`. The text between the slots is typed exactly as shown, including the space before `(`.
+---
+`` return `${name} (${birthYear}) was a ${role}.` ``
+```
+
 ```challenge
 function describePerson(name, birthYear, role) {
   // TODO: return a template literal
@@ -213,4 +235,32 @@ assert describePerson("Ada Lovelace", 1815, "programmer") === "Ada Lovelace (181
 assert describePerson("Grace Hopper", 1906, "engineer") === "Grace Hopper (1906) was an engineer." || describePerson("Grace Hopper", 1906, "engineer") === "Grace Hopper (1906) was a engineer."
 assert describePerson("Linus Torvalds", 1969, "developer") === "Linus Torvalds (1969) was a developer."
 assert typeof describePerson("X", 2000, "y") === "string"
+```
+
+## Challenge: fix_the_total
+
+This function should show a bill's total: `totalLine(10, 5)` should return `"Total: 15"`. It returns `"Total: 105"` instead.
+
+Run the tests first and read what comes back, then fix it. The reason is the `+` rule from String Operators above: `+` works left to right, and once one side is a string, every `+` after it joins text.
+
+```hint
+Work through `"Total: " + price + tax` one `+` at a time. The first `+` gives `"Total: 10"`, which is a string. What does the second `+` do then?
+---
+Do the arithmetic before any string joins in. Either add the numbers in their own variable first, or wrap them in parentheses: `(price + tax)`.
+---
+A template literal avoids the trap entirely: `` `Total: ${price + tax}` `` adds inside the slot, then puts the result in the text.
+```
+
+```challenge
+function totalLine(price, tax) {
+  return "Total: " + price + tax
+}
+```
+
+```test
+assert totalLine(10, 5) === "Total: 15"
+assert totalLine(0, 0) === "Total: 0"
+assert totalLine(99, 1) === "Total: 100"
+assert totalLine(2.5, 0.5) === "Total: 3"
+assert typeof totalLine(1, 1) === "string"
 ```

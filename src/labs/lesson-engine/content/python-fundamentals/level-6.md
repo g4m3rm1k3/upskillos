@@ -27,7 +27,7 @@ print(type(text_value))
 print(type(boolean_value))
 ```
 
-```text
+```output
 <class 'int'>
 <class 'float'>
 <class 'str'>
@@ -54,7 +54,7 @@ print(type(label).__name__)
 print(type(active).__name__)
 ```
 
-```text
+```output
 int
 float
 str
@@ -82,7 +82,7 @@ print(isinstance(flag, bool))
 print(isinstance(flag, int))
 ```
 
-```text
+```output
 True
 True
 True
@@ -108,7 +108,7 @@ print(age_float, type(age_float).__name__)
 print(back_to_text, type(back_to_text).__name__)
 ```
 
-```text
+```output
 25 str
 25 int
 25.0 float
@@ -132,7 +132,7 @@ print(bool("hello"))
 print(bool(0.0))
 ```
 
-```text
+```output
 False
 True
 True
@@ -142,6 +142,13 @@ False
 ```
 
 **Falsy values in Python:** `0`, `0.0`, `""` (empty string), `[]` (empty list), `{}` (empty dict), `None`. Everything else is truthy. This matters when you learn `if` in Level 14.
+
+```check
+What does `bool("False")` return?
+- [ ] `False` :: It reads like it should, but `bool()` doesn't read the words. It only asks whether the string is empty.
+- [x] `True` :: `"False"` is a string with five characters in it, and every non-empty string is truthy.
+- [ ] An error :: `bool()` accepts any value.
+```
 
 ## Challenge: describe_value
 
@@ -158,10 +165,44 @@ def describe_value(value):
     pass
 ```
 
+```hint
+Two pieces joined: the type's name and the value as text.
+---
+`type(value).__name__` gives `"int"`; `str(value)` gives `"42"`. Join them with `": "` between.
+---
+`return type(value).__name__ + ": " + str(value)`
+```
+
 ```test
 assert describe_value(42) == "int: 42"
 assert describe_value("hello") == "str: hello"
 assert describe_value(3.14) == "float: 3.14"
 assert describe_value(True) == "bool: True"
 assert describe_value(0) == "int: 0"
+```
+
+## Challenge: add_form_numbers
+
+A web form hands your program everything as text, even numbers: the two boxes arrive as `"12"` and `"30"`. Write `add_form_numbers(first, second)` that returns their sum as an int, so `add_form_numbers("12", "30")` returns `42`.
+
+Try `first + second` first and look at what the test says you returned. That mistake is common enough that it's worth seeing once on purpose.
+
+```challenge
+def add_form_numbers(first, second):
+    return first + second
+```
+
+```hint
+`"12" + "30"` joins the strings: `"1230"`. Convert each one before adding.
+---
+`int("12")` gives the number `12`.
+---
+`return int(first) + int(second)`
+```
+
+```test
+assert add_form_numbers("12", "30") == 42
+assert add_form_numbers("0", "0") == 0
+assert add_form_numbers("-5", "8") == 3
+assert add_form_numbers("100", "250") == 350
 ```

@@ -63,7 +63,7 @@ function classifyDecisions() {
 classifyDecisions()
 ```
 
-```text
+```output
 === Architectural vs Implementation Decisions ===
 
 [ARCHITECTURAL] Monolith vs microservices
@@ -113,6 +113,7 @@ function demonstrateTradeoffs() {
   }
 
   const attributes = ['performance', 'reliability', 'deployability', 'maintainability', 'scalability']
+  const rank = { low: 0, medium: 1, high: 2 }
 
   console.log('Quality Attribute Comparison:\n')
   console.log('Attribute'.padEnd(20), 'Monolith'.padEnd(12), 'Microservices')
@@ -120,9 +121,9 @@ function demonstrateTradeoffs() {
   for (const attr of attributes) {
     const mono  = architectures.monolith[attr]
     const micro = architectures.microservices[attr]
-    const better = mono === 'high' && micro !== 'high' ? '← wins' :
-                   micro === 'high' && mono !== 'high' ? '          → wins' : ''
-    console.log(attr.padEnd(20), mono.padEnd(12), micro, better)
+    const better = rank[mono] > rank[micro] ? '← monolith wins'
+                 : rank[micro] > rank[mono] ? '→ microservices win' : ''
+    console.log(attr.padEnd(20), mono.padEnd(12), micro.padEnd(8), better)
   }
   console.log('\nConclusion: choose based on which attributes YOUR system needs most')
 }
@@ -130,16 +131,16 @@ function demonstrateTradeoffs() {
 demonstrateTradeoffs()
 ```
 
-```text
+```output
 Quality Attribute Comparison:
 
 Attribute            Monolith     Microservices
 --------------------------------------------------
-performance          high         medium ← wins
-reliability          medium       high          → wins
-deployability        low          high          → wins
-maintainability      medium       low  ← wins
-scalability          low          high          → wins
+performance          high         medium   ← monolith wins
+reliability          medium       high     → microservices win
+deployability        low          high     → microservices win
+maintainability      medium       low      ← monolith wins
+scalability          low          high     → microservices win
 
 Conclusion: choose based on which attributes YOUR system needs most
 ```
@@ -189,10 +190,10 @@ console.log('\nAlternatives rejected:')
 adr.alternatives.forEach(a => console.log(`  · ${a.name}: ${a.rejectedBecause}`))
 ```
 
-```text
+```output
 ADR-001: Use a shared relational database [accepted]
 
-Context: We have 3 services that share user and order data. Need to decide whether...
+Context: We have 3 services that share user and order data. Need to decide whether each service owns its own database or all services share one.
 
 Decision: All three services will share a single PostgreSQL database. Each service gets its own schema.
 
@@ -203,7 +204,7 @@ Consequences:
   · Schema changes require coordinating across all teams
 
 Alternatives rejected:
-  · Database per service: Too complex to operate for our current team size; cross-service queries...
+  · Database per service: Too complex to operate for our current team size; cross-service queries would require service calls
   · Event sourcing: Steep learning curve; overkill for current requirements
 ```
 
@@ -241,12 +242,12 @@ function showCommonMistakes() {
 showCommonMistakes()
 ```
 
-```text
+```output
 Mistake: Resume-driven development
-  Example: Using Kubernetes and microservices because "it looks good on a resume"...
+  Example: Using Kubernetes and microservices because "it looks good on a resume", not because the system needs it
   Fix: Ask: what quality attribute problem does this solve for us specifically?
 Mistake: No architecture at all
-  Example: Never discussing structure; letting every engineer make local decisions...
+  Example: Never discussing structure; letting every engineer make local decisions that create global incoherence
   Fix: Identify the 3-5 significant decisions your system faces and make them deliberately
 Mistake: Treating architecture as fixed
   Example: Starting with microservices at day 1 before understanding the domain

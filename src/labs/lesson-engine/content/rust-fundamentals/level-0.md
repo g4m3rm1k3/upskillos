@@ -38,7 +38,7 @@ function simulateDanglingPointer() {
 simulateDanglingPointer()
 ```
 
-```text
+```output
 data read from freed memory: secret
 freed flag: true
 ```
@@ -108,7 +108,7 @@ try {
 }
 ```
 
-```text
+```output
 owner: s1
 owner after move: s2
 alive after drop: false
@@ -167,7 +167,7 @@ function demonstrateMoveSemantics() {
 demonstrateMoveSemantics()
 ```
 
-```text
+```output
 --- String (heap-allocated, non-Copy) ---
   string-handle-001 → moved to s2
 s2: s2
@@ -209,7 +209,7 @@ function demonstrateDropOrder() {
 demonstrateDropOrder()
 ```
 
-```text
+```output
 CREATE outer
 CREATE a
 CREATE b

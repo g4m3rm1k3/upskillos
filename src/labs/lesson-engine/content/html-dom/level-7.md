@@ -37,12 +37,16 @@ outer.addEventListener("click", event => {
 })
 ```
 
+The output depends on where you click. A click on the inner paragraph prints:
+
 ```text
-(if #inner is clicked)
 target: inner
 currentTarget: outer
+```
 
-(if the outer div itself is clicked)
+A click on the outer div itself, outside the paragraph, prints:
+
+```text
 target: outer
 currentTarget: outer
 ```
@@ -161,11 +165,26 @@ Without `event.preventDefault()`, `submit` causes a full page reload (the browse
 
 `event.target.value` on a form input reads the current value. `form.addEventListener("submit", ...)` is the correct place to intercept form submission — not `button.addEventListener("click", ...)`, which misses keyboard submissions (pressing Enter in the input).
 
+```check
+A link's click listener calls `event.preventDefault()` and nothing else. The link sits inside a `<nav>` that has a click listener too. What happens on a click?
+- [ ] The link doesn't open, and the nav's listener doesn't run :: `preventDefault` only cancels the browser's own action. Stopping the bubble is a different call, `stopPropagation`.
+- [x] The link doesn't open, and the nav's listener still runs :: The default action (following the link) is cancelled, but the event still bubbles up to the nav.
+- [ ] The link opens, but the nav's listener doesn't run :: That mixes up the two. `preventDefault` stops the link opening and has no effect on bubbling.
+```
+
 ## Challenge: delegated_highlight
 
 Write a function `setupHighlight(tableId)` that registers one click listener on the table element. When any `<td>` is clicked, toggle the class `"selected"` on it. Use event delegation — one listener on the table, check `event.target.tagName`.
 
 `element.tagName` returns the tag name in uppercase: `"TD"`, `"TR"`, `"TABLE"`.
+
+```hint
+One listener on the table: `table.addEventListener("click", event => { ... })`. Every cell click bubbles up to it.
+---
+`event.target` is the cell that was clicked. Act only when it is a cell: `if (event.target.tagName === "TD")`.
+---
+Then `event.target.classList.toggle("selected")`. Each cell toggles its own class, so the other cells are untouched.
+```
 
 ```challenge
 function setupHighlight(tableId) {
@@ -184,4 +203,47 @@ assert cells[0].classList.contains("selected") === false
 cells[2].click()
 assert cells[2].classList.contains("selected") === true
 assert cells[0].classList.contains("selected") === false   // toggling one cell doesn't affect others
+```
+
+## Challenge: stop_the_bubble
+
+A card opens when clicked, and it has a **Delete** button inside it. Clicking Delete should set the status to `"Deleted"` and nothing else. With the starting code, the status ends up `"Opened"`: the button's click bubbles up to the card, whose listener runs next and overwrites it.
+
+Fix `setupCard(cardId, statusId)` so that a click on Delete doesn't reach the card, while a click on the card itself still opens it.
+
+```hint
+Run the tests. The card click works; the Delete click shows `"Opened"`, because the card's listener runs after the button's.
+---
+The button's listener receives the event object. Add the parameter: `deleteButton.addEventListener("click", event => { ... })`.
+---
+Call `event.stopPropagation()` in the button's listener. The click then stops at the button and never reaches the card.
+```
+
+```challenge
+function setupCard(cardId, statusId) {
+  const card = document.getElementById(cardId)
+  const status = document.getElementById(statusId)
+  const deleteButton = card.querySelector(".delete")
+
+  card.addEventListener("click", () => {
+    status.textContent = "Opened"
+  })
+
+  deleteButton.addEventListener("click", () => {
+    status.textContent = "Deleted"
+  })
+}
+```
+
+```test
+document.body.innerHTML = '<div id="card"><h3>Report</h3><button class="delete">Delete</button></div><p id="status"></p>'
+setupCard("card", "status")
+document.querySelector("#card h3").click()
+assert document.querySelector("#status").textContent === "Opened"
+document.querySelector("#card .delete").click()
+assert document.querySelector("#status").textContent === "Deleted"
+document.querySelector("#card").click()
+assert document.querySelector("#status").textContent === "Opened"
+document.querySelector("#card .delete").click()
+assert document.querySelector("#status").textContent === "Deleted"
 ```

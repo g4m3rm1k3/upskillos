@@ -30,7 +30,7 @@ class Program
 }
 ```
 
-```text
+```output
 North
 0
 3
@@ -62,7 +62,7 @@ class Program
 }
 ```
 
-```text
+```output
 5
 Active
 ```
@@ -97,7 +97,7 @@ class Program
 }
 ```
 
-```text
+```output
 Right
 ```
 
@@ -128,7 +128,7 @@ class Program
 }
 ```
 
-```text
+```output
 South
 North South East West 
 ```

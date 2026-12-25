@@ -50,6 +50,13 @@ button:disabled       { background: #1e293b; color: #475569; cursor: not-allowed
 
 **CS lens:** `:not()` is logical negation. The set of matched elements is "everything this selector would match, minus what `:not()` says to exclude."
 
+```check
+Does `li:not(.done)` match `<li class="done urgent">`?
+- [ ] Yes, it has a class other than `done` :: `:not(.done)` asks one question: does the element have `done`? It does.
+- [x] No :: The element has the class `done`, so `:not(.done)` excludes it, whatever other classes it has.
+- [ ] Only if `urgent` comes first :: The order of classes in the attribute never matters to a selector.
+```
+
 ## :is() — group selectors without repetition
 
 Without `:is()`: `h1 a, h2 a, h3 a, h4 a { }` — four selectors for one rule. With `:is()`: one selector, same result. Change the heading colour in one place.
@@ -104,37 +111,95 @@ header, footer, main { background: #1e293b; padding: 12px; margin-bottom: 8px; b
 
 ## Challenge: not-is-where
 
-Style the elements using `:not()` and `:is()`.
+Style the page with `:not()` and `:is()`:
 
-1. Set `border-bottom` of every `<li>` **except** `.skip` to `1px solid rgb(51, 65, 85)`
-2. Set `color` of `<a>` inside any heading (`h1`, `h2`, `h3`) to `rgb(148, 163, 184)`
-3. Set `font-style` of every `<p>` that is **not** `.note` to `italic`
+1. every `<li>` **except** `.skip`: a bottom border `1px solid rgb(51, 65, 85)`
+2. links inside any heading (`h1`, `h2` or `h3`): colour `rgb(148, 163, 184)`
+3. every `<p>` that is **not** `.note`: italic
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`li:not(.skip)` matches every list item that doesn't have the class.
+---
+`:is(h1, h2, h3) a` is short for `h1 a, h2 a, h3 a`.
+---
+`p:not(.note) { font-style: italic; }`
+```
 
 ```html
 <ul>
-  <li id="a">Item 1</li>
-  <li id="b" class="skip">Skip me</li>
-  <li id="c">Item 3</li>
+  <li data-check="item 1">Item 1</li>
+  <li class="skip" data-check="skipped item">Skip me</li>
+  <li data-check="item 3">Item 3</li>
 </ul>
-<h2><a id="link" href="#">Heading link</a></h2>
-<p id="p1">Normal paragraph</p>
-<p id="p2" class="note">Note paragraph</p>
+<h2><a href="#" data-check="h2 link">Heading link</a></h2>
+<h3><a href="#" data-check="h3 link">Smaller heading link</a></h3>
+<p data-check="paragraph">Normal paragraph</p>
+<p class="note" data-check="note">Note paragraph</p>
 ```
 
 ```challenge
-/* Use :not(), :is(), or :where() */
-
+/* Use :not() and :is() */
 ```
 
-```test
-var a = document.querySelector('#a')
-var b = document.querySelector('#b')
-var link = document.querySelector('#link')
-var p1 = document.querySelector('#p1')
-var p2 = document.querySelector('#p2')
-assert getComputedStyle(a).borderBottomColor === 'rgb(51, 65, 85)'
-assert getComputedStyle(b).borderBottomStyle === 'none'
-assert getComputedStyle(link).color === 'rgb(148, 163, 184)'
-assert getComputedStyle(p1).fontStyle === 'italic'
-assert getComputedStyle(p2).fontStyle === 'normal'
+```solution
+li:not(.skip) {
+  border-bottom: 1px solid rgb(51, 65, 85);
+}
+
+:is(h1, h2, h3) a {
+  color: rgb(148, 163, 184);
+}
+
+p:not(.note) {
+  font-style: italic;
+}
+```
+
+```test page
+widths: 1024
+props: border-bottom-color border-bottom-style color font-style
+```
+
+## Challenge: active_buttons
+
+Every button gets the blue look, except the disabled one and the `.ghost` button, which keep the browser's default look.
+
+The starting CSS colours all four. Change only the selector, with one `:not()`, so the two exceptions are left out.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`:not()` accepts a list: `button:not(:disabled, .ghost)` excludes both.
+---
+Keep the declarations as they are; only the selector changes.
+---
+`:disabled` is the state; the `disabled` attribute sets it, so `[disabled]` works too.
+```
+
+```html
+<button data-check="save">Save</button>
+<button disabled data-check="disabled">Publish</button>
+<button class="ghost" data-check="ghost">Cancel</button>
+<button data-check="share">Share</button>
+```
+
+```challenge
+button {
+  background-color: #2563eb;
+  color: white;
+}
+```
+
+```solution
+button:not(:disabled, .ghost) {
+  background-color: #2563eb;
+  color: white;
+}
+```
+
+```test page
+widths: 1024
+props: background-color color
 ```

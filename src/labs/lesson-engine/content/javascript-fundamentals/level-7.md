@@ -32,7 +32,7 @@ console.log(userA.greet())
 console.log(userB.greet())
 ```
 
-```text
+```output
 Hi, I'm Ada
 Hi, I'm Grace
 ```
@@ -66,7 +66,7 @@ console.log(userA.greet())
 console.log(userB.describe())
 ```
 
-```text
+```output
 Hi, I'm Ada
 Grace <grace@example.com>
 ```
@@ -114,7 +114,7 @@ console.log(small.describe())
 console.log(large.describe())
 ```
 
-```text
+```output
 3×4: area=12, perimeter=14
 10×6: area=60, perimeter=32
 ```
@@ -159,7 +159,7 @@ for (const animal of animals) {
 }
 ```
 
-```text
+```output
 Rex barks.
 Whiskers meows.
 ```
@@ -167,6 +167,13 @@ Whiskers meows.
 `class Dog extends Animal` — `Dog` inherits everything from `Animal`. `Dog` overrides `speak()` with its own version.
 
 `animal.speak()` — JavaScript looks up `speak` on the actual object's class, not the declared type. `dog.speak()` calls `Dog.speak`. This is **polymorphism**: different objects responding differently to the same method call. The `for...of` loop calls `speak()` without knowing or caring whether each animal is a Dog or a Cat.
+
+```check
+`class Puppy extends Dog {}` has no methods of its own. What does `new Puppy("Bo").speak()` return?
+- [ ] `"Bo makes a sound."` :: The lookup checks the nearest class first. Puppy has no `speak`, so it checks Dog next, and Dog has one.
+- [x] `"Bo barks."` :: Puppy has no `speak`, so the lookup moves up to Dog and uses Dog's.
+- [ ] An error :: A missing method is looked up in the parent classes before anything fails.
+```
 
 **CS lens:** This lookup (check own class first, then parent class, then grandparent) is **prototype chain traversal** — the same mechanism used for plain object property lookup. The prototype chain is the runtime data structure behind both object property access and class inheritance.
 
@@ -193,7 +200,7 @@ console.log(ticks)
 console.log(timer.count)
 ```
 
-```text
+```output
 [ 1, 2, 3 ]
 3
 ```
@@ -212,6 +219,14 @@ Write a class `Stack` that implements a last-in, first-out data structure with t
 - `get size()` — a getter that returns the number of items. Use `get size() { return ... }` syntax.
 
 Store items in an array property `this.items`. The "top" of the stack is the last element of the array.
+
+```hint
+Arrays already do most of the work. `this.items.push(item)` adds at the end, and `this.items.pop()` removes and returns the last element (or `undefined` when empty).
+---
+`peek` reads the last element without removing it: `this.items[this.items.length - 1]`. On an empty array that index is `-1`, which gives `undefined`, as required.
+---
+The getter returns `this.items.length`. A getter is read like a property (`s.size`), with no parentheses.
+```
 
 ```challenge
 class Stack {
@@ -245,4 +260,51 @@ assert s.size === 3
 assert s.peek() === 3
 assert s.pop() === 3
 assert s.size === 2
+```
+
+## Challenge: shape_family
+
+`Shape` below is finished. Its `describe()` calls `this.kind()` and `this.area()`, whichever class the object really belongs to. Write two classes that extend it:
+
+- `Rectangle`: `kind()` returns `"rectangle"`, and `area()` returns width × height.
+- `Triangle`: `kind()` returns `"triangle"`, and `area()` returns half of width × height.
+
+`new Rectangle(4, 5).describe()` → `"rectangle with area 20"`. `new Triangle(4, 5).describe()` → `"triangle with area 10"`.
+
+Neither class needs a constructor: without one, a subclass uses its parent's, so `this.width` and `this.height` are already set.
+
+```hint
+Inside each class, write only the two methods it changes. Leave out the constructor and `describe`, because both come from `Shape`.
+---
+`kind() { return "rectangle" }` and `area() { return this.width * this.height }`. `this` is the object the method was called on, so it has the width and height the constructor stored.
+---
+Triangle is the same with `"triangle"` and `this.width * this.height / 2`.
+```
+
+```challenge
+class Shape {
+  constructor(width, height) {
+    this.width = width
+    this.height = height
+  }
+  kind() { return "shape" }
+  area() { return 0 }
+  describe() { return `${this.kind()} with area ${this.area()}` }
+}
+
+class Rectangle extends Shape {
+  // TODO
+}
+
+class Triangle extends Shape {
+  // TODO
+}
+```
+
+```test
+assert new Rectangle(4, 5).describe() === "rectangle with area 20"
+assert new Triangle(4, 5).describe() === "triangle with area 10"
+assert new Rectangle(3, 3).area() === 9
+assert new Triangle(6, 1).area() === 3
+assert new Shape(2, 2).describe() === "shape with area 0"
 ```

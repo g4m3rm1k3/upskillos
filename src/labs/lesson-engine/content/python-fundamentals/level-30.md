@@ -66,7 +66,7 @@ def report_bmi(weight_kg, height_m):
 report_bmi(70, 1.75)
 ```
 
-```text
+```output
 BMI: 22.9 — Normal
 ```
 
@@ -162,6 +162,13 @@ Now there is one source of truth for `pi`. This is the DRY principle: every piec
 
 **CS lens:** Duplication is the root cause of many bugs. A developer fixes the logic in one copy and forgets the other. The two copies drift. A test only covers one copy. DRY forces these copies together so they can only be wrong in one place — and only need to be fixed in one place.
 
+```check
+After your change, a function returns a different answer for one input that used to work. Was it a refactor?
+- [ ] Yes, if the code is cleaner :: Cleaner code that behaves differently is a behaviour change, and maybe a new bug.
+- [x] No: a refactor keeps every input's result the same :: Refactoring changes how the code is written, never what it does. That's why you run the tests before and after.
+- [ ] Yes, as long as the tests still pass :: Passing tests only show the inputs they cover kept their answers; here one input changed.
+```
+
 ## Challenge: flatten_and_sum
 
 Write a function `flatten_and_sum(nested)` that takes a list of lists of numbers and returns the sum of every number across all inner lists.
@@ -175,10 +182,50 @@ def flatten_and_sum(nested):
     pass
 ```
 
+```hint
+One loop over the outer list, one loop inside it over each inner list.
+---
+Keep a single `total` outside both loops and add each number to it.
+---
+`total = 0`, `for inner in nested:`, `for number in inner: total = total + number`, then `return total`.
+```
+
 ```test
 assert flatten_and_sum([[1, 2], [3, 4], [5]]) == 15
 assert flatten_and_sum([[]]) == 0
 assert flatten_and_sum([]) == 0
 assert flatten_and_sum([[10], [20], [30]]) == 60
 assert flatten_and_sum([[1, 2, 3], [4, 5, 6], [7, 8, 9]]) == 45
+```
+
+## Challenge: guard_clauses
+
+Deeply nested `if`s hide missing cases. This function never says what happens when the cart is empty, so it returns `None` there (run the tests to see it). Rewrite it with guard clauses: check each problem first and return early, so every path is plain to see. An empty cart should give `"Your cart is empty"`.
+
+```challenge
+def checkout_message(logged_in, cart_size, has_address):
+    if logged_in:
+        if cart_size > 0:
+            if has_address:
+                return "Ready to pay"
+            else:
+                return "Add a delivery address"
+    else:
+        return "Please log in"
+```
+
+```hint
+Turn each condition round and return straight away: `if not logged_in: return "Please log in"`.
+---
+Then the empty cart, `if cart_size == 0: ...`, then the missing address. Each guard handles one problem.
+---
+Four flat lines: the three guards, then `return "Ready to pay"` at the end, with no nesting at all.
+```
+
+```test
+assert checkout_message(False, 3, True) == "Please log in"
+assert checkout_message(True, 0, True) == "Your cart is empty"
+assert checkout_message(True, 2, False) == "Add a delivery address"
+assert checkout_message(True, 2, True) == "Ready to pay"
+assert checkout_message(False, 0, False) == "Please log in"
 ```

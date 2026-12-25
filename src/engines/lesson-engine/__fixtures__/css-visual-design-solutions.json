@@ -1,0 +1,8 @@
+{
+  "level-1.md": {
+    "Challenge: modular_scale": "body { font-family: system-ui, sans-serif; font-size: 1rem; }\nh1, h2, h3 { margin: 0 0 8px; line-height: 1.2; }\nh1 { font-size: 31.25px; }\nh2 { font-size: 25px; }\nh3 { font-size: 20px; }\n"
+  },
+  "level-6.md": {
+    "Challenge: design_tokens": ":root { --brand: rgb(5, 150, 105); }\n.btn { background-color: var(--brand); color: #fff; border: 0; border-radius: 8px; padding: 10px 20px; font-weight: 600; }\n.link { color: var(--brand); margin-left: 12px; }\n"
+  }
+}

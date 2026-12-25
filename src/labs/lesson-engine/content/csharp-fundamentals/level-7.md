@@ -44,7 +44,7 @@ class Program
 }
 ```
 
-```text
+```output
 15
 16
 ```
@@ -89,7 +89,7 @@ class Program
 }
 ```
 
-```text
+```output
 15
 1
 ```
@@ -158,7 +158,7 @@ class Program
 }
 ```
 
-```text
+```output
 150
 True
 120

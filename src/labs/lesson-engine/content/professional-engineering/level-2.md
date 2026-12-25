@@ -38,8 +38,8 @@ function createIncidentLifecycle() {
       }
     },
     runAll() {
-      while (transitions[currentStage]) this.advance()
-      this.advance()  // run the last stage (postmortem)
+      while (transitions[currentStage].next) this.advance()
+      this.advance()  // the last stage (postmortem) has no next stage
     }
   }
 }
@@ -49,7 +49,7 @@ console.log('Running incident lifecycle for: "Login service returning 500 errors
 incident.runAll()
 ```
 
-```text
+```output
 Running incident lifecycle for: "Login service returning 500 errors"
 
 [DETECTION]
@@ -113,24 +113,21 @@ for (const inc of incidents) {
 }
 ```
 
-```text
+```output
 Incident Severity Classification:
 
 [P0] Login completely broken
      Users affected: 50000
      Response time: 15 minutes
      Action: page-oncall
-
 [P1] Checkout errors for users
      Users affected: 200
      Response time: 1 hour
      Action: page-oncall
-
 [P1] Slow search results
      Users affected: 5000
      Response time: 1 hour
      Action: page-oncall
-
 [P3] Missing avatar images
      Users affected: 30
      Response time: next business day
@@ -191,7 +188,7 @@ function demonstrateFiveWhys() {
 demonstrateFiveWhys()
 ```
 
-```text
+```output
 Five Whys Analysis — "Database outage during peak traffic"
 
 Why #1: Why did the service go down?

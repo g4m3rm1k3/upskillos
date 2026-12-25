@@ -162,22 +162,41 @@ body { background: #0f172a; margin: 0; font-family: system-ui; }
 
 **Next:** CSS Animations — transitions, transforms, and keyframes for motion that enhances (not distracts from) the user experience.
 
+```check
+You need three pricing cards side by side on desktops and stacked on phones, and the same cards also appear in a narrow sidebar. Which tool decides the cards' own layout?
+- [ ] A media query on the window width :: In the sidebar the window is wide but the space is narrow, so the cards would be squeezed into a row.
+- [x] A container query, or an intrinsic grid :: Both respond to the space the cards actually have, so the sidebar and the main page each get the right layout.
+- [ ] Fixed pixel widths :: Those can't respond to anything.
+```
+
 ## Challenge: full_responsive
 
-Style a card with responsive typography and a container query.
+Put the course's tools together on one page:
 
-1. `.page` — `padding: 16px`
-2. `.title` — `font-size: clamp(1.25rem, 3vw, 2rem)`, `color: #e2e8f0`
-3. `.card-wrap` — `container-type: inline-size`
-4. `@container (min-width: 350px)` — `.card` `flex-direction: row`
+1. `.page`: `16px` of padding
+2. `.title`: `clamp(1.25rem, 3vw, 2rem)`, colour `#e2e8f0`
+3. `.card-wrap`: a size container
+4. `@container (min-width: 350px)`: the card becomes a row
+
+The grader checks 375px (the card stays a column) and 1024px (a row).
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Fluid type with `clamp()`, a size container, then the query.
+---
+At 375px the wrapper's width is under 350px after the body and page padding, so the card stays a column.
+---
+`@container (min-width: 350px) { .card { flex-direction: row; } }`
+```
 
 ```html
-<div class="page">
-  <h1 class="title">Responsive Page</h1>
-  <div class="card-wrap">
-    <div class="card">
-      <div id="ci" style="background:#6366f1;color:white;padding:16px;border-radius:8px;font-size:1.5rem;text-align:center;">📘</div>
-      <div id="cb" style="padding:12px;">
+<div class="page" data-check="page">
+  <h1 class="title" data-check="title">Responsive Page</h1>
+  <div class="card-wrap" data-check="card wrap">
+    <div class="card" data-check="card">
+      <div id="ci" style="background:#6366f1;color:white;padding:16px;border-radius:8px;font-size:1.5rem;text-align:center;" data-check="icon">📘</div>
+      <div id="cb" style="padding:12px;" data-check="body">
         <div style="color:#e2e8f0;font-weight:700;margin-bottom:4px;">Course Title</div>
         <div style="color:#64748b;font-size:13px;">Course description.</div>
       </div>
@@ -213,14 +232,94 @@ body { background: #0f172a; font-family: system-ui; }
 /* add @container query for row layout at 350px */
 ```
 
-```test
-var page  = getComputedStyle(document.querySelector('.page'))
-var title = getComputedStyle(document.querySelector('.title'))
-var wrap  = getComputedStyle(document.querySelector('.card-wrap'))
-assert parseFloat(page.padding) >= 12
-assert parseFloat(title.fontSize) >= 20
-assert wrap.containerType === 'inline-size'
-var rules = Array.from(document.styleSheets[0].cssRules)
-var hasContainer = rules.some(r => r.constructor.name === 'CSSContainerRule')
-assert hasContainer
+```solution
+body { background: #0f172a; font-family: system-ui; }
+
+.page {
+  padding: 16px;
+}
+
+.title {
+  margin: 0 0 16px;
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  color: #e2e8f0;
+}
+
+.card-wrap {
+  container-type: inline-size;
+}
+
+.card {
+  background: #1e293b;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+@container (min-width: 350px) {
+  .card {
+    flex-direction: row;
+  }
+}
+```
+
+```test page
+widths: 375 1024
+props: font-size color
+```
+
+## Challenge: pricing_row
+
+Three pricing plans stack on phones and sit in a row of equal columns from `768px`. Their padding is fluid: `clamp(16px, 3vw, 32px)`. There is a `16px` gap between them.
+
+The grader checks 375px and 1024px.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Mobile first: `.plans { display: grid; gap: 16px; }` is one column by default.
+---
+`@media (min-width: 768px) { .plans { grid-template-columns: repeat(3, 1fr); } }`
+---
+`.plan { padding: clamp(16px, 3vw, 32px); }`
+```
+
+```html
+<div class="plans" data-check="plans">
+  <div class="plan" data-check="basic"><h3 style="margin:0;">Basic</h3><p style="margin:4px 0 0;">$0</p></div>
+  <div class="plan" data-check="pro"><h3 style="margin:0;">Pro</h3><p style="margin:4px 0 0;">$12</p></div>
+  <div class="plan" data-check="team"><h3 style="margin:0;">Team</h3><p style="margin:4px 0 0;">$30</p></div>
+</div>
+```
+
+```challenge
+.plan {
+  background: #e0e7ff;
+  border-radius: 10px;
+}
+```
+
+```solution
+.plans {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .plans {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.plan {
+  background: #e0e7ff;
+  border-radius: 10px;
+  padding: clamp(16px, 3vw, 32px);
+}
+```
+
+```test page
+widths: 375 1024
+props: padding-top
 ```
