@@ -63,7 +63,7 @@ export default function FromCodesUp() {
           <span className={progress[s.id] ? 'fcu-status fcu-complete' : 'fcu-status'}>{progress[s.id] ? '✓' : s.num}</span><span>{s.title}</span>
         </button></li>)}</ol>
       </details>)}
-        <p className="fcu-coming">Next: <strong>Stage 1 · Logic</strong>. Switches worked by electricity, built into machines that decide.</p>
+        <p className="fcu-coming">Next: <strong>Stage 2 · Memory and a processor</strong>. A gate wired back into itself remembers; a clock makes the glitches harmless.</p>
       </nav>
     </aside>
     <main className="fcu-main">

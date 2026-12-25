@@ -46,7 +46,10 @@ describe('From Codes Up curriculum', () => {
       for (const example of flow.examples) {
         const frames = flow.trace(example.input)
         expect(frames.length).toBeGreaterThan(1)
-        for (const frame of frames) expect(flow.blocks[frame.at]).toBeTruthy()
+        for (const frame of frames) {
+          expect(flow.blocks[frame.at]).toBeTruthy()
+          for (const via of [].concat(frame.via ?? [])) expect(flow.edges[via]).toBeTruthy()
+        }
       }
     })
   })

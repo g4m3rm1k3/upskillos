@@ -10,6 +10,8 @@
 // Each trace re-does the reference function's work step by step, so the frames match what the
 // learner's code does. curriculum.test.js checks every trace's blocks exist.
 
+import { FLOWS1 } from './flows1.js'
+
 const show = v => JSON.stringify(v)
 const ELECTRIC = { volts: 12, coil: 40, perKm: 10, pull: 0.06 }
 const amps = km => ELECTRIC.volts / (ELECTRIC.coil + ELECTRIC.perKm * km)
@@ -302,4 +304,4 @@ const chain = {
   },
 }
 
-export const FLOWS = { patterns, decode, braille, prefix, sounder, chain }
+export const FLOWS = { patterns, decode, braille, prefix, sounder, chain, ...FLOWS1 }

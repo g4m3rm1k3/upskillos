@@ -7,6 +7,14 @@ import BrailleWidget from './Braille.jsx'
 import ShorterWidget from './Shorter.jsx'
 import TelegraphWidget from './Telegraph.jsx'
 import RelayWidget from './Relay.jsx'
+import CircuitWidget from './Circuit.jsx'
+import SwitchesWidget from './Switches.jsx'
+import RelayGateWidget from './RelayGate.jsx'
+import NandWidget from './Nand.jsx'
+import TableWidget from './Table.jsx'
+import BinaryWidget from './Binary.jsx'
+import AdderWidget from './Adder.jsx'
+import GlitchWidget from './Glitch.jsx'
 
 export const WIDGETS = {
   lamp: LampWidget,
@@ -15,6 +23,14 @@ export const WIDGETS = {
   shorter: ShorterWidget,
   telegraph: TelegraphWidget,
   relay: RelayWidget,
+  circuit: CircuitWidget,
+  switches: SwitchesWidget,
+  relaygate: RelayGateWidget,
+  nand: NandWidget,
+  table: TableWidget,
+  binary: BinaryWidget,
+  adder: AdderWidget,
+  glitch: GlitchWidget,
 }
 
 /** Keeps a mistake in the learner's functions from taking the lesson down with the widget. */

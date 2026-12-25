@@ -1,0 +1,731 @@
+// Stage 1: Logic. How can matter make a decision? Every device here is built first, as switches and
+// relays the learner models in code and steps through, and named only after it works: AND and OR are
+// the names of rules the learner found by trying every case, a "gate" is the name for a relay circuit
+// whose output can drive the next one's input, and NAND turns out to be enough for everything.
+// Eight lessons: a loop, switches in a row and side by side, relays, the relay that inverts, tables
+// made into circuits, binary numbers, adders, and what goes wrong when a signal takes time to travel.
+
+const STAGE = 'Stage 1 · Logic'
+
+export const stage1 = [
+  {
+    id: 'fcu-1-1-loop', stage: STAGE, num: '1.1', minutes: 25,
+    title: 'Why does a lamp light only when the loop is closed?',
+    makes: 'A model of a circuit: which parts conduct, and whether current can flow at all',
+    board: [
+      `A metal wire is full of **free electrons**: electrons not tied to any one atom, which can drift along inside the metal. A battery pushes electrons out of its **−** end and pulls them in at its **+** end. It can only do that if the electrons it pushes out have a way **back** to it.
+
+Electrons can't leave the metal, and they can't pile up anywhere in it (they repel each other far too strongly). So they move only if the whole ring of metal moves together: out of the battery, through every part, and back in. That ring is a **loop**, or a **circuit**.`,
+      `Put a gap anywhere in the loop and **nothing moves anywhere** in it, not even in the wire right next to the battery. Air has no free electrons, so a gap of air stops the whole ring at once.
+
+A **switch** is two metal contacts that you press together (closed: the loop is whole) or lift apart (open: a gap of air). A lamp's thin wire gets hot when electrons push through it. So the lamp lights exactly when **every part of the loop conducts**.`,
+    ],
+    play: { widget: 'circuit', say: 'Click a switch to open or close it, and click the wire marked ✂ to cut it. Then step through the loop part by part, the way your code will check it.' },
+    predict: { q: 'The loop has a battery, switch A, a lamp and switch B, in that order. A is closed, B is open. Does any current flow through switch A?', a: 'No. Electrons can only move if the whole ring moves. B\'s gap stops the ring, so the wire through A is just as still as the wire at B. Where the gap is doesn\'t matter.' },
+    pieces: [
+      {
+        note: 'A part is an object such as `{ kind: \'switch\', closed: true }`. A battery, a lamp and a wire are always a metal path; a switch depends on its contacts; a cut wire never conducts.',
+        code: `// conducts(part): can electrons get through this part?
+// A part is an object like { kind: 'switch', closed: true }.
+function conducts(part) {
+  // A switch: metal touching metal when closed, a gap of
+  // air (no free electrons) when open.
+  if (part.kind === 'switch') return part.closed
+  // A cut wire: air between the two ends.
+  if (part.kind === 'cut') return false
+  // A battery, a lamp, a wire: a metal path all the way.
+  return true
+}`,
+      },
+      {
+        note: 'Now the whole loop. It needs every part to conduct, so the code can stop at the first part that doesn\'t.',
+        code: `// loopClosed(parts): can current flow round this loop?
+// Electrons move only if the whole ring moves together, so
+// every part must conduct. One gap anywhere stops it all.
+function loopClosed(parts) {
+  for (const part of parts) {
+    if (!conducts(part)) return false // one gap is enough
+  }
+  return true // every part conducts: the ring can move
+}
+
+// The lamp glows when current flows through it, and current
+// flows only round a closed loop.
+function lampLit(parts) {
+  return loopClosed(parts)
+}`,
+      },
+    ],
+    flow: { id: 'loop', after: 1, say: 'Step through `loopClosed`. It visits the parts in order and stops at the first gap.' },
+    turn: {
+      know: 'A list\'s items have positions counted from 0: in `["a", "b"]`, `"b"` is at position 1. A `for (let i = 0; i < list.length; i = i + 1)` loop visits each position, and `list[i]` is the item there.',
+      task: 'An electrician with a meter checks a dead circuit part by part. Write the function that says where the first gap is.',
+      needs: [
+        'In **codes.js**, write `firstGap(parts)`.',
+        'Return the position of the first part that does not conduct (use `conducts`).',
+        'If every part conducts, return `-1`: the usual "not found" answer.',
+      ],
+      hint: 'Loop `i` over the positions. If `!conducts(parts[i])`, return `i`. After the loop, return `-1`.',
+      solution: `// firstGap(parts): the position of the first part that
+// doesn't conduct, or -1 when the whole loop is closed.
+function firstGap(parts) {
+  for (let i = 0; i < parts.length; i = i + 1) {
+    if (!conducts(parts[i])) return i
+  }
+  return -1
+}`,
+    },
+    checks: [
+      { call: 'conducts({ kind: "switch", closed: true })', expect: true, message: 'A closed switch: metal touching metal.' },
+      { call: 'conducts({ kind: "switch", closed: false })', expect: false, message: 'An open switch: a gap of air.' },
+      { call: 'conducts({ kind: "cut" })', expect: false, message: 'A cut wire never conducts.' },
+      { call: 'conducts({ kind: "lamp" })', expect: true, message: 'A lamp is a metal path (a thin one that gets hot).' },
+      { call: 'loopClosed([{ kind: "battery" }, { kind: "switch", closed: true }, { kind: "lamp" }])', expect: true, message: 'Every part conducts: the loop is closed.' },
+      { call: 'loopClosed([{ kind: "battery" }, { kind: "switch", closed: true }, { kind: "lamp" }, { kind: "switch", closed: false }])', expect: false, message: 'One open switch anywhere stops the whole loop.' },
+      { call: 'lampLit([{ kind: "battery" }, { kind: "cut" }, { kind: "lamp" }])', expect: false, message: 'A cut wire keeps the lamp dark.' },
+      { call: 'firstGap([{ kind: "battery" }, { kind: "lamp" }, { kind: "switch", closed: false }, { kind: "cut" }])', expect: 2, message: 'The open switch at position 2 comes before the cut at 3.' },
+      { call: 'firstGap([{ kind: "battery" }, { kind: "lamp" }])', expect: -1, message: 'No gap: -1.' },
+    ],
+    tryIt: ['lampLit([{ kind: "battery" }, { kind: "switch", closed: true }, { kind: "lamp" }])', 'firstGap([{ kind: "battery" }, { kind: "cut" }, { kind: "lamp" }])', 'conducts({ kind: "wire" })'],
+    quiz: [
+      { q: 'Why does an open switch far from the battery stop the current right next to the battery too?', options: ['Electrons can only move if the whole ring moves; they can\'t pile up at the gap', 'The battery senses the gap and switches off', 'Current is used up before it reaches the gap', 'It doesn\'t: current flows up to the gap'], answer: 0, why: 'Electrons repel each other far too strongly to bunch up at a gap, so the whole ring of electrons moves together or not at all.' },
+      { q: 'Why can loopClosed return false as soon as it finds one part that doesn\'t conduct?', options: ['One gap is enough to stop the loop, so the other parts can\'t change the answer', 'The later parts are never connected', 'To save memory', 'Because the first part is the battery'], answer: 0, why: 'The loop needs every part. Once one part fails, the answer is false whatever the others are.' },
+      { q: 'What makes a closed switch different from an open one, physically?', options: ['Metal touches metal, so free electrons can cross; open, there is air, which has none', 'The closed switch has more electrons', 'The open switch stores the current', 'The closed switch is magnetised'], answer: 0, why: 'Conducting means having free electrons that can drift. Metal does; air doesn\'t.' },
+    ],
+    limit: 'One switch decides one lamp. What happens when a loop has **two** switches? Is there more than one way to wire them, and do the ways behave differently?',
+  },
+
+  {
+    id: 'fcu-1-2-series-parallel', stage: STAGE, num: '1.2', minutes: 30,
+    title: 'Two switches: in a row, or side by side?',
+    makes: 'Series and parallel switches, every combination of inputs, and the table of what the lamp does',
+    board: [
+      `Two switches, A and B, and one lamp. There are two ways to wire them.
+
+**In a row** (engineers say *in series*): the loop goes battery, A, B, lamp, and back. There's one path, and it passes through both switches.
+
+**Side by side** (*in parallel*): the wire splits into two branches, one through A and one through B, and they join again before the lamp. There are two paths, and the electrons can use either.`,
+      `Your loop code from 1.1 already knows how to answer both. In a row is one loop with both switches in it. Side by side is two loops sharing the battery and lamp: the lamp lights if **either** loop is closed.
+
+Then there's a question that has nothing to do with wires: how do you try **every** combination of A and B, and not miss one? Lesson 0.1 already answered it. Every pattern of n slots, with "1" read as closed.`,
+    ],
+    play: { widget: 'switches', say: 'Flip A and B in both circuits. Each case you try is written into the table. Try all four, then step through the cases to see the path the electrons take.' },
+    predict: { q: 'Before you try it: for each wiring, in how many of the four cases does the lamp light?', a: 'In a row: only 1 case, both closed. Side by side: 3 cases, everything except both open. In a row needs both; side by side needs either.' },
+    pieces: [
+      {
+        note: '`a` and `b` say whether each switch is closed (`true`) or open (`false`). Build each wiring as loops of parts, so the answer comes from the loop rule, not from a rule we write down.',
+        code: `// series(a, b): switches A and B in a row, in one loop.
+// a, b: is each switch closed? There is one path, through
+// both, so it is one loop with both switches in it.
+function series(a, b) {
+  return loopClosed([
+    { kind: 'switch', closed: a },
+    { kind: 'switch', closed: b },
+  ])
+}
+
+// parallel(a, b): A and B side by side. Two branches, each
+// its own loop through the shared battery and lamp. The
+// electrons can take any branch that is closed.
+function parallel(a, b) {
+  const throughA = loopClosed([{ kind: 'switch', closed: a }])
+  const throughB = loopClosed([{ kind: 'switch', closed: b }])
+  if (throughA) return true
+  return throughB
+}`,
+      },
+      {
+        note: 'Every combination of n switches: take every pattern of n slots from lesson 0.1, and read each character "1" as closed. `[...p]` splits a string into its characters, and `.map(f)` makes a new list by applying `f` to each item.',
+        code: `// allCases(n): every combination of n switches, as lists of
+// true (closed) and false (open). Each pattern from 0.1 is
+// one case: "10" means the first closed, the second open.
+// Reusing patterns(n) means no case is ever missed.
+function allCases(n) {
+  return patterns(n).map(p => [...p].map(ch => ch === '1'))
+}`,
+      },
+    ],
+    flow: { id: 'table', after: 1, say: 'Step through `truthTable(series, 2)`, the function you write next: one row per case, the rule asked once per row.' },
+    turn: {
+      know: '`rule(...inputs)` calls `rule` with the items of the list `inputs` as separate arguments: if `inputs` is `[true, false]`, it is `rule(true, false)`. `Number(true)` is `1` and `Number(false)` is `0`. A function can be passed to another function like any value: `truthTable(series, 2)` hands over `series` itself.',
+      task: 'Write the function that tries a wiring in every case and records what the lamp does: the table you filled in by hand in the widget.',
+      needs: [
+        'In **codes.js**, write `truthTable(rule, n)`. `rule` is a function of `n` switches, such as `series`.',
+        'Return one row per case from `allCases(n)`, in that order.',
+        'A row is the inputs followed by the output, all as numbers: `[1, 0, 0]` means A closed, B open, lamp dark.',
+      ],
+      hint: 'For each `inputs` in `allCases(n)`: `const out = rule(...inputs)`, then push `[...inputs, out].map(Number)`.',
+      solution: `// truthTable(rule, n): ask the rule about every case, and
+// write each answer after its inputs, all as 1 and 0.
+function truthTable(rule, n) {
+  const rows = []
+  for (const inputs of allCases(n)) {
+    const out = rule(...inputs)
+    rows.push([...inputs, out].map(Number))
+  }
+  return rows
+}`,
+    },
+    checks: [
+      { call: 'series(true, true)', expect: true, message: 'Both closed: the one path is whole.' },
+      { call: 'series(true, false)', expect: false, message: 'B open breaks the only path.' },
+      { call: 'parallel(false, true)', expect: true, message: 'The branch through B is closed.' },
+      { call: 'parallel(false, false)', expect: false, message: 'Both branches open: no path at all.' },
+      { call: 'allCases(2)', expect: [[false, false], [false, true], [true, false], [true, true]], message: 'The patterns of 0.1, "00" to "11", read as switches.' },
+      { call: 'allCases(3).length', expect: 8, message: 'Three switches: 2 × 2 × 2 cases.' },
+      { call: 'truthTable(series, 2)', expect: [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 1]], message: 'In a row: the lamp lights only when both are closed.' },
+      { call: 'truthTable(parallel, 2)', expect: [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 1]], message: 'Side by side: the lamp lights when either is closed.' },
+    ],
+    tryIt: ['truthTable(series, 2)', 'truthTable(parallel, 2)', 'allCases(3)', 'truthTable((a, b, c) => series(a, parallel(b, c)), 3)'],
+    quiz: [
+      { q: 'Why does allCases use patterns(n) from lesson 0.1?', options: ['Those are every on/off pattern of n slots, so no combination of switches is missed', 'Switches can only be described as text', 'It is faster than booleans', 'Because 0.1 was about lamps'], answer: 0, why: 'A combination of n switches is exactly a pattern of n on/off slots. The doubling that built the patterns also guarantees every case is there once.' },
+      { q: 'In series(a, b), why is the result built from a loop of parts and not just written as a rule?', options: ['So the behaviour comes from how the circuit is wired, which we already modelled', 'JavaScript has no rule for two booleans', 'To make it slower', 'It must be, or the table is wrong'], answer: 0, why: 'We never assumed what a row of switches does: we built it from the loop rule of 1.1 and the table showed what it does.' },
+      { q: 'Side by side, A is closed and B is open. Through which branch does the current flow?', options: ['Only through A\'s branch: B\'s has a gap', 'Half through each', 'Through neither', 'Through B\'s, because it is shorter'], answer: 0, why: 'B\'s branch is a loop with a gap, so nothing moves in it. A\'s branch is closed.' },
+    ],
+    limit: 'The tables have names. In a row lights the lamp when A **and** B are closed, so the rule is called **AND**. Side by side lights it when A **or** B is closed: **OR**. But a finger still works every switch. How could a switch be worked by **electricity** instead, so one circuit can set the switches of the next?',
+  },
+
+  {
+    id: 'fcu-1-3-relay-gates', stage: STAGE, num: '1.3', minutes: 35,
+    title: 'Switches worked by electricity',
+    makes: 'Relays in a row and side by side, whose inputs and output are all wires: the first gates',
+    board: [
+      `Lesson 0.6 built the relay: current in a **coil** makes a magnet, the magnet pulls an iron **arm** down against its spring, and the arm presses two **contacts** together. Those contacts are a switch, in a **different** loop from the coil.
+
+Now use that differently. Put two relays where the switches A and B were. The switches are no longer worked by fingers: each relay's coil is fed by a wire, and **the wire being live is the input**.`,
+      `In a row: a live **feed** wire goes into relay A's contacts, out of them into relay B's contacts, and out of those to the **output** wire. The output is live only when both arms are down.
+
+The output is a live wire, exactly like an input. So it can feed the coil of **another** relay, and that relay's output can feed another. A circuit built from relays can be the input of the next one, without limit. That is the property everything after this depends on.`,
+    ],
+    play: { widget: 'relaygate', say: 'Turn the input wires A and B on and off, and watch each coil pull its arm. Switch between in a row and side by side, then chain a third relay to the output. Step through every event to see the order things happen in.' },
+    predict: { q: 'Two relays in a row. Input A is on, B is off. Is relay B\'s coil magnetised? Is the output live?', a: 'B\'s coil is not magnetised: its own input wire is off. Its arm stays up, its contacts stay open, so the output is dead even though A\'s contacts are closed. The two coils are worked by separate inputs; the contacts are in a row.' },
+    pieces: [
+      {
+        note: 'Split the relay into its two halves, the way it is built: the coil decides whether the arm is **pulled**, and the contact under the arm decides whether a live wire gets through.',
+        code: `// makeContact(pulled): the contacts under a relay's arm.
+// At rest the spring holds them apart; when the coil's
+// magnet pulls the arm down, they are pressed together.
+// "Make" is the electricians' word: pulling makes contact.
+function makeContact(pulled) {
+  return pulled
+}
+
+// relay(coil, feed): is the relay's output wire live?
+// coil: is current flowing in the coil (the input wire)?
+// feed: is the wire going into the contacts live?
+// The output is the feed passing through the contacts,
+// which is the feed and the contacts in a row: series.
+function relay(coil, feed) {
+  return series(feed, makeContact(coil))
+}`,
+      },
+      {
+        note: 'Two relays in a row: the first one\'s output wire **is** the second one\'s feed. Side by side: both fed from the battery, outputs joined.',
+        code: `// relaysInRow(a, b): relay A's output feeds relay B's
+// contacts. The battery (always live: true) feeds A.
+function relaysInRow(a, b) {
+  const afterA = relay(a, true)
+  return relay(b, afterA)
+}
+
+// relaysSideBySide(a, b): both relays fed by the battery,
+// their output wires joined: either can make it live.
+function relaysSideBySide(a, b) {
+  return parallel(relay(a, true), relay(b, true))
+}`,
+      },
+      {
+        note: 'Now that they work, a name. What these two devices share is that their inputs and their output are all live-or-dead wires, so one\'s output can work another\'s coil. A device like that is called a **gate**. Each is named after the rule its table shows, which you found in 1.2.',
+        code: `// A gate: a device whose inputs and output are all wires,
+// so one gate's output can drive another gate's input.
+// These two gates are named after their tables (lesson
+// 1.2): in a row is AND, side by side is OR.
+const AND = relaysInRow
+const OR = relaysSideBySide`,
+      },
+    ],
+    flow: { id: 'allOn', after: 2, say: 'Step through `allOn`, the function you write next: the live feed passes from relay to relay, and one arm left up cuts everything after it.' },
+    turn: {
+      know: '`for (const x of list)` visits each item. A variable declared with `let` can be given a new value each time round the loop: `feed = relay(x, feed)` replaces it with the relay\'s output.',
+      task: 'A row of any number of relays: each one\'s output feeds the next one\'s contacts. Write it.',
+      needs: [
+        'In **codes.js**, write `allOn(inputs)`. `inputs` is a list of booleans: one coil input per relay.',
+        'Start with the battery\'s feed (`true`), and pass it through one `relay` per input, in order.',
+        'Return the last relay\'s output. With no relays at all, the battery is wired straight to the output.',
+      ],
+      hint: '`let feed = true`, then for each `x` of `inputs`: `feed = relay(x, feed)`. Return `feed`.',
+      solution: `// allOn(inputs): a row of relays, one per input. Each one's
+// output feeds the next one's contacts.
+function allOn(inputs) {
+  let feed = true // the battery
+  for (const x of inputs) {
+    feed = relay(x, feed)
+  }
+  return feed
+}`,
+    },
+    checks: [
+      { call: 'makeContact(true)', expect: true, message: 'A pulled arm presses the contacts together.' },
+      { call: 'relay(true, true)', expect: true, message: 'Coil on, feed live: the output is live.' },
+      { call: 'relay(true, false)', expect: false, message: 'The contacts are closed but nothing live is fed to them.' },
+      { call: 'relay(false, true)', expect: false, message: 'Coil off: the spring holds the contacts apart.' },
+      { call: 'truthTable(relaysInRow, 2)', expect: [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 1]], message: 'Relays in a row have the same table as switches in a row.' },
+      { call: 'truthTable(relaysSideBySide, 2)', expect: [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 1]], message: 'Relays side by side have the same table as switches side by side.' },
+      { call: 'AND(true, true) && !OR(false, false)', expect: true, message: 'AND and OR are the two relay circuits under their names.' },
+      { call: 'relay(AND(true, true), true)', expect: true, message: 'An AND gate\'s output can work the next relay\'s coil.' },
+      { call: 'allOn([true, true, true])', expect: true, message: 'Every arm down: the feed gets all the way through.' },
+      { call: 'allOn([true, false, true])', expect: false, message: 'The middle arm is up: everything after it is dead.' },
+      { call: 'allOn([])', expect: true, message: 'No relays: the battery is wired straight to the output.' },
+    ],
+    tryIt: ['truthTable(AND, 2)', 'relay(OR(false, true), true)', 'allOn([true, true, false])', 'truthTable((a, b, c) => AND(a, OR(b, c)), 3)'],
+    quiz: [
+      { q: 'What makes a relay circuit a gate, and a hand switch not one?', options: ['Its inputs and output are all wires, so its output can drive another gate\'s input', 'It is made of iron', 'It has exactly two inputs', 'It is faster'], answer: 0, why: 'A hand switch needs a finger. A relay\'s input is a wire, and so is its output, so gates can feed gates, as many deep as you like.' },
+      { q: 'In relay(coil, feed), why is the output series(feed, makeContact(coil))?', options: ['The live feed has to pass through the contacts: the feed and the contacts are in a row', 'Because the coil and contacts are the same wire', 'It is the coil\'s current', 'It is a rule chosen for the table'], answer: 0, why: 'The contacts are a switch in the output loop. The output is live when the feed is live and the switch is closed: a row of two.' },
+      { q: 'Relays in a row and switches in a row have the same table. What is different?', options: ['The relays are worked by input wires, so other circuits can work them', 'Nothing at all', 'The relays\' table is reversed', 'The switches are faster'], answer: 0, why: 'The rule is the same, AND. What changed is who works the switches: electricity, so the inputs can come from other gates.' },
+    ],
+    limit: 'Both gates so far can only **turn something on**. No circuit of make contacts can make an output that is live when its input is **dead**. What if the contacts sat on the other side of the arm?',
+  },
+
+  {
+    id: 'fcu-1-4-nand', stage: STAGE, num: '1.4', minutes: 40,
+    title: 'A relay that opens when pulled, and the gate that makes all the others',
+    makes: 'The break-contact relay, NOT and NAND, and every other gate built from NAND alone',
+    board: [
+      `Move the contacts to the **top** of the arm. At rest, the spring holds the arm up, pressing it **against** the top contacts: they're closed. When the coil pulls the arm down, it pulls **away** from them: they open.
+
+Electricians call these **break** contacts: pulling breaks contact. It's the same coil, magnet, arm and spring as before. Only where the contacts sit has changed. And now an input that is **off** gives an output that is **on**.`,
+      `Two break-contact relays side by side, both fed by the battery: the output is live if **either** arm is up. It goes dead only when **both** arms are pulled. That is the opposite of AND in every row.
+
+This circuit turns out to be special. Wire copies of it together and you can make AND, OR, the "not" relay, and every other rule there is. You'll do it, using no other device.`,
+    ],
+    play: { widget: 'nand', say: 'Work the inputs of the break-contact relay and of the two side by side. Then pick a gate built from NAND alone and step through it one NAND at a time.' },
+    predict: { q: 'One break-contact relay, fed by the battery. Input on: is the output live? Input off?', a: 'Input on: the coil pulls the arm away from the top contacts, so the output is dead. Input off: the spring holds the arm against them, so the output is live. The output is always the opposite of the input.' },
+    pieces: [
+      {
+        note: 'The same two halves as 1.3, with the contacts moved.',
+        code: `// breakContact(pulled): contacts above the arm. At rest the
+// spring presses the arm up against them (closed); pulling
+// the arm down takes it away from them (open).
+function breakContact(pulled) {
+  return !pulled
+}
+
+// breakRelay(coil, feed): the feed passes through break
+// contacts, which are closed while the coil is off.
+function breakRelay(coil, feed) {
+  return series(feed, breakContact(coil))
+}`,
+      },
+      {
+        note: 'Named after they\'re built: one break relay gives the opposite of its input, called **NOT**. Two side by side give the opposite of AND: **NOT AND**, shortened to **NAND**.',
+        code: `// NOT(a): one break relay fed by the battery. The output is
+// live exactly when the input is not.
+function NOT(a) {
+  return breakRelay(a, true)
+}
+
+// NAND(a, b): two break relays side by side. The output
+// stays live while either arm is up; it goes dead only
+// when both inputs pull both arms: the opposite of AND.
+function NAND(a, b) {
+  return parallel(breakRelay(a, true), breakRelay(b, true))
+}`,
+      },
+      {
+        note: 'Now use **only** NAND. Feed the same wire to both inputs and you get NOT. NAND then NOT is AND. And OR: the output is dead only when both inputs are dead, which is NAND of the two inputs each inverted. Write them with no `&&`, `||`, `!` or `?`: just calls to NAND.',
+        code: `// Every gate from NAND alone: only NAND calls, no other
+// logic. If NAND can make these, it can make anything.
+
+// notN(a): both of NAND's inputs on one wire. NAND(a, a) is
+// dead only when a is live: the opposite of a.
+function notN(a) {
+  return NAND(a, a)
+}
+
+// andN(a, b): NAND is NOT of AND, so inverting it again
+// gives AND back.
+function andN(a, b) {
+  return notN(NAND(a, b))
+}
+
+// orN(a, b): NAND is dead only when both inputs are live.
+// Give it NOT a and NOT b: dead only when both are dead.
+function orN(a, b) {
+  return NAND(notN(a), notN(b))
+}`,
+      },
+    ],
+    flow: { id: 'xor', after: 2, say: 'Step through `xorN(1, 0)`, the gate you build next: four NANDs, each fed by wires already settled.' },
+    turn: {
+      know: 'A gate\'s output can go to several places at once: one wire can feed two gates. In code, that is one variable used twice: `const n = NAND(a, b)`, then `n` passed to two more NANDs.',
+      task: 'Build the gate whose output is live when exactly one input is live: **XOR** ("exclusive or"). Its table is 0, 1, 1, 0. You\'ll need it for adding in 1.7.',
+      needs: [
+        'In **codes.js**, write `xorN(a, b)` using only calls to `NAND`: no `&&`, `||`, `!`, `?` or comparisons.',
+        'It takes four NANDs. First `const n = NAND(a, b)`: dead only when both are live.',
+        'Then NAND `a` with `n`, NAND `b` with `n`, and NAND those two results.',
+      ],
+      hint: '`return NAND(NAND(a, n), NAND(b, n))`. Check the case a = 1, b = 1: n is 0, both middle NANDs give 1, and the last gives 0.',
+      solution: `// xorN(a, b): live when exactly one input is live. Four
+// NANDs; n (dead only when both are live) feeds two of them.
+function xorN(a, b) {
+  const n = NAND(a, b)
+  return NAND(NAND(a, n), NAND(b, n))
+}`,
+    },
+    checks: [
+      { call: 'breakContact(false)', expect: true, message: 'At rest the arm is held against the top contacts.' },
+      { call: 'breakRelay(true, true)', expect: false, message: 'Coil on pulls the arm away: the output is dead.' },
+      { call: 'truthTable(NOT, 1)', expect: [[0, 1], [1, 0]], message: 'NOT: the opposite of the input.' },
+      { call: 'truthTable(NAND, 2)', expect: [[0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 0]], message: 'NAND: dead only when both inputs are live.' },
+      { call: 'truthTable(notN, 1)', expect: [[0, 1], [1, 0]], message: 'NAND(a, a) behaves as NOT.' },
+      { call: 'truthTable(andN, 2)', expect: [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 1]], message: 'NOT of NAND is AND.' },
+      { call: 'truthTable(orN, 2)', expect: [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 1]], message: 'NAND of the inverted inputs is OR.' },
+      { call: 'truthTable(xorN, 2)', expect: [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]], message: 'XOR: live when exactly one input is live.' },
+      { call: '/&&|\\|\\||!|\\?|==/.test(xorN.toString() + andN.toString() + orN.toString())', expect: false, message: 'The NAND-only gates must use only NAND calls: no &&, ||, !, ? or comparisons.' },
+    ],
+    tryIt: ['truthTable(xorN, 2)', 'truthTable(a => notN(notN(a)), 1)', 'truthTable((a, b) => notN(xorN(a, b)), 2)', 'NAND(true, true)'],
+    quiz: [
+      { q: 'The break-contact relay uses the same coil and arm as the make-contact one. What actually changed?', options: ['Where the contacts sit: above the arm, so the spring holds them closed', 'The coil is wound backwards', 'The current flows the other way', 'The spring is removed'], answer: 0, why: 'The arm moves exactly as before. The contacts above it are closed at rest and opened by the pull.' },
+      { q: 'Why is NAND(a, a) the same as NOT a?', options: ['Both inputs are the same wire, and NAND is dead only when both are live, so only when a is', 'NAND ignores its second input', 'Because a and a cancel', 'It isn\'t: it is AND'], answer: 0, why: 'With both inputs on a, "both live" just means "a is live". NAND is dead exactly then, which is NOT a.' },
+      { q: 'Why does it matter that every gate can be made from NAND alone?', options: ['One kind of device, copied many times, is enough to build any logic at all', 'NAND is the fastest gate', 'Other gates are illegal', 'It saves writing truth tables'], answer: 0, why: 'A factory needs to make only one kind of part. Lesson 1.5 shows every table can be built from AND, OR and NOT, and those come from NAND.' },
+    ],
+    limit: 'You built XOR by being clever. Is there a way to build a circuit for **any** table, mechanically, without needing a clever idea each time?',
+  },
+
+  {
+    id: 'fcu-1-5-tables', stage: STAGE, num: '1.5', minutes: 40,
+    title: 'Any rule, as a table; any table, as gates',
+    makes: 'A builder that turns any truth table into a working circuit, and a test that two circuits always agree',
+    board: [
+      `A rule about yes/no inputs is completely described by its table: the output for each case, in the order \`allCases\` lists them. Write just the output column and you have the rule: XOR is **0, 1, 1, 0**.
+
+Building a circuit from it takes one idea. For **one row**, say A = 1, B = 0, make a little circuit that is live **only** in that row: A, AND NOT B. Every input appears, plain where the row has 1 and through NOT where it has 0. Engineers call that circuit a **product** (AND was once written as multiplication).`,
+      `Make one product for every row whose output is 1, and join all their outputs with OR. The result is live exactly in those rows: a **sum of products** (OR was written as addition).
+
+That always works, for any table, with only AND, OR and NOT. To check a circuit is right, you don't need to argue about it. There are only 2ⁿ cases, so **try every one**.`,
+    ],
+    play: { widget: 'table', say: 'Click the output column to write any rule. The circuit under it is built from your table: one product per 1, joined by OR. Then step through it for any inputs.' },
+    predict: { q: 'Table 0, 0, 0, 1 for inputs A, B. How many products, and what is the circuit?', a: 'One 1 means one product: the row A = 1, B = 1, so A AND B. The OR has one input. The sum of products for this table is just AND.' },
+    pieces: [
+      {
+        note: 'A function can make and return another function. The returned one remembers the variables around it where it was made, here `row`, even after `matchRow` has finished. `(...inputs)` collects all the arguments into one list.',
+        code: `// matchRow(row): a circuit that is live only for this one
+// row of inputs: a "product". row is a case from allCases,
+// such as [true, false]. Each input goes into an AND chain,
+// plain if the row wants it live, through NOT if dead.
+function matchRow(row) {
+  return (...inputs) => {
+    let out = true
+    for (let i = 0; i < row.length; i = i + 1) {
+      const wire = row[i] ? inputs[i] : NOT(inputs[i])
+      out = AND(out, wire)
+    }
+    return out
+  }
+}`,
+      },
+      {
+        note: '`Math.log2(8)` is 3: how many doublings make 8, so a column of 8 outputs is a table of 3 inputs. `.filter(f)` keeps the items for which `f` returns true, and its second argument is each item\'s position.',
+        code: `// fromTable(outputs): build a circuit from a table's output
+// column, such as [0, 1, 1, 0], in allCases order.
+// One product per row whose output is 1, all ORed together.
+function fromTable(outputs) {
+  const n = Math.log2(outputs.length) // 4 rows: 2 inputs
+  const rows = allCases(n).filter((_, i) => outputs[i] === 1)
+  const products = rows.map(matchRow)
+  return (...inputs) => {
+    let out = false // no products: always dead
+    for (const product of products) {
+      out = OR(out, product(...inputs))
+    }
+    return out
+  }
+}`,
+      },
+    ],
+    flow: { id: 'fromTable', after: 1, say: 'Step through the circuit `fromTable([0, 1, 1, 0])` builds, for one set of inputs: each product checks its row, the OR collects them.' },
+    turn: {
+      know: 'Two circuits are the same rule when they agree in **every** case. With n inputs there are only 2ⁿ cases, so a loop over `allCases(n)` checks them all. `return` inside a loop ends the whole function at once.',
+      task: 'Write the test that proves two circuits are the same rule, by trying every case.',
+      needs: [
+        'In **codes.js**, write `sameRule(f, g, n)`: two rules of `n` inputs.',
+        'For each case in `allCases(n)`, call both with that case\'s inputs. If they differ, return `false` at once.',
+        'If every case agrees, return `true`.',
+      ],
+      hint: '`for (const c of allCases(n)) { if (f(...c) !== g(...c)) return false }`, then `return true`.',
+      solution: `// sameRule(f, g, n): do f and g agree in every case? With
+// n inputs there are 2^n cases, so try them all.
+function sameRule(f, g, n) {
+  for (const c of allCases(n)) {
+    if (f(...c) !== g(...c)) return false
+  }
+  return true
+}`,
+    },
+    checks: [
+      { call: 'matchRow([true, false])(true, false)', expect: true, message: 'The product for row 1, 0 is live in that row.' },
+      { call: 'matchRow([true, false])(true, true)', expect: false, message: '... and dead in every other row.' },
+      { call: 'truthTable(fromTable([0, 1, 1, 0]), 2)', expect: [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]], message: 'The circuit built from 0, 1, 1, 0 has the table 0, 1, 1, 0.' },
+      { call: 'fromTable([0, 0, 0, 0])(true, true)', expect: false, message: 'No 1s, no products: the output is always dead.' },
+      { call: 'fromTable([0, 0, 0, 1, 0, 1, 1, 1])(true, false, true)', expect: true, message: 'Majority of three: two of three are live.' },
+      { call: 'sameRule(fromTable([0, 1, 1, 0]), xorN, 2)', expect: true, message: 'The built circuit and your NAND XOR are the same rule.' },
+      { call: 'sameRule(AND, OR, 2)', expect: false, message: 'AND and OR differ (in rows 0, 1 and 1, 0).' },
+      { call: 'sameRule(fromTable([1, 1, 1, 0]), NAND, 2)', expect: true, message: 'The table 1, 1, 1, 0 is NAND.' },
+    ],
+    tryIt: ['truthTable(fromTable([1, 0, 0, 1]), 2)', 'sameRule(fromTable([0, 1, 1, 1]), orN, 2)', 'sameRule((a, b) => NOT(AND(a, b)), (a, b) => OR(NOT(a), NOT(b)), 2)'],
+    quiz: [
+      { q: 'Why does a product use NOT on the inputs that are 0 in its row?', options: ['So every input must match the row for the AND chain to be live', 'To make the circuit shorter', 'Because NOT is faster', 'To invert the output'], answer: 0, why: 'An input that should be dead goes through NOT, so it is live exactly when it matches. Then the AND is live only if all inputs match.' },
+      { q: 'Why is trying every case a proof, and not just a test?', options: ['There are only 2ⁿ cases and every one was tried, so nothing is left unchecked', 'Because the tests passed', 'It isn\'t a proof', 'Because the circuit came from a table'], answer: 0, why: 'A test of some inputs leaves others open. Here the inputs are finite and all were tried.' },
+      { q: 'A table of 4 inputs has how many rows, and at most how many products?', options: ['16 rows, at most 16 products', '4 rows, 4 products', '8 rows, 16 products', '16 rows, 4 products'], answer: 0, why: '2⁴ = 16 rows, one product for each row whose output is 1.' },
+    ],
+    limit: 'Every circuit so far answers one yes or no. How can a set of wires stand for a **number**, so circuits can count and add?',
+  },
+
+  {
+    id: 'fcu-1-6-binary', stage: STAGE, num: '1.6', minutes: 35,
+    title: 'Wires that stand for numbers',
+    makes: 'Binary numbers in both directions, and a decoder and encoder made of gates',
+    board: [
+      `In lesson 0.3 each Braille dot had a value, 1, 2, 4, 8, 16, 32, doubling each time, and a cell was the sum of its raised dots. Do the same with a row of wires. Each live wire adds its **place value**, and the values double from right to left: 8, 4, 2, 1.
+
+So the wires **1101** stand for 8 + 4 + 0 + 1 = **13**. That's **binary**: numbers written with two symbols, because a wire has two states. Each wire, or each 1 or 0, is a **bit**.`,
+      `To read bits left to right without knowing the place values in advance: start at 0, and for each bit **double what you have, then add the bit**. Doubling moves every earlier bit one place left, which doubles its value.
+
+The other way: a number's last bit is its remainder when halved (odd is 1, even is 0). Halve it, dropping the remainder, and repeat. And with gates: a **decoder** takes bits and lights the one wire, out of 2ⁿ, whose number they spell. It's built from the products you wrote in 1.5.`,
+    ],
+    play: { widget: 'binary', say: 'Click the bits or count up and down, and watch the place values add. The decoder below lights the one output wire whose number the bits spell. Step through the reading, one bit at a time.' },
+    predict: { q: 'Count in binary from 0: 000, 001, 010, ... What comes after 011? After 111, with only three wires?', a: 'After 011 (3) comes 100 (4): the two 1s turn to 0 and carry into the next place, like 099 to 100. After 111 (7), three wires have no room for 8, so they wrap round to 000.' },
+    pieces: [
+      {
+        note: 'Bits here are numbers, 1 and 0, written most significant first, the way you write decimal.',
+        code: `// fromBits(bits): [1, 1, 0, 1] → 13. Read left to right:
+// each new bit doubles everything so far (moving every
+// earlier bit one place left) and adds itself.
+function fromBits(bits) {
+  let value = 0
+  for (const bit of bits) {
+    value = value * 2 + bit
+  }
+  return value
+}
+
+// toBits(value, width): 13, 4 → [1, 1, 0, 1]. value % 2 is
+// the remainder when halved: the last bit. Halve (dropping
+// it) and repeat, putting each new bit in front.
+function toBits(value, width) {
+  const bits = []
+  for (let i = 0; i < width; i = i + 1) {
+    bits.unshift(value % 2)
+    value = Math.floor(value / 2)
+  }
+  return bits
+}`,
+      },
+      {
+        note: '`.unshift(x)` puts `x` at the front of a list. The decoder is lesson 1.5\'s products, one for every row: each one is live only for its own row, so exactly one output is live.',
+        code: `// decoder(bits): 2^n output wires, exactly one of them
+// live: wire k, where k is the number the bits spell. Wire
+// k is the product (lesson 1.5) for row k of allCases.
+function decoder(bits) {
+  const wires = bits.map(b => b === 1) // 1 → a live wire
+  return allCases(bits.length).map(row => matchRow(row)(...wires))
+}`,
+      },
+    ],
+    flow: { id: 'fromBits', after: 0, say: 'Step through `fromBits`: double, add, for each bit.' },
+    turn: {
+      know: '`list.indexOf(x)` gives the position of the first item equal to `x`, or -1 if there is none. A list of 2ⁿ wires needs n bits: `Math.log2(list.length)`.',
+      task: 'The decoder\'s opposite: an **encoder** gets 2ⁿ wires with one live, and gives the bits of that wire\'s number. A keyboard does this: one key pressed, its number sent.',
+      needs: [
+        'In **codes.js**, write `encoder(lines)`. `lines` is a list of booleans with exactly one `true`.',
+        'Find the position of the live line, and the number of bits: `Math.log2(lines.length)`.',
+        'Return that position as bits, using `toBits`.',
+      ],
+      hint: '`return toBits(lines.indexOf(true), Math.log2(lines.length))`.',
+      solution: `// encoder(lines): 2^n lines, one live. Its position, as bits.
+function encoder(lines) {
+  const width = Math.log2(lines.length)
+  return toBits(lines.indexOf(true), width)
+}`,
+    },
+    checks: [
+      { call: 'fromBits([1, 1, 0, 1])', expect: 13, message: '8 + 4 + 0 + 1.' },
+      { call: 'fromBits([])', expect: 0, message: 'No bits: 0.' },
+      { call: 'toBits(13, 4)', expect: [1, 1, 0, 1], message: '13 in four bits.' },
+      { call: 'toBits(5, 6)', expect: [0, 0, 0, 1, 0, 1], message: 'Leading zeros fill the width.' },
+      { call: 'fromBits(toBits(200, 8))', expect: 200, message: 'There and back again.' },
+      { call: 'decoder([1, 0])', expect: [false, false, true, false], message: 'Bits 10 spell 2: wire 2 is live.' },
+      { call: 'decoder([0, 0, 0]).filter(w => w).length', expect: 1, message: 'Exactly one output is ever live.' },
+      { call: 'encoder([false, false, false, true])', expect: [1, 1], message: 'Line 3 is live: bits 11.' },
+      { call: 'encoder(decoder([1, 0, 1]))', expect: [1, 0, 1], message: 'Encoder undoes decoder.' },
+    ],
+    tryIt: ['toBits(42, 8)', 'fromBits([1, 0, 1, 0, 1, 0])', 'decoder([1, 1])', 'encoder(decoder(toBits(6, 3)))'],
+    quiz: [
+      { q: 'Why does fromBits double the value before adding each new bit?', options: ['Every earlier bit moves one place left, and each place is worth twice the last', 'To avoid negative numbers', 'Because there are two symbols', 'It is a rounding trick'], answer: 0, why: 'Reading 1101: 1, then 1·2+1 = 3, then 3·2+0 = 6, then 6·2+1 = 13. Each doubling shifts what was read one place left.' },
+      { q: 'How is the decoder built from things you already have?', options: ['One product from 1.5 for every row, so each output is live only for its own row', 'From toBits', 'From Morse code', 'From the relay chain of 0.6'], answer: 0, why: 'A product is live only for one row. Make one for every row, and the bits light exactly one of them.' },
+      { q: '8 wires can stand for how many different numbers?', options: ['256', '8', '255', '16'], answer: 0, why: '2⁸ = 256: the numbers 0 to 255. Same doubling as lesson 0.1.' },
+    ],
+    limit: 'The wires can hold numbers. Can gates **add** two of them, the way you add on paper, column by column with a carry?',
+  },
+
+  {
+    id: 'fcu-1-7-adder', stage: STAGE, num: '1.7', minutes: 40,
+    title: 'Adding with gates',
+    makes: 'A half adder, a full adder and a multi-bit adder, all made of NAND',
+    board: [
+      `Add binary the way you add on paper: right to left, one column at a time. In one column there are only four cases: 0+0 = 0, 0+1 = 1, 1+0 = 1, and 1+1 = **10**, which is 0 here and 1 **carried** into the next column.
+
+Look at those as two tables. The column's digit is 0, 1, 1, 0: **XOR**, which you built from NAND. The carry is 0, 0, 0, 1: **AND**. Two gates that add two bits are called a **half adder**.`,
+      `Half, because every column but the rightmost also gets a carry **in** from the column before. Adding three bits takes two half adders: add A and B, then add the carry-in to that. If either step carried, there's a carry out (they can't both carry). That's a **full adder**.
+
+Line up one full adder per column, each one's carry out wired to the next one's carry in, and you can add numbers of any width. Every gate in it is NAND.`,
+    ],
+    play: { widget: 'adder', say: 'Set the two numbers\' bits and watch every column add. Step through to see the carry ripple from the rightmost column to the left, one full adder at a time.' },
+    predict: { q: 'Add 0111 and 0001 (7 + 1). How many columns produce a carry?', a: 'Three. The rightmost: 1 + 1 = 10, carry. The next: 1 + 0 + carry = 10, carry. The next: 1 + 0 + carry = 10, carry. The last: 0 + 0 + carry = 1. The answer is 1000 (8), and the carry crossed three columns.' },
+    pieces: [
+      {
+        note: 'The half adder is the two tables you just read: XOR for the digit, AND for the carry. Using the NAND-built gates means the whole adder is made of one kind of device.',
+        code: `// halfAdder(a, b): one column with no carry in.
+// The column's digit has the table 0, 1, 1, 0 (XOR) and
+// the carry has 0, 0, 0, 1 (AND). Both built from NAND.
+function halfAdder(a, b) {
+  return { sum: xorN(a, b), carry: andN(a, b) }
+}
+
+// fullAdder(a, b, carryIn): one column with a carry in.
+// Add a and b, then add the carry in to that digit. Either
+// step can carry, never both, so OR joins the two carries.
+function fullAdder(a, b, carryIn) {
+  const first = halfAdder(a, b)
+  const second = halfAdder(first.sum, carryIn)
+  return { sum: second.sum, carry: orN(first.carry, second.carry) }
+}`,
+      },
+      {
+        note: 'A loop can count down: `for (let i = list.length - 1; i >= 0; i = i - 1)` visits the last item first. That\'s the order you add columns on paper.',
+        code: `// addBits(aBits, bBits): two numbers of the same width,
+// most significant bit first. One full adder per column,
+// right to left; each carry out is the next carry in.
+function addBits(aBits, bBits) {
+  const sum = []
+  let carry = false // nothing carries into the rightmost
+  for (let i = aBits.length - 1; i >= 0; i = i - 1) {
+    const column = fullAdder(aBits[i], bBits[i], carry)
+    sum.unshift(Number(column.sum))
+    carry = column.carry
+  }
+  return { sum, carry: Number(carry) }
+}`,
+      },
+    ],
+    flow: { id: 'ripple', after: 1, say: 'Step through `addBits([0, 1, 1, 1], [0, 0, 0, 1])`: one full adder per column, and the carry ripples left.' },
+    turn: {
+      know: 'You have `toBits(value, width)` and `fromBits(bits)` from 1.6. An object\'s property is read with a dot: `result.sum`.',
+      task: 'Make the adder usable with ordinary numbers: turn them into bits, add them with gates, and turn the result back.',
+      needs: [
+        'In **codes.js**, write `add(x, y, width)`.',
+        'Turn `x` and `y` into `width` bits each, add them with `addBits`, and return the sum as a number.',
+        'Drop the final carry: with `width` wires, there\'s nowhere to put it. That\'s why `add(15, 1, 4)` is 0.',
+      ],
+      hint: '`const result = addBits(toBits(x, width), toBits(y, width))`, then `return fromBits(result.sum)`.',
+      solution: `// add(x, y, width): add two numbers using only gates. With
+// width wires, a carry out of the last column is lost.
+function add(x, y, width) {
+  const result = addBits(toBits(x, width), toBits(y, width))
+  return fromBits(result.sum)
+}`,
+    },
+    checks: [
+      { call: 'halfAdder(1, 1)', expect: { sum: false, carry: true }, message: '1 + 1 = 10: digit 0, carry 1.' },
+      { call: 'halfAdder(1, 0)', expect: { sum: true, carry: false }, message: '1 + 0 = 1, no carry.' },
+      { call: 'fullAdder(1, 1, 1)', expect: { sum: true, carry: true }, message: '1 + 1 + 1 = 11.' },
+      { call: 'fullAdder(1, 0, 1)', expect: { sum: false, carry: true }, message: '1 + 0 + 1 = 10.' },
+      { call: 'addBits([0, 1, 1, 1], [0, 0, 0, 1])', expect: { sum: [1, 0, 0, 0], carry: 0 }, message: '7 + 1 = 8: the carry ripples across three columns.' },
+      { call: 'addBits([1, 1], [0, 1])', expect: { sum: [0, 0], carry: 1 }, message: '3 + 1 = 4, which needs a third wire: the carry comes out.' },
+      { call: 'add(5, 3, 4)', expect: 8, message: '0101 + 0011 = 1000.' },
+      { call: 'add(200, 100, 8)', expect: 44, message: '300 doesn\'t fit in 8 bits: 300 − 256 = 44.' },
+      { call: 'add(15, 1, 4)', expect: 0, message: '1111 + 0001: the carry falls off the end.' },
+    ],
+    tryIt: ['add(25, 17, 8)', 'addBits(toBits(9, 4), toBits(9, 4))', 'fullAdder(0, 1, 1)', 'add(255, 1, 8)'],
+    quiz: [
+      { q: 'Why is a column\'s digit XOR of the two bits?', options: ['Its table is 0, 1, 1, 0: 1 + 1 leaves 0 and carries', 'XOR is the only gate with two inputs', 'Because the carry is AND', 'It is a convention'], answer: 0, why: '0+0 → 0, 0+1 → 1, 1+0 → 1, 1+1 → 0 carry 1. The digit column is exactly XOR.' },
+      { q: 'In a full adder, why can the two half adders never both carry?', options: ['If a + b carried, its digit is 0, and 0 + carry-in can\'t carry', 'They are wired in parallel', 'The carry-in is always 0', 'They can: then the carry is 2'], answer: 0, why: 'A carry from the first means a = b = 1 and its digit is 0. Adding one bit to 0 gives at most 1, with no carry.' },
+      { q: 'Why do adders this size wrap round, so that 255 + 1 = 0 in 8 bits?', options: ['There are only 8 wires: the carry out of the last column has nowhere to go', 'Gates can\'t count past 255', 'The relays reset', 'It is a bug in addBits'], answer: 0, why: '256 needs a ninth bit. With eight wires, that carry is dropped, which leaves the remainder after 256.' },
+    ],
+    limit: 'The answer appears column by column: the leftmost column has to **wait** for every carry to its right. Real relays take time to move. What do the outputs say while the carries are still on their way?',
+  },
+
+  {
+    id: 'fcu-1-8-glitch', stage: STAGE, num: '1.8', minutes: 35,
+    title: 'When signals take time: delays and glitches',
+    makes: 'Signals as waves over time, gates with delays, and the glitch a delay can cause',
+    board: [
+      `Every lesson so far has pretended a gate answers **instantly**. A real relay doesn't: when its coil's current changes, the magnet takes time to build, and the arm takes time to move. Lesson 0.6's chain showed the signal rippling from station to station. Every gate has a **delay**.
+
+To see delays, describe a signal by its value at each **tick** of time: a list like \`[false, false, true, true]\`. Call that a **wave**. A gate with a delay of 2 ticks puts out its answer to the input it saw 2 ticks ago.`,
+      `Here is a circuit that should never light: **A AND NOT A**. A thing can't be both live and dead. But wire it. When A turns on, the AND sees A live at once, while the NOT is still putting out its old answer, *live*, until its arm moves. For a moment both of AND's inputs are live, and the output **flashes**.
+
+That brief wrong output is a **glitch**. Every real circuit has them. So circuits must either wait until things settle, or be built so a glitch can't do harm. That's where the next stage begins.`,
+    ],
+    play: { widget: 'glitch', say: 'Change the NOT gate\'s delay and watch the timing diagram: A, NOT A arriving late, and the AND\'s output. Step tick by tick to see the moment both inputs are live.' },
+    predict: { q: 'A switches from dead to live at tick 4. The NOT takes 3 ticks. For how many ticks is A AND NOT A live?', a: '3. From tick 4, A is live, and the NOT still shows its answer from before tick 4 (live) until tick 7. The glitch lasts as long as the NOT\'s delay.' },
+    pieces: [
+      {
+        note: '`.map((value, t) => ...)` gives the function each item\'s position as its second argument: here, the tick. Before a delayed gate has seen the first input for long enough, assume it had been settled on that first input.',
+        code: `// A wave: a signal's value at each tick of time, as a list
+// of booleans. delay(wave, ticks): the same wave, late. At
+// tick t, a gate with this delay shows what it saw at tick
+// t - ticks; before tick 0 we assume the input had been
+// steady at its first value, so the output had settled.
+function delay(wave, ticks) {
+  return wave.map((_, t) => wave[Math.max(0, t - ticks)])
+}
+
+// notWave(wave, ticks): a NOT gate taking ticks to answer:
+// its rule applied at each tick, then delayed.
+function notWave(wave, ticks) {
+  return delay(wave.map(v => NOT(v)), ticks)
+}
+
+// andWave(x, y, ticks): an AND gate on two waves.
+function andWave(x, y, ticks) {
+  return delay(x.map((v, t) => AND(v, y[t])), ticks)
+}`,
+      },
+    ],
+    flow: { id: 'glitch', after: 0, say: 'Step through A AND NOT A, tick by tick, with the NOT taking 2 ticks.' },
+    turn: {
+      know: 'A wave can be built from a rule for each tick: `[0, 1, 2].map(t => t >= 1)` is `[false, true, true]`. To count the `true`s in a list: `list.filter(v => v).length`.',
+      task: 'Measure the glitch: how long A AND NOT A stays live when A switches on, for a NOT gate of a given delay.',
+      needs: [
+        'In **codes.js**, write `glitchLength(notTicks)`.',
+        'Make a wave A of 12 ticks that is dead for ticks 0–3 and live from tick 4 on.',
+        'Feed A and `notWave(A, notTicks)` into `andWave` with no delay of its own (0 ticks), and return how many ticks the output is live.',
+      ],
+      hint: '`const a = Array.from({ length: 12 }, (_, t) => t >= 4)` makes the wave. Then `andWave(a, notWave(a, notTicks), 0).filter(v => v).length`.',
+      solution: `// glitchLength(notTicks): A switches on at tick 4. How many
+// ticks does A AND NOT A wrongly stay live?
+function glitchLength(notTicks) {
+  const a = Array.from({ length: 12 }, (_, t) => t >= 4)
+  const out = andWave(a, notWave(a, notTicks), 0)
+  return out.filter(v => v).length
+}`,
+    },
+    checks: [
+      { call: 'delay([false, true, true, false], 1)', expect: [false, false, true, true], message: 'Everything one tick late; the first tick holds the settled value.' },
+      { call: 'delay([true, false], 0)', expect: [true, false], message: 'No delay: the same wave.' },
+      { call: 'notWave([false, true, true, true], 2)', expect: [true, true, true, false], message: 'The NOT answers the change two ticks late.' },
+      { call: 'andWave([true, true], [false, true], 0)', expect: [false, true], message: 'AND, tick by tick.' },
+      { call: 'glitchLength(0)', expect: 0, message: 'An instant NOT: A AND NOT A is never live.' },
+      { call: 'glitchLength(1)', expect: 1, message: 'One tick of delay: a one-tick glitch.' },
+      { call: 'glitchLength(3)', expect: 3, message: 'The glitch lasts as long as the NOT is late.' },
+    ],
+    tryIt: ['glitchLength(5)', 'notWave([false, false, true, true, true], 1)', 'delay([true, false, true, false], 2)'],
+    quiz: [
+      { q: 'Why does A AND NOT A light at all, if A can\'t be both live and dead?', options: ['The NOT shows its old answer until its arm moves, so for a moment AND sees two live inputs', 'The battery surges', 'AND is faulty', 'Because of the wire\'s resistance'], answer: 0, why: 'Logically the inputs are always opposite. In time, the NOT\'s answer arrives late, and in that gap both are live.' },
+      { q: 'What does delay assume before the first tick?', options: ['The input had been steady at its first value, so the output had settled on it', 'The output was dead', 'The output was live', 'Nothing: it errors'], answer: 0, why: 'wave[Math.max(0, t − ticks)] reads the first value for every early tick: the circuit had been sitting on that input.' },
+      { q: 'What is the honest way to read a circuit\'s answer, given glitches?', options: ['Wait until every change has had time to pass through, then read it', 'Read it as fast as possible', 'Add more NOT gates', 'Glitches can\'t be avoided, so ignore them'], answer: 0, why: 'Once the slowest path has settled, the outputs are right. Waiting a fixed time before reading is the idea behind a clock, in stage 2.' },
+    ],
+    limit: 'Every circuit in this stage forgets: take the inputs away and the output goes. What if a gate\'s output were wired back into its **own** input? Could a circuit **remember**? That is stage 2.',
+  },
+]

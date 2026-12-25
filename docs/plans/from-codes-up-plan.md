@@ -89,22 +89,37 @@ Each stage: question, new ideas, build, gate (pass without help), limit. Lessons
 0.1 One lamp: patterns and slots · 0.2 Morse · 0.3 Braille, and a cell as a number · 0.4 Measuring; prefix-free
 codes · 0.5 Current, voltage, resistance; a telegraph line · 0.6 The relay
 
-### Stage 1: Logic (outline)
+### Stage 1: Logic (written)
 
-1.1 A circuit: a closed loop, and what a switch does (the lamp lights only when the loop is closed) · 1.2 Two
-switches in a row and side by side: the learner wires them, tries all four combinations, writes down when the
-lamp lights, and only then are the two rules named AND and OR · 1.3 Switches worked by electricity: two relays
-in a row, the inputs now wires not fingers; the learner watches each coil pull its arm and the output light only
-when both are on; then sees the output can drive the next relay's coil. Only after building and chaining these
-is the thing called a **gate**, as a name for what they built · 1.4 A relay wired so its arm *opens* when pulled:
-the output is on when the input is off (named NOT after it works); then AND followed by NOT (named NAND), and the
-learner builds every other gate out of NAND alone · 1.5 Truth tables: any yes/no rule as a table, and the table
-as gates (sum of products); proof by trying every case · 1.6 Binary numbers: place values (from lesson 0.3's
-doubling), counting, an encoder and decoder · 1.7 Adding in binary: half adder, full adder, a multi-bit adder ·
-1.8 What breaks when inputs change: delays and glitches (opens stage 2). Gate: design a circuit for a rule never
-seen before. Reuse and improve Logic Suite (`src/labs/logic-sim/`) for the circuit widgets.
+1.1 A loop: `conducts`, `loopClosed`, `lampLit`; turn `firstGap` · 1.2 Series and parallel built from loops,
+`allCases` from 0.1's `patterns`; turn `truthTable`; AND and OR named only after the table · 1.3 Relays:
+`makeContact`, `relay`, `relaysInRow`, `relaysSideBySide`, then the name **gate** and `const AND`, `const OR`;
+turn `allOn` · 1.4 Break contacts, `NOT`, `NAND`, then `notN`, `andN`, `orN` from NAND alone; turn `xorN` (a
+check reads the source: NAND calls only) · 1.5 `matchRow` (a product), `fromTable` (sum of products); turn
+`sameRule` (proof by every case) · 1.6 `fromBits`, `toBits`, `decoder` (built from 1.5's products); turn
+`encoder` · 1.7 `halfAdder`, `fullAdder`, `addBits` (all NAND); turn `add` · 1.8 Waves: `delay`, `notWave`,
+`andWave`; turn `glitchLength`.
 
-Later stages get lesson outlines when stage 1 is written.
+Widgets (each with a step mode): circuit (click a loop's parts, step round it), switches (series and parallel
+side by side, a table that fills as cases are tried, names revealed after all four), relaygate (relays drawn as
+coil, arm, spring and contact; in a row or side by side; output can drive relay C), nand (NOT and NAND as break
+relays, then NAND networks stepped one NAND at a time), table (editable output column, circuit drawn as a PLA:
+rails, product lines with dots, AND, OR), binary (place values, counting, decoder and encoder), adder (ripple
+carry, inside view of each full adder), glitch (timing diagram, the NOT relay's arm lagging its coil).
+Flows in `flows1.js`. Logic Suite (`src/labs/logic-sim/`) was not reused: the relay-level drawings needed here
+are the lab's own (`widgets/logic.jsx`).
+
+### Stage 2: Memory and a processor (outline)
+
+2.1 Feedback: an OR whose output feeds its own input stays on (a latch that can't be reset), stepped tick by
+tick with the wave model of 1.8 · 2.2 The SR latch from two NANDs, its forbidden input · 2.3 The clock, and the
+D latch: wait for things to settle, then capture · 2.4 Edge-triggered flip-flop; a register of n bits · 2.5 A
+counter: register + adder from 1.7 · 2.6 RAM: decoder (1.6) picks a register; reading and writing · 2.7 The ALU:
+add, subtract (two's complement), AND/OR, flags · 2.8 A tiny CPU: program counter, instruction register,
+fetch-decode-execute, stepped instruction by instruction with a schematic of the datapath. Gate: write a program
+for it in raw bits.
+
+Later stages get lesson outlines when stage 2 is written.
 
 ## Status board
 
@@ -115,4 +130,5 @@ Later stages get lesson outlines when stage 1 is written.
 | Stage 0 content (6 lessons) | done; `curriculum.test.js` proves every check passes after and fails before |
 | Stage 0 widgets: lamp, morse, braille, shorter, telegraph, relay | done, each with a step mode |
 | Stage 0 browser review | light and dark screenshots of every lesson; end-to-end pass on 0.1 and 0.6 (badge switches to "your code"). Keyboard pass still to do |
-| Stage 1 · Logic | next: start at 1.1 (circuit and switch widget) |
+| Stage 1 · Logic (8 lessons, 8 widgets, 8 flows) | done 2026-12-24; light and dark widget screenshots, end-to-end pass on 1.4 and 1.8 |
+| Stage 2 · Memory and a processor | next: start at 2.1 |

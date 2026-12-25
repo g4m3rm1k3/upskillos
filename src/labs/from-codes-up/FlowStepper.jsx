@@ -31,7 +31,7 @@ export default function FlowStepper({ flowId, say }) {
   const frames = useMemo(() => flow.trace(flow.examples[example].input), [flow, example])
   const steps = useSteps(frames, `${flowId}:${example}`)
   const ref = useArrowKeys(steps)
-  const lit = new Set(frames.slice(0, steps.i + 1).map(f => f.via).filter(Boolean))
+  const lit = new Set(frames.slice(0, steps.i + 1).flatMap(f => [].concat(f.via ?? [])))
   const seen = new Set(frames.slice(0, steps.i + 1).map(f => f.at))
   const frame = steps.frame
   const markerId = `fcu-arrow-${flowId}`
@@ -40,7 +40,7 @@ export default function FlowStepper({ flowId, say }) {
       <div><div className="fcu-eyebrow">Step through the code</div><h3><code>{flow.title}</code></h3></div>
       <ul className="fcu-key" aria-label="Colour key">{Object.entries(KIND_LABEL).map(([k, label]) => <li key={k}><i className={`fcu-k-${k}`} />{label}</li>)}</ul>
     </header>
-    {say && <p className="fcu-muted">{say}</p>}
+    {say && <p className="fcu-muted">{say.split('`').map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part))}</p>}
     <div className="fcu-flow-body">
       <svg viewBox={`0 0 ${flow.width} ${flow.height}`} className="fcu-flow-svg" role="img" aria-label={`${flow.title}: now at "${flow.blocks[frame.at].text.replace(/\n/g, ' ')}"`}>
         <defs>

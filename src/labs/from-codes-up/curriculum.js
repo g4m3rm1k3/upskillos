@@ -2,11 +2,13 @@
 // The learner keeps one growing file, codes.js. The reference after lesson k is every piece and every
 // turn solution of lessons 0..k, in order: exactly what a learner who typed everything would have.
 import { stage0 } from './steps/stage0.js'
+import { stage1 } from './steps/stage1.js'
 
 export const FILE = 'codes.js'
 
 export const STAGES = [
   { id: 'stage-0', title: 'Stage 0 · Codes', question: 'How can a meaning travel as a signal?', steps: stage0 },
+  { id: 'stage-1', title: 'Stage 1 · Logic', question: 'How can matter make a decision?', steps: stage1 },
 ]
 
 export const STEPS = STAGES.flatMap(stage => stage.steps)
