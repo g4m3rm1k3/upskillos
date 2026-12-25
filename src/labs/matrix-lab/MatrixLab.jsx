@@ -1,4 +1,6 @@
 import { useState, useRef, useCallback } from "react";
+import { useLabDraft, useLabSolved } from "../../hooks/useLabProgress.js";
+import { fillBlanks } from "../../utils/fillBlanks.ts";
 import Editor from "@monaco-editor/react";
 import { getPyodide } from "../../utils/pyodideRuntime.js";
 import { executeScript } from "../../engines/openmat/openmatEngine.js";
@@ -266,7 +268,7 @@ const LESSONS = [
     solutions: ["[A[pivotRow], A[maxRow]] = [A[maxRow], A[pivotRow]];", "-A[r][col] / A[pivotRow][col]"],
     testMatrix: [[2,1,-1],[4,3,1],[-2,1,5]],
     testFn: (fn) => {
-      const helpers = `function rowSwap(M,a,b){const N=M.map(r=>[...r]);[N[a],N[b]]=[N[b],N[a]];return N;};function rowAdd=(M,t,s,k){const N=M.map(r=>[...r]);N[t]=N[t].map((v,c)=>v+k*M[s][c]);return N;};`;
+      const helpers = `function rowSwap(M,a,b){const N=M.map(r=>[...r]);[N[a],N[b]]=[N[b],N[a]];return N;};function rowAdd(M,t,s,k){const N=M.map(r=>[...r]);N[t]=N[t].map((v,c)=>v+k*M[s][c]);return N;};`;
       const M = [[2,1,-1],[4,3,1],[-2,1,5]];
       const ref = ref_fwdElim(M, false).result;
       try {
@@ -1304,15 +1306,18 @@ export default function MatrixLab({ onBack }) {
   const [lessonIdx, setLessonIdx] = useState(0);
   const [tab, setTab] = useState("concept");
   const [lang, setLang] = useState("js");
-  const [jsCode, setJsCode] = useState(LESSONS[0].starterCode);
-  const [pyCode, setPyCode] = useState(PYTHON_STARTERS[0]);
-  const [mlCode, setMlCode] = useState(MATLAB_STARTERS[0]);
+  // The learner's code for this lesson, kept when they switch lessons or close the lab.
+  const [jsCode, setJsCode, resetJs] = useLabDraft("matrix", `${LESSONS[lessonIdx].title}:js`, LESSONS[lessonIdx].starterCode);
+  const [pyCode, setPyCode, resetPy] = useLabDraft("matrix", `${LESSONS[lessonIdx].title}:py`, PYTHON_STARTERS[lessonIdx]);
+  const [mlCode, setMlCode, resetMl] = useLabDraft("matrix", `${LESSONS[lessonIdx].title}:ml`, MATLAB_STARTERS[lessonIdx]);
   const [runResult, setRunResult] = useState(null);
   const [running, setRunning] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [traceSteps, setTraceSteps] = useState([]);
   const [traceIdx, setTraceIdx] = useState(0);
-  const [completed, setCompleted] = useState(new Set());
+  // Solved lessons are saved to the account, so the ✓ marks come back on every device.
+  const solved = useLabSolved("matrix");
+  const completed = { has: i => solved.isSolved(LESSONS[i].title) };
   const [customMatrix, setCustomMatrix] = useState(() => (LESSONS[0].testMatrix || [[2,1,-1],[4,3,1],[-2,1,5]]).map(r=>[...r]));
   const [matrixInputKey, setMatrixInputKey] = useState(0);
   const [showViz, setShowViz] = useState(false);
@@ -1331,9 +1336,6 @@ export default function MatrixLab({ onBack }) {
 
   const switchLesson = useCallback((idx) => {
     setLessonIdx(idx);
-    setJsCode(LESSONS[idx].starterCode);
-    setPyCode(PYTHON_STARTERS[idx]);
-    setMlCode(MATLAB_STARTERS[idx]);
     setRunResult(null);
     setShowHint(false);
     setTraceSteps([]);
@@ -1358,7 +1360,7 @@ export default function MatrixLab({ onBack }) {
     setRunning(false);
     setRunResult(res);
     if (res.testResult?.ok) {
-      setCompleted((c) => new Set([...c, lessonIdx]));
+      solved.markSolved(LESSONS[lessonIdx].title);
       const trace = generateTrace(lessonIdx, customMatrix);
       setTraceSteps(trace);
       setTraceIdx(0);
@@ -1373,10 +1375,16 @@ export default function MatrixLab({ onBack }) {
     }
   };
 
+  // Forget this lesson's typed code and go back to the starter.
+  const handleStartOver = () => {
+    resetJs();
+    resetPy();
+    resetMl();
+    setRunResult(null);
+  };
+
   const handleReveal = () => {
-    let code = currentStarter;
-    currentBlanks.forEach((blank, i) => { code = code.replace(blank, currentSolutions[i] || ""); });
-    setCurrentCode(code);
+    setCurrentCode(fillBlanks(currentStarter, currentBlanks, currentSolutions));
   };
 
   const cur = traceSteps[traceIdx];
@@ -1518,6 +1526,9 @@ export default function MatrixLab({ onBack }) {
 
               <button onClick={handleReveal} style={{ height:26, padding:"0 12px", borderRadius:5, background:"transparent", border:"1px solid var(--app-line)", color:"var(--app-muted)", fontSize:11, cursor:"pointer", fontFamily:"inherit" }}>
                 Reveal
+              </button>
+              <button onClick={handleStartOver} style={{ whiteSpace:"nowrap", height:26, padding:"0 12px", borderRadius:5, background:"transparent", border:"1px solid var(--app-line)", color:"var(--app-muted)", fontSize:11, cursor:"pointer", fontFamily:"inherit" }}>
+                Start over
               </button>
 
               <button onClick={handleTrace} disabled={lessonIdx < 3} title={lessonIdx < 3 ? "Available from Lesson 4 onwards" : ""} style={{ height:26, padding:"0 12px", borderRadius:5, background:"transparent", border:"1px solid color-mix(in srgb, var(--app-chart-purple) 45%, transparent)", color:"var(--app-chart-purple)", fontSize:11, cursor:lessonIdx < 3 ? "default" : "pointer", fontFamily:"inherit", letterSpacing:0.2, opacity:lessonIdx < 3 ? 0.3 : 1 }}>

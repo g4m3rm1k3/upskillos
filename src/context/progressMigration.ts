@@ -485,4 +485,5 @@ export const SYNC_MERGE_STRATEGIES: Record<string, MergeStrategy> = {
   'oc-dp-lab': mergeDpLab,
   'oc-ml-foundations': mergeMlFoundations,
   'oc-from-codes-up': mergeNewest,
+  'oc-lab-solved': mergeNestedKeyedObject,
 }

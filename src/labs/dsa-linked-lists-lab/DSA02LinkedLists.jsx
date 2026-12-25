@@ -1,5 +1,7 @@
 import { useIsDark } from "../../utils/useIsDark.js";
 import { useState, useRef, useEffect, useCallback } from "react";
+import { useLabDraft, useLabSolved } from "../../hooks/useLabProgress.js";
+import { fillBlanks } from "../../utils/fillBlanks.ts";
 import Editor from "@monaco-editor/react";
 import { setupOpenCalcMonaco } from "../../utils/monacoThemes.js";
 
@@ -500,18 +502,10 @@ function listLength(head) {
       `  return { value, next: null };`,
       `  let cur = head;\n  while (cur !== null) { count++; cur = cur.next; }`,
     ],
-    testFn: (fn) => {
-      const src = fn.toString();
-      // Extract both functions
-      const mkMatch = src.match(/function makeNode[\s\S]*?(?=function|\}$)/);
-      const llMatch = src.match(/function listLength[\s\S]*/);
+    // fns holds every function the learner wrote (runJS), so both are tested.
+    testFn: (fn, fns) => {
+      const mkFn = fns.makeNode, llFn = fns.listLength;
       try {
-        // eslint-disable-next-line no-new-func
-        const mkFn = new Function(
-          `return ${mkMatch[0].trim().replace(/function makeNode/, "function")}`,
-        )();
-        // eslint-disable-next-line no-new-func
-        const llFn = new Function(`return ${llMatch[0].trim()}`)();
         const n1 = mkFn(42);
         const n2 = mkFn(7);
         n1.next = n2;
@@ -646,17 +640,9 @@ function append(head, value) {
       `  const newNode = { value, next: null };\n  newNode.next = head;\n  return newNode;`,
       `  let cur = head;\n  while (cur.next !== null) cur = cur.next;\n  cur.next = newNode;\n  return head;`,
     ],
-    testFn: (fn) => {
-      const src = fn.toString();
+    testFn: (fn, fns) => {
+      const preFn = fns.prepend, appFn = fns.append;
       try {
-        // eslint-disable-next-line no-new-func
-        const preFn = new Function(
-          `return ${src.match(/function prepend[\s\S]*?(?=\nfunction)/)[0]}`,
-        )();
-        // eslint-disable-next-line no-new-func
-        const appFn = new Function(
-          `return ${src.match(/function append[\s\S]*/)[0]}`,
-        )();
         let h = null;
         h = preFn(h, 3);
         h = preFn(h, 2);
@@ -1363,7 +1349,7 @@ const runJS = (lesson, code) => {
     )();
     const fnMatch = code.match(/function\s+(\w+)/);
     if (!fnMatch) return { error: "No function found." };
-    const testResult = lesson.testFn(fns[fnMatch[1]] || (() => {}));
+    const testResult = lesson.testFn(fns[fnMatch[1]] || (() => {}), fns);
     return { testResult, error: null };
   } catch (e) {
     return { error: e.message || String(e) };
@@ -1871,14 +1857,17 @@ export default function DSA02LinkedLists({ onBack }) {
   const [lessonIdx, setLessonIdx] = useState(0);
   const [tab, setTab] = useState("concept");
   const [lang, setLang] = useState("js");
-  const [jsCode, setJsCode] = useState(LESSONS[0].starterCode);
-  const [pyCode, setPyCode] = useState(PY_STARTERS[0]);
+  // The learner's code for this lesson, kept when they switch lessons or close the lab.
+  const [jsCode, setJsCode, resetJs] = useLabDraft("dsa-linked-lists", `${LESSONS[lessonIdx].title}:js`, LESSONS[lessonIdx].starterCode);
+  const [pyCode, setPyCode, resetPy] = useLabDraft("dsa-linked-lists", `${LESSONS[lessonIdx].title}:py`, PY_STARTERS[lessonIdx]);
   const [runResult, setRunResult] = useState(null);
   const [running, setRunning] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [traceSteps, setTraceSteps] = useState([]);
   const [traceIdx, setTraceIdx] = useState(0);
-  const [completed, setCompleted] = useState(new Set());
+  // Solved lessons are saved to the account, so the ✓ marks come back on every device.
+  const solved = useLabSolved("dsa-linked-lists");
+  const completed = { has: i => solved.isSolved(LESSONS[i].title) };
   const [demoVal, setDemoVal] = useState(99);
   const [demoTarget, setDemoTarget] = useState(3);
   const [demoArr] = useState([10, 20, 30, 40, 50]);
@@ -1898,8 +1887,6 @@ export default function DSA02LinkedLists({ onBack }) {
 
   const switchLesson = (idx) => {
     setLessonIdx(idx);
-    setJsCode(LESSONS[idx].starterCode);
-    setPyCode(PY_STARTERS[idx]);
     setRunResult(null);
     setShowHint(false);
     setTraceSteps([]);
@@ -1927,7 +1914,7 @@ export default function DSA02LinkedLists({ onBack }) {
       const res = runJS(lesson, jsCode);
       setRunResult(res);
       if (res.testResult?.ok) {
-        setCompleted((c) => new Set([...c, lessonIdx]));
+        solved.markSolved(LESSONS[lessonIdx].title);
         buildTrace();
       }
     } else {
@@ -1957,7 +1944,7 @@ export default function DSA02LinkedLists({ onBack }) {
           },
         });
         if (parsed.ok) {
-          setCompleted((c) => new Set([...c, lessonIdx]));
+          solved.markSolved(LESSONS[lessonIdx].title);
           buildTrace();
         }
       } catch (e) {
@@ -1967,12 +1954,15 @@ export default function DSA02LinkedLists({ onBack }) {
     setRunning(false);
   };
 
+  // Forget this lesson's typed code and go back to the starter.
+  const handleStartOver = () => {
+    resetJs();
+    resetPy();
+    setRunResult(null);
+  };
+
   const handleReveal = () => {
-    let code = currentStarter;
-    currentBlanks.forEach((b, i) => {
-      code = code.replace(b, currentSols[i] || "");
-    });
-    setCurrentCode(code);
+    setCurrentCode(fillBlanks(currentStarter, currentBlanks, currentSols));
   };
 
   const cur = traceSteps[traceIdx];
@@ -2319,6 +2309,12 @@ export default function DSA02LinkedLists({ onBack }) {
                 className="h-7 px-3 rounded-md bg-transparent hover:bg-app-accent-soft border border-app-line hover:border-app-line-strong text-[11px] text-app-muted hover:text-app-text cursor-pointer font-mono transition-colors"
               >
                 Reveal
+              </button>
+              <button
+                onClick={handleStartOver}
+                className="whitespace-nowrap h-7 px-3 rounded-md bg-transparent hover:bg-app-accent-soft border border-app-line hover:border-app-line-strong text-[11px] text-app-muted hover:text-app-text cursor-pointer font-mono transition-colors"
+              >
+                Start over
               </button>
               {lesson.hasTrace && (
                 <button

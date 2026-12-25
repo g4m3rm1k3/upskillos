@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import { useLabDraft, useLabSolved } from "../../hooks/useLabProgress.js";
+import { fillBlanks } from "../../utils/fillBlanks.ts";
 import { useThemeColors, withAlpha } from "../../hooks/useThemeColors.js";
 import { useGlobalTheme } from "../../context/ThemeContext.jsx";
 import Editor from "@monaco-editor/react";
@@ -745,14 +747,17 @@ export default function DP01DynamicProgramming({ onBack }) {
   const [lessonIdx, setLessonIdx] = useState(0);
   const [tab, setTab] = useState("concept");
   const [lang, setLang] = useState("js");
-  const [jsCode, setJsCode] = useState(LESSONS_DATA[0].starterCode);
-  const [pyCode, setPyCode] = useState(PY_STARTERS[0]);
+  // The learner's code for this lesson, kept when they switch lessons or close the lab.
+  const [jsCode, setJsCode, resetJs] = useLabDraft("dp-intro", `${LESSONS_DATA[lessonIdx].title}:js`, LESSONS_DATA[lessonIdx].starterCode);
+  const [pyCode, setPyCode, resetPy] = useLabDraft("dp-intro", `${LESSONS_DATA[lessonIdx].title}:py`, PY_STARTERS[lessonIdx]);
   const [runResult, setRunResult] = useState(null);
   const [running, setRunning] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [traceSteps, setTraceSteps] = useState([]);
   const [traceIdx, setTraceIdx] = useState(0);
-  const [completed, setCompleted] = useState(new Set());
+  // Solved lessons are saved to the account, so the ✓ marks come back on every device.
+  const solved = useLabSolved("dp-intro");
+  const completed = { has: i => solved.isSolved(LESSONS_DATA[i].title) };
 
   // Demo-tab input controls, one per lesson (indices line up with LESSONS_DATA)
   const [demoN, setDemoN] = useState(6);
@@ -819,8 +824,6 @@ export default function DP01DynamicProgramming({ onBack }) {
 
   const switchLesson = (idx) => {
     setLessonIdx(idx);
-    setJsCode(LESSONS_DATA[idx].starterCode);
-    setPyCode(PY_STARTERS[idx]);
     setRunResult(null);
     setShowHint(false);
     setTraceSteps([]);
@@ -872,7 +875,7 @@ export default function DP01DynamicProgramming({ onBack }) {
     if (lang === "js") {
       const res = runJS(lesson, jsCode);
       setRunResult(res);
-      if (res.testResult?.ok) setCompleted((c) => new Set([...c, lessonIdx]));
+      if (res.testResult?.ok) solved.markSolved(LESSONS_DATA[lessonIdx].title);
       if (lesson.hasTrace && !res.error && !hasBlanks) buildTestTrace();
       else if (hasBlanks || res.error) setTraceSteps([]);
     } else {
@@ -890,7 +893,7 @@ export default function DP01DynamicProgramming({ onBack }) {
         const parsed = JSON.parse(typeof proxy === "string" ? proxy : proxy.toString());
         if (typeof proxy?.destroy === "function") proxy.destroy();
         setRunResult({ testResult: { ok: parsed.ok, checks: parsed.checks, result: parsed.result } });
-        if (parsed.ok) setCompleted((c) => new Set([...c, lessonIdx]));
+        if (parsed.ok) solved.markSolved(LESSONS_DATA[lessonIdx].title);
         if (lesson.hasTrace && !hasBlanks) buildTestTrace();
         else setTraceSteps([]);
       } catch (e) {
@@ -901,10 +904,15 @@ export default function DP01DynamicProgramming({ onBack }) {
     setRunning(false);
   };
 
+  // Forget this lesson's typed code and go back to the starter.
+  const handleStartOver = () => {
+    resetJs();
+    resetPy();
+    setRunResult(null);
+  };
+
   const handleReveal = () => {
-    let code = currentStarter;
-    currentBlanks.forEach((b, i) => { code = code.replace(b, currentSols[i] || ""); });
-    setCurrentCode(code);
+    setCurrentCode(fillBlanks(currentStarter, currentBlanks, currentSols));
   };
 
   const btn = (style = {}) => ({
@@ -1125,6 +1133,7 @@ export default function DP01DynamicProgramming({ onBack }) {
               {showHint ? "Hide Hint" : "Hint"}
             </button>
             <button onClick={handleReveal} style={btn()}>Reveal</button>
+            <button onClick={handleStartOver} style={btn({ whiteSpace: "nowrap" })}>Start over</button>
 
             {lesson.hasTrace && (
               <button

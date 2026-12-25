@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { useLabDraft, useLabSolved } from "../../hooks/useLabProgress.js";
+import { fillBlanks } from "../../utils/fillBlanks.ts";
 import { useThemeColors, withAlpha } from "../../hooks/useThemeColors.js";
 import { useGlobalTheme } from "../../context/ThemeContext.jsx";
 import Editor from "@monaco-editor/react";
@@ -689,7 +691,7 @@ even when Big-O looks the same.` },
       { code: "// Complexity: O(1) — always, regardless of array size", note: "O(1) means constant time: the same one formula whether n=10 or n=1,000,000,000" },
     ],
     starterCode: `function arrayGet(arr, i) {
-  // Fill in the blanks — replace ___ with your code
+  // Fill in the blank below with your code
   // Hint: check if i is out of bounds, return null if so
   // Otherwise return arr[i]
   ___
@@ -1740,9 +1742,12 @@ export default function DSA01Arrays({ onBack }) {
 
   const [lessonIdx, setLessonIdx] = useState(0);
   const [tab, setTab] = useState("concept");
-  const [lang, setLang] = useState("js");
-  const [jsCode, setJsCode] = useState(LESSONS_DATA[0].starterCode);
-  const [pyCode, setPyCode] = useState(PY_STARTERS[0]);
+  const [chosenLang, setLang] = useState("js");
+  // Only the first lessons have a Python version; the others are JavaScript only.
+  const lang = PY_STARTERS[lessonIdx] ? chosenLang : "js";
+  // The learner's code for this lesson, kept when they switch lessons or close the lab.
+  const [jsCode, setJsCode, resetJs] = useLabDraft("dsa-arrays", `${LESSONS_DATA[lessonIdx].title}:js`, LESSONS_DATA[lessonIdx].starterCode);
+  const [pyCode, setPyCode, resetPy] = useLabDraft("dsa-arrays", `${LESSONS_DATA[lessonIdx].title}:py`, PY_STARTERS[lessonIdx]);
   const [runResult, setRunResult] = useState(null);
   const [running, setRunning] = useState(false);
   const [showHint, setShowHint] = useState(false);
@@ -1803,7 +1808,9 @@ export default function DSA01Arrays({ onBack }) {
     }]);
     editor.revealLineInCenter(ln, 0 /* Immediate */);
   }, [cur]);
-  const [completed, setCompleted] = useState(new Set());
+  // Solved lessons are saved to the account, so the ✓ marks come back on every device.
+  const solved = useLabSolved("dsa-arrays");
+  const completed = { has: i => solved.isSolved(LESSONS_DATA[i].title) };
   const [demoArr] = useState([12, 34, 56, 78, 90, 23, 45]);
   const [demoSorted] = useState([2, 5, 8, 12, 16, 23, 35, 42, 58, 72]);
   const [demoIdx, setDemoIdx] = useState(2);
@@ -1827,8 +1834,6 @@ export default function DSA01Arrays({ onBack }) {
 
   const switchLesson = (idx) => {
     setLessonIdx(idx);
-    setJsCode(LESSONS_DATA[idx].starterCode);
-    setPyCode(PY_STARTERS[idx]);
     setRunResult(null);
     setShowHint(false);
     setTraceSteps([]);
@@ -1882,7 +1887,7 @@ export default function DSA01Arrays({ onBack }) {
     if (lang === "js") {
       const res = runJS(lesson, jsCode);
       setRunResult(res);
-      if (res.testResult?.ok) setCompleted(c => new Set([...c, lessonIdx]));
+      if (res.testResult?.ok) solved.markSolved(LESSONS_DATA[lessonIdx].title);
       // Only trace when code actually executed (no error) AND blanks are filled
       if (lesson.hasTrace && !res.error && !hasBlanks) buildTestTrace(lesson.id);
       else if (hasBlanks || res.error) setTraceSteps([]); // clear stale trace
@@ -1897,7 +1902,7 @@ export default function DSA01Arrays({ onBack }) {
         const parsed = JSON.parse(typeof proxy === "string" ? proxy : proxy.toString());
         if (typeof proxy?.destroy === "function") proxy.destroy();
         setRunResult({ testResult: { ok: parsed.ok, checks: parsed.checks, result: parsed.result } });
-        if (parsed.ok) setCompleted(c => new Set([...c, lessonIdx]));
+        if (parsed.ok) solved.markSolved(LESSONS_DATA[lessonIdx].title);
         if (lesson.hasTrace && !hasBlanks) buildTestTrace(lesson.id);
       } catch (e) {
         setRunResult({ error: e.message || String(e) });
@@ -1907,10 +1912,15 @@ export default function DSA01Arrays({ onBack }) {
     setRunning(false);
   };
 
+  // Forget this lesson's typed code and go back to the starter.
+  const handleStartOver = () => {
+    resetJs();
+    resetPy();
+    setRunResult(null);
+  };
+
   const handleReveal = () => {
-    let code = currentStarter;
-    currentBlanks.forEach((b, i) => { code = code.replace(b, currentSols[i] || ""); });
-    setCurrentCode(code);
+    setCurrentCode(fillBlanks(currentStarter, currentBlanks, currentSols));
   };
 
   // ── UI helpers ───────────────────────────────────────────────────────────
@@ -2183,6 +2193,7 @@ export default function DSA01Arrays({ onBack }) {
             </button>
 
             <button onClick={handleReveal} style={btn()}>Reveal</button>
+            <button onClick={handleStartOver} style={btn({ whiteSpace: "nowrap" })}>Start over</button>
 
             {lesson.hasTrace && (
               <button
@@ -2202,7 +2213,7 @@ export default function DSA01Arrays({ onBack }) {
 
             {/* Language switcher */}
             <div style={{ marginLeft: "auto", display: "flex", gap: 4 }}>
-              {[["js", "JS", "#f7df1e"], ["python", "Python", "#7dd3fc"]].map(([id, label, accent]) => (
+              {[["js", "JS", "#f7df1e"], ["python", "Python", "#7dd3fc"]].filter(([id]) => id === "js" || PY_STARTERS[lessonIdx]).map(([id, label, accent]) => (
                 <button key={id} onClick={() => { setLang(id); setRunResult(null); }} style={{
                   height: 24, padding: "0 10px", borderRadius: 4,
                   background: lang === id ? `${accent}18` : "transparent",
