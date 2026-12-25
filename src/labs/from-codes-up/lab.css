@@ -1190,3 +1190,35 @@ table.fcu-hl { border-radius: 0; }
 .fcu-d-pixels span.now { background: var(--accent); }
 .fcu-d-contact { fill: var(--app-panel); stroke: var(--app-text); stroke-width: 1.5; }
 .fcu-d-sw.on .fcu-d-contact { stroke: var(--data); fill: var(--data); }
+
+/* ── Practice and mastery (Practice.jsx) ── */
+.fcu-practice { max-width: 1180px; margin: 0 auto; display: grid; gap: 14px; }
+.fcu-p-head h1 { font: 700 26px var(--serif); margin: 4px 0 6px; }
+.fcu-p-head .fcu-tabs { margin-top: 10px; }
+.fcu-p-drills, .fcu-p-rebuild, .fcu-p-gates { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.fcu-p-skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; position: sticky; top: 0; }
+.fcu-lab .fcu-p-skills button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; padding: 7px 10px; font-size: 13.5px; }
+.fcu-lab .fcu-p-skills button[aria-current="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--app-panel)); font-weight: 600; }
+.fcu-p-meter { display: inline-flex; gap: 3px; color: var(--done); font-weight: 700; flex: none; }
+.fcu-p-meter i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--app-line); }
+.fcu-p-meter i.on { background: var(--done); border-color: var(--done); }
+.fcu-p-question .fcu-code { margin: 8px 0; }
+.fcu-p-bits { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.fcu-p-bits .fcu-ask-bit { flex-direction: column; align-items: stretch; }
+.fcu-p-bits .fcu-ask-bit small { font: 11px var(--mono); color: var(--app-muted); text-align: center; }
+.fcu-p-bits .fcu-ask-bit { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.fcu-p-bits .fcu-ask-bit small { grid-column: 1 / -1; }
+.fcu-p-hint { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--check) 10%, var(--app-panel)); }
+.fcu-p-result { margin-top: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--refuse) 45%, var(--app-line)); background: color-mix(in srgb, var(--refuse) 7%, var(--app-panel)); display: grid; gap: 8px; justify-items: start; }
+.fcu-p-result.right { border-color: color-mix(in srgb, var(--done) 45%, var(--app-line)); background: color-mix(in srgb, var(--done) 8%, var(--app-panel)); }
+.fcu-p-result p { margin: 0; }
+.fcu-p-editor { height: 260px; margin: 10px 0; border: 1px solid var(--app-line); border-radius: 8px; overflow: hidden; }
+.fcu-p-checks { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; font-size: 13.5px; }
+.fcu-p-checks li.ok { color: var(--done); }
+.fcu-p-checks li.no { color: var(--refuse); }
+.fcu-p-checks li span { color: var(--app-text); }
+.fcu-p-netlist { margin: 10px 0; padding-left: 0; list-style: none; display: grid; gap: 6px; font: 14px var(--mono); }
+.fcu-p-netlist li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fcu-p-netlist select { font: 13px var(--mono); padding: 3px 6px; border-radius: 6px; border: 1px solid var(--app-line); background: var(--app-panel); color: var(--app-text); }
+.fcu-p-val { color: var(--accent); font-weight: 700; min-width: 3ch; }
+.fcu-p-gates .fcu-values tbody tr { cursor: pointer; }

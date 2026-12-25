@@ -10,6 +10,8 @@ import { runInSandbox } from '../grapher-lab/sandbox.js'
 import { STAGES, STEPS, functionNames, referenceAfter } from './curriculum.js'
 import { fingerprint, joinFiles, referenceFiles } from './project.js'
 import { useLabStore } from './store.js'
+import Practice from './Practice.jsx'
+import { SKILLS } from './practice.js'
 import Lesson from './Lesson.jsx'
 import Workbench from './Workbench.jsx'
 import Trace from './Trace.jsx'
@@ -57,7 +59,7 @@ export default function FromCodesUp() {
   const { pushNow } = useAuth() ?? {}
   const { work, setWork, progress, markPassed, markDone } = useLabStore()
   const scroller = useRef(null)
-  const page = ['trace', 'computer', 'faults'].includes(work.current) ? work.current : null
+  const page = ['trace', 'computer', 'faults', 'practice'].includes(work.current) ? work.current : null
   const tracing = page !== null
   const step = STEPS.find(s => s.id === (tracing ? work.lastStep : work.current)) ?? STEPS[0]
   const index = STEPS.indexOf(step)
@@ -65,7 +67,7 @@ export default function FromCodesUp() {
   const doneCount = STEPS.filter(s => progress[s.id]).length
 
   const go = target => { setWork(w => ({ ...w, current: target.id })); scroller.current?.scrollTo?.({ top: 0 }) }
-  const openPage = name => setWork(w => ({ ...w, current: name, lastStep: ['trace', 'computer', 'faults'].includes(w.current) ? w.lastStep : w.current }))
+  const openPage = name => setWork(w => ({ ...w, current: name, lastStep: ['trace', 'computer', 'faults', 'practice'].includes(w.current) ? w.lastStep : w.current }))
   useEntryLink('from-codes-up', search => {
     const target = STEPS.find(s => s.id === new URLSearchParams(search).get('step'))
     if (target) go(target)
@@ -92,6 +94,9 @@ export default function FromCodesUp() {
       <button type="button" className={`fcu-trace-open ${page === 'faults' ? 'fcu-on' : ''}`} aria-current={page === 'faults' ? 'page' : undefined} onClick={() => openPage('faults')}>
         <b>⚒ Break it, fix it</b><small>Find a planted fault from the outside · {FAULTS.filter(f => progress[f.id]).length}/{FAULTS.length} repaired</small>
       </button>
+      <button type="button" className={`fcu-trace-open ${page === 'practice' ? 'fcu-on' : ''}`} aria-current={page === 'practice' ? 'page' : undefined} onClick={() => openPage('practice')}>
+        <b>✎ Practice</b><small>Fresh questions, rebuilds and fewest gates · {SKILLS.filter(sk => work.practice?.skills?.[sk.id]?.mastered).length}/{SKILLS.length} skills mastered</small>
+      </button>
       <nav>{STAGES.map(stage => <details key={stage.id} className="fcu-stage" open={stage.steps.includes(step) || undefined}>
         <summary><span>{stage.title}</span><span className="fcu-stage-count">{stage.steps.filter(s => progress[s.id]).length}/{stage.steps.length}</span></summary>
         <p className="fcu-stage-q">{stage.question}</p>
@@ -104,10 +109,11 @@ export default function FromCodesUp() {
     </aside>
     <main className="fcu-main">
       <header className="fcu-topbar">
-        <span className="fcu-crumb">{page === 'computer' ? <>My Computer</> : page === 'faults' ? <>Break it, fix it</> : tracing ? <>Follow it down <b>›</b> out = {work.trace?.a ?? 5} + {work.trace?.b ?? 3}</> : <>{step.stage} <b>›</b> {step.num} {step.title}</>}</span>
+        <span className="fcu-crumb">{page === 'practice' ? <>Practice</> : page === 'computer' ? <>My Computer</> : page === 'faults' ? <>Break it, fix it</> : tracing ? <>Follow it down <b>›</b> out = {work.trace?.a ?? 5} + {work.trace?.b ?? 3}</> : <>{step.stage} <b>›</b> {step.num} {step.title}</>}</span>
         {tracing ? <span className="fcu-nav"><button type="button" onClick={() => go(step)}>← Back to {step.num}</button></span> : <span className="fcu-nav"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous</button><button type="button" className="fcu-primary" disabled={!next} onClick={() => go(next)}>Next →</button></span>}
       </header>
-      {page === 'faults' ? <div className="fcu-scroll fcu-trace-page"><BreakIt files={work.files} faults={work.faults} setFaults={faults => setWork(w => ({ ...w, faults }))} progress={progress} dark={colors.dark} markDone={id => { markDone(id); setTimeout(() => pushNow?.(), 300) }} /></div> :
+      {page === 'practice' ? <div className="fcu-scroll fcu-trace-page"><Practice practice={work.practice} setPractice={f => setWork(w => ({ ...w, practice: typeof f === 'function' ? f(w.practice ?? {}) : f }))} progress={progress} onGo={go} onComputer={() => openPage('computer')} dark={colors.dark} markDone={id => { markDone(id); setTimeout(() => pushNow?.(), 300) }} /></div> :
+      page === 'faults' ? <div className="fcu-scroll fcu-trace-page"><BreakIt files={work.files} faults={work.faults} setFaults={faults => setWork(w => ({ ...w, faults }))} progress={progress} dark={colors.dark} markDone={id => { markDone(id); setTimeout(() => pushNow?.(), 300) }} /></div> :
       page === 'computer' ? <div className="fcu-scroll fcu-trace-page"><MyComputer files={work.files} computer={work.computer} setComputer={computer => setWork(w => ({ ...w, computer }))} progress={progress} markDone={(id, detail) => { markDone(id, detail); setTimeout(() => pushNow?.(), 300) }} /></div> :
       tracing ? <div className="fcu-scroll fcu-trace-page"><Trace files={work.files} trace={work.trace} setTrace={trace => setWork(w => ({ ...w, trace }))} onGo={go} /></div> :
       <div className="fcu-panes">
