@@ -137,6 +137,20 @@ class Program
 
 **SE lens:** `break` and `continue` both interrupt a loop's normal, one-line-at-a-time flow — used sparingly, they make an early-exit condition instantly visible; overused, especially several `break`/`continue` statements scattered through one long loop body, they can make the actual order of execution hard to trace without running it.
 
+```check
+How many times does `for (int i = 10; i > 0; i -= 3)` run its body?
+- [x] 4 times: `i` is 10, 7, 4, 1, then -2 fails the test :: Trace the values when the step isn't 1.
+- [ ] 3 times :: 1 is still greater than 0.
+- [ ] 10 times :: The step is 3, not 1.
+```
+
+```check
+Which loop always runs its body at least once?
+- [ ] `while` :: It tests first, so it can run zero times.
+- [x] `do`-`while`: the condition is tested after each pass :: Useful for "ask until the answer is valid".
+- [ ] `for` :: It tests before the first pass too.
+```
+
 ## Nested Loops
 
 ```csharp
@@ -168,7 +182,19 @@ A loop's body can contain another loop. The inner `for (int j = ...)` runs to co
 
 ## Challenge: count_vowels
 
-Write a `static int CountVowels(string text)` method that counts how many characters in `text` are vowels (`a`, `e`, `i`, `o`, `u`, case-insensitive). Use a `for` loop to visit every character by index, and check each one against the five vowels.
+Write `static int CountVowels(string text)`: how many characters are vowels (`a`, `e`, `i`, `o`, `u`, in either case). `y` doesn't count. `null` throws `ArgumentNullException`.
+
+Use a `for` loop over the indexes and test each character.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`char.ToLowerInvariant(text[i])` gives one case to compare against.
+---
+`"aeiou".IndexOf(ch) >= 0` checks membership in one call.
+---
+Check for `null` before reading `text.Length`.
+```
 
 ```challenge
 static int CountVowels(string text)
@@ -179,10 +205,149 @@ static int CountVowels(string text)
 ```
 
 ```test
-assert CountVowels("hello") == 2
-assert CountVowels("HELLO") == 2
-assert CountVowels("xyz") == 0
-assert CountVowels("") == 0
-assert CountVowels("AEIOU") == 5
-assert CountVowels("programming") == 3
+bool Throws<T>(Action action) where T : Exception { try { action(); return false; } catch (T) { return true; } }
+assert CountVowels("hello") == 2 && CountVowels("HELLO") == 2 && CountVowels("AEIOU") == 5
+assert CountVowels("xyz") == 0 && CountVowels("") == 0 && CountVowels("rhythm") == 0
+assert CountVowels("Queueing") == 5 && CountVowels("programming") == 3
+assert CountVowels("a e i!") == 3 && CountVowels("12345") == 0
+assert Throws<ArgumentNullException>(() => CountVowels(null))
+```
+
+```solution
+static int CountVowels(string text)
+{
+    if (text == null) throw new ArgumentNullException(nameof(text));
+    int count = 0;
+    for (int i = 0; i < text.Length; i++)
+    {
+        char ch = char.ToLowerInvariant(text[i]);
+        if ("aeiou".IndexOf(ch) >= 0) count++;
+    }
+    return count;
+}
+```
+
+## Challenge: digit_loops
+
+Two `while` loops over the digits of a number. Write:
+
+- `static int CountDigits(long n)`: how many digits; 0 has one, and the sign doesn't count. It must work for `long.MinValue` (19 digits). Careful: `Math.Abs(long.MinValue)` throws `OverflowException`, because the positive value doesn't fit in a `long`; dividing by 10 works for negative numbers too, so you don't need the absolute value.
+- `static int DigitalRoot(long n)`: add up the digits, and repeat until one digit is left: 38 → 3 + 8 = 11 → 1 + 1 = 2. A negative `n` throws `ArgumentOutOfRangeException`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`CountDigits`: start at 1 and keep dividing: `while (n / 10 != 0) { n /= 10; count++; }`. That gives 1 for 0 without a special case.
+---
+Digit sum: `while (n > 0) { sum += n % 10; n /= 10; }`.
+---
+`DigitalRoot`: an outer `while (n >= 10)` that replaces `n` with its digit sum.
+```
+
+```challenge
+static int CountDigits(long n)
+{
+    // TODO
+    throw new NotImplementedException();
+}
+
+static int DigitalRoot(long n)
+{
+    // TODO
+    throw new NotImplementedException();
+}
+```
+
+```test
+bool Throws<T>(Action action) where T : Exception { try { action(); return false; } catch (T) { return true; } }
+assert CountDigits(0) == 1 && CountDigits(7) == 1 && CountDigits(10) == 2 && CountDigits(99999) == 5
+assert CountDigits(-123) == 3 && CountDigits(long.MaxValue) == 19 && CountDigits(long.MinValue) == 19
+assert DigitalRoot(38) == 2 && DigitalRoot(0) == 0 && DigitalRoot(9) == 9 && DigitalRoot(10) == 1
+assert DigitalRoot(999999999999) == 9 && DigitalRoot(123456789) == 9 && DigitalRoot(493193) == 2
+assert Throws<ArgumentOutOfRangeException>(() => DigitalRoot(-5))
+```
+
+```solution
+static int CountDigits(long n)
+{
+    int count = 1;
+    while (n / 10 != 0)
+    {
+        n /= 10;
+        count++;
+    }
+    return count;
+}
+
+static int DigitalRoot(long n)
+{
+    if (n < 0) throw new ArgumentOutOfRangeException(nameof(n));
+    while (n >= 10)
+    {
+        long sum = 0;
+        while (n > 0)
+        {
+            sum += n % 10;
+            n /= 10;
+        }
+        n = sum;
+    }
+    return (int)n;
+}
+```
+
+## Challenge: multiplication_table
+
+Write `static string MultiplicationTable(int n)`: the `n` × `n` table as text, built with nested loops.
+
+- Each row holds `row * 1` up to `row * n`, separated by single spaces; rows are joined with `"\n"` (no newline at the end).
+- Every number is right-aligned to the width of the largest one, `n * n`, so the columns line up: for `n = 4`, the width is 2.
+- `n` must be from 1 to 12, else throw `ArgumentOutOfRangeException`.
+
+For `n = 3` the result is `"1 2 3\n2 4 6\n3 6 9"`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`int width = (n * n).ToString().Length;` and `value.ToString().PadLeft(width)` aligns a number.
+---
+Build each row in a loop, adding `" "` before every number except the first; add `"\n"` before every row except the first.
+---
+A `System.Text.StringBuilder` avoids creating a new string at each step: `sb.Append(...)`, then `sb.ToString()`.
+```
+
+```challenge
+static string MultiplicationTable(int n)
+{
+    // TODO
+    throw new NotImplementedException();
+}
+```
+
+```test
+bool Throws<T>(Action action) where T : Exception { try { action(); return false; } catch (T) { return true; } }
+assert MultiplicationTable(1) == "1"
+assert MultiplicationTable(3) == "1 2 3\n2 4 6\n3 6 9"
+assert MultiplicationTable(4) == " 1  2  3  4\n 2  4  6  8\n 3  6  9 12\n 4  8 12 16"
+assert MultiplicationTable(12).Split('\n').Length == 12 && MultiplicationTable(12).Split('\n')[11] == " 12  24  36  48  60  72  84  96 108 120 132 144"
+assert Throws<ArgumentOutOfRangeException>(() => MultiplicationTable(0)) && Throws<ArgumentOutOfRangeException>(() => MultiplicationTable(13))
+```
+
+```solution
+static string MultiplicationTable(int n)
+{
+    if (n < 1 || n > 12) throw new ArgumentOutOfRangeException(nameof(n));
+    int width = (n * n).ToString().Length;
+    var sb = new System.Text.StringBuilder();
+    for (int row = 1; row <= n; row++)
+    {
+        if (row > 1) sb.Append('\n');
+        for (int col = 1; col <= n; col++)
+        {
+            if (col > 1) sb.Append(' ');
+            sb.Append((row * col).ToString().PadLeft(width));
+        }
+    }
+    return sb.ToString();
+}
 ```
