@@ -41,6 +41,8 @@ const users = []
 const name = 'Alice'
 ```
 
+**What this shows:**
+
 ```text
 VARIABLE NAMING RULES:
 
@@ -68,14 +70,14 @@ A function name should describe what the function does — specifically, what tr
 
 ```javascript
 // BAD: vague verbs
-function process(data) { ... }
-function handle(event) { ... }
-function do(thing) { ... }
+function process(data) { /* ... */ }
+function handle(event) { /* ... */ }
+function doIt(thing) { /* ... */ }
 
 // GOOD: specific verbs
-function calculateTax(order) { ... }
-function validateEmail(input) { ... }
-function parseConfig(rawConfig) { ... }
+function calculateTax(order) { /* ... */ }
+function validateEmail(input) { /* ... */ }
+function parseConfig(rawConfig) { /* ... */ }
 
 // BAD: misleading — says 'get' but also modifies state
 function getUser(id) {
@@ -95,6 +97,8 @@ function fetchAndTrackUser(id) {
 function getUser(id) { return db.find(id) }
 function trackAccess(user) { user.lastAccessed = Date.now(); db.save(user) }
 ```
+
+**What this shows:**
 
 ```text
 FUNCTION NAMING CONVENTIONS:
@@ -118,6 +122,20 @@ FUNCTION NAMING CONVENTIONS:
 
 **CS lens:** A function name is a contract between the author and every caller. The name encodes the function's **semantics**: what it computes or does, what it requires (preconditions), and what it guarantees (postconditions). When the name says `getUser` but the function also updates `lastAccessed`, the contract is broken — the caller was not told about the side effect. This is a form of **information hiding gone wrong**: hiding side effects from callers rather than hiding implementation details. Good function names make the contract explicit.
 
+```check
+Which is the best name for a function that returns whether an order can still be cancelled?
+- [ ] `checkOrder` :: "Check" what? The name hides the question.
+- [x] `canCancel` (or `isCancellable`) :: A boolean-returning function reads best as a yes/no question.
+- [ ] `cancel` :: That name promises it will cancel the order.
+```
+
+```check
+A function is called `getUser`, and it also updates the user's last-access time. What's wrong?
+- [x] The name hides a side effect: callers will use it freely, assuming reading is harmless :: Name it for everything it does, or split the update out.
+- [ ] Nothing, as long as it's documented :: Callers read names far more often than docs.
+- [ ] It should be called `fetchUser` :: A different verb doesn't reveal the write either.
+```
+
 ## Naming constants
 
 Magic numbers and strings are a major source of confusion. A constant name replaces the value with its meaning.
@@ -125,7 +143,7 @@ Magic numbers and strings are a major source of confusion. A constant name repla
 ```javascript
 // BAD: magic numbers
 if (user.age < 18) { redirect('/underage') }
-const fee = amount * 0.029 + 0.30
+const feeWithMagicNumbers = amount * 0.029 + 0.30
 
 // GOOD: named constants
 const MINIMUM_AGE = 18
@@ -136,7 +154,7 @@ const STRIPE_FIXED_FEE_USD = 0.30
 const fee = amount * STRIPE_PERCENTAGE_FEE + STRIPE_FIXED_FEE_USD
 
 // BAD: magic strings
-if (order.status === 'c') { ... }
+if (order.status === 'c') { /* ... */ }
 
 // GOOD: named constants (or an enum-like object)
 const ORDER_STATUS = {
@@ -144,8 +162,10 @@ const ORDER_STATUS = {
   COMPLETED: 'completed',
   CANCELLED: 'cancelled',
 }
-if (order.status === ORDER_STATUS.COMPLETED) { ... }
+if (order.status === ORDER_STATUS.COMPLETED) { /* ... */ }
 ```
+
+**What this shows:**
 
 ```text
 WHEN TO EXTRACT A CONSTANT:
@@ -172,8 +192,8 @@ users.filter(u => u.startsWith('a'))   // 'u' is clearly a user — the array's 
 const doubled = [1, 2, 3].map(n => n * 2)   // 'n' is obviously a number
 
 // WIDE SCOPE: function parameters need more description — no outer context
-function processPayment(a, p, c) { ... }  // BAD: no context
-function processPayment(amount, paymentMethod, currency) { ... }  // GOOD
+function processPayment(a, p, c) { /* ... */ }  // BAD: no context
+function processPayment(amount, paymentMethod, currency) { /* ... */ }  // GOOD
 
 // MODULE SCOPE: names need to be self-contained
 const x = 5   // BAD: what is x?
@@ -191,63 +211,87 @@ const MAX_RETRY_ATTEMPTS = 5   // GOOD: name is clear without any context
 
 ## Challenge: rename_for_clarity
 
-Improve the names in a poorly-named function.
+`const x = 86400000` is a cache lifetime in milliseconds, used as `if (now - e.t < x)`. Write the clean version:
 
-```challenge
-function renameForClarity(input) {
-  // input: one of 'function-a', 'function-b', 'function-c'
-  // Returns: an object with renamed versions of identifiers
+- `const CACHE_TTL_MS = 24 * 60 * 60 * 1000`, written as that calculation so the reader sees "one day";
+- `isFresh(entry, now)`, where `entry.storedAt` is when it was cached: `true` if less than `CACHE_TTL_MS` has passed.
 
-  if (input === 'function-a') {
-    // Original:
-    // function f(l) {
-    //   let r = 0
-    //   for (let x of l) { r += x }
-    //   return r / l.length
-    // }
-    return {
-      functionName: '',    // what should f be named?
-      param1: '',          // what should l be named?
-      localVar: '',        // what should r be named?
-      loopVar: '',         // what should x be named?
-    }
-  }
+The tests check the behaviour and that `isFresh`'s source uses `CACHE_TTL_MS` and has no `86400000` in it.
 
-  if (input === 'function-b') {
-    // Original:
-    // function chk(u) {
-    //   return u !== null && u.a === true && u.v !== null
-    // }
-    // (checks if a user is active and verified)
-    return {
-      functionName: '',    // what should chk be named?
-      param1: '',          // what should u be named?
-      field1: '',          // what should .a be named?
-      field2: '',          // what should .v be named?
-    }
-  }
+The tests check what your code does, and read its source (`fn.toString()`) for the structure this lesson is about.
 
-  if (input === 'function-c') {
-    // Original:
-    // const x = 86400000
-    // (milliseconds in one day, used as a cache TTL)
-    return {
-      constantName: '',    // what should x be named?
-    }
-  }
+```hint
+Write the constant as `24 * 60 * 60 * 1000` (hours, minutes, seconds, milliseconds): the expression is its own documentation.
+---
+`isFresh(entry, now)` is one comparison: `now - entry.storedAt < CACHE_TTL_MS`.
+---
+Exactly one day old is no longer fresh: the comparison is `<`, not `<=`.
+```
+
+```challenge javascript
+const x = 86400000
+
+function f(e, n) {
+  return n - e.t < x
 }
 ```
 
 ```test
-const a = renameForClarity('function-a')
-assert a.param1.length > 1 && a.localVar.length > 1 && a.loopVar.length > 1   // not just 'l', 'r', 'x'
-assert a.functionName.toLowerCase().includes('average') || a.functionName.toLowerCase().includes('mean')
+assert CACHE_TTL_MS === 86400000
+assert isFresh({ storedAt: 0 }, 1000) === true && isFresh({ storedAt: 0 }, 86400000) === false && isFresh({ storedAt: 5000 }, 86400000) === true
+assert !/86400000/.test(isFresh.toString()) && /CACHE_TTL_MS/.test(isFresh.toString())
+assert isFresh({ storedAt: 100 }, 86400099) === true && isFresh({ storedAt: 100 }, 86400100) === false
+```
 
-const b = renameForClarity('function-b')
-assert b.functionName.startsWith('is') || b.functionName.startsWith('has') || b.functionName.startsWith('can')
-assert b.field1.toLowerCase().includes('active') || b.field1.toLowerCase().includes('enabled')
-assert b.field2.toLowerCase().includes('verif')
+```solution
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000
 
-const c = renameForClarity('function-c')
-assert c.constantName.toUpperCase() === c.constantName   // SCREAMING_SNAKE_CASE
+function isFresh(entry, now) {
+  return now - entry.storedAt < CACHE_TTL_MS
+}
+```
+
+## Challenge: no_flag_arguments
+
+`formatPrice(cents, true)`: what does `true` mean? A boolean argument that switches what a function does is a hidden second function. This one formats for the screen (`'$12.50'`) or for a CSV file (`'12.50'`).
+
+Split it into `formatPriceForDisplay(cents)` and `formatPriceForCsv(cents)`, each doing one thing, sharing the cents-to-dollars step in a helper `toDollars(cents)` that returns the string with two decimals. No boolean parameter left.
+
+The tests check what your code does, and read its source (`fn.toString()`) for the structure this lesson is about.
+
+```hint
+`toDollars(cents)` is `(cents / 100).toFixed(2)`.
+---
+`formatPriceForCsv` returns `toDollars(cents)`; `formatPriceForDisplay` returns `'$' + toDollars(cents)`.
+---
+The tests read each function's parameter list: one parameter, `cents`, and nothing else, not even an optional flag.
+```
+
+```challenge javascript
+function formatPrice(cents, forDisplay) {
+  const dollars = (cents / 100).toFixed(2)
+  if (forDisplay) return '$' + dollars
+  return dollars
+}
+```
+
+```test
+assert formatPriceForDisplay(1250) === '$12.50' && formatPriceForCsv(1250) === '12.50'
+assert formatPriceForDisplay(5) === '$0.05' && formatPriceForCsv(100000) === '1000.00'
+assert toDollars(199) === '1.99' && !/,/.test(formatPriceForDisplay.toString().split(')')[0]) && !/,/.test(formatPriceForCsv.toString().split(')')[0])
+assert /toDollars\(/.test(formatPriceForDisplay.toString()) && /toDollars\(/.test(formatPriceForCsv.toString())
+```
+
+```solution
+function toDollars(cents) {
+  return (cents / 100).toFixed(2)
+}
+
+function formatPriceForDisplay(cents) {
+  return '$' + toDollars(cents)
+}
+
+function formatPriceForCsv(cents) {
+  return toDollars(cents)
+}
 ```

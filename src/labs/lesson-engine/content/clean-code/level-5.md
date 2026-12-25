@@ -79,6 +79,20 @@ STRUCTURE PROBLEMS:
   → Dead parameter (d) not used — misleads the reader
 ```
 
+```check
+Before refactoring messy code, what do you need?
+- [x] Tests that pin down its current behaviour, so you know the refactor changed nothing :: Refactoring means changing structure, not behaviour; tests prove which one you did.
+- [ ] A rewrite from scratch :: That throws away the behaviour you were meant to keep.
+- [ ] Permission to change the behaviour too :: Mixing a refactor with behaviour changes makes both hard to review.
+```
+
+```check
+Which refactor step is usually safest to do first?
+- [ ] Changing the algorithm :: That's the riskiest change.
+- [x] Renaming and extracting well-named helpers :: Small, mechanical steps that tests can confirm one at a time.
+- [ ] Merging everything into one function :: That's the opposite of the goal.
+```
+
 ## The after: the refactored version
 
 ```javascript
@@ -134,6 +148,8 @@ function buildProductReport(products, { applyLoyaltyDiscount: withDiscount = fal
 }
 ```
 
+**What this shows:**
+
 ```text
 WHAT CHANGED:
 
@@ -142,7 +158,7 @@ WHAT CHANGED:
          Boolean flag became a named option — callers know what they are turning on
   d    → REMOVED                       Dead code deleted
   
-  Deep nesting → guard clause in isEligibleForReport + pipeline in buildProductReport
+  Deep nesting → one named predicate, isEligibleForReport, + a pipeline in buildProductReport
   
   Magic numbers → LOYALTY_DISCOUNT_RATE, LOYALTY_DISCOUNT_THRESHOLD
   
@@ -181,6 +197,14 @@ ALL FOUR CLEAN CODE SKILLS SERVE ONE GOAL:
 
 Implement the refactored product report function correctly.
 
+```hint
+Name the rules first: the loyalty threshold and rate, the listed statuses.
+---
+Small helpers: `isListable(product)`, `uniqueById(products)` (a `Set` of seen ids), `withLoyaltyPrice(product, apply)`.
+---
+Then the report is a pipeline: filter, dedupe, map, sort by price.
+```
+
 ```challenge
 function buildProductReport(products, options = {}) {
   // products: array of { id, name, price, category, status }
@@ -210,10 +234,107 @@ const products = [
 ]
 
 const report = buildProductReport(products)
-assert report.length === 2 && report[0].id === 1 && report[1].id === 2   // filtered, deduped, sorted by price
+assert report.length === 2 && report[0].id === 1 && report[1].id === 2
 assert report.every(p => p.discounted === false)
 
 const discounted = buildProductReport(products, { applyLoyaltyDiscount: true })
-assert discounted[0].discounted === false   // price 50 < threshold 100
+assert discounted[0].discounted === false
 assert discounted[1].discounted === true && Math.abs(discounted[1].price - 127.50) < 0.01
+```
+
+```solution
+const LOYALTY_THRESHOLD = 100
+const LOYALTY_RATE = 0.15
+const LISTED_STATUSES = ['active', 'featured']
+
+const round2 = (n) => Math.round(n * 100) / 100
+
+function isListable(product) {
+  return product.category != null && product.price > 0 && LISTED_STATUSES.includes(product.status)
+}
+
+function uniqueById(products) {
+  const seen = new Set()
+  return products.filter((p) => !seen.has(p.id) && seen.add(p.id))
+}
+
+function withLoyaltyPrice(product, applyLoyaltyDiscount) {
+  const discounted = applyLoyaltyDiscount && product.price >= LOYALTY_THRESHOLD
+  const price = discounted ? product.price * (1 - LOYALTY_RATE) : product.price
+  return { id: product.id, name: product.name, price: round2(price), category: product.category, discounted }
+}
+
+function buildProductReport(products, options = {}) {
+  const applyLoyaltyDiscount = options.applyLoyaltyDiscount ?? false
+  return uniqueById(products.filter(isListable))
+    .map((p) => withLoyaltyPrice(p, applyLoyaltyDiscount))
+    .sort((a, b) => a.price - b.price)
+}
+```
+
+
+## Challenge: pipeline_refactor
+
+`invoiceTotals(lines)` works and is hard to follow: nested loops, an index variable, a manual total. Rewrite it as a short pipeline with the same results. It takes invoice lines `{ invoice, amount, voided }` and returns an object mapping each invoice id to the total of its lines that aren't voided, rounded to cents, leaving out invoices whose total is 0.
+
+The tests check the results and that your version has no `for` loop and no more than 12 lines.
+
+```text
+function invoiceTotals(lines) {
+  var ids = []
+  for (var i = 0; i < lines.length; i++) { if (ids.indexOf(lines[i].invoice) === -1) ids.push(lines[i].invoice) }
+  var out = {}
+  for (var j = 0; j < ids.length; j++) {
+    var t = 0
+    for (var k = 0; k < lines.length; k++) { if (lines[k].invoice === ids[j] && !lines[k].voided) t = t + lines[k].amount }
+    if (t !== 0) out[ids[j]] = Math.round(t * 100) / 100
+  }
+  return out
+}
+```
+
+The tests check what your code does, and read its source (`fn.toString()`) for the structure this lesson is about.
+
+```hint
+`filter` the voided lines out first.
+---
+`reduce` the rest into an object: `totals[line.invoice] = (totals[line.invoice] ?? 0) + line.amount`.
+---
+Finish with `Object.entries(totals).filter(([, total]) => total !== 0)`, rounding each, and `Object.fromEntries` to turn it back into an object.
+```
+
+```challenge javascript
+function invoiceTotals(lines) {
+  var ids = []
+  for (var i = 0; i < lines.length; i++) { if (ids.indexOf(lines[i].invoice) === -1) ids.push(lines[i].invoice) }
+  var out = {}
+  for (var j = 0; j < ids.length; j++) {
+    var t = 0
+    for (var k = 0; k < lines.length; k++) { if (lines[k].invoice === ids[j] && !lines[k].voided) t = t + lines[k].amount }
+    if (t !== 0) out[ids[j]] = Math.round(t * 100) / 100
+  }
+  return out
+}
+```
+
+```test
+const lines = [{ invoice: 'A', amount: 10.1, voided: false }, { invoice: 'B', amount: 5, voided: true }, { invoice: 'A', amount: 0.2, voided: false }, { invoice: 'C', amount: 3, voided: false }, { invoice: 'C', amount: -3, voided: false }]
+const totals = invoiceTotals(lines)
+assert totals.A === 10.3 && !('B' in totals) && !('C' in totals) && Object.keys(totals).length === 1
+assert Object.keys(invoiceTotals([])).length === 0 && invoiceTotals([{ invoice: 'Z', amount: 1.005, voided: false }, { invoice: 'Z', amount: 2, voided: false }]).Z === 3.01
+assert !/for\s*\(/.test(invoiceTotals.toString()) && invoiceTotals.toString().split('\n').length <= 12
+assert !/\bvar\b/.test(invoiceTotals.toString())
+```
+
+```solution
+function invoiceTotals(lines) {
+  const totals = lines
+    .filter((line) => !line.voided)
+    .reduce((acc, line) => ({ ...acc, [line.invoice]: (acc[line.invoice] ?? 0) + line.amount }), {})
+  return Object.fromEntries(
+    Object.entries(totals)
+      .filter(([, total]) => total !== 0)
+      .map(([invoice, total]) => [invoice, Math.round(total * 100) / 100]),
+  )
+}
 ```

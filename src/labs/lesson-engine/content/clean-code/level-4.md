@@ -56,6 +56,8 @@ function daysBetween(date1, date2) {
 }
 ```
 
+**What this shows:**
+
 ```text
 THE CALLER-BEFORE-CALLEE RULE:
   Functions should appear in the order they are called.
@@ -75,7 +77,7 @@ Blank lines in code serve the same function as paragraph breaks in prose: they s
 
 ```javascript
 // BAD: no blank lines — the reader cannot see the structure
-function processPayment(order, user) {
+async function processPayment(order, user) {
   const subtotal = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0)
   const tax = subtotal * 0.08
   const total = subtotal + tax
@@ -92,7 +94,7 @@ function processPayment(order, user) {
 
 ```javascript
 // GOOD: blank lines create visual paragraphs
-function processPayment(order, user) {
+async function processPayment(order, user) {
   // Calculate total
   const subtotal = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0)
   const tax = subtotal * 0.08
@@ -114,13 +116,29 @@ function processPayment(order, user) {
 }
 ```
 
+**What this shows:**
+
 ```text
 BLANK LINE RULES:
   → Separate logically distinct steps (calculation, validation, mutation, I/O)
   → Do not use blank lines within a single logical step (they imply structure that isn't there)
-  → Two blank lines between function definitions (signals a new function)
+  → One blank line between function definitions (Python style guides ask for two; JavaScript code uses one)
   → One blank line between logical blocks within a function
   → No blank line at the start or end of a function body
+```
+
+```check
+What does "newspaper order" mean for a file?
+- [x] The most important, highest-level function first; the helpers it calls further down :: A reader gets the story from the top and reads on only for detail.
+- [ ] Functions in alphabetical order :: Alphabetical order hides how they relate.
+- [ ] The shortest functions first :: Length doesn't tell the reader where to start.
+```
+
+```check
+Inside a function, what does a blank line say?
+- [ ] Nothing; it's only spacing :: Readers use it.
+- [x] "New paragraph": the lines above did one step, the lines below do the next :: Group each step's lines and separate the steps.
+- [ ] That the function should end there :: A function can have several paragraphs.
 ```
 
 ## Guard clauses: return early to reduce nesting
@@ -157,6 +175,8 @@ function processOrder(order) {
 }
 ```
 
+**What this shows:**
+
 ```text
 GUARD CLAUSE PATTERN:
   1. Handle error cases at the top of the function with early returns/throws
@@ -186,6 +206,14 @@ WHEN NOT TO USE GUARD CLAUSES:
 
 Restructure a nested function using guard clauses and clear layout.
 
+```hint
+One guard per problem, in the order listed, each returning its error object.
+---
+`if (!promoCode) return { error: 'Promo code is required' }` covers `null`, `undefined` and an empty string.
+---
+After the guards, the happy path: round with a small `round2` helper.
+```
+
 ```challenge
 function applyPromoCode(cart, promoCode, currentDate) {
   // This function applies a promo code to a cart.
@@ -208,8 +236,8 @@ const cart = { total: 100 }
 const now = new Date()
 
 const result = applyPromoCode(cart, validPromo, now)
-assert result.discount === 10.00
-assert result.newTotal === 90.00
+assert result.discount === 10.00 && result.newTotal === 90.00
+assert !/\belse\b/.test(applyPromoCode.toString()) && applyPromoCode({ total: 99.99 }, validPromo, now).newTotal === 89.99
 
 const noCart = applyPromoCode(null, validPromo, now)
 assert noCart.error === 'Cart is required'
@@ -222,4 +250,83 @@ assert expired.error === 'Promo code expired'
 
 const tooLow = applyPromoCode({ total: 20 }, validPromo, now)
 assert tooLow.error === 'Order total too low'
+```
+
+```solution
+function round2(n) {
+  return Math.round(n * 100) / 100
+}
+
+function applyPromoCode(cart, promoCode, currentDate) {
+  if (!cart) return { error: 'Cart is required' }
+  if (!promoCode) return { error: 'Promo code is required' }
+  if (promoCode.expiresAt < currentDate) return { error: 'Promo code expired' }
+  if (cart.total < promoCode.minimumOrder) return { error: 'Order total too low' }
+
+  return {
+    discount: round2(cart.total * promoCode.discountRate),
+    newTotal: round2(cart.total * (1 - promoCode.discountRate)),
+  }
+}
+```
+
+
+## Challenge: flatten_with_guards
+
+Four levels of nesting to say four simple things:
+
+```text
+function shippingLabel(order) {
+  if (order) {
+    if (order.address) {
+      if (order.items.length > 0) {
+        return `${order.address.name}, ${order.address.city} (${order.items.length} items)`
+      } else { return 'Nothing to ship' }
+    } else { return 'Missing address' }
+  } else { return 'No order' }
+}
+```
+
+Rewrite `shippingLabel(order)` with guard clauses: handle each problem first and return, so the happy path ends the function unindented. Same results; no `else`, and nothing indented more than one level inside the function.
+
+The tests check what your code does, and read its source (`fn.toString()`) for the structure this lesson is about.
+
+```hint
+Turn each `if (x) { ... } else { return problem }` round: `if (!x) return problem`.
+---
+The guards come in the same order as the original checks: order, address, items.
+---
+After the guards, the last line returns the label at the top level of the function.
+```
+
+```challenge javascript
+function shippingLabel(order) {
+  if (order) {
+    if (order.address) {
+      if (order.items.length > 0) {
+        return `${order.address.name}, ${order.address.city} (${order.items.length} items)`
+      } else { return 'Nothing to ship' }
+    } else { return 'Missing address' }
+  } else { return 'No order' }
+}
+```
+
+```test
+const order = { address: { name: 'Ada', city: 'Leeds' }, items: [1, 2] }
+assert shippingLabel(order) === 'Ada, Leeds (2 items)'
+assert shippingLabel(null) === 'No order' && shippingLabel(undefined) === 'No order'
+assert shippingLabel({ items: [1] }) === 'Missing address' && shippingLabel({ items: [] }) === 'Missing address' && shippingLabel({ address: order.address, items: [] }) === 'Nothing to ship'
+const source = shippingLabel.toString()
+assert !/\belse\b/.test(source)
+assert source.split('\n').every((line) => !/^ {5,}\S/.test(line))
+```
+
+```solution
+function shippingLabel(order) {
+  if (!order) return 'No order'
+  if (!order.address) return 'Missing address'
+  if (order.items.length === 0) return 'Nothing to ship'
+
+  return `${order.address.name}, ${order.address.city} (${order.items.length} items)`
+}
 ```

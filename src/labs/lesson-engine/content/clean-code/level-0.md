@@ -55,6 +55,8 @@ function calculateRevenue(orders, minAmount) {
 }
 ```
 
+**What this shows:**
+
 ```text
 WHAT CHANGED:
   p          → calculateRevenue      (function name explains what it computes)
@@ -66,6 +68,20 @@ WHAT CHANGED:
 ```
 
 **CS lens:** The names in source code are the primary metadata that connects the abstract machine (bytes in memory) to the problem domain (orders, customers, payments). When names are abbreviated or meaningless (`d`, `r`, `s`), the reader must hold two parallel models: the abstract machine operations AND the domain meaning. The cognitive load is roughly doubled. Meaningful names collapse the two models into one — the name carries the domain meaning directly, so the reader only maintains one mental model.
+
+```check
+Why does readability matter more than writing speed?
+- [x] Code is read many more times than it is written: by reviewers, by teammates, by you in six months :: Every minute saved writing cryptic code is paid back many times over by its readers.
+- [ ] Readable code runs faster :: The machine doesn't care; people do.
+- [ ] Short code is always more readable :: Short and cryptic is the most common way to be unreadable.
+```
+
+```check
+What's wrong with `if (status === 3)`?
+- [ ] Nothing: 3 is a valid status :: The reader can't tell which status 3 is.
+- [x] 3 is a magic number: the reader has to find out elsewhere what it means :: `if (status === ORDER_STATUS.SHIPPED)` says it in place.
+- [ ] It should use `==` :: The comparison operator isn't the problem.
+```
 
 ## The cost of clever code
 
@@ -79,6 +95,8 @@ const result = arr.reduce((a, b) => +!b ? a : [...a, b], []).map(x => x * 2)
 const nonZeroValues = arr.filter(value => value !== 0)
 const doubled = nonZeroValues.map(value => value * 2)
 ```
+
+**What this shows:**
 
 ```text
 CLEVER CODE COSTS:
@@ -125,41 +143,97 @@ CLEVER CODE IS SOMETIMES JUSTIFIED:
 
 ## Challenge: readability_audit
 
-Identify the readability issues in this code and describe the fixes.
+This works, and nobody wants to read it:
 
-```challenge
-function readabilityAudit(codeSnippet) {
-  // codeSnippet: 'snippet-a' | 'snippet-b' | 'snippet-c'
-  // Returns: { issues: string[], fixes: string[] }
-  //   issues: list of readability problems (as short descriptions)
-  //   fixes:  corresponding list of improvements (same length as issues)
+```text
+function p(a){let b=[];for(let i=0;i<a.length;i++){if(a[i]>100){b.push(a[i]*0.9)}}return b}
+```
 
-  if (codeSnippet === 'snippet-a') {
-    // function calc(x, y, z) { return x > 0 ? y : z }
-    // Issues: unclear names, ternary without obvious meaning
-  }
+It takes order totals and returns the large orders (over 100) with 10% off. Rewrite it as `discountedLargeOrders(orderTotals)`: name the threshold and the discount as constants `LARGE_ORDER_THRESHOLD` and `LARGE_ORDER_DISCOUNT` (0.1), and use `filter` and `map` instead of the index loop. Round to cents. The tests check the result, and that the function's own source never compares with a bare `100`, never multiplies by `0.9`, and has no `for` loop.
 
-  if (codeSnippet === 'snippet-b') {
-    // let flag = true; ... if (flag) { ... }
-    // Issues: boolean flag name doesn't say what it means
-  }
+The tests check what your code does, and read its source (`fn.toString()`) for the structure this lesson is about.
 
-  if (codeSnippet === 'snippet-c') {
-    // for (let i = 0; i < a.length; i++) { if (a[i] > 100) { b.push(a[i] * 0.9) } }
-    // Issues: abbreviations, magic number, imperative loop instead of pipeline
-  }
+```hint
+Declare the constants above the function: `const LARGE_ORDER_THRESHOLD = 100`.
+---
+`orderTotals.filter((total) => total > LARGE_ORDER_THRESHOLD)` keeps the large ones.
+---
+Then `.map((total) => Math.round(total * (1 - LARGE_ORDER_DISCOUNT) * 100) / 100)`.
+```
+
+```challenge javascript
+function p(a){let b=[];for(let i=0;i<a.length;i++){if(a[i]>100){b.push(a[i]*0.9)}}return b}
+```
+
+```test
+assert discountedLargeOrders([50, 150, 100, 200.5]).join() === '135,180.45' && discountedLargeOrders([]).length === 0
+assert LARGE_ORDER_THRESHOLD === 100 && LARGE_ORDER_DISCOUNT === 0.1
+const source = discountedLargeOrders.toString()
+assert !/>\s*100|0\.9/.test(source) && !/for\s*\(/.test(source)
+assert /filter\(/.test(source) && /map\(/.test(source)
+```
+
+```solution
+const LARGE_ORDER_THRESHOLD = 100
+const LARGE_ORDER_DISCOUNT = 0.1
+
+function discountedLargeOrders(orderTotals) {
+  return orderTotals
+    .filter((total) => total > LARGE_ORDER_THRESHOLD)
+    .map((total) => Math.round(total * (1 - LARGE_ORDER_DISCOUNT) * 100) / 100)
+}
+```
+
+## Challenge: name_the_condition
+
+A condition only its author can read:
+
+```text
+if (u.age >= 18 && ['UK', 'IE'].includes(u.country) && !u.banned && u.verifiedAt) { ... }
+```
+
+Give each part a name. Write `isAdult(user)`, `isInAllowedCountry(user)` (UK or IE), `isInGoodStanding(user)` (not banned, and has a `verifiedAt`), and `canPlaceBet(user)`, which combines the three by calling them. The tests check each function, and that `canPlaceBet`'s source calls all three helpers.
+
+The tests check what your code does, and read its source (`fn.toString()`) for the structure this lesson is about.
+
+```hint
+Each helper is one line: `const isAdult = (user) => user.age >= 18`.
+---
+`isInGoodStanding` needs both parts: `!user.banned && Boolean(user.verifiedAt)`.
+---
+`canPlaceBet(user)` reads like the rule: `return isAdult(user) && isInAllowedCountry(user) && isInGoodStanding(user)`.
+```
+
+```challenge javascript
+function canPlaceBet(u) {
+  return u.age >= 18 && ['UK', 'IE'].includes(u.country) && !u.banned && u.verifiedAt
 }
 ```
 
 ```test
-const a = readabilityAudit('snippet-a')
-assert Array.isArray(a.issues) && a.issues.length >= 1 && a.fixes.length === a.issues.length
-assert a.issues.some(i => i.toLowerCase().includes('name') || i.toLowerCase().includes('unclear'))
+const ok = { age: 30, country: 'UK', banned: false, verifiedAt: '2024-01-01' }
+assert canPlaceBet(ok) === true && canPlaceBet({ ...ok, age: 17 }) === false && canPlaceBet({ ...ok, country: 'FR' }) === false
+assert canPlaceBet({ ...ok, banned: true }) === false && canPlaceBet({ ...ok, verifiedAt: null }) === false && canPlaceBet({ ...ok, country: 'IE', age: 18 }) === true
+assert isAdult({ age: 18 }) === true && isInAllowedCountry({ country: 'IE' }) === true && isInGoodStanding({ banned: false, verifiedAt: null }) === false
+assert /isAdult\(/.test(canPlaceBet.toString()) && /isInAllowedCountry\(/.test(canPlaceBet.toString()) && /isInGoodStanding\(/.test(canPlaceBet.toString())
+```
 
-const b = readabilityAudit('snippet-b')
-assert b.issues.length >= 1 && b.fixes.length === b.issues.length
+```solution
+const ALLOWED_COUNTRIES = ['UK', 'IE']
 
-const c = readabilityAudit('snippet-c')
-assert c.issues.length >= 2 && c.fixes.length === c.issues.length
-assert c.issues.some(i => i.toLowerCase().includes('magic') || i.toLowerCase().includes('100') || i.toLowerCase().includes('abbreviat'))
+function isAdult(user) {
+  return user.age >= 18
+}
+
+function isInAllowedCountry(user) {
+  return ALLOWED_COUNTRIES.includes(user.country)
+}
+
+function isInGoodStanding(user) {
+  return !user.banned && Boolean(user.verifiedAt)
+}
+
+function canPlaceBet(user) {
+  return isAdult(user) && isInAllowedCountry(user) && isInGoodStanding(user)
+}
 ```

@@ -20,7 +20,7 @@ i++
 
 // BAD: explains WHAT, not WHY — the name should do this
 // Calculate total price
-function calculateTotalPrice(items) { ... }
+function calculateTotalPrice(items) { /* ... */ }
 
 // BAD: outdated — the code was updated, the comment was not
 // Returns user's first name
@@ -34,6 +34,8 @@ function getUserName(user) {
 // }
 // ^ This is what git history is for. Delete it.
 ```
+
+**What this shows:**
 
 ```text
 COMMENTS THAT ADD NO VALUE:
@@ -49,8 +51,8 @@ COMMENTS THAT ADD NO VALUE:
 
 ```javascript
 // GOOD: explains WHY a non-obvious choice was made
-// Use setTimeout(fn, 0) to ensure the DOM has updated before measuring.
-// Reading offsetHeight before yielding the microtask queue returns stale values.
+// Wait one tick: the framework writes the new state to the DOM asynchronously,
+// so measuring now would read the old layout.
 setTimeout(() => { height = el.offsetHeight }, 0)
 
 // GOOD: explains a workaround for an external bug
@@ -63,18 +65,20 @@ if (!ResizeObserver || isSafariBefore14()) {
 // GOOD: explains a non-obvious invariant
 // Callers must hold the write lock before calling this function.
 // Calling without the lock causes a race condition on the shared queue.
-function enqueue(item) { ... }
+function enqueue(item) { /* ... */ }
 
 // GOOD: explains a performance choice
 // Sorted insert maintains O(n) insert but enables O(log n) binary search.
 // Profiling showed binary search is called 100x more often than insert.
-function insertSorted(list, item) { ... }
+function insertSorted(list, item) { /* ... */ }
 
 // GOOD: explains a domain concept that is not obvious from the code
 // Stripe charges a fee of 2.9% + $0.30 per transaction (as of 2024).
 // This must be paid by the merchant, so we gross up the charge amount.
 const grossedUpAmount = amount / (1 - STRIPE_FEE_RATE) + STRIPE_FIXED_FEE
 ```
+
+**What this shows:**
 
 ```text
 COMMENTS THAT GENUINELY HELP:
@@ -87,6 +91,20 @@ COMMENTS THAT GENUINELY HELP:
 ```
 
 **CS lens:** The role of a comment is to communicate **intent and context** — the information that was in the programmer's head when they wrote the code but that does not appear in the code itself. The code is the WHAT and the HOW (the mechanism). The comment is the WHY (the reason the mechanism was chosen). In a codebase with good naming and decomposition, the code handles the WHAT and HOW clearly; the only information missing is the WHY. That is what comments are for.
+
+```check
+Which comment earns its place?
+- [ ] `// increment the counter` above `count++` :: It repeats the code.
+- [x] `// Stripe rejects amounts over 999,999.99 in one charge, so split large orders` :: It says **why**, which the code can't.
+- [ ] `// function oldApproach() { ... }` (commented-out code) :: Version control keeps old code; delete it.
+```
+
+```check
+A comment and the code below it disagree. Which do you trust?
+- [x] The code: it's what runs. Then fix or delete the comment :: An outdated comment is worse than none, because it misleads.
+- [ ] The comment: it states the intent :: Sometimes it does; you still have to check which one is wrong.
+- [ ] Neither; rewrite both :: Find out which is right first.
+```
 
 ## TODO comments
 
@@ -102,6 +120,8 @@ TODO comments mark known issues or future work directly in the code. Used sparin
 // BAD TODO: no context, no issue reference, no owner
 // TODO: fix this later
 ```
+
+**What this shows:**
 
 ```text
 TODO COMMENT RULES:
@@ -135,6 +155,8 @@ function applyDiscount(total, discountRate, minCharge = 0) {
 }
 ```
 
+**What this shows:**
+
 ```text
 WHEN TO WRITE JSDOC:
   ✓ Exported functions in libraries or shared modules
@@ -159,50 +181,91 @@ WHEN NOT TO WRITE JSDOC:
 
 ## Challenge: comment_audit
 
-Classify comments and rewrite the bad ones.
+The comment is right; the code isn't:
 
-```challenge
-function commentAudit(scenario) {
-  // scenario: 'translation' | 'why-needed' | 'outdated' | 'workaround'
-  //
-  // Returns: { keep: boolean, reason: string, rewrite?: string }
-  //   keep: should this comment be kept (true) or removed/rewritten (false)?
-  //   reason: one sentence explaining your decision
-  //   rewrite: if the comment can be improved, provide the improved version (optional)
+```text
+// Returns the number of whole calendar days from a to b, ignoring the time of day.
+function daysBetween(a, b) { return Math.round((b - a) / 86400000) }
+```
 
-  if (scenario === 'translation') {
-    // Original comment: "// Loop through the array and add each value to the sum"
-    // function sumArray(arr) { let sum = 0; for (const n of arr) sum += n; return sum }
-  }
+From 23:00 on one day to 01:00 the next is one calendar day, but this returns 0. Fix `daysBetween(a, b)` to do what the comment promises, using the dates' **UTC** calendar days (`Date.UTC(year, month, day)`), and name the constant instead of writing `86400000`. Then the comment can go: put its meaning in the function's name, `calendarDaysBetween`.
 
-  if (scenario === 'why-needed') {
-    // Original comment: "// Must flush before closing — data is buffered in the kernel"
-    // await stream.flush(); stream.close();
-  }
+The tests check what your code does, and read its source (`fn.toString()`) for the structure this lesson is about.
 
-  if (scenario === 'outdated') {
-    // Original comment: "// Returns the user's email"
-    // function getUser(id) { return db.findById(id) }   // now returns the full user object
-  }
+```hint
+Turn each date into midnight of its calendar day: `Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())`.
+---
+Then subtract the two midnights and divide by `MS_PER_DAY`, a named constant.
+---
+Midnight to midnight is an exact number of days in UTC, so `Math.round` is safe (no daylight-saving gaps).
+```
 
-  if (scenario === 'workaround') {
-    // Original comment: "// iOS Safari ignores 'position: fixed' during scroll animations.
-    //                    Use 'position: sticky' as a workaround."
-    // el.style.position = 'sticky';
-  }
+```challenge javascript
+// Returns the number of whole calendar days from a to b, ignoring the time of day.
+function daysBetween(a, b) {
+  return Math.round((b - a) / 86400000)
 }
 ```
 
 ```test
-const t = commentAudit('translation')
-assert t.keep === false && t.reason.length > 10
+assert calendarDaysBetween(new Date('2024-03-01T23:00:00Z'), new Date('2024-03-02T01:00:00Z')) === 1
+assert calendarDaysBetween(new Date('2024-03-01T01:00:00Z'), new Date('2024-03-01T23:59:00Z')) === 0
+assert calendarDaysBetween(new Date('2024-02-28T12:00:00Z'), new Date('2024-03-01T00:00:00Z')) === 2 && calendarDaysBetween(new Date('2024-03-05T00:00:00Z'), new Date('2024-03-01T00:00:00Z')) === -4
+assert !/86400000/.test(calendarDaysBetween.toString())
+```
 
-const w = commentAudit('why-needed')
-assert w.keep === true && w.reason.length > 10
+```solution
+const MS_PER_DAY = 24 * 60 * 60 * 1000
 
-const o = commentAudit('outdated')
-assert o.keep === false && o.reason.length > 10
+function utcMidnight(date) {
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
+}
 
-const wr = commentAudit('workaround')
-assert wr.keep === true && wr.reason.length > 10
+function calendarDaysBetween(a, b) {
+  return Math.round((utcMidnight(b) - utcMidnight(a)) / MS_PER_DAY)
+}
+```
+
+## Challenge: constants_over_comments
+
+```text
+function retryDelay(attempt) {
+  // start at half a second, double each time, never wait more than 30 seconds
+  return Math.min(30000, 500 * 2 ** attempt)
+}
+```
+
+The comment exists because the numbers don't explain themselves. Make it unnecessary: rewrite `retryDelay(attempt)` with constants `BASE_DELAY_MS` and `MAX_DELAY_MS`, so the function body has no numeric literal except the `2` of the doubling. Attempts start at 0.
+
+The tests check what your code does, and read its source (`fn.toString()`) for the structure this lesson is about.
+
+```hint
+`const BASE_DELAY_MS = 500` and `const MAX_DELAY_MS = 30 * 1000`.
+---
+The body: `Math.min(MAX_DELAY_MS, BASE_DELAY_MS * 2 ** attempt)`.
+---
+The tests read the source: `500` and `30000` must not appear inside the function.
+```
+
+```challenge javascript
+function retryDelay(attempt) {
+  // start at half a second, double each time, never wait more than 30 seconds
+  return Math.min(30000, 500 * 2 ** attempt)
+}
+```
+
+```test
+assert retryDelay(0) === 500 && retryDelay(1) === 1000 && retryDelay(3) === 4000
+assert retryDelay(6) === 30000 && retryDelay(20) === 30000 && retryDelay(5) === 16000
+assert BASE_DELAY_MS === 500 && MAX_DELAY_MS === 30000
+assert !/500|30000|30 \* 1000/.test(retryDelay.toString()) && /BASE_DELAY_MS/.test(retryDelay.toString())
+```
+
+```solution
+const BASE_DELAY_MS = 500
+const MAX_DELAY_MS = 30 * 1000
+
+function retryDelay(attempt) {
+  return Math.min(MAX_DELAY_MS, BASE_DELAY_MS * 2 ** attempt)
+}
 ```
