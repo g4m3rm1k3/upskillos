@@ -169,7 +169,7 @@ const users = ['alice', 'bob', 'carol']
 users.filter(u => u.startsWith('a'))   // 'u' is clearly a user — the array's name says so
 
 // NARROW SCOPE: very short is fine in a callback when the outer name is clear
-[1, 2, 3].map(n => n * 2)   // 'n' is obviously a number
+const doubled = [1, 2, 3].map(n => n * 2)   // 'n' is obviously a number
 
 // WIDE SCOPE: function parameters need more description — no outer context
 function processPayment(a, p, c) { ... }  // BAD: no context

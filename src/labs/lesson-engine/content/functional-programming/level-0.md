@@ -39,6 +39,8 @@ function doubleEvens(numbers) {
 }
 ```
 
+**What this shows:**
+
 ```text
 doubleEvens([1, 2, 3, 4, 5, 6]):
 
@@ -108,6 +110,20 @@ function taxedPriceGlobal(price) {
 
 **SE lens:** Purity is the property that makes unit testing trivial. A pure function test is: arrange inputs → call function → assert output. No mocking, no state setup, no database, no environment. The test is deterministic: it passes or fails for the same reason every time. This is the "trivially testable code" ideal from the testing lesson — and the reason functional programming produces highly testable codebases. Pure functions are the mechanism; testability is the consequence.
 
+```check
+Which of these makes a function impure?
+- [x] Reading `Date.now()` inside it :: The same arguments give a different result each time it's called.
+- [ ] Calling another pure function :: Pure calling pure stays pure.
+- [ ] Having more than one `return` :: Control flow doesn't affect purity.
+```
+
+```check
+`function addTax(price) { return price * TAX_RATE }`, where `TAX_RATE` is a `let` at the top of the module. Is it pure?
+- [ ] Yes: it only reads, never writes :: Reading changeable outside state is enough to break purity.
+- [x] No: if `TAX_RATE` changes, the same `price` gives a different answer :: Pass the rate in as an argument and it becomes pure.
+- [ ] Yes, if `TAX_RATE` is spelled in capitals :: A naming convention doesn't stop reassignment.
+```
+
 ## Immutability: never modify, always copy
 
 Immutability is the functional constraint that data, once created, is never changed. Instead of modifying data, pure functions create new data with the desired changes.
@@ -133,6 +149,8 @@ const updated = addPointsImmutable(user, 50)
 console.log(user.score)    // 100 — original unchanged
 console.log(updated.score) // 150 — new object with the update
 ```
+
+**What this shows:**
 
 ```text
 Why immutability matters:
@@ -165,40 +183,102 @@ Spread operator for immutable updates:
 
 ## Challenge: pure_or_not
 
-Classify each function as pure or impure, and explain why.
+Three impure functions, three ways to be impure. Make each one pure, changing its signature where needed:
 
-```challenge
-let counter = 0
+- `addToCart(cart, item)` pushes into `cart.items`. Return a new cart instead; the given cart must not change.
+- `priceWithTax(price)` reads the module's `taxRate`. Take the rate as a second argument: `priceWithTax(price, rate)`, rounded to cents.
+- `stampOrder(order)` adds `createdAt: Date.now()`. Take the time as an argument: `stampOrder(order, now)`, returning a new object.
 
-function increment()        { counter++ }
-function double(n)          { return n * 2 }
-function randomGreeting(name) { return `Hello ${name}, roll: ${Math.random()}` }
-function sumArray(arr)      { return arr.reduce((s, n) => s + n, 0) }
-function pushToArray(arr, x) { arr.push(x); return arr }
-function addToArray(arr, x) { return [...arr, x] }
+The tests call each function twice with the same arguments and expect the same result, and change `taxRate` to check nothing depends on it.
 
-const classification = {
-  increment:     '',   // 'pure' or 'impure' — and one-sentence why
-  increment_why: '',
-  double:        '',
-  double_why:    '',
-  randomGreeting: '',
-  randomGreeting_why: '',
-  sumArray:      '',
-  sumArray_why:  '',
-  pushToArray:   '',
-  pushToArray_why: '',
-  addToArray:    '',
-  addToArray_why: '',
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+For each one, ask: what does it read that isn't an argument, and what does it change that isn't its return value?
+---
+`return { ...cart, items: [...cart.items, item] }`.
+---
+`Math.round(price * (1 + rate) * 100) / 100`, and `return { ...order, createdAt: now }`.
+```
+
+```challenge javascript
+let taxRate = 0.2
+
+function addToCart(cart, item) {
+  cart.items.push(item)
+  return cart
+}
+
+function priceWithTax(price) {
+  return Math.round(price * (1 + taxRate) * 100) / 100
+}
+
+function stampOrder(order) {
+  order.createdAt = Date.now()
+  return order
 }
 ```
 
 ```test
-const c = classification
-assert c.increment === 'impure'      && c.increment_why.length > 10
-assert c.double === 'pure'           && c.double_why.length > 10
-assert c.randomGreeting === 'impure' && c.randomGreeting_why.length > 10
-assert c.sumArray === 'pure'         && c.sumArray_why.length > 10
-assert c.pushToArray === 'impure'    && c.pushToArray_why.length > 10
-assert c.addToArray === 'pure'       && c.addToArray_why.length > 10
+const cart = { owner: 'ada', items: ['hat'] }; const bigger = addToCart(cart, 'scarf')
+assert bigger.items.join() === 'hat,scarf' && cart.items.join() === 'hat' && bigger.owner === 'ada'
+assert priceWithTax(10, 0.2) === 12 && priceWithTax(19.99, 0.08) === 21.59
+taxRate = 0.5
+assert priceWithTax(10, 0.2) === 12 && priceWithTax(10, 0) === 10
+const order = { id: 7 }; const stamped = stampOrder(order, 1700000000000)
+assert stamped.createdAt === 1700000000000 && order.createdAt === undefined && stampOrder(order, 5).createdAt === 5 && stamped.id === 7
+```
+
+```solution
+let taxRate = 0.2
+
+function addToCart(cart, item) {
+  return { ...cart, items: [...cart.items, item] }
+}
+
+function priceWithTax(price, rate) {
+  return Math.round(price * (1 + rate) * 100) / 100
+}
+
+function stampOrder(order, now) {
+  return { ...order, createdAt: now }
+}
+```
+
+## Challenge: update_nested
+
+Spreading one level is easy; real state is nested. Write `setIn(obj, path, value)`, which returns a copy of `obj` with the value at `path` (an array of keys) replaced, without changing `obj`.
+
+Only the objects **along the path** are copied; every other branch is shared with the original (the same object, not a copy). That sharing is what makes immutable updates cheap, and what lets React tell what changed with `===`. Missing objects along the path are created.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Recursion: `setIn(obj, [key, ...rest], value)` is `{ ...obj, [key]: setIn(obj[key], rest, value) }`.
+---
+Base case: an empty path means "replace this whole value": return `value`.
+---
+If `obj[key]` is missing, recurse into `{}` instead (use `obj?.[key] ?? {}` when there's more path to go).
+```
+
+```challenge javascript
+function setIn(obj, path, value) {
+  return obj
+}
+```
+
+```test
+const state = { user: { name: 'Ada', address: { city: 'London' } }, cart: { items: [1] } }; const next = setIn(state, ['user', 'address', 'city'], 'Paris')
+assert next.user.address.city === 'Paris' && state.user.address.city === 'London'
+assert next !== state && next.user !== state.user && next.cart === state.cart
+assert setIn(state, ['user', 'name'], 'Bo').user.address === state.user.address
+assert setIn({}, ['a', 'b', 'c'], 1).a.b.c === 1 && setIn({ x: 1 }, [], 5) === 5
+```
+
+```solution
+function setIn(obj, path, value) {
+  if (path.length === 0) return value
+  const [key, ...rest] = path
+  return { ...obj, [key]: setIn(obj?.[key] ?? {}, rest, value) }
+}
 ```

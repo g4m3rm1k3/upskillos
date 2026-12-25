@@ -83,14 +83,14 @@ Now:
 
 ```javascript
 // Production: wire real implementations
-const service = new OrderConfirmationService(
+const productionService = new OrderConfirmationService(
   new PostgresDB(process.env.DATABASE_URL),
   new SendgridClient(process.env.API_KEY),
   new FileLogger('/var/log/app.log')
 )
 
 // Testing: wire fakes
-const service = new OrderConfirmationService(
+const testService = new OrderConfirmationService(
   { findUser: async (id) => ({ email: 'test@example.com' }) },  // fake db
   { send: async (msg) => {} },                                    // fake email
   { info: (msg) => {} }                                           // fake logger
