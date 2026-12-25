@@ -197,6 +197,7 @@ _rng = np.random.default_rng(3)
 _t = np.linspace(0, 5, 2000)
 _x = 0.1 * np.cos(6.0 * _t + 0.4)
 _a = -36.0 * _x + _rng.normal(0, 0.05, _t.size)
+_x = np.append(_x, 1e-5); _a = np.append(_a, -36e-5 + 0.05)
 _w, _k = spring_from_data(_x, _a, 0.5)
 assert abs(_w - 6.0) < 0.02 and abs(_k - 18.0) < 0.1, "Use least squares, -(x.a)/(x.x). Dividing a by x sample by sample blows up where x is near 0."
 _w, _k = spring_from_data(pos, acc, m)
