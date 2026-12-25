@@ -13,6 +13,8 @@ import { mathsFor } from './maths.js'
 
 // Plain Markdown with the lab's own compact styles (the app's article renderer is sized for full pages).
 export const Md = ({ children }) => <div className="fcu-prose"><ReactMarkdown remarkPlugins={[remarkGfm]}>{children}</ReactMarkdown></div>
+/** Markdown inside a heading or a line: bold and code, without the paragraph around it. */
+const MdLine = ({ children }) => <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ p: ({ children: inner }) => <>{inner}</> }}>{children}</ReactMarkdown>
 
 const highlight = line => Prism.highlight(line, Prism.languages.javascript, 'javascript')
 
@@ -64,7 +66,11 @@ function Quiz({ items, saved, onPick }) {
   </section>
 }
 
-export default function Lesson({ step, index, count, passed, file, fns, onLearner, saved, setSaved, maths, setMaths, onMathsFound, onNext, nextTitle }) {
+// Your turn is where the learner writes code nobody showed them, so the hint waits for a first attempt
+// (a run of the checks that fails) and the solution for three, or for their own passing version.
+const SOLUTION_AFTER = 3
+
+export default function Lesson({ step, index, count, passed, file, fns, onLearner, saved, setSaved, maths, setMaths, onMathsFound, tries = 0, onNext, nextTitle }) {
   const [solution, setSolution] = useState(false)
   const section = mathsFor(step.id)
   return <article className="fcu-lesson">
@@ -98,11 +104,13 @@ export default function Lesson({ step, index, count, passed, file, fns, onLearne
       </div>)}
     </section>
 
-    <section className="fcu-card fcu-turn"><div className="fcu-eyebrow">Your turn</div><h2>{step.turn.task}</h2>
+    <section className="fcu-card fcu-turn"><div className="fcu-eyebrow">Your turn</div><h2><MdLine>{step.turn.task}</MdLine></h2>
       {step.turn.know && <div className="fcu-know"><strong>You'll need:</strong> <Md>{step.turn.know}</Md></div>}
       <ul className="fcu-needs">{step.turn.needs.map((need, i) => <li key={i}><Md>{need.replaceAll('codes.js', fileOf(step))}</Md></li>)}</ul>
-      <details><summary>Hint</summary><Md>{step.turn.hint}</Md></details>
-      <details open={solution} onToggle={e => setSolution(e.currentTarget.open)}><summary>Solution: try first, then compare</summary><Code code={step.turn.solution} label="Solution" /></details>
+      {passed || tries >= 1 ? <details><summary>Hint</summary><Md>{step.turn.hint}</Md></details>
+        : <p className="fcu-muted fcu-locked">Hint: write your attempt and run the checks first. If any fail, the hint opens here.</p>}
+      {passed || tries >= SOLUTION_AFTER ? <details open={solution} onToggle={e => setSolution(e.currentTarget.open)}><summary>{passed ? 'Solution: compare it with yours' : 'Solution: compare it with your attempt'}</summary><Code code={step.turn.solution} label="Solution" /></details>
+        : <p className="fcu-muted fcu-locked">Solution: opens after {SOLUTION_AFTER} runs of the checks that don't all pass{tries ? ` (${tries} so far)` : ''}, or as soon as yours passes.</p>}
       <p className="fcu-muted">The checks on the right test this too. When they all pass, the lesson is done.</p>
     </section>
 

@@ -39,7 +39,7 @@ const wires = width => Array.from({ length: width }, (_, i) => `wire ${width - 1
 
 export const SKILLS = [
   {
-    id: 'binary-read', title: 'Read a binary number', lesson: 'fcu-1-6-binary',
+    id: 'binary-read', title: 'Read a binary number', lesson: 'fcu-1-6-binary', know: "Each wire is worth double the one to its right: from the right, 1, 2, 4, 8, 16, 32 ... A number is the sum of the worths of its live (1) wires; dead (0) wires add nothing.\n\nExample: **1011** has wires worth 8, 4, 2, 1. The live ones are 8, 2 and 1, so it is 8 + 2 + 1 = **11**.",
     gen(r) {
       const width = r.int(5, 8), n = r.int(2 ** (width - 2), 2 ** width - 1), bits = bitsOf(n, width)
       const parts = bits.map((b, i) => b ? 2 ** (width - 1 - i) : 0).filter(Boolean)
@@ -49,7 +49,7 @@ export const SKILLS = [
     },
   },
   {
-    id: 'binary-write', title: 'Write a number in binary', lesson: 'fcu-1-6-binary',
+    id: 'binary-write', title: 'Write a number in binary', lesson: 'fcu-1-6-binary', know: "Go from the top wire down. If that wire's worth fits in what is left of the number, make it live (1) and take its worth away; if not, leave it dead (0). Keep going until every wire is set.\n\nExample: **11** on 4 wires (worths 8, 4, 2, 1). 8 fits: 1, leaves 3. 4 doesn't fit: 0. 2 fits: 1, leaves 1. 1 fits: 1. So **1011**.",
     gen(r) {
       const width = r.int(5, 7), n = r.int(5, 2 ** width - 1), bits = bitsOf(n, width)
       const steps = []
@@ -61,7 +61,7 @@ export const SKILLS = [
     },
   },
   {
-    id: 'add-binary', title: 'Add in binary, with carries', lesson: 'fcu-1-7-adder',
+    id: 'add-binary', title: 'Add in binary, with carries', lesson: 'fcu-1-7-adder', know: "Add column by column, starting at the right, the way you add on paper. Each column adds its two bits and the carry from the column before. A total of 0 or 1: write it, carry 0. A total of 2 (binary 10): write 0, carry 1. A total of 3 (binary 11): write 1, carry 1. A carry out of the leftmost wire is lost.\n\nExample: 011 + 001. Right column 1 + 1 = 2: write 0, carry 1. Middle 1 + 0 + 1 = 2: write 0, carry 1. Left 0 + 0 + 1 = 1: write 1. Answer **100** (3 + 1 = 4).",
     gen(r) {
       const a = r.int(5, 40), b = r.int(5, 23), sum = (a + b) % 64
       const A = bitsOf(a, 6), B = bitsOf(b, 6)
@@ -74,7 +74,7 @@ export const SKILLS = [
     },
   },
   {
-    id: 'negative', title: 'Negative numbers on 8 wires', lesson: 'fcu-2-7-alu',
+    id: 'negative', title: 'Negative numbers on 8 wires', lesson: 'fcu-2-7-alu', know: "On 8 wires the numbers go round a wheel of 256, so −k is stored as 256 − k: adding it goes round the wheel to k less. The quick way to get that pattern: write k in binary, flip every wire (0 ↔ 1), then add 1.\n\nExample: −5. 5 is 00000101. Flipped: 11111010. Plus 1: **11111011** (which is 251 = 256 − 5).",
     gen(r) {
       const k = r.int(2, 90), flipped = 255 - k, answer = bitsOf(256 - k, 8)
       return { prompt: `What pattern does **−${k}** have on 8 wires?`, kind: 'bits', labels: wires(8), answer,
@@ -83,7 +83,7 @@ export const SKILLS = [
     },
   },
   {
-    id: 'truth', title: 'A circuit\'s truth table', lesson: 'fcu-1-5-tables',
+    id: 'truth', title: 'A circuit\'s truth table', lesson: 'fcu-1-5-tables', know: "A truth table lists every row of inputs. With three inputs a, b, c there are 8 rows, 000 to 111. AND is 1 only when both sides are 1; OR is 1 when either side is 1; NOT flips 0 ↔ 1. Work out each bracket for the row, then join the two results.\n\nExample: out = (a AND b) OR (NOT c), row a=1 b=0 c=0: a AND b = 0, NOT c = 1, 0 OR 1 = **1**.",
     gen(r) {
       const terms = [['a AND b', (a, b) => a & b], ['a OR c', (a, b, c) => a | c], ['NOT b', (a, b) => 1 - b], ['b AND NOT c', (a, b, c) => b & (1 - c)], ['NOT a AND c', (a, b, c) => (1 - a) & c], ['a AND b AND c', (a, b, c) => a & b & c]]
       const [t1, f1] = r.pick(terms)
@@ -99,7 +99,7 @@ export const SKILLS = [
     },
   },
   {
-    id: 'tally', title: 'What does this program put in out?', lesson: 'fcu-4-6-control',
+    id: 'tally', title: 'What does this program put in out?', lesson: 'fcu-4-6-control', know: "Trace a program by keeping a column for each variable and updating it one line at a time, top to bottom. `while x { ... }` repeats its block as long as x isn't 0 (or while its comparison is true); write one row per round. `if a < b { ... }` runs its block once if the comparison is true, and skips it otherwise.\n\nExample: `n = 2 out = 0` then `while n { out = out + 5  n = n - 1 }`. Round 1: out 5, n 1. Round 2: out 10, n 0. n is 0, so the loop stops: out = **10**.",
     gen(r) {
       const kind = r.int(0, 3)
       let src, why
@@ -126,7 +126,7 @@ export const SKILLS = [
     },
   },
   {
-    id: 'growth', title: 'How does the cost grow?', lesson: 'fcu-5-1-measure',
+    id: 'growth', title: 'How does the cost grow?', lesson: 'fcu-5-1-measure', know: "Compare how the cost changes when n doubles: divide each cost by the one before it. Linear (n): about × 2. n log n: a little over × 2. Quadratic (n²): about × 4. Logarithmic (log n): barely changes, close to × 1.\n\nExample: costs 50, 200, 800 for n = 10, 20, 40. 200 ÷ 50 = 4 and 800 ÷ 200 = 4: doubling n makes it 4 times as big, so it is **quadratic**.",
     gen(r) {
       const n = r.pick([100, 200, 500]), kinds = [
         ['linear', x => 3 * x + 7], ['quadratic', x => x * x / 2 + x], ['logarithmic', x => 4 * Math.round(Math.log2(x)) + 5], ['n log n', x => Math.round(x * Math.log2(x))],
@@ -139,7 +139,7 @@ export const SKILLS = [
     },
   },
   {
-    id: 'cache', title: 'Hits and misses', lesson: 'fcu-5-7-cache',
+    id: 'cache', title: 'Hits and misses', lesson: 'fcu-5-7-cache', know: "A cache keeps a few blocks of memory close to the processor. Here a block is 8 words, so address a is in block a ÷ 8 (rounded down). There are 4 lines, and block b can only go in line b mod 4 (the remainder after dividing by 4). A read is a **hit** if its line already holds that block; otherwise it is a **miss**, and the block is loaded into that line, pushing out whatever was there.\n\nExample: reads 3, 5, 40. 3 → block 0, line 0: miss (empty). 5 → block 0, line 0: hit. 40 → block 5, line 1: miss. **1 hit**.",
     gen(r) {
       const addresses = Array.from({ length: 6 }, () => r.pick([r.int(0, 15), r.int(0, 63), r.int(32, 47)]))
       const tags = [null, null, null, null]
@@ -156,7 +156,7 @@ export const SKILLS = [
     },
   },
   {
-    id: 'paging', title: 'Translate an address', lesson: 'fcu-6-7-virtual',
+    id: 'paging', title: 'Translate an address', lesson: 'fcu-6-7-virtual', know: "A program's (virtual) addresses are cut into pages; real memory is cut into frames of the same size. The page table says which frame holds each page. With pages of 16 words: page = address ÷ 16 (rounded down), offset = address mod 16 (where in the page). The physical address is frame × 16 + offset: same offset, new frame.\n\nExample: page 1 → frame 6, virtual address 20. 20 = 1 × 16 + 4: page 1, offset 4. Frame 6: 6 × 16 + 4 = **100**.",
     gen(r) {
       const frames = [r.int(0, 3), r.int(4, 7), r.int(8, 11)], pages = [0, 1, 2]
       const page = r.pick(pages), offset = r.int(0, 15), address = page * 16 + offset
@@ -167,7 +167,7 @@ export const SKILLS = [
     },
   },
   {
-    id: 'hamming', title: 'Which bit flipped?', lesson: 'fcu-8-7-hamming',
+    id: 'hamming', title: 'Which bit flipped?', lesson: 'fcu-8-7-hamming', know: "A 7-bit Hamming word has three check groups: group 1 is positions 1, 3, 5, 7; group 2 is 2, 3, 6, 7; group 4 is 4, 5, 6, 7. In a good word every group holds an even number of 1s. Count the 1s in each group; a group with an odd count fails. Add up the names of the failing groups: that sum is the position of the flipped bit.\n\nExample: groups 1 and 4 fail, group 2 passes. 1 + 4 = **5**: bit 5 flipped (the only position in groups 1 and 4 but not 2).",
     gen(r) {
       const d = [r.int(0, 1), r.int(0, 1), r.int(0, 1), r.int(0, 1)], flip = r.int(1, 7)
       const code = onMachine(`hammingEncode(${JSON.stringify(d)})`)
@@ -180,7 +180,7 @@ export const SKILLS = [
     },
   },
   {
-    id: 'checksum', title: 'A weighted checksum', lesson: 'fcu-8-1-frames',
+    id: 'checksum', title: 'A weighted checksum', lesson: 'fcu-8-1-frames', know: "This checksum multiplies each byte by its position plus 1 (the first byte × 1, the second × 2, the third × 3), adds them up, and keeps the remainder after dividing by 251 (take 251 away until it is under 251). The weights are why swapping two bytes changes the checksum.\n\nExample: [100, 50, 30]. 100 × 1 + 50 × 2 + 30 × 3 = 290. 290 − 251 = **39**.",
     gen(r) {
       const data = Array.from({ length: 3 }, () => r.int(10, 200))
       const answer = onMachine(`checksum(${JSON.stringify(data)})`)
@@ -191,7 +191,7 @@ export const SKILLS = [
     },
   },
   {
-    id: 'float-gap', title: 'The gap between floats', lesson: 'fcu-10-7-float',
+    id: 'float-gap', title: 'The gap between floats', lesson: 'fcu-10-7-float', know: "A float keeps only a fixed number of significant binary digits. For a number x, find the power of two at or just below it: that is what its first digit is worth. Each later digit is worth half the one before, so with d digits the last is worth that power halved d − 1 times. That last digit's worth is the gap to the next float.\n\nExample: 4 digits, x = 5. The power of two at or below 5 is 4. Halved 3 times: 4 → 2 → 1 → 1/2. The gap is **1/2** (the next float after 5 is 5.5).",
     gen(r) {
       const bits = r.int(3, 8), exp = r.int(-3, 8), x = 2 ** exp * (1 + r.int(0, 2 ** (bits - 1) - 1) / 2 ** (bits - 1))
       const answer = 2 ** (exp - (bits - 1))

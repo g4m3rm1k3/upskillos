@@ -26,7 +26,7 @@ function Respond({ q, onSubmit, locked }) {
   </form>
 }
 
-function Drills({ practice, setPractice, onGo, markDone }) {
+function Drills({ practice, setPractice, progress = {}, onGo, markDone }) {
   const [active, setActive] = useState(practice.skill ?? SKILLS[0].id)
   const skill = SKILLS.find(s => s.id === active) ?? SKILLS[0]
   const seed = practice.seeds?.[skill.id] ?? 1
@@ -58,6 +58,10 @@ function Drills({ practice, setPractice, onGo, markDone }) {
     <section className="fcu-card fcu-p-question" aria-live="polite">
       <div className="fcu-card-head"><div><div className="fcu-eyebrow">{skill.title} · question {seed}</div></div>
         <span className="fcu-muted">{state.mastered ? '✓ mastered' : `${state.streak ?? 0} of ${MASTERY} in a row, no hints`}</span></div>
+      <div className="fcu-p-know"><div className="fcu-eyebrow">What you need to know</div><Md>{skill.know}</Md>
+        {lesson && !progress[lesson.id] && <p className="fcu-muted">You haven't passed lesson {lesson.num} yet, where this is built step by step. <button type="button" className="fcu-textlink" onClick={() => onGo(lesson)}>Do lesson {lesson.num}: {lesson.title}</button> first, or try it with the note above.</p>}
+      </div>
+      <div className="fcu-eyebrow">Your question</div>
       <Md>{q.prompt}</Md>
       {q.code && <Code code={q.code} label="The program" />}
       <Respond key={`${skill.id}-${seed}`} q={q} onSubmit={submit} locked={Boolean(result)} />
@@ -170,7 +174,7 @@ export default function Practice({ practice = {}, setPractice, progress, onGo, o
       <p className="fcu-muted">{mastered} of {SKILLS.length} skills mastered · {REBUILDS.filter(n => progress[`rebuild:${n}`]).length} of {REBUILDS.length} functions rebuilt · {TARGETS.filter(t => progress[`gates:${t.id}`]).length} of {TARGETS.length} circuits at the best count. For fewer cycles, take <button type="button" className="fcu-textlink" onClick={onComputer}>My Computer's programs</button> under their cycle targets.</p>
       <div className="fcu-tabs" role="tablist" aria-label="Practice">{[['drills', 'Drills'], ['rebuild', 'Rebuild from a blank page'], ['gates', 'Fewest gates']].map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setPractice(p => ({ ...p, tab: k }))}>{t}</button>)}</div>
     </header>
-    {tab === 'drills' ? <Drills practice={practice} setPractice={setPractice} onGo={onGo} markDone={markDone} />
+    {tab === 'drills' ? <Drills practice={practice} setPractice={setPractice} progress={progress} onGo={onGo} markDone={markDone} />
       : tab === 'rebuild' ? <Rebuilds practice={practice} setPractice={setPractice} progress={progress} onGo={onGo} dark={dark} markDone={markDone} />
         : <Gates practice={practice} setPractice={setPractice} markDone={markDone} />}
   </div>

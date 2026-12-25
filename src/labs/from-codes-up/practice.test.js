@@ -11,6 +11,12 @@ describe('drills', () => {
     const ids = new Set(STEPS.map(s => s.id))
     for (const s of SKILLS) expect(ids.has(s.lesson), s.id).toBe(true)
   })
+  it('every skill teaches its method, with a worked example, before it asks', () => {
+    for (const s of SKILLS) {
+      expect(s.know?.length > 120, s.id).toBe(true)
+      expect(s.know, s.id).toMatch(/Example:/)
+    }
+  })
 
   it.each(SKILLS.map(s => [s.id, s]))('%s makes 40 sound questions whose answer checks as right', (_id, skill) => {
     for (let seed = 1; seed <= 40; seed++) {

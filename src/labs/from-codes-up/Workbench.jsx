@@ -59,7 +59,7 @@ function arrowTabs(event) {
   event.preventDefault(); next?.focus(); next?.click()
 }
 
-export default function Workbench({ step, files, setFile, replaceFiles, checkpoints, dark, onPass, onReset, resetLabel, onGo }) {
+export default function Workbench({ step, files, setFile, replaceFiles, checkpoints, dark, onPass, onFail, onReset, resetLabel, onGo }) {
   const [entries, setEntries] = useState([])
   const [checks, setChecks] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -94,6 +94,7 @@ export default function Workbench({ step, files, setFile, replaceFiles, checkpoi
     const results = step.checks.map((c, i) => ({ check: c, pass: !response.error && grade(c, response.results?.[i]), result: response.results?.[i] }))
     setChecks({ error: response.error, results })
     if (!response.error && results.every(r => r.pass)) onPass()
+    else onFail?.()
     setBusy(false)
   }
   async function earlier() {

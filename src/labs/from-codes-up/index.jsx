@@ -59,6 +59,10 @@ export default function FromCodesUp() {
   const { pushNow } = useAuth() ?? {}
   const { work, setWork, progress, markPassed, markDone } = useLabStore()
   const scroller = useRef(null)
+  const mainRef = useRef(null)
+  // A choice in the sidebar takes keyboard focus to the page it opened, so the next Tab is inside that page
+  // and not 25 stops further down the sidebar.
+  const toMain = () => requestAnimationFrame(() => mainRef.current?.focus({ preventScroll: true }))
   const page = ['trace', 'computer', 'faults', 'practice'].includes(work.current) ? work.current : null
   const tracing = page !== null
   const step = STEPS.find(s => s.id === (tracing ? work.lastStep : work.current)) ?? STEPS[0]
@@ -83,31 +87,32 @@ export default function FromCodesUp() {
 
   return <div className={`fcu-lab ${colors.dark ? 'fcu-dark' : ''}`}>
     <aside className="fcu-sidebar" aria-label="Course">
+      <button type="button" className="fcu-skip" onClick={() => mainRef.current?.focus()}>Skip to the page</button>
       <div className="fcu-brand"><span className="fcu-brand-mark" aria-hidden="true">·−·</span><div>From Codes Up<small>Build a computer, layer by layer</small></div></div>
       <div className="fcu-progress"><strong>{doneCount} / {STEPS.length}</strong> lessons passed<div className="fcu-bar"><i style={{ width: `${(100 * doneCount) / STEPS.length}%` }} /></div></div>
-      <button type="button" className={`fcu-trace-open ${page === 'trace' ? 'fcu-on' : ''}`} aria-current={page === 'trace' ? 'page' : undefined} onClick={() => openPage('trace')}>
+      <button type="button" className={`fcu-trace-open ${page === 'trace' ? 'fcu-on' : ''}`} aria-current={page === 'trace' ? 'page' : undefined} onClick={() => { openPage('trace'); toMain() }}>
         <b>↓ Follow 5 + 3 down</b><small>{work.trace?.finished ? '✓ followed to the relays' : 'One line of code, through every layer you built'}</small>
       </button>
-      <button type="button" className={`fcu-trace-open ${page === 'computer' ? 'fcu-on' : ''}`} aria-current={page === 'computer' ? 'page' : undefined} onClick={() => openPage('computer')}>
+      <button type="button" className={`fcu-trace-open ${page === 'computer' ? 'fcu-on' : ''}`} aria-current={page === 'computer' ? 'page' : undefined} onClick={() => { openPage('computer'); toMain() }}>
         <b>▣ My Computer</b><small>Run your own programs on your machine · {CHALLENGES.filter(c => progress[c.id]).length}/{CHALLENGES.length} programs solved</small>
       </button>
-      <button type="button" className={`fcu-trace-open ${page === 'faults' ? 'fcu-on' : ''}`} aria-current={page === 'faults' ? 'page' : undefined} onClick={() => openPage('faults')}>
+      <button type="button" className={`fcu-trace-open ${page === 'faults' ? 'fcu-on' : ''}`} aria-current={page === 'faults' ? 'page' : undefined} onClick={() => { openPage('faults'); toMain() }}>
         <b>⚒ Break it, fix it</b><small>Find a planted fault from the outside · {FAULTS.filter(f => progress[f.id]).length}/{FAULTS.length} repaired</small>
       </button>
-      <button type="button" className={`fcu-trace-open ${page === 'practice' ? 'fcu-on' : ''}`} aria-current={page === 'practice' ? 'page' : undefined} onClick={() => openPage('practice')}>
+      <button type="button" className={`fcu-trace-open ${page === 'practice' ? 'fcu-on' : ''}`} aria-current={page === 'practice' ? 'page' : undefined} onClick={() => { openPage('practice'); toMain() }}>
         <b>✎ Practice</b><small>Fresh questions, rebuilds and fewest gates · {SKILLS.filter(sk => work.practice?.skills?.[sk.id]?.mastered).length}/{SKILLS.length} skills mastered</small>
       </button>
       <nav>{STAGES.map(stage => <details key={stage.id} className="fcu-stage" open={stage.steps.includes(step) || undefined}>
         <summary><span>{stage.title}</span><span className="fcu-stage-count">{stage.steps.filter(s => progress[s.id]).length}/{stage.steps.length}</span></summary>
         <p className="fcu-stage-q">{stage.question}</p>
-        <ol>{stage.steps.map(s => <li key={s.id}><button type="button" aria-current={!tracing && s.id === step.id ? 'step' : undefined} onClick={() => go(s)}>
+        <ol>{stage.steps.map(s => <li key={s.id}><button type="button" aria-current={!tracing && s.id === step.id ? 'step' : undefined} onClick={() => { go(s); toMain() }}>
           <span className={progress[s.id] ? 'fcu-status fcu-complete' : 'fcu-status'}>{progress[s.id] ? '✓' : s.num}</span><span>{s.title}</span>
         </button></li>)}</ol>
       </details>)}
         <p className="fcu-coming">That is the whole course, from a lamp to invention. From here, pick a claim nobody has tested and find out.</p>
       </nav>
     </aside>
-    <main className="fcu-main">
+    <main className="fcu-main" ref={mainRef} tabIndex={-1} aria-label={page === 'practice' ? 'Practice' : page === 'computer' ? 'My Computer' : page === 'faults' ? 'Break it, fix it' : tracing ? 'Follow 5 + 3 down' : `Lesson ${step.num}: ${step.title}`}>
       <header className="fcu-topbar">
         <span className="fcu-crumb">{page === 'practice' ? <>Practice</> : page === 'computer' ? <>My Computer</> : page === 'faults' ? <>Break it, fix it</> : tracing ? <>Follow it down <b>›</b> out = {work.trace?.a ?? 5} + {work.trace?.b ?? 3}</> : <>{step.stage} <b>›</b> {step.num} {step.title}</>}</span>
         {tracing ? <span className="fcu-nav"><button type="button" onClick={() => go(step)}>← Back to {step.num}</button></span> : <span className="fcu-nav"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous</button><button type="button" className="fcu-primary" disabled={!next} onClick={() => go(next)}>Next →</button></span>}
@@ -122,12 +127,13 @@ export default function FromCodesUp() {
             maths={work.maths?.[step.id]} setMaths={value => setWork(w => ({ ...w, maths: { ...w.maths, [step.id]: value } }))}
             onMathsFound={() => { markDone(`maths:${step.id}`); setTimeout(() => pushNow?.(), 300) }}
             saved={work.quiz[step.id]} setSaved={(qi, oi) => setWork(w => ({ ...w, quiz: { ...w.quiz, [step.id]: { ...w.quiz[step.id], [qi]: [...(w.quiz[step.id]?.[qi] ?? []).filter(p => p !== oi), oi] } } }))}
-            onNext={next ? () => go(next) : null} nextTitle={next?.title} />
+            tries={work.tries?.[step.id] ?? 0} onNext={next ? () => go(next) : null} nextTitle={next?.title} />
           <footer className="fcu-footer"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous lesson</button><span>{pad(index + 1)} of {pad(STEPS.length)}</span><button type="button" className="fcu-primary" disabled={!next} onClick={() => go(next)}>Next lesson →</button></footer>
         </div>
         <Workbench step={step} files={work.files} setFile={(name, text) => setWork(w => ({ ...w, files: { ...w.files, [name]: text } }))}
           replaceFiles={files => setWork(w => ({ ...w, files }))} checkpoints={work.checkpoints} onGo={go}
           dark={colors.dark} onPass={onPass} onReset={onReset}
+          onFail={() => setWork(w => ({ ...w, tries: { ...w.tries, [step.id]: (w.tries?.[step.id] ?? 0) + 1 } }))}
           resetLabel={startEmpty ? 'Empty every file' : `Reset to the start of ${step.num}`} />
       </div>}
     </main>

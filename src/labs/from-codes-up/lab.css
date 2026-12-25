@@ -1208,6 +1208,8 @@ table.fcu-hl { border-radius: 0; }
 .fcu-p-bits .fcu-ask-bit small { font: 11px var(--mono); color: var(--app-muted); text-align: center; }
 .fcu-p-bits .fcu-ask-bit { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 2px; }
 .fcu-p-bits .fcu-ask-bit small { grid-column: 1 / -1; }
+.fcu-p-know { margin: 4px 0 14px; padding: 10px 12px; border-radius: 8px; border-left: 3px solid var(--app-accent); background: color-mix(in srgb, var(--app-accent) 7%, var(--app-panel)); }
+.fcu-p-know p { margin: 6px 0; }
 .fcu-p-hint { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--check) 10%, var(--app-panel)); }
 .fcu-p-result { margin-top: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--refuse) 45%, var(--app-line)); background: color-mix(in srgb, var(--refuse) 7%, var(--app-panel)); display: grid; gap: 8px; justify-items: start; }
 .fcu-p-result.right { border-color: color-mix(in srgb, var(--done) 45%, var(--app-line)); background: color-mix(in srgb, var(--done) 8%, var(--app-panel)); }
@@ -1224,3 +1226,11 @@ table.fcu-hl { border-radius: 0; }
 .fcu-p-gates .fcu-values tbody tr { cursor: pointer; }
 .fcu-m-answer.compact .fcu-ask-form { flex-wrap: nowrap; }
 .fcu-m-answer.compact .fcu-ask-form input { width: 76px; min-width: 0; }
+
+/* Keyboard: a skip link that shows only when focused, and the page region focused after a sidebar choice. */
+.fcu-sidebar:has(> .fcu-skip) { position: relative; }
+.fcu-skip { position: absolute; left: 8px; top: -40px; z-index: 20; padding: 6px 10px; border-radius: 6px; background: var(--app-accent); color: var(--app-bg); font-weight: 600; text-decoration: none; }
+.fcu-skip:focus { top: 8px; }
+.fcu-main:focus { outline: none; }
+.fcu-main:focus-visible { box-shadow: inset 0 0 0 2px var(--app-accent); }
+.fcu-locked { font-style: italic; }
