@@ -74,6 +74,20 @@ END-TO-END TESTS:
   → Low volume: test the critical user journeys only
 ```
 
+```check
+A function has 20 tests and all pass. What do you know?
+- [ ] It has no bugs :: Tests check the cases they contain, nothing more.
+- [x] It behaves correctly for those 20 cases :: Every other input is unchecked. Good tests choose cases where bugs are likely: edges, boundaries, errors.
+- [ ] It's ready for production :: Passing tests are evidence, not proof.
+```
+
+```check
+Why should most tests be unit tests, at the bottom of the pyramid?
+- [x] They're fast and point straight at the broken function, so you can run thousands on every change :: End-to-end tests are slow and fail far from the cause; you want a few, not thousands.
+- [ ] Unit tests find every kind of bug :: They miss wiring and integration problems; that's what the upper layers are for.
+- [ ] End-to-end tests are not real tests :: They are; they're just expensive.
+```
+
 ## Testing as design pressure
 
 The hardest-to-test code is usually the worst-designed code. This is not a coincidence.
@@ -100,6 +114,8 @@ async function registerUser(email, password, { userRepository, emailService }) {
 // const user = await registerUser('alice@example.com', 'password', { userRepository: fakeRepo, emailService: fakeEmail })
 ```
 
+**What this shows:**
+
 ```text
 THE DESIGN PRESSURE CYCLE:
   Hard to test → must inject dependencies → naturally low coupling
@@ -123,58 +139,114 @@ THE DESIGN PRESSURE CYCLE:
 
 ## Challenge: test_reasoning
 
-Reason about what tests guarantee and where they are appropriate.
+The bug report says "orders are taxed wrongly in some states". Before anyone fixes it, write the tests that would have caught it.
 
-```challenge
-function testReasoning(scenario) {
-  if (scenario === 'what-passing-means') {
-    // A function has 5 tests, all passing.
-    // Does this guarantee the function is bug-free?
-    return {
-      bugFree: false,   // true or false
-      reason: '',       // one sentence
-    }
-  }
+`taxFor(total, state)` should:
 
-  if (scenario === 'design-pressure') {
-    // A function is hard to test because it reads from the database directly.
-    // What design change would make it easier to test?
-    return {
-      change: '',   // one sentence describing the change
-    }
-  }
+- charge 7.25% in `'CA'` and 8% in `'NY'`, and nothing in any other state;
+- round the tax to the nearest cent (`Math.round(x * 100) / 100`);
+- throw a `RangeError` for a negative total.
 
-  if (scenario === 'test-type') {
-    // You are testing a function that calculates tax for an order.
-    // It takes an order object and returns a number. No database, no network.
-    // Which type of test should this be?
-    return {
-      type: '',   // 'unit' | 'integration' | 'end-to-end'
-    }
-  }
+Write `suite(taxFor, check)`: call `taxFor` with inputs you choose and report each expectation with `check(condition, 'what it checks')`. Use at least five checks.
 
-  if (scenario === 'regression') {
-    // A bug is reported: orders with $0 total are being charged tax.
-    // What should you do BEFORE fixing the bug?
-    return {
-      action: '',   // one sentence
-    }
-  }
+**▶ Run Tests** runs your suite twice over: against the correct function, where every check must pass, and against broken versions of it you can't see, where at least one check must fail. A suite that lets a broken version through has a gap.
+
+```hint
+One check per rule: a CA total, an NY total, a state with no tax.
+---
+Rounding bugs only show on inputs whose tax isn't a whole number of cents. Pick a total where rounding **up** and rounding **down** give different answers (try 10.99 in CA: 0.796775).
+---
+For the error: `let threw = false; try { taxFor(-1, 'CA') } catch (e) { threw = e instanceof RangeError }`, then `check(threw, ...)`.
+```
+
+```challenge javascript
+function taxFor(total, state) {
+  if (total < 0) throw new RangeError('negative total')
+  const rates = { CA: 0.0725, NY: 0.08 }
+  const rate = rates[state] ?? 0
+  return Math.round(total * rate * 100) / 100
+}
+
+function suite(taxFor, check) {
+  check(taxFor(100, 'CA') === 7.25, 'CA is 7.25%')
 }
 ```
 
 ```test
-const w = testReasoning('what-passing-means')
-assert w.bugFree === false && w.reason.length > 15
+const makeTax = (bug) => (total, state) => { if (total < 0 && bug !== 'allowsNegative') throw new RangeError('negative total'); const rates = { CA: 0.0725, NY: bug === 'nyUsesCaRate' ? 0.0725 : 0.08 }; const rate = rates[state] ?? (bug === 'unknownStateTaxed' ? 0.05 : 0); const raw = total * rate * 100; return bug === 'notRounded' ? Number((total * rate).toFixed(6)) : (bug === 'roundsDown' ? Math.floor(raw + 1e-9) : Math.round(raw)) / 100 }
+const run = (fn) => { const fails = []; let checks = 0; try { suite(fn, (ok, name) => { checks++; if (!ok) fails.push(name) }) } catch (e) { fails.push('suite threw: ' + e.message) } return { checks, fails } }
+const good = run(makeTax(null))
+assert good.fails.length === 0 && good.checks >= 5
+assert run(makeTax('nyUsesCaRate')).fails.length > 0 && run(makeTax('unknownStateTaxed')).fails.length > 0
+assert run(makeTax('notRounded')).fails.length > 0
+assert run(makeTax('roundsDown')).fails.length > 0
+assert run(makeTax('allowsNegative')).fails.length > 0
+```
 
-const d = testReasoning('design-pressure')
-assert d.change.length > 15
-assert d.change.toLowerCase().includes('inject') || d.change.toLowerCase().includes('parameter') || d.change.toLowerCase().includes('pass')
+```solution
+function taxFor(total, state) {
+  if (total < 0) throw new RangeError('negative total')
+  const rates = { CA: 0.0725, NY: 0.08 }
+  const rate = rates[state] ?? 0
+  return Math.round(total * rate * 100) / 100
+}
 
-const t = testReasoning('test-type')
-assert t.type === 'unit'
+function suite(taxFor, check) {
+  check(taxFor(100, 'CA') === 7.25, 'CA is 7.25%')
+  check(taxFor(100, 'NY') === 8, 'NY is 8%')
+  check(taxFor(100, 'TX') === 0, 'other states pay nothing')
+  check(taxFor(10.99, 'CA') === 0.8, 'rounds to the nearest cent, up as well as down')
+  check(taxFor(0, 'NY') === 0, 'a zero total has zero tax')
+  let threw = false
+  try {
+    taxFor(-1, 'CA')
+  } catch (e) {
+    threw = e instanceof RangeError
+  }
+  check(threw, 'a negative total throws RangeError')
+}
+```
 
-const r = testReasoning('regression')
-assert r.action.length > 15
-assert r.action.toLowerCase().includes('test') || r.action.toLowerCase().includes('reproduc')
+## Challenge: design_for_tests
+
+`greeting()` is hard to test: it reads the real clock, so its answer depends on when the test runs. Testing pressure says: pass in what varies.
+
+Rewrite it as `greeting(hour)`, where `hour` is 0–23: `'Good morning'` from 5 to 11, `'Good afternoon'` from 12 to 17, `'Good evening'` otherwise. Then write `greetingNow(clock = () => new Date())` that calls `greeting` with the hour of `clock()`, so a test can pass a fake clock.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Move `new Date().getHours()` out of `greeting`: the hour becomes its parameter.
+---
+Check the boundaries: 5 and 11 are morning, 12 and 17 afternoon, 18 and 4 evening.
+---
+`greetingNow(clock = () => new Date())` is `greeting(clock().getHours())`.
+```
+
+```challenge javascript
+function greeting() {
+  const hour = new Date().getHours()
+  if (hour >= 5 && hour < 12) return 'Good morning'
+  if (hour >= 12 && hour < 18) return 'Good afternoon'
+  return 'Good evening'
+}
+```
+
+```test
+assert greeting(5) === 'Good morning' && greeting(11) === 'Good morning'
+assert greeting(12) === 'Good afternoon' && greeting(17) === 'Good afternoon'
+assert greeting(18) === 'Good evening' && greeting(4) === 'Good evening' && greeting(0) === 'Good evening'
+assert greetingNow(() => new Date(2024, 0, 1, 9, 30)) === 'Good morning' && greetingNow(() => new Date(2024, 0, 1, 21)) === 'Good evening'
+```
+
+```solution
+function greeting(hour) {
+  if (hour >= 5 && hour < 12) return 'Good morning'
+  if (hour >= 12 && hour < 18) return 'Good afternoon'
+  return 'Good evening'
+}
+
+function greetingNow(clock = () => new Date()) {
+  return greeting(clock().getHours())
+}
 ```

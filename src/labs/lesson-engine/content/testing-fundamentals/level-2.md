@@ -80,6 +80,8 @@ assert(user.id === 1)
 assert(repo.count() === 1)   // inspect the fake's state
 ```
 
+**What this shows:**
+
 ```text
 FAKES ARE BEST WHEN:
   → The dependency is used across many tests
@@ -121,6 +123,20 @@ const failingStub = {
 ```
 
 **CS lens:** A stub is an implementation of the **null object pattern** extended with pre-configured return values. The null object always returns safe defaults; a stub returns test-specific values. Both serve the same purpose: satisfying a dependency interface without requiring the real dependency. This is the same principle as dependency injection — the caller does not care which implementation it receives, so you inject the simplest one that satisfies the test.
+
+```check
+What's the difference between a fake and a stub?
+- [x] A fake is a working, simplified implementation (an in-memory database); a stub just returns answers set up in advance :: A fake behaves; a stub replies.
+- [ ] They're the same thing :: The vocabulary exists because they're used differently.
+- [ ] A stub records calls; a fake doesn't :: Recording calls is what a spy does.
+```
+
+```check
+When is an in-memory fake repository better than a stub?
+- [ ] When you need a single fixed answer :: A stub is simpler for that.
+- [x] When the code under test writes data and then reads it back :: A fake keeps state, so insert-then-find works like the real thing.
+- [ ] Never: fakes are always too much work :: A small fake often replaces dozens of stubs.
+```
 
 ## Spies: recording calls
 
@@ -233,6 +249,14 @@ emailMock.verify()   // throws if sendWelcomeEmail was not called exactly once
 
 Implement an in-memory repository that matches a database interface for use in tests.
 
+```hint
+Keep the products in a `Map` keyed by id, and a counter for new ids.
+---
+`insert` copies the input with a new id (`{ id: nextId++, ...data }`), stores it and returns a copy; `findById` returns `map.get(id) ?? null`.
+---
+`update`: find it, return `null` if missing, otherwise store `{ ...existing, ...changes }` and return it. Make every method `async`, like the real repository.
+```
+
 ```challenge
 function createInMemoryProductRepository() {
   // Implements the same interface as a real ProductRepository:
@@ -257,8 +281,97 @@ const tools = await repo.findByCategory('tools')
 assert tools.length === 1 && tools[0].name === 'Widget'
 
 const updated = await repo.update(p1.id, { price: 12.99 })
-assert updated.price === 12.99 && updated.name === 'Widget'   // unchanged fields preserved
+assert updated.price === 12.99 && updated.name === 'Widget'
 assert (await repo.update(99999, { price: 5 })) === null
 
 assert await repo.count() === 2
+```
+
+```solution
+function createInMemoryProductRepository() {
+  const products = new Map()
+  let nextId = 1
+  return {
+    async insert(data) {
+      const product = { id: nextId++, ...data }
+      products.set(product.id, product)
+      return { ...product }
+    },
+    async findById(id) {
+      const product = products.get(id)
+      return product ? { ...product } : null
+    },
+    async findByCategory(category) {
+      return [...products.values()].filter((p) => p.category === category).map((p) => ({ ...p }))
+    },
+    async update(id, changes) {
+      const existing = products.get(id)
+      if (!existing) return null
+      const updated = { ...existing, ...changes, id }
+      products.set(id, updated)
+      return { ...updated }
+    },
+    async count() {
+      return products.size
+    },
+  }
+}
+```
+
+
+## Challenge: build_a_spy
+
+Write `createSpy(impl)`, a test double that records how it was called:
+
+- the spy is a function; calling it calls `impl` (if given) with the same arguments and returns its result;
+- `spy.calls` is an array of the argument lists, in order (`[[1, 2], ['a']]`);
+- `spy.callCount` is the number of calls;
+- `spy.calledWith(...args)` is `true` if any call had exactly those arguments (compare with `JSON.stringify`);
+- `spy.returns(value)` makes later calls return `value` instead of calling `impl`, and returns the spy.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Make the spy a normal function and hang properties on it: `const spy = (...args) => { ... }`, then `spy.calls = []`.
+---
+`callCount` must stay up to date: a getter (`Object.defineProperty(spy, 'callCount', { get: () => spy.calls.length })`) or update it on each call.
+---
+Keep a `stubbed` flag and value: `returns(value)` sets them and `return spy`.
+```
+
+```challenge javascript
+function createSpy(impl) {
+  const spy = (...args) => impl?.(...args)
+  return spy
+}
+```
+
+```test
+const add = createSpy((a, b) => a + b)
+assert add(2, 3) === 5 && add(1, 1) === 2 && add.callCount === 2
+assert add.calls[0].join() === '2,3' && add.calledWith(1, 1) && !add.calledWith(1, 2)
+const send = createSpy(); send('a@x.com', { subject: 'hi' })
+assert send.calledWith('a@x.com', { subject: 'hi' }) && send.callCount === 1 && send() === undefined
+assert createSpy(() => 1).returns(42)() === 42 && add.returns('fixed')(9, 9) === 'fixed' && add.callCount === 3
+```
+
+```solution
+function createSpy(impl) {
+  let stubbed = false
+  let stubValue
+  const spy = (...args) => {
+    spy.calls.push(args)
+    if (stubbed) return stubValue
+    return impl ? impl(...args) : undefined
+  }
+  spy.calls = []
+  Object.defineProperty(spy, 'callCount', { get: () => spy.calls.length })
+  spy.calledWith = (...args) => spy.calls.some((call) => JSON.stringify(call) === JSON.stringify(args))
+  spy.returns = (value) => {
+    stubbed = true
+    stubValue = value
+    return spy
+  }
+  return spy
+}
 ```

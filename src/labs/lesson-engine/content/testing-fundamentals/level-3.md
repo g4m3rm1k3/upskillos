@@ -90,6 +90,8 @@ async function test_createOrder_savesToDatabase() {
 }
 ```
 
+**What this shows:**
+
 ```text
 INTEGRATION TEST SETUP PATTERNS:
 
@@ -154,6 +156,20 @@ async function assertThrows(asyncFn, expectedMessage) {
 }
 
 await assertThrows(() => fetchUser(99999), 'not found')
+```
+
+```check
+A test calls an async function but forgets `await`, and the function rejects. What happens?
+- [x] The test usually passes: its assertions ran before the rejection arrived :: A missing `await` is the most common way an async test passes for the wrong reason.
+- [ ] The test fails with the rejection :: Only if the test waits for it.
+- [ ] JavaScript refuses to run it :: It runs; that's the danger.
+```
+
+```check
+Why do tests that `sleep(1000)` to wait for something make a suite worse?
+- [ ] Sleeping is not allowed in tests :: It's allowed; it's just slow and unreliable.
+- [x] They're slow every time, and still flaky when the machine is slower than expected :: Wait for the condition itself (poll it), or control time with a fake clock.
+- [ ] They make the test pass too easily :: The problem is speed and flakiness.
 ```
 
 ## Controlling time in tests
@@ -239,6 +255,14 @@ assert(events[2].count === 3)
 
 Implement utilities for testing async code.
 
+```hint
+`assertRejects`: `try { await asyncFn() } catch (error) { ...check it...; return error }`, then after the `try` throw "Expected function to throw…".
+---
+A string matcher uses `error.message.includes(matcher)`; a function matcher must return `true`. Throw the mismatch errors from inside the `catch`.
+---
+`waitForCondition`: note the start time, loop `while (Date.now() - start < timeoutMs)`: `if (predicate()) return`, else wait `intervalMs`. After the loop, throw `Condition not met within ${timeoutMs}ms`.
+```
+
 ```challenge
 async function assertRejects(asyncFn, errorMatcher) {
   // asyncFn: an async function (no arguments) to call
@@ -264,43 +288,119 @@ async function waitForCondition(predicate, timeoutMs = 500, intervalMs = 10) {
 ```
 
 ```test
-// assertRejects: happy path
-const err = await assertRejects(
-  async () => { throw new Error('invalid input') },
-  'invalid'
-)
-assert err.message === 'invalid input'
+const caught = await assertRejects(async () => { throw new Error('invalid input') }, 'invalid')
+assert caught.message === 'invalid input' && (await assertRejects(async () => { throw new Error('timeout') }, (e) => e.message === 'timeout')).message === 'timeout'
+let noThrow = null; try { await assertRejects(async () => 42, 'anything') } catch (e) { noThrow = e }
+let mismatch = null; try { await assertRejects(async () => { throw new Error('disk full') }, 'network') } catch (e) { mismatch = e }
+let predicate = null; try { await assertRejects(async () => { throw new Error('x') }, () => false) } catch (e) { predicate = e }
+assert /^Expected function to throw/.test(noThrow?.message) && /mismatch/.test(mismatch?.message) && /predicate/.test(predicate?.message)
+let count = 0; const ticker = setInterval(() => count++, 20); const started = Date.now(); await waitForCondition(() => count >= 3, 1000); clearInterval(ticker)
+assert count >= 3 && Date.now() - started < 500
+let timedOut = null; const t0 = Date.now(); try { await waitForCondition(() => false, 100) } catch (e) { timedOut = e }
+assert /Condition not met within 100ms/.test(timedOut?.message) && Date.now() - t0 >= 90
+```
 
-// assertRejects: did not throw
-let metaThrew = false
-try {
-  await assertRejects(async () => 42, 'anything')
-} catch (e) {
-  metaThrew = true
-  assert e.message.includes('Expected function to throw')
+```solution
+async function assertRejects(asyncFn, errorMatcher) {
+  let error
+  try {
+    await asyncFn()
+  } catch (caught) {
+    error = caught
+  }
+  if (error === undefined) throw new Error('Expected function to throw but it did not')
+  if (typeof errorMatcher === 'string' && !error.message.includes(errorMatcher)) {
+    throw new Error(`Error message mismatch: expected "${error.message}" to include "${errorMatcher}"`)
+  }
+  if (typeof errorMatcher === 'function' && errorMatcher(error) !== true) {
+    throw new Error('Error did not match the provided predicate')
+  }
+  return error
 }
-assert metaThrew
 
-// assertRejects: with predicate
-await assertRejects(
-  async () => { throw new Error('timeout') },
-  (e) => e.message === 'timeout'
-)
-
-// waitForCondition: resolves when condition is met
-let count = 0
-const increment = setInterval(() => count++, 50)
-await waitForCondition(() => count >= 3, 1000)
-clearInterval(increment)
-assert count >= 3
-
-// waitForCondition: times out
-let threw = false
-try {
-  await waitForCondition(() => false, 100)
-} catch (e) {
-  threw = true
-  assert e.message.includes('Condition not met')
+async function waitForCondition(predicate, timeoutMs = 500, intervalMs = 10) {
+  const start = Date.now()
+  while (Date.now() - start < timeoutMs) {
+    if (predicate()) return
+    await new Promise((resolve) => setTimeout(resolve, intervalMs))
+  }
+  if (predicate()) return
+  throw new Error(`Condition not met within ${timeoutMs}ms`)
 }
-assert threw
+```
+
+
+## Challenge: fake_clock
+
+Tests for timeouts and debouncing shouldn't really wait. Write `createFakeClock()`, a clock that only moves when the test says so:
+
+- `clock.now()` is the current fake time, starting at 0;
+- `clock.setTimeout(fn, ms)` schedules `fn` at `now() + ms` and returns an id; `clock.clearTimeout(id)` cancels it;
+- `clock.tick(ms)` moves time forward by `ms`, running every timer that falls due on the way, in order of due time (ties in scheduling order), with `now()` equal to each timer's due time while it runs. Timers scheduled by a running timer also run if they fall due within the tick.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Store timers as `{ id, fn, at }` in an array or `Map`, and keep `current` time.
+---
+`tick(ms)`: `const end = current + ms`; then repeatedly find the earliest timer with `at <= end`, remove it, set `current = timer.at` and run it.
+---
+When no timer is due before `end`, set `current = end`. Using ids that grow means "earliest id" settles ties.
+```
+
+```challenge javascript
+function createFakeClock() {
+  return {
+    now: () => Date.now(),
+    setTimeout: (fn, ms) => setTimeout(fn, ms),
+    clearTimeout: (id) => clearTimeout(id),
+    tick(ms) {},
+  }
+}
+```
+
+```test
+const clock = createFakeClock(); const log = []
+clock.setTimeout(() => log.push('b@' + clock.now()), 200); clock.setTimeout(() => log.push('a@' + clock.now()), 100); const cancelled = clock.setTimeout(() => log.push('never'), 150); clock.clearTimeout(cancelled)
+clock.tick(120)
+assert log.join() === 'a@100' && clock.now() === 120
+clock.tick(100)
+assert log.join() === 'a@100,b@200' && clock.now() === 220
+const c2 = createFakeClock(); const order = []; c2.setTimeout(() => { order.push(1); c2.setTimeout(() => order.push(3), 10) }, 10); c2.setTimeout(() => order.push(2), 10); c2.tick(25)
+assert order.join() === '1,2,3' && c2.now() === 25
+const c3 = createFakeClock(); let ran = 0; c3.setTimeout(() => ran++, 0); c3.tick(0)
+assert ran === 1 && createFakeClock().now() === 0
+```
+
+```solution
+function createFakeClock() {
+  let current = 0
+  let nextId = 1
+  const timers = new Map()
+  return {
+    now: () => current,
+    setTimeout(fn, ms) {
+      const id = nextId++
+      timers.set(id, { id, fn, at: current + ms })
+      return id
+    },
+    clearTimeout(id) {
+      timers.delete(id)
+    },
+    tick(ms) {
+      const end = current + ms
+      for (;;) {
+        let due = null
+        for (const timer of timers.values()) {
+          if (timer.at <= end && (!due || timer.at < due.at || (timer.at === due.at && timer.id < due.id))) due = timer
+        }
+        if (!due) break
+        timers.delete(due.id)
+        current = due.at
+        due.fn()
+      }
+      current = end
+    },
+  }
+}
 ```

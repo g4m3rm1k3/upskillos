@@ -6,7 +6,7 @@ Each course measured against the per-level bar in [the overhaul plan](../plans/l
 
 Activities are: predict the output (`output` fences), quick checks (`check`), live controls (`playground`) and challenges. Grading is sorted by a heuristic: **property** checks a CSS property was typed; **query-text** checks a SQL query's text; **keyword** looks for words in a string; **behaviour** checks what the code does.
 
-**All courses:** 244 of 458 levels at the bar; 402 predict points and 994 outputs printed straight under the code; 304 quick checks; 753 challenges, 97% graded on behaviour.
+**All courses:** 249 of 458 levels at the bar; 402 predict points and 994 outputs printed straight under the code; 314 quick checks; 758 challenges, 97% graded on behaviour.
 
 | Course | Levels | At bar | Predicts | Checks | Challenges per level | Graded on behaviour | Weak grading | Longest reading (words) | Answers stored |
 |---|---|---|---|---|---|---|---|---|---|
@@ -45,7 +45,7 @@ Activities are: predict the output (`output` fences), quick checks (`check`), li
 | DevOps Concepts | 6 | 0 | 0 | 0 | 1.0 | 67% | 2 keyword | 609 |  |
 | Clean Code | 6 | 0 | 0 | 0 | 1.0 | 67% | 2 keyword | 645 |  |
 | OOP Design | 5 | 0 | 0 | 0 | 1.0 | 40% | 3 keyword | 603 |  |
-| Testing Fundamentals | 5 | 0 | 0 | 0 | 1.0 | 60% | 2 keyword | 577 |  |
+| Testing Fundamentals | 5 | 5 | 0 | 10 | 2.0 | 100% | - | 501 | yes |
 | Async Programming | 5 | 5 | 0 | 10 | 2.0 | 100% | - | 471 | yes |
 | Performance Engineering | 4 | 0 | 0 | 0 | 1.0 | 75% | 1 keyword | 569 |  |
 | Frontend Engineering | 4 | 0 | 0 | 0 | 1.0 | 75% | 1 keyword | 631 |  |
