@@ -736,3 +736,60 @@ table.fcu-hl { border-radius: 0; }
 .fcu-box { fill: var(--app-sunk); stroke: var(--app-line-strong); stroke-width: 1.5; }
 .fcu-start-height { stroke: var(--app-muted); stroke-dasharray: 3 3; }
 .fcu-key-e { color: var(--data); } .fcu-key-s { color: var(--check); }
+
+/* Stage 11: parallel computing widgets */
+.fcu-threads { display: grid; grid-template-columns: minmax(150px, 1fr) auto minmax(150px, 1fr); gap: 10px; align-items: start; }
+.fcu-threads-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+.fcu-threads-4 .fcu-proc { padding: 5px; }
+.fcu-threads-4 .fcu-proc-head b { font-size: 13px; }
+.fcu-threads-4 .fcu-thread-ops li { padding: 0 4px; }
+.fcu-threads-4 .fcu-thread-ops li code { font-size: 11.5px; }
+.fcu-threads-4 .fcu-proc-out { font-size: 11.5px; }
+.fcu-thread-ops { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.fcu-thread-ops li { padding: 2px 6px; border-radius: 4px; border-left: 3px solid transparent; }
+.fcu-thread-ops li code { font: 13px var(--mono); }
+.fcu-thread-ops .fcu-op-done { color: var(--app-muted); }
+.fcu-thread-ops .fcu-op-next { border-left-color: var(--check); background: color-mix(in srgb, var(--check) 14%, transparent); }
+.fcu-shared { display: grid; justify-items: center; gap: 4px; align-self: center; font: 12px Inter, sans-serif; color: var(--app-muted); }
+.fcu-mem-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.fcu-mem-cell { display: grid; justify-items: center; min-width: 54px; padding: 4px 8px; border: 1px solid var(--app-line-strong); border-radius: 6px; background: var(--app-sunk); }
+.fcu-mem-cell small { font: 11px Inter, sans-serif; color: var(--app-muted); }
+.fcu-mem-cell b { font: 700 18px var(--mono); color: var(--app-heading); }
+.fcu-mem-hot { border-color: var(--data); box-shadow: 0 0 0 2px color-mix(in srgb, var(--data) 35%, transparent); }
+.fcu-order { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 8px; }
+.fcu-order-all { margin-top: 10px; }
+.fcu-lab .fcu-order-cell { min-width: 26px; padding: 2px 4px; text-align: center; border: 1px solid var(--app-line); border-radius: 4px; font: 600 12px var(--mono); background: var(--app-panel); color: var(--app-text); }
+.fcu-order-cell.fcu-t0 { background: color-mix(in srgb, var(--data) 15%, var(--app-panel)); }
+.fcu-order-cell.fcu-t1 { background: color-mix(in srgb, var(--check) 15%, var(--app-panel)); }
+.fcu-order-now { outline: 2px solid var(--app-text); outline-offset: 1px; }
+.fcu-lab .fcu-order-cell.fcu-res-bad { background: color-mix(in srgb, var(--refuse) 22%, var(--app-panel)); cursor: pointer; }
+.fcu-lab .fcu-order-cell.fcu-res-ok { background: color-mix(in srgb, var(--done) 22%, var(--app-panel)); cursor: pointer; }
+.fcu-waitgraph { width: 100%; max-width: 320px; display: block; }
+.fcu-wf-node { fill: var(--app-panel); stroke: var(--app-line-strong); stroke-width: 2; }
+.fcu-wf-node.fcu-wf-cycle { stroke: var(--refuse); fill: color-mix(in srgb, var(--refuse) 15%, var(--app-panel)); }
+.fcu-wf-edge { fill: none; stroke: var(--check); stroke-width: 2.5; }
+.fcu-wf-edge.fcu-wf-cycle { stroke: var(--refuse); }
+.fcu-wf-head { fill: var(--app-text); }
+.fcu-chunks { display: flex; gap: 3px; height: 36px; }
+.fcu-chunk { position: relative; border: 1px solid var(--app-line-strong); border-radius: 4px; overflow: hidden; background: var(--app-sunk); min-width: 4px; }
+.fcu-chunk small { position: absolute; left: 4px; top: 9px; font: 11px Inter, sans-serif; color: var(--app-text); }
+.fcu-chunk-fill { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--data) 40%, transparent); }
+.fcu-chunk-full { background: color-mix(in srgb, var(--done) 40%, transparent); }
+.fcu-combine { display: flex; flex-wrap: wrap; gap: 3px; margin: 6px 0; min-height: 14px; }
+.fcu-combine-step { width: 12px; height: 12px; border: 1px solid var(--app-line-strong); border-radius: 2px; background: var(--app-sunk); }
+.fcu-combine-step.fcu-on { background: var(--check); border-color: var(--check); }
+.fcu-pipe { display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px; }
+.fcu-pipe-part { gap: 4px; }
+.fcu-pipe-part { display: flex; align-items: center; gap: 6px; }
+.fcu-queue { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 3px; width: 76px; min-height: 64px; padding: 4px; border: 1px dashed var(--app-line-strong); border-radius: 6px; background: var(--app-sunk); }
+.fcu-queue small { flex-basis: 100%; font: 11px Inter, sans-serif; color: var(--app-muted); }
+.fcu-queue-out { border-style: solid; border-color: var(--done); }
+.fcu-item { min-width: 24px; padding: 1px 4px; text-align: center; border-radius: 4px; font: 600 12px var(--mono); background: color-mix(in srgb, var(--data) 22%, var(--app-panel)); color: var(--app-text); }
+.fcu-worker { display: grid; justify-items: center; padding: 6px; border: 1px solid var(--check); border-radius: 6px; font: 12px Inter, sans-serif; background: var(--app-panel); }
+.fcu-worker::after { content: '→'; color: var(--app-muted); }
+.fcu-seed-grid { display: grid; grid-template-columns: repeat(40, 1fr); gap: 2px; max-width: 560px; }
+.fcu-lab .fcu-seed { aspect-ratio: 1; padding: 0; border: 1px solid var(--app-line); border-radius: 2px; cursor: pointer; min-width: 0; }
+.fcu-lab .fcu-seed-ok { background: color-mix(in srgb, var(--done) 45%, var(--app-panel)); }
+.fcu-lab .fcu-seed-wrong { background: color-mix(in srgb, var(--check) 65%, var(--app-panel)); }
+.fcu-lab .fcu-seed-dead { background: color-mix(in srgb, var(--refuse) 65%, var(--app-panel)); }
+.fcu-key-ok { color: var(--done); } .fcu-key-wrong { color: var(--check); } .fcu-key-dead { color: var(--refuse); }

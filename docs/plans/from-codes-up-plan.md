@@ -256,7 +256,7 @@ As built: 10.1 dot (plus, minus, scale, norm, angleOf given), 10.2 compose (appl
 momentum, kinetic given), 10.6 gate: symplecticStep, with energy, floor and drift given; Euler drifts 18.8%
 and the velocity-first step 0.9% over 10 s at dt 0.01. Rasterising was left out.
 
-### Stage 11: Parallel computing (outline)
+### Stage 11: Parallel computing (written, 11.1–11.6; the outline was)
 
 Question: how can many processors work at once without corrupting shared data? Built on stage 6's
 scheduler: interleavings are chosen by a seeded schedule so every race can be replayed. 11.1 Two threads,
@@ -268,7 +268,26 @@ passing: workers with queues and no shared memory; a pipeline · 11.6 Map and re
 chunks, combined. Gate: a bank of accounts updated by four threads under every one of thousands of seeded
 schedules keeps its total.
 
-Later stages get lesson outlines when stage 11 is written.
+As built: threads are lists of steps (read, add, write, lock, unlock) run by a STEP table on one shared
+memory; runSchedule takes an order of thread numbers. 11.1 interleavings (18 of 20 orders lose an update),
+11.2 testAndSet (lock/unlock steps, seededOrder given; 200 seeds), 11.3 findCycle (waitGraph, runUntil given),
+11.4 splitSum (amdahl given), 11.5 pipeline, 11.6 gate: safeTransfer locks both accounts in alphabetical
+order (moveOps, lockedTransfer, bankRun given); 200 seeds instead of thousands, to keep the checks quick.
+Map and reduce was left out. The deadlock widget lets the learner choose who steps, with Undo.
+
+### Stage 12: Learning (outline)
+
+Question: how can a program get better from examples instead of being written step by step? Numbers and
+functions only, no libraries. 12.1 Fitting a line: points, a guessed line, the squared error measured;
+nudging the slope by hand · 12.2 Gradient descent: the slope of the error worked out from the formula
+(derivative named after it is computed by a small difference), steps taken, the learning rate too big and
+too small · 12.3 A neuron: weighted sum and threshold; the perceptron rule learns AND and OR, and fails on
+XOR, shown · 12.4 Two layers and backpropagation: the chain rule stepped through a 2-2-1 network, number by
+number; XOR learned from a seeded start · 12.5 Overfitting: a train/test split; a model that memorises scores
+perfectly on training and badly on test · 12.6 Learning by reward: a Q-table on a small grid, updated move by
+move. Gate: points from two seeded clusters, a network trained on half, more than 95% right on the other half.
+
+Later stages get lesson outlines when stage 12 is written.
 
 ## Status board
 
@@ -291,4 +310,5 @@ Later stages get lesson outlines when stage 11 is written.
 | Stage 8 · Networks, 8.1–8.6 (frames + checksum, seeded lossy wire, stop-and-wait, BFS routing, go-back-N window, gate: exactly-once requests) | done 2026-12-25; `steps/stage10.js`, `flows10.js`, `widgets/Network.jsx` (bit-flip frame editor, draw-by-draw wire, UML sequence diagrams recorded from the learner's sendReliable and call, network graph with cuttable wires and a routing table, sliding-window strip with a trips chart); end-to-end pass on 8.1 and 8.6 |
 | Stage 9 · Large systems, 9.1–9.6 (log replication, heartbeats + timeouts, majority read/write, Raft-style votes, consistent hashing, gate: committed entries survive any two crashes) | done 2026-12-25; `steps/stage11.js`, `flows11.js`, `widgets/Cluster.jsx` (leader/follower logs with catch-up stepping and stale reads, heartbeat timeline with a timeout table, five-replica quorum picker, election stepper, hash ring with key dots and moved counts, commit bars with crash toggles); end-to-end pass on 9.1 and 9.6 |
 | Stage 10 · Geometry and physics, 10.1–10.6 (vectors + dot, 2 × 2 transforms composed, ray–segment hits + inside test, Euler motion with measured error, elastic collisions, gate: energy-keeping step) | done 2026-12-25; `steps/stage12.js`, `flows12.js` (a straight-chart helper), `widgets/Physics.jsx` (draggable arrows with number fields, shape under composed matrices, ray against a polygon, Euler vs exact parabola, two-ball collision with totals, side-by-side bouncing scene with a drift plot); end-to-end pass on 10.1 and 10.6 |
-| Stage 11 · Parallel computing | next: outline in the Stage 11 section, then build |
+| Stage 11 · Parallel computing, 11.1–11.6 (every interleaving listed, test-and-set lock, deadlock as a wait-for cycle, split sum + Amdahl, pipeline, gate: a bank keeps its total under 200 schedules) | done 2026-12-25; `steps/stage13.js`, `flows13.js`, `widgets/Parallel.jsx` (two thread columns over shared memory replaying any interleaving, 20-order outcome strip, seeded lock runs with a 200-seed tally, press-to-step deadlock with a live wait-for graph, chunk bars + speedup plot, queues and workers tick by tick, 200-seed outcome grid with replay); end-to-end pass on 11.1 and 11.6 |
+| Stage 12 · Learning | next: outline in the Stage 12 section, then build |

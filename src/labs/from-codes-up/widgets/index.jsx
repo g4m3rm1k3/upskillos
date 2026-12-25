@@ -25,6 +25,7 @@ import { BTreeWidget, CrashWidget, IndexWidget, TableScanWidget, WalGateWidget, 
 import { AcksWidget, ExactlyOnceWidget, FramesWidget, RoutingWidget, WindowWidget, WireWidget } from './Network.jsx'
 import { CommitWidget, ElectionWidget, HeartbeatWidget, QuorumWidget, ReplicasWidget, RingWidget } from './Cluster.jsx'
 import { CollideWidget, MotionWidget, RayHitWidget, SceneWidget, TransformsWidget, VectorsWidget } from './Physics.jsx'
+import { BankWidget, DeadlockWidget, LocksWidget, PipelineWidget, RaceWidget, SpeedupWidget } from './Parallel.jsx'
 import { DLatchWidget, FeedbackWidget, FlipFlopWidget, SrLatchWidget } from './Memory.jsx'
 
 export const WIDGETS = {
@@ -102,6 +103,12 @@ export const WIDGETS = {
   motion: MotionWidget,
   collide: CollideWidget,
   scene: SceneWidget,
+  race: RaceWidget,
+  locks: LocksWidget,
+  deadlock: DeadlockWidget,
+  speedup: SpeedupWidget,
+  pipeline: PipelineWidget,
+  bank: BankWidget,
 }
 
 /** Keeps a mistake in the learner's functions from taking the lesson down with the widget. */
