@@ -1264,3 +1264,19 @@ table.fcu-hl { border-radius: 0; }
 .fcu-place-digit { font: 700 20px var(--mono); color: var(--data); }
 .fcu-places .fcu-bit-eq { align-self: center; margin-left: 6px; }
 .fcu-hex-group .fcu-bitcol { padding: 4px 2px; }
+
+/* 4.8–4.14: Tally 2 trees, statements, compiled code beside the machine */
+.fcu-t2-tree { padding: 8px 2px 10px; }
+.fcu-t2-node { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.fcu-t2-kids { display: flex; gap: 14px; align-items: flex-start; padding-top: 8px; border-top: 2px solid var(--app-line); }
+.fcu-t2-label { min-width: 30px; padding: 3px 9px; border-radius: 8px; border: 1px solid var(--app-line); background: var(--app-panel); font: 600 14px var(--mono); text-align: center; }
+.fcu-t2-label.fcu-t2-op { border-color: var(--data); color: var(--data); }
+.fcu-t2-label sup { margin-left: 3px; font-size: 10px; color: var(--check); }
+.fcu-t2-statements { margin: 8px 0; padding-left: 22px; display: grid; gap: 4px; }
+.fcu-t2-split { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(220px, 1.4fr); gap: 14px; align-items: start; }
+.fcu-t2-asm { margin: 4px 0 0; padding: 6px 6px 6px 38px; max-height: 340px; overflow: auto; background: var(--app-sunk); border: 1px solid var(--app-line); border-radius: 8px; font: 12.5px/1.45 var(--mono); }
+.fcu-t2-asm li::marker { color: var(--app-muted); font-size: 11px; }
+.fcu-t2-step { margin-top: 8px; display: grid; gap: 6px; }
+@media (max-width: 900px) { .fcu-t2-split { grid-template-columns: 1fr; } }
+.fcu-t2-asm li.fcu-t2-now { background: color-mix(in srgb, var(--check) 22%, transparent); outline: 1px solid var(--check); border-radius: 4px; }
+.fcu-t2-stack { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }

@@ -8,6 +8,7 @@ import { stage3 } from './steps/stage3.js'
 import { stage4 } from './steps/stage4.js'
 import { stage5 } from './steps/stage5.js'
 import { stage6 } from './steps/stage6.js'
+import { stage6b } from './steps/stage6b.js'
 import { stage7 } from './steps/stage7.js'
 import { stage8 } from './steps/stage8.js'
 import { stage9 } from './steps/stage9.js'
@@ -30,6 +31,7 @@ export const STAGES = [
   { id: 'stage-3', title: 'Stage 3 · Assembly', question: 'How can text become machine action?', steps: stage4 },
   { id: 'stage-3b', title: 'Stage 3 · A bigger machine', question: 'How can code use lists and call itself back?', steps: stage5 },
   { id: 'stage-4', title: 'Stage 4 · Languages', question: 'How can a language express ideas the hardware lacks?', steps: [...stage6, ...deeperLanguages] },
+  { id: 'stage-4b', title: 'Stage 4 · A real language', question: 'How does a small language grow into one real programs are written in?', steps: stage6b },
   { id: 'stage-5', title: 'Stage 5 · Speed', question: 'Why are some solutions vastly faster than others?', steps: [...stage7, ...deeperSpeed] },
   { id: 'stage-6', title: 'Stage 6 · Operating systems', question: 'How can many programs share one machine safely?', steps: [...stage8, ...deeperOS] },
   { id: 'stage-7', title: 'Stage 7 · Storage', question: 'How can data survive crashes and be found fast?', steps: stage9 },

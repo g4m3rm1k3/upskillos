@@ -13,6 +13,7 @@ export const FILES = [
   ['stage-3', 'assembler.js', 'Text to machine words'],
   ['stage-3b', 'machine2.js', 'The bigger machine: stack, calls'],
   ['stage-4', 'compiler.js', 'Tokens, trees, code generation'],
+  ['stage-4b', 'language2.js', 'Tally 2: functions, lists, text, a library'],
   ['stage-5', 'algorithms.js', 'Sorting, searching, cost'],
   ['stage-6', 'kernel.js', 'Processes, scheduling, isolation'],
   ['stage-7', 'storage.js', 'Pages, indexes, logs'],

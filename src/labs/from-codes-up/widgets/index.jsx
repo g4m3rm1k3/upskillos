@@ -14,6 +14,7 @@ import NandWidget from './Nand.jsx'
 import TableWidget from './Table.jsx'
 import BinaryWidget from './Binary.jsx'
 import HexWidget, { AsciiWidget } from './Hex.jsx'
+import { Tally2CompileWidget, Tally2RunWidget, Tally2TreeWidget } from './Tally2.jsx'
 import AdderWidget from './Adder.jsx'
 import GlitchWidget from './Glitch.jsx'
 import { AluWidget, CounterWidget, CpuWidget, RamWidget } from './Processor.jsx'
@@ -56,6 +57,9 @@ export const WIDGETS = {
   binary: BinaryWidget,
   hex: HexWidget,
   ascii: AsciiWidget,
+  tally2tree: Tally2TreeWidget,
+  tally2run: Tally2RunWidget,
+  tally2compile: Tally2CompileWidget,
   adder: AdderWidget,
   glitch: GlitchWidget,
   feedback: FeedbackWidget,
