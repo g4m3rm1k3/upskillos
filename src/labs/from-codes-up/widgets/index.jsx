@@ -23,6 +23,7 @@ import { CostWidget, DupesWidget, GcWidget, HashWidget, SearchWidget, SortWidget
 import { DiskWidget, KernelCoopWidget, KernelGateWidget, KernelProtWidget, KernelSysWidget, KernelTimerWidget } from './OS.jsx'
 import { BTreeWidget, CrashWidget, IndexWidget, TableScanWidget, WalGateWidget, WalWidget } from './Storage.jsx'
 import { AcksWidget, ExactlyOnceWidget, FramesWidget, RoutingWidget, WindowWidget, WireWidget } from './Network.jsx'
+import { CommitWidget, ElectionWidget, HeartbeatWidget, QuorumWidget, ReplicasWidget, RingWidget } from './Cluster.jsx'
 import { DLatchWidget, FeedbackWidget, FlipFlopWidget, SrLatchWidget } from './Memory.jsx'
 
 export const WIDGETS = {
@@ -88,6 +89,12 @@ export const WIDGETS = {
   routing: RoutingWidget,
   window: WindowWidget,
   exactlyOnce: ExactlyOnceWidget,
+  replicas: ReplicasWidget,
+  heartbeat: HeartbeatWidget,
+  quorum: QuorumWidget,
+  election: ElectionWidget,
+  ring: RingWidget,
+  commit: CommitWidget,
 }
 
 /** Keeps a mistake in the learner's functions from taking the lesson down with the widget. */

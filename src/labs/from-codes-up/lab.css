@@ -659,3 +659,43 @@ table.fcu-hl { border-radius: 0; }
 .fcu-net-node.fcu-on circle { fill: color-mix(in srgb, var(--data) 20%, var(--app-panel)); stroke: var(--data); }
 .fcu-net-node.fcu-src circle { stroke: var(--check); stroke-width: 3; }
 .fcu-net-node.fcu-dst circle { stroke: var(--done); stroke-width: 3; }
+
+/* Stage 9: cluster widgets */
+.fcu-replicas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: start; }
+.fcu-missing { color: var(--app-muted); font-style: italic; }
+.fcu-stale { color: var(--refuse); font-weight: 700; }
+.fcu-ticks { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 8px; }
+.fcu-tick { display: grid; justify-items: center; width: 24px; padding: 1px 0; border-radius: 4px; border: 1px solid var(--app-line); background: var(--app-panel); }
+.fcu-tick b { font: 700 12px var(--mono); color: var(--app-muted); }
+.fcu-tick small { font: 9px var(--mono); color: var(--app-muted); }
+.fcu-tick-heard b { color: var(--done); }
+.fcu-tick-dead { background: var(--app-sunk); }
+.fcu-tick-future { opacity: .35; }
+.fcu-tick-now { outline: 2px solid var(--check); }
+.fcu-tick-suspect { background: color-mix(in srgb, var(--refuse) 25%, var(--app-panel)); border-color: var(--refuse); }
+.fcu-replica-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.fcu-replica { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 8px; border: 1.5px solid var(--app-line-strong); background: var(--app-panel); }
+.fcu-replica b { font: 700 16px var(--mono); }
+.fcu-replica small, .fcu-replica span { font: 11.5px var(--mono); color: var(--app-muted); }
+.fcu-rep-written { background: color-mix(in srgb, var(--done) 18%, var(--app-panel)); }
+.fcu-rep-read { border-color: var(--data); }
+.fcu-rep-overlap { border-width: 3.5px; }
+.fcu-rep-cand { background: color-mix(in srgb, var(--check) 22%, var(--app-panel)); border-color: var(--check); }
+.fcu-ring-panel { display: grid; grid-template-columns: minmax(260px, 1.3fr) minmax(180px, 1fr); gap: 12px; align-items: start; }
+.fcu-ring { width: 100%; max-width: 420px; display: block; }
+.fcu-ring-line { fill: none; stroke: var(--app-line-strong); stroke-width: 2; }
+.fcu-k0 { --k: var(--app-chart-blue); } .fcu-k1 { --k: var(--app-chart-green); } .fcu-k2 { --k: var(--app-chart-purple); }
+.fcu-k3 { --k: var(--app-chart-teal); } .fcu-k4 { --k: var(--app-chart-orange); } .fcu-k5 { --k: var(--app-chart-red); }
+.fcu-ring-key { fill: var(--k); opacity: .8; }
+.fcu-ring-m circle { fill: var(--k); stroke: var(--app-panel); stroke-width: 2; }
+.fcu-ring-m.fcu-now circle { stroke: var(--check); stroke-width: 3.5; }
+.fcu-values td.fcu-k0, .fcu-values td.fcu-k1, .fcu-values td.fcu-k2, .fcu-values td.fcu-k3, .fcu-values td.fcu-k4, .fcu-values td.fcu-k5 { color: var(--k); font-weight: 700; }
+.fcu-ring-probe line { stroke: var(--check); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.fcu-ring-probe text { font: 600 12px var(--mono); fill: var(--app-text); }
+.fcu-commit { display: grid; gap: 6px; margin-bottom: 8px; }
+.fcu-commit-row { display: grid; grid-template-columns: 30px 110px 1fr 26px auto; align-items: center; gap: 8px; }
+.fcu-commit-row.fcu-crashed { opacity: .4; }
+.fcu-commit-bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; }
+.fcu-commit-bar i { height: 16px; border-radius: 3px; background: var(--app-sunk); border: 1px solid var(--app-line); }
+.fcu-commit-bar i.fcu-e-has { background: color-mix(in srgb, var(--data) 40%, var(--app-panel)); }
+.fcu-commit-bar i.fcu-e-commit { background: var(--done); }

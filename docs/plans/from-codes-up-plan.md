@@ -223,7 +223,7 @@ As built: 8.1 frames + weighted checksum (frameOk), 8.2 a seeded wire (makeWire,
 with call and naiveServe given). The widgets record the learner's wire answers and draw UML sequence
 diagrams from them. Reordering and the GET/PUT store were left out.
 
-### Stage 9: Large systems (outline)
+### Stage 9: Large systems (written, 9.1–9.6; the outline was)
 
 Question: how do many machines act as one service, when some are always failing? Built on stage 8's
 seeded wire and stage 7's log. 9.1 Replicas: one leader copies every write to followers; reads from a
@@ -235,7 +235,23 @@ what moving a machine does; consistent hashing · 9.6 Caching: a cache in front 
 measured, stale entries. Gate: a five-machine replicated log keeps every committed entry while any two
 machines crash.
 
-Later stages get lesson outlines when stage 9 is written.
+As built: 9.1 catchUp, 9.2 suspect (heartbeats given), 9.3 quorumRead (majority, quorumWrite given), 9.4
+requestVote (runElection given), 9.5 ringOwner (modOwner, makeRing, moved given; keys "id" + i × 7919 because
+sequential "user" keys cluster under the ×31 hash), 9.6 commitIndex. Caching was left out. Small seeds give
+tiny first draws under the 16807 generator: checks keep them (deterministic), widgets use large seeds.
+
+### Stage 10: Geometry and physics (outline)
+
+Question: how does a computer compute with space and motion? Built from numbers and functions only. 10.1
+Vectors: points and arrows as [x, y]; add, scale, length, dot product, stepped on a grid · 10.2 Transforms:
+rotation and scaling as 2 × 2 matrices, composed; a shape drawn under each · 10.3 Lines and hits: where a
+ray meets a segment (solving two equations), used to click a shape · 10.4 Motion: position, velocity,
+acceleration stepped in time (Euler), a thrown ball against the exact parabola; the step size error
+measured · 10.5 Collisions: a ball bouncing off walls and another ball, momentum before and after · 10.6
+Rasterising: filling a triangle pixel by pixel with edge functions. Gate: a small physics scene (balls,
+gravity, walls) stepped for 10 seconds keeps its energy within 1%.
+
+Later stages get lesson outlines when stage 10 is written.
 
 ## Status board
 
@@ -256,4 +272,5 @@ Later stages get lesson outlines when stage 9 is written.
 | Stage 6 · Operating systems, 6.1–6.6 (processes + cooperative turns, timer slices, TRAP system calls, protection faults, a block file system, gate: a kernel survives a spinner and a vandal) | done 2026-12-24; `steps/stage8.js`, `flows8.js` (a small kernel copy drives the traces), `widgets/OS.jsx` (one kernel widget in five modes running the learner's kernel turn by turn, plus a disk of coloured blocks with a directory and read stepping); end-to-end pass on 6.1 and 6.6 |
 | Stage 7 · Storage, 7.1–7.6 (rows in blocks + counted scan, first-key index, B+ tree lookup, crash points, write-ahead log + recovery, gate: a transfer survives every crash) | done 2026-12-25; `steps/stage9.js`, `flows9.js`, `widgets/Storage.jsx` (block grid with rows, index halving beside the table, tree drawn level by level with the lookup path, balance bars over crash points, log + recovery stepping, all-crash-points table); end-to-end pass on 7.1 and 7.6. Quiz options now show in a fixed shuffled order (`Lesson.jsx` orderOf): every answer had been the first option |
 | Stage 8 · Networks, 8.1–8.6 (frames + checksum, seeded lossy wire, stop-and-wait, BFS routing, go-back-N window, gate: exactly-once requests) | done 2026-12-25; `steps/stage10.js`, `flows10.js`, `widgets/Network.jsx` (bit-flip frame editor, draw-by-draw wire, UML sequence diagrams recorded from the learner's sendReliable and call, network graph with cuttable wires and a routing table, sliding-window strip with a trips chart); end-to-end pass on 8.1 and 8.6 |
-| Stage 9 · Large systems | next: outline in the Stage 9 section, then build |
+| Stage 9 · Large systems, 9.1–9.6 (log replication, heartbeats + timeouts, majority read/write, Raft-style votes, consistent hashing, gate: committed entries survive any two crashes) | done 2026-12-25; `steps/stage11.js`, `flows11.js`, `widgets/Cluster.jsx` (leader/follower logs with catch-up stepping and stale reads, heartbeat timeline with a timeout table, five-replica quorum picker, election stepper, hash ring with key dots and moved counts, commit bars with crash toggles); end-to-end pass on 9.1 and 9.6 |
+| Stage 10 · Geometry and physics | next: outline in the Stage 10 section, then build |

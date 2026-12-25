@@ -20,6 +20,7 @@ import { FLOWS7 } from './flows7.js'
 import { FLOWS8 } from './flows8.js'
 import { FLOWS9 } from './flows9.js'
 import { FLOWS10 } from './flows10.js'
+import { FLOWS11 } from './flows11.js'
 
 const show = v => JSON.stringify(v)
 const ELECTRIC = { volts: 12, coil: 40, perKm: 10, pull: 0.06 }
@@ -313,4 +314,4 @@ const chain = {
   },
 }
 
-export const FLOWS = { patterns, decode, braille, prefix, sounder, chain, ...FLOWS1, ...FLOWS2, ...FLOWS3, ...FLOWS4, ...FLOWS5, ...FLOWS6, ...FLOWS7, ...FLOWS8, ...FLOWS9, ...FLOWS10 }
+export const FLOWS = { patterns, decode, braille, prefix, sounder, chain, ...FLOWS1, ...FLOWS2, ...FLOWS3, ...FLOWS4, ...FLOWS5, ...FLOWS6, ...FLOWS7, ...FLOWS8, ...FLOWS9, ...FLOWS10, ...FLOWS11 }
