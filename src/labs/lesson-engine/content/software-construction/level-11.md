@@ -87,6 +87,8 @@ function processOrder(order) {
 }
 ```
 
+**What this shows:**
+
 ```text
 What changed — observable behaviour: NOTHING. Same inputs → same outputs.
 What changed — structure:
@@ -112,6 +114,8 @@ function calculateDiscountedPrice(originalPrice, discountPercent) {
 }
 ```
 
+**What this shows:**
+
 ```text
 calc(200, 15) → 170   (what does this mean?)
 calculateDiscountedPrice(200, 15) → 170   (a 15% discount on $200 = $170)
@@ -121,6 +125,20 @@ Renaming is the cheapest refactoring and has the highest return on investment.
 ```
 
 **CS lens:** Refactoring as a formalised discipline was named and systematised by Martin Fowler in "Refactoring: Improving the Design of Existing Code" (1999). Before that, developers rewrote code that was hard to understand — a high-risk activity that frequently introduced regressions. The key insight Fowler formalised is that refactoring is safe only when done in small, verified steps: make one change, run the tests, verify nothing broke, then make the next change. The discipline is the step size. Small steps mean any regression is immediately visible and immediately reversible.
+
+```check
+What makes a change a refactoring?
+- [x] The structure changes and the behaviour does not: every input gives the same result as before :: That is why tests come first: they prove the behaviour stayed.
+- [ ] It makes the code shorter :: Shorter is common, not required.
+- [ ] It fixes a bug :: A bug fix changes behaviour; do it as a separate step.
+```
+
+```check
+You want to refactor a function that has no tests. What first?
+- [ ] Refactor carefully and test by hand afterwards :: You'd have nothing to compare with.
+- [x] Write tests that record what it does now (even odd results), then refactor until they pass again :: Characterisation tests pin today's behaviour.
+- [ ] Rewrite it from scratch :: A rewrite loses behaviour nobody wrote down.
+```
 
 ## The refactoring discipline
 
@@ -157,6 +175,14 @@ The distinction matters in practice:
 
 Refactor this function by extracting the discount logic into a separate, named function. The output of `applyDiscounts(cart)` must not change.
 
+```hint
+Move the `if / else if` that sets `price` into `discountedPrice`, returning the price instead of assigning it.
+---
+Gold electronics × 0.85, silver electronics × 0.92, everything else unchanged.
+---
+The loop becomes `total += discountedPrice(item, cart.membershipLevel) * item.quantity`.
+```
+
 ```challenge
 function applyDiscounts(cart) {
   let total = 0
@@ -188,4 +214,65 @@ assert Math.abs(applyDiscounts(cart3) - 300) < 0.01
 assert Math.abs(discountedPrice({ price: 100, category: 'electronics' }, 'gold')   - 85) < 0.01
 assert Math.abs(discountedPrice({ price: 100, category: 'electronics' }, 'silver') - 92) < 0.01
 assert Math.abs(discountedPrice({ price: 100, category: 'clothing'    }, 'gold')   - 100) < 0.01
+```
+
+## Challenge: extract_and_name
+
+`summarise(orders)` works, but one loop does three jobs. Refactor it into named pieces **without changing its result**, and expose the pieces, which the tests call directly:
+
+- `orderRevenue(order)`: the sum of `price × qty` over its lines;
+- `topCustomer(orders)`: the customer with the most revenue in total (on a tie, the one who reaches that total first in the list order); `null` for no orders;
+- `summarise(orders)`: `{ count, revenue, topCustomer }`, revenue rounded to cents, built from the two pieces.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Start from the inner loop: it is `orderRevenue`.
+---
+`topCustomer`: add up revenue per customer in a `Map` (insertion order follows the list), then keep the first with the highest total.
+---
+`summarise` becomes three lines.
+```
+
+```challenge javascript
+function summarise(orders) {
+  let revenue = 0, best = null, bestTotal = -1
+  const totals = {}
+  for (const o of orders) {
+    let r = 0
+    for (const l of o.lines) r += l.price * l.qty
+    revenue += r
+    totals[o.customer] = (totals[o.customer] || 0) + r
+  }
+  for (const c in totals) if (totals[c] > bestTotal) { best = c; bestTotal = totals[c] }
+  return { count: orders.length, revenue: Math.round(revenue * 100) / 100, topCustomer: best }
+}
+```
+
+```test
+const orders = [{ customer: 'ana', lines: [{ price: 10, qty: 2 }] }, { customer: 'bo', lines: [{ price: 5, qty: 1 }, { price: 7.5, qty: 2 }] }, { customer: 'ana', lines: [{ price: 1.1, qty: 3 }] }]
+assert orderRevenue(orders[1]) === 20 && orderRevenue({ customer: 'x', lines: [] }) === 0
+assert topCustomer(orders) === 'ana' && topCustomer([]) === null
+assert topCustomer([{ customer: 'zed', lines: [{ price: 5, qty: 1 }] }, { customer: 'amy', lines: [{ price: 5, qty: 1 }] }]) === 'zed' && topCustomer([{ customer: 'bo', lines: [{ price: 15, qty: 1 }] }, { customer: 'ana', lines: [{ price: 10, qty: 1 }] }, { customer: 'ana', lines: [{ price: 10, qty: 1 }] }]) === 'ana'
+assert JSON.stringify(summarise(orders)) === '{"count":3,"revenue":43.3,"topCustomer":"ana"}'
+assert JSON.stringify(summarise([])) === '{"count":0,"revenue":0,"topCustomer":null}'
+```
+
+```solution
+function orderRevenue(order) {
+  return order.lines.reduce((sum, line) => sum + line.price * line.qty, 0)
+}
+
+function topCustomer(orders) {
+  const totals = new Map()
+  for (const order of orders) totals.set(order.customer, (totals.get(order.customer) ?? 0) + orderRevenue(order))
+  let best = null, bestTotal = -Infinity
+  for (const [customer, total] of totals) if (total > bestTotal) { best = customer; bestTotal = total }
+  return best
+}
+
+function summarise(orders) {
+  const revenue = orders.reduce((sum, order) => sum + orderRevenue(order), 0)
+  return { count: orders.length, revenue: Math.round(revenue * 100) / 100, topCustomer: topCustomer(orders) }
+}
 ```

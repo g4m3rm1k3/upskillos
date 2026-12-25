@@ -46,6 +46,8 @@ class UserService {
 }
 ```
 
+**What this shows:**
+
 ```text
 HIGH COUPLING consequences:
   Changing from PostgreSQL to MongoDB? Rewrite UserService.
@@ -59,6 +61,20 @@ LOW COUPLING consequences:
 
 Coupling is the number of things a module must know to do its job.
 Reduce what it must know.
+```
+
+```check
+Module A reads `globals.currentUser`, which module B sets. What kind of coupling is that, and why does it hurt?
+- [x] Global (common) coupling: A depends on B having run first, and nothing in A's signature says so :: Pass the user in as a parameter and the dependency becomes visible.
+- [ ] Data coupling, the mildest kind :: Data coupling is passing values as parameters; a shared global is far stronger.
+- [ ] No coupling: they never call each other :: They are coupled through the shared variable.
+```
+
+```check
+A `utils.js` file holds date formatting, password hashing and an HTTP retry helper. What is wrong?
+- [ ] Nothing: helpers have to live somewhere :: They should live with what they belong to.
+- [x] Low cohesion: three unrelated jobs share a file, so a change to one drags the others into every review and import :: Group code by what changes together: dates, security, networking.
+- [ ] It is too short :: Size isn't the measure; relatedness is.
 ```
 
 ## Types of coupling (worst to best)
@@ -113,6 +129,8 @@ export function validateCreditCard(number) { ... }
 // When payment validation rules change, only payment-validation.js changes.
 ```
 
+**What this shows:**
+
 ```text
 Signs of LOW cohesion:
   → The module is named "utils", "helpers", "common", "misc"
@@ -140,48 +158,104 @@ Signs of HIGH cohesion:
 
 ## Challenge: identify_coupling
 
-Analyse this code and identify the coupling issues.
+`processPayment` above is coupled to a global user, the database and Stripe. Rewrite it so it **receives** what it needs and knows nothing about where those come from:
 
-```challenge
-// payment-processor.js — read it; it is shown as a comment, so it is not run.
-/*
-import db from './database.js'
-import { currentUser } from './globals.js'
-import Stripe from 'stripe'
+`processPayment(orderId, amount, { user, orders, payments })`
 
-export async function processPayment(orderId, amount) {
-  // Reads from global state
-  if (!currentUser.hasPaymentMethod) return false
+1. if `user.hasPaymentMethod` is false, return `false` and touch nothing else;
+2. `orders.find(orderId)` returns the order, or `null`: then throw an `Error` whose message contains the id;
+3. charge `payments.charge(cents)`, where `cents` is `amount` in whole cents (`Math.round(amount * 100)`); it returns a charge id;
+4. only after a successful charge, `orders.markPaid(orderId)`;
+5. return the charge id.
 
-  // Reaches into database directly
-  const order = await db.query(`SELECT * FROM orders WHERE id = ${orderId}`)
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-  // Creates infrastructure dependency directly
-  const stripe = new Stripe(process.env.STRIPE_KEY)
-  const charge = await stripe.charges.create({ amount: amount * 100 })
+```hint
+Each line of the old function becomes a call on one of the three parameters.
+---
+Order matters: check the user, find the order, charge, then mark paid. A charge that throws must stop before `markPaid`.
+---
+`if (!order) throw new Error('order ' + orderId + ' not found')`.
+```
 
-  // Updates database directly
-  await db.query(`UPDATE orders SET paid = true WHERE id = ${orderId}`)
-
-  return charge.id
-}
-*/
-
-const couplingIssues = {
-  // Name the THREE coupling problems in processPayment and what type each is
-  issue1: '',   // e.g. "reads currentUser from global state — global coupling"
-  issue2: '',
-  issue3: '',
-  // What would make this function easier to test?
-  testFix: '',
+```challenge javascript
+function processPayment(orderId, amount, { user, orders, payments }) {
 }
 ```
 
 ```test
-assert couplingIssues.issue1 !== '' && couplingIssues.issue2 !== '' && couplingIssues.issue3 !== ''
-const all = Object.values(couplingIssues).join(' ').toLowerCase()
-assert all.includes('global') || all.includes('currentuser')
-assert all.includes('database') || all.includes('db') || all.includes('sql')
-assert all.includes('stripe') || all.includes('payment') || all.includes('infrastructure') || all.includes('direct')
-assert couplingIssues.testFix.length > 15
+const calls = [], orders = { find: id => (id === 7 ? { id: 7 } : null), markPaid: id => calls.push('paid ' + id) }, payments = { charge: cents => { calls.push('charge ' + cents); return 'ch_7' } }
+assert processPayment(7, 19.99, { user: { hasPaymentMethod: true }, orders, payments }) === 'ch_7' && JSON.stringify(calls) === '["charge 1999","paid 7"]'
+calls.length = 0
+assert processPayment(7, 5, { user: { hasPaymentMethod: false }, orders, payments }) === false && calls.length === 0
+let message = ''; try { processPayment(8, 5, { user: { hasPaymentMethod: true }, orders, payments }) } catch (e) { message = e.message }
+assert /\b8\b/.test(message) && calls.length === 0
+let declined = false; try { processPayment(7, 5, { user: { hasPaymentMethod: true }, orders, payments: { charge: () => { throw new Error('declined') } } }) } catch (e) { declined = e.message === 'declined' }
+assert declined && calls.length === 0
+```
+
+```solution
+function processPayment(orderId, amount, { user, orders, payments }) {
+  if (!user.hasPaymentMethod) return false
+  const order = orders.find(orderId)
+  if (!order) throw new Error('order ' + orderId + ' not found')
+  const chargeId = payments.charge(Math.round(amount * 100))
+  orders.markPaid(orderId)
+  return chargeId
+}
+```
+
+## Challenge: measure_coupling
+
+Coupling can be measured. For each module, count:
+
+- **fan-out**: how many other modules it imports;
+- **fan-in**: how many other modules import it;
+- **instability** = fan-out ÷ (fan-in + fan-out), from 0 (everything depends on it, it depends on nothing: hard to change) to 1 (nothing depends on it: easy to change). A module with no imports in or out has instability 0.
+
+`couplingReport(imports)` gets an object `module → array of modules it imports` and returns one `{ module, fanIn, fanOut, instability }` per module named anywhere (as a key or as an import), instability rounded to 2 decimals, sorted from **most** stable (lowest) to least; equal instability in alphabetical order. Count each import once, even if listed twice.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Collect every name first: the keys and everything they import.
+---
+Use a `Set` per module for what it imports, so duplicates count once; fan-in is how many of those sets contain the module.
+---
+`Math.round(x * 100) / 100`; sort with `a.instability - b.instability || a.module.localeCompare(b.module)`.
+```
+
+```challenge javascript
+function couplingReport(imports) {
+  return []
+}
+```
+
+```test
+const report = couplingReport({ app: ['orders', 'users'], orders: ['db', 'users'], users: ['db'] })
+assert JSON.stringify(report.map(r => r.module)) === '["db","users","orders","app"]'
+assert JSON.stringify(report[1]) === '{"module":"users","fanIn":2,"fanOut":1,"instability":0.33}'
+assert JSON.stringify(report[0]) === '{"module":"db","fanIn":2,"fanOut":0,"instability":0}' && report[3].instability === 1
+assert JSON.stringify(couplingReport({ a: ['b', 'b'], c: [] })) === '[{"module":"b","fanIn":1,"fanOut":0,"instability":0},{"module":"c","fanIn":0,"fanOut":0,"instability":0},{"module":"a","fanIn":0,"fanOut":1,"instability":1}]'
+assert JSON.stringify(couplingReport({})) === '[]'
+```
+
+```solution
+function couplingReport(imports) {
+  const uses = new Map()
+  for (const [module, list] of Object.entries(imports)) {
+    if (!uses.has(module)) uses.set(module, new Set())
+    for (const other of list) {
+      uses.get(module).add(other)
+      if (!uses.has(other)) uses.set(other, new Set())
+    }
+  }
+  const report = [...uses.keys()].map(module => {
+    const fanOut = uses.get(module).size
+    const fanIn = [...uses.values()].filter(set => set.has(module)).length
+    const instability = fanIn + fanOut === 0 ? 0 : Math.round(fanOut / (fanIn + fanOut) * 100) / 100
+    return { module, fanIn, fanOut, instability }
+  })
+  return report.sort((a, b) => a.instability - b.instability || a.module.localeCompare(b.module))
+}
 ```

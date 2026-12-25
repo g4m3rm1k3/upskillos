@@ -393,7 +393,7 @@ The plan is [docs/plans/lesson-engine-overhaul-plan.md](../plans/lesson-engine-o
       - Browser check 18/18, plus level 0 and level 6 again after their changes.
       - Wrong-answer probe: 38 cases, all fail. This includes a basename-only import match (a hidden test was added for it) and badges without the tint.
       - pageGrader + corpus 7517; tsc clean; scorecard 201 (How to Contribute 8/8, 100% graded on behaviour).
-  - [ ] D7d Software Construction (split: 15 levels with one challenge each)
+  - [x] D7d Software Construction (split: 15 levels with one challenge each). **Done 2026-12-25:** all 15 levels at the bar, 30 challenges, 100% graded on behaviour.
     - [x] D7d-1 levels 0-7. **Done 2026-12-25.** Every level now has 2 challenges graded by running them, plus 2 quick checks (16 in all). The four keyword challenges (L0, L1, L3, L4) are now code; their titles are kept.
       - **New and rewritten challenges:**
         - L0: pull pricing out as a pure `orderTotal`; `processOrder` with injected `charge`/`notify`, where a declined card sends no email.
@@ -415,7 +415,26 @@ The plan is [docs/plans/lesson-engine-overhaul-plan.md](../plans/lesson-engine-o
         - Browser check 17/17 (16 challenges + 1 output).
         - Wrong-answer probe: 24 cases, all fail.
         - Corpus 7530; scorecard 209 (Software Construction levels 0-7 all at the bar).
-    - [ ] D7d-2 levels 8-14
+    - [x] D7d-2 levels 8-14. **Done 2026-12-25.** Each level has 2 challenges graded by running them, plus 2 quick checks.
+      - **New and rewritten challenges:**
+        - L8: `processPayment` with its dependencies passed in (marks paid only after the charge works); `couplingReport` (fan-in/fan-out/instability).
+        - L9: `createReminderService` with an injected clock.
+        - L10: `organise` into feature folders; `boundaryViolations`.
+        - L11: `extract_and_name` (orderRevenue/topCustomer/summarise).
+        - L12: write checks that catch 7 buggy `cartTotal` versions.
+        - L13: `withCache`, a wrapper that never caches failures.
+        - L14: `createPricing`, with pluggable rules.
+      - **Existing challenges:**
+        - They got hints and exact tests: the invoice URL and the upload spy; `formatAsText` must equal the old `generateReport`; the CSV is compared exactly.
+        - L10's keyword challenge is now code.
+      - **Bug fixed:** L9's `inject_dependencies` used Node's `Buffer`, so it failed for every learner in the browser. It now uses a string.
+      - **Examples:**
+        - 14 commentary blocks are labelled **What this shows:**.
+        - Their concrete claims were checked: calc/calculateDiscountedPrice 170; calculateShippingCost 9/10/0.
+      - **Verified:**
+        - Browser check of the whole course 31/31.
+        - Wrong-answer probe: 20 cases, all fail. Two passed at first (picking the top customer by single order; caching by first argument only), so hidden tests were added.
+        - Corpus 7558; scorecard 216 (Software Construction 15/15).
   - [ ] D7e CS Foundations
   - [ ] D7f Debugging Fundamentals
   - [ ] D7g The small concept courses (Functional Programming, Browser APIs, DevOps, Clean Code, OOP Design, Testing, Async, Performance, Frontend Engineering, Web Security, REST APIs, Software Architecture)

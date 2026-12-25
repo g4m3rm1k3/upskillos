@@ -39,6 +39,8 @@ function calculateShippingCost(weightKg, ratePerKg, isPeakHour) {
 }
 ```
 
+**What this shows:**
+
 ```text
 calculateShippingCost(5, 2.00, false)   → 9.00   (5kg × $2 × 0.9 off-peak)
 calculateShippingCost(5, 2.00, true)    → 10.00  (5kg × $2 × 1.0 peak)
@@ -78,6 +80,8 @@ function testFormatCurrency() {
 }
 ```
 
+**What this shows:**
+
 ```text
 What these tests cover:
   Happy path: standard dollar amounts
@@ -93,6 +97,20 @@ If the assertion fails, the test tells you exactly what failed and what it expec
 ```
 
 **CS lens:** The practice of writing tests that are fast, isolated, and fully deterministic is called **unit testing**. The "unit" is the smallest testable piece of logic — typically a single function. Unit tests run in milliseconds and can be run thousands of times per development session. They contrast with integration tests (which test multiple units working together, including databases and APIs) and end-to-end tests (which test a complete user workflow through the UI). The testing pyramid says: many unit tests, fewer integration tests, very few end-to-end tests. Unit tests are cheap because they have no infrastructure dependencies.
+
+```check
+Which test is most likely to find a bug in `cartTotal`?
+- [ ] `cartTotal([{ price: 10, quantity: 1 }]) === 10` again with other round numbers :: Easy cases repeat what the code obviously does.
+- [x] An empty cart, an unknown code, and a price like 9.99 × 3 that exposes floating-point rounding :: Bugs live at the edges.
+- [ ] A cart with a million items :: Size is a performance question, not a correctness one here.
+```
+
+```check
+A test fails after your change. What does that tell you?
+- [x] Something you changed altered behaviour the test pinned down; read which input and what came back :: A failing test is information, not an obstacle.
+- [ ] The test is wrong and should be deleted :: Only after you're sure the new behaviour is intended.
+- [ ] Nothing until all tests fail :: One failure is enough to look.
+```
 
 ## Testing edge cases
 
@@ -127,6 +145,8 @@ function testFindMostExpensive() {
 }
 ```
 
+**What this shows:**
+
 ```text
 Test coverage guide — for any function, ask:
   What is the expected happy-path output?           → test it
@@ -153,6 +173,14 @@ If you can answer all of these questions with passing tests, the function is wel
 
 Write the function and tests for a cart total calculator. The function `cartTotal(items, discountCode)` sums item prices, applies a discount if the code is valid (`'SAVE10'` = 10% off, `'SAVE20'` = 20% off), and returns the total rounded to 2 decimal places.
 
+```hint
+Sum first: `items.reduce((s, i) => s + i.price * i.quantity, 0)`.
+---
+Look the code up: `DISCOUNT_CODES[discountCode] ?? 0` gives 0 for unknown codes.
+---
+Round last: `Math.round(total * (1 - rate) * 100) / 100`.
+```
+
 ```challenge
 const DISCOUNT_CODES = { 'SAVE10': 0.10, 'SAVE20': 0.20 }
 
@@ -169,4 +197,48 @@ assert cartTotal([{ price: 100, quantity: 1 }], 'SAVE10') === 90 && cartTotal([{
 assert cartTotal([{ price: 100, quantity: 1 }], 'BOGUS') === 100
 assert cartTotal([]) === 0
 assert cartTotal([{ price: 9.99, quantity: 3 }]) === 29.97
+```
+
+## Challenge: tests_that_catch_bugs
+
+Now write the tests. Fill `checks` with functions: each receives an implementation of `cartTotal(items, discountCode)` (the function from the previous challenge) and returns `true` when it behaves correctly.
+
+The grader runs your checks on a correct `cartTotal` (every check must pass) and on several buggy versions you can't see: no rounding, a discount applied to unknown codes, `SAVE10` taking 10 instead of 10%, quantity ignored, crashing on an empty cart, discount applied twice… Each buggy version must fail at least one of your checks.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A check: `f => f([{ price: 10, quantity: 2 }]) === 20` (this one catches "quantity ignored").
+---
+Cover each rule: both codes (at more than one price: 10% of 100 and 10 off 100 look the same), an unknown code, no code, an empty cart.
+---
+Rounding needs a price that doesn't add up neatly: `f([{ price: 0.1, quantity: 3 }]) === 0.3`.
+```
+
+```challenge javascript
+const checks = [
+  // f => ...,
+]
+```
+
+```test
+const codes = { SAVE10: 0.1, SAVE20: 0.2 }, good = (items, code = null) => Math.round(items.reduce((s, i) => s + i.price * i.quantity, 0) * (1 - (codes[code] ?? 0)) * 100) / 100
+const passes = (check, f) => { try { return check(f) === true } catch (e) { return false } }
+assert Array.isArray(checks) && checks.length >= 3 && checks.every(check => passes(check, good))
+assert checks.some(c => !passes(c, (items, code = null) => items.reduce((s, i) => s + i.price * i.quantity, 0) * (1 - (codes[code] ?? 0)))) && checks.some(c => !passes(c, (items, code = null) => Math.round(items.reduce((s, i) => s + i.price * i.quantity, 0) * (code ? 0.9 : 1) * 100) / 100))
+assert checks.some(c => !passes(c, (items, code = null) => { const t = items.reduce((s, i) => s + i.price * i.quantity, 0); return Math.round((code === 'SAVE10' ? t - 10 : t * (1 - (codes[code] ?? 0))) * 100) / 100 })) && checks.some(c => !passes(c, (items, code = null) => Math.round(items.reduce((s, i) => s + i.price, 0) * (1 - (codes[code] ?? 0)) * 100) / 100))
+assert checks.some(c => !passes(c, (items, code = null) => { if (!items.length) throw new Error('empty'); return good(items, code) })) && checks.some(c => !passes(c, (items, code = null) => Math.round(items.reduce((s, i) => s + i.price * i.quantity, 0) * (1 - (codes[code] ?? 0)) ** 2 * 100) / 100))
+assert checks.some(c => !passes(c, (items, code = null) => good(items, code === 'SAVE20' ? 'SAVE10' : code)))
+```
+
+```solution
+const checks = [
+  f => f([{ price: 10, quantity: 2 }, { price: 5, quantity: 1 }]) === 25,
+  f => f([{ price: 100, quantity: 1 }], 'SAVE10') === 90,
+  f => f([{ price: 50, quantity: 1 }], 'SAVE10') === 45,
+  f => f([{ price: 100, quantity: 1 }], 'SAVE20') === 80,
+  f => f([{ price: 100, quantity: 1 }], 'BOGUS') === 100,
+  f => f([]) === 0,
+  f => f([{ price: 0.1, quantity: 3 }]) === 0.3,
+]
 ```

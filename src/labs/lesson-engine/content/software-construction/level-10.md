@@ -97,6 +97,8 @@ import { getUser } from '../users/index.js'   // CORRECT: uses the public API
 // import { findUserInDatabase } from '../users/users-db.js'   // WRONG: bypasses the boundary
 ```
 
+**What this shows:**
+
 ```text
 Why boundaries matter:
 
@@ -114,6 +116,20 @@ Everything else is an implementation detail.
 ```
 
 **CS lens:** The pattern of `index.js` as the public interface is an implementation of the **information hiding** principle that David Parnas articulated in 1972: "Every module must hide from all other modules the design decision it is most likely to have to change." The decision to use PostgreSQL for users, or to cache users in Redis, or to validate users with Zod — all of these are hidden behind the users module's public API. Other modules are insulated from those decisions.
+
+```check
+Adding a "discount codes" feature to a project organised by technical role (`controllers/`, `services/`, `models/`) touches how many folders?
+- [x] Every one of them: the feature is spread across the layers :: Organised by feature, the change lives in one `discounts/` folder.
+- [ ] One :: That is the feature-organised layout's advantage.
+- [ ] None: features don't need folders :: Every file lives somewhere; the question is what sits together.
+```
+
+```check
+`orders/order-service.js` imports `users/user-model.js` directly. Why do feature-organised projects discourage that?
+- [ ] Imports between folders are slow :: Speed isn't the concern.
+- [x] It bypasses `users/index.js`, the folder's public API, so the users feature can no longer change its insides freely :: Cross-feature imports should go through the other feature's index.
+- [ ] Orders should never use users :: They may; only through the public API.
+```
 
 ## Shared code: the shared/ directory
 
@@ -146,32 +162,89 @@ Not when you predict they might.
 
 ## Challenge: reorganise_project
 
-Given this flat project, describe the correct feature-organised structure by filling in which file belongs in which directory.
+Write the rule that sorts a flat project into feature folders. `organise(files)` gets file names and returns an object of folder → sorted file names:
 
-```challenge
-// Current flat structure:
-// user-controller.js, user-service.js, user-model.js
-// order-controller.js, order-service.js, order-model.js
-// email-utils.js, date-utils.js
+- `<feature>-<role>.js` where role is `controller`, `service` or `model` goes to `<feature>/`;
+- `<anything>-utils.js` goes to `shared/`;
+- anything else goes to `misc/`.
 
-const reorganised = {
-  // List the files that belong in each directory (use the original filename, e.g. 'user-service.js')
-  'users/': [],
-  'orders/': [],
-  'shared/': [],
+Only folders with files appear. Folder names end with `/`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Match each name with `/^(.+)-(controller|service|model)\.js$/`.
+---
+`name.endsWith('-utils.js')` sends it to `shared/`.
+---
+Push into `(folders[dir] ??= [])`, then sort each list.
+```
+
+```challenge javascript
+function organise(files) {
+  return {}
 }
-
-// Which file is the public API (index.js equivalent) barrel file for users/?
-const usersPublicApiFile = ''   // e.g. 'users/index.js'
-
-// What should users/index.js export from users-service.js?
-const usersExports = []   // array of function name strings, e.g. ['getUser', 'createUser']
 ```
 
 ```test
-assert reorganised['users/'].includes('user-controller.js') && reorganised['users/'].includes('user-service.js') && reorganised['users/'].includes('user-model.js')
-assert reorganised['orders/'].includes('order-controller.js') && reorganised['orders/'].includes('order-service.js') && reorganised['orders/'].includes('order-model.js')
-assert reorganised['shared/'].includes('email-utils.js') && reorganised['shared/'].includes('date-utils.js')
-assert usersPublicApiFile.includes('users') && usersPublicApiFile.includes('index')
-assert Array.isArray(usersExports) && usersExports.length > 0
+const result = organise(['user-service.js', 'order-model.js', 'user-controller.js', 'date-utils.js', 'user-model.js', 'order-service.js', 'email-utils.js'])
+assert JSON.stringify(result['user/']) === '["user-controller.js","user-model.js","user-service.js"]'
+assert JSON.stringify(result['order/']) === '["order-model.js","order-service.js"]' && JSON.stringify(result['shared/']) === '["date-utils.js","email-utils.js"]'
+assert JSON.stringify(Object.keys(result).sort()) === '["order/","shared/","user/"]'
+assert JSON.stringify(organise(['main.js', 'gift-card-service.js', 'readme.md'])) === '{"misc/":["main.js","readme.md"],"gift-card/":["gift-card-service.js"]}'
+assert JSON.stringify(organise([])) === '{}' && JSON.stringify(organise(['user-helper.js'])) === '{"misc/":["user-helper.js"]}'
+```
+
+```solution
+function organise(files) {
+  const folders = {}
+  for (const name of files) {
+    const match = name.match(/^(.+)-(controller|service|model)\.js$/)
+    const dir = match ? match[1] + '/' : name.endsWith('-utils.js') ? 'shared/' : 'misc/'
+    ;(folders[dir] ??= []).push(name)
+  }
+  for (const dir in folders) folders[dir].sort()
+  return folders
+}
+```
+
+## Challenge: check_boundaries
+
+Enforce the boundary rule with a check, as a lint rule or a test would. `boundaryViolations(imports)` gets `[from, to]` path pairs (like `'orders/order-service.js'`) and returns the pairs that break the rule, in the order given:
+
+- an import inside the same feature folder is fine;
+- anything may import from `shared/`;
+- an import into **another** feature is fine only if it targets that feature's `index.js`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+The feature is the first part of the path: `path.split('/')[0]`.
+---
+Allowed when the features are equal, when the target's feature is `shared`, or when the target is exactly `<feature>/index.js`.
+---
+`imports.filter(([from, to]) => !allowed(from, to))`.
+```
+
+```challenge javascript
+function boundaryViolations(imports) {
+  return []
+}
+```
+
+```test
+assert JSON.stringify(boundaryViolations([['orders/order-service.js', 'users/user-model.js']])) === '[["orders/order-service.js","users/user-model.js"]]'
+assert JSON.stringify(boundaryViolations([['orders/order-service.js', 'users/index.js'], ['orders/a.js', 'orders/b.js'], ['users/x.js', 'shared/date-utils.js']])) === '[]'
+assert JSON.stringify(boundaryViolations([['a/x.js', 'b/deep/index.js'], ['a/x.js', 'b/index.js'], ['shared/s.js', 'a/a-model.js']])) === '[["a/x.js","b/deep/index.js"],["shared/s.js","a/a-model.js"]]'
+assert JSON.stringify(boundaryViolations([['users/index.js', 'users/user-service.js'], ['user/x.js', 'users/index.js']])) === '[]'
+assert JSON.stringify(boundaryViolations([['users/u.js', 'usersx/index.js'], ['users/u.js', 'usersx/private.js']])) === '[["users/u.js","usersx/private.js"]]'
+```
+
+```solution
+function boundaryViolations(imports) {
+  const feature = path => path.split('/')[0]
+  const allowed = (from, to) =>
+    feature(from) === feature(to) || feature(to) === 'shared' || to === feature(to) + '/index.js'
+  return imports.filter(([from, to]) => !allowed(from, to))
+}
 ```
