@@ -22,6 +22,7 @@
 .fcu-lab button.fcu-primary:hover:not(:disabled) { filter: brightness(1.08); }
 .fcu-lab button.fcu-danger { border-color: var(--refuse); color: var(--refuse); font-weight: 600; }
 .fcu-lab :focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.fcu-lab .fcu-primary:focus-visible { outline-color: var(--app-text); }
 .fcu-lab input:not([type]), .fcu-lab input[type=text], .fcu-lab textarea { background: var(--app-sunk); border: 1px solid var(--app-line-strong); border-radius: 7px; padding: 5px 9px; }
 .fcu-lab textarea { width: 100%; resize: vertical; }
 .fcu-lab code, .fcu-lab pre, .fcu-lab kbd { font-family: var(--mono); }
