@@ -252,10 +252,10 @@ function toSigned(value, width) {
 }`,
     },
     checks: [
-      { call: 'invert(5, 4)', expect: 10, message: '0101 → 1010.' },
+      { call: 'invert(5, 4)', expect: 10, message: 'Inverting 4 bits of 5 (0101) flips each one: 1010, which is 10.' },
       { call: 'negate(1, 8)', expect: 255, message: '−1 is 255 in 8 bits.' },
       { call: 'add(7, negate(7, 8), 8)', expect: 0, message: 'x + (−x) wraps to 0.' },
-      { call: 'subtract(10, 3, 8)', expect: 7, message: '10 − 3.' },
+      { call: 'subtract(10, 3, 8)', expect: 7, message: '10 − 3 = 7: add 10 to the negation of 3 (its two\'s complement), keeping 8 bits.' },
       { call: 'subtract(3, 10, 8)', expect: 249, message: '3 − 10 is 249, which is −7 read as signed.' },
       { call: 'alu("sub", 3, 3, 8)', expect: { value: 0, zero: true, negative: false }, message: 'Equal numbers: the zero flag.' },
       { call: 'alu("sub", 3, 4, 8).negative', expect: true, message: '3 − 4 is negative: the top bit is live.' },

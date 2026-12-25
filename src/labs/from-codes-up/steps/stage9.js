@@ -241,7 +241,7 @@ function treeFind(disk, root, key) {
     checks: [
       { call: TR(1000, 16, 777), expect: [7770, 4], message: 'Fan-out 16: root, inner, leaf, data.' },
       { call: TR(1000, 4, 777), expect: [7770, 6], message: 'Fan-out 4: a deeper tree, still 6 reads.' },
-      { call: TR(1000, 4, 1000), expect: [10000, 6], message: 'The last key.' },
+      { call: TR(1000, 4, 1000), expect: [10000, 6], message: 'The last key, 10000, is found, still in 6 block reads.' },
       { call: TR(1000, 16, 0), expect: [null, 1], message: 'Below every key: stopped at the root.' },
       { call: TR(4, 4, 3), expect: [30, 2], message: 'A tiny table: the root is the only leaf.' },
     ],

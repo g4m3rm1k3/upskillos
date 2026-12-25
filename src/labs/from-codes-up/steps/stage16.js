@@ -130,7 +130,7 @@ function stdDev(xs) {
     },
     checks: [
       { call: 'stdDev([2, 4, 4, 4, 5, 5, 7, 9])', expect: 2, message: 'The worked example.' },
-      { call: 'stdDev([7, 7, 7])', expect: 0, message: 'No spread.' },
+      { call: 'stdDev([7, 7, 7])', expect: 0, message: 'All values equal the mean: the standard deviation is 0.' },
       { call: `report(benchmark(mergeSort, ${RAND64}, ${S30}))`, expect: { mean: 304.67, sd: 4.28, min: 297, max: 314 }, message: 'Merge sort on random lists: steady.' },
       { call: `report(benchmark(insertionSort, ${RAND64}, ${S30}))`, expect: { mean: 1008.13, sd: 110.04, min: 828, max: 1215 }, message: 'Insertion sort: three times the cost, and it swings.' },
     ],
@@ -347,7 +347,7 @@ function synthesize(examples, rounds) {
       { call: 'showExpr(synthesize([[1, 2], [2, 5], [3, 10]], 2))', expect: '(1 + (x * x))', message: '1 + x × x, found.' },
       { call: 'showExpr(synthesize([[0, 1], [1, 3], [2, 5]], 2))', expect: '(x + (x + 1))', message: 'x + (x + 1): 2x + 1, built another way.' },
       { call: 'synthesize([[1, 2], [2, 4]], 0)', expect: null, message: 'Leaves only: nothing gives 2 then 4.' },
-      { call: 'showExpr(synthesize([[1, 1], [2, 8], [3, 27]], 2))', expect: '(x * (x * x))', message: 'x cubed.' },
+      { call: 'showExpr(synthesize([[1, 1], [2, 8], [3, 27]], 2))', expect: '(x * (x * x))', message: 'The cubes 1, 8, 27 are x × x × x: "(x * (x * x))".' },
     ],
     tryIt: ['grow(LEAVES).length', 'showExpr(synthesize([[1, 0], [2, 3], [3, 8]], 2))'],
     quiz: [
@@ -402,7 +402,7 @@ function skipMergeSort(list, count) {
 }`,
     },
     checks: [
-      { call: 'skipMergeSort([5, 3, 9, 1, 1, 7], { compares: 0 })', expect: [1, 1, 3, 5, 7, 9], message: 'It sorts.' },
+      { call: 'skipMergeSort([5, 3, 9, 1, 1, 7], { compares: 0 })', expect: [1, 1, 3, 5, 7, 9], message: 'It must still sort: the same numbers in increasing order.' },
       { call: 'comparesFor(skipMergeSort, [1, 2, 3, 4, 5, 6, 7, 8])', expect: 7, message: 'Already sorted: one check per join, 7 in all.' },
       { call: `(m => m(skipMergeSort) < m(mergeSort) && m(skipMergeSort) < m(insertionSort))(s => mean(benchmark(s, mixedList, ${S100})))`, expect: true, message: 'Mixed workload: fewer than both parents on average.' },
       { call: `permutationTest(benchmark(skipMergeSort, mixedList, ${S100}), benchmark(mergeSort, mixedList, ${S100}), 1, 1000) < 0.01`, expect: true, message: 'The gain over merge sort is not chance: p < 0.01.' },

@@ -70,7 +70,7 @@ function todoReducer(state, ev) {
 }`,
     },
     checks: [
-      { call: TWO_ITEMS, expect: { items: [{ id: 1, text: 'milk', done: false }, { id: 2, text: 'bread', done: false }], nextId: 3 }, message: 'Two adds.' },
+      { call: TWO_ITEMS, expect: { items: [{ id: 1, text: 'milk', done: false }, { id: 2, text: 'bread', done: false }], nextId: 3 }, message: 'Two adds: ids 1 and 2, neither done, and nextId 3.' },
       { call: `applyAll(todoReducer, ${TWO_ITEMS}, [{ type: "toggle", id: 2 }, { type: "clear" }]).items`, expect: [{ id: 1, text: 'milk', done: false }], message: 'Tick bread, clear the done ones.' },
       { call: `applyAll(todoReducer, ${TWO_ITEMS}, [{ type: "remove", id: 1 }, { type: "add", text: "eggs" }]).items.map(it => it.id)`, expect: [2, 3], message: 'Ids are never reused.' },
       { call: `(s => { todoReducer(s, { type: "toggle", id: 1 }); return s.items[0].done })(${TWO_ITEMS})`, expect: false, message: 'The old state is untouched.' },
@@ -139,7 +139,7 @@ function changedCells(a, b) {
 }`,
     },
     checks: [
-      { call: 'changedCells(["ab", "cd"], ["ab", "xd"])', expect: [[1, 0, 'x']], message: 'One cell.' },
+      { call: 'changedCells(["ab", "cd"], ["ab", "xd"])', expect: [[1, 0, 'x']], message: 'Only row 1, column 0 differs: [[1, 0, "x"]].' },
       { call: `(s => changedCells(renderTodo(s), renderTodo(todoReducer(s, { type: "toggle", id: 1 }))))(${TWO_ITEMS})`, expect: [[0, 1, 'x'], [5, 9, '1']], message: 'Tick: the box and the count.' },
       { call: `changedCells(renderTodo(${TWO_ITEMS}), renderTodo(${TWO_ITEMS})).length`, expect: 0, message: 'Same state, nothing to redraw.' },
       { call: `(s => changedCells(renderTodo(s), renderTodo(todoReducer(s, { type: "remove", id: 1 }))).length)(${TWO_ITEMS})`, expect: 15, message: 'Removing the first item shifts the rows: more to redraw, but still not 144.' },

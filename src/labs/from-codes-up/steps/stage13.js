@@ -97,7 +97,7 @@ function interleavings(a, b) {
 }`,
     },
     checks: [
-      { call: 'interleavings(2, 1)', expect: [[0, 0, 1], [0, 1, 0], [1, 0, 0]], message: 'Three orders.' },
+      { call: 'interleavings(2, 1)', expect: [[0, 0, 1], [0, 1, 0], [1, 0, 0]], message: 'Two steps of thread 0 and one of thread 1 interleave three ways, zeros first.' },
       { call: 'interleavings(3, 3).length', expect: 20, message: 'Two increments: 20 interleavings.' },
       { call: `[...new Set(interleavings(3, 3).map(o => runSchedule(${TWO}, { c: 0 }, o).mem.c))].sort()`, expect: [1, 2], message: 'The counter ends at 1 or 2.' },
       { call: `interleavings(3, 3).filter(o => runSchedule(${TWO}, { c: 0 }, o).mem.c === 1).length`, expect: 18, message: '18 of the 20 orders lose an update.' },
@@ -321,7 +321,7 @@ function splitSum(list, k) {
     },
     checks: [
       { call: `splitSum(${HUND}, 1)`, expect: { total: 5050, time: 100 }, message: 'One worker: 100 steps.' },
-      { call: `splitSum(${HUND}, 4)`, expect: { total: 5050, time: 28 }, message: 'Four: 25 + 3.' },
+      { call: `splitSum(${HUND}, 4)`, expect: { total: 5050, time: 28 }, message: 'Four workers: chunks of 25 at once, then 3 additions to combine: time 28, total 5050.' },
       { call: `splitSum(${HUND}, 10).time`, expect: 19, message: 'Ten: 10 + 9, the best here.' },
       { call: `splitSum(${HUND}, 100).time`, expect: 100, message: 'A hundred: all combining, no faster.' },
       { call: 'Math.round(amdahl(0.1, 1000) * 100) / 100', expect: 9.91, message: '10% serial: never even 10 times faster.' },
@@ -375,7 +375,7 @@ function pipeline(items, stages) {
     },
     checks: [
       { call: 'pipeline([1, 2, 3, 4, 5], [x => x + 1, x => x * 2, x => x - 3])', expect: { out: [1, 3, 5, 7, 9], ticks: 7 }, message: '5 items, 3 stages: 7 ticks.' },
-      { call: 'pipeline([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [x => x, x => x, x => x, x => x]).ticks', expect: 13, message: '10 + 4 − 1.' },
+      { call: 'pipeline([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [x => x, x => x, x => x, x => x]).ticks', expect: 13, message: '10 items through 4 stages take 10 + 4 − 1 = 13 ticks.' },
       { call: 'pipeline([7], [x => x * 2, x => x + 1]).out', expect: [15], message: 'In order through the stages.' },
       { call: 'pipeline(["a", "b"], [s => s + "1"]).ticks', expect: 2, message: 'One stage: one tick per item.' },
     ],

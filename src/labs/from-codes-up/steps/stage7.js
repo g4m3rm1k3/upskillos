@@ -141,7 +141,7 @@ function binarySearch(list, target, count) {
     },
     checks: [
       { call: 'binarySearch([1, 3, 5, 7, 9, 11], 7, { looks: 0 })', expect: 3, message: 'Found at position 3.' },
-      { call: 'binarySearch([1, 3, 5, 7, 9, 11], 4, { looks: 0 })', expect: -1, message: 'Not there.' },
+      { call: 'binarySearch([1, 3, 5, 7, 9, 11], 4, { looks: 0 })', expect: -1, message: '4 is not in the list: return -1 once the range is empty.' },
       { call: 'binarySearch([], 4, { looks: 0 })', expect: -1, message: 'An empty list.' },
       { call: 'looksFor(binarySearch, evens(1024), 2046)', expect: 11, message: 'The last of 1024: 11 looks.' },
       { call: 'looksFor(linearSearch, evens(1024), 2046)', expect: 1024, message: 'Linear: every item.' },
@@ -245,7 +245,7 @@ function merge(a, b, count) {
     checks: [
       { call: 'merge([1, 4, 9], [2, 3, 10], { compares: 0 })', expect: [1, 2, 3, 4, 9, 10], message: 'Two sorted lists into one.' },
       { call: 'comparesFor((l, c) => merge(l, [2, 3, 10], c), [1, 4, 9])', expect: 5, message: 'Five comparisons, then 10 is copied.' },
-      { call: 'mergeSort([5, 2, 8, 1, 9, 3, 7], { compares: 0 })', expect: [1, 2, 3, 5, 7, 8, 9], message: 'Sorted.' },
+      { call: 'mergeSort([5, 2, 8, 1, 9, 3, 7], { compares: 0 })', expect: [1, 2, 3, 5, 7, 8, 9], message: 'mergeSort should return the same numbers in increasing order.' },
       { call: 'comparesFor(insertionSort, reversed(64))', expect: 2016, message: 'Insertion sort, worst case: 64 × 63 / 2.' },
       { call: 'comparesFor(mergeSort, reversed(64))', expect: 192, message: 'Merge sort on the same list: 192.' },
       { call: 'comparesFor(mergeSort, reversed(1024)) < 1024 * 10', expect: true, message: 'Under n × log₂ n for 1024 items.' },
@@ -463,7 +463,7 @@ function hasDuplicateFast(list, count) {
     },
     checks: [
       { call: 'hasDuplicateFast([3, 1, 4, 1, 5], { looks: 0 })', expect: true, message: '1 appears twice.' },
-      { call: 'hasDuplicateFast([3, 1, 4, 5, 9], { looks: 0 })', expect: false, message: 'No repeats.' },
+      { call: 'hasDuplicateFast([3, 1, 4, 5, 9], { looks: 0 })', expect: false, message: 'Every number is different: return false.' },
       { call: 'hasDuplicateFast([], { looks: 0 })', expect: false, message: 'An empty list.' },
       { call: 'looksOf(hasDuplicateSlow, Array.from({ length: 1000 }, (_, i) => i))', expect: 499500, message: 'The slow way: half a million.' },
       { call: 'looksOf(hasDuplicateFast, Array.from({ length: 1000 }, (_, i) => i)) < 2000', expect: true, message: 'The fast way: under 2 looks per item.' },

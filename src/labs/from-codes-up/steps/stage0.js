@@ -201,7 +201,7 @@ function signalCount(text) {
       { call: 'decode(".... ..  / -.--")', expect: 'HI Y', message: 'Two spaces in a row make an empty group: skip it. / is a space.' },
       { call: 'decode("..--")', expect: '?', message: 'A group that isn\'t in the table becomes ?.' },
       { call: 'decode(encode("TELEGRAPH"))', expect: 'TELEGRAPH', message: 'Decoding what you encoded gives the text back.' },
-      { call: 'signalCount("E")', expect: 1, message: 'E is one dot.' },
+      { call: 'signalCount("E")', expect: 1, message: 'E is a single dot, so it takes 1 signal.' },
       { call: 'signalCount("SOS")', expect: 9, message: 'Three, three and three.' },
       { call: 'signalCount("A B")', expect: 6, message: 'A is 2 signals, B is 4; the word gap is not a signal.' },
     ],
@@ -301,7 +301,7 @@ function cellToLetter(dots) {
 }`,
     },
     checks: [
-      { call: 'brailleDots("a")', expect: [1], message: 'A is dot 1.' },
+      { call: 'brailleDots("a")', expect: [1], message: 'A is the top-left dot alone: [1].' },
       { call: 'brailleDots("K")', expect: [1, 3], message: 'K is A plus dot 3. Upper case counts too.' },
       { call: 'brailleDots("t")', expect: [2, 3, 4, 5], message: 'T is J plus dot 3, sorted.' },
       { call: 'brailleDots("x")', expect: [1, 3, 4, 6], message: 'X is C plus dots 3 and 6, sorted.' },
@@ -507,7 +507,7 @@ function maxKm() {
     },
     checks: [
       { call: 'wireOhms(3)', expect: 30, message: '3 km × 10 Ω per km.' },
-      { call: 'current(12, 60)', expect: 0.2, message: '12 ÷ 60.' },
+      { call: 'current(12, 60)', expect: 0.2, message: 'Current is volts ÷ ohms: 12 ÷ 60 = 0.2.' },
       { call: 'sounderClicks(0)', expect: true, message: 'No wire: 12 ÷ 40 = 0.3 A, plenty.' },
       { call: 'sounderClicks(16)', expect: true, message: '12 ÷ 200 = 0.06 A: just enough (>= counts equal as enough).' },
       { call: 'sounderClicks(17)', expect: false, message: '12 ÷ 210 is about 0.057 A: too weak.' },

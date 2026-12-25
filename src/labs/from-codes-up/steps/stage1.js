@@ -84,7 +84,7 @@ function firstGap(parts) {
       { call: 'loopClosed([{ kind: "battery" }, { kind: "switch", closed: true }, { kind: "lamp" }, { kind: "switch", closed: false }])', expect: false, message: 'One open switch anywhere stops the whole loop.' },
       { call: 'lampLit([{ kind: "battery" }, { kind: "cut" }, { kind: "lamp" }])', expect: false, message: 'A cut wire keeps the lamp dark.' },
       { call: 'firstGap([{ kind: "battery" }, { kind: "lamp" }, { kind: "switch", closed: false }, { kind: "cut" }])', expect: 2, message: 'The open switch at position 2 comes before the cut at 3.' },
-      { call: 'firstGap([{ kind: "battery" }, { kind: "lamp" }])', expect: -1, message: 'No gap: -1.' },
+      { call: 'firstGap([{ kind: "battery" }, { kind: "lamp" }])', expect: -1, message: 'A loop with no gap: return -1, meaning nowhere is open.' },
     ],
     tryIt: ['lampLit([{ kind: "battery" }, { kind: "switch", closed: true }, { kind: "lamp" }])', 'firstGap([{ kind: "battery" }, { kind: "cut" }, { kind: "lamp" }])', 'conducts({ kind: "wire" })'],
     quiz: [
@@ -550,7 +550,7 @@ function encoder(lines) {
     },
     checks: [
       { call: 'fromBits([1, 1, 0, 1])', expect: 13, message: '8 + 4 + 0 + 1.' },
-      { call: 'fromBits([])', expect: 0, message: 'No bits: 0.' },
+      { call: 'fromBits([])', expect: 0, message: 'An empty list of bits is worth 0: start the total at 0.' },
       { call: 'toBits(13, 4)', expect: [1, 1, 0, 1], message: '13 in four bits.' },
       { call: 'toBits(5, 6)', expect: [0, 0, 0, 1, 0, 1], message: 'Leading zeros fill the width.' },
       { call: 'fromBits(toBits(200, 8))', expect: 200, message: 'There and back again.' },

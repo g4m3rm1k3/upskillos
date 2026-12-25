@@ -456,7 +456,7 @@ function trainLogistic(rows, rate, epochs) {
     checks: [
       { call: '(m => [m.w, m.b].flat().map(x => Math.round(x * 1000) / 1000))(trainLogistic([[[2, 1], 0]], 0.1, 1))', expect: [-0.1, -0.05, -0.05], message: 'One example labelled 0, from p = 0.5.' },
       { call: 'scoreOf(classifier(trainLogistic(CLEAR.slice(0, 100), 0.1, 50)), CLEAR.slice(100)) > 0.95', expect: true, message: 'Above 95% on the 100 points it never saw.' },
-      { call: 'scoreOf(classifier(trainLogistic(CLEAR.slice(0, 100), 0.1, 50)), CLEAR.slice(100))', expect: 0.98, message: '98% exactly.' },
+      { call: 'scoreOf(classifier(trainLogistic(CLEAR.slice(0, 100), 0.1, 50)), CLEAR.slice(100))', expect: 0.98, message: 'Trained with rate 0.1 for 50 passes, it gets 98 of the 100 unseen points right.' },
       { call: 'probability(trainLogistic(CLEAR.slice(0, 100), 0.1, 50), [2, 1]) > 0.9', expect: true, message: 'Confident at the centre of the 1s.' },
     ],
     tryIt: ['trainLogistic(CLEAR.slice(0, 100), 0.1, 50)', 'scoreOf(classifier(trainLogistic(OVERLAP.slice(0, 100), 0.1, 50)), OVERLAP.slice(100))'],

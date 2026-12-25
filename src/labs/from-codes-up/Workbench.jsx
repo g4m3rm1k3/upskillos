@@ -67,7 +67,7 @@ export default function Workbench({ step, code, setCode, dark, onPass, onReset, 
         {checks.error ? <p className="fcu-error">{checks.error}</p> : <ul className="fcu-checks">{checks.results.map((r, i) => <li key={i} className={r.pass ? 'fcu-ok' : 'fcu-no'}>
           <span aria-hidden="true">{r.pass ? '✓' : '○'}</span>
           <div><code>{r.check.call}</code>
-            {!r.pass && <p>{r.check.message}{r.result && !r.result.ok ? <> <span className="fcu-error">It stopped: {r.result.error}</span></> : r.result?.ok ? <> You gave <ValueView value={r.result.value} />.</> : null}</p>}
+            {!r.pass && <p>{r.check.message}{r.result && !r.result.ok ? <> <span className="fcu-error">It stopped: {r.result.error}</span></> : r.result?.ok ? <> You gave <ValueView value={r.result.value} />; the check wants <ValueView value={r.check.expect} />.</> : null}</p>}
           </div>
         </li>)}</ul>}
       </div>}

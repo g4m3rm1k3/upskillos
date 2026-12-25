@@ -116,7 +116,7 @@ function runCpu2(mem, limit) {
     checks: [
       { call: 'decode2(456)', expect: { op: 'LOAD', arg: 200 }, message: '0001 1100 1000.' },
       { call: 'decode2(3840).op === undefined', expect: true, message: 'Opcode 15 has no name.' },
-      { call: 'memory2([1, 2]).length', expect: 256, message: '256 words.' },
+      { call: 'memory2([1, 2]).length', expect: 256, message: 'The bigger machine\'s memory always has 256 words, filled with 0 after the program.' },
       { call: 'read2(write2(memory2([]), 200, 4000), 200)', expect: 4000, message: 'Word 200 holds 12 bits.' },
       { call: 'cpuStep2({ pc: 0, a: 0, sp: 0, mem: memory2([7 * 256 + 9]), halted: false }).a', expect: 9, message: 'LOADI 9 through the table.' },
       { call: 'runCpu2(write2(write2(memory2([456, 969, 714, 0]), 200, 1000), 201, 2000), 50).mem[202]', expect: 3000, message: 'LOAD 200, ADD 201, STORE 202: 1000 + 2000.' },
@@ -302,7 +302,7 @@ list:
     checks: [
       { call: 'outOf("LOADX p\\nSTORE out\\nHALT\\np: DATA v\\nv: DATA 77\\nout: DATA 0", 20)', expect: 77, message: 'LOADX reads through the pointer.' },
       { call: 'outOf("LOADI 9\\nSTOREX p\\nLOAD v\\nSTORE out\\nHALT\\np: DATA v\\nv: DATA 0\\nout: DATA 0", 20)', expect: 9, message: 'STOREX writes through the pointer.' },
-      { call: 'outOf(sumListText([5, 10, 20]), 500)', expect: 35, message: '5 + 10 + 20.' },
+      { call: 'outOf(sumListText([5, 10, 20]), 500)', expect: 35, message: 'The program should leave 5 + 10 + 20 = 35 at label out.' },
       { call: 'outOf(sumListText([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), 1000)', expect: 55, message: 'Ten items: the same program, longer list.' },
       { call: 'outOf(sumListText([]), 100)', expect: 0, message: 'No items: straight to HALT.' },
       { call: 'outOf(sumListText([4000, 95]), 100)', expect: 4095, message: 'The largest 12-bit number.' },
@@ -379,7 +379,7 @@ list:
       { call: 'runText2("LOADI 3\\nSUB five\\nJNEG neg\\nHALT\\nneg: LOADI 1\\nHALT\\nfive: DATA 5", 20).a', expect: 1, message: '3 − 5 is negative: JNEG jumps.' },
       { call: 'runText2("LOADI 9\\nSUB five\\nJNEG neg\\nLOADI 2\\nHALT\\nneg: LOADI 1\\nHALT\\nfive: DATA 5", 20).a', expect: 2, message: '9 − 5 is not: no jump, on to LOADI 2.' },
       { call: 'outOf(largestText([3, 9, 4]), 500)', expect: 9, message: 'The largest is in the middle.' },
-      { call: 'outOf(largestText([7]), 100)', expect: 7, message: 'One item.' },
+      { call: 'outOf(largestText([7]), 100)', expect: 7, message: 'With one item, that item is the largest: out should be 7.' },
       { call: 'outOf(largestText([0, 2047, 5]), 500)', expect: 2047, message: 'The largest allowed value.' },
       { call: 'outOf(largestText([12, 3, 12, 1]), 500)', expect: 12, message: 'A tie keeps 12.' },
       { call: 'outOf(largestText([5, 4, 3, 2, 1, 6]), 1000)', expect: 6, message: 'The largest comes last.' },

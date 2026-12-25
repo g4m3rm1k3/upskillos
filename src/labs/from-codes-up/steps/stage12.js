@@ -57,7 +57,7 @@ function dot(a, b) {
     checks: [
       { call: 'dot([3, 4], [4, -3])', expect: 0, message: 'At right angles: 0.' },
       { call: 'dot([3, 4], [3, 4])', expect: 25, message: 'With itself: the length squared.' },
-      { call: 'angleOf([1, 0], [1, 1])', expect: 45, message: '45 degrees.' },
+      { call: 'angleOf([1, 0], [1, 1])', expect: 45, message: '[1, 0] and [1, 1] are 45 degrees apart.' },
       { call: 'angleOf([1, 0], [-1, 0])', expect: 180, message: 'Opposite: 180.' },
       { call: 'dot([2, 1], [-1, -3])', expect: -5, message: 'Pointing apart: negative.' },
     ],
@@ -196,7 +196,7 @@ function hitSegment(origin, dir, a, b) {
       { call: 'hitSegment([0, 1], [1, 0], [3, 0], [3, 4])', expect: 3, message: 'Three steps along.' },
       { call: 'hitSegment([0, 1], [-1, 0], [3, 0], [3, 4])', expect: null, message: 'Behind the ray: t would be negative.' },
       { call: 'hitSegment([0, 5], [1, 0], [3, 0], [3, 4])', expect: null, message: 'Above the segment: u would be past 1.' },
-      { call: 'hitSegment([0, 0], [1, 1], [0, 1], [2, 3])', expect: null, message: 'Parallel.' },
+      { call: 'hitSegment([0, 0], [1, 1], [0, 1], [2, 3])', expect: null, message: 'The ray and the segment are parallel (cross product 0): return null.' },
       { call: `[inside(${SQUARE}, [2, 2]), inside(${SQUARE}, [5, 2]), inside(${SQUARE}, [2, -1])]`, expect: [true, false, false], message: 'Inside by counting crossings.' },
     ],
     tryIt: ['hitSegment([0, 0], [2, 1], [4, -5], [4, 5])', 'inside([[0, 0], [6, 0], [3, 5]], [3, 2])'],
@@ -253,7 +253,7 @@ function eulerStep(s, acc, dt) {
 }`,
     },
     checks: [
-      { call: `eulerStep(${THROW}, [0, -10], 0.1)`, expect: { p: [1, 1], v: [10, 9] }, message: 'One step.' },
+      { call: `eulerStep(${THROW}, [0, -10], 0.1)`, expect: { p: [1, 1], v: [10, 9] }, message: 'One step of 0.1 s: p moves by v × 0.1 to [1, 1], then v by a × 0.1 to [10, 9].' },
       { call: `r6(simulate(${THROW}, [0, -10], 0.1, 10).p[1])`, expect: 5.5, message: 'After 1 s: 5.5, against exactly 5.' },
       { call: `r6(simulate(${THROW}, [0, -10], 0.05, 20).p[1] - exactAt(${THROW}, [0, -10], 1)[1])`, expect: 0.25, message: 'Half the step: half the error.' },
       { call: `r6(simulate(${THROW}, [0, -10], 0.1, 10).p[0])`, expect: 10, message: 'No sideways force: x is exact.' },

@@ -380,7 +380,7 @@ function readFile(disk, name) {
     },
     checks: [
       { call: '(d => { writeFile(d, "a", [1, 2, 3, 4, 5, 6]); return readFile(d, "a") })(makeDisk(16))', expect: [1, 2, 3, 4, 5, 6], message: 'Written and read back.' },
-      { call: '(d => readFile(d, "nope"))(makeDisk(16))', expect: null, message: 'No such file.' },
+      { call: '(d => readFile(d, "nope"))(makeDisk(16))', expect: null, message: 'A name that isn\'t in the directory: return null.' },
       { call: '(d => { writeFile(d, "a", [1, 2, 3, 4, 5, 6]); writeFile(d, "b", [7, 8, 9]); deleteFile(d, "a"); writeFile(d, "c", [10, 11, 12, 13, 14, 15, 16, 17, 18]); return [d.dir.c, readFile(d, "c")] })(makeDisk(16))', expect: [[0, 1, 3], [10, 11, 12, 13, 14, 15, 16, 17, 18]], message: 'Scattered blocks, read back in order.' },
       { call: '(d => { writeFile(d, "a", [1]); deleteFile(d, "a"); return [readFile(d, "a"), d.blocks[0]] })(makeDisk(4))', expect: [null, [1]], message: 'Deleted: the name is gone, the data still sits in the block.' },
     ],
