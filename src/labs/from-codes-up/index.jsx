@@ -63,7 +63,7 @@ export default function FromCodesUp() {
           <span className={progress[s.id] ? 'fcu-status fcu-complete' : 'fcu-status'}>{progress[s.id] ? '✓' : s.num}</span><span>{s.title}</span>
         </button></li>)}</ol>
       </details>)}
-        <p className="fcu-coming">Next: <strong>Stage 14 · Invention</strong>. Claims you can test, fair benchmarks, telling a real gain from chance, and searching for programs nobody wrote.</p>
+        <p className="fcu-coming">That is the whole course, from a lamp to invention. From here, pick a claim nobody has tested and find out.</p>
       </nav>
     </aside>
     <main className="fcu-main">

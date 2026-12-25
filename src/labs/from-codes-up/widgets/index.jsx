@@ -28,6 +28,7 @@ import { CollideWidget, MotionWidget, RayHitWidget, SceneWidget, TransformsWidge
 import { BankWidget, DeadlockWidget, LocksWidget, PipelineWidget, RaceWidget, SpeedupWidget } from './Parallel.jsx'
 import { BackpropWidget, ClassifyWidget, DescentWidget, FitWidget, NeuronWidget, OverfitWidget } from './Learning.jsx'
 import { ReducerWidget, SaveWidget, ScreenWidget, ShrinkWidget, SoakWidget, UndoWidget } from './Products.jsx'
+import { BenchWidget, ClaimWidget, CrossoverWidget, InventWidget, PermutationWidget, SynthWidget } from './Invention.jsx'
 import { DLatchWidget, FeedbackWidget, FlipFlopWidget, SrLatchWidget } from './Memory.jsx'
 
 export const WIDGETS = {
@@ -123,6 +124,12 @@ export const WIDGETS = {
   save: SaveWidget,
   shrink: ShrinkWidget,
   soak: SoakWidget,
+  claim: ClaimWidget,
+  bench: BenchWidget,
+  permutation: PermutationWidget,
+  crossover: CrossoverWidget,
+  synth: SynthWidget,
+  invent: InventWidget,
 }
 
 /** Keeps a mistake in the learner's functions from taking the lesson down with the widget. */

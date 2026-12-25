@@ -856,3 +856,18 @@ table.fcu-hl { border-radius: 0; }
 .fcu-tl-future { border-style: dashed; color: var(--app-muted); }
 .fcu-saved { margin: 0; padding: 6px; max-height: 160px; overflow: auto; white-space: pre-wrap; word-break: break-all; font: 11.5px var(--mono); background: var(--app-sunk); border: 1px solid var(--app-line); border-radius: 6px; }
 .fcu-old-save { width: 100%; box-sizing: border-box; font: 12px var(--mono); padding: 6px; border: 1px solid var(--app-line-strong); border-radius: 6px; background: var(--app-sunk); margin-bottom: 6px; }
+
+/* Stage 14: invention widgets */
+.fcu-inv-bars { width: 100%; max-width: 420px; display: block; margin-bottom: 6px; }
+.fcu-inv-bar { fill: color-mix(in srgb, var(--data) 70%, var(--app-panel)); }
+.fcu-inv-strip { width: 100%; max-width: 520px; display: block; }
+.fcu-inv-band { opacity: .22; }
+.fcu-inv-band.fcu-s0, .fcu-inv-dot.fcu-s0 { fill: var(--data); }
+.fcu-inv-band.fcu-s1, .fcu-inv-dot.fcu-s1 { fill: var(--check); }
+.fcu-inv-band.fcu-s2, .fcu-inv-dot.fcu-s2 { fill: var(--done); }
+.fcu-inv-mean { stroke: var(--app-text); stroke-width: 2; }
+.fcu-inv-hist { width: 100%; max-width: 520px; display: block; }
+.fcu-inv-bin { fill: var(--app-line-strong); }
+.fcu-inv-hit { fill: var(--check); }
+.fcu-inv-obs { stroke: var(--refuse); stroke-width: 2.5; stroke-dasharray: 5 3; }
+.fcu-inv-expr { display: inline-block; margin: 2px 4px; padding: 1px 5px; border-radius: 4px; background: var(--app-sunk); font: 12px var(--mono); }

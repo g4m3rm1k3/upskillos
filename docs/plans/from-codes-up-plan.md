@@ -315,7 +315,7 @@ a buggyReducer that makes ids from the item count given; seed 2 shrinks 30 event
 with the past state itself missed a reducer that changes state in place), redo and the save round trip; 200
 seeds pass, the buggy reducer fails 198.
 
-### Stage 14: Invention (outline)
+### Stage 14: Invention (written, 14.1–14.6; the outline was)
 
 Question: what can nobody do yet, and how would you know you had done it? 14.1 A claim you can test: an idea
 written as a hypothesis with a number in it ("this sort does fewer comparisons on nearly sorted lists") ·
@@ -326,6 +326,16 @@ cost curve) re-measured from scratch, and where it holds and where it doesn't ·
 new: a small program synthesiser enumerating expressions until one matches a spec, with duplicates pruned by
 testing · 14.6 Gate: invent a hybrid (for example a sort that switches method by size), benchmark it fairly
 against both parents, and show by the permutation test that its gain is not chance.
+
+As built: 14.1 winRate (randomList, nearlySorted given), 14.2 stdDev (mean, benchmark, report given), 14.3
+permutationTest (shuffled given; same sort on other lists p = 0.884, insertion vs merge p = 0), 14.4 crossover
+as "merge stays ahead from here" (meanCompares, SIZES given; 6 with 30 seeds, 5 with 100), 14.5 synthesize
+(LEAVES, SYN_OPS, evalExpr, showExpr, grow given; finds 1 + x × x, x + (x + 1), x × (x × x)), 14.6 gate:
+skipMergeSort, merge sort that joins halves already in order after one check. The hybrid that switches to
+insertion sort for small pieces was dropped: insertion sort makes no fewer comparisons than merge sort on
+small random lists, so it only wins on time, which the lab doesn't measure. On the mixed workload (100 seeds)
+skip-merge averages 1086 comparisons against merge 1375 and insertion 8402, p = 0.001; on random lists it
+costs about 166 more than merge, and the lesson says so.
 
 ## Status board
 
@@ -351,4 +361,5 @@ against both parents, and show by the permutation test that its gain is not chan
 | Stage 11 · Parallel computing, 11.1–11.6 (every interleaving listed, test-and-set lock, deadlock as a wait-for cycle, split sum + Amdahl, pipeline, gate: a bank keeps its total under 200 schedules) | done 2026-12-25; `steps/stage13.js`, `flows13.js`, `widgets/Parallel.jsx` (two thread columns over shared memory replaying any interleaving, 20-order outcome strip, seeded lock runs with a 200-seed tally, press-to-step deadlock with a live wait-for graph, chunk bars + speedup plot, queues and workers tick by tick, 200-seed outcome grid with replay); end-to-end pass on 11.1 and 11.6 |
 | Stage 12 · Learning, 12.1–12.6 (fit by nudging, gradient descent, perceptron, backpropagation checked against small differences, knn overfitting, gate: 98% on held-out points) | done 2026-12-25; `steps/stage14.js`, `flows14.js`, `widgets/Learning.jsx` (line with misses and an error curve, descent with a log-scale error plot per rate, perceptron line on a truth table, 2-2-1 network drawn with weights and blame read from the learner's backprop, knn regions with a test-point vote, classifier shading trained pass by pass); end-to-end pass on 12.1 and 12.6 |
 | Stage 13 · Products, 13.1–13.6 (reducer, render + cell diff, undo/redo history, versioned save + migration, seeded property tests + shrinking, gate: soak test of the whole app) | done 2026-12-25; `steps/stage15.js`, `flows15.js`, `widgets/Products.jsx` (a working to-do app beside its event log and replayed states, old and new character screens with lit changed cells, a history timeline, saved text with a round-trip verdict and an editable old-format file, a random session shrunk step by step, a 200-session grid with per-event checks); end-to-end pass on 13.1 and 13.6 |
-| Stage 14 · Invention | next: outline in the Stage 14 section, then build |
+| Stage 14 · Invention, 14.1–14.6 (win rate of a claim, mean and standard deviation, permutation test, reproduced crossover, program synthesis with pruning, gate: a skip-merge sort proved on a mixed workload) | done 2026-12-25; `steps/stage16.js`, `flows16.js`, `widgets/Invention.jsx` (bars with seed-by-seed tallies, dot strips with mean and spread bands, a shuffled-gap histogram filling to the p-value, both cost curves with the crossover, a round-by-round synthesiser on typed examples, three sorts on three workloads with the test); end-to-end pass on 14.1 and 14.6 |
+| All 14 stages (98 lessons) | written, tested and browser-checked. Next: the keyboard and focus pass across the lab (still not done), then a read-through for clarity from lesson 0.1 |
