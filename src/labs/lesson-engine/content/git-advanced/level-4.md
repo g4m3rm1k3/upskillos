@@ -71,6 +71,20 @@ Result: 2 commits — "feat: add user model" (unchanged) +
 # Deleting the line — same result but less readable
 ```
 
+```check
+In the rebase list, what is the difference between `squash` and `fixup`?
+- [ ] `fixup` keeps the commit separate :: Both join the commit into the one above it.
+- [x] Both join the commit into the one above; `squash` keeps both messages, `fixup` throws the joined commit's message away :: Use fixup for "fix typo" commits whose message nobody needs.
+- [ ] `squash` only works on the first commit :: The first commit has nothing above it to join into.
+```
+
+```check
+You rewrote three commits that are already on the shared `main` branch. What happens to teammates who pulled them?
+- [x] Their history still has the old commits, so their next pull meets copies with different hashes :: Rewrite only commits that nobody else has; on shared branches use `git revert`.
+- [ ] Nothing: hashes stay the same after a rebase :: Rebasing creates new commits with new hashes.
+- [ ] Git updates their copies automatically :: Git never changes someone else's repository.
+```
+
 ## Editing and splitting commits mid-rebase
 
 ```bash
@@ -165,32 +179,135 @@ git rebase -i --autosquash main
 
 ## Challenge: interactive_rebase
 
-Answer questions about interactive rebase.
+Before opening a pull request, tidy `feature` (4 commits on top of `main`):
 
-```challenge javascript
-const irebase = {
-  // You have 5 commits. You want to combine commit 3 and 4 into commit 3,
-  // keeping commit 3's message and discarding commit 4's message. Which command?
-  combineDiscardMessage: '',
+- `Fix inventory typo` should be folded into `Add inventory`, keeping the message `Add inventory`.
+- `Debug prints` should disappear completely, file and all.
+- `Add item sorting` stays.
 
-  // How do you split one commit into two commits during interactive rebase?
-  splitCommit: '',
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged. Commit hashes in this terminal are the same every time the repository is built, so a hash you read from `git log` or `git blame` can be typed into a later command. In this terminal `git rebase -i` shows the list and you edit it with short commands (`fixup 2`, `drop 3`, `move 3 1`, `reword 1 "message"`, then `done`), where real Git would open the list in your editor.
 
-  // What does the "exec" command do in an interactive rebase?
-  execCommand: '',
-
-  // Commit message prefix that makes rebase --autosquash automatically merge it:
-  autosquashPrefix: '',
-
-  // You're mid-rebase and something went horribly wrong. How do you cancel everything?
-  cancelRebase: '',
-};
+```hint
+`git rebase -i main` lists the 4 commits oldest first.
+---
+`fixup 2` folds commit 2 into commit 1 and drops its message; `drop 3` removes commit 3.
+---
+Then `done`. Check with `git log --oneline`.
 ```
 
-```test
-assert irebase.combineDiscardMessage.toLowerCase().includes('fixup') || irebase.combineDiscardMessage.toLowerCase() === 'f'
-assert irebase.splitCommit.toLowerCase().includes('edit') && (irebase.splitCommit.toLowerCase().includes('reset') || irebase.splitCommit.toLowerCase().includes('head~1'))
-assert irebase.execCommand.toLowerCase().includes('shell') || irebase.execCommand.toLowerCase().includes('command') || irebase.execCommand.toLowerCase().includes('run')
-assert irebase.autosquashPrefix.toLowerCase().includes('fixup!') || irebase.autosquashPrefix.toLowerCase().includes('squash!')
-assert irebase.cancelRebase.includes('rebase') && irebase.cancelRebase.includes('--abort')
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "a" > a.txt
+git add a.txt
+git commit -m "Add game"
+git switch -c feature
+echo "slots = 10" > inv.js
+git add inv.js
+git commit -m "Add inventory"
+echo "slots = 12" > inv.js
+git commit -am "Fix inventory typo"
+echo "debug" > debug.log
+git add debug.log
+git commit -m "Debug prints"
+echo "sort" > sort.js
+git add sort.js
+git commit -m "Add item sorting"
+compare: head branches files staged
+```
+
+```solution
+git rebase -i main
+fixup 2
+drop 3
+done
+```
+
+## Challenge: reorder_and_reword
+
+On `feature` the tests were committed before the code they test, and one message is too vague. Rewrite the branch so it reads, oldest first:
+
+1. `Add save`
+2. `Add save tests`
+3. `Add load game` (now called `Add load`)
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged. Commit hashes in this terminal are the same every time the repository is built, so a hash you read from `git log` or `git blame` can be typed into a later command. In this terminal `git rebase -i` shows the list and you edit it with short commands (`fixup 2`, `drop 3`, `move 3 1`, `reword 1 "message"`, then `done`), where real Git would open the list in your editor.
+
+```hint
+`git rebase -i main`, then look at the numbers.
+---
+`move 2 1` puts commit 2 at place 1. The numbers refer to the list as it is now, so look at it again after each change.
+---
+`reword 3 "Add load game"`, then `done`.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "a" > a.txt
+git add a.txt
+git commit -m "Add game"
+git switch -c feature
+echo "t" > save.test.js
+git add save.test.js
+git commit -m "Add save tests"
+echo "s" > save.js
+git add save.js
+git commit -m "Add save"
+echo "l" > load.js
+git add load.js
+git commit -m "Add load"
+compare: head branches files staged
+```
+
+```solution
+git rebase -i main
+move 2 1
+reword 3 "Add load game"
+done
+```
+
+## Challenge: squash_feature
+
+The team merges each feature as **one** commit. Turn the three commits on `feature` (`Editor grid`, `Editor tools`, `Editor save`) into a single commit with the message `Add map editor`.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged. Commit hashes in this terminal are the same every time the repository is built, so a hash you read from `git log` or `git blame` can be typed into a later command. In this terminal `git rebase -i` shows the list and you edit it with short commands (`fixup 2`, `drop 3`, `move 3 1`, `reword 1 "message"`, then `done`), where real Git would open the list in your editor.
+
+```hint
+Squash commits 2 and 3 into commit 1.
+---
+`squash 2` and `squash 3`; give the joined commit its message with `reword 1 "…"`.
+---
+`git rebase -i main`, `squash 2`, `squash 3`, `reword 1 "Add map editor"`, `done`.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "a" > a.txt
+git add a.txt
+git commit -m "Add game"
+git switch -c feature
+echo "1" > ed.js
+git add ed.js
+git commit -m "Editor grid"
+echo "2" >> ed.js
+git commit -am "Editor tools"
+echo "3" >> ed.js
+git commit -am "Editor save"
+compare: head branches files staged
+```
+
+```solution
+git rebase -i main
+squash 2
+squash 3
+reword 1 "Add map editor"
+done
 ```

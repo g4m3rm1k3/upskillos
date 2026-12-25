@@ -18,6 +18,15 @@ import { GitRepository, firstLine } from '../git/repository'
 import { runCommandLine } from '../git/commands'
 import type { TestResult } from './types'
 
+// Every repository the grader builds starts at the same moment, so the same commands always give
+// the same commit hashes: a hash the learner reads in the transcript exists in the graded copy too.
+const START = Date.UTC(2026, 0, 5, 9, 0, 0)
+export function gradingRepository(): GitRepository {
+  const git = new GitRepository()
+  git.now = () => START
+  return git
+}
+
 export type GitAspect = 'head' | 'branches' | 'files' | 'staged' | 'tags' | 'stash' | 'remote'
 const ALL: GitAspect[] = ['head', 'branches', 'files', 'staged', 'tags', 'stash', 'remote']
 const DEFAULT: GitAspect[] = ['head', 'branches', 'files', 'staged']
@@ -53,7 +62,9 @@ function describeCommit(git: GitRepository, hash: string): string {
   const c = git.getCommit(hash)
   if (!c) return '(none)'
   const merged = c.mergeParent ? ` (merging "${firstLine(git.getCommit(c.mergeParent)?.message ?? '')}")` : ''
-  return `"${firstLine(c.message)}"${merged}`
+  // The body counts too (a squash keeps both messages, cherry-pick -x adds a line), shown after the title.
+  const body = c.message.split('\n').slice(1).map(l => l.trim()).filter(Boolean).join(' / ')
+  return `"${firstLine(c.message)}"${body ? ` (body: "${body}")` : ''}${merged}`
 }
 
 function history(git: GitRepository, tip: string | null): string[] {
@@ -122,7 +133,7 @@ export async function runGitTests(code: string, specText: string, solution: stri
   if (!mine.length) return [{ label: 'Type your commands first', passed: false }]
   const spec = parseGitSpec(specText)
   const build = () => {
-    const git = new GitRepository()
+    const git = gradingRepository()
     const failed = runCommands(git, spec.setup)
     if (failed) throw new Error(`The lesson's starting repository failed at "${failed.command}": ${failed.error}`)
     return git
@@ -157,7 +168,7 @@ export async function runGitTests(code: string, specText: string, solution: stri
  *  the history and status they leave: shown in the output panel when the tests run. */
 export function gitTranscript(code: string, specText: string): { text: string; failed: boolean } {
   const spec = parseGitSpec(specText)
-  const git = new GitRepository()
+  const git = gradingRepository()
   runCommands(git, spec.setup)
   const out: string[] = []
   let failed = false

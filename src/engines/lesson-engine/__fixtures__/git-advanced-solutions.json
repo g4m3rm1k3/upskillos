@@ -1,0 +1,21 @@
+{
+  "level-0.md": {
+    "Challenge: git_internals": "git branch try-fix\ngit switch main"
+  },
+  "level-1.md": {
+    "Challenge: git_reflog": "git reflog\ngit branch feature/map a11927f"
+  },
+  "level-3.md": {
+    "Challenge: pick_a_range": "git log --oneline feature\ngit cherry-pick feature~2\ngit cherry-pick feature~1\ngit cherry-pick feature"
+  },
+  "level-6.md": {
+    "Challenge: git_hooks": "function checkCommitMessage(message) {\n  const first = message.split('\\n')[0]\n  return first.length <= 72 && /^(feat|fix|docs|refactor|test|chore)(\\([a-z0-9-]+\\))?: .+$/.test(first)\n}\n",
+    "Challenge: files_to_lint": "function filesToLint(output) {\n  return output.split('\\n')\n    .filter(path => path.endsWith('.js') || path.endsWith('.ts'))\n    .filter(path => !path.split('/').some(part => part === 'dist' || part === 'node_modules'))\n}\n",
+    "Challenge: block_push_to_main": "function allowPush(input) {\n  return !input.split('\\n')\n    .filter(line => line.trim())\n    .some(line => line.split(' ')[2] === 'refs/heads/main')\n}\n"
+  },
+  "level-7.md": {
+    "Challenge: git_advanced": "function parseGitmodules(text) {\n  const modules = []\n  for (const raw of text.split('\\n')) {\n    const line = raw.trim()\n    if (!line || line.startsWith('#') || line.startsWith(';')) continue\n    const section = line.match(/^\\[submodule \"(.*)\"\\]$/)\n    if (section) { modules.push({ name: section[1] }); continue }\n    const at = line.indexOf('=')\n    if (at > 0 && modules.length) modules[modules.length - 1][line.slice(0, at).trim()] = line.slice(at + 1).trim()\n  }\n  return modules\n}\n",
+    "Challenge: worktree_for_branch": "function worktreeFor(branch, output) {\n  for (const block of output.split(/\\n\\s*\\n/)) {\n    const lines = block.split('\\n')\n    const path = lines.find(line => line.startsWith('worktree '))\n    if (path && lines.includes('branch refs/heads/' + branch)) return path.slice('worktree '.length)\n  }\n  return null\n}\n",
+    "Challenge: attributes_for": "function attributesFor(path, text) {\n  const result = {}\n  for (const raw of text.split('\\n')) {\n    const line = raw.trim()\n    if (!line || line.startsWith('#')) continue\n    const [pattern, ...attrs] = line.split(/\\s+/)\n    const regex = new RegExp('^' + pattern.replace(/[.+?^${}()|[\\]\\\\]/g, '\\\\$&').replace(/\\*/g, '[^/]*') + '$')\n    const subject = pattern.includes('/') ? path : path.split('/').pop()\n    if (!regex.test(subject)) continue\n    for (const attr of attrs) {\n      if (attr.startsWith('-')) result[attr.slice(1)] = false\n      else if (attr.includes('=')) result[attr.slice(0, attr.indexOf('='))] = attr.slice(attr.indexOf('=') + 1)\n      else result[attr] = true\n    }\n  }\n  return result\n}\n"
+  }
+}

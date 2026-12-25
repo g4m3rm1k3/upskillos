@@ -49,6 +49,9 @@ const SCENARIOS: Record<string, Step[]> = {
   'ignored files': [...START, write('.gitignore', '*.log', 'build/', '!keep.log'), write('x.log', '1'), write('keep.log', '2'), write('y.txt', '3')],
   'a detached commit, then a branch': [...START, ...change('a.txt', 'x'), 'git checkout HEAD~1', 'git switch -c rescue', ...change('b.txt', 'r')],
   'branch -d refuses unmerged work': [...START, 'git switch -c side', ...change('a.txt', 'x'), 'git switch main', 'git branch -d side'],
+  'cherry-pick of a range leaves out its first commit': [...START, 'git switch -c side', ...change('a.txt', 'x'), ...change('n.txt', 'n'), ...change('b.txt', 'y'), 'git switch main', 'git cherry-pick side~2..side'],
+  'reset --hard ORIG_HEAD undoes a reset': [...START, ...change('a.txt', 'x'), ...change('b.txt', 'y'), 'git reset --hard HEAD~2', 'git reset --hard ORIG_HEAD'],
+  'reset --hard ORIG_HEAD undoes a rebase': [...START, 'git switch -c side', ...change('n.txt', 'n'), 'git switch main', ...change('b.txt', 'y'), 'git switch side', 'git rebase main', 'git reset --hard ORIG_HEAD'],
 }
 
 const hasGit = spawnSync('git', ['--version']).status === 0
@@ -184,6 +187,37 @@ describe('commands', () => {
     for (let i = 0; i < 5 && !out.join().includes('first bad commit'); i++) out = print(git, `git bisect ${git.workingDir.has('d.txt') ? 'bad' : 'good'}`)
     expect(out[0]).toBe(`${culprit} is the first bad commit`)
     print(git, 'git bisect reset')
+    expect(git.head).toBe('main')
+  })
+
+  it('cherry-pick -x names the original commit, and keeps doing so after a conflict', () => {
+    const { git, output } = script('echo a > a.txt', 'git add .', 'git commit -m "base"', 'git switch -c side', 'echo x > a.txt', 'git commit -am "x"', 'echo n > n.txt', 'git add .', 'git commit -m "n"', 'git switch main', 'echo m > a.txt', 'git commit -am "m"', 'git cherry-pick -x side~1 side', 'echo both > a.txt', 'git add a.txt', 'git cherry-pick --continue')
+    expect(output[12]).toContain('CONFLICT')
+    const [n, x] = git.getHistory(), side = git.resolve('side')
+    expect(n.message).toBe(`n\n\n(cherry picked from commit ${side})`)
+    expect(x.message).toBe(`x\n\n(cherry picked from commit ${git.resolve('side~1')})`)
+  })
+
+  it('bisect skip tests a neighbour, and names candidates when only skipped commits are left', () => {
+    const { git } = script(...commits('a', 'b', 'c', 'd', 'e'))
+    const [e, d, c] = git.getHistory().map(commit => commit.hash)
+    print(git, 'git bisect start'); print(git, 'git bisect bad'); print(git, `git bisect good ${git.getHistory().at(-1)!.hash}`)
+    const skipped = git.tip
+    expect(print(git, 'git bisect skip')[0]).toMatch(/^Bisecting/)
+    expect(git.tip).not.toBe(skipped)
+    // Mark everything around the skipped commit so only it and the bad commit remain.
+    for (let i = 0; i < 4 && git.bisect && git.tip !== e; i++) {
+      const out = print(git, `git bisect ${git.tip === d || git.tip === e ? 'bad' : 'good'}`)
+      if (out.join().includes('cannot bisect more')) { expect(out.slice(1, -1).sort()).toEqual([skipped, d].sort()); return }
+      if (out.join().includes('first bad commit')) { expect([c, d]).toContain(out[0].slice(0, 40)); return }
+    }
+    throw new Error('bisect never finished')
+  })
+
+  it('blame -L shows only the asked lines', () => {
+    const { git, output } = script('echo -e "a\\nb\\nc" > f.txt', 'git add .', 'git commit -m "first"', 'git blame -L 2,3 f.txt', 'git blame -L 3,9 f.txt')
+    expect(output[3].split('\n').map(text => text.at(-1))).toEqual(['b', 'c'])
+    expect(output[4]).toContain('has only 3 lines')
     expect(git.head).toBe('main')
   })
 

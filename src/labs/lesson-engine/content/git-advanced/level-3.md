@@ -89,6 +89,20 @@ git cherry-pick --signoff a1b2c3d
 # Required by some open-source projects (including the Linux kernel).
 ```
 
+```check
+You cherry-pick a commit from `main` onto `release/1.x`. Does the new commit have the same hash as the original?
+- [ ] Yes, it is the same commit :: A commit's hash covers its parent; the copy has a different parent.
+- [x] No: it is a new commit with the same change and message, on a different parent :: That is why `-x` exists: it writes the original's hash into the copy's message.
+- [ ] Yes, if there were no conflicts :: The parent still differs.
+```
+
+```check
+`git cherry-pick A..B` applies which commits?
+- [x] The commits reachable from B but not from A, oldest first: A itself is left out :: Same meaning as `git log A..B`. Use `A^..B` to include A.
+- [ ] A through B, both included :: A is excluded; that surprises people.
+- [ ] Only A and B :: Listing two commits (`git cherry-pick A B`) does that.
+```
+
 ## Real-world cherry-pick scenarios
 
 ```text
@@ -150,31 +164,131 @@ Use cherry-pick for targeted, intentional single-commit moves.
 
 ## Challenge: git_cherry_pick
 
-Answer questions about cherry-pick.
+`Fix crash on load` landed on `main`. Players on the 1.x release need it too, but not the new features around it. You are on `release/1.x`.
 
-```challenge javascript
-const cherryPick = {
-  // Command to apply commit a1b2c3d to the current branch AND record its origin:
-  applyWithRecord: '',
+Bring **only** that fix onto `release/1.x`, and record which commit it came from, the way maintainers do for backports.
 
-  // You cherry-picked a commit but there's a conflict. What are the three options?
-  conflictOptions: '',
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged. Commit hashes in this terminal are the same every time the repository is built, so a hash you read from `git log` or `git blame` can be typed into a later command.
 
-  // Command to apply a range of commits from d1e2f3 through f3a4b5 (both inclusive):
-  applyRange: '',
-
-  // Why does cherry-picking create a new commit hash even if the diff is identical?
-  newHash: '',
-
-  // When is cherry-pick a sign of a workflow problem?
-  workflowSmell: '',
-};
+```hint
+`git log --oneline main` shows where the fix is: one below the tip.
+---
+`-x` appends "(cherry picked from commit …)" to the message.
+---
+`git cherry-pick -x main~1`.
 ```
 
-```test
-assert cherryPick.applyWithRecord.includes('cherry-pick') && cherryPick.applyWithRecord.includes('-x')
-assert cherryPick.conflictOptions.toLowerCase().includes('continue') && (cherryPick.conflictOptions.toLowerCase().includes('abort') || cherryPick.conflictOptions.toLowerCase().includes('skip'))
-assert cherryPick.applyRange.includes('cherry-pick') && cherryPick.applyRange.includes('^') && cherryPick.applyRange.includes('d1e2f3') && cherryPick.applyRange.includes('f3a4b5')
-assert cherryPick.newHash.toLowerCase().includes('parent') || cherryPick.newHash.toLowerCase().includes('hash') || cherryPick.newHash.toLowerCase().includes('different')
-assert cherryPick.workflowSmell.toLowerCase().includes('frequent') || cherryPick.workflowSmell.toLowerCase().includes('repeated') || cherryPick.workflowSmell.toLowerCase().includes('branch') || cherryPick.workflowSmell.toLowerCase().includes('often')
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "load()" > game.js
+git add game.js
+git commit -m "Add game"
+git branch release/1.x
+echo "online" > online.js
+git add online.js
+git commit -m "Add online mode"
+echo "safeLoad()" > game.js
+git commit -am "Fix crash on load"
+echo "chat" > chat.js
+git add chat.js
+git commit -m "Add chat"
+git switch release/1.x
+compare: head branches files staged
+```
+
+```solution
+git log --oneline main
+git cherry-pick -x main~1
+```
+
+## Challenge: pick_a_range
+
+`feature` has five commits. The first two are a renderer spike nobody wants; the last three (`Add health bar`, `Add ammo counter`, `Add minimap`) are finished. You are on `main`.
+
+Copy the last three onto `main` in their original order, leaving the spike behind.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged. Commit hashes in this terminal are the same every time the repository is built, so a hash you read from `git log` or `git blame` can be typed into a later command.
+
+```hint
+A range `X..feature` means "on feature, after X".
+---
+The last three commits of `feature` come after `feature~3`.
+---
+`git cherry-pick feature~3..feature`. (Naming the three commits oldest first also works.)
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "a" > a.txt
+git add a.txt
+git commit -m "Add game"
+git switch -c feature
+echo "wip" > wip.js
+git add wip.js
+git commit -m "Spike: new renderer"
+echo "wip2" > wip.js
+git commit -am "Spike: shaders"
+echo "hp" > hud.js
+git add hud.js
+git commit -m "Add health bar"
+echo "hp ammo" > hud.js
+git commit -am "Add ammo counter"
+echo "map" > mini.js
+git add mini.js
+git commit -m "Add minimap"
+git switch main
+compare: head branches files staged
+```
+
+```solution
+git cherry-pick feature~3..feature
+```
+
+## Challenge: pick_through_conflict
+
+Copy both commits from `experiment` (`Tune speed`, then `Add speed trail`) onto `main`. `main` changed the same line of `physics.js`, so the first one conflicts.
+
+Resolve it by making `physics.js` contain exactly `speed = 7`, then let the cherry-pick finish both commits.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged. Commit hashes in this terminal are the same every time the repository is built, so a hash you read from `git log` or `git blame` can be typed into a later command.
+
+```hint
+`git cherry-pick experiment~1 experiment` applies both, oldest first.
+---
+At the conflict: write the file (`echo "speed = 7" > physics.js`), `git add` it.
+---
+`git cherry-pick --continue` commits the resolution and goes on to the second commit.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "speed = 5" > physics.js
+git add physics.js
+git commit -m "Add physics"
+git switch -c experiment
+echo "speed = 9" > physics.js
+git commit -am "Tune speed"
+echo "trail" > trail.js
+git add trail.js
+git commit -m "Add speed trail"
+git switch main
+echo "speed = 6" > physics.js
+git commit -am "Slow down for testing"
+compare: head branches files staged
+```
+
+```solution
+git cherry-pick experiment~1 experiment
+echo "speed = 7" > physics.js
+git add physics.js
+git cherry-pick --continue
 ```

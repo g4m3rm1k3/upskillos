@@ -347,7 +347,32 @@ The plan is [docs/plans/lesson-engine-overhaul-plan.md](../plans/lesson-engine-o
     - In the app: dark 1440×900 and light 1280×760, a failing conflict answer, then the fix; results and transcript readable.
     - Corpus + parser + LessonBlocks 7425; typecheck clean.
     - Scorecard 185/458.
-  - [ ] D7b Git Advanced (same grader; internals/hooks/submodules parts as checks where the terminal can't show them)
+  - [x] D7b Git Advanced. **Done 2026-12-25.** All 8 challenges were JavaScript objects checked for keywords. There are now 21 graded challenges and 16 quick checks; the first challenge titles are kept.
+    - **Git tasks, graded by the repository they leave (15):**
+      - L0: rescue a detached commit onto a branch; a branch and an annotated tag on older commits.
+      - L1: recover a deleted branch from the reflog; undo a rebase with ORIG_HEAD; go back two resets with HEAD@{2}, where ORIG_HEAD isn't enough.
+      - L2: bisect with an untestable commit (skip), then revert the culprit; bisect between two tags, then tag the regression.
+      - L3: backport with `cherry-pick -x`; cherry-pick a range; cherry-pick two commits through a conflict.
+      - L4: `rebase -i` with fixup and drop; reorder and reword; squash into one commit.
+      - L5: find a commit with `log -S` and revert it; `blame -L` a line, then tag its commit.
+    - **JavaScript functions with hidden inputs (6):**
+      - L6 hooks: a commit-msg rule, the files a pre-commit hook should lint, a pre-push hook that blocks main.
+      - L7: parse `.gitmodules`; read `git worktree list --porcelain`; resolve `.gitattributes` rules.
+    - **Engine changes, faithful to Git:**
+      - ORIG_HEAD, set before reset, merge and rebase.
+      - `cherry-pick` takes several commits and `A..B` ranges, runs `--continue` through the rest, and `-x` survives a conflict.
+      - `blame -L a,b`.
+      - `bisect skip`, which lists the candidates when only skipped commits are left. `bisect run` says the terminal can't run scripts.
+      - A fixed clock while grading (`gradingRepository`), so hashes are the same every time. A hash the learner reads, from `git log`, the reflog, bisect or blame, can be typed into a later command. This also fixes D7a's bisect/revert hint.
+    - **The grader now compares commit bodies**, shown as `(body: "…")`. Without that, a cherry-pick without `-x`, or a squash where fixup was asked for, passed.
+    - **Verified:**
+      - Browser check 21/21, and Git & Version Control rechecked 18/18 after the grader change.
+      - Wrong-answer probe: 35 cases, all fail. Each answer the probe expected to pass did pass (`reset --soft` + commit for the squash).
+      - Git engine + Git course + grader tests 179/179. These include new real-Git comparisons for range cherry-pick and ORIG_HEAD after reset and rebase, plus unit tests for -x across a conflict, bisect skip and blame -L.
+      - Corpus 7456; tsc clean; scorecard 193.
+    - **Follow-ups:**
+      - `git tag -n` doesn't print the annotation.
+      - The reflog has no entry for `branch -D`, which is correct, but nothing in this terminal lists dangling commits (`git fsck --lost-found`).
   - [ ] D7c How to Contribute
   - [ ] D7d Software Construction
   - [ ] D7e CS Foundations

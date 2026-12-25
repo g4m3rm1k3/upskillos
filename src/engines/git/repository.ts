@@ -67,12 +67,20 @@ export class GitRepository {
   unmerged = new Set<string>()
   /** The list that `git rebase -i` is waiting for the learner to edit. */
   plan: { onto: string; steps: RebaseStep[] } | null = null
-  bisect: { original: string; good: Set<string>; bad: string | null } | null = null
+  bisect: { original: string; good: Set<string>; bad: string | null; skipped?: Set<string> } | null = null
+  /** Where HEAD was before the last reset, merge or rebase, as Git keeps it in ORIG_HEAD. */
+  origHead: string | null = null
+  /** Commits a cherry-pick of several still has to apply after a conflict is resolved. */
+  pickQueue: string[] = []
+  /** Whether that cherry-pick was run with -x, so the commits after a conflict keep the note. */
+  pickOrigin = false
   /** The branches on the simulated server, and this repository's last view of them. */
   server: Record<string, string> = Object.create(null)
   remoteBranches: Record<string, string> = Object.create(null)
   upstream = new Set(['main'])
   private clock = 0
+  /** Where commit times come from. A grader fixes it, so the same commands give the same hashes on every build. */
+  now: () => number = Date.now
 
   // ── Working folder ──────────────────────────────────────────────────────────
   writeFile(path: string, content: string) { this.workingDir.set(path, content) }
@@ -120,7 +128,7 @@ export class GitRepository {
   }
   private writeCommit(message: string, parent: string | null, entries: Map<string, string>, { mergeParent, author }: { mergeParent?: string; author?: string } = {}) {
     // Never the same time twice, so sorting by time always puts a commit after its parent.
-    this.clock = Math.max(Date.now(), this.clock + 1)
+    this.clock = Math.max(this.now(), this.clock + 1)
     return this.store({
       type: 'commit',
       data: {
@@ -145,6 +153,7 @@ export class GitRepository {
     const [, base, steps] = name.match(/^(.*?)((?:~\d*|\^)*)$/)!
     let hash: string | null = null
     if (base === 'HEAD' || base === '@') hash = this.tip
+    else if (base === 'ORIG_HEAD') hash = this.origHead
     else if (/^HEAD@\{\d+\}$/.test(base)) hash = this.reflog[Number(base.match(/\d+/)![0])]?.hash ?? null
     else if (this.branches[base]) hash = this.branches[base]
     else if (this.remoteBranches[base]) hash = this.remoteBranches[base]
@@ -324,6 +333,7 @@ export class GitRepository {
   /** soft: only the branch moves. mixed: the index too. hard: the working files too. */
   reset(mode: 'soft' | 'mixed' | 'hard', name = 'HEAD'): string {
     const hash = this.resolve(name), tree = this.tree(hash)
+    this.origHead = this.tip
     if (mode === 'hard') this.overwriteWorkingFiles(tree)
     if (mode !== 'soft') {
       this.index = tree
@@ -387,7 +397,7 @@ export class GitRepository {
   }
   tag(name: string, { message, target = 'HEAD' }: { message?: string; target?: string } = {}) {
     if (this.tags.has(name)) throw new GitError(`fatal: tag '${name}' already exists`)
-    this.tags.set(name, { target: this.resolve(target), message, timestamp: Date.now() })
+    this.tags.set(name, { target: this.resolve(target), message, timestamp: this.now() })
   }
 
   // ── Combining changes ───────────────────────────────────────────────────────
@@ -437,6 +447,7 @@ export class GitRepository {
       throw new GitError(`merge: ${name} - not something we can merge`)
     }
     const from = this.tip
+    this.origHead = from
     if (from && this.isAncestor(theirs, from)) return { status: 'already-up-to-date', hash: from, from, conflicts: [] }
     const canMoveForward = !from || this.isAncestor(from, theirs)
     if (!canMoveForward && fastForward === 'only') throw new GitError('fatal: Not possible to fast-forward, aborting.')
@@ -454,7 +465,8 @@ export class GitRepository {
   }
 
   /** Copies one commit's change onto HEAD (cherry-pick), or undoes it with a new commit (revert). */
-  applyCommit(name: string, kind: 'cherry-pick' | 'revert'): { hash: string; conflicts: string[] } {
+  /** `recordOrigin` (cherry-pick -x) adds the line "(cherry picked from commit <hash>)" to the message. */
+  applyCommit(name: string, kind: 'cherry-pick' | 'revert', { recordOrigin = false } = {}): { hash: string; conflicts: string[] } {
     this.refuseDuringOperation()
     const hash = this.resolve(name), commit = this.getCommit(hash)!
     if (commit.mergeParent) throw new GitError(`error: commit ${hash} is a merge but no -m option was given.\nfatal: ${kind} failed`)
@@ -464,7 +476,7 @@ export class GitRepository {
     const conflicts = undo
       ? this.applyChange(after, before, `parent of ${shortHash(hash)} (${title})`, kind)
       : this.applyChange(before, after, `${shortHash(hash)} (${title})`, kind)
-    const message = undo ? `Revert "${title}"` : commit.message
+    const message = undo ? `Revert "${title}"` : recordOrigin ? `${commit.message}\n\n(cherry picked from commit ${hash})` : commit.message
     if (!conflicts.length) return { hash: this.commit(message), conflicts }
     this.operation = { kind, original: this.tip!, message }
     return { hash, conflicts }
@@ -480,6 +492,7 @@ export class GitRepository {
   rebase(onto: string, steps?: RebaseStep[]): { status: 'up-to-date' | 'done' | 'conflict'; conflicts: string[] } {
     this.refuseDuringOperation()
     const target = this.resolve(onto), original = this.resolve('HEAD')
+    this.origHead = original
     if (!this.isClean) throw new GitError('error: cannot rebase: You have unstaged changes.\nerror: Please commit or stash them.')
     if (!steps && this.isAncestor(target, original)) return { status: 'up-to-date', conflicts: [] }
     const todo = (steps ?? this.rebaseSteps(onto)).filter(step => step.action !== 'drop')
@@ -595,16 +608,27 @@ export class GitRepository {
   // ── Bisect ──────────────────────────────────────────────────────────────────
   startBisect() { this.bisect = { original: this.head, good: new Set(), bad: null } }
   /** Marks a commit, then checks out the middle of what is left. `found` is the first bad commit. */
-  markBisect(mark: 'good' | 'bad', name = 'HEAD'): { found?: string; left?: number } {
+  /** skip: this commit can't be tested; bisect picks another. `candidates`: only skipped commits are left. */
+  markBisect(mark: 'good' | 'bad' | 'skip', name = 'HEAD'): { found?: string; left?: number; candidates?: string[] } {
     if (!this.bisect) throw new GitError('You need to start by "git bisect start"')
     const hash = this.resolve(name)
     if (mark === 'good') this.bisect.good.add(hash)
-    else this.bisect.bad = hash
+    else if (mark === 'bad') this.bisect.bad = hash
+    else (this.bisect.skipped ??= new Set()).add(hash)
     if (!this.bisect.bad || !this.bisect.good.size) return {}
     const known = new Set(this.reachable([...this.bisect.good]).map(commit => commit.hash))
     const suspects = this.reachable([this.bisect.bad]).filter(commit => !known.has(commit.hash))
     if (suspects.length <= 1) return { found: suspects[0]?.hash ?? this.bisect.bad }
-    this.checkout(suspects[Math.floor(suspects.length / 2)].hash)
+    const skipped = this.bisect.skipped ?? new Set<string>()
+    // The bad commit itself is known; only the others can still be tested.
+    const testable = suspects.filter(c => c.hash !== this.bisect!.bad && !skipped.has(c.hash))
+    if (!testable.length) {
+      const left = suspects.filter(c => c.hash === this.bisect!.bad || skipped.has(c.hash))
+      return left.length === 1 ? { found: left[0].hash } : { candidates: left.map(c => c.hash) }
+    }
+    const middle = suspects[Math.floor(suspects.length / 2)]
+    const next = testable.includes(middle) ? middle : testable.reduce((best, c) => Math.abs(suspects.indexOf(c) - suspects.indexOf(middle)) < Math.abs(suspects.indexOf(best) - suspects.indexOf(middle)) ? c : best)
+    this.checkout(next.hash)
     return { left: Math.floor((suspects.length - 1) / 2) }
   }
   endBisect() {

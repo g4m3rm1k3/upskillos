@@ -80,6 +80,20 @@ git log -S "validatetoken" -i --oneline
 git log -G "validate(Token|Session|Cookie)" --oneline
 ```
 
+```check
+`git blame` says line 40 was last changed by a commit called `Reformat code`. What does that tell you about who wrote the logic?
+- [ ] That commit's author wrote it :: Blame shows the last commit that touched the line, and a reformat touches every line.
+- [x] Only who last touched the line; look further back (blame that commit's parent, or `git log -S`) to find who wrote the logic :: `git blame <commit>^ -- file` restarts blame from before the reformat.
+- [ ] Nothing: blame is unreliable :: It is exact, but it answers "last changed by", not "written by".
+```
+
+```check
+Which question does `git log -S "debugMode = true"` answer?
+- [x] Which commits changed how many times that text appears: the commit that added it, and any that removed it :: It compares the count of the string before and after each commit.
+- [ ] Which commits have that text in their message :: That is `git log --grep`.
+- [ ] Which files contain that text now :: That is `git grep`.
+```
+
 ## git log --follow — tracking files through renames
 
 ```bash
@@ -164,31 +178,88 @@ git log --author="Jane Smith" --since="2024-01-01" --until="2024-03-01" --onelin
 
 ## Challenge: git_forensics
 
-Answer questions and commands for Git forensics.
+The game ships with debug mode on. Somewhere in the history a commit added the text `debugMode = true`. Find that commit with the pickaxe and undo it with `git revert --no-edit`, without touching any other commit.
 
-```challenge javascript
-const forensics = {
-  // Command to find which commit first introduced the string "deleteAllUsers":
-  findIntroduced: '',
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged. Commit hashes in this terminal are the same every time the repository is built, so a hash you read from `git log` or `git blame` can be typed into a later command.
 
-  // Command to see git blame for lines 100-120 of src/db/queries.js:
-  blameRange: '',
-
-  // What flag makes git log follow a file's history through renames?
-  followFlag: '',
-
-  // Difference between git log -S and git log -G:
-  sVsG: '',
-
-  // After running git blame, what command shows the full context of the blamed commit?
-  seeCommit: '',
-};
+```hint
+`git log -S "debugMode = true" --oneline` lists the commit that added the text.
+---
+Its message doesn't mention debug mode, which is why searching messages wouldn't find it.
+---
+`git revert <hash> --no-edit` with the hash from the log (or `HEAD~2`).
 ```
 
-```test
-assert forensics.findIntroduced.includes('log') && forensics.findIntroduced.includes('-S') && forensics.findIntroduced.includes('deleteAllUsers')
-assert forensics.blameRange.includes('blame') && forensics.blameRange.includes('-L') && forensics.blameRange.includes('100') && forensics.blameRange.includes('120') && forensics.blameRange.includes('src/db/queries.js')
-assert forensics.followFlag.includes('--follow')
-assert (forensics.sVsG.toLowerCase().includes('count') || forensics.sVsG.toLowerCase().includes('introduc') || forensics.sVsG.toLowerCase().includes('pickaxe')) && (forensics.sVsG.toLowerCase().includes('grep') || forensics.sVsG.toLowerCase().includes('appear') || forensics.sVsG.toLowerCase().includes('diff'))
-assert forensics.seeCommit.includes('show') || forensics.seeCommit.includes('git show')
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "run()" > game.js
+git add game.js
+git commit -m "Add game"
+echo "enemies = 3" > enemy.js
+git add enemy.js
+git commit -m "Add enemies"
+echo "enemies = 5" > enemy.js
+echo "debugMode = true" > debug.js
+git add enemy.js debug.js
+git commit -m "Tune enemies"
+echo "menu" > menu.js
+git add menu.js
+git commit -m "Add menu"
+echo "save" > save.js
+git add save.js
+git commit -m "Add save"
+compare: head branches files staged
+```
+
+```solution
+git log -S "debugMode = true" --oneline
+git revert HEAD~2 --no-edit
+```
+
+## Challenge: tag_the_line_author
+
+Line 3 of `config.js` says `maxPlayers = 2`, and the team wants to ask whoever chose that limit. Find the commit that last changed **line 3** and put a lightweight tag `review-me` on it.
+
+Note that line 3 started life as `maxPlayers = 4` in an earlier commit; you want the change that made it `2`.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged. Commit hashes in this terminal are the same every time the repository is built, so a hash you read from `git log` or `git blame` can be typed into a later command.
+
+```hint
+`git blame -L 3,3 config.js` blames just line 3.
+---
+The first column is the commit's short hash.
+---
+`git tag review-me <hash>`.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "name = game" > config.js
+git add config.js
+git commit -m "Add config"
+echo "fps = 60" >> config.js
+git commit -am "Add fps"
+echo "maxPlayers = 4" >> config.js
+git commit -am "Add players"
+echo "volume = 5" >> config.js
+git commit -am "Add volume"
+echo "name = game" > config.js
+echo "fps = 60" >> config.js
+echo "maxPlayers = 2" >> config.js
+echo "volume = 5" >> config.js
+git commit -am "Limit players for beta"
+echo "theme = dark" >> config.js
+git commit -am "Add theme"
+compare: head branches files tags
+```
+
+```solution
+git blame -L 3,3 config.js
+git tag review-me 3169090
 ```

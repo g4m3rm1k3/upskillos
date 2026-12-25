@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { commandLines, parseGitSpec, runGitTests } from './gitGrader'
+import { commandLines, gitTranscript, parseGitSpec, runGitTests } from './gitGrader'
 import { parseLesson } from './parser'
 
 const SETUP = `echo "hello" > readme.md
@@ -55,6 +55,16 @@ describe('remote and tags', () => {
   it('tells an annotated tag from a lightweight one', async () => {
     const r = await runGitTests('git tag v1', `${SETUP}\ncompare: tags`, 'git tag -a v1 -m "One"')
     expect(r.find(x => !x.passed)?.detail).toContain('lightweight')
+  })
+})
+
+describe('hashes', () => {
+  it('are the same on every build, so a hash read in the transcript can be typed', async () => {
+    const setup = `${SETUP}\necho "2" > two.txt\ngit add two.txt\ngit commit -m "Two"`
+    const shown = gitTranscript('git log --oneline', setup).text
+    const hash = shown.match(/([0-9a-f]{7}) Add readme/)![1]
+    const r = await runGitTests(`git revert ${hash} --no-edit`, setup, 'git revert HEAD~1 --no-edit')
+    expect(r.filter(x => !x.passed)).toEqual([])
   })
 })
 
