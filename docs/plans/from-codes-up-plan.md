@@ -295,7 +295,7 @@ given; two checks compare its changes with slopeAt; seed 1 learns XOR, seed 4 ge
 a sigmoid neuron with the log-loss update, 98% on the held-out half. The Q-table was left out: the A-Arcade
 and Q-Arcade labs teach it.
 
-### Stage 13: Products (outline)
+### Stage 13: Products (written, 13.1–13.6; the outline was)
 
 Question: how does a program become something people use, without breaking? 13.1 Events and state: an app as
 state plus events; one reducer function turns (state, event) into the next state, stepped event by event ·
@@ -307,7 +307,25 @@ invariants checked after every event, and a failing sequence shrunk to the short
 Gate: a small to-do app (reducer, render, undo, save and load) survives a thousand seeded event sequences with
 every invariant holding and every save/load round trip identical.
 
-Later stages get lesson outlines when stage 13 is written.
+As built: 13.1 todoReducer (EMPTY_TODO, applyAll given), 13.2 changedCells (renderTodo on a 6 × 24 grid given;
+a tick redraws 2 cells, removing the first item 15), 13.3 record and redo (makeHistory, undo given), 13.4
+loadTodo with a version 1 migration (saveTodo given), 13.5 shrink (randomEvents, invariantsOk, stillFails and
+a buggyReducer that makes ids from the item count given; seed 2 shrinks 30 events to add, add, remove 1, add),
+13.6 gate: soak checks invariants, screen shape, undo against a text copy taken before the event (comparing
+with the past state itself missed a reducer that changes state in place), redo and the save round trip; 200
+seeds pass, the buggy reducer fails 198.
+
+### Stage 14: Invention (outline)
+
+Question: what can nobody do yet, and how would you know you had done it? 14.1 A claim you can test: an idea
+written as a hypothesis with a number in it ("this sort does fewer comparisons on nearly sorted lists") ·
+14.2 Fair benchmarks: the same inputs for every contender, many seeded runs, mean and spread reported ·
+14.3 Is the difference real?: a permutation test, shuffling the labels thousands of times to see how often
+chance alone gives a gap that big · 14.4 Reproducing a claim: a published-style result (an earlier stage's
+cost curve) re-measured from scratch, and where it holds and where it doesn't · 14.5 Searching for something
+new: a small program synthesiser enumerating expressions until one matches a spec, with duplicates pruned by
+testing · 14.6 Gate: invent a hybrid (for example a sort that switches method by size), benchmark it fairly
+against both parents, and show by the permutation test that its gain is not chance.
 
 ## Status board
 
@@ -332,4 +350,5 @@ Later stages get lesson outlines when stage 13 is written.
 | Stage 10 · Geometry and physics, 10.1–10.6 (vectors + dot, 2 × 2 transforms composed, ray–segment hits + inside test, Euler motion with measured error, elastic collisions, gate: energy-keeping step) | done 2026-12-25; `steps/stage12.js`, `flows12.js` (a straight-chart helper), `widgets/Physics.jsx` (draggable arrows with number fields, shape under composed matrices, ray against a polygon, Euler vs exact parabola, two-ball collision with totals, side-by-side bouncing scene with a drift plot); end-to-end pass on 10.1 and 10.6 |
 | Stage 11 · Parallel computing, 11.1–11.6 (every interleaving listed, test-and-set lock, deadlock as a wait-for cycle, split sum + Amdahl, pipeline, gate: a bank keeps its total under 200 schedules) | done 2026-12-25; `steps/stage13.js`, `flows13.js`, `widgets/Parallel.jsx` (two thread columns over shared memory replaying any interleaving, 20-order outcome strip, seeded lock runs with a 200-seed tally, press-to-step deadlock with a live wait-for graph, chunk bars + speedup plot, queues and workers tick by tick, 200-seed outcome grid with replay); end-to-end pass on 11.1 and 11.6 |
 | Stage 12 · Learning, 12.1–12.6 (fit by nudging, gradient descent, perceptron, backpropagation checked against small differences, knn overfitting, gate: 98% on held-out points) | done 2026-12-25; `steps/stage14.js`, `flows14.js`, `widgets/Learning.jsx` (line with misses and an error curve, descent with a log-scale error plot per rate, perceptron line on a truth table, 2-2-1 network drawn with weights and blame read from the learner's backprop, knn regions with a test-point vote, classifier shading trained pass by pass); end-to-end pass on 12.1 and 12.6 |
-| Stage 13 · Products | next: outline in the Stage 13 section, then build |
+| Stage 13 · Products, 13.1–13.6 (reducer, render + cell diff, undo/redo history, versioned save + migration, seeded property tests + shrinking, gate: soak test of the whole app) | done 2026-12-25; `steps/stage15.js`, `flows15.js`, `widgets/Products.jsx` (a working to-do app beside its event log and replayed states, old and new character screens with lit changed cells, a history timeline, saved text with a round-trip verdict and an editable old-format file, a random session shrunk step by step, a 200-session grid with per-event checks); end-to-end pass on 13.1 and 13.6 |
+| Stage 14 · Invention | next: outline in the Stage 14 section, then build |
