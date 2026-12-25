@@ -202,18 +202,22 @@ function timeSlice(slice) {
   {
     id: 'fcu-6-3-syscalls', stage: STAGE, num: '6.3', minutes: 30,
     title: 'System calls: asking the kernel',
-    makes: 'Services behind TRAP: print and exit',
+    makes: 'Services behind TRAP: print a number, print a character, read input, and exit',
     walk: [
       {"say": "Should a program drive the screen or the disk itself?", "ask": {"kind": "choice", "prompt": "Two programs print to the screen directly, taking turns every few instructions. What happens?", "options": ["Their output gets mixed together", "Each prints cleanly"], "answer": "Their output gets mixed together", "hint": "Turns can switch in the middle of printing.", "why": "Turns can switch mid-print, so the characters interleave. And a buggy program could wreck the device for everyone."}},
       {"say": "So only the kernel touches devices, and programs **ask** it with TRAP: `TRAP 1` means \"print the number in a\", `TRAP 2` means \"I'm finished\". These are **system calls**. The kernel looks the number up in a table, like the dispatch table of 3.6.", "ask": {"kind": "choice", "prompt": "How do you add a new system call?", "options": ["Add one entry to the kernel's table", "Change the processor", "Add a new opcode"], "answer": "Add one entry to the kernel's table", "hint": "Same idea as the processor's dispatch table.", "why": "One entry, and every program can use it with a TRAP."}},
       {"say": "The kernel keeps each process's output in the process, so outputs never mix however the turns interleave.", "ask": {"kind": "choice", "prompt": "A program does `LOADI 9`, `TRAP 1`, `TRAP 2`, `LOADI 5`, `TRAP 1`. What does it print?", "options": ["9", "9 and 5", "Nothing"], "answer": "9", "hint": "What does TRAP 2 mean?", "why": "It prints 9, then TRAP 2 finishes it; the rest never runs."}},
-      {"say": "Every program you've used makes thousands of system calls. Below you add print and exit to the kernel."},
+      {"say": "Numbers are not enough: programs write **text**. `TRAP 3` prints one character, and a holds its code from the table of 1.8. The kernel adds the character to the process's text.", "ask": {"kind": "number", "prompt": "To print the letter H, what number must be in a at the TRAP 3?", "answer": 72, "hint": "Capitals start at A = 65.", "why": "H is 72. LOADI 72, TRAP 3 prints H."}},
+      {"say": "Programs also **read**. `TRAP 4` takes the next number waiting in the process's input list and puts it in a. With nothing waiting, a becomes 0.", "ask": {"kind": "choice", "prompt": "The input is [7, 8]. The program is TRAP 4, TRAP 1, TRAP 4, TRAP 1, HALT. What does it print?", "options": ["7 and 8", "8 and 7", "0 and 0"], "answer": "7 and 8", "hint": "Each TRAP 4 takes the next waiting number, from the front.", "why": "The first read gives 7 and prints it, the second gives 8: an **echo**, input straight back out."}},
+      {"say": "Print, write text, read, exit: with those four a program can hold a conversation, and every program you've used makes thousands of such calls. Below, exit is given, and you add print, print-a-character and read to the kernel."},
     ],
     board: [
       `A process shouldn't touch the screen or the disk itself: two programs printing at once would mix their output, and a buggy one could wreck the device. So only the kernel touches them, and programs **ask**: \`TRAP 1\` means "print the number in a", \`TRAP 2\` means "I'm finished". These are **system calls**. Every program you've used makes thousands of them.
 
 The kernel already stops a process at a TRAP and calls \`service\`, which looks the number up in the table \`SERVICES\`. A new system call is a new entry.`,
-      `The kernel keeps each process's output in the process, \`out\`, so outputs never mix, however the turns interleave.`,
+      `The kernel keeps each process's output in the process, \`out\`, so outputs never mix, however the turns interleave.
+
+Two more calls make a program able to talk and listen. \`TRAP 3\` prints one **character**: a holds its code, from the table of 1.8, and the kernel adds it to the process's \`text\`. \`TRAP 4\` **reads**: the next number waiting in the process's \`input\` goes into a, or 0 if nothing is waiting. A program that reads and prints in a loop is an echo, the simplest conversation.`,
     ],
     play: { widget: 'kernelSys', say: 'Two counting programs, each printing with TRAP 1, sharing the processor in slices. Their outputs stay apart. Step turn by turn.' },
     predict: { q: 'The counting program loads n (3), and while it isn\'t 0 prints it (TRAP 1), subtracts 1 and loops. What does it print?', a: '3, 2, 1. When n reaches 0, JZ jumps to HALT before printing.' },
@@ -226,26 +230,45 @@ SERVICES[2] = proc => ({ ...proc, cpu: { ...proc.cpu, halted: true } })`,
     ],
     flow: { id: 'service', after: 0, say: 'Step through `service` for a TRAP 1: look up the number, run the entry, step past the TRAP.' },
     turn: {
-      know: '`[...proc.out, proc.cpu.a]` is the output list with a added at the end. Return a copy of the process with that list as `out`.',
-      task: 'Add the print system call.',
+      know: '`[...proc.out, proc.cpu.a]` is the output list with a added at the end. `String.fromCharCode(code)` is the character for a code (1.8). `proc.text ?? \'\'` is the text so far, or empty text if there is none yet. `const [first = 0, ...rest] = list` takes the first item (0 if the list is empty) and the rest. Every entry returns a **copy** of the process, never changing the old one.',
+      task: 'Add three system calls: print a number, print a character, and read the next input.',
       needs: [
-        'In **codes.js**, add `SERVICES[1] = proc => ...`.',
-        'It returns the process with a appended to its `out`.',
+        'In **codes.js**, add `SERVICES[1]`: the process with a appended to its `out`.',
+        'Add `SERVICES[3]`: the process with the character whose code is in a added to the end of its `text`.',
+        'Add `SERVICES[4]`: the first number of `proc.input` (a missing or empty list gives 0) goes into a, and the rest stays as `input`.',
       ],
-      hint: '`SERVICES[1] = proc => ({ ...proc, out: [...proc.out, proc.cpu.a] })`.',
+      hint: 'Print: `({ ...proc, out: [...proc.out, proc.cpu.a] })`. Character: `({ ...proc, text: (proc.text ?? \'\') + String.fromCharCode(proc.cpu.a) })`. Read: `const [first = 0, ...rest] = proc.input ?? []`, then `return { ...proc, input: rest, cpu: { ...proc.cpu, a: first } }`.',
       solution: `// 1: print. The number in a goes to the process's output.
-SERVICES[1] = proc => ({ ...proc, out: [...proc.out, proc.cpu.a] })`,
+SERVICES[1] = proc => ({ ...proc, out: [...proc.out, proc.cpu.a] })
+
+// 3: print a character. a holds its code (lesson 1.8).
+SERVICES[3] = proc => ({
+  ...proc,
+  text: (proc.text ?? '') + String.fromCharCode(proc.cpu.a),
+})
+
+// 4: read. The next number waiting in the process's input
+// goes into a; with nothing waiting, a becomes 0.
+SERVICES[4] = proc => {
+  const [first = 0, ...rest] = proc.input ?? []
+  return { ...proc, input: rest, cpu: { ...proc.cpu, a: first } }
+}`,
     },
     checks: [
       { call: 'schedule([makeProc("C", "' + COUNT + '", 32)], timeSlice(4), 50).procs[0].out', expect: [3, 2, 1], message: 'It counts down.' },
       { call: 'schedule([makeProc("P", "LOADI 9\\nTRAP 1\\nTRAP 2\\nLOADI 5\\nTRAP 1", 32)], timeSlice(10), 10).procs[0].out', expect: [9], message: 'Exit stops it before the second print.' },
       { call: 'schedule([makeProc("C", "' + COUNT + '", 32), makeProc("D", "LOADI 40\\nTRAP 1\\nLOADI 41\\nTRAP 1\\nHALT", 32)], timeSlice(2), 50).procs.map(p => p.out)', expect: [[3, 2, 1], [40, 41]], message: 'Interleaved turns, separate outputs.' },
+      { call: 'schedule([makeProc("H", "LOADI 72\\nTRAP 3\\nLOADI 73\\nTRAP 3\\nTRAP 2", 32)], timeSlice(10), 10).procs[0].text', expect: 'HI', message: 'Codes 72 and 73 print H and I.' },
+      { call: 'schedule([{ ...makeProc("E", "TRAP 4\\nTRAP 1\\nTRAP 4\\nTRAP 1\\nHALT", 32), input: [7, 8] }], timeSlice(10), 10).procs[0].out', expect: [7, 8], message: 'An echo: each read takes the next waiting number.' },
+      { call: 'schedule([makeProc("Z", "LOADI 5\\nTRAP 4\\nTRAP 1\\nHALT", 32)], timeSlice(10), 10).procs[0].out', expect: [0], message: 'With nothing waiting, a read gives 0.' },
+      { call: 'SERVICES[4]({ ...makeProc("R", "HALT", 32), input: [1, 2, 3] }).input', expect: [2, 3], message: 'A read uses up the number it took.' },
     ],
-    tryIt: ['schedule([makeProc("C", "' + COUNT + '", 32)], timeSlice(4), 50).order', 'Object.keys(SERVICES)'],
+    tryIt: ['schedule([makeProc("C", "' + COUNT + '", 32)], timeSlice(4), 50).order', 'Object.keys(SERVICES)', 'schedule([makeProc("H", "LOADI 79\\nTRAP 3\\nLOADI 75\\nTRAP 3\\nHALT", 32)], timeSlice(10), 10).procs[0].text', 'schedule([{ ...makeProc("E", "TRAP 4\\nTRAP 1\\nHALT", 32), input: [42] }], timeSlice(10), 10).procs[0].out'],
     quiz: [
       { q: 'Why can\'t programs print by themselves here?', options: ['Only the kernel touches devices, so outputs don\'t mix and a bug can\'t wreck them', 'They have no instruction for it... and that is the only reason', 'Printing is slow', 'They can'], answer: 0, why: 'A system call hands the job to the one program trusted with the device.' },
       { q: 'How is a new system call added?', options: ['A new entry in SERVICES', 'A new opcode', 'Changing schedule', 'Changing cpuStep2'], answer: 0, why: 'service looks the TRAP number up in the table, as cpuStep2 looks up EXEC2.' },
       { q: 'Why do interleaved programs\' outputs stay apart?', options: ['Each process has its own out list, kept by the kernel', 'They run one after the other', 'They print at different times', 'Luck'], answer: 0, why: 'The kernel records whose turn it is when the TRAP arrives.' },
+      { q: 'TRAP 3 prints a character, but a only ever holds a number. How?', options: ['The number is the character\'s code, and the kernel looks it up in the table of 1.8', 'a holds letters too', 'TRAP 3 converts the number to binary', 'It prints the number instead'], answer: 0, why: 'Text is numbers by agreement: 72 is H in the table every machine shares, so the kernel turns 72 into H.' },
     ],
     limit: 'A program can still STORE anywhere in memory, including where another program lives. The kernel must check every access.',
   },
