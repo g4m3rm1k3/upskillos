@@ -59,6 +59,8 @@ class Rectangle extends Shape {
 }
 ```
 
+**What this shows:**
+
 ```text
 WHEN INHERITANCE IS APPROPRIATE:
   ✓ A strict "is-a" relationship exists (Circle IS A Shape)
@@ -114,6 +116,8 @@ const adminUser    = createUser({ name: 'Carol',  email: 'carol@example.com' }, 
 const superUser    = createUser({ name: 'Dave',   email: 'dave@example.com'  }, downloadCapability, adminCapability, analyticsCapability)
 ```
 
+**What this shows:**
+
 ```text
 WHAT COMPOSITION ACHIEVES:
   → Any combination of capabilities without a class explosion
@@ -162,6 +166,20 @@ class UserService extends withCaching(withLogging(UserServiceBase)) {
 }
 ```
 
+```check
+Which relationship calls for inheritance?
+- [ ] `Car extends Engine` :: A car **has** an engine; that's composition.
+- [x] `SavingsAccount extends BankAccount`, where every savings account really is a bank account and can be used anywhere one is expected :: "Is-a" plus substitutability is the test.
+- [ ] `Logger extends Array`, to get `push` for free :: Inheriting to reuse a few methods drags in the whole interface.
+```
+
+```check
+What is the "fragile base class" problem?
+- [x] A change inside a base class silently breaks subclasses that depended on how it worked :: Subclasses are coupled to the parent's internals, not just its interface.
+- [ ] Base classes are slower to construct :: Construction cost isn't the issue.
+- [ ] A base class can only have one subclass :: It can have any number.
+```
+
 ## Inheritance vs composition decision guide
 
 ```text
@@ -194,39 +212,162 @@ A USEFUL TEST:
 
 ## Challenge: compose_user_roles
 
-Implement a composition-based user role system.
+Give users capabilities by **composing** small behaviours instead of building a class for every combination (`AdminAnalyticsDownloader`...).
 
-```challenge
-function createUserWithCapabilities(baseUser, capabilities) {
-  // baseUser: { id, name, email }
-  // capabilities: array of capability names from: 'download', 'admin', 'analytics'
-  //
-  // Returns an object with:
-  //   All baseUser properties
-  //   canDownload: boolean (true if 'download' in capabilities)
-  //   isAdmin: boolean (true if 'admin' in capabilities)
-  //   canViewAnalytics: boolean (true if 'analytics' in capabilities)
-  //   getCapabilities(): returns array of capability names the user has
+Write a table `CAPABILITIES` of capability functions. Each takes the user and returns the methods it adds:
+
+- `download`: `download(file)` returns `'Ada downloaded report.pdf'` and remembers the file; `downloadedFiles()` returns a copy of the list. Each user has their own list.
+- `admin`: `ban(otherUser)` returns `'Bo banned Eve'`.
+- `analytics`: `viewReport(name)` returns `'Ada viewed sales'`.
+
+Then `createUser(base, capabilityNames)`: a **new** object with the base properties, the methods of each named capability, and `getCapabilities()` returning a copy of the names. Look capabilities up in `CAPABILITIES` when `createUser` runs, so adding an entry to the table adds a capability with no other change. An unknown name throws `Error('Unknown capability: fly')`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A capability with its own state keeps it in a closure: `download: (user) => { const files = []; return { download(file) { ... }, downloadedFiles: () => [...files] } }`.
+---
+In `createUser`: `const user = { ...base }`, then for each name `Object.assign(user, capability(user))`.
+---
+Return a copy from `getCapabilities`: `() => [...capabilityNames]`.
+```
+
+```challenge javascript
+const CAPABILITIES = {
+  // download, admin, analytics
+}
+
+function createUser(base, capabilityNames) {
+  // compose the named capabilities onto a copy of base
 }
 ```
 
 ```test
-const alice = createUserWithCapabilities(
-  { id: 1, name: 'Alice', email: 'alice@example.com' },
-  ['download', 'analytics']
-)
-assert alice.canDownload === true && alice.isAdmin === false && alice.canViewAnalytics === true
-assert alice.getCapabilities().includes('download') && !alice.getCapabilities().includes('admin')
+const errorOf = (fn) => { try { fn(); return 'no error' } catch (error) { return error.message } }
+const ada = createUser({ id: 1, name: 'Ada' }, ['download', 'analytics'])
+assert ada.download('report.pdf') === 'Ada downloaded report.pdf' && ada.viewReport('sales') === 'Ada viewed sales' && ada.ban === undefined
+const bo = createUser({ id: 2, name: 'Bo' }, ['download', 'admin'])
+bo.download('a.zip')
+assert ada.downloadedFiles().join() === 'report.pdf' && bo.downloadedFiles().join() === 'a.zip' && bo.ban({ name: 'Eve' }) === 'Bo banned Eve'
+const base = { id: 3, name: 'Cy' }
+const cy = createUser(base, [])
+assert cy.getCapabilities().length === 0 && cy.name === 'Cy' && base.getCapabilities === undefined && cy.download === undefined
+CAPABILITIES.export = (user) => ({ exportData: () => `export for ${user.name}` })
+assert createUser({ name: 'Di' }, ['export']).exportData() === 'export for Di' && errorOf(() => createUser({ name: 'X' }, ['fly'])) === 'Unknown capability: fly'
+const names = ada.getCapabilities(); names.push('admin'); ada.downloadedFiles().push('sneaky.exe')
+assert ada.getCapabilities().join() === 'download,analytics' && ada.downloadedFiles().length === 1
+```
 
-const bob = createUserWithCapabilities(
-  { id: 2, name: 'Bob', email: 'bob@example.com' },
-  ['admin', 'download', 'analytics']
-)
-assert bob.isAdmin === true && bob.getCapabilities().length === 3
+```solution
+const CAPABILITIES = {
+  download: (user) => {
+    const files = []
+    return {
+      download(file) {
+        files.push(file)
+        return `${user.name} downloaded ${file}`
+      },
+      downloadedFiles: () => [...files],
+    }
+  },
+  admin: (user) => ({
+    ban: (otherUser) => `${user.name} banned ${otherUser.name}`,
+  }),
+  analytics: (user) => ({
+    viewReport: (name) => `${user.name} viewed ${name}`,
+  }),
+}
 
-const carol = createUserWithCapabilities(
-  { id: 3, name: 'Carol', email: 'carol@example.com' },
-  []
-)
-assert carol.canDownload === false && carol.isAdmin === false && carol.getCapabilities().length === 0
+function createUser(base, capabilityNames) {
+  const user = { ...base }
+  for (const name of capabilityNames) {
+    const capability = CAPABILITIES[name]
+    if (!capability) throw new Error(`Unknown capability: ${name}`)
+    Object.assign(user, capability(user))
+  }
+  user.getCapabilities = () => [...capabilityNames]
+  return user
+}
+```
+
+## Challenge: abstract_shape
+
+Inheritance done right: a base class that holds the shared behaviour and demands the rest from its subclasses.
+
+- `Shape` is abstract: `new Shape(...)` throws `Error('Shape is abstract: create a Circle or a Rectangle')`. Its constructor takes a `name`.
+- `Shape#area()` throws `Error('<ClassName> must implement area()')`, using the real class's name, so a subclass that forgets it fails loudly.
+- `Shape#describe()` returns `'circle with area 3.14'`, using `this.name` and `this.area()` to two decimals. It's written **once**, in `Shape`.
+- `Circle(radius)` and `Rectangle(width, height)` extend `Shape`, call `super` with `'circle'` and `'rectangle'`, and implement `area()`.
+
+The tests define their own subclasses to check the base class's behaviour.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Inside a constructor, `new.target` is the class `new` was called with: `if (new.target === Shape) throw ...`.
+---
+`this.constructor.name` is the name of the actual subclass, which is what the `area()` error needs.
+---
+`describe` calls `this.area()`: each subclass's own `area` runs. That's the template-method pattern.
+```
+
+```challenge javascript
+class Shape {
+  // abstract base: name, area() that must be overridden, describe()
+}
+
+class Circle extends Shape {}
+
+class Rectangle extends Shape {}
+```
+
+```test
+const errorOf = (fn) => { try { fn(); return 'no error' } catch (error) { return error.message } }
+assert new Circle(1).describe() === 'circle with area 3.14' && new Rectangle(2, 3.5).describe() === 'rectangle with area 7.00'
+assert new Circle(2) instanceof Shape && new Rectangle(1, 1) instanceof Shape && new Circle(1).name === 'circle'
+assert errorOf(() => new Shape('blob')) === 'Shape is abstract: create a Circle or a Rectangle'
+class Triangle extends Shape { constructor() { super('triangle') } }
+assert errorOf(() => new Triangle().describe()) === 'Triangle must implement area()'
+class Hexagon extends Shape { constructor(side) { super('hexagon'); this.side = side } area() { return (3 * Math.sqrt(3) / 2) * this.side ** 2 } }
+assert new Hexagon(1).describe() === 'hexagon with area 2.60' && !Object.prototype.hasOwnProperty.call(Circle.prototype, 'describe')
+```
+
+```solution
+class Shape {
+  constructor(name) {
+    if (new.target === Shape) throw new Error('Shape is abstract: create a Circle or a Rectangle')
+    this.name = name
+  }
+
+  area() {
+    throw new Error(`${this.constructor.name} must implement area()`)
+  }
+
+  describe() {
+    return `${this.name} with area ${this.area().toFixed(2)}`
+  }
+}
+
+class Circle extends Shape {
+  constructor(radius) {
+    super('circle')
+    this.radius = radius
+  }
+
+  area() {
+    return Math.PI * this.radius ** 2
+  }
+}
+
+class Rectangle extends Shape {
+  constructor(width, height) {
+    super('rectangle')
+    this.width = width
+    this.height = height
+  }
+
+  area() {
+    return this.width * this.height
+  }
+}
 ```
