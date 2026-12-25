@@ -119,7 +119,18 @@ add, subtract (two's complement), AND/OR, flags · 2.8 A tiny CPU: program count
 fetch-decode-execute, stepped instruction by instruction with a schematic of the datapath. Gate: write a program
 for it in raw bits.
 
-Later stages get lesson outlines when stage 2 is written.
+### Stage 3: Assembly (outline)
+
+3.1 Text to tokens: split a line like `LOAD 13 ; comment` into words, drop comments · 3.2 One instruction:
+mnemonic → opcode (the OPS table backwards), number → argument, word = opcode × 16 + arg; errors for unknown
+names and arguments over 15 · 3.3 Labels: two passes (first collect `loop:` addresses, then assemble), the
+symbol table · 3.4 Data words and `DATA 7` · 3.5 A disassembler (the reverse) and round-trip testing · 3.6
+The call stack: why 16 words and no indirect addressing can't make a subroutine; extend the CPU with an index
+register or a stack pointer (a new opcode set, stage-versioned) · Gate: write and assemble a program that
+multiplies, then one that finds the largest of a list. Widget: an editor with live assembly beside the
+machine code, errors underlined, and the CPU widget running the result.
+
+Later stages get lesson outlines when stage 3 is written.
 
 ## Status board
 
@@ -132,4 +143,5 @@ Later stages get lesson outlines when stage 2 is written.
 | Stage 0 browser review | light and dark screenshots of every lesson; end-to-end pass on 0.1 and 0.6 (badge switches to "your code"). Keyboard pass still to do |
 | Stage 1 · Logic (8 lessons, 8 widgets, 8 flows) | done 2026-12-24; light and dark widget screenshots, end-to-end pass on 1.4 and 1.8 |
 | Stage 2 · Memory, 2.1–2.4 (simulator, latch, D latch + clock, flip-flop + register) | done 2026-12-24; live gate simulator widget (`widgets/Sim.jsx`) runs the learner's `step`; flows in `flows2.js` |
-| Stage 2 · Processor, 2.5–2.8 (counter, RAM, ALU, CPU) | next: start at 2.5 |
+| Stage 2 · Processor, 2.5–2.8 (counter + mux, RAM, ALU + two's complement, CPU) | done 2026-12-24; `steps/stage3.js`, `flows3.js`, `widgets/Processor.jsx`; the CPU is the lab's own 8-opcode accumulator design (HALT LOAD STORE ADD SUB JUMP JZ LOADI, 16 × 8-bit words) |
+| Stage 3 · Assembly | next: outline below, then build |

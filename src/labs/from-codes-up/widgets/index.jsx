@@ -15,6 +15,7 @@ import TableWidget from './Table.jsx'
 import BinaryWidget from './Binary.jsx'
 import AdderWidget from './Adder.jsx'
 import GlitchWidget from './Glitch.jsx'
+import { AluWidget, CounterWidget, CpuWidget, RamWidget } from './Processor.jsx'
 import { DLatchWidget, FeedbackWidget, FlipFlopWidget, SrLatchWidget } from './Memory.jsx'
 
 export const WIDGETS = {
@@ -36,6 +37,10 @@ export const WIDGETS = {
   srlatch: SrLatchWidget,
   dlatch: DLatchWidget,
   flipflop: FlipFlopWidget,
+  counter: CounterWidget,
+  ram: RamWidget,
+  alu: AluWidget,
+  cpu: CpuWidget,
 }
 
 /** Keeps a mistake in the learner's functions from taking the lesson down with the widget. */
