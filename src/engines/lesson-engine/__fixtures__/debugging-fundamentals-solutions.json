@@ -1,0 +1,34 @@
+{
+  "level-0.md": {
+    "Challenge: identify_root_cause": "function checkout(cart) {\n  const total = cart.items.reduce((sum, item) => {\n    return sum + item.unit_price * item.quantity\n  }, 0)\n  return { totalPrice: total.toFixed(2) }\n}\n",
+    "Challenge: symptom_far_from_cause": "function averageRating(reviews) {\n  const rated = reviews.filter((r) => typeof r.rating === 'number')\n  if (rated.length === 0) return null\n  const total = rated.reduce((sum, r) => sum + r.rating, 0)\n  return Math.round((total / rated.length) * 10) / 10\n}\n"
+  },
+  "level-1.md": {
+    "Challenge: read_the_error": "function getTopProduct(inventory) {\n  if (inventory.length === 0) return null\n  const sorted = [...inventory].sort((a, b) => b.sales - a.sales)\n  return sorted[0].name.toUpperCase()\n}\n",
+    "Challenge: wrap_with_cause": "function loadConfig(text) {\n  let config\n  try {\n    config = JSON.parse(text)\n  } catch (cause) {\n    throw new Error('config is not valid JSON', { cause })\n  }\n  const { port } = config\n  if (!Number.isInteger(port) || port < 1 || port > 65535) {\n    throw new RangeError(`port must be an integer from 1 to 65535, got ${port}`)\n  }\n  return config\n}\n"
+  },
+  "level-2.md": {
+    "Challenge: predict_debugger_state": "function filterAndDouble(numbers, threshold) {\n  const result = []\n  const pauses = []\n  for (let i = 0; i < numbers.length; i++) {\n    const current = numbers[i]\n    if (current > threshold) {\n      const doubled = current * 2\n      pauses.push({ i, current, doubled, result: [...result] })\n      result.push(doubled)\n    }\n  }\n  return { output: result, pauses }\n}\n",
+    "Challenge: step_through_the_bug": "function biggestDrop(prices) {\n  let peak = prices[0]\n  let drop = 0\n  for (let i = 1; i < prices.length; i++) {\n    drop = Math.max(drop, peak - prices[i])\n    peak = Math.max(peak, prices[i])\n  }\n  return drop\n}\n"
+  },
+  "level-3.md": {
+    "Challenge: structured_logger": "const LEVELS = { DEBUG: 0, INFO: 1, WARN: 2, ERROR: 3 }\n\nfunction createLogger(minLevel) {\n  const write = (level, msg, data) => {\n    if (LEVELS[level] < LEVELS[minLevel]) return\n    const line = JSON.stringify({ level, msg, ...data, ts: Date.now() })\n    if (level === 'ERROR') console.error(line)\n    else console.log(line)\n  }\n  return {\n    debug: (msg, data) => write('DEBUG', msg, data),\n    info: (msg, data) => write('INFO', msg, data),\n    warn: (msg, data) => write('WARN', msg, data),\n    error: (msg, data) => write('ERROR', msg, data),\n  }\n}\n",
+    "Challenge: correlation_and_redaction": "const SECRETS = new Set(['password', 'token', 'cardNumber'])\n\nfunction withContext(logger, context) {\n  const wrapped = {}\n  for (const level of ['debug', 'info', 'warn', 'error']) {\n    wrapped[level] = (msg, data) => logger[level](msg, { ...context, ...data })\n  }\n  return wrapped\n}\n\nfunction redact(data) {\n  const copy = {}\n  for (const [key, value] of Object.entries(data)) {\n    if (SECRETS.has(key)) copy[key] = '[redacted]'\n    else if (value && typeof value === 'object' && !Array.isArray(value)) copy[key] = redact(value)\n    else copy[key] = value\n  }\n  return copy\n}\n"
+  },
+  "level-4.md": {
+    "Challenge: binary_search_debug": "function firstBadCommit(commits, isGood) {\n  let good = 0\n  let bad = commits.length - 1\n  while (bad - good > 1) {\n    const mid = Math.floor((good + bad) / 2)\n    if (isGood(commits[mid])) good = mid\n    else bad = mid\n  }\n  return bad\n}\n",
+    "Challenge: shrink_the_input": "function shrink(items, fails) {\n  let current = items\n  let removed = true\n  while (removed) {\n    removed = false\n    for (let i = 0; i < current.length; i++) {\n      const candidate = current.filter((_, j) => j !== i)\n      if (fails(candidate)) {\n        current = candidate\n        removed = true\n        break\n      }\n    }\n  }\n  return current\n}\n"
+  },
+  "level-5.md": {
+    "Challenge: classify_the_bug": "function sum(numbers) {\n  return numbers.reduce((a, b) => a + b, 0)\n}\n\nfunction sortedCopy(list) {\n  return [...list].sort((a, b) => a - b)\n}\n\nfunction discount(price) {\n  return price >= 100 ? 10 : 0\n}\n\nfunction lastN(list, n) {\n  return n === 0 ? [] : list.slice(-n)\n}\n",
+    "Challenge: shared_state_bug": "function createCart(owner) {\n  return { owner, items: [] }\n}\n\nfunction withItem(cart, item) {\n  return { ...cart, items: [...cart.items, item] }\n}\n"
+  },
+  "level-6.md": {
+    "Challenge: fix_async_error_handling": "async function fetchOrderSummary(orderId, api) {\n  const response = await api.fetch(`/api/orders/${orderId}`)\n  if (!response.ok) throw new Error(`order ${orderId}: HTTP ${response.status}`)\n  const data = await response.json()\n  if (data.status === 'cancelled') return null\n  let items\n  try {\n    items = await api.fetchOrderItems(orderId)\n  } catch (cause) {\n    throw new Error(`could not load items for ${orderId}`, { cause })\n  }\n  return { id: orderId, total: data.total, itemCount: items.length }\n}\n",
+    "Challenge: stale_response_race": "function latestOnly(fetcher) {\n  let latest = 0\n  return async (...args) => {\n    const id = ++latest\n    const result = await fetcher(...args)\n    return id === latest ? result : null\n  }\n}\n"
+  },
+  "level-7.md": {
+    "Challenge: full_debug_session": "function parseAmounts(orders) {\n  return orders.map((o) => (o.amount === '' ? NaN : Number(o.amount)))\n}\n\nfunction filterValid(amounts) {\n  return amounts.filter((n) => Number.isFinite(n))\n}\n\nfunction sumAmounts(amounts) {\n  return amounts.reduce((acc, n) => acc + n, 0)\n}\n\nfunction processOrders(orders) {\n  const amounts = parseAmounts(orders)\n  const valid = filterValid(amounts)\n  const total = sumAmounts(valid)\n  return { total, count: valid.length }\n}\n",
+    "Challenge: regression_suite": "function findRegressions(fn, cases) {\n  const failures = []\n  for (const { input, expected } of cases) {\n    let actual\n    let failed\n    try {\n      actual = fn(...input)\n      failed = JSON.stringify(actual) !== JSON.stringify(expected)\n    } catch (error) {\n      actual = `threw: ${error.message}`\n      failed = true\n    }\n    if (failed) failures.push({ input, expected, actual })\n  }\n  return failures\n}\n"
+  }
+}

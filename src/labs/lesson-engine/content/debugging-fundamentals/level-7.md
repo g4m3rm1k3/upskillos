@@ -70,6 +70,8 @@ function calculateTotal(items) {
 }
 ```
 
+**What this shows:**
+
 ```text
 STEP 1 — REPRODUCE:
   getOrder('bad-order-id') returns: { items: [{ price: 15 }, { price: 15 }], customer: {...} }
@@ -113,6 +115,20 @@ STEP 5 — FIX AND CONFIRM:
 
 **CS lens:** This debugging session demonstrates the **hypothesis-test cycle** of the scientific method applied to software. The initial symptom ("wrong total") is a high-entropy observation — it could have hundreds of causes. Each step reduces entropy: the binary search midpoint observation eliminates half the code. The hypothesis is a specific prediction (items are filtered by status). The verification either confirms or refutes it. The session takes 5 steps instead of 50 because entropy was reduced at each step rather than through random exploration.
 
+```check
+You've found and fixed a bug. What should you do before closing the ticket?
+- [x] Write a test that fails on the old code and passes on the fix :: Then the bug can't come back silently.
+- [ ] Nothing: the fix works :: Without a test, the next refactor can bring it back.
+- [ ] Add a comment saying "fixed" :: Comments don't run; a test does.
+```
+
+```check
+A function returns 200 when you expected 300. What is the most useful first move?
+- [ ] Rewrite the function :: You don't yet know what is wrong; a rewrite may keep the bug.
+- [x] Check the intermediate values (log or breakpoint after each step) to find the first one that is wrong :: The bug lives between the last right value and the first wrong one.
+- [ ] Add `+ 100` to the result :: That hides the symptom for one input.
+```
+
 ## Building permanent debugging habits
 
 ```text
@@ -145,59 +161,116 @@ HABITS THAT MAKE BUGS FINDABLE:
 
 ## Challenge: full_debug_session
 
-Trace through this pipeline and identify the root cause using the full debugging process.
+Bug report: `processOrders` "gives weird totals". The orders come from a CSV import, so amounts arrive as **strings** (`'100'`), some are blank (`''`) and an import can be empty. Run it on `[{ id: 'a', amount: '100' }, { id: 'b', amount: '200' }]` and you get `{ total: '100200' }`: string concatenation.
 
-```challenge
-// Bug report: processOrders([{id:'a', amount:100}, {id:'b', amount:200}]) returns 200
-// instead of the expected {total: 300, count: 2}
+Fix the pipeline so `processOrders(orders)` returns `{ total, count }`: `total` is the sum of the amounts as numbers, ignoring blank or non-numeric amounts; `count` is the number of orders that had a valid amount. An empty import gives `{ total: 0, count: 0 }`.
 
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Debug it step by step: log the output of `parseAmounts`, then `filterValid`, then `sumAmounts`.
+---
+`parseAmounts` should turn each amount into a number (`Number(o.amount)`); a blank string becomes 0, so treat `''` as missing.
+---
+`filterValid` keeps `Number.isFinite(n)`; `sumAmounts` needs a start value of 0; `count` is `valid.length`.
+```
+
+```challenge javascript
 function parseAmounts(orders) {
-  return orders.map(o => o.amount)
+  return orders.map((o) => o.amount)
 }
 
 function filterValid(amounts) {
-  return amounts.filter(n => n !== null && n !== undefined)
+  return amounts.filter((n) => n !== null && n !== undefined)
 }
 
 function sumAmounts(amounts) {
-  return amounts.reduce((acc, n) => acc + n)   // note: no initial value
+  return amounts.reduce((acc, n) => acc + n)
 }
 
 function processOrders(orders) {
-  const amounts  = parseAmounts(orders)
-  const valid    = filterValid(amounts)
-  const total    = sumAmounts(valid)
+  const amounts = parseAmounts(orders)
+  const valid = filterValid(amounts)
+  const total = sumAmounts(valid)
   return { total, count: orders.length }
-}
-
-const debugSession = {
-  // What does parseAmounts return for the input above?
-  step1Output: [],
-
-  // What does filterValid return?
-  step2Output: [],
-
-  // What does sumAmounts return? (trace the reduce manually)
-  step3Output: 0,
-
-  // What is the actual output of processOrders?
-  actualOutput: {},
-
-  // Is the output wrong? If so, which step contains the bug?
-  bugInStep: '',    // 'parseAmounts', 'filterValid', 'sumAmounts', or 'processOrders wrapper'
-
-  // What is the root cause?
-  rootCause: '',
 }
 ```
 
 ```test
-const d = debugSession
-assert JSON.stringify(d.step1Output) === JSON.stringify([100, 200])
-assert JSON.stringify(d.step2Output) === JSON.stringify([100, 200])
-assert d.step3Output === 300
-assert d.actualOutput.total === 300 && d.actualOutput.count === 2
-assert d.bugInStep === 'processOrders wrapper' || d.bugInStep === 'none' || d.bugInStep === ''
-const rc = d.rootCause.toLowerCase()
-assert rc.includes('no bug') || rc.includes('correct') || rc.includes('works') || rc.length > 5
+assert processOrders([{ id: 'a', amount: '100' }, { id: 'b', amount: '200' }]).total === 300
+assert processOrders([{ id: 'a', amount: '100' }, { id: 'b', amount: '' }, { id: 'c', amount: 'n/a' }, { id: 'd', amount: '12abc' }]).count === 1
+assert processOrders([]).total === 0 && processOrders([]).count === 0
+assert processOrders([{ id: 'a', amount: '19.5' }, { id: 'b', amount: '0' }, { id: 'c', amount: '0.5' }]).total === 20 && processOrders([{ id: 'a', amount: '0' }]).count === 1
+```
+
+```solution
+function parseAmounts(orders) {
+  return orders.map((o) => (o.amount === '' ? NaN : Number(o.amount)))
+}
+
+function filterValid(amounts) {
+  return amounts.filter((n) => Number.isFinite(n))
+}
+
+function sumAmounts(amounts) {
+  return amounts.reduce((acc, n) => acc + n, 0)
+}
+
+function processOrders(orders) {
+  const amounts = parseAmounts(orders)
+  const valid = filterValid(amounts)
+  const total = sumAmounts(valid)
+  return { total, count: valid.length }
+}
+```
+
+## Challenge: regression_suite
+
+After a fix, a test keeps the bug from coming back. Write the checker that runs such tests.
+
+`findRegressions(fn, cases)`: each case is `{ input, expected }`, where `input` is an array of arguments. Call `fn(...input)` for each and return the cases that fail, as `{ input, expected, actual }`. A case fails when the result isn't deeply equal to `expected` (compare with `JSON.stringify`), or when `fn` throws, in which case `actual` is the string `'threw: '` followed by the error message.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Loop over the cases with a `try/catch` around each call, so one crash doesn't stop the others.
+---
+`JSON.stringify(actual) !== JSON.stringify(expected)` compares arrays and objects by content.
+---
+In the `catch`: `actual = `threw: ${error.message}``, and it always counts as a failure.
+```
+
+```challenge javascript
+function findRegressions(fn, cases) {
+  return []
+}
+```
+
+```test
+const brokenSum = (list) => list.reduce((a, b) => a + b)
+const fails = findRegressions(brokenSum, [{ input: [[1, 2]], expected: 3 }, { input: [[]], expected: 0 }])
+assert fails.length === 1 && fails[0].expected === 0 && /^threw: /.test(fails[0].actual)
+const pairs = findRegressions((a, b) => [b, a], [{ input: [1, 2], expected: [2, 1] }, { input: [3, 4], expected: [3, 4] }])
+assert pairs.length === 1 && pairs[0].actual.join() === '4,3' && pairs[0].input.join() === '3,4'
+assert findRegressions((x) => x * 2, [{ input: [2], expected: 4 }]).length === 0 && findRegressions((x) => x, []).length === 0
+assert findRegressions(() => { throw new Error('boom') }, [{ input: [], expected: 1 }])[0].actual === 'threw: boom'
+```
+
+```solution
+function findRegressions(fn, cases) {
+  const failures = []
+  for (const { input, expected } of cases) {
+    let actual
+    let failed
+    try {
+      actual = fn(...input)
+      failed = JSON.stringify(actual) !== JSON.stringify(expected)
+    } catch (error) {
+      actual = `threw: ${error.message}`
+      failed = true
+    }
+    if (failed) failures.push({ input, expected, actual })
+  }
+  return failures
+}
 ```

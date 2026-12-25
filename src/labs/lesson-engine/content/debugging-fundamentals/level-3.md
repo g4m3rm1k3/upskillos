@@ -69,6 +69,8 @@ logger.error('Payment failed', {
 })
 ```
 
+**What this shows:**
+
 ```text
 Output:
   {"level":"ERROR","msg":"Payment failed","userId":"u_123","orderId":"ord-456",
@@ -86,6 +88,20 @@ With structured logging, they are standard queries.
 ```
 
 **CS lens:** Structured logging is the application of the **data vs code** distinction to observability: a parseable format (JSON) separates the data (the fields) from the message (the shape), enabling programmatic processing. The same principle underlies CSV vs free-text, SQL vs plain files, and machine-readable APIs vs scraping HTML. Any time you want a machine to process output intended for humans, structure it first.
+
+```check
+Why is `{"level":"ERROR","msg":"payment failed","orderId":"o-17"}` better than `console.log("payment failed for o-17")`?
+- [x] A log tool can filter and count by field (every ERROR, every line for o-17) without parsing sentences :: Structured logs are data; text logs need fragile pattern matching.
+- [ ] It is shorter :: It is longer; its value is in being searchable.
+- [ ] JSON is faster to print :: The point is reading it later, not printing it.
+```
+
+```check
+Production runs at level WARN. Which of these lines will appear?
+- [ ] `debug('cache miss')` and `info('user logged in')` :: Both are below WARN and are dropped.
+- [x] `warn('retrying payment')` and `error('payment failed')` :: A logger prints its minimum level and everything more severe.
+- [ ] All four, because production should log everything :: Logging everything buries the lines that matter and costs money.
+```
 
 ## What to log — and what not to
 
@@ -140,6 +156,8 @@ function processOrder(order, requestId) {
 }
 ```
 
+**What this shows:**
+
 ```text
 Log output for one request:
   {"level":"INFO","msg":"Request started","requestId":"abc-123","method":"POST","path":"/orders"}
@@ -164,6 +182,14 @@ Without correlation ID: you see four separate errors with no way to know they ar
 
 Implement a structured logger that enforces log levels.
 
+```hint
+Give each level a number (`DEBUG` 0 up to `ERROR` 3) and compare numbers, not names.
+---
+Each method builds `{ level, msg, ...data, ts: Date.now() }` and prints `JSON.stringify` of it.
+---
+`error` goes to `console.error`; the other three go to `console.log`.
+```
+
 ```challenge
 function createLogger(minLevel) {
   // minLevel: 'DEBUG', 'INFO', 'WARN', or 'ERROR'
@@ -176,23 +202,91 @@ function createLogger(minLevel) {
 ```
 
 ```test
-const captured = []
-const origLog = console.log
-const origErr = console.error
-console.log = (s) => captured.push(JSON.parse(s))
-console.error = (s) => captured.push(JSON.parse(s))
+const outs = []; const errs = []; const realLog = console.log; const realErr = console.error
+const capture = (minLevel) => { try { console.log = (s) => outs.push(JSON.parse(s)); console.error = (s) => errs.push(JSON.parse(s)); const log = createLogger(minLevel); log.debug('debug message', { x: 1 }); log.info('info message', { y: 2 }); log.warn('warn message', { z: 3 }); log.error('error message', { w: 4 }) } finally { console.log = realLog; console.error = realErr } }
+capture('WARN')
+assert outs.length === 1 && outs[0].level === 'WARN' && outs[0].msg === 'warn message' && outs[0].z === 3
+assert errs.length === 1 && errs[0].level === 'ERROR' && errs[0].msg === 'error message' && errs[0].w === 4
+assert typeof outs[0].ts === 'number' && outs[0].ts > 0
+outs.length = 0; errs.length = 0; capture('DEBUG')
+assert outs.length === 3 && outs[0].level === 'DEBUG' && outs[0].x === 1 && outs[1].level === 'INFO' && errs.length === 1
+```
 
-const log = createLogger('WARN')
-log.debug('debug message', { x: 1 })
-log.info('info message',  { y: 2 })
-log.warn('warn message',  { z: 3 })
-log.error('error message', { w: 4 })
+```solution
+const LEVELS = { DEBUG: 0, INFO: 1, WARN: 2, ERROR: 3 }
 
-console.log = origLog
-console.error = origErr
+function createLogger(minLevel) {
+  const write = (level, msg, data) => {
+    if (LEVELS[level] < LEVELS[minLevel]) return
+    const line = JSON.stringify({ level, msg, ...data, ts: Date.now() })
+    if (level === 'ERROR') console.error(line)
+    else console.log(line)
+  }
+  return {
+    debug: (msg, data) => write('DEBUG', msg, data),
+    info: (msg, data) => write('INFO', msg, data),
+    warn: (msg, data) => write('WARN', msg, data),
+    error: (msg, data) => write('ERROR', msg, data),
+  }
+}
+```
 
-assert captured.length === 2
-assert captured[0].level === 'WARN'  && captured[0].msg === 'warn message'  && captured[0].z === 3
-assert captured[1].level === 'ERROR' && captured[1].msg === 'error message' && captured[1].w === 4
-assert typeof captured[0].ts === 'number' && captured[0].ts > 0
+
+## Challenge: correlation_and_redaction
+
+Two habits from this lesson, as code:
+
+- `withContext(logger, context)` returns a logger with the same four methods (`debug`, `info`, `warn`, `error`) that calls the original with `context` merged into `data`, so every line of a request carries its `requestId`. Fields passed in a call win over the context.
+- `redact(data)` returns a copy of `data` where the values of `password`, `token` and `cardNumber` are replaced by `'[redacted]'`, at any depth of nested objects. Other values stay as they are, and the original isn't changed.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`withContext`: build the object with a loop over `['debug', 'info', 'warn', 'error']`, each one calling `logger[level](msg, { ...context, ...data })`.
+---
+`redact`: go through `Object.entries(data)`; a secret key becomes `'[redacted]'`, a nested plain object is redacted recursively.
+---
+Check for a nested object with `value && typeof value === 'object' && !Array.isArray(value)`.
+```
+
+```challenge javascript
+function withContext(logger, context) {
+  return logger
+}
+
+function redact(data) {
+  return data
+}
+```
+
+```test
+const calls = []; const base = { debug: (m, d) => calls.push(['debug', m, d]), info: (m, d) => calls.push(['info', m, d]), warn: (m, d) => calls.push(['warn', m, d]), error: (m, d) => calls.push(['error', m, d]) }
+const reqLog = withContext(base, { requestId: 'r-1', user: 'ada' }); reqLog.info('start', { step: 1 }); reqLog.error('boom', { user: 'bo' })
+assert calls.length === 2 && calls[0][0] === 'info' && calls[0][2].requestId === 'r-1' && calls[0][2].step === 1
+assert calls[1][0] === 'error' && calls[1][2].user === 'bo' && calls[1][2].requestId === 'r-1'
+const raw = { user: 'ada', password: 'hunter2', payment: { cardNumber: '4111', amount: 5 }, token: 't' }; const safe = redact(raw)
+assert safe.password === '[redacted]' && safe.token === '[redacted]' && safe.payment.cardNumber === '[redacted]' && safe.payment.amount === 5 && safe.user === 'ada'
+assert raw.password === 'hunter2' && raw.payment.cardNumber === '4111'
+```
+
+```solution
+const SECRETS = new Set(['password', 'token', 'cardNumber'])
+
+function withContext(logger, context) {
+  const wrapped = {}
+  for (const level of ['debug', 'info', 'warn', 'error']) {
+    wrapped[level] = (msg, data) => logger[level](msg, { ...context, ...data })
+  }
+  return wrapped
+}
+
+function redact(data) {
+  const copy = {}
+  for (const [key, value] of Object.entries(data)) {
+    if (SECRETS.has(key)) copy[key] = '[redacted]'
+    else if (value && typeof value === 'object' && !Array.isArray(value)) copy[key] = redact(value)
+    else copy[key] = value
+  }
+  return copy
+}
 ```

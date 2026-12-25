@@ -66,6 +66,8 @@ function buildWelcomeMessage(userId, db) {
 buildWelcomeMessage('unknown-id', [{ id: '1', email: 'alice@example.com' }])
 ```
 
+**What this shows:**
+
 ```text
 Error output:
   TypeError: Cannot read properties of undefined (reading 'email')
@@ -107,6 +109,20 @@ The three things to extract from any error:
 
 **CS lens:** A stack trace is a literal representation of the call stack at the moment the error was thrown. Each line in the trace corresponds to one stack frame. The top frame is the function that was executing when `throw` was called. The frames below it are the functions that called each other, in order. The bottom frame is the entry point. Reading a stack trace is reading the call stack — which is exactly the data structure from the CS Foundations series.
 
+```check
+`TypeError: Cannot read properties of undefined (reading 'name')`. What was undefined?
+- [ ] `name` :: `name` is the property being read; the thing before the dot was undefined.
+- [x] The value the code tried to read `.name` from :: In `x.name`, `x` was undefined. Find what `x` is and why.
+- [ ] The function called `name` :: Nothing was called; a property was read.
+```
+
+```check
+A stack trace lists `at getTopProduct (store.js:3:20)` first and `at main (store.js:20:3)` last. Where should you look first?
+- [x] `store.js` line 3, column 20, inside `getTopProduct`: the top frame is where the error was thrown :: Then walk down the frames to see how the bad value got there.
+- [ ] `main`, because everything starts there :: The bottom frame is the start of the chain, usually far from the problem.
+- [ ] Neither: stack traces are mostly noise :: The top frames of your own code are the fastest route to the cause.
+```
+
 ## Error chains: the `cause` property
 
 When one error causes another — a network error causes a database error which causes an API error — the chain of causes can be preserved using the `cause` property.
@@ -135,6 +151,8 @@ async function fetchUser(id) {
 }
 ```
 
+**What this shows:**
+
 ```text
 Accessing the chain:
   try {
@@ -162,44 +180,91 @@ With cause: "fetch failed: ECONNREFUSED 127.0.0.1:3000" — the server port is c
 
 ## Challenge: read_the_error
 
-Read this code and error, then answer the diagnostic questions.
+`getTopProduct([])` throws `TypeError: Cannot read properties of undefined (reading 'name')` at line 3. The top frame tells you where; the reason is that `sorted[0]` is `undefined` when the inventory is empty. There's a second bug too: `.sort()` sorts the caller's array in place, so the report reorders the inventory screen.
 
-```challenge
-// Code that produces an error:
+Fix both: return `null` for an empty inventory, and leave the caller's array in its original order. Return the top seller's name in capitals.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Guard before indexing: `if (inventory.length === 0) return null`.
+---
+`.sort()` changes the array it is called on. Sort a copy: `[...inventory].sort(...)`.
+---
+Keep the comparator `(a, b) => b.sales - a.sales` (most sales first).
+```
+
+```challenge javascript
 function getTopProduct(inventory) {
   const sorted = inventory.sort((a, b) => b.sales - a.sales)
   return sorted[0].name.toUpperCase()
 }
+```
 
-// Error produced when called with an empty array:
-// TypeError: Cannot read properties of undefined (reading 'name')
-//     at getTopProduct (store.js:3:20)
-//     at processReport (store.js:12:18)
-//     at main (store.js:20:3)
+```test
+assert getTopProduct([{ name: 'hat', sales: 3 }, { name: 'scarf', sales: 9 }, { name: 'sock', sales: 5 }]) === 'SCARF'
+assert getTopProduct([]) === null
+const shelf = [{ name: 'a', sales: 1 }, { name: 'b', sales: 7 }]; getTopProduct(shelf)
+assert shelf[0].name === 'a' && shelf[1].name === 'b'
+assert getTopProduct([{ name: 'solo', sales: 0 }]) === 'SOLO'
+```
 
-const errorAnalysis = {
-  // What type of error is this?
-  errorType: '',         // 'TypeError', 'ReferenceError', 'RangeError', or 'SyntaxError'
+```solution
+function getTopProduct(inventory) {
+  if (inventory.length === 0) return null
+  const sorted = [...inventory].sort((a, b) => b.sales - a.sales)
+  return sorted[0].name.toUpperCase()
+}
+```
 
-  // Which line (in getTopProduct) threw the error?
-  throwLine: 0,
+## Challenge: wrap_with_cause
 
-  // Why is sorted[0] undefined?
-  whySorted0Undefined: '',
+A low-level error like `SyntaxError: Unexpected token } in JSON` says what failed but not what you were doing. Wrap it, keeping the original as the `cause`.
 
-  // What is the root cause?
-  rootCause: '',
+Write `loadConfig(text)`:
 
-  // What is the correct fix? (describe in one sentence — do not fix .name)
-  correctFix: '',
+- parse `text` as JSON; if that fails, throw `new Error('config is not valid JSON', { cause })` with the original `SyntaxError` as `cause`;
+- the config must have a `port` that is an integer from 1 to 65535; otherwise throw a `RangeError` whose message contains `port`;
+- return the parsed config.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`try { config = JSON.parse(text) } catch (cause) { throw new Error('config is not valid JSON', { cause }) }`.
+---
+Keep the validation outside that `try`, so its `RangeError` isn't wrapped as a JSON problem.
+---
+`Number.isInteger(config.port) && config.port >= 1 && config.port <= 65535`.
+```
+
+```challenge javascript
+function loadConfig(text) {
+  return JSON.parse(text)
 }
 ```
 
 ```test
-const e = errorAnalysis
-assert e.errorType === 'TypeError'
-assert e.throwLine === 3
-assert e.whySorted0Undefined.toLowerCase().includes('empty') || e.whySorted0Undefined.toLowerCase().includes('length')
-assert e.rootCause.length > 15
-assert e.correctFix.toLowerCase().includes('empty') || e.correctFix.toLowerCase().includes('length') || e.correctFix.toLowerCase().includes('guard')
+assert loadConfig('{"port": 8080, "host": "x"}').host === 'x'
+let bad = null; try { loadConfig('{"port": 80,}') } catch (e) { bad = e }
+assert bad?.message === 'config is not valid JSON' && bad.cause instanceof SyntaxError
+let range = null; try { loadConfig('{"port": 70000}') } catch (e) { range = e }
+assert range instanceof RangeError && /port/.test(range.message)
+let missing = null; try { loadConfig('{"host": "x"}') } catch (e) { missing = e }
+assert missing instanceof RangeError && loadConfig('{"port": 1}').port === 1
+```
+
+```solution
+function loadConfig(text) {
+  let config
+  try {
+    config = JSON.parse(text)
+  } catch (cause) {
+    throw new Error('config is not valid JSON', { cause })
+  }
+  const { port } = config
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new RangeError(`port must be an integer from 1 to 65535, got ${port}`)
+  }
+  return config
+}
 ```

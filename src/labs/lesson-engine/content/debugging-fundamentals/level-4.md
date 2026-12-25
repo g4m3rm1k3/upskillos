@@ -51,6 +51,8 @@ function processData(rawInput) {
 }
 ```
 
+**What this shows:**
+
 ```text
 Binary search: check at the midpoint (step3 — output of filterInvalid):
 
@@ -93,6 +95,20 @@ Example: an array of 1000 items causes a crash in sort().
 
 **CS lens:** Delta debugging is a formalisation of the scientific principle of **controlled variables**: to understand which variable causes an effect, hold all others constant and vary one. In delta debugging, the "variable" is which portion of the input is present. By systematically varying which half is present and observing whether the bug occurs, you identify exactly which part of the input is necessary to trigger it. This technique is used in compiler testing (finding the smallest program that triggers a compiler bug), browser testing (smallest HTML that triggers a rendering bug), and security research (smallest payload that triggers a vulnerability).
 
+```check
+A bug appeared somewhere in the last 64 commits. Testing each commit by hand takes a minute. About how many tests does a binary search need?
+- [ ] 32 :: That's half; binary search halves the range each time.
+- [x] 6 :: 64 → 32 → 16 → 8 → 4 → 2 → 1: six halvings.
+- [ ] 64 :: That's checking every commit, a linear search.
+```
+
+```check
+A 2,000-line input crashes the parser. Why shrink it before reporting the bug?
+- [x] The smallest input that still crashes points straight at the cause and makes a clean test :: Every removed line is one less suspect.
+- [ ] Bug trackers have size limits :: The real reason is diagnosis, not upload size.
+- [ ] Smaller inputs crash faster :: Speed isn't the point; clarity is.
+```
+
 ## Minimal Reproducible Examples (MRE)
 
 A Minimal Reproducible Example is the smallest possible, self-contained piece of code that demonstrates a bug. Creating an MRE is not optional overhead — it is the act that most reliably leads to finding the root cause.
@@ -127,9 +143,11 @@ function calculateTax(priceUsd, stateCode) {
   return priceUsd * TAX_RATES[stateCode]
 }
 
-console.log(calculateTax(100, 'FL'))   // → undefined (FL not in TAX_RATES)
-// Bug: missing state returns undefined, not 0. MRE makes it immediately obvious.
+console.log(calculateTax(100, 'FL'))   // → NaN (FL not in TAX_RATES, and 100 * undefined is NaN)
+// Bug: a missing state gives NaN, not 0. The MRE makes it obvious.
 ```
+
+**What this shows:**
 
 ```text
 The MRE reveals what 500 lines of application code obscured:
@@ -151,59 +169,97 @@ The MRE IS the understanding.
 
 ## Challenge: binary_search_debug
 
-Apply binary search to find the first broken step in this data pipeline.
+`git bisect` as a function. `commits` is a list, oldest first. The first commit is known good and the last is known bad; somewhere in between, one commit broke things, and every commit after it is bad too.
 
-```challenge
-function step1_parse(raw) {
-  return raw.split(',').map(s => s.trim())
-}
+Write `firstBadCommit(commits, isGood)`, returning the **index** of the first bad commit. `isGood(commit)` is slow (it builds and tests the commit), so you may call it at most `Math.ceil(Math.log2(commits.length)) + 1` times: checking every commit in turn fails.
 
-function step2_toNumbers(arr) {
-  return arr.map(s => parseInt(s, 10))
-}
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-function step3_filterPositive(nums) {
-  return nums.filter(n => n >= 0)   // BUG: should be n > 0, not n >= 0 (0 is not positive)
-}
+```hint
+Keep the invariant: `good` is an index known good (start 0), `bad` an index known bad (start `commits.length - 1`).
+---
+While `bad - good > 1`, test the middle: good → move `good` there, bad → move `bad` there.
+---
+When they are neighbours, `bad` is the first bad commit.
+```
 
-function step4_double(nums) {
-  return nums.map(n => n * 2)
-}
-
-function pipeline(raw) {
-  const s1 = step1_parse(raw)
-  const s2 = step2_toNumbers(s1)
-  const s3 = step3_filterPositive(s2)
-  const s4 = step4_double(s3)
-  return s4
-}
-
-// Input: '-3, 0, 5, -1, 8' — expected output excludes 0, so: [10, 16]
-// Actual output includes 0 doubled: [0, 10, 16]
-
-const debugAnalysis = {
-  // What does step1_parse('-3, 0, 5, -1, 8') return?
-  step1Output: [],
-
-  // What does step2_toNumbers output given step1's result?
-  step2Output: [],
-
-  // What does step3_filterPositive output? (this is where the bug is)
-  step3Output: [],
-
-  // Which step contains the bug?
-  bugInStep: '',   // 'step1', 'step2', 'step3', or 'step4'
-
-  // What is the fix? (describe in one sentence)
-  fix: '',
+```challenge javascript
+function firstBadCommit(commits, isGood) {
+  for (let i = 0; i < commits.length; i++) {
+    if (!isGood(commits[i])) return i
+  }
+  return -1
 }
 ```
 
 ```test
-const d = debugAnalysis
-assert JSON.stringify(d.step1Output) === JSON.stringify(['-3', '0', '5', '-1', '8'])
-assert JSON.stringify(d.step2Output) === JSON.stringify([-3, 0, 5, -1, 8])
-assert JSON.stringify(d.step3Output) === JSON.stringify([0, 5, 8])
-assert d.bugInStep === 'step3'
-assert d.fix.includes('>') || d.fix.toLowerCase().includes('strictly') || d.fix.toLowerCase().includes('zero')
+let calls = 0; const tester = (firstBad) => (c) => { calls++; return c < firstBad }
+const range = (n) => Array.from({ length: n }, (_, i) => i)
+assert firstBadCommit(range(64), tester(37)) === 37 && calls <= 7
+calls = 0; const early = firstBadCommit(range(1000), tester(1))
+assert early === 1 && calls <= 11
+calls = 0; const late = firstBadCommit(range(1000), tester(999))
+assert late === 999 && calls <= 11
+assert firstBadCommit(range(2), tester(1)) === 1 && firstBadCommit(range(5), tester(3)) === 3
+```
+
+```solution
+function firstBadCommit(commits, isGood) {
+  let good = 0
+  let bad = commits.length - 1
+  while (bad - good > 1) {
+    const mid = Math.floor((good + bad) / 2)
+    if (isGood(commits[mid])) good = mid
+    else bad = mid
+  }
+  return bad
+}
+```
+
+## Challenge: shrink_the_input
+
+**Delta debugging**, simplified: given an input that makes a function fail, remove pieces while it keeps failing, until no single piece can be removed.
+
+Write `shrink(items, fails)`: `items` is an array for which `fails(items)` is `true`. Repeatedly try removing one element; whenever the smaller array still fails, keep it and start again. Return the result: an array where removing any one element makes `fails` return `false`. Keep the elements in their original order.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Loop: for each index `i`, build `candidate` without element `i` (`items.filter((_, j) => j !== i)`).
+---
+If `fails(candidate)`, set `items = candidate` and restart the scan from the beginning.
+---
+Stop when a full scan removes nothing.
+```
+
+```challenge javascript
+function shrink(items, fails) {
+  return items
+}
+```
+
+```test
+assert shrink([1, 2, 3, 4, 5, 6, 7, 8], (a) => a.includes(3) && a.includes(7)).join() === '3,7'
+assert shrink(['a', 'b', 'c'], (a) => a.length > 0).length === 1
+assert shrink([5, 1, 9, 2], (a) => a.reduce((s, x) => s + x, 0) > 10).join() === '9,2'
+assert shrink([4], (a) => a.length > 0).join() === '4' && shrink([2, 8, 2], (a) => a.filter((x) => x === 2).length >= 2).join() === '2,2'
+```
+
+```solution
+function shrink(items, fails) {
+  let current = items
+  let removed = true
+  while (removed) {
+    removed = false
+    for (let i = 0; i < current.length; i++) {
+      const candidate = current.filter((_, j) => j !== i)
+      if (fails(candidate)) {
+        current = candidate
+        removed = true
+        break
+      }
+    }
+  }
+  return current
+}
 ```

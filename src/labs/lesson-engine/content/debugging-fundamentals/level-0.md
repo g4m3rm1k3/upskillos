@@ -60,6 +60,20 @@ Every "fix" that addresses a symptom rather than the cause will:
 
 **CS lens:** The symptom/cause relationship is a causal chain. Each effect has a cause, and that cause is itself an effect of a deeper cause. **Root cause analysis (RCA)** is the discipline of tracing this chain to its terminus — the point where a false assumption, a design error, or an incorrect implementation introduced the original discrepancy. The "Five Whys" technique (ask "why?" five times) is a structured way to trace from symptom to root cause.
 
+```check
+A page shows "Total: NaN". Which of these is the **cause**, not the symptom?
+- [ ] "Total: NaN" appears on the page :: That is what the user sees: the symptom.
+- [x] A price field arrives as `undefined` because the API renamed it, and `undefined * 2` is NaN :: The cause is the first wrong thing in the chain; fixing it makes the symptom disappear.
+- [ ] The total is calculated wrongly :: Still a description of the symptom, one step back.
+```
+
+```check
+Why is "wrap the display in `isNaN(x) ? 0 : x`" a bad fix for that bug?
+- [x] It hides the symptom; the wrong data is still there and will break something else :: A fix belongs where the cause is, not where the symptom shows.
+- [ ] `isNaN` is slow :: Speed isn't the problem; correctness is.
+- [ ] It isn't bad: the page works now :: The page now shows a wrong total of 0 instead of NaN.
+```
+
 ## The five-step debugging process
 
 This is the scientific method applied to software. It works for every bug, in every language, in every system.
@@ -132,53 +146,81 @@ The most common debugging failure modes:
 
 ## Challenge: identify_root_cause
 
-Read this bug report and trace from the symptom to the root cause using the five steps.
+Bug report: "the total always shows $0.00 at checkout". The cart's items come from the API in this shape: `{ unit_price: 19.99, quantity: 2, name: 'Hat' }`.
 
-```challenge
-// Bug report: "the totalPrice always shows $0.00 on checkout"
+Reproduce it before you believe it: run the starting code on such a cart and the total is `"NaN"`, not `"0.00"`. Reports say what someone remembers; running the code shows what happens. Trace from there: `item.unitPrice` is `undefined` for these items, and `undefined * undefined` is `NaN`. Fix the **cause** in `checkout(cart)` so it returns `{ totalPrice }`, the total as a string with two decimals.
 
-// The checkout function:
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Log `cart.items[0]` and compare its property names with the ones `checkout` reads.
+---
+`unitPrice` and `qty` don't exist on these items; the API calls them `unit_price` and `quantity`.
+---
+`sum + item.unit_price * item.quantity`, starting the reduce at 0.
+```
+
+```challenge javascript
 function checkout(cart) {
   const total = cart.items.reduce((sum, item) => {
     return sum + item.unitPrice * item.qty
   }, 0)
   return { totalPrice: total.toFixed(2) }
 }
+```
 
-// The items come from the API in this shape:
-const apiItem = { unit_price: 19.99, quantity: 2, name: 'Hat' }
+```test
+assert checkout({ items: [{ unit_price: 19.99, quantity: 2, name: 'Hat' }, { unit_price: 9.99, quantity: 1, name: 'Socks' }] }).totalPrice === '49.97'
+assert checkout({ items: [] }).totalPrice === '0.00'
+assert checkout({ items: [{ unit_price: 5, quantity: 3, name: 'Pen' }] }).totalPrice === '15.00'
+assert checkout({ items: [{ unit_price: 0.1, quantity: 3, name: 'Clip' }] }).totalPrice === '0.30'
+```
 
-// The cart passed to checkout:
-const cart = {
-  items: [
-    { unit_price: 19.99, quantity: 2, name: 'Hat' },
-    { unit_price: 9.99,  quantity: 1, name: 'Socks' },
-  ]
+```solution
+function checkout(cart) {
+  const total = cart.items.reduce((sum, item) => {
+    return sum + item.unit_price * item.quantity
+  }, 0)
+  return { totalPrice: total.toFixed(2) }
 }
+```
 
-const bugAnalysis = {
-  // What is the symptom the user sees?
-  symptom: '',
+## Challenge: symptom_far_from_cause
 
-  // What does item.unitPrice evaluate to for the items above?
-  unitPriceValue: null,     // the actual JavaScript value, not a string
+Bug report: "a product's average rating shows NaN". The symptom is in `averageRating`, but the cause is in the data: some reviews have no rating yet (`rating` is missing or `null`), and a new product has no reviews at all.
 
-  // What is the root cause? (one sentence: what name mismatch causes the bug)
-  rootCause: '',
+Fix `averageRating(reviews)` so it averages only the reviews whose `rating` is a number, rounds to one decimal (`Math.round(x * 10) / 10`), and returns `null` when there is nothing to average, so the page can show "No ratings yet" instead of a made-up 0.
 
-  // What is the correct fix? (one sentence describing what to change)
-  fix: '',
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-  // What does checkout(cart).totalPrice return with the current broken code?
-  brokenResult: '',
+```hint
+Try `averageRating([{ rating: 4 }, {}])`: `4 + undefined` is NaN, and NaN spreads through every later sum.
+---
+Filter first: `reviews.filter((r) => typeof r.rating === 'number')`.
+---
+If the filtered list is empty, return `null` before dividing (dividing by 0 gives NaN too).
+```
+
+```challenge javascript
+function averageRating(reviews) {
+  const total = reviews.reduce((sum, r) => sum + r.rating, 0)
+  return Math.round((total / reviews.length) * 10) / 10
 }
 ```
 
 ```test
-const b = bugAnalysis
-assert b.symptom.length > 10
-assert b.unitPriceValue === undefined
-assert b.rootCause.toLowerCase().includes('unit_price') || b.rootCause.toLowerCase().includes('unitprice')
-assert b.fix.length > 15
-assert b.brokenResult === '0.00'
+assert averageRating([{ rating: 4 }, { rating: 5 }]) === 4.5
+assert averageRating([{ rating: 4 }, {}, { rating: null }, { rating: 3 }]) === 3.5
+assert averageRating([]) === null && averageRating([{ rating: null }]) === null
+assert averageRating([{ rating: 5 }, { rating: 4 }, { rating: 4 }]) === 4.3
+assert averageRating([{ rating: 0 }, { rating: 2 }]) === 1
+```
+
+```solution
+function averageRating(reviews) {
+  const rated = reviews.filter((r) => typeof r.rating === 'number')
+  if (rated.length === 0) return null
+  const total = rated.reduce((sum, r) => sum + r.rating, 0)
+  return Math.round((total / rated.length) * 10) / 10
+}
 ```
