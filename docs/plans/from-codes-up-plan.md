@@ -173,7 +173,7 @@ the counts plotted · 5.5 Hash tables: a table of 16 buckets, a hash function, c
 measured · 5.6 Memory that cleans itself: a free list, then mark-and-sweep garbage collection over a small heap,
 stepped. Gate: given a slow program, find and remove its n² part, and show the counts before and after.
 
-### Stage 6: Operating systems (outline)
+### Stage 6: Operating systems (written, 6.1–6.6; the outline was)
 
 Question: how can many programs share one machine safely? Built on the second machine's state objects, so
 a "process" is literally a saved { pc, a, sp, mem } . 6.1 Two programs, one processor: save and restore the
@@ -186,7 +186,22 @@ the kernel to do what a program may not (print, ask for memory), with the kernel
 tiny file system over an array of blocks: a directory, a free map, open/read/write. Gate: run three
 programs, one malicious (it loops and writes outside its memory), and show the other two finish correctly.
 
-Later stages get lesson outlines when stage 6 is written.
+As built: 6.1 cooperative turns (TRAP 0 = yield, opcode 15), 6.2 the timer as a run function, 6.3 system
+calls as a SERVICES table, 6.4 protection by limit (each process already has its own memory, so base is
+explained, not built), 6.5 files, 6.6 gate. Waiting time and priorities were left out.
+
+### Stage 7: Storage (outline)
+
+Question: how can data survive crashes and be found fast? Built on the stage 6 disk. 7.1 Records: rows
+of fields packed into blocks, a table scan that reads every block, counted · 7.2 An append-only log:
+writes go to the end, the latest value of a key wins; compaction · 7.3 An index: a sorted list of keys
+with block numbers, then a B-tree of small nodes, lookups counted against the scan (log n vs n) · 7.4
+Transactions: several writes that must all happen or none; a crash partway leaves a half-done state,
+shown · 7.5 Recovery: a write-ahead log replayed after a crash, so the half-done transaction is undone or
+finished · 7.6 Queries: a tiny SELECT ... WHERE over the table, using the index when it can. Gate: crash
+the machine at every possible point of a transfer between two accounts, and show the total never changes.
+
+Later stages get lesson outlines when stage 7 is written.
 
 ## Status board
 
@@ -204,4 +219,5 @@ Later stages get lesson outlines when stage 6 is written.
 | Stage 3 · A bigger machine, 3.6–3.10 (12-bit machine + dispatch table, one assembler for two machines, LOADX/STOREX, JNEG + largest-of-list gate, stack + CALL/RET) | done 2026-12-24; `steps/stage5.js`, `flows5.js`, `widgets/Machine2.jsx`; programs leave answers at label `out` (outOf), the stack grows down from 255; end-to-end pass on 3.6 and 3.10 |
 | Stage 4 · Languages, 4.1–4.6 (scanner, recursive-descent parser, evaluator, statements + interpreter, compiler, while/if compiled and checked against the interpreter) | done 2026-12-24; the language is called Tally; `steps/stage6.js`, `flows6.js`, `widgets/Language.jsx` (character view, tree view, statement stepper, compiler with colour-matched assembly, machine run, interpreter-vs-machine table); end-to-end pass on 4.1 and 4.6 |
 | Stage 5 · Speed, 5.1–5.6 (instruction counts and doubling ratios, linear vs binary search, insertion vs merge sort, hash tables, mark-and-sweep GC, gate: remove an n²) | done 2026-12-24; `steps/stage7.js`, `flows7.js` (one loop-chart layout helper), `widgets/Speed.jsx` (cost plots from the learner's counters, search cells, sort bars, buckets, heap graph); end-to-end pass on 5.1 and 5.6. Lists in Tally were not built: costs are counted in JavaScript after 5.1 |
-| Stage 6 · Operating systems | next: outline in the Stage 6 section, then build |
+| Stage 6 · Operating systems, 6.1–6.6 (processes + cooperative turns, timer slices, TRAP system calls, protection faults, a block file system, gate: a kernel survives a spinner and a vandal) | done 2026-12-24; `steps/stage8.js`, `flows8.js` (a small kernel copy drives the traces), `widgets/OS.jsx` (one kernel widget in five modes running the learner's kernel turn by turn, plus a disk of coloured blocks with a directory and read stepping); end-to-end pass on 6.1 and 6.6 |
+| Stage 7 · Storage | next: outline in the Stage 7 section, then build |

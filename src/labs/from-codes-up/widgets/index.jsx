@@ -20,6 +20,7 @@ import { AsmEditWidget, AsmLineWidget, AsmRunWidget, DisasmWidget, TokensWidget 
 import { Machine2CmpWidget, Machine2PtrWidget, Machine2StackWidget, Machine2Widget, TwoAsmWidget } from './Machine2.jsx'
 import { CompilerWidget1, CompilerWidget2, InterpWidget, ScanWidget, TreeEvalWidget, TreeParseWidget } from './Language.jsx'
 import { CostWidget, DupesWidget, GcWidget, HashWidget, SearchWidget, SortWidget } from './Speed.jsx'
+import { DiskWidget, KernelCoopWidget, KernelGateWidget, KernelProtWidget, KernelSysWidget, KernelTimerWidget } from './OS.jsx'
 import { DLatchWidget, FeedbackWidget, FlipFlopWidget, SrLatchWidget } from './Memory.jsx'
 
 export const WIDGETS = {
@@ -67,6 +68,12 @@ export const WIDGETS = {
   hash: HashWidget,
   gc: GcWidget,
   dupes: DupesWidget,
+  kernelCoop: KernelCoopWidget,
+  kernelTimer: KernelTimerWidget,
+  kernelSys: KernelSysWidget,
+  kernelProt: KernelProtWidget,
+  kernelGate: KernelGateWidget,
+  disk: DiskWidget,
 }
 
 /** Keeps a mistake in the learner's functions from taking the lesson down with the widget. */

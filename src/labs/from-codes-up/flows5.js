@@ -298,3 +298,4 @@ const callRet = {
 
 export const FLOWS5 = { cpuStep2, assembleFor, loadx, largest, callRet }
 export const PROGRAMS2 = { NESTED, DOUBLE }
+export const SIM2 = { pass1, pass2For, tokens, step2, boot, OPS2 }

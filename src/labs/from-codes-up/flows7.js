@@ -3,7 +3,7 @@
 // diamond may leave the loop to the right), a line back up, and the finish to the right of the question.
 
 /** blocks and edges for a loop chart. body items: { id, text } or { id, text, diamond: true, exit: { id, text, kind } }. */
-function loopChart(title, init, cond, body, done) {
+export function loopChart(title, init, cond, body, done) {
   const blocks = {
     init: { kind: 'data', box: [110, 10, 260, 40], text: init },
     cond: { kind: 'check', diamond: [240, 95, 100, 24], text: cond },
