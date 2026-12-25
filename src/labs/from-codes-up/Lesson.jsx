@@ -7,6 +7,7 @@ import remarkGfm from 'remark-gfm'
 import Prism from '../../utils/prism.js'
 import FlowStepper from './FlowStepper.jsx'
 import { Widget } from './widgets/index.jsx'
+import { fileOf } from './project.js'
 
 // Plain Markdown with the lab's own compact styles (the app's article renderer is sized for full pages).
 export const Md = ({ children }) => <div className="fcu-prose"><ReactMarkdown remarkPlugins={[remarkGfm]}>{children}</ReactMarkdown></div>
@@ -23,14 +24,14 @@ export function Code({ code, label }) {
 const definedNames = code => [...code.matchAll(/^(?:function\s+([A-Za-z_$][\w$]*)|const\s+([A-Z_][A-Z0-9_]*)\b)/gm)].map(m => m[1] || m[2])
 const hasName = (file, name) => new RegExp(`^(?:function\\s+${name}\\s*\\(|const\\s+${name}\\b)`, 'm').test(file)
 
-function Piece({ piece, n, total, file }) {
+function Piece({ piece, n, total, file, home }) {
   const names = definedNames(piece.code)
   const typed = names.length > 0 && names.every(name => hasName(file, name))
   return <div className="fcu-piece">
     <div className="fcu-piece-head">
       <span className="fcu-piece-num">{n} of {total}</span>
-      <span>Type this at the end of <strong>codes.js</strong></span>
-      <span className={typed ? 'fcu-typed fcu-yes' : 'fcu-typed'}>{typed ? `✓ ${names.join(', ')} in your file` : `${names.join(', ')} not in your file yet`}</span>
+      <span>Type this at the end of <strong>{home}</strong></span>
+      <span className={typed ? 'fcu-typed fcu-yes' : 'fcu-typed'}>{typed ? `✓ ${names.join(', ')} in your project` : `${names.join(', ')} not in your project yet`}</span>
     </div>
     {piece.note && <div className="fcu-note"><Md>{piece.note}</Md></div>}
     <Code code={piece.code} label={`Code to type: ${names.join(', ')}`} />
@@ -74,7 +75,7 @@ export default function Lesson({ step, index, count, passed, file, fns, onLearne
 
     <section className="fcu-card fcu-play">
       <header className="fcu-card-head"><div><div className="fcu-eyebrow">Play first</div></div>
-        <span className={onLearner ? 'fcu-source fcu-yes' : 'fcu-source'} title={onLearner ? 'This widget is running the functions in your codes.js.' : 'This widget runs the lab\'s own code until your codes.js, as it is now, passes this lesson\'s checks.'}>{onLearner ? '● Running on your code' : '○ Running on the lab\'s code: pass the checks to run it on yours'}</span>
+        <span className={onLearner ? 'fcu-source fcu-yes' : 'fcu-source'} title={onLearner ? 'This widget is running the functions in your project.' : 'This widget runs the lab\'s own code until your project, as it is now, passes this lesson\'s checks.'}>{onLearner ? '● Running on your code' : '○ Running on the lab\'s code: pass the checks to run it on yours'}</span>
       </header>
       <Md>{step.play.say}</Md>
       <Widget name={step.play.widget} fns={fns} />
@@ -85,16 +86,16 @@ export default function Lesson({ step, index, count, passed, file, fns, onLearne
     </section>
 
     <section className="fcu-card fcu-build"><div className="fcu-eyebrow">Build it · type every line</div>
-      <p className="fcu-muted">Type it yourself into <strong>codes.js</strong> on the right; don't paste. Read each comment as you type its line: the comments are the explanation. Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> in the editor to run the checks.</p>
+      <p className="fcu-muted">Type it yourself into <strong>{fileOf(step)}</strong> on the right; don't paste. Read each comment as you type its line: the comments are the explanation. Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> in the editor to run the checks.</p>
       {step.pieces.map((piece, i) => <div key={i}>
-        <Piece piece={piece} n={i + 1} total={step.pieces.length} file={file} />
+        <Piece piece={piece} n={i + 1} total={step.pieces.length} file={file} home={fileOf(step)} />
         {step.flow.after === i && <FlowStepper flowId={step.flow.id} say={step.flow.say} />}
       </div>)}
     </section>
 
     <section className="fcu-card fcu-turn"><div className="fcu-eyebrow">Your turn</div><h2>{step.turn.task}</h2>
       {step.turn.know && <div className="fcu-know"><strong>You'll need:</strong> <Md>{step.turn.know}</Md></div>}
-      <ul className="fcu-needs">{step.turn.needs.map((need, i) => <li key={i}><Md>{need}</Md></li>)}</ul>
+      <ul className="fcu-needs">{step.turn.needs.map((need, i) => <li key={i}><Md>{need.replaceAll('codes.js', fileOf(step))}</Md></li>)}</ul>
       <details><summary>Hint</summary><Md>{step.turn.hint}</Md></details>
       <details open={solution} onToggle={e => setSolution(e.currentTarget.open)}><summary>Solution: try first, then compare</summary><Code code={step.turn.solution} label="Solution" /></details>
       <p className="fcu-muted">The checks on the right test this too. When they all pass, the lesson is done.</p>

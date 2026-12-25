@@ -10,7 +10,7 @@ const TOKENS = {
   light: { comment: '8a8f98', keyword: 'be185d', number: 'c2410c', string: '15803d', identifier: '1f2937', delimiter: '6b7280' },
 }
 
-function defineThemes(monaco) {
+export function defineThemes(monaco) {
   setupOpenCalcMonaco(monaco)
   monaco.languages.typescript?.javascriptDefaults?.setDiagnosticsOptions({ noSemanticValidation: true, noSyntaxValidation: false })
   for (const [mode, colors] of Object.entries(TOKENS)) {
