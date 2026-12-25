@@ -16,6 +16,12 @@ export const stage9 = [
     id: 'fcu-7-1-records', stage: STAGE, num: '7.1', minutes: 30,
     title: 'Rows in blocks, and the cost of a scan',
     makes: 'A table stored on the disk, and a scan that counts the blocks it reads',
+    walk: [
+      {"say": "A **table** is a list of **rows**; here every row is two numbers, a **key** (which row: an account number, say) and a **value**. Rows are stored one after another in a file on the disk of stage 6, so a block of 4 numbers holds 2 rows.", "ask": {"kind": "number", "prompt": "How many blocks does a table of 10 rows take?", "answer": 5, "hint": "2 rows per block.", "why": "10 ÷ 2 = 5 blocks."}},
+      {"say": "A real disk is slow: reading one block takes as long as hundreds of thousands of instructions. So a storage engine's cost is counted in **blocks read**. The simplest way to find a row is a **table scan**: read the blocks in order until the key turns up.", "ask": {"kind": "number", "prompt": "Keys 1 to 10 are stored in order. How many blocks does a scan read to find key 7?", "answer": 4, "hint": "Block 0 has keys 1 and 2, block 1 has 3 and 4, …", "why": "Key 7 is in block 3 (keys 7 and 8), the fourth block read."}},
+      {"say": "A key that isn't there is the worst case.", "ask": {"kind": "number", "prompt": "How many blocks does a scan read looking for key 99, which isn't in the table?", "answer": 5, "hint": "It can't stop early.", "why": "All 5: it can only be sure the key is missing after reading every block. Like linear search, twice the rows means twice the reads."}},
+      {"say": "Below you store a table in blocks and scan it, counting reads."},
+    ],
     board: [
       `A **table** is a list of **rows**, each row a few **fields**. Here every row is two numbers, a **key** (which row this is: an account number, a student number) and a **value**. Rows are stored one after another in a file on the stage 6 disk, so a block of 4 numbers holds 2 rows.
 
@@ -93,6 +99,11 @@ function scanFor(disk, name, key) {
     id: 'fcu-7-2-index', stage: STAGE, num: '7.2', minutes: 35,
     title: 'An index: find the block without reading the others',
     makes: 'A sorted index of first keys, searched by halving, then one block read',
+    walk: [
+      {"say": "The rows are stored in key order, so each block covers a range of keys. Write down only each block's **first key** and its block number: `[[1, b0], [3, b1], [5, b2], …]`. That much smaller list is an **index**.", "ask": {"kind": "choice", "prompt": "Which block holds key 6?", "options": ["b2, the last block whose first key is 6 or less", "b3", "b1"], "answer": "b2, the last block whose first key is 6 or less", "hint": "b2 starts at 5, and the next block starts at 7.", "why": "b2 covers keys 5 and 6, since the next block starts at 7."}},
+      {"say": "The index is sorted, so the right block is found by halving, as in binary search, without reading any data block. Then one read fetches it.", "ask": {"kind": "number", "prompt": "With the index in memory, how many disk reads does a lookup in a 1000-row table take?", "answer": 1, "hint": "The index search reads no data blocks.", "why": "One: the block the index points at. However big the table, once the index is built."}},
+      {"say": "Building the index reads every block once, but only once. The book comparison fits now that the mechanism is built: the index at the back of a book is a sorted list of words with page numbers. Below you build the index and look keys up through it."},
+    ],
     board: [
       `The rows are stored in key order, so each block covers a range of keys: block 0 has keys 1 and 2, block 1 has 3 and 4, and so on. Write down only each block's **first key** and the block's number, and you have a much smaller list, an **index**: \`[[1, b0], [3, b1], [5, b2], …]\`.
 
@@ -164,6 +175,12 @@ function indexFind(disk, index, key) {
     id: 'fcu-7-3-btree', stage: STAGE, num: '7.3', minutes: 40,
     title: 'A B+ tree: an index of the index',
     makes: 'A tree of small nodes, each one block, so a lookup reads one node per level',
+    walk: [
+      {"say": "The index for a huge table is itself huge, so it goes on the disk too, a few entries per block. Each of those blocks is a **leaf node**. A table of 1000 rows has 500 data blocks, so 500 index entries, and here a node holds 16 entries.", "ask": {"kind": "number", "prompt": "How many leaf nodes are needed for 500 entries, 16 per node?", "answer": 32, "hint": "500 ÷ 16, rounded up.", "why": "31.25, rounded up to 32 leaves."}},
+      {"say": "32 leaves are too many to search, so index the leaves the same way: each leaf's first key and where it is. Those entries fill **inner nodes**, 16 per node; repeat until one node, the **root**, is left. That is a **B+ tree**.", "ask": {"kind": "number", "prompt": "How many inner nodes sit above the 32 leaves?", "answer": 2, "hint": "32 ÷ 16.", "why": "2, and one root above those two."}},
+      {"say": "A lookup starts at the root and goes down one node per level, then reads the data block.", "ask": {"kind": "number", "prompt": "How many disk reads does a lookup take: root, inner, leaf, then data?", "answer": 4, "hint": "Count the levels and the data block.", "why": "4 reads, against up to 500 for a scan. Each level divides by the **fan-out**, 16 here. Real databases fit hundreds of entries per node: a billion rows need only 4 or 5 levels."}},
+      {"say": "Below you build the tree level by level and look keys up from the root, counting reads."},
+    ],
     board: [
       `Put the index on the disk, a few entries per block. Each of those blocks is a **leaf node**. Now there are too many leaves to search, so build an index of the leaves: for each leaf, its first key and where it is. Those entries fill **inner nodes**, a few per block; index them the same way, until one node, the **root**, is left. That is a **B+ tree**.
 
@@ -258,6 +275,11 @@ function treeFind(disk, root, key) {
     id: 'fcu-7-4-crash', stage: STAGE, num: '7.4', minutes: 30,
     title: 'Half a transfer: what a crash leaves behind',
     makes: 'A crash tester that tries every point a crash could happen',
+    walk: [
+      {"say": "Move 30 from account a (100) to account b (50). That is two writes: a becomes 70, then b becomes 80. The disk does one write at a time, and the power can fail between any two.", "ask": {"kind": "number", "prompt": "The power fails after the first write only. What is the total of a and b?", "answer": 120, "hint": "a is 70, b is still 50.", "why": "70 + 50 = 120: 30 has vanished."}},
+      {"say": "Try the other order: b first, then a.", "ask": {"kind": "number", "prompt": "The power fails after the first write only. What is the total now?", "answer": 180, "hint": "b is 80, a is still 100.", "why": "100 + 80 = 180: 30 has appeared from nothing. Neither order is safe."}},
+      {"say": "Don't argue about which crash points are dangerous: try them all. A group of writes that must happen all together or not at all is a **transaction**, and being all-or-nothing is **atomicity**, the A in the ACID that databases promise. Below you crash a transfer after every possible number of writes and measure the totals."},
+    ],
     board: [
       `Move 30 from account a (100) to account b (50). That is two writes: a becomes 70, then b becomes 80. The total, 150, is the same before and after. But the disk does one write at a time. If the power fails **between** the two writes, a is 70 and b is still 50: 30 has vanished. Swap the order and a crash makes 30 out of nothing.
 
@@ -323,6 +345,12 @@ function crashTotals(data, writes) {
     id: 'fcu-7-5-wal', stage: STAGE, num: '7.5', minutes: 40,
     title: 'A write-ahead log, and recovery',
     makes: 'A log of intended writes with a commit record, and recovery that replays only committed transactions',
+    walk: [
+      {"say": "The fix is an order of work. Before touching the data, **append** each intended write to a **log**. When all of them are in the log, append a **commit** record. Only then change the data. This is **write-ahead logging**.", "ask": {"kind": "choice", "prompt": "A crash happens before the commit record is written. What state is the data in?", "options": ["Untouched: data writes only start after the commit", "Half changed", "Fully changed"], "answer": "Untouched: data writes only start after the commit", "hint": "When do data writes begin?", "why": "No data was touched, so the transaction simply didn't happen."}},
+      {"say": "Now a crash after the commit record, with only some of the data writes done.", "ask": {"kind": "choice", "prompt": "How can the database finish the job after restarting?", "options": ["Replay every logged write of that transaction from the log", "It can't", "Undo everything"], "answer": "Replay every logged write of that transaction from the log", "hint": "What does the log hold once the commit is in it?", "why": "The log holds every intended write, so **recovery** replays them all."}},
+      {"say": "Some of those writes had already happened before the crash.", "ask": {"kind": "choice", "prompt": "Is it a problem to replay a write that already happened?", "options": ["No: it sets the same value again", "Yes: the value doubles"], "answer": "No: it sets the same value again", "hint": "The log records \"set a to 70\", not \"take 30 from a\".", "why": "Setting a to 70 twice leaves 70. Every database and modern file system recovers this way on start-up."}},
+      {"say": "So the log is written first and the data second, and recovery replays only committed transactions. Below you write the logged steps of a transaction and the recovery that runs after a restart."},
+    ],
     board: [
       `Before touching the data, **append** each intended write to a **log**: \`["set", id, key, value]\`. When all of them are in the log, append \`["commit", id]\`. Only then change the data. This order is the whole trick, and it is called **write-ahead logging**.
 
@@ -401,6 +429,10 @@ function recover(state) {
     id: 'fcu-7-6-gate', stage: STAGE, num: '7.6', minutes: 35,
     title: 'Gate: a transfer that survives every crash',
     makes: 'A crash test over a logged transfer: the total is right at every crash point',
+    walk: [
+      {"say": "Now prove it: build a transfer as logged steps, crash it at every possible point, recover each time, and look at the result.", "ask": {"kind": "choice", "prompt": "What two things must hold after every crash and recovery?", "options": ["The total is unchanged, and the balances are all before or all after, never a mix", "Only that the total is unchanged", "That the transfer always happened"], "answer": "The total is unchanged, and the balances are all before or all after, never a mix", "hint": "A transfer might not have happened, but it must never half happen.", "why": "Either the transfer happened or it didn't. A correct total with mixed balances would still be wrong for each account."}},
+      {"say": "Then two transfers, one after the other, crashed at every point of both. This is the guarantee a bank's database makes, built from a disk that writes one block at a time and a power supply that can fail at any moment. Below you write the crash test and pass it."},
+    ],
     board: [
       `Build a transfer as logged steps, then crash it at every possible point, recover each time, and look at the result. Two things must hold at every point: the total is unchanged, and the balances are either all before or all after, never a mix.
 

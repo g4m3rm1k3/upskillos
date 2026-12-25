@@ -478,6 +478,11 @@ export const deeperNetworks = [
     id: 'fcu-8-7-hamming', stage: 'Stage 8 · Networks', num: '8.7', minutes: 40,
     title: 'Going deeper: a frame that repairs itself',
     makes: 'Seven bits that carry four, three parity checks that name the damaged bit, and a decoder that flips it back',
+    walk: [
+      {"say": "A checksum says a frame was damaged, and the frame is sent again. Where resending is slow or impossible, on a disk, a spacecraft or a memory chip, it is better to **repair** it. That needs to know **which** bit flipped. A **parity bit** makes the number of 1s in a group even.", "ask": {"kind": "choice", "prompt": "One bit in a group flips. What happens to the group's count of 1s?", "options": ["It becomes odd, so the check fails", "It stays even"], "answer": "It becomes odd, so the check fails", "hint": "A flip adds or removes one 1.", "why": "One more or one fewer 1 makes an even count odd. But one check only says \"something in this group\"."}},
+      {"say": "Number the bits 1 to 7. Put bit k in group 1 if k's binary has a 1 in the ones place, group 2 for the twos place, group 4 for the fours place. So group 1 is 1, 3, 5, 7; group 2 is 2, 3, 6, 7; group 4 is 4, 5, 6, 7.", "ask": {"kind": "number", "prompt": "Groups 2 and 4 fail and group 1 passes. Which bit flipped?", "answer": 6, "hint": "Add the failing groups' numbers.", "why": "2 + 4 = 6: bit 6 is in groups 2 and 4 but not 1. The failing checks spell the position in binary."}},
+      {"say": "Positions 1, 2 and 4 hold the check bits; 3, 5, 6 and 7 carry data. Seven bits carry four, and any single flip is repaired. Richard Hamming invented this in 1950. Below you encode, find the flipped bit and repair it."},
+    ],
     board: [
       `A checksum says a frame was damaged; the frame is thrown away and sent again. Where resending is slow or impossible (a disk, a spacecraft, memory chips), it would be better to **repair** it. That needs to know **which** bit flipped.
 

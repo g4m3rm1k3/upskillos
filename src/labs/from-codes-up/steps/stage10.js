@@ -13,6 +13,11 @@ export const stage10 = [
     id: 'fcu-8-1-frames', stage: STAGE, num: '8.1', minutes: 30,
     title: 'Frames: a message that can tell it was damaged',
     makes: 'A frame with a sequence number and a checksum, and a test that catches damage',
+    walk: [
+      {"say": "A wire between two machines carries bits, and noise can flip any of them. So data is sent in **frames**: a sequence number, the data bytes, and a **checksum**, a number computed from the data. The receiver computes it again from what arrived.", "ask": {"kind": "choice", "prompt": "The checksum the receiver computes differs from the one in the frame. What does that mean?", "options": ["The frame was damaged, so it is thrown away", "The sender made a mistake", "Nothing"], "answer": "The frame was damaged, so it is thrown away", "hint": "Both ends compute it the same way from the same data.", "why": "If the data arrived intact, the two would match. A mismatch means something changed on the way."}},
+      {"say": "A plain sum of the bytes is a weak checksum.", "ask": {"kind": "choice", "prompt": "The bytes 10, 20 arrive swapped as 20, 10. Does a plain sum notice?", "options": ["No: the sum is 30 either way", "Yes"], "answer": "No: the sum is 30 either way", "hint": "Add them both ways round.", "why": "Addition doesn't care about order, so a swap slips through. Our checksum weights each byte by its position: byte 0 × 1 + byte 1 × 2 + …, mod 251, so a swap changes it."}},
+      {"say": "251 is prime, which spreads the results evenly, the same reason the hash table used a prime size. A checksum says that something changed, not which bit; real networks use stronger codes built on the same idea. Below you make frames, check them and flip bits to test."},
+    ],
     board: [
       `A wire between two machines carries bits, like the telegraph of stage 0, and noise can flip any of them. A machine sends data in **frames**: a sequence number (which frame this is), the data bytes, and a **checksum**, a number computed from the data. The receiver computes the checksum again from what arrived; if it differs from the one in the frame, the frame was damaged, and it is thrown away.
 
@@ -78,6 +83,11 @@ function frameOk(frame) {
     id: 'fcu-8-2-wire', stage: STAGE, num: '8.2', minutes: 30,
     title: 'A lossy wire you can replay',
     makes: 'A wire that drops and repeats frames, from a seeded random generator',
+    walk: [
+      {"say": "To test a protocol against loss, the loss must be **repeatable**: a bug that appears once in a thousand runs has to be replayed to be fixed. So the wire's randomness comes from a rule: s becomes s × 16807 mod 2147483647. The numbers look random, but the same starting number, the **seed**, always gives the same sequence.", "ask": {"kind": "number", "prompt": "With seed 1, what is the next number?", "answer": 16807, "hint": "1 × 16807, mod a much bigger number.", "why": "16807. Divide by 2147483647 for a number between 0 and 1."}},
+      {"say": "Each frame draws one number: below the loss rate, the frame is lost. A frame that gets through draws again: below the repeat rate, it is delivered twice.", "ask": {"kind": "choice", "prompt": "Two runs with seed 42 and the same rates. Do they lose the same frames?", "options": ["Yes, exactly the same", "No, different ones"], "answer": "Yes, exactly the same", "hint": "Same seed, same sequence.", "why": "Same seed, same numbers, same losses: a failure can be replayed as often as needed. This is a **pseudo-random generator**."}},
+      {"say": "Below you build the generator and a lossy wire with it."},
+    ],
     board: [
       `To test a protocol against loss, the loss has to be **repeatable**: a bug that appears once in a thousand runs must be replayed to be fixed. So the wire's "randomness" comes from a **pseudo-random generator**: a rule that turns one number into the next, \`s = s × 16807 mod 2147483647\`. The numbers look random, but the same **seed** (starting number) always gives the same sequence. Divide by 2147483647 to get a number between 0 and 1.
 
@@ -144,6 +154,11 @@ function transmit(wire, frames) {
     id: 'fcu-8-3-acks', stage: STAGE, num: '8.3', minutes: 40,
     title: 'Acknowledgements, retries and duplicates',
     makes: 'Stop-and-wait: send, wait for the acknowledgement, retry; the receiver ignores repeats',
+    walk: [
+      {"say": "Frames get lost. The receiver answers each frame it accepts with an **acknowledgement**: \"got number 3\". The sender sends frame 3 and waits.", "ask": {"kind": "choice", "prompt": "No ack comes back in time. What should the sender do?", "options": ["Send frame 3 again", "Move on to frame 4", "Give up"], "answer": "Send frame 3 again", "hint": "It doesn't know whether 3 arrived.", "why": "Without an ack it must assume 3 was lost and resend it. This is **stop-and-wait**."}},
+      {"say": "But the ack itself can be lost. Then frame 3 did arrive, and the sender sends it again anyway.", "ask": {"kind": "choice", "prompt": "How does the receiver avoid using frame 3 twice?", "options": ["It remembers which number it expects next, acks an older number again, but doesn't use it", "It can't tell", "It uses every frame"], "answer": "It remembers which number it expects next, acks an older number again, but doesn't use it", "hint": "What is the sequence number for?", "why": "Expecting 4, it sees 3 again: it acks it (so the sender moves on) but throws the copy away."}},
+      {"say": "With no loss, 5 items take 5 sends. Every loss costs a resend. Below you write the sender and receiver, and count sends."},
+    ],
     board: [
       `The receiver answers each frame it accepts with an **acknowledgement** (an ack): "got number 3". The sender sends frame 3 and waits. If the ack comes back, it moves on to 4. If nothing comes back in time, it sends 3 **again**. This is **stop-and-wait**.
 
@@ -201,6 +216,11 @@ function sendReliable(wire, items) {
     id: 'fcu-8-4-routing', stage: STAGE, num: '8.4', minutes: 40,
     title: 'Routing: finding a way through the network',
     makes: 'Breadth-first search for the fewest hops, and the next hop each machine forwards to',
+    walk: [
+      {"say": "A network is a **graph**: machines are nodes, wires are edges. A message from A to F hops from machine to machine. A's neighbours are B and C; B's are A and D; C's are A, D and E; D's are B, C and F; E's are C and F.", "ask": {"kind": "number", "prompt": "What is the fewest number of hops from A to F?", "answer": 3, "hint": "Try A → B → D → F.", "why": "3 hops, A → B → D → F (or A → C → E → F). No 2-hop route exists, since neither B nor C touches F."}},
+      {"say": "**Breadth-first search** finds the fewest hops for every machine: visit A's neighbours (1 hop), then their unvisited neighbours (2 hops), and so on, remembering for each machine the one it was reached **from**, its parent. A queue keeps the order: first in, first out.", "ask": {"kind": "choice", "prompt": "Why does breadth-first search find the fewest hops?", "options": ["It finishes every machine at 1 hop before any at 2, so the first time it reaches a machine is by a shortest route", "It tries every path", "It's luck"], "answer": "It finishes every machine at 1 hop before any at 2, so the first time it reaches a machine is by a shortest route", "hint": "In what order are machines visited?", "why": "Machines are reached in order of distance, so the first route found to each is a shortest one."}},
+      {"say": "No machine needs the whole path. Each keeps a **routing table**: for each destination, the neighbour to forward to, the **next hop**. The internet works this way. Below you write breadth-first search and the next hop."},
+    ],
     board: [
       `A network is a **graph**: machines are nodes, wires are edges. Write it as each machine's list of neighbours. A message from A to F must hop from machine to machine. The fewest hops is found by **breadth-first search**: visit A's neighbours (1 hop), then their unvisited neighbours (2 hops), and so on, remembering for each machine the one it was reached **from**. A queue keeps the order: first in, first out.
 
@@ -272,6 +292,12 @@ function nextHop(graph, from, to) {
     id: 'fcu-8-5-window', stage: STAGE, num: '8.5', minutes: 40,
     title: 'A sliding window: many frames in flight',
     makes: 'Go-back-N: up to w frames per round trip, with one cumulative ack',
+    walk: [
+      {"say": "Stop-and-wait sends one frame per round trip. Across an ocean a round trip is a long time.", "ask": {"kind": "number", "prompt": "20 frames with stop-and-wait and no loss: how many round trips?", "answer": 20, "hint": "One frame per trip.", "why": "20 trips, almost all of it waiting."}},
+      {"say": "So send several frames without waiting: up to a **window** of w per round trip. The receiver accepts them in order and sends one **cumulative ack**, \"I have everything before n\".", "ask": {"kind": "number", "prompt": "20 frames, a window of 4, no loss: how many round trips?", "answer": 5, "hint": "4 frames per trip.", "why": "20 ÷ 4 = 5 trips."}},
+      {"say": "After the first frame lost in a trip, the receiver discards the rest of that trip; the sender's ack tells it where to start again.", "ask": {"kind": "choice", "prompt": "The ack says \"everything before 6\". Where does the next trip start?", "options": ["At frame 6", "At frame 0", "After the last frame sent"], "answer": "At frame 6", "hint": "Everything before 6 is safe.", "why": "The window slides to 6 and resends from there: **go-back-N**. TCP, which carries web pages, uses a window like this."}},
+      {"say": "With no loss, n items take about n ÷ w round trips instead of n, and TCP grows its window while nothing is lost. Below you write the windowed sender with its cumulative acks and measure the round trips."},
+    ],
     board: [
       `Send several frames without waiting: up to a **window** of w. Here time goes in **round trips**: in each trip the sender sends frames base, base + 1, …, up to w of them. The receiver accepts them in order: each one that arrives and is the next expected is taken; after the first one lost, it discards the rest of that trip (it would have to hold them out of order otherwise). It then sends one **cumulative ack**, "I have everything before n".
 
@@ -327,6 +353,11 @@ function windowSend(wire, items, w) {
     id: 'fcu-8-6-gate', stage: STAGE, num: '8.6', minutes: 35,
     title: 'Gate: a request done exactly once',
     makes: 'A server that remembers each request\'s id, so a retried request isn\'t done twice',
+    walk: [
+      {"say": "A client asks a server to \"add 5 to a\", and the server replies with the new balance. The reply can be lost, so the client **retries** until a reply arrives.", "ask": {"kind": "number", "prompt": "The server does every request it receives. Two replies are lost, so the request arrives three times. a started at 0: what is it now?", "answer": 15, "hint": "Each arrival adds 5.", "why": "15, not 5: the retries did the work again."}},
+      {"say": "The cure is the receiver's trick from 8.3, one level up. Each request carries an **id**.", "ask": {"kind": "choice", "prompt": "What should the server do with a request whose id it has already done?", "options": ["Not do it again; send back the reply it remembered", "Do it again", "Ignore it with no reply"], "answer": "Not do it again; send back the reply it remembered", "hint": "The client still needs a reply.", "why": "It returns the remembered reply, so the client gets its answer and the work happens exactly once."}},
+      {"say": "Payment systems call that id an **idempotency key**: doing it twice is the same as doing it once. Below you write the server and prove it against a lossy wire."},
+    ],
     board: [
       `A client sends a request to a server: \`{ id, op: "add", key, amount }\`. The server does it and replies with the new balance. The reply can be lost, so the client **retries** the same request until a reply arrives. If the server simply does every request it receives, a retried "add 5" adds 10, or 15.
 
