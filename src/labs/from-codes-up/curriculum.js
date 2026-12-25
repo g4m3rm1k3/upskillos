@@ -5,6 +5,7 @@ import { stage0 } from './steps/stage0.js'
 import { stage1 } from './steps/stage1.js'
 import { stage2 } from './steps/stage2.js'
 import { stage3 } from './steps/stage3.js'
+import { stage4 } from './steps/stage4.js'
 
 export const FILE = 'codes.js'
 
@@ -13,6 +14,7 @@ export const STAGES = [
   { id: 'stage-1', title: 'Stage 1 · Logic', question: 'How can matter make a decision?', steps: stage1 },
   { id: 'stage-2', title: 'Stage 2 · Memory', question: 'How can a machine remember?', steps: stage2 },
   { id: 'stage-2b', title: 'Stage 2 · Processor', question: 'How can a machine follow instructions?', steps: stage3 },
+  { id: 'stage-3', title: 'Stage 3 · Assembly', question: 'How can text become machine action?', steps: stage4 },
 ]
 
 export const STEPS = STAGES.flatMap(stage => stage.steps)

@@ -119,7 +119,7 @@ add, subtract (two's complement), AND/OR, flags · 2.8 A tiny CPU: program count
 fetch-decode-execute, stepped instruction by instruction with a schematic of the datapath. Gate: write a program
 for it in raw bits.
 
-### Stage 3: Assembly (outline)
+### Stage 3: Assembly (3.1–3.5 written; 3.6 on, outline)
 
 3.1 Text to tokens: split a line like `LOAD 13 ; comment` into words, drop comments · 3.2 One instruction:
 mnemonic → opcode (the OPS table backwards), number → argument, word = opcode × 16 + arg; errors for unknown
@@ -129,6 +129,20 @@ The call stack: why 16 words and no indirect addressing can't make a subroutine;
 register or a stack pointer (a new opcode set, stage-versioned) · Gate: write and assemble a program that
 multiplies, then one that finds the largest of a list. Widget: an editor with live assembly beside the
 machine code, errors underlined, and the CPU widget running the result.
+
+Written as `steps/stage4.js` (stage "Stage 3 · Assembly"): 3.1 tokens + parseNumber · 3.2 opcodeOf,
+assembleLine, assembleAll · 3.3 labelOf, symbols (pass 1), argOf, assembleWith, toMemory, assemble (two
+passes), DATA · 3.4 disassemble, listing, roundTrip over all 256 words · 3.5 runText and multiplyText (the
+multiply gate, written in assembly; the widget's worked example is "triangle 5", not the answer). 3.5 ends on
+the two walls: an address can't come from a register, and code can't return to its caller.
+
+Next block, "Stage 3 · A bigger machine" (outline): the 16-word machine can't hold a list or a stack, so build
+a second one and keep the first. 3.6 A wider word: 12 bits = 4-bit opcode + 8-bit address, 256 words; the
+decoder, RAM and cpuStep generalised by width (reusing 2.6–2.8) · 3.7 Pointers: LOADX / STOREX read and write
+the word whose address is in a memory word; sum a list by counting a pointer up · 3.8 Comparing: the negative
+flag from the ALU, JNEG; the largest of a list (the stage gate) · 3.9 The stack: SP, PUSH / POP, CALL / RET;
+one subroutine called from two places, then a recursive one, stepped through with the stack drawn. The
+assembler takes the opcode table as a parameter, so the same two-pass code assembles for either machine.
 
 Later stages get lesson outlines when stage 3 is written.
 
@@ -144,4 +158,5 @@ Later stages get lesson outlines when stage 3 is written.
 | Stage 1 · Logic (8 lessons, 8 widgets, 8 flows) | done 2026-12-24; light and dark widget screenshots, end-to-end pass on 1.4 and 1.8 |
 | Stage 2 · Memory, 2.1–2.4 (simulator, latch, D latch + clock, flip-flop + register) | done 2026-12-24; live gate simulator widget (`widgets/Sim.jsx`) runs the learner's `step`; flows in `flows2.js` |
 | Stage 2 · Processor, 2.5–2.8 (counter + mux, RAM, ALU + two's complement, CPU) | done 2026-12-24; `steps/stage3.js`, `flows3.js`, `widgets/Processor.jsx`; the CPU is the lab's own 8-opcode accumulator design (HALT LOAD STORE ADD SUB JUMP JZ LOADI, 16 × 8-bit words) |
-| Stage 3 · Assembly | next: outline below, then build |
+| Stage 3 · Assembly, 3.1–3.5 (tokens, one line, labels + two passes, disassembler + round trip, a program) | done 2026-12-24; `steps/stage4.js`, `flows4.js`, `widgets/Assembly.jsx` (assembler editor with listing, pass stepper, symbol table, and the CPU widget running the result); end-to-end pass on 3.2 and 3.5 |
+| Stage 3 · A bigger machine, 3.6–3.9 (wider words, pointers, JNEG, stack + CALL/RET) | next: outline in the Stage 3 section |

@@ -447,3 +447,42 @@
 .fcu-asm { font: 600 12.5px var(--mono); color: var(--data); text-align: left !important; }
 .fcu-datapath { max-width: 380px; width: 100%; justify-self: center; }
 .fcu-lab input[type=number] { background: var(--app-sunk); border: 1px solid var(--app-line-strong); border-radius: 7px; padding: 4px 8px; font-family: var(--mono); }
+
+/* Stage 3: assembly widgets */
+.fcu-values tr.fcu-row-now td { background: color-mix(in srgb, var(--check) 14%, transparent); }
+.fcu-values tr.fcu-row-err td { background: color-mix(in srgb, var(--refuse) 14%, transparent); }
+.fcu-text-field { display: grid; gap: 4px; font: 600 12.5px var(--mono); margin-bottom: 8px; }
+.fcu-lab .fcu-mono-in { font: 14px var(--mono); width: 100%; }
+.fcu-mono { font-family: var(--mono); }
+.fcu-wide-table { width: 100%; }
+.fcu-wide-table th { width: 96px; text-align: left; font: 600 12px Inter, sans-serif; white-space: nowrap; }
+.fcu-values .fcu-left { text-align: left; }
+.fcu-code-part { color: var(--app-text); white-space: pre; }
+.fcu-comment-part { color: var(--app-muted); text-decoration: line-through; white-space: pre; }
+.fcu-token-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.fcu-token { font: 13px var(--mono); padding: 1px 7px; border-radius: 6px; border: 1px solid var(--app-line-strong); background: var(--app-panel); white-space: pre; }
+.fcu-token-empty { opacity: .45; border-style: dashed; }
+.fcu-token-kept { border-color: var(--data); background: color-mix(in srgb, var(--data) 12%, var(--app-panel)); color: var(--data); font-weight: 600; }
+.fcu-asm-line { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: start; margin: 10px 0; }
+@container (max-width: 560px) { .fcu-asm-line { grid-template-columns: 1fr; } }
+.fcu-asm-box { display: grid; gap: 6px; padding: 8px 10px; border-radius: 9px; }
+.fcu-hl { border: 1.5px solid var(--app-line); transition: border-color .2s, background .2s; }
+.fcu-hl-on { border-color: var(--check); background: color-mix(in srgb, var(--check) 10%, var(--app-panel)); }
+table.fcu-hl { border-radius: 0; }
+.fcu-word-halves { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border-radius: 9px; min-height: 58px; }
+.fcu-word-halves .fcu-feedback { margin: 0; }
+.fcu-half { display: grid; font: 700 20px var(--mono); letter-spacing: 3px; padding: 4px 12px; border-radius: 8px; background: var(--app-sunk); border: 1px solid var(--app-line-strong); }
+.fcu-half small { font: 600 11px Inter, sans-serif; letter-spacing: 0; color: var(--app-muted); }
+.fcu-half-op { color: var(--check); }
+.fcu-half-eq { font: 700 20px var(--mono); }
+.fcu-asm-grid { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(300px, 1.2fr); gap: 14px; align-items: start; }
+@container (max-width: 700px) { .fcu-asm-grid { grid-template-columns: 1fr; } }
+.fcu-lab .fcu-asm-editor { font: 13.5px/1.55 var(--mono); white-space: pre; overflow-x: auto; tab-size: 8; }
+.fcu-listing { width: 100%; }
+.fcu-listing td { padding: 2px 6px; }
+.fcu-listing .fcu-src { white-space: pre; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.fcu-lab button.fcu-link-btn { border: 0; background: none; padding: 0 4px; text-decoration: underline; cursor: pointer; }
+.fcu-rt-grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; max-width: 320px; margin: 10px 0 6px; }
+.fcu-rt-grid span { aspect-ratio: 1; border-radius: 2px; background: var(--app-sunk); border: 1px solid var(--app-line); }
+.fcu-rt-grid .fcu-rt-ok { background: var(--done); border-color: var(--done); }
+.fcu-rt-grid .fcu-rt-bad { background: var(--refuse); border-color: var(--refuse); }

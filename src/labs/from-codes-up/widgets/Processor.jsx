@@ -9,7 +9,7 @@ import { Wire } from './schematic.jsx'
 
 const Bits = ({ value, width, fns, cls = '' }) => <span className={`fcu-bitstr ${cls}`}>{fns.toBits(value, width).join('')}</span>
 
-function Tabs({ tabs, value, onChange, label }) {
+export function Tabs({ tabs, value, onChange, label }) {
   return <div className="fcu-tabs" role="tablist" aria-label={label}>
     {tabs.map(([id, text]) => <button key={id} type="button" role="tab" aria-selected={value === id} onClick={() => onChange(id)}>{text}</button>)}
   </div>
@@ -192,15 +192,18 @@ const PROGRAMS = {
 }
 const PHASES = ['fetch', 'decode', 'execute']
 
-export function CpuWidget({ fns }) {
-  const [prog, setProg] = useState('countdown')
-  const [cpu, setCpu] = useState({ pc: 0, a: 0, mem: PROGRAMS.countdown, halted: false })
+/** The processor. Given `program` (16 words, e.g. from the assembler), it runs that instead of offering
+ * the built-in programs. */
+export function CpuWidget({ fns, program }) {
+  const programs = program ? { 'your program': program } : PROGRAMS
+  const [prog, setProg] = useState(Object.keys(programs)[program ? 0 : 1])
+  const [cpu, setCpu] = useState({ pc: 0, a: 0, mem: [...programs[prog]], halted: false })
   const [phase, setPhase] = useState(0)
   const [running, setRunning] = useState(false)
   const [count, setCount] = useState(0)
   const word = fns.ramRead(cpu.mem, fns.toBits(cpu.pc, 4), 8)
   const dec = fns.decodeWord(word)
-  const load = name => { setProg(name); setCpu({ pc: 0, a: 0, mem: [...PROGRAMS[name]], halted: false }); setPhase(0); setCount(0); setRunning(false) }
+  const load = name => { setProg(name); setCpu({ pc: 0, a: 0, mem: [...programs[name]], halted: false }); setPhase(0); setCount(0); setRunning(false) }
   const advance = () => {
     if (cpu.halted) { setRunning(false); return }
     if (phase < 2) { setPhase(p => p + 1); return }
@@ -221,9 +224,9 @@ export function CpuWidget({ fns }) {
 
   return <div className="fcu-widget">
     <div className="fcu-panel">
-      <div className="fcu-toggle-row">
-        <div className="fcu-examples" aria-label="Load a program">{Object.keys(PROGRAMS).map(p => <button key={p} type="button" className={prog === p ? 'fcu-on' : ''} onClick={() => load(p)}>{p}</button>)}</div>
-      </div>
+      {!program && <div className="fcu-toggle-row">
+        <div className="fcu-examples" aria-label="Load a program">{Object.keys(programs).map(p => <button key={p} type="button" className={prog === p ? 'fcu-on' : ''} onClick={() => load(p)}>{p}</button>)}</div>
+      </div>}
       <div className="fcu-cpu">
         <svg viewBox="0 0 330 300" className="fcu-schematic fcu-datapath" role="img" aria-label={`Processor: pc ${cpu.pc}, a ${cpu.a}, phase ${PHASES[phase]}`}>
           <g className={hi('pc')}><rect x={14} y={14} width={110} height={52} rx={9} /><text x={69} y={34} textAnchor="middle" className="fcu-sym-title">pc</text><text x={69} y={54} textAnchor="middle" className="fcu-sym-value">{cpu.pc} ({fns.toBits(cpu.pc, 4).join('')})</text></g>
