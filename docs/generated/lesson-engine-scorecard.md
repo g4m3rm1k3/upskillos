@@ -6,14 +6,14 @@ Each course measured against the per-level bar in [the overhaul plan](../plans/l
 
 Activities are: predict the output (`output` fences), quick checks (`check`), live controls (`playground`) and challenges. Grading is sorted by a heuristic: **property** checks a CSS property was typed; **query-text** checks a SQL query's text; **keyword** looks for words in a string; **behaviour** checks what the code does.
 
-**All courses:** 307 of 458 levels at the bar; 402 predict points and 1006 outputs printed straight under the code; 432 quick checks; 847 challenges, 100% graded on behaviour.
+**All courses:** 314 of 458 levels at the bar; 402 predict points and 1008 outputs printed straight under the code; 446 quick checks; 861 challenges, 100% graded on behaviour.
 
 | Course | Levels | At bar | Predicts | Checks | Challenges per level | Graded on behaviour | Weak grading | Longest reading (words) | Answers stored |
 |---|---|---|---|---|---|---|---|---|---|
 | Python Fundamentals | 37 | 37 | 142 | 36 | 2.0 | 100% | - | 565 | yes |
 | Data Structures & Algorithms in Python | 11 | 10 | 0 | 0 | 2.0 | 100% | - | 719 |  |
 | C++ Fundamentals | 8 | 8 | 30 | 16 | 2.9 | 100% | - | 382 | yes |
-| C# Fundamentals | 26 | 7 | 100 | 14 | 1.5 | 100% | - | 328 | yes |
+| C# Fundamentals | 26 | 14 | 100 | 28 | 2.1 | 100% | - | 346 | yes |
 | WPF & .NET Mastery | 39 | 4 | 0 | 0 | 2.1 | 100% | - | 1575 | yes |
 | Java Fundamentals | 26 | 0 | 0 | 0 | 1.0 | 96% | 1 keyword | 892 |  |
 | Java Architecture: Order Processing System | 11 | 0 | 0 | 0 | 1.0 | 100% | - | 743 |  |
