@@ -52,15 +52,20 @@ function createProductSearch(containerEl) {
       containerEl.innerHTML = '<p>Type to search...</p>'
       return
     }
-    containerEl.innerHTML = state.results
-      .map(p => `<div class="product" data-id="${p.id}">${p.name} — $${p.price}</div>`)
-      .join('')
+    // Product names are server data: textContent, never innerHTML.
+    containerEl.replaceChildren(...state.results.map((p) => {
+      const item = document.createElement('div')
+      item.className = 'product'
+      item.dataset.id = p.id
+      item.textContent = `${p.name} — $${p.price}`
+      return item
+    }))
   }
 
   // Search:
   async function search(query) {
     if (!query) { render({ results: null }); return }
-    if (query === currentQuery) return   // debounce: same query already in progress
+    if (query === currentQuery) return   // this query is already showing or on its way
 
     currentQuery = query
 
@@ -77,9 +82,11 @@ function createProductSearch(containerEl) {
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const data = await response.json()
       setCache(query, data.products)
+      if (query !== currentQuery) return   // a newer search started meanwhile: don't show stale results
       render({ results: data.products })
     } catch (err) {
       if (err.name === 'AbortError') return   // component was cleaned up — do nothing
+      currentQuery = ''   // let the user retry the same query
       render({ error: 'Search failed. Please try again.' })
     }
   }
@@ -102,6 +109,8 @@ function createProductSearch(containerEl) {
 }
 ```
 
+**What this shows:**
+
 ```text
 What each API is doing in this pattern:
 
@@ -111,6 +120,10 @@ What each API is doing in this pattern:
   FETCH:    GET /api/products?q=... with the AbortController signal.
             AbortError is caught and ignored (the component was destroyed).
             HTTP errors are caught and rendered as user-facing error messages.
+
+  RENDER:   results are built with createElement and textContent, so a product
+            whose name contains HTML shows as text instead of running.
+            A late response for an older query is dropped (query !== currentQuery).
 
   STORAGE:  localStorage as a cache with a 5-minute TTL.
             Errors are silently ignored (QuotaExceededError is not fatal).
@@ -173,6 +186,20 @@ input.addEventListener('input', debounce((event) => {
 }, 300))
 ```
 
+```check
+A loop sets each element's height, then reads the next element's `offsetHeight`, alternating. Why is it slow?
+- [x] Each read after a write forces the browser to recalculate layout immediately, once per element :: Do all the reads first, then all the writes, and layout runs once.
+- [ ] Reading `offsetHeight` is a network call :: It's local, but it needs an up-to-date layout.
+- [ ] Setting a style is slow on its own :: A write is cheap until something reads layout before the next frame.
+```
+
+```check
+A search box should fetch results as the user types. Debounce or throttle?
+- [x] Debounce: wait until typing pauses, then fetch once for the final text :: Intermediate queries are wasted work.
+- [ ] Throttle: fetch at most every 300 ms while typing :: Throttling suits scroll and resize, where intermediate values matter.
+- [ ] Neither: fetch on every keystroke :: Six letters, six requests, five wasted.
+```
+
 **SE lens:** The debounce pattern is the most impactful single performance improvement for event-driven browser code. A search input without debounce fires a fetch request for every keystroke. For "laptop", that is 6 requests — but only the last matters. The first 5 are wasted. With 300ms debounce, only one request fires (when the user pauses). Debounce is a standard utility in every production browser codebase. Its cousin, throttle (allow at most one call per N ms), is used for scroll and resize handlers where some intermediate events should be processed.
 
 **Common mistakes:**
@@ -184,41 +211,124 @@ input.addEventListener('input', debounce((event) => {
 
 ## Challenge: debounced_fetcher
 
-Implement a debounced data fetcher that cancels in-flight requests when a new one is needed.
+Write `createDebouncedFetcher(fetchFn, delayMs)`. It returns `search(query)`, which returns a promise.
 
-```challenge
+- Each call restarts the wait. Only when `delayMs` passes with no new call does it call `fetchFn(query, signal)` with the latest query.
+- A call that a newer call **supersedes** resolves with `null`, whether it was still waiting or its fetch was already in flight.
+- When a newer call arrives while a fetch is in flight, abort that fetch's `signal`, so the old request stops using the network.
+- The newest call resolves with what `fetchFn` returns.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep one function, `supersede`, that cancels whatever call is pending. Each new call runs it first, then replaces it with its own.
+---
+Inside `new Promise((resolve, reject) => ...)`, create an `AbortController` and set `supersede = () => { controller.abort(); resolve(null) }`.
+---
+The timer then calls `fetchFn(query, controller.signal).then(resolve, reject)`. A promise settles only once, so if `resolve(null)` came first, the late result is ignored.
+```
+
+```challenge javascript
 function createDebouncedFetcher(fetchFn, delayMs) {
-  // fetchFn: async function that takes a query string and returns data
-  // delayMs: how long to wait after the last call before firing
-  //
-  // Returns: a function that takes a query string.
-  //   On each call: cancels the previous pending fetch (if any), then waits delayMs.
-  //   After delayMs with no new calls: calls fetchFn with the latest query.
-  //   Returns a Promise that resolves with the fetched data,
-  //   or resolves with null if a newer call superseded this one.
+  // return search(query): debounced, superseded calls resolve with null
 }
 ```
 
 ```test
-const callLog = []
-const fakeFetch = async (query) => {
-  callLog.push(query)
-  return { result: query.toUpperCase() }
+const calls = []
+const fakeFetch = (query, signal) => new Promise((resolve) => { calls.push({ query, signal }); setTimeout(() => resolve({ result: query.toUpperCase() }), query === 'slow' ? 80 : 5) })
+const settle = (promise) => Promise.race([promise, new Promise((resolve) => setTimeout(() => resolve('still pending'), 400))])
+const search = createDebouncedFetcher(fakeFetch, 30)
+const results = await Promise.all([search('a'), search('ab'), search('abc')].map(settle))
+assert calls.length === 1 && calls[0].query === 'abc'
+assert results[0] === null && results[1] === null && results[2].result === 'ABC'
+const slow = search('slow')
+await new Promise((resolve) => setTimeout(resolve, 50))
+const fresh = search('fresh')
+assert await settle(slow) === null && calls[1].signal.aborted === true
+assert (await settle(fresh)).result === 'FRESH' && calls.length === 3 && calls[2].signal.aborted === false
+const one = await search('one'); const two = await search('two')
+assert one.result === 'ONE' && two.result === 'TWO' && calls.length === 5
+```
+
+```solution
+function createDebouncedFetcher(fetchFn, delayMs) {
+  let timer = null
+  let supersede = () => {}
+
+  return function search(query) {
+    clearTimeout(timer)
+    supersede()
+
+    return new Promise((resolve, reject) => {
+      const controller = new AbortController()
+      supersede = () => {
+        controller.abort()
+        resolve(null)
+      }
+      timer = setTimeout(() => {
+        fetchFn(query, controller.signal).then(resolve, reject)
+      }, delayMs)
+    })
+  }
 }
+```
 
-const fetcher = createDebouncedFetcher(fakeFetch, 50)
+## Challenge: cached_fetcher
 
-// Call three times rapidly — only the last should fire fetchFn
-const p1 = fetcher('a')
-const p2 = fetcher('ab')
-const p3 = fetcher('abc')
+A fetch costs tens to hundreds of milliseconds; a cache hit costs nothing. Write `createCachedFetcher(fetchFn, ttlMs, now)`, which returns `get(url)`:
 
-const r3 = await p3
-await new Promise(r => setTimeout(r, 100))   // wait for debounce to settle
+- A successful result is reused for `ttlMs` milliseconds, measured with `now()` (pass a fake clock in tests; it defaults to `Date.now`). At exactly `ttlMs` it's stale.
+- Two calls for the same URL at the same time share **one** request: cache the promise, not the result.
+- A failure is not cached: the caller gets the rejection, and the next call tries again.
 
-assert callLog.length === 1   // only one actual fetch — the rapid calls were debounced
-assert callLog[0] === 'abc'   // the last query wins
-assert r3.result === 'ABC'
-const r1 = await p1
-assert r1.result === 'ABC'   // earlier callers resolve to the same debounced result
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Store `{ promise, storedAt: now() }` in a `Map` the moment you start the request; that's what makes concurrent calls share it.
+---
+Fresh means `now() - entry.storedAt < ttlMs`.
+---
+`promise.catch(() => cache.delete(url))` removes a failed request; still return the original promise, so the caller sees the rejection.
+```
+
+```challenge javascript
+function createCachedFetcher(fetchFn, ttlMs, now = () => Date.now()) {
+  // return get(url): cached for ttlMs, concurrent calls share one request
+}
+```
+
+```test
+let clock = 0
+const calls = []
+const fakeFetch = async (url) => { calls.push(url); if (/fail/.test(url) && calls.filter((u) => u === url).length === 1) throw new Error('503'); return { url, n: calls.length } }
+const get = createCachedFetcher(fakeFetch, 1000, () => clock)
+const [a, b] = await Promise.all([get('/a'), get('/a')])
+assert calls.length === 1 && a === b
+clock = 999
+assert (await get('/a')).n === 1 && calls.length === 1
+clock = 1000
+assert (await get('/a')).n === 2 && calls.length === 2
+let failed = ''
+try { await get('/fail') } catch (error) { failed = error.message }
+assert failed === '503' && (await get('/fail')).url === '/fail' && calls.length === 4
+assert (await get('/b')).url === '/b' && calls.length === 5
+```
+
+```solution
+function createCachedFetcher(fetchFn, ttlMs, now = () => Date.now()) {
+  const cache = new Map()
+
+  return function get(url) {
+    const entry = cache.get(url)
+    if (entry && now() - entry.storedAt < ttlMs) return entry.promise
+
+    const promise = fetchFn(url)
+    cache.set(url, { promise, storedAt: now() })
+    promise.catch(() => {
+      if (cache.get(url)?.promise === promise) cache.delete(url)
+    })
+    return promise
+  }
+}
 ```

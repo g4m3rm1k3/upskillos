@@ -28,6 +28,8 @@ button.addEventListener('click', function handleClick(event) {
 })
 ```
 
+**What this shows:**
+
 ```text
 Event object properties (common to all events):
   event.type:           'click', 'keydown', 'submit', 'load', 'resize', etc.
@@ -103,6 +105,8 @@ list.addEventListener('click', function(event) {
 })
 ```
 
+**What this shows:**
+
 ```text
 closest(selector) — Element method:
   Searches from the current element UP through its ancestors.
@@ -118,6 +122,20 @@ Event delegation advantages:
   → One listener per container, not per item.
   → Works automatically for dynamically added items — they are already inside the container.
   → Easier cleanup: remove one listener instead of many.
+```
+
+```check
+You click a `<button>` inside a `<li>` inside a `<ul>`, and all three have click listeners (none set `capture`). In what order do they run?
+- [ ] `ul`, `li`, `button` :: That's the capture phase, which only runs listeners registered with `capture: true`.
+- [x] `button`, `li`, `ul` :: The event bubbles from the target up through its ancestors.
+- [ ] Only the button's :: Without `stopPropagation()`, the event keeps bubbling.
+```
+
+```check
+Why does one listener on a list (event delegation) keep working for items added later?
+- [x] The listener is on the parent, and clicks on any child bubble up to it; `event.target` says which child :: New children need nothing registered.
+- [ ] The browser copies the listener onto new children :: Listeners are never copied.
+- [ ] Because `addEventListener` watches for new elements :: It doesn't; bubbling does the work.
 ```
 
 ## Removing event listeners: preventing memory leaks
@@ -153,71 +171,148 @@ controller.abort()   // removes both listeners atomically
 
 ## Challenge: event_delegation
 
-Implement a task list that uses event delegation to handle add, complete, and delete operations.
+Build a task list that handles every button with **one** listener on the container.
 
-```challenge
+`createTaskList(container)` registers a single click listener on `container` and returns:
+
+- `addTask(id, text)`: appends `<li data-task-id="id">` containing the text and two buttons, `<button data-action="complete" data-id="id">` and `<button data-action="delete" data-id="id">`;
+- `getCompletedIds()` and `getDeletedIds()`: the ids, in click order.
+
+Deleting also removes the task's `<li>`. Clicks that aren't on a button, or that land on something **inside** a button (an icon), must be handled correctly. Put the text in with `textContent`, not `innerHTML`: task text comes from users, and `'<img src=x>'` must show as text.
+
+The tests use a real DOM and real clicks, and count every `addEventListener` call your code makes.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+In the listener, find the button: `const button = event.target.closest('[data-action]')`. It works whether the target is the button or something inside it.
+---
+If there's no button, return. Otherwise read `button.dataset.action` and `button.dataset.id`.
+---
+Build each `<li>` and button with `document.createElement`, set `dataset` and `textContent`, and `append` them. Delete: `button.closest('li').remove()`.
+```
+
+```challenge javascript
 function createTaskList(container) {
-  // container: a DOM element (the parent for delegation)
-  // 
-  // Sets up ONE click listener on container using event delegation.
-  // Buttons inside task items have data attributes: data-action='complete' or data-action='delete'
-  // and data-id='<taskId>'.
-  //
-  // Returns an object with:
-  //   addTask(id, text): appends a <li data-task-id="id"> with two buttons and the text
-  //   getCompletedIds(): returns array of task ids that have been completed
-  //   getDeletedIds():   returns array of task ids that have been deleted
-
   const completedIds = []
-  const deletedIds   = []
+  const deletedIds = []
 
-  container.addEventListener('click', function(event) {
-    const btn = event.target.closest('[data-action]')
-    if (!btn) return
-    const action = btn.dataset.action
-    const id     = btn.dataset.id
-    if (action === 'complete') completedIds.push(id)
-    if (action === 'delete')   deletedIds.push(id)
-  })
+  // one click listener on container goes here
 
   return {
     addTask(id, text) {
-      const li = document.createElement('li')
-      li.dataset.taskId = id
-      li.innerHTML = `${text}
-        <button data-action="complete" data-id="${id}">Complete</button>
-        <button data-action="delete"   data-id="${id}">Delete</button>`
-      container.appendChild(li)
+      // build the <li> with its two buttons
     },
     getCompletedIds: () => [...completedIds],
-    getDeletedIds:   () => [...deletedIds],
+    getDeletedIds: () => [...deletedIds],
   }
 }
 ```
 
 ```test
-// Simulate a minimal DOM environment for the challenge
-const events = {}
-const container = {
-  _children: [],
-  addEventListener(type, fn) { events[type] = fn },
-  appendChild(el) { this._children.push(el) },
-}
-
+document.body.innerHTML = '<ul id="tasks"></ul>'
+const container = document.querySelector('#tasks')
+let listenerCount = 0
+const realAdd = EventTarget.prototype.addEventListener
+EventTarget.prototype.addEventListener = function (...args) { listenerCount++; return realAdd.apply(this, args) }
 const list = createTaskList(container)
-list.addTask('t1', 'Buy milk')
-list.addTask('t2', 'Read book')
+list.addTask('t1', 'Buy milk'); list.addTask('t2', 'Read book'); list.addTask('t3', '<img src=x>')
+EventTarget.prototype.addEventListener = realAdd
+const button = (action, id) => container.querySelector(`[data-action="${action}"][data-id="${id}"]`)
+button('complete', 't1').click(); button('delete', 't2').click(); container.querySelector('[data-task-id="t3"]').click()
+assert listenerCount === 1 && container.querySelectorAll('li').length === 2
+assert list.getCompletedIds().join() === 't1' && list.getDeletedIds().join() === 't2' && container.querySelector('[data-task-id="t2"]') === null
+assert container.querySelector('img') === null && /<img src=x>/.test(container.querySelector('[data-task-id="t3"]').textContent)
+list.addTask('t4', 'Added later')
+const icon = document.createElement('b'); button('complete', 't4').append(icon); icon.click()
+assert list.getCompletedIds().join() === 't1,t4' && list.getDeletedIds().length === 1
+```
 
-// Simulate clicking "Complete" on task t1
-const completeBtn = { dataset: { action: 'complete', id: 't1' }, closest(sel) { return this } }
-events['click']({ target: completeBtn })
+```solution
+function createTaskList(container) {
+  const completedIds = []
+  const deletedIds = []
 
-// Simulate clicking "Delete" on task t2
-const deleteBtn = { dataset: { action: 'delete', id: 't2' }, closest(sel) { return this } }
-events['click']({ target: deleteBtn })
+  container.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-action]')
+    if (!button || !container.contains(button)) return
+    const { action, id } = button.dataset
+    if (action === 'complete') completedIds.push(id)
+    if (action === 'delete') {
+      deletedIds.push(id)
+      button.closest('li').remove()
+    }
+  })
 
-assert list.getCompletedIds().includes('t1')
-assert list.getDeletedIds().includes('t2')
-assert !list.getCompletedIds().includes('t2')
-assert container._children.length === 2
+  function makeButton(action, id, label) {
+    const button = document.createElement('button')
+    button.dataset.action = action
+    button.dataset.id = id
+    button.textContent = label
+    return button
+  }
+
+  return {
+    addTask(id, text) {
+      const item = document.createElement('li')
+      item.dataset.taskId = id
+      item.append(text + ' ', makeButton('complete', id, 'Complete'), makeButton('delete', id, 'Delete'))
+      container.appendChild(item)
+    },
+    getCompletedIds: () => [...completedIds],
+    getDeletedIds: () => [...deletedIds],
+  }
+}
+```
+
+## Challenge: outside_click
+
+Menus and pop-ups close when you click anywhere outside them. Write `onOutsideClick(element, callback)`: it calls `callback(event)` for every click on the page that is **not** on `element` or anything inside it, and returns a `stop()` function that removes the listener.
+
+Two traps the tests check:
+
+- A click on a child of `element` is inside. Comparing `event.target === element` gets that wrong.
+- Some other code on the page calls `event.stopPropagation()` in its own click handler. A listener that waits for the click to bubble up to `document` never hears it. Listen in the **capture** phase, which runs on the way down, before any handler on the target.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`element.contains(event.target)` is true for the element itself and everything inside it.
+---
+Register on `document` with capture: `document.addEventListener('click', handleClick, true)`.
+---
+`removeEventListener` needs the same function **and** the same capture flag: `document.removeEventListener('click', handleClick, true)`.
+```
+
+```challenge javascript
+function onOutsideClick(element, callback) {
+  // call callback(event) for clicks outside element; return a stop function
+}
+```
+
+```test
+document.body.innerHTML = '<div id="menu"><button id="inside">Item</button></div><p id="outside">Page</p><p id="quiet">Quiet</p>'
+document.querySelector('#quiet').addEventListener('click', (event) => event.stopPropagation())
+const calls = []
+const stop = onOutsideClick(document.querySelector('#menu'), (event) => calls.push(event.target.id))
+document.querySelector('#inside').click(); document.querySelector('#menu').click()
+assert calls.length === 0
+document.querySelector('#outside').click()
+assert calls.join() === 'outside'
+document.querySelector('#quiet').click()
+assert calls.join() === 'outside,quiet'
+stop()
+document.querySelector('#outside').click(); document.querySelector('#quiet').click()
+assert calls.length === 2 && typeof stop === 'function'
+```
+
+```solution
+function onOutsideClick(element, callback) {
+  function handleClick(event) {
+    if (!element.contains(event.target)) callback(event)
+  }
+
+  document.addEventListener('click', handleClick, true)
+  return () => document.removeEventListener('click', handleClick, true)
+}
 ```
