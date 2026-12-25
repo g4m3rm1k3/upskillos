@@ -306,7 +306,7 @@ The plan is [docs/plans/lesson-engine-overhaul-plan.md](../plans/lesson-engine-o
     - Fixed a tie in a hidden genre average.
     - Corpus 7364.
     - Scorecard 177/458.
-- [ ] D7 Concept courses with keyword grading → quick checks and behaviour challenges (Git ×2, Contribute, Software Construction, CS Foundations, Debugging, the rest from the scorecard's "Weak grading" column)
+- [x] D7 Concept courses with keyword grading → quick checks and behaviour challenges (Git ×2, Contribute, Software Construction, CS Foundations, Debugging, the rest from the scorecard's "Weak grading" column) **Done 2026-12-25:** every concept course is graded on behaviour; the scorecard's last three keyword-graded tests are in C++, Java and Rust, which D8, D9 and D10 rewrite.
   - [x] D7a Git & Version Control. **Done 2026-12-25.** Every challenge was a JavaScript object of command strings checked for keywords. They are now Git tasks graded by the repository they leave.
     New `gitGrader.ts` (```test git, 10 tests):
     - Setup commands build the starting repository in the practice terminal's in-memory Git (`src/engines/git`). The learner's commands and the hidden answer's each run on a fresh copy.
