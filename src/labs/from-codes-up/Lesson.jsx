@@ -8,6 +8,8 @@ import Prism from '../../utils/prism.js'
 import FlowStepper from './FlowStepper.jsx'
 import { Widget } from './widgets/index.jsx'
 import { fileOf } from './project.js'
+import Maths from './Maths.jsx'
+import { mathsFor } from './maths.js'
 
 // Plain Markdown with the lab's own compact styles (the app's article renderer is sized for full pages).
 export const Md = ({ children }) => <div className="fcu-prose"><ReactMarkdown remarkPlugins={[remarkGfm]}>{children}</ReactMarkdown></div>
@@ -62,8 +64,9 @@ function Quiz({ items, saved, onPick }) {
   </section>
 }
 
-export default function Lesson({ step, index, count, passed, file, fns, onLearner, saved, setSaved, onNext, nextTitle }) {
+export default function Lesson({ step, index, count, passed, file, fns, onLearner, saved, setSaved, maths, setMaths, onMathsFound, onNext, nextTitle }) {
   const [solution, setSolution] = useState(false)
+  const section = mathsFor(step.id)
   return <article className="fcu-lesson">
     <header className="fcu-lesson-head">
       <div className="fcu-meta"><span className="fcu-chip">{step.stage}</span><span>Lesson {step.num} · {index + 1} of {count}</span><span>about {step.minutes} min</span>{passed && <span className="fcu-earned">✓ Passed</span>}</div>
@@ -84,6 +87,8 @@ export default function Lesson({ step, index, count, passed, file, fns, onLearne
     <section className="fcu-card fcu-predict"><div className="fcu-eyebrow">Predict, before you build</div><Md>{step.predict.q}</Md>
       <details><summary>Compare your answer</summary><Md>{step.predict.a}</Md></details>
     </section>
+
+    {section && <Maths section={section} saved={maths} setSaved={setMaths} onFinished={onMathsFound} />}
 
     <section className="fcu-card fcu-build"><div className="fcu-eyebrow">Build it · type every line</div>
       <p className="fcu-muted">Type it yourself into <strong>{fileOf(step)}</strong> on the right; don't paste. Read each comment as you type its line: the comments are the explanation. Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> in the editor to run the checks.</p>

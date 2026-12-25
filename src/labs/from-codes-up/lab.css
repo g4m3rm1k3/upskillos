@@ -1060,3 +1060,65 @@ table.fcu-hl { border-radius: 0; }
 .fcu-signals td:first-child { text-align: left; }
 .fcu-signals td.fcu-col-now { background: color-mix(in srgb, var(--accent) 10%, transparent); font-weight: 700; }
 .fcu-signals td.fcu-sig-on { color: var(--accent); font-weight: 700; }
+
+/* ── The maths behind this: an instrument, a table filled from it, then the rule and its name ── */
+.fcu-maths { border-left: 4px solid var(--data); }
+.fcu-m-instrument { margin: 10px 0 14px; padding: 12px 14px; border-radius: 10px; border: 1px dashed color-mix(in srgb, var(--data) 50%, var(--app-line)); background: color-mix(in srgb, var(--data) 5%, var(--app-panel)); }
+.fcu-m-instrument > p:first-child { margin: 0 0 8px; }
+.fcu-m-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0; }
+.fcu-lab .fcu-m-row button[aria-pressed="true"] { background: var(--data); color: var(--app-on-accent); border-color: var(--data); }
+.fcu-m-wire { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: var(--app-muted); }
+.fcu-lab .fcu-m-bit { width: 34px; height: 34px; padding: 0; font: 700 15px var(--mono); }
+.fcu-lab .fcu-m-bit.on { background: var(--accent); color: var(--app-on-accent); border-color: var(--accent); }
+.fcu-m-slider { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 13.5px; }
+.fcu-m-slider input { flex: 0 1 220px; accent-color: var(--data); }
+.fcu-m-slider strong { font-family: var(--mono); min-width: 3ch; }
+.fcu-m-sent { display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--mono); }
+.fcu-m-sent span { display: inline-flex; align-items: flex-end; gap: 1px; padding: 3px 5px; border-radius: 6px; border: 1px solid var(--app-line); background: var(--app-panel); }
+.fcu-m-sent small { margin-right: 4px; color: var(--app-muted); font-size: 11px; }
+.fcu-m-sent i { font-style: normal; padding: 0 1px; }
+.fcu-m-sent i.on { color: var(--accent); font-weight: 700; }
+.fcu-m-cells { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.fcu-m-cells span { min-width: 30px; padding: 4px 0; text-align: center; border-radius: 5px; border: 1px solid var(--app-line); font: 12px var(--mono); color: var(--app-muted); }
+.fcu-m-cells span.on { background: var(--accent); border-color: var(--accent); color: var(--app-on-accent); font-weight: 700; }
+.fcu-m-split { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.fcu-m-split > * { flex: 1 1 220px; min-width: 0; }
+.fcu-m-svg { max-width: 300px; width: 100%; height: auto; }
+.fcu-m-svg text { fill: var(--app-text); font: 11px var(--mono); }
+.fcu-m-track { fill: none; stroke: var(--app-line); stroke-width: 2; }
+.fcu-m-dot { fill: var(--app-panel); stroke: var(--app-line); stroke-width: 1.5; }
+.fcu-m-dot.from { fill: color-mix(in srgb, var(--data) 35%, var(--app-panel)); stroke: var(--data); }
+.fcu-m-dot.on { fill: color-mix(in srgb, var(--accent) 45%, var(--app-panel)); stroke: var(--accent); stroke-width: 2.5; }
+.fcu-m-hand { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; }
+.fcu-m-curve { fill: none; stroke: var(--data); stroke-width: 2; }
+.fcu-m-chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; font: 15px var(--mono); }
+.fcu-m-chain i { font-style: normal; color: var(--app-muted); margin-right: 6px; }
+.fcu-m-chain em { color: var(--done); font-family: inherit; }
+.fcu-m-tri { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.fcu-m-tri div { display: flex; gap: 3px; align-items: center; min-height: 14px; }
+.fcu-m-tri b { width: 16px; font: 11px var(--mono); color: var(--app-muted); }
+.fcu-m-tri span { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.fcu-m-levels { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; max-width: 260px; }
+.fcu-m-levels div { display: flex; gap: 3px; }
+.fcu-m-levels span { flex-basis: 0; padding: 2px 0; text-align: center; border-radius: 4px; background: color-mix(in srgb, var(--data) 22%, var(--app-panel)); border: 1px solid var(--data); font: 11px var(--mono); }
+.fcu-m-byte { display: inline-flex; align-items: center; gap: 6px; }
+.fcu-m-byte input { width: 80px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--app-line); background: var(--app-panel); color: var(--app-text); font: 14px var(--mono); }
+.fcu-m-bar { display: flex; height: 26px; margin: 8px 0; border-radius: 6px; overflow: hidden; border: 1px solid var(--app-line); background: var(--app-panel); }
+.fcu-m-bar span { display: flex; align-items: center; justify-content: center; font: 12px var(--mono); color: var(--app-on-accent); transition: width .2s; }
+.fcu-m-bar .serial { background: var(--refuse); }
+.fcu-m-bar .split { background: var(--data); }
+.fcu-m-table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 13.5px; }
+.fcu-m-table th, .fcu-m-table td { border: 1px solid var(--app-line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.fcu-m-table th { background: color-mix(in srgb, var(--data) 10%, var(--app-panel)); font-size: 12px; }
+.fcu-m-record td:first-child { width: 58%; }
+.fcu-m-record td .fcu-prose p { margin: 0; }
+.fcu-m-record tr.now td { background: color-mix(in srgb, var(--accent) 7%, var(--app-panel)); }
+.fcu-m-answer.compact .fcu-ask-form input { width: 100px; }
+.fcu-m-answer.compact .fcu-ask-no { font-size: 12.5px; margin-top: 4px; }
+.fcu-m-done { font: 700 14px var(--mono); color: var(--done); }
+.fcu-m-found { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--done) 9%, var(--app-panel)); border: 1px solid color-mix(in srgb, var(--done) 40%, var(--app-line)); }
+.fcu-m-found > p:first-child { margin-top: 0; }
+.fcu-m-lamps { display: flex; flex-wrap: wrap; gap: 3px; flex-basis: 100%; margin-top: 6px; }
+.fcu-m-lamps span:nth-child(5n) { margin-right: 7px; }
+.fcu-m-lamps span { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--app-line); }
+.fcu-m-lamps span.on { background: var(--accent); border-color: var(--accent); }
