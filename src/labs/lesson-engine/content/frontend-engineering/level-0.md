@@ -70,6 +70,8 @@ function render(state) {
 }
 ```
 
+**What this shows:**
+
 ```text
 STATE MANAGEMENT PRINCIPLES:
   → State lives in JavaScript objects, NOT in the DOM
@@ -118,6 +120,8 @@ function createTodoItem(container, { text, done, onToggle, onDelete }) {
 }
 ```
 
+**What this shows:**
+
 ```text
 COMPONENT INTERFACE PATTERN:
   Every component should have:
@@ -130,6 +134,20 @@ COMPONENT INTERFACE PATTERN:
 
   This mirrors what React (mount/update/unmount), Vue (created/updated/destroyed),
   and other frameworks provide as lifecycle hooks.
+```
+
+```check
+A cart stores `items` and also `itemCount`. A bug report says the badge shows 3 while the cart lists 2. What's the design fix?
+- [x] Store only `items` and compute the count from it when rendering :: Derived values that are stored separately drift out of sync; computed ones can't.
+- [ ] Update `itemCount` in more places :: Every new code path is another chance to forget.
+- [ ] Re-render the badge more often :: Rendering a wrong value faster doesn't fix it.
+```
+
+```check
+What does "UI is a function of state" mean in practice?
+- [ ] The UI must be written with functions, not classes :: It's about data flow, not syntax.
+- [x] Given the same state, rendering always produces the same screen; to change the screen, change the state :: No code reaches into the page to patch it by hand.
+- [ ] State must live inside the components :: Where state lives is a separate decision.
 ```
 
 ## The render cycle and performance
@@ -172,41 +190,160 @@ function render(prevState, nextState) {
 
 ## Challenge: state_machine
 
-Implement a simple state machine for a form with multiple states.
+A form is `idle`, `submitting`, `success` or `error`, and only some moves make sense: you can't submit twice or succeed without submitting. Write `createFormStateMachine(initialState = 'idle')` driven by a **table** of transitions:
 
-```challenge
+- `idle`: `submit` → `submitting`
+- `submitting`: `resolve` → `success`, `reject` → `error`
+- `success`: `reset` → `idle`
+- `error`: `reset` → `idle`, `retry` → `submitting`
+
+It returns:
+
+- `getState()`, `canTransition(event)` and `transition(event)`, which returns the new state. An event the current state doesn't allow throws `Error('Invalid transition: submitting via submit')` and changes nothing. Only events in the table count; `toString`, which every object inherits, doesn't.
+- `history`: a copy of `[{ from, to, event }]`.
+- `subscribe(listener)`: the listener gets `{ from, to, event }` after each transition; it returns an unsubscribe function.
+
+An unknown initial state throws `Error('Unknown state: flying')`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Put the table in a constant object: `{ idle: { submit: 'submitting' }, submitting: { resolve: 'success', reject: 'error' }, ... }`.
+---
+Look events up with `Object.hasOwn(TRANSITIONS[state], event)`: `'toString' in {}` is true, `Object.hasOwn({}, 'toString')` is false.
+---
+Make `history` a getter that returns copies: `get history() { return log.map((entry) => ({ ...entry })) }`.
+```
+
+```challenge javascript
 function createFormStateMachine(initialState = 'idle') {
-  // States: 'idle' | 'submitting' | 'success' | 'error'
-  // Transitions:
-  //   idle       → submitting  (on 'submit')
-  //   submitting → success     (on 'resolve')
-  //   submitting → error       (on 'reject')
-  //   error      → idle        (on 'reset')
-  //   success    → idle        (on 'reset')
-  //
-  // Invalid transitions: throw Error('Invalid transition: X → Y via Z')
-  //
-  // Returns: { getState(), transition(event), canTransition(event), history }
-  //   history: array of { from, to, event } objects (most recent last)
+  // table-driven: getState, canTransition, transition, history, subscribe
 }
 ```
 
 ```test
 const machine = createFormStateMachine()
-assert machine.getState() === 'idle'
+const seen = []
+const unsubscribe = machine.subscribe((change) => seen.push(`${change.from}>${change.to}`))
+machine.transition('submit'); machine.transition('reject')
+assert machine.getState() === 'error' && machine.canTransition('retry') && machine.canTransition('reset') && !machine.canTransition('submit')
+assert machine.transition('retry') === 'submitting' && seen.join() === 'idle>submitting,submitting>error,error>submitting'
+let message = ''
+try { machine.transition('submit') } catch (error) { message = error.message }
+assert message === 'Invalid transition: submitting via submit' && machine.getState() === 'submitting' && machine.history.length === 3
+unsubscribe(); machine.transition('resolve'); machine.history.push({ from: 'x' }); machine.history[0].to = 'hacked'
+assert seen.length === 3 && machine.history.length === 4 && machine.history[0].to === 'submitting' && machine.history[3].to === 'success'
+assert !machine.canTransition('toString') && !machine.canTransition('constructor')
+let bad = ''
+try { createFormStateMachine('flying') } catch (error) { bad = error.message }
+assert bad === 'Unknown state: flying' && createFormStateMachine('error').canTransition('retry')
+```
 
-machine.transition('submit')
-assert machine.getState() === 'submitting' && machine.canTransition('resolve') && !machine.canTransition('submit')
+```solution
+const TRANSITIONS = {
+  idle: { submit: 'submitting' },
+  submitting: { resolve: 'success', reject: 'error' },
+  success: { reset: 'idle' },
+  error: { reset: 'idle', retry: 'submitting' },
+}
 
-machine.transition('resolve')
-assert machine.getState() === 'success'
+function createFormStateMachine(initialState = 'idle') {
+  if (!Object.hasOwn(TRANSITIONS, initialState)) throw new Error(`Unknown state: ${initialState}`)
+  let state = initialState
+  const log = []
+  const listeners = new Set()
 
-machine.transition('reset')
-assert machine.getState() === 'idle' && machine.history.length === 3
-assert machine.history[0].from === 'idle' && machine.history[0].to === 'submitting' && machine.history[0].event === 'submit'
+  const allowed = (event) => Object.hasOwn(TRANSITIONS[state], event)
 
-// Invalid transition should throw
-let threw = false, errMsg = ''
-try { machine.transition('reject') } catch (e) { threw = true; errMsg = e.message }
-assert threw && errMsg.includes('Invalid transition')
+  return {
+    getState: () => state,
+    canTransition: allowed,
+    transition(event) {
+      if (!allowed(event)) throw new Error(`Invalid transition: ${state} via ${event}`)
+      const entry = { from: state, to: TRANSITIONS[state][event], event }
+      state = entry.to
+      log.push(entry)
+      listeners.forEach((listener) => listener({ ...entry }))
+      return state
+    },
+    get history() {
+      return log.map((entry) => ({ ...entry }))
+    },
+    subscribe(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+  }
+}
+```
+
+## Challenge: keyed_render
+
+Write `renderList(container, items)`, a render function you can call again whenever the state changes, the way a framework re-renders. `items` is `[{ id, text, done }]`.
+
+- No items: the container holds exactly one `<p class="empty">Nothing here yet</p>`.
+- Otherwise: exactly one `<ul>` with one `<li data-id="...">` per item, in order, its text set with `textContent` and class `done` when `done` is true.
+- Calling it again must **update** the page, not add to it. Keep the same `<ul>`, and keep the same `<li>` element for an id that's still there, even if it moved or its text changed: that's what keys do in React and Vue, and why focus, selection and animations survive a re-render. Remove the elements of ids that are gone.
+
+The tests compare element identities across renders.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Reuse the list: `let list = container.querySelector(':scope > ul')`; create it (and `replaceChildren(list)`) only when it's missing.
+---
+Index the existing items by id: `new Map([...list.children].map((li) => [li.dataset.id, li]))`. `dataset` values are strings, so look up `String(item.id)`.
+---
+Build the new order (reusing or creating each `<li>`), then `list.replaceChildren(...next)`: existing elements are moved, not copied, and leftovers are dropped.
+```
+
+```challenge javascript
+function renderList(container, items) {
+  // empty message, or one <ul> whose <li> elements are reused by id
+}
+```
+
+```test
+document.body.innerHTML = '<div id="app"></div>'
+const app = document.querySelector('#app')
+renderList(app, [])
+assert app.children.length === 1 && app.querySelector('p.empty').textContent === 'Nothing here yet'
+renderList(app, [{ id: 1, text: 'Buy milk' }, { id: 2, text: '<b>Read</b>', done: true }])
+const list = app.querySelector('ul'); const second = app.querySelector('[data-id="2"]')
+assert app.children.length === 1 && list.children.length === 2 && second.classList.contains('done') && app.querySelector('b') === null && second.textContent === '<b>Read</b>'
+renderList(app, [{ id: 3, text: 'Call Bo' }, { id: 2, text: 'Read a book', done: false }])
+assert app.querySelector('ul') === list && app.querySelector('[data-id="2"]') === second && second.textContent === 'Read a book' && !second.classList.contains('done')
+assert [...list.children].map((li) => li.dataset.id).join() === '3,2' && app.querySelector('[data-id="1"]') === null
+renderList(app, [{ id: 3, text: 'Call Bo' }, { id: 2, text: 'Read a book' }])
+assert app.querySelectorAll('li').length === 2 && app.querySelectorAll('ul').length === 1 && app.querySelector('p.empty') === null
+renderList(app, [])
+assert app.querySelector('ul') === null && app.querySelectorAll('p.empty').length === 1
+```
+
+```solution
+function renderList(container, items) {
+  if (items.length === 0) {
+    const empty = document.createElement('p')
+    empty.className = 'empty'
+    empty.textContent = 'Nothing here yet'
+    container.replaceChildren(empty)
+    return
+  }
+
+  let list = container.querySelector(':scope > ul')
+  if (!list) {
+    list = document.createElement('ul')
+    container.replaceChildren(list)
+  }
+
+  const existing = new Map([...list.children].map((li) => [li.dataset.id, li]))
+  const next = items.map((item) => {
+    const li = existing.get(String(item.id)) ?? document.createElement('li')
+    li.dataset.id = item.id
+    if (li.textContent !== item.text) li.textContent = item.text
+    li.classList.toggle('done', Boolean(item.done))
+    return li
+  })
+  list.replaceChildren(...next)
+}
 ```

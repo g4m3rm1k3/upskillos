@@ -155,6 +155,20 @@ function createProductList(container, fetchProducts) {
 }
 ```
 
+```check
+Why do `loading` and `error` live in the state instead of being handled with a spinner shown and hidden by hand?
+- [x] The screen is rendered from state, so every combination (loading, failed, loaded, empty) is explicit and can be tested :: Hand-managed spinners get stuck when a code path forgets to hide them.
+- [ ] Reducers can't run async code :: True, but not the reason these values are state.
+- [ ] It makes the request faster :: It changes nothing about the network.
+```
+
+```check
+The user types "lap", then "laptop". The response for "lap" arrives **after** the one for "laptop". What goes wrong without a guard?
+- [ ] Nothing; the latest request always finishes last :: Networks don't promise that.
+- [x] The older "lap" results overwrite the "laptop" results, and the screen shows the wrong products :: Tag each request and ignore responses that aren't for the latest one.
+- [ ] The browser cancels the older request automatically :: Only if you abort it yourself.
+```
+
 ## Accessibility decisions explained
 
 ```text
@@ -196,40 +210,139 @@ role="list" + role="listitem":
 
 ## Challenge: product_reducer
 
-Implement the product list reducer and selector.
+Write the product list's reducer and selector, including protection against stale responses.
 
-```challenge
+`createProductListReducer()` returns a reducer. With state undefined it starts from `{ products: [], filter: '', loading: false, error: null, requestId: null }`.
+
+- `LOAD_PRODUCTS` `{ requestId }`: loading, error cleared, and this request becomes the latest.
+- `PRODUCTS_LOADED` `{ requestId, products }` and `LOAD_ERROR` `{ requestId, message }`: applied only if `requestId` is the latest; a response for an older request returns the same state. A load error keeps the products already shown.
+- `SET_FILTER` `{ text }`.
+- Unknown actions return the same state.
+
+`selectVisibleProducts(state)`: products whose name or category contains the filter text, ignoring case and surrounding spaces; an empty filter returns `state.products` itself.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Every response action starts with the same guard: `if (action.requestId !== state.requestId) return state`.
+---
+`LOAD_ERROR`: `{ ...state, loading: false, error: action.message }`. Products aren't touched.
+---
+In the selector: `const text = state.filter.trim().toLowerCase()`; if it's empty, return `state.products`; otherwise filter on `name.toLowerCase().includes(text) || category.toLowerCase().includes(text)`.
+```
+
+```challenge javascript
 function createProductListReducer() {
-  // Returns a reducer: (state, action) → newState
-  // Initial state: { products: [], filter: '', loading: false, error: null }
-  // Actions: SET_FILTER, LOAD_PRODUCTS, PRODUCTS_LOADED, LOAD_ERROR (as described above)
+  // return the reducer
 }
 
 function selectVisibleProducts(state) {
-  // Filters state.products by state.filter (case-insensitive, checks name and category)
-  // Returns all products if filter is empty
+  // filter by name or category
 }
 ```
 
 ```test
 const reducer = createProductListReducer()
-let s = { products: [], filter: '', loading: false, error: null }
+let s = reducer(undefined, { type: '@@INIT' })
+s = reducer(s, { type: 'LOAD_PRODUCTS', requestId: 1 })
+assert s.loading === true && s.error === null && s.products.length === 0 && s.requestId === 1
+const products = [{ id: 1, name: 'Widget', category: 'tools' }, { id: 2, name: 'Gadget', category: 'Tech' }, { id: 3, name: 'Toolbox', category: 'storage' }]
+s = reducer(s, { type: 'LOAD_PRODUCTS', requestId: 2 })
+const stale = reducer(s, { type: 'PRODUCTS_LOADED', requestId: 1, products: [{ id: 9, name: 'Old', category: 'old' }] })
+assert stale === s && reducer(s, { type: 'LOAD_ERROR', requestId: 1, message: 'late failure' }) === s
+s = reducer(s, { type: 'PRODUCTS_LOADED', requestId: 2, products })
+assert s.loading === false && s.products === products
+s = reducer(s, { type: 'SET_FILTER', text: '  TOOL ' })
+assert selectVisibleProducts(s).map((p) => p.name).join() === 'Widget,Toolbox' && selectVisibleProducts(reducer(s, { type: 'SET_FILTER', text: 'tech' }))[0].name === 'Gadget'
+s = reducer(reducer(s, { type: 'LOAD_PRODUCTS', requestId: 3 }), { type: 'LOAD_ERROR', requestId: 3, message: 'Network failure' })
+assert s.error === 'Network failure' && s.loading === false && s.products.length === 3 && reducer(s, { type: 'NOOP' }) === s
+assert selectVisibleProducts(reducer(s, { type: 'SET_FILTER', text: '   ' })) === s.products
+```
 
-s = reducer(s, { type: 'LOAD_PRODUCTS' })
-assert s.loading === true && s.error === null
+```solution
+const INITIAL_PRODUCTS = { products: [], filter: '', loading: false, error: null, requestId: null }
 
-s = reducer(s, { type: 'PRODUCTS_LOADED', products: [
-  { id: 1, name: 'Widget', category: 'tools', price: 9.99 },
-  { id: 2, name: 'Gadget', category: 'tech',  price: 24.99 },
-]})
-assert s.loading === false && s.products.length === 2
+function createProductListReducer() {
+  return function reducer(state = INITIAL_PRODUCTS, action) {
+    switch (action.type) {
+      case 'LOAD_PRODUCTS':
+        return { ...state, loading: true, error: null, requestId: action.requestId }
+      case 'PRODUCTS_LOADED':
+        if (action.requestId !== state.requestId) return state
+        return { ...state, loading: false, products: action.products }
+      case 'LOAD_ERROR':
+        if (action.requestId !== state.requestId) return state
+        return { ...state, loading: false, error: action.message }
+      case 'SET_FILTER':
+        return { ...state, filter: action.text }
+      default:
+        return state
+    }
+  }
+}
 
-s = reducer(s, { type: 'SET_FILTER', text: 'tool' })
-assert selectVisibleProducts(s).length === 1 && selectVisibleProducts(s)[0].name === 'Widget'
+function selectVisibleProducts(state) {
+  const text = state.filter.trim().toLowerCase()
+  if (!text) return state.products
+  return state.products.filter(
+    (product) => product.name.toLowerCase().includes(text) || product.category.toLowerCase().includes(text),
+  )
+}
+```
 
-s = reducer(s, { type: 'LOAD_ERROR', message: 'Network failure' })
-assert s.error === 'Network failure' && s.loading === false
+## Challenge: load_products
 
-// Unknown action → unchanged, same reference
-assert reducer(s, { type: 'NOOP' }) === s
+The reducer only records what happened; something has to make the request and report it. Write `loadProducts(store, api)`, an async action:
+
+- Give the request a new id, larger than any before (a counter outside the function).
+- Dispatch `{ type: 'LOAD_PRODUCTS', requestId }`, then await `api.fetchProducts()`.
+- On success dispatch `{ type: 'PRODUCTS_LOADED', requestId, products }`; on failure `{ type: 'LOAD_ERROR', requestId, message }` with the error's message. Never let the error escape: the caller is an event handler with nobody to catch it.
+- Resolve to the request id.
+
+The tests start two loads where the first one's response arrives last, and check every action carries its own request's id, which is what lets the reducer drop the stale one.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`let lastRequestId = 0` outside the function; inside, `const requestId = ++lastRequestId`.
+---
+Wrap only the `await` and the success dispatch in `try`; dispatch the error in `catch`.
+---
+Every dispatch inside uses the `requestId` captured at the start, never the counter's current value: by the time the response arrives, the counter may have moved on.
+```
+
+```challenge javascript
+async function loadProducts(store, api) {
+  // dispatch LOAD_PRODUCTS, then PRODUCTS_LOADED or LOAD_ERROR, all with the same requestId
+}
+```
+
+```test
+const actions = []
+const store = { dispatch: (action) => actions.push(action) }
+const delays = [60, 10]
+const api = { fetchProducts: () => { const delay = delays.shift(); return new Promise((resolve) => setTimeout(() => resolve([{ id: delay }]), delay)) } }
+const [firstId, secondId] = await Promise.all([loadProducts(store, api), loadProducts(store, api)])
+assert secondId > firstId && actions.length === 4 && actions[0].type === 'LOAD_PRODUCTS' && actions[1].type === 'LOAD_PRODUCTS'
+assert actions[2].type === 'PRODUCTS_LOADED' && actions[2].requestId === secondId && actions[2].products[0].id === 10
+assert actions[3].requestId === firstId && actions[3].products[0].id === 60 && actions[0].requestId === firstId
+actions.length = 0
+const failedId = await loadProducts(store, { fetchProducts: async () => { throw new Error('Network failure') } })
+assert actions.length === 2 && actions[1].type === 'LOAD_ERROR' && actions[1].message === 'Network failure' && actions[1].requestId === failedId && failedId > secondId
+```
+
+```solution
+let lastRequestId = 0
+
+async function loadProducts(store, api) {
+  const requestId = ++lastRequestId
+  store.dispatch({ type: 'LOAD_PRODUCTS', requestId })
+  try {
+    const products = await api.fetchProducts()
+    store.dispatch({ type: 'PRODUCTS_LOADED', requestId, products })
+  } catch (error) {
+    store.dispatch({ type: 'LOAD_ERROR', requestId, message: error.message })
+  }
+  return requestId
+}
 ```
