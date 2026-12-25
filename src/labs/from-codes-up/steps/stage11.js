@@ -16,6 +16,11 @@ export const stage11 = [
     id: 'fcu-9-1-replicas', stage: STAGE, num: '9.1', minutes: 35,
     title: 'Replicas: copying the log to followers',
     makes: 'A leader whose log is copied to followers, in order, over a lossy wire',
+    walk: [
+      {"say": "One machine holding the only copy of the data loses it when it dies. So keep copies, **replicas**, on several machines. One **leader** takes every write and appends it to its log (stage 7's idea); **followers** copy the log, entry by entry, in order. A machine's data is its log replayed: the last set of a key wins.", "ask": {"kind": "number", "prompt": "The log is: set x 1, set y 2, set x 3. What is x?", "answer": 3, "hint": "The last set of x wins.", "why": "x was set to 1, then to 3: the later entry wins."}},
+      {"say": "Copying goes over the lossy wire of stage 8. A follower takes entries strictly in order, so a lost entry stops copying until the next attempt.", "ask": {"kind": "choice", "prompt": "A follower has only the first 2 of those 3 entries. What does it say x is?", "options": ["1", "3"], "answer": "1", "hint": "It hasn't seen the third entry.", "why": "Its log ends before \"set x 3\", so it says 1: a **stale read** from a follower that is behind."}},
+      {"say": "A follower never needs more than its own log length to say what it is missing: \"I have 2 entries, send from 2\". Below you write the leader's log, a follower that catches up over a lossy wire, and reads from each."},
+    ],
     board: [
       `One machine holding the only copy of the data loses it when it dies. So keep copies, **replicas**, on several machines. The simplest arrangement: one **leader** takes every write and appends it to its **log** (stage 7's idea: a list of \`["set", key, value]\` entries); **followers** copy the log, entry by entry, in order. Any machine's data is its log replayed: the last set of a key wins.
 
@@ -87,6 +92,11 @@ function catchUp(leader, follower, wire) {
     id: 'fcu-9-2-heartbeats', stage: STAGE, num: '9.2', minutes: 30,
     title: 'Heartbeats: deciding a machine is dead',
     makes: 'A failure detector: silence for too many ticks means dead, sometimes wrongly',
+    walk: [
+      {"say": "How do you know a machine has died? Each tick, every live machine sends a tiny \"I'm alive\" message, a **heartbeat**. A monitor counts the ticks in a row it has heard nothing; when that count reaches the **timeout**, it declares the machine dead.", "ask": {"kind": "choice", "prompt": "The wire also loses heartbeats. With a very short timeout, what can go wrong?", "options": ["A live machine is declared dead after a few unlucky losses", "A dead machine is never noticed"], "answer": "A live machine is declared dead after a few unlucky losses", "hint": "A short run of lost messages looks like silence.", "why": "A few losses in a row reach a short timeout: a **false suspicion**."}},
+      {"say": "So make the timeout long.", "ask": {"kind": "choice", "prompt": "What does a long timeout cost?", "options": ["A real death takes longer to notice", "Nothing"], "answer": "A real death takes longer to notice", "hint": "How long until the monitor reacts to real silence?", "why": "The monitor waits the whole timeout before reacting."}},
+      {"say": "No timeout is both fast and always right, because from outside a lost message and a dead machine look exactly the same. Below you send heartbeats over a lossy wire and measure when a monitor suspects, for different timeouts."},
+    ],
     board: [
       `Each tick, every live machine sends a **heartbeat**, a tiny "I'm alive" message. A monitor counts how many ticks in a row it has heard nothing; when that reaches the **timeout**, it declares the machine dead.
 
@@ -146,6 +156,12 @@ function suspect(heard, timeout) {
     id: 'fcu-9-3-majorities', stage: STAGE, num: '9.3', minutes: 35,
     title: 'Majorities: any two always overlap',
     makes: 'A write that counts only if a majority has it, and a read from any majority that finds it',
+    walk: [
+      {"say": "With 5 replicas, call any 3 of them a **majority**: more than half.", "ask": {"kind": "choice", "prompt": "Can two majorities of 5 have no replica in common?", "options": ["No: 3 + 3 = 6 is more than 5, so they share at least one", "Yes"], "answer": "No: 3 + 3 = 6 is more than 5, so they share at least one", "hint": "Try to pick two groups of 3 from 5 with nobody in both.", "why": "Six places, only five replicas: at least one is in both. That single fact runs most of this stage."}},
+      {"say": "A write goes to whichever replicas can be reached, with a **version** one higher than before, and counts as done only if a majority stored it. A read asks whichever replicas can be reached, needs a majority of answers, and returns the highest version among them.", "ask": {"kind": "choice", "prompt": "A write reached replicas 1, 2, 3. A later read reaches 3, 4, 5. Does it see the new value?", "options": ["Yes: replica 3 has it, with the higher version", "No"], "answer": "Yes: replica 3 has it, with the higher version", "hint": "Which replica is in both groups?", "why": "The two majorities overlap at replica 3, whose higher version wins."}},
+      {"say": "Only 2 of the 5 replicas can be reached.", "ask": {"kind": "choice", "prompt": "What should a read do?", "options": ["Refuse: \"not now\"", "Return what the 2 say"], "answer": "Refuse: \"not now\"", "hint": "2 isn't a majority, so the overlap isn't guaranteed.", "why": "Without a majority, the latest write might be on none of them. Better to say \"not now\" than to return something wrong: during a bad split, part of the system stops."}},
+      {"say": "Now you've worked it out by hand. Below you write quorum reads and writes."},
+    ],
     board: [
       `With 5 replicas, call any 3 of them a **majority** (more than half). Two majorities of 5 can't be disjoint: 3 + 3 = 6 is more than 5, so they share at least one replica. That one fact runs most of this stage.
 
@@ -214,6 +230,11 @@ function quorumRead(replicas, reached) {
     id: 'fcu-9-4-election', stage: STAGE, num: '9.4', minutes: 40,
     title: 'Leader election: one vote per term',
     makes: 'Votes with terms, so at most one leader is chosen in each term',
+    walk: [
+      {"say": "When the leader dies, a new one must be chosen, and there must never be two. Time is split into numbered **terms**. A machine that suspects the leader starts a new term, votes for itself, and asks the others. Each machine gives **at most one vote per term**, to the first candidate that asks.", "ask": {"kind": "number", "prompt": "Of 5 machines, how many votes does a candidate need to become leader?", "answer": 3, "hint": "A majority.", "why": "3, a majority of 5."}},
+      {"say": "Two candidates, A and E, stand in the same term.", "ask": {"kind": "choice", "prompt": "Can both win that term?", "options": ["No: their majorities would overlap, and the overlapping machine votes only once", "Yes"], "answer": "No: their majorities would overlap, and the overlapping machine votes only once", "hint": "9.3: any two majorities share a machine.", "why": "Each would need 3 votes, so some machine would have voted twice in one term, which it never does. If votes split and nobody wins, a later term tries again."}},
+      {"say": "A vote belongs to a term: a machine that hears of a higher term moves to it and forgets its old vote, and a request from an older term is refused. This is the heart of **Raft**, the election many real databases use. Below you write the vote and the election."},
+    ],
     board: [
       `Time is split into numbered **terms**. A machine that suspects the leader is dead becomes a **candidate**: it starts a new term (one higher than any it has seen), votes for itself, and asks the others for their votes. Each machine gives **at most one vote per term**, to the first candidate that asks. A candidate with votes from a majority becomes leader for that term.
 
@@ -291,6 +312,11 @@ function requestVote(machine, cand, term) {
     id: 'fcu-9-5-sharding', stage: STAGE, num: '9.5', minutes: 35,
     title: 'Sharding: spreading keys over machines',
     makes: 'Keys placed by hash, first by remainder, then on a ring so adding a machine moves few keys',
+    walk: [
+      {"say": "When the data is too big for one machine, split the keys into **shards**, each on its own machine. Every client must compute the same machine for a key without asking anyone, so use the hash of 5.4: machine = hash(key, n).", "ask": {"kind": "choice", "prompt": "A 5th machine is added, so n goes from 4 to 5. What happens to most keys?", "options": ["They move to a different machine, so their data must be copied", "They stay where they are"], "answer": "They move to a different machine, so their data must be copied", "hint": "hash(key, 4) and hash(key, 5) are unrelated.", "why": "Changing n changes almost every remainder, so most keys get a new machine."}},
+      {"say": "**Consistent hashing** fixes that. Put both machines and keys on a **ring** of positions 0 to 999, by hashing their names, and give each key to the first machine at or after its position, going round.", "ask": {"kind": "choice", "prompt": "A new machine joins the ring. Which keys move to it?", "options": ["Only those between its position and the machine before it", "Most keys", "None"], "answer": "Only those between its position and the machine before it", "hint": "Who owned those keys before?", "why": "Only the keys in its stretch of the ring move; everyone else's owner is unchanged."}},
+      {"say": "Now you've worked it out by hand. Below you build the ring and count how many keys move each way."},
+    ],
     board: [
       `Split the keys into **shards**, each on its own machine (or replicated group). Every client must compute the same machine for a key without asking anyone, so use the hash function of 5.4: machine number = \`hash(key, n)\`. The hash spreads keys evenly.
 
@@ -357,6 +383,11 @@ function ringOwner(ring, key) {
     id: 'fcu-9-6-gate', stage: STAGE, num: '9.6', minutes: 35,
     title: 'Gate: committed entries survive any two crashes',
     makes: 'The commit point of a replicated log, and a proof by trying every crash',
+    walk: [
+      {"say": "Five machines replicate the leader's log, each with some length. An entry is **committed** when a majority holds it. So the commit point is the largest length that at least 3 of the 5 have.", "ask": {"kind": "number", "prompt": "The log lengths are 7, 5, 9, 3 and 5. What is the commit point?", "answer": 5, "hint": "Sort largest first: 9, 7, 5, 5, 3. Take the third.", "why": "Three machines (9, 7, 5) have at least 5 entries; only two have 7. So 5: the third largest, the **median**."}},
+      {"say": "The claim: whichever two machines crash, every committed entry is still on a survivor.", "ask": {"kind": "choice", "prompt": "Why must that be true?", "options": ["At least 3 machines hold it and only 2 crash, so one holder survives", "Because the leader never crashes"], "answer": "At least 3 machines hold it and only 2 crash, so one holder survives", "hint": "Count the holders.", "why": "Three holders, two crashes: one holder is left. Below you don't take that on trust: you try every pair of crashes."}},
+      {"say": "And a new leader needs a majority of votes, which overlaps the holders; with Raft's rule (vote only for a candidate whose log is at least as long as yours), the new leader has every committed entry too. Below you compute the commit point and test every pair of crashes."},
+    ],
     board: [
       `Five machines replicate the leader's log (9.1); each has some length. An entry is **committed** when a majority holds it (9.3): then the leader may tell the client it is done. So the commit point is the largest length that at least 3 of the 5 have: sort the lengths from largest to smallest and take the third, the **median**.
 

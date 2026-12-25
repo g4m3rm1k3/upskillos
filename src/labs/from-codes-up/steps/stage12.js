@@ -13,6 +13,12 @@ export const stage12 = [
     id: 'fcu-10-1-vectors', stage: STAGE, num: '10.1', minutes: 35,
     title: 'Vectors: arrows as pairs of numbers',
     makes: 'Vector arithmetic and the dot product, which measures how much two arrows agree',
+    walk: [
+      {"say": "A point on a flat surface is two numbers, [x, y]: how far right, how far up. An arrow, such as \"3 right and 4 up\", is also two numbers, called a **vector**. Its length comes from Pythagoras: √(x² + y²).", "ask": {"kind": "number", "prompt": "How long is the vector [3, 4]?", "answer": 5, "hint": "√(9 + 16).", "why": "√25 = 5."}},
+      {"say": "Adding vectors is following one arrow and then the other: add the x's, add the y's. The **dot product** multiplies matching parts and adds them: a · b = ax × bx + ay × by.", "ask": {"kind": "number", "prompt": "What is [3, 4] · [4, −3]?", "answer": 0, "hint": "3 × 4 + 4 × (−3).", "why": "12 − 12 = 0."}},
+      {"say": "The dot product measures agreement: positive when two arrows point roughly the same way, 0 when they are at right angles, negative when they point apart.", "ask": {"kind": "choice", "prompt": "[3, 4] · [4, −3] = 0. How do those two arrows meet?", "options": ["At a right angle", "Pointing the same way", "Pointing opposite ways"], "answer": "At a right angle", "hint": "0 means neither agreement nor disagreement.", "why": "A dot product of 0 means a right angle. In general a · b = |a| × |b| × cos(angle), so it measures angles."}},
+      {"say": "Now you've worked it out by hand. Below you write length, dot and angle."},
+    ],
     board: [
       `A point on a flat surface is two numbers, \`[x, y]\`: how far right, how far up. An **arrow** (a displacement: "3 right and 4 up") is also two numbers, and is called a **vector**. Adding vectors is following one arrow and then the other: add the x's, add the y's. Scaling multiplies both by a number. The **length** comes from Pythagoras: √(x² + y²), so [3, 4] is 5 long.
 
@@ -74,6 +80,12 @@ function dot(a, b) {
     id: 'fcu-10-2-transforms', stage: STAGE, num: '10.2', minutes: 35,
     title: 'Transforms: matrices that turn and stretch',
     makes: '2 × 2 matrices applied to points, and composed into one',
+    walk: [
+      {"say": "To rotate a shape, rotate every corner. A quarter turn (90°) anticlockwise sends [x, y] to [−y, x].", "ask": {"kind": "choice", "prompt": "Where does [1, 0] go after a quarter turn?", "options": ["[0, 1]", "[0, −1]", "[−1, 0]"], "answer": "[0, 1]", "hint": "[−y, x] with x = 1, y = 0.", "why": "[−0, 1] = [0, 1]: pointing right becomes pointing up."}},
+      {"say": "A transform can be written as four numbers in a grid, a **matrix**, where each row dotted with the point gives one coordinate of the result. Stretching x by 2 is [[2, 0], [0, 1]]. Doing one transform and then another is a single matrix too, but **order matters**.", "ask": {"kind": "choice", "prompt": "Start with [1, 0]. Turn a quarter, then stretch x by 2. Where does it end?", "options": ["[0, 1]", "[0, 2]", "[2, 0]"], "answer": "[0, 1]", "hint": "After turning it is [0, 1]. Stretching x by 2 doubles its x.", "why": "[0, 1] has x = 0, so stretching x changes nothing: [0, 1]."}},
+      {"say": "Now the same two transforms in the other order, starting from the same point.", "ask": {"kind": "choice", "prompt": "Start with [1, 0]. Stretch x by 2, then turn a quarter. Where does it end?", "options": ["[0, 2]", "[0, 1]", "[2, 0]"], "answer": "[0, 2]", "hint": "Stretching makes [2, 0]. Then turn.", "why": "[2, 0] turns to [0, 2]. Different from the other order, so combining transforms must keep their order. Graphics cards do this for millions of points a frame."}},
+      {"say": "Now you've worked it out by hand. Below you write rotation, scaling, apply and compose."},
+    ],
     board: [
       `To rotate a shape, rotate every corner. A rotation by angle θ sends [x, y] to [x cos θ − y sin θ, x sin θ + y cos θ]. Written as four numbers in a grid, a **matrix** \`[[cos θ, −sin θ], [sin θ, cos θ]]\`: each row, dotted with the point, gives one coordinate of the result. Scaling by sx and sy is \`[[sx, 0], [0, sy]]\`.
 
@@ -142,6 +154,12 @@ function compose(m1, m2) {
     id: 'fcu-10-3-hits', stage: STAGE, num: '10.3', minutes: 40,
     title: 'Where a ray hits a segment',
     makes: 'Ray–segment intersection by solving two equations, and an inside test built on it',
+    walk: [
+      {"say": "A **ray** starts at a point and goes in one direction for ever. A **segment** joins two points. Games aim with rays, and mice click with them.", "ask": {"kind": "number", "prompt": "A ray starts at (0, 1) and goes right. The segment runs from (3, 0) to (3, 4). How far along the ray do they meet?", "answer": 3, "hint": "The segment is the line x = 3, from y = 0 to y = 4.", "why": "Going right from (0, 1), it reaches x = 3 after 3 units, at (3, 1), which is on the segment."}},
+      {"say": "The ray must hit the segment **ahead** of it, and within the segment's ends.", "ask": {"kind": "choice", "prompt": "The same ray goes left instead. Does it hit?", "options": ["No: the segment is behind it", "Yes, at distance 3"], "answer": "No: the segment is behind it", "hint": "Can a ray go backwards?", "why": "The meeting point is behind the start, at a negative distance, so it doesn't count. In code, the **cross product** solves for both distances at once, and a hit needs t ≥ 0 and the segment's u between 0 and 1."}},
+      {"say": "Clicking a shape uses this: send a ray from the click to the right and count the edges it crosses.", "ask": {"kind": "choice", "prompt": "The ray crosses 3 edges. Is the click inside the shape?", "options": ["Yes", "No"], "answer": "Yes", "hint": "Each crossing goes in or out.", "why": "Odd means inside: in, out, in."}},
+      {"say": "Now you've worked it out by hand. Below you write the ray hit and the inside test."},
+    ],
     board: [
       `A **ray** starts at a point o and goes in direction d: its points are o + t d for t ≥ 0. A **segment** from a to b has points a + u (b − a) for u from 0 to 1. They meet where both expressions are the same point: two equations (x and y) in two unknowns, t and u.
 
@@ -212,6 +230,12 @@ function hitSegment(origin, dir, a, b) {
     id: 'fcu-10-4-motion', stage: STAGE, num: '10.4', minutes: 40,
     title: 'Motion: stepping time forward',
     makes: 'A time step (Euler), and its error against the exact answer, measured',
+    walk: [
+      {"say": "A moving thing has a **position** p and a **velocity** v: how much p changes per second. **Acceleration** a, gravity [0, −10] say, changes v per second. Over a short time dt, p grows by about v × dt and v grows by a × dt.", "ask": {"kind": "choice", "prompt": "p = [0, 0], v = [10, 10], gravity [0, −10], dt = 0.1. After one step, what is p?", "options": ["[1, 1]", "[10, 10]", "[1, 0.9]"], "answer": "[1, 1]", "hint": "p + v × dt.", "why": "[0, 0] + [10, 10] × 0.1 = [1, 1]. And v becomes [10, 9]."}},
+      {"say": "Doing that again and again is **Euler's method**, how games and simulations move everything. But \"about\" is a catch.", "ask": {"kind": "choice", "prompt": "Where does each step's small error come from?", "options": ["The step uses the velocity from its start, but the velocity was changing during the step", "Rounding", "Gravity being wrong"], "answer": "The step uses the velocity from its start, but the velocity was changing during the step", "hint": "During the step, gravity kept changing v.", "why": "The step pretends v stayed fixed for the whole dt."}},
+      {"say": "For a thrown ball the exact answer is known, so the error can be measured.", "ask": {"kind": "choice", "prompt": "Halve dt. What happens to the error?", "options": ["It about halves", "It quarters", "It stays the same"], "answer": "It about halves", "hint": "This is called first-order accuracy.", "why": "Twice the steps, each with a quarter of the error: half overall."}},
+      {"say": "Now you've worked it out by hand. Below you write the step and measure the error against the exact path."},
+    ],
     board: [
       `A moving thing has a **position** p and a **velocity** v (how much p changes per second). **Acceleration** a (gravity, say [0, −10]) changes v per second. Over a short time dt, p grows by about v × dt and v grows by a × dt. Doing that again and again is **Euler's method**: the way games and simulations move everything.
 
@@ -271,6 +295,11 @@ function eulerStep(s, acc, dt) {
     id: 'fcu-10-5-collisions', stage: STAGE, num: '10.5', minutes: 40,
     title: 'Collisions: bouncing and keeping momentum',
     makes: 'Walls that reflect, and two equal balls that exchange the part of their velocity along the line between them',
+    walk: [
+      {"say": "At a wall, a ball's velocity across the wall flips sign; its velocity along the wall is unchanged.", "ask": {"kind": "choice", "prompt": "A ball moving [3, −2] hits the floor. What is its velocity after?", "options": ["[3, 2]", "[−3, 2]", "[−3, −2]"], "answer": "[3, 2]", "hint": "The floor flips the up-down part only.", "why": "Across the floor is y: it flips to 2. Along it, x, stays 3."}},
+      {"say": "Two equal balls that meet push only along the line joining their centres, the **normal**. For an elastic collision of equal masses, they simply **swap** their parts along the normal.", "ask": {"kind": "choice", "prompt": "Head on: ball A moves [1, 0] into ball B, which is still. What happens?", "options": ["A stops and B moves off at [1, 0]", "Both move at [0.5, 0]", "A bounces back"], "answer": "A stops and B moves off at [1, 0]", "hint": "They swap their normal parts.", "why": "All of A's velocity is along the normal, so it all goes to B, like a pool ball hitting another squarely."}},
+      {"say": "Two things must stay the same in a collision: **momentum** (the sum of velocities, for equal masses) and **kinetic energy** (the sum of ½ v²). Measuring both is how you know the code is right. And only collide balls moving towards each other, or two touching balls bounce back and forth for ever. Below you write the collision and check both."},
+    ],
     board: [
       `At a wall, a ball's velocity across the wall flips sign; along the wall it is unchanged. Two equal balls that meet push only along the line joining their centres, the **normal**. So split each velocity into a part along the normal (dot with the unit normal, 10.1) and the rest. For an elastic collision between equal masses, the balls simply **swap** their normal parts; the rest is untouched.
 
@@ -342,6 +371,11 @@ function collide(a, b) {
     id: 'fcu-10-6-gate', stage: STAGE, num: '10.6', minutes: 35,
     title: 'Gate: a scene that keeps its energy',
     makes: 'The semi-implicit Euler step, and a ten-second bouncing scene whose energy stays within 1%',
+    walk: [
+      {"say": "A ball bouncing on a floor should bounce for ever at the same height: its energy, ½ v² + g × height, should stay constant. Run the 10.4 step for ten seconds at dt = 0.01: the energy drifts by nearly 19%, and the ball bounces higher and higher.", "ask": {"kind": "choice", "prompt": "Why does the error build up instead of cancelling?", "options": ["Each step's error pushes the same way", "dt is too small", "Gravity is wrong"], "answer": "Each step's error pushes the same way", "hint": "Remember where the error comes from.", "why": "Every step uses the old velocity in the same way, so the errors add up, step after step."}},
+      {"say": "Swap the two lines: update the velocity first, then move the position with the **new** velocity.", "ask": {"kind": "choice", "prompt": "p = [0, 0], v = [10, 10], gravity [0, −10], dt = 0.1, velocity first. What is p after one step?", "options": ["[1, 0.9]", "[1, 1]"], "answer": "[1, 0.9]", "hint": "v becomes [10, 9] first; then p + v × dt.", "why": "[10, 9] × 0.1 = [1, 0.9]. This **semi-implicit** step costs the same, but its errors alternate, and the energy stays within 1%."}},
+      {"say": "Now you've worked it out by hand. Below you write it and measure the drift of both."},
+    ],
     board: [
       `A ball bouncing on a floor under gravity should bounce for ever, at the same height. Its **energy**, ½ v² + g × height (motion plus height), should stay constant. Run the 10.4 Euler step for ten seconds at dt = 0.01 and measure: the energy drifts by nearly 19%; the ball bounces higher and higher. Each step's error always pushes the same way.
 

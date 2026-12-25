@@ -556,6 +556,12 @@ export const deeperGeometry = [
     id: 'fcu-10-7-float', stage: 'Stage 10 · Geometry and physics', num: '10.7', minutes: 40,
     title: 'Going deeper: numbers with a moving point',
     makes: 'A number kept to a fixed count of binary digits, the gap to the next number it can hold, and why 0.1 + 0.2 isn\'t 0.3',
+    walk: [
+      {"say": "Positions and speeds need fractions. JavaScript's numbers are **floating point**: a sign, a fixed count of binary significant digits, and a power of two saying where the point goes: scientific notation in base 2. 6.5 is 1.101 × 2² in binary.", "ask": {"kind": "number", "prompt": "With 4 significant binary digits, the numbers near 1 are 1, 1.125, 1.25, … What is the gap between them?", "answer": 0.125, "hint": "The last of 4 digits after 1. is worth 1/8.", "why": "1/8 = 0.125."}},
+      {"say": "The digits are fixed; only the point moves.", "ask": {"kind": "number", "prompt": "With the same 4 digits, what is the gap between numbers near 8?", "answer": 1, "hint": "8 is 1.000 × 2³: the last digit is worth 2³ ÷ 8.", "why": "1: eight times the gap near 1. The gap grows with the size of the number."}},
+      {"say": "0.1 has no exact binary form: it is 0.000110011… for ever, like 1/3 in decimal. It is rounded, and so is 0.2, and their sum rounds once more.", "ask": {"kind": "choice", "prompt": "In JavaScript, is `0.1 + 0.2 === 0.3`?", "options": ["No", "Yes"], "answer": "No", "hint": "Three roundings rarely land exactly where one does.", "why": "The sum lands one step above the rounded 0.3. So compare with a tolerance, and remember that a huge number has huge gaps: adding a tiny step to it can change nothing."}},
+      {"say": "Now you've worked it out by hand. Below you round to a number of digits and measure gaps."},
+    ],
     board: [
       `Positions, speeds and angles need fractions, and huge and tiny values. Your 12-bit machine had whole numbers only. JavaScript's numbers are **floating point**: a number is stored as a sign, a fixed count of binary **significant digits**, and a power of two saying where the point goes. It's scientific notation in base 2: 6.5 is 1.101 × 2² in binary.
 
@@ -626,6 +632,11 @@ function floatGap(x, bits) {
     id: 'fcu-10-8-pixels', stage: 'Stage 10 · Geometry and physics', num: '10.8', minutes: 40,
     title: 'Going deeper: from numbers to pixels',
     makes: 'A framebuffer, a line drawn pixel by pixel, and a graph of any function on the screen',
+    walk: [
+      {"say": "A screen is a grid of **pixels**, each a number in memory saying how bright it is. The display reads that memory row after row, many times a second: the **framebuffer**. Pixel (x, y) is at position y × width + x, with row 0 at the top.", "ask": {"kind": "number", "prompt": "On a screen 4 pixels wide, at what position is pixel (1, 1)?", "answer": 5, "hint": "1 × 4 + 1.", "why": "Row 1 starts at 4, plus 1: position 5. Everything on a screen, text included, is made of writes like this."}},
+      {"say": "A line between two points passes between pixel centres, so it must be approximated. Step along the **longer** direction one pixel at a time, rounding the other coordinate to the nearest pixel.", "ask": {"kind": "choice", "prompt": "Why step along the longer direction?", "options": ["So there are no gaps: every column (or row) gets exactly one pixel", "It's faster", "To make the line thicker"], "answer": "So there are no gaps: every column (or row) gets exactly one pixel", "hint": "Imagine a steep line stepped one column at a time.", "why": "Stepping along the short direction would jump several pixels at a time and leave holes."}},
+      {"say": "A graph of y = f(x) is the same idea: for each column work out its x, compute f(x), turn that into a row, and join each point to the last with a line. That is a graphing calculator, from relays to pixels. Below you write the framebuffer, lines and plotGraph."},
+    ],
     board: [
       `A screen is a grid of **pixels**. Each one is a number in memory saying how bright it is. The display reads that memory row after row, left to right, many times a second, and lights each dot to match. That memory is the **framebuffer**. Pixel (x, y) is at position y × width + x, the same way the grid of 5.7 was stored, with row 0 at the top.
 
