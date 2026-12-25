@@ -12,15 +12,15 @@ export const stage3 = [
     title: 'A register that adds to itself: the counter',
     makes: 'A multiplexer made of gates, and a counter that can count, load and reset',
     walk: [
-      {"say": "Now a machine can start to run itself. Feed a register's output through the adder of 1.7, adding 1, and back into the register's own input.", "ask": {"kind": "choice", "prompt": "At each rising clock edge, what does the register take?", "options": ["One more than it held", "The same value again", "Zero"], "answer": "One more than it held", "hint": "Its input is its own output plus 1.", "why": "Its input is always one more than its output, so at each edge it steps up by one. That loop is a **counter**."}},
+      {"say": "Now a machine can start to run itself. Feed a register's output through the adder of 1.9, adding 1, and back into the register's own input.", "ask": {"kind": "choice", "prompt": "At each rising clock edge, what does the register take?", "options": ["One more than it held", "The same value again", "Zero"], "answer": "One more than it held", "hint": "Its input is its own output plus 1.", "why": "Its input is always one more than its output, so at each edge it steps up by one. That loop is a **counter**."}},
       {"say": "Between edges the adder works out the next value, glitches and all.", "ask": {"kind": "choice", "prompt": "Why must this register be an edge-triggered flip-flop, not a transparent latch?", "options": ["A transparent latch would let the value race round the loop many times in one tick", "Latches can't hold numbers"], "answer": "A transparent latch would let the value race round the loop many times in one tick", "hint": "Think back to the question at the start of 2.4.", "why": "Transparent, the new value would come straight back through the adder and add again, over and over while en is live. The edge takes exactly one step per tick."}},
-      {"say": "A 4-bit counter holds 0 to 15.", "ask": {"kind": "number", "prompt": "The counter holds 15 and ticks once. What does it hold?", "answer": 0, "hint": "Lesson 1.7: 15 + 1 on 4 wires.", "why": "15 + 1 wraps to 0 on 4 wires."}},
+      {"say": "A 4-bit counter holds 0 to 15.", "ask": {"kind": "number", "prompt": "The counter holds 15 and ticks once. What does it hold?", "answer": 0, "hint": "Lesson 1.9: 15 + 1 on 4 wires.", "why": "15 + 1 wraps to 0 on 4 wires."}},
       {"say": "A useful counter can also **load** a given number, or **reset** to 0. So its input must come from one of several places, chosen by a control wire. In gates, for each bit: (A AND select) OR (B AND NOT select). That circuit is a **multiplexer**.", "ask": {"kind": "choice", "prompt": "select is dead. Which option passes through?", "options": ["B", "A", "Neither"], "answer": "B", "hint": "With select dead, which AND can be live?", "why": "A AND dead is dead, and B AND NOT dead is B, so B passes. Exactly one AND can pass at a time. Every \"if\" inside a processor is a multiplexer."}},
       {"say": "When several controls are live at once, one must win. In our counter, reset beats load, and load beats counting.", "ask": {"kind": "number", "prompt": "The counter holds 5. At the next edge, reset is live and load is live with data 9. What does it hold?", "answer": 0, "hint": "Reset wins.", "why": "Reset wins, so it holds 0."}},
       {"say": "A counter is how a processor knows which instruction comes next. Below you build a multiplexer, then a counter that can count, load and reset."},
     ],
     board: [
-      `Lesson 2.4's limit: feed a register's output through the adder of 1.7, adding 1, and back into its own input. At every rising clock edge the register takes what the adder offers, which is one more than it held. Between edges the adder works out the next value, glitches and all, and the register ignores it until the edge. That's why the register had to be edge-triggered: a transparent latch would let the value race round the loop many times in one tick.
+      `Lesson 2.4's limit: feed a register's output through the adder of 1.9, adding 1, and back into its own input. At every rising clock edge the register takes what the adder offers, which is one more than it held. Between edges the adder works out the next value, glitches and all, and the register ignores it until the edge. That's why the register had to be edge-triggered: a transparent latch would let the value race round the loop many times in one tick.
 
 That loop is a **counter**. It's how a processor knows which instruction is next.`,
       `A useful counter can also **load** a given number, or **reset** to 0. So the register's input has to come from one of several places, chosen by control wires. In hardware a choice is a circuit too: for each bit, AND option A with the select wire, AND option B with NOT select, and OR the two. Exactly one AND can pass. Engineers call it a **multiplexer**. Every "if" inside a processor is one of these.
@@ -28,7 +28,7 @@ That loop is a **counter**. It's how a processor knows which instruction is next
 Registers from here on are modelled by what 2.4 showed they do: hold a number, and take a new one at each edge. Simulating every one of their gates would work, but slowly.`,
     ],
     play: { widget: 'counter', say: 'Let the clock run and watch the register and adder pass the value round the loop. Set load or reset and see the multiplexers choose. Step one clock edge at a time.' },
-    predict: { q: 'A 3-bit counter holds 6. The next two edges have no load or reset. What does it hold after each?', a: '7, then 0. 7 + 1 = 8 needs a fourth bit, and with three wires the carry falls off the end (1.7), so it wraps to 0.' },
+    predict: { q: 'A 3-bit counter holds 6. The next two edges have no load or reset. What does it hold after each?', a: '7, then 0. 7 + 1 = 8 needs a fourth bit, and with three wires the carry falls off the end (1.9), so it wraps to 0.' },
     pieces: [
       {
         note: 'One bit\'s choice, then a whole number\'s. Bits are 1 and 0 here, as in 1.6; `bit === 1` turns one into a wire\'s live or dead.',
@@ -206,7 +206,7 @@ function ramRead(ram, addressBits, width) {
       {"say": "Below you build invert, negate and subtract from the adder, then the whole arithmetic logic unit with its flags."},
     ],
     board: [
-      `With 8 wires, numbers wrap: 255 + 1 is 0 (lesson 1.7). Use that. Which number, added to 1, gives 0? **255**. So in 8-bit arithmetic, 255 behaves exactly like **−1**. In general, **−x** is the number that wraps x back to 0, which is 256 − x.
+      `With 8 wires, numbers wrap: 255 + 1 is 0 (lesson 1.9). Use that. Which number, added to 1, gives 0? **255**. So in 8-bit arithmetic, 255 behaves exactly like **−1**. In general, **−x** is the number that wraps x back to 0, which is 256 − x.
 
 You can make it with gates you have. NOT every bit of x: that gives 255 − x, because each bit of the two adds to 1, and all 1s is 255. Add 1 more and you have 256 − x. "Invert, then add 1" is called **two's complement**. Then **x − y** is just x + (−y): the same adder, with the NOTs and an extra 1 in front of one input.`,
       `Reading a result as signed or unsigned is up to you: the bits are the same. The convention: if the **top bit** is 1, read it as negative (value − 256). That splits 8 bits into −128 to 127.
@@ -217,7 +217,7 @@ The part of a processor that does arithmetic and logic on two numbers is the **a
     predict: { q: 'In 8 bits, what is 3 − 10, and how should you read it?', a: '−10 is 256 − 10 = 246. 3 + 246 = 249. Its top bit is 1, so as a signed number it is 249 − 256 = **−7**. The adder never knew it was subtracting.' },
     pieces: [
       {
-        note: 'Each piece is gates you\'ve built: NOT on every bit, then the adder of 1.7.',
+        note: 'Each piece is gates you\'ve built: NOT on every bit, then the adder of 1.9.',
         code: `// invert(value, width): every bit through NOT. Each bit of
 // value and of the result add to 1, so together they are
 // all 1s: the result is (2^width - 1) - value.

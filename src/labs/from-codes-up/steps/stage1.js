@@ -2,8 +2,8 @@
 // relays the learner models in code and steps through, and named only after it works: AND and OR are
 // the names of rules the learner found by trying every case, a "gate" is the name for a relay circuit
 // whose output can drive the next one's input, and NAND turns out to be enough for everything.
-// Eight lessons: a loop, switches in a row and side by side, relays, the relay that inverts, tables
-// made into circuits, binary numbers, adders, and what goes wrong when a signal takes time to travel.
+// Ten lessons: a loop, switches in a row and side by side, relays, the relay that inverts, tables
+// made into circuits, binary numbers, hexadecimal, character codes, adders, and what goes wrong when a signal takes time to travel.
 
 const STAGE = 'Stage 1 · Logic'
 
@@ -392,7 +392,7 @@ function orN(a, b) {
     flow: { id: 'xor', after: 2, say: 'Step through `xorN(1, 0)`, the gate you build next: four NANDs, each fed by wires already settled.' },
     turn: {
       know: 'A gate\'s output can go to several places at once: one wire can feed two gates. In code, that is one variable used twice: `const n = NAND(a, b)`, then `n` passed to two more NANDs.',
-      task: 'Build the gate whose output is live when exactly one input is live: **XOR** ("exclusive or"). Its table is 0, 1, 1, 0. You\'ll need it for adding in 1.7.',
+      task: 'Build the gate whose output is live when exactly one input is live: **XOR** ("exclusive or"). Its table is 0, 1, 1, 0. You\'ll need it for adding in 1.9.',
       needs: [
         'In **codes.js**, write `xorN(a, b)` using only calls to `NAND`: no `&&`, `||`, `!`, `?` or comparisons.',
         'It takes four NANDs. First `const n = NAND(a, b)`: dead only when both are live.',
@@ -616,11 +616,200 @@ function encoder(lines) {
       { q: 'How is the decoder built from things you already have?', options: ['One product from 1.5 for every row, so each output is live only for its own row', 'From toBits', 'From Morse code', 'From the relay chain of 0.6'], answer: 0, why: 'A product is live only for one row. Make one for every row, and the bits light exactly one of them.' },
       { q: '8 wires can stand for how many different numbers?', options: ['256', '8', '255', '16'], answer: 0, why: '2⁸ = 256: the numbers 0 to 255. Same doubling as lesson 0.1.' },
     ],
-    limit: 'The wires can hold numbers. Can gates **add** two of them, the way you add on paper, column by column with a carry?',
+    limit: 'Wires can hold a number, but only as a long row of bits. Is there a shorter way to write them, and a way for numbers to hold **letters**?',
   },
 
   {
-    id: 'fcu-1-7-adder', stage: STAGE, num: '1.7', minutes: 40,
+    id: 'fcu-1-hex', stage: STAGE, num: '1.7', minutes: 35,
+    title: 'Bytes and hexadecimal: a shorter way to write bits',
+    makes: 'Numbers in any base, both ways, and bits written four at a time as hexadecimal digits',
+    walk: [
+      {"say": "Eight bits together are a **byte**. A byte is the size that later machines move around as one piece: one character, one small number. Its 8 bits can spell 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 different patterns.", "ask": {"kind": "number", "prompt": "How many different values can one byte hold?", "answer": 256, "hint": "2 multiplied by itself 8 times.", "why": "2⁸ = 256: the numbers 0 to 255."}},
+      {"say": "Long rows of bits are hard to read and easy to copy wrong: 10110110. Cut them into groups of 4 from the left: 1011 0110. A group of 4 bits can spell 2 × 2 × 2 × 2 values.", "ask": {"kind": "number", "prompt": "How many values can a group of 4 bits spell?", "answer": 16, "hint": "2⁴.", "why": "16: the numbers 0 to 15."}},
+      {"say": "Give each of those 16 values one symbol and every group of 4 bits becomes one symbol. Our digits stop at 9, so letters carry on: A is 10, B 11, C 12, D 13, E 14, F 15. These are the **hexadecimal** digits (hex for short: sixteen).", "ask": {"kind": "choice", "prompt": "The group 1011 is 8 + 2 + 1 = 11. Which hex digit is it?", "options": ["B", "A", "11"], "answer": "B", "hint": "A is 10.", "why": "11 is B. One symbol for four bits."}},
+      {"say": "The other group, 0110, is 4 + 2 = 6, so 1011 0110 is written **B6**. Eight bits became two symbols.", "ask": {"kind": "choice", "prompt": "Write 1111 0000 in hex.", "options": ["F0", "0F", "150"], "answer": "F0", "hint": "1111 is 15, and 0000 is 0.", "why": "15 is F and 0 is 0: F0, in the same order as the bits."}},
+      {"say": "What number is B6? Hex is just counting with 16 symbols, the way decimal counts with 10. In decimal each place is worth ten times the one to its right: 1, 10, 100. In hex each place is worth **sixteen** times: 1, 16, 256.", "ask": {"kind": "number", "prompt": "B6 is B sixteens and 6 ones. What number is that?", "answer": 182, "hint": "11 × 16 + 6.", "why": "176 + 6 = 182. And 10110110 is 128 + 32 + 16 + 4 + 2 = 182: the same number."}},
+      {"say": "So the reading rule from 1.6 works for every base: start at 0 and for each digit **multiply what you have by the base, then add the digit**. For binary the base is 2, for decimal 10, for hex 16. Reading 407 in base 10: 0 × 10 + 4 = 4, then 4 × 10 + 0 = 40.", "ask": {"kind": "number", "prompt": "The last digit is 7. What do you get?", "answer": 407, "hint": "40 × 10 + 7.", "why": "407: the rule rebuilds the number you wrote, which is why it works for any base."}},
+      {"say": "And the writing rule too: the last digit is the **remainder** after dividing by the base; divide, drop the remainder, repeat. For 182 in hex: 182 ÷ 16 is 11 remainder 6, so the last digit is 6.", "ask": {"kind": "choice", "prompt": "What is left, 11, as a hex digit?", "options": ["B", "11", "A"], "answer": "B", "hint": "A is 10.", "why": "B. Read the digits last first: B6, as before."}},
+      {"say": "Below you write the reading and the writing for any base, and turn rows of bits into hex four at a time. From now on the lab writes bytes in hex whenever bits would be too long to read."},
+    ],
+    board: [
+      `Eight bits make a **byte**: 256 values, 0 to 255. Rows of bits are hard to read, so cut them into groups of 4 from the left. A group of 4 spells 0 to 15, so give each value one symbol: 0 to 9, then A to F for 10 to 15. These are the **hexadecimal** digits. 1011 0110 becomes **B6**: two symbols for a byte.
+
+Hex is ordinary counting with sixteen symbols. Each place is worth sixteen times the one to its right (1, 16, 256), so B6 is 11 × 16 + 6 = 182, the same number the eight bits spell.`,
+      `The rules from 1.6 work for **any base**. To read: start at 0, and for each digit multiply by the base, then add the digit. To write: the last digit is the remainder after dividing by the base; divide, drop it, and repeat. Binary is base 2, decimal base 10, hex base 16. Only the base changes.`,
+    ],
+    play: { widget: 'hex', say: 'Flip the bits of a byte and watch each group of four become one hex digit. Then pick a number and see it written in base 2, 8, 10 and 16, with each place\'s worth.' },
+    predict: { q: 'In hex, what comes after 9? After F? After FF?', a: 'After 9 comes A (10): there are still symbols left. After F (15) comes 10, one sixteen and no ones, just as 9 + 1 is 10 in decimal. After FF (255) comes 100: 256, one more than a byte can hold.' },
+    pieces: [
+      {
+        note: '`DIGITS.indexOf(ch)` is a digit\'s value: its position in the list. `.toUpperCase()` lets `\'b6\'` read the same as `\'B6\'`.',
+        code: `// DIGITS: the symbols for 0 to 15. After 9 there are no
+// more digits, so letters carry on: A is 10, F is 15.
+const DIGITS = '0123456789ABCDEF'
+
+// fromBase(text, base): 'B6', 16 → 182. fromBits again, in
+// any base: each digit multiplies everything read so far
+// by the base, then adds its own value.
+function fromBase(text, base) {
+  let value = 0
+  for (const ch of text.toUpperCase()) {
+    value = value * base + DIGITS.indexOf(ch)
+  }
+  return value
+}`,
+      },
+      {
+        note: '`DIGITS[n]` is the symbol for the value n. The width says how many digits to write, with leading zeros, like toBits.',
+        code: `// toBase(value, base, width): 182, 16, 2 → 'B6'. The last
+// digit is the remainder after dividing by the base;
+// divide (dropping it) and repeat, each digit in front.
+function toBase(value, base, width) {
+  let text = ''
+  for (let i = 0; i < width; i = i + 1) {
+    text = DIGITS[value % base] + text
+    value = Math.floor(value / base)
+  }
+  return text
+}`,
+      },
+    ],
+    flow: { id: 'fromBase', after: 0, say: 'Step through `fromBase`: multiply by the base, add the digit, for each digit.' },
+    turn: {
+      know: '`bits.slice(i, i + 4)` is the 4 bits starting at position i. `fromBits` from 1.6 turns them into a number from 0 to 15, and `DIGITS[n]` is its symbol. A loop can step by 4: `i = i + 4`.',
+      task: 'Write bits as hex directly, **four bits at a time**, without going through the whole number first.',
+      needs: [
+        'In **codes.js**, write `bitsToHex(bits)`. Its length is a multiple of 4, most significant bit first.',
+        'Take the bits 4 at a time from the left, turn each group into its hex digit, and join the digits in order.',
+      ],
+      hint: 'Start with `let hex = \'\'`; for `i` from 0 in steps of 4, add `DIGITS[fromBits(bits.slice(i, i + 4))]`.',
+      solution: `// bitsToHex(bits): every 4 bits, from the left, become one
+// hex digit, because 16 = 2 × 2 × 2 × 2.
+function bitsToHex(bits) {
+  let hex = ''
+  for (let i = 0; i < bits.length; i = i + 4) {
+    hex = hex + DIGITS[fromBits(bits.slice(i, i + 4))]
+  }
+  return hex
+}`,
+    },
+    checks: [
+      { call: 'fromBase("B6", 16)', expect: 182, message: '11 × 16 + 6.' },
+      { call: 'fromBase("ff", 16)', expect: 255, message: 'Small letters read as capitals: FF is the largest byte.' },
+      { call: 'fromBase("1101", 2)', expect: 13, message: 'Base 2 is fromBits with text.' },
+      { call: 'fromBase("407", 10)', expect: 407, message: 'Base 10 reads the way you write.' },
+      { call: 'toBase(182, 16, 2)', expect: 'B6', message: '182 is B sixteens and 6 ones.' },
+      { call: 'toBase(5, 2, 4)', expect: '0101', message: 'Leading zeros fill the width.' },
+      { call: 'toBase(255, 10, 3)', expect: '255', message: 'Any base, the same steps.' },
+      { call: 'fromBase(toBase(4095, 16, 3), 16)', expect: 4095, message: 'There and back again: FFF.' },
+      { call: 'bitsToHex([1, 0, 1, 1, 0, 1, 1, 0])', expect: 'B6', message: '1011 is B, 0110 is 6.' },
+      { call: 'bitsToHex(toBits(48879, 16))', expect: 'BEEF', message: 'Sixteen bits, four hex digits.' },
+      { call: 'fromBase(bitsToHex(toBits(200, 8)), 16)', expect: 200, message: 'Four bits at a time gives the same number as the whole.' },
+    ],
+    tryIt: ['toBase(255, 16, 2)', 'toBase(255, 2, 8)', 'fromBase("7F", 16)', 'bitsToHex(toBits(2024, 12))', 'toBase(100, 8, 3)'],
+    quiz: [
+      { q: 'Why does one hex digit stand for exactly four bits?', options: ['Four bits spell 16 values, and there are 16 hex digits', 'Because a byte has 8 bits', 'It is a rule someone chose at random', 'Because hex uses letters'], answer: 0, why: '2⁴ = 16, so each group of four bits has exactly one hex digit, and you can convert a group at a time without knowing the whole number.' },
+      { q: 'What is the hex number 10?', options: ['16', '10', '2', '256'], answer: 0, why: 'One sixteen and no ones: 16. It comes right after F (15).' },
+      { q: 'fromBase multiplies by the base before adding each digit. Why?', options: ['Every digit already read moves one place left, worth base times more', 'To keep the number small', 'Because hex has letters', 'To make room for the remainder'], answer: 0, why: 'The same reason fromBits doubles: one more digit on the right pushes every earlier digit up one place.' },
+    ],
+    limit: 'Numbers can now be written compactly. But a message is letters, not numbers. How does a machine that only holds numbers hold a letter?',
+  },
+
+  {
+    id: 'fcu-1-ascii', stage: STAGE, num: '1.8', minutes: 35,
+    title: 'Text as numbers: one table of character codes',
+    makes: 'Text to codes and back, capital letters by clearing one bit, and digits read from their codes',
+    walk: [
+      {"say": "Morse and Braille each gave every letter its own pattern. A machine needs the same, but as **numbers**, and every machine must agree on the same numbers, or a message written on one is nonsense on another. The table almost every computer agrees on starts with **ASCII**: 128 characters, each a number from 0 to 127.", "ask": {"kind": "number", "prompt": "How many bits does it take to spell 128 different codes?", "answer": 7, "hint": "Double 1 until you reach 128.", "why": "2⁷ = 128, so 7 bits. A byte has one bit spare."}},
+      {"say": "In the table the capital letters come in order from 65: A is 65, B is 66, C is 67, and so on to Z.", "ask": {"kind": "number", "prompt": "What is the code for H?", "answer": 72, "hint": "H is the eighth letter: count on from A = 65.", "why": "A 65, B 66, … H is 7 places after A: 72."}},
+      {"say": "The small letters come in order from 97: a is 97. Write 65 and 97 in binary: 1000001 and 1100001.", "ask": {"kind": "number", "prompt": "They differ in one bit. What is that bit worth?", "answer": 32, "hint": "97 − 65.", "why": "32. Every small letter is its capital with the bit worth 32 switched on, so changing case is clearing or setting one bit."}},
+      {"say": "In hex that is easy to see: A is 41 and a is 61, Z is 5A and z is 7A. The designers placed the letters on purpose so that one bit is the whole difference.", "ask": {"kind": "number", "prompt": "q is 113. What is the code for Q?", "answer": 81, "hint": "Take away 32.", "why": "113 − 32 = 81."}},
+      {"say": "The digits are characters too: the character 0 is code 48, 1 is 49, up to 9 at 57. So the character 7 is **not** the number 7.", "ask": {"kind": "number", "prompt": "What is the code of the character 7?", "answer": 55, "hint": "48 + 7.", "why": "55. To get the number back, subtract 48, the code of 0."}},
+      {"say": "Reading the text \"42\" as a number, then: its codes are 52 and 50. Subtract 48 from each to get 4 and 2, then read them in base 10 as in 1.7: 0 × 10 + 4 = 4, then 4 × 10 + 2.", "ask": {"kind": "number", "prompt": "What number do you get?", "answer": 42, "hint": "4 × 10 + 2.", "why": "42. This is exactly what happens every time a program reads a number someone typed."}},
+      {"say": "A space is 32, a newline 10, and the codes below 32 were controls for teleprinters, not characters. Beyond 127, **Unicode** carries on with the same idea for every script and symbol: 0x2800 was the empty Braille cell in 0.3. Below you turn text into codes and back, change case with the 32 bit, and read digits from their codes."},
+    ],
+    board: [
+      `A machine holds only numbers, so text is a list of numbers, one per character, from a table every machine agrees on. Its first 128 codes are **ASCII**: 7 bits each. Capitals run in order from **65** (A = 65 = 41 in hex), small letters from **97** (a = 61 in hex), digit characters from **48** (the character 0), and a space is 32.
+
+The table was laid out on purpose. A small letter is its capital plus 32, exactly one bit, so changing case is clearing or setting that bit. A digit's code minus 48 is its value.`,
+      `So the character 7 is code 55, not the number 7. Reading a typed number means taking each character's code, subtracting 48, and reading the digits in base 10, the rule from 1.7. Beyond 127, **Unicode** continues the same table for every writing system, including the Braille cells of lesson 0.3.`,
+    ],
+    play: { widget: 'ascii', say: 'Type some text and see each character\'s code in decimal, hex and bits, with the 32 bit marked. Click any cell of the table to add that character. Notice where the digits, capitals and small letters start.' },
+    predict: { q: 'Sort the words "apple", "Zebra" and "banana" by their codes, the way a computer compares text. Which comes first?', a: '"Zebra": Z is 90 and every capital is below every small letter (97 and up), so a plain code comparison puts all capitalised words first. That is why sorting by code alone looks wrong to people.' },
+    pieces: [
+      {
+        note: '`text.charCodeAt(i)` is the code of character i: the table, built into every browser. `String.fromCharCode(c)` goes the other way.',
+        code: `// textToCodes(text): 'Hi' → [72, 105]. charCodeAt(i) looks
+// up character i in the table every computer agrees on.
+function textToCodes(text) {
+  const codes = []
+  for (let i = 0; i < text.length; i = i + 1) {
+    codes.push(text.charCodeAt(i))
+  }
+  return codes
+}
+
+// codesToText(codes): [72, 105] → 'Hi'. The same table,
+// read the other way.
+function codesToText(codes) {
+  return codes.map(c => String.fromCharCode(c)).join('')
+}`,
+      },
+      {
+        note: 'Only codes 97 to 122 (a to z) change. A comma, a space or a digit is left alone.',
+        code: `// upperCase(text): every small letter is its capital plus
+// 32, one bit. Take the 32 away from a to z (97 to 122).
+function upperCase(text) {
+  const codes = textToCodes(text).map(c =>
+    c >= 97 && c <= 122 ? c - 32 : c)
+  return codesToText(codes)
+}`,
+      },
+    ],
+    flow: { id: 'upperCase', after: 1, say: 'Step through `upperCase`: each code, and only small letters lose their 32.' },
+    turn: {
+      know: 'The character 0 is code 48, and the digits follow in order to 9 at 57, so `code - 48` is a digit\'s value. Reading digits in base 10 is fromBase\'s rule: `value = value * 10 + digit`.',
+      task: 'Read a typed number: turn the text of digits into the number it spells, **from the codes**, without `Number` or `parseInt`.',
+      needs: [
+        'In **codes.js**, write `digitsToNumber(text)`. `text` holds only the digits 0 to 9.',
+        'Go through `textToCodes(text)`; each code minus 48 is a digit; multiply what you have by 10 and add it.',
+        'An empty text is 0.',
+      ],
+      hint: '`let value = 0`, then for each `code` of `textToCodes(text)`: `value = value * 10 + (code - 48)`.',
+      solution: `// digitsToNumber(text): '407' → 407. The character 4 is
+// code 52, not 4: subtract 48, the code of 0, first.
+function digitsToNumber(text) {
+  let value = 0
+  for (const code of textToCodes(text)) {
+    value = value * 10 + (code - 48)
+  }
+  return value
+}`,
+    },
+    checks: [
+      { call: 'textToCodes("Hi!")', expect: [72, 105, 33], message: 'H, i and ! as codes.' },
+      { call: 'textToCodes("")', expect: [], message: 'No characters, no codes.' },
+      { call: 'codesToText([67, 111, 100, 101])', expect: 'Code', message: 'C is 67, o 111, d 100, e 101.' },
+      { call: 'codesToText(textToCodes("round trip"))', expect: 'round trip', message: 'There and back again.' },
+      { call: 'upperCase("Hello, world 2")', expect: 'HELLO, WORLD 2', message: 'Only small letters change; the comma, space and 2 stay.' },
+      { call: 'upperCase("ABC{}")', expect: 'ABC{}', message: 'Capitals stay, and so do { and } (123 and 125), just past z.' },
+      { call: 'textToCodes("Aa").map(c => toBase(c, 2, 7))', expect: ['1000001', '1100001'], message: 'A and a differ only in the bit worth 32.' },
+      { call: 'digitsToNumber("407")', expect: 407, message: '4, 0, 7 from codes 52, 48, 55.' },
+      { call: 'digitsToNumber("0")', expect: 0, message: 'The character 0 is code 48, worth 0.' },
+      { call: 'digitsToNumber("")', expect: 0, message: 'No digits: 0.' },
+      { call: 'digitsToNumber("65535")', expect: 65535, message: 'Any number of digits.' },
+    ],
+    tryIt: ['textToCodes("Code")', 'textToCodes("Hi").map(c => toBase(c, 16, 2))', 'codesToText([72, 101, 120])', 'upperCase("from codes up")', 'digitsToNumber("2048") + 1'],
+    quiz: [
+      { q: 'Why must every machine use the same table of codes?', options: ['Text is stored as numbers; with a different table the same numbers would mean other letters', 'Because the table is fastest', 'To save memory', 'Only printers need it'], answer: 0, why: 'The numbers carry no letters themselves. A message is only readable if the reader looks the numbers up in the same table the writer used.' },
+      { q: 'How does upperCase turn a into A?', options: ['It takes away 32, the one bit where they differ', 'It looks the letter up in a list of capitals', 'It adds 32', 'It reverses the bits'], answer: 0, why: 'a is 97 (1100001) and A is 65 (1000001). Clearing the bit worth 32 is the whole change.' },
+      { q: 'Why does digitsToNumber subtract 48?', options: ['The character 0 has code 48, so code − 48 is the digit\'s value', 'To make the number smaller', 'Because 48 is a space', 'To change the case'], answer: 0, why: 'The digit characters are codes 48 to 57. Their codes are not their values until 48 is taken away.' },
+    ],
+    limit: 'Bits now stand for numbers, hex and text. Gates can light lamps for them, but can gates **add** two numbers, the way you add on paper, column by column with a carry?',
+  },
+
+  {
+    id: 'fcu-1-7-adder', stage: STAGE, num: '1.9', minutes: 40,
     title: 'Adding with gates',
     makes: 'A half adder, a full adder and a multi-bit adder, all made of NAND',
     walk: [
@@ -715,7 +904,7 @@ function add(x, y, width) {
   },
 
   {
-    id: 'fcu-1-8-glitch', stage: STAGE, num: '1.8', minutes: 35,
+    id: 'fcu-1-8-glitch', stage: STAGE, num: '1.10', minutes: 35,
     title: 'When signals take time: delays and glitches',
     makes: 'Signals as waves over time, gates with delays, and the glitch a delay can cause',
     walk: [

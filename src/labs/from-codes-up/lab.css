@@ -1245,3 +1245,22 @@ table.fcu-hl { border-radius: 0; }
 .fcu-walk-steps > li:focus-visible { box-shadow: 0 0 0 2px var(--app-accent); }
 .fcu-walk-steps .fcu-primary { margin-top: 8px; }
 .fcu-insum { margin: 18px 0 6px; }
+
+/* 1.7 and 1.8: a byte as two hex digits, and text as codes */
+.fcu-hex-groups { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin: 6px 0 10px; }
+.fcu-hex-group { display: grid; justify-items: center; gap: 4px; padding: 6px 10px 8px; border: 1px solid var(--app-line); border-radius: 12px; background: var(--app-panel); }
+.fcu-hex-group .fcu-bits { margin: 0; }
+.fcu-hex-digit { display: flex; align-items: baseline; gap: 8px; }
+.fcu-hex-digit strong { font: 700 26px var(--mono); color: var(--data); }
+.fcu-hex-digit span { font: 600 13px var(--mono); color: var(--app-muted); }
+.fcu-ascii-codes .fcu-cell { min-width: 44px; }
+.fcu-ascii-bits mark { background: transparent; color: inherit; border-bottom: 2px solid var(--app-line); }
+.fcu-ascii-bits mark.fcu-on { color: var(--check); border-bottom-color: var(--check); font-weight: 700; }
+.fcu-ascii-table td, .fcu-ascii-table th { min-width: 26px; padding: 1px; text-align: center; }
+.fcu-ascii-key { min-width: 24px; padding: 2px 4px; font: 13px var(--mono); border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--app-text); cursor: pointer; }
+.fcu-ascii-key:hover, .fcu-ascii-key:focus-visible { border-color: var(--data); background: color-mix(in srgb, var(--data) 12%, transparent); }
+.fcu-places { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px; margin: 10px 0; }
+.fcu-place-col { display: grid; justify-items: center; gap: 2px; min-width: 44px; padding: 4px 2px; border-radius: 8px; background: color-mix(in srgb, var(--data) 7%, transparent); }
+.fcu-place-digit { font: 700 20px var(--mono); color: var(--data); }
+.fcu-places .fcu-bit-eq { align-self: center; margin-left: 6px; }
+.fcu-hex-group .fcu-bitcol { padding: 4px 2px; }

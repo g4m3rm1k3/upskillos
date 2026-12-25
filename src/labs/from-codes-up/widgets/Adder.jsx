@@ -1,4 +1,4 @@
-// Lesson 1.7: a ripple-carry adder. One full adder per column, right to left, each carry out wired to
+// Lesson 1.9: a ripple-carry adder. One full adder per column, right to left, each carry out wired to
 // the next column's carry in. Click a column to see inside its full adder: two half adders (XOR and
 // AND, both NAND-built) and the OR joining their carries. Step mode settles one column at a time, so
 // the carry visibly ripples, and the inside view follows the column being settled. "Every view at once"

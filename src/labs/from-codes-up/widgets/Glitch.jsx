@@ -1,4 +1,4 @@
-// Lesson 1.8: delays and the glitch. A timing diagram of A, NOT A (late by the NOT's delay) and
+// Lesson 1.10: delays and the glitch. A timing diagram of A, NOT A (late by the NOT's delay) and
 // A AND NOT A, from the learner's notWave and andWave. Beside it, the NOT relay itself at the chosen
 // tick: its coil follows A at once, but its arm is still where A was some ticks ago. Step mode moves
 // one tick at a time and says what each part is doing.

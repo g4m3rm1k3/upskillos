@@ -343,4 +343,79 @@ const glitch = {
   },
 }
 
-export const FLOWS1 = { loop, table, allOn, xor, fromTable, fromBits, ripple, glitch }
+const HEX = '0123456789ABCDEF'
+
+const fromBase = {
+  title: 'fromBase(text, base)',
+  width: 440, height: 280,
+  blocks: {
+    start: { kind: 'data', box: [110, 10, 200, 36], text: 'value = 0' },
+    more: { kind: 'check', diamond: [210, 100, 95, 30], text: 'another digit?' },
+    step: { kind: 'data', box: [90, 165, 240, 44], text: 'd = DIGITS.indexOf(digit)\nvalue = value × base + d' },
+    ret: { kind: 'done', box: [330, 82, 100, 36], text: 'return value' },
+  },
+  edges: {
+    in: { points: [[210, 46], [210, 70]] },
+    yes: { points: [[210, 130], [210, 165]], label: 'yes', at: [220, 152] },
+    again: { points: [[90, 187], [40, 187], [40, 100], [115, 100]], label: 'again', at: [46, 150] },
+    no: { points: [[305, 100], [330, 100]], label: 'no', at: [306, 91] },
+  },
+  examples: [{ label: "'B6', 16", input: ['B6', 16] }, { label: "'407', 10", input: ['407', 10] }, { label: "'1101', 2", input: ['1101', 2] }, { label: "'FFF', 16", input: ['FFF', 16] }],
+  trace([text, base]) {
+    let value = 0
+    const frames = [{ at: 'start', via: null, vars: { text, base, value }, say: `Read ${text} in base ${base}. Nothing read yet: 0.` }]
+    let via = 'in'
+    ;[...text.toUpperCase()].forEach((ch, i) => {
+      frames.push({ at: 'more', via, vars: { read: text.slice(0, i) || '—', next: ch, value }, say: `Next digit: ${ch}.` })
+      const d = HEX.indexOf(ch), before = value
+      value = value * base + d
+      frames.push({ at: 'step', via: 'yes', vars: { digit: ch, d, value }, say: `${ch} is worth ${d}. ${before} × ${base} + ${d} = ${value}: every digit read so far moved up one place, worth ${base} times more.` })
+      via = 'again'
+    })
+    frames.push({ at: 'more', via, vars: { value }, say: 'Every digit read.' })
+    frames.push({ at: 'ret', via: 'no', vars: { result: value }, say: `${text} in base ${base} is ${value}.` })
+    return frames
+  },
+}
+
+const upperCase = {
+  title: 'upperCase(text)',
+  width: 480, height: 300,
+  blocks: {
+    start: { kind: 'data', box: [130, 10, 220, 36], text: 'codes = textToCodes(text)' },
+    more: { kind: 'check', diamond: [240, 95, 90, 28], text: 'another code c?' },
+    small: { kind: 'check', diamond: [240, 175, 90, 28], text: 'c from 97 to 122?' },
+    sub: { kind: 'data', box: [140, 240, 200, 40], text: 'c = c − 32\n(clear the 32 bit)' },
+    ret: { kind: 'done', box: [345, 77, 130, 36], text: 'codesToText(codes)' },
+  },
+  edges: {
+    in: { points: [[240, 46], [240, 67]] },
+    yes: { points: [[240, 123], [240, 147]], label: 'yes', at: [250, 139] },
+    lower: { points: [[240, 203], [240, 240]], label: 'yes', at: [250, 225] },
+    again: { points: [[140, 260], [40, 260], [40, 95], [150, 95]], label: 'next', at: [46, 190] },
+    keep: { points: [[150, 175], [90, 175], [90, 95]], label: 'no: keep', at: [94, 168] },
+    no: { points: [[330, 95], [345, 95]], label: 'no', at: [331, 86] },
+  },
+  examples: [{ label: "'Hi, b2'", input: 'Hi, b2' }, { label: "'abc'", input: 'abc' }, { label: "'OK!'", input: 'OK!' }],
+  trace(text) {
+    const codes = [...text].map(ch => ch.charCodeAt(0))
+    const frames = [{ at: 'start', via: null, vars: { text, codes: codes.join(', ') }, say: `${text} as codes: ${codes.join(', ')}.` }]
+    let via = 'in'
+    codes.forEach((c, i) => {
+      const ch = String.fromCharCode(c)
+      frames.push({ at: 'more', via, vars: { i, c, char: ch }, say: `Code ${c}, the character ${ch}.` })
+      const lower = c >= 97 && c <= 122
+      frames.push({ at: 'small', via: 'yes', vars: { c, char: ch }, say: lower ? `${c} is a small letter (97 to 122).` : `${c} is not a small letter: it stays.` })
+      if (lower) {
+        codes[i] = c - 32
+        frames.push({ at: 'sub', via: 'lower', vars: { c: codes[i], char: String.fromCharCode(c - 32) }, say: `${c} − 32 = ${c - 32}: ${ch} becomes ${String.fromCharCode(c - 32)}.` })
+        via = 'again'
+      } else via = 'keep'
+    })
+    frames.push({ at: 'more', via, vars: { codes: codes.join(', ') }, say: 'Every code looked at.' })
+    frames.push({ at: 'ret', via: 'no', vars: { result: String.fromCharCode(...codes) }, say: `The codes ${codes.join(', ')} read back as ${String.fromCharCode(...codes)}.` })
+    return frames
+  },
+}
+
+export const FLOWS1 = { loop, table, allOn, xor, fromTable, fromBits, fromBase, upperCase, ripple, glitch }

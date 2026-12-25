@@ -445,7 +445,7 @@ PUSH and POP also let a program save a: put it on the stack, use a for something
     predict: { q: 'sp is 0. A program does PUSH (a = 5), then CALL 20 from address 3. What is sp, and what is in words 255 and 254?', a: 'PUSH: sp = 255, word 255 = 5. CALL: pc had already moved on to 4, so sp = 254, word 254 = 4, and pc = 20. sp is 254.' },
     pieces: [
       {
-        note: 'subtract and add (1.7, 2.7) at 8 bits wrap: 0 − 1 is 255, 255 + 1 is 0.',
+        note: 'subtract and add (1.9, 2.7) at 8 bits wrap: 0 − 1 is 255, 255 + 1 is 0.',
         code: `// push2 / pop2: the stack at the top of memory, growing
 // down. sp is the address of the newest item.
 function push2(cpu, value) {

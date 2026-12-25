@@ -7,7 +7,7 @@ import { namesIn } from '../grapher-lab/modules.js'
 /** The file each stage writes into, in run order. */
 export const FILES = [
   ['stage-0', 'signals.js', 'Lamps, Morse, Braille, relays'],
-  ['stage-1', 'logic.js', 'Gates, adders, the ALU'],
+  ['stage-1', 'logic.js', 'Gates, numbers, text codes, adders'],
   ['stage-2', 'memory.js', 'Latches, registers, RAM'],
   ['stage-2b', 'cpu.js', 'The first processor'],
   ['stage-3', 'assembler.js', 'Text to machine words'],

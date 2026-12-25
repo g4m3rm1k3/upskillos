@@ -13,6 +13,7 @@ import RelayGateWidget from './RelayGate.jsx'
 import NandWidget from './Nand.jsx'
 import TableWidget from './Table.jsx'
 import BinaryWidget from './Binary.jsx'
+import HexWidget, { AsciiWidget } from './Hex.jsx'
 import AdderWidget from './Adder.jsx'
 import GlitchWidget from './Glitch.jsx'
 import { AluWidget, CounterWidget, CpuWidget, RamWidget } from './Processor.jsx'
@@ -53,6 +54,8 @@ export const WIDGETS = {
   nand: NandWidget,
   table: TableWidget,
   binary: BinaryWidget,
+  hex: HexWidget,
+  ascii: AsciiWidget,
   adder: AdderWidget,
   glitch: GlitchWidget,
   feedback: FeedbackWidget,

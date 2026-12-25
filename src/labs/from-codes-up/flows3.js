@@ -8,7 +8,7 @@ const nextCount = {
   title: 'nextCount(value, width, ctl)',
   width: 460, height: 330,
   blocks: {
-    plus: { kind: 'data', box: [110, 10, 240, 40], text: 'plusOne = value + 1\n(the adder, 1.7)' },
+    plus: { kind: 'data', box: [110, 10, 240, 40], text: 'plusOne = value + 1\n(the adder, 1.9)' },
     load: { kind: 'check', diamond: [230, 105, 110, 30], text: 'load mux:\nload live?' },
     data: { kind: 'data', box: [20, 150, 160, 36], text: 'loaded = data' },
     keep: { kind: 'data', box: [280, 150, 160, 36], text: 'loaded = plusOne' },

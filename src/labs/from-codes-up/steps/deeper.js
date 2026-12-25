@@ -1,6 +1,6 @@
 // Going deeper: eight lessons added by the depth audit (Phase 2, item 7). Each fills a gap the course had
 // been stepping over, inside the stage where it belongs, and comes after that stage's last lesson:
-//   1.9  transistors and CMOS: switches with no moving parts
+//   1.11  transistors and CMOS: switches with no moving parts
 //   2.9  the slowest path, and how fast the clock may tick
 //   4.7  state machines, and Turing's tape
 //   5.7  caches: near memory and far memory
@@ -12,7 +12,7 @@
 
 export const deeperLogic = [
   {
-    id: 'fcu-1-9-cmos', stage: 'Stage 1 · Logic', num: '1.9', minutes: 40,
+    id: 'fcu-1-9-cmos', stage: 'Stage 1 · Logic', num: '1.11', minutes: 40,
     title: 'Going deeper: switches with no moving parts',
     makes: 'Gates from two kinds of transistor switch, a test that finds shorts and floating outputs, and NOR built the same way',
     walk: [
@@ -113,17 +113,17 @@ export const deeperProcessor = [
     walk: [
       {"say": "How fast can the clock tick? Between two edges, a register's new value appears a little after the edge (the **clock-to-output** time), runs through the gates, and must reach the next register and settle. The next flip-flop also needs its input steady a little **before** the edge: the **setup** time.", "ask": {"kind": "number", "prompt": "Clock-to-output is 1 ns, the slowest path through the gates takes 6 ns, and setup is 1 ns. What is the shortest safe clock period, in ns?", "answer": 8, "hint": "Add the three.", "why": "1 + 6 + 1 = 8 ns. Tick any faster and some register captures a value that is still changing."}},
       {"say": "Each gate settles its own delay after the **last** of its inputs settles.", "ask": {"kind": "number", "prompt": "A gate with a delay of 2 has inputs that settle at times 3 and 5. When does its output settle?", "answer": 7, "hint": "Wait for the later input, then add the gate's delay.", "why": "The later input settles at 5, plus 2: 7."}},
-      {"say": "The ripple adder of 1.7 has a chain: carry 1 waits for carry 0, carry 2 for carry 1, and so on.", "ask": {"kind": "choice", "prompt": "Double the number of bits in a ripple adder. What happens to its longest chain?", "options": ["It doubles", "It stays the same", "It halves"], "answer": "It doubles", "hint": "Each new column adds one more carry to wait for.", "why": "Twice the columns, twice the carries in the chain, so it doubles and the clock must slow down."}},
+      {"say": "The ripple adder of 1.9 has a chain: carry 1 waits for carry 0, carry 2 for carry 1, and so on.", "ask": {"kind": "choice", "prompt": "Double the number of bits in a ripple adder. What happens to its longest chain?", "options": ["It doubles", "It stays the same", "It halves"], "answer": "It doubles", "hint": "Each new column adds one more carry to wait for.", "why": "Twice the columns, twice the carries in the chain, so it doubles and the clock must slow down."}},
       {"say": "Measured: a 4-bit ripple adder needs a clock period of 10, an 8-bit one 18.", "ask": {"kind": "number", "prompt": "What period does a 12-bit one need?", "answer": 26, "hint": "Each 4 extra bits added how much?", "why": "Each 4 bits add 8, so 18 + 8 = 26. That's why real adders don't ripple."}},
       {"say": "The slowest chain of gates between two registers is called the **critical path**, and it sets the clock speed: chip designers spend much of their effort shortening it. Below you work out when every gate settles, the shortest safe clock period, and which path is the critical one."},
     ],
     board: [
-      `1.8 showed that every gate takes time to answer. Between two clock edges, a register's new value leaves it a moment after the edge (the **clock-to-output** time), runs through gates, and must reach the next register **and settle** before the next edge. The flip-flop of 2.4 also needs its input steady a little **before** the edge, so its first latch can capture it: the **setup time**. (It must also stay steady a little after: the **hold time**.)
+      `1.10 showed that every gate takes time to answer. Between two clock edges, a register's new value leaves it a moment after the edge (the **clock-to-output** time), runs through gates, and must reach the next register **and settle** before the next edge. The flip-flop of 2.4 also needs its input steady a little **before** the edge, so its first latch can capture it: the **setup time**. (It must also stay steady a little after: the **hold time**.)
 
 So the clock period must be at least clock-to-output + the slowest gate's settling time + setup. Tick faster, and some register captures a value that hasn't finished changing.`,
       `Each gate settles its own delay after the **last** of its inputs settles. Work it out gate by gate: a gate fed by a register settles at clock-to-output + its delay; a gate fed by other gates settles at its delay + the latest of theirs.
 
-The ripple adder of 1.7 has a chain: carry 1 waits for carry 0, carry 2 for carry 1, and so on. Double the bits and the chain doubles, so the clock must slow down. That's why real adders don't ripple, and why the chain that sets the clock speed, the **critical path**, is what chip designers fight.`,
+The ripple adder of 1.9 has a chain: carry 1 waits for carry 0, carry 2 for carry 1, and so on. Double the bits and the chain doubles, so the clock must slow down. That's why real adders don't ripple, and why the chain that sets the clock speed, the **critical path**, is what chip designers fight.`,
     ],
     play: { widget: 'clockspeed', say: 'A ripple adder between two registers. Shorten the clock period and watch which sum bits are captured before they settle. The timeline shows when each gate settles.' },
     predict: { q: 'Each carry gate takes 2 ns, clock-to-output is 1 ns, setup is 1 ns. For a 4-bit ripple adder, what is the shortest clock period?', a: 'Carry 4 settles at 1 + 4 × 2 = 9 ns, and the top sum bit too. Add 1 ns of setup: 10 ns, a clock of 100 MHz. For 12 bits: 1 + 24 + 1 = 26 ns.' },

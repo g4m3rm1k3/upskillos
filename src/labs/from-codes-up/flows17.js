@@ -27,7 +27,7 @@ function chain(title, items) {
   return { title, width: 480, height: prevBottom + 10, blocks, edges }
 }
 
-// ── 1.9 cmosNand ──
+// ── 1.11 cmosNand ──
 
 const cmosNand = {
   ...chain('cmosNand(a, b)', [

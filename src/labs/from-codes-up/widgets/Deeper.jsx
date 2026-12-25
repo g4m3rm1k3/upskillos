@@ -12,7 +12,7 @@ const Bit = ({ label, value, onClick }) => <button type="button" className="fcu-
 
 const StepPanel = ({ steps, label }) => <div className="fcu-panel fcu-step-panel"><p className="fcu-step-say" aria-live="polite">{steps.frame?.say}</p><StepButtons steps={steps} label={label} /></div>
 
-// ── 1.9 CMOS ──
+// ── 1.11 CMOS ──
 
 const GATES = {
   nand: { up: { kind: 'parallel', inputs: ['a', 'b'] }, down: { kind: 'series', inputs: ['a', 'b'] } },
