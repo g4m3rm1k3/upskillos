@@ -534,3 +534,29 @@ table.fcu-hl { border-radius: 0; }
 .fcu-g0 { color: var(--data); } .fcu-g1 { color: var(--check); } .fcu-g2 { color: var(--done); }
 .fcu-g3 { color: var(--refuse); } .fcu-g4 { color: var(--accent); } .fcu-g5 { color: var(--app-text); }
 .fcu-stmt-now { background: color-mix(in srgb, var(--check) 18%, transparent); font-weight: 700; }
+
+/* Stage 5: speed widgets */
+.fcu-plot { width: 100%; max-width: 560px; display: block; }
+.fcu-axis { stroke: var(--app-line-strong); stroke-width: 1.5; }
+.fcu-series polyline { fill: none; stroke-width: 2.5; }
+.fcu-series.fcu-s0 polyline { stroke: var(--data); } .fcu-series.fcu-s0 circle { fill: var(--data); }
+.fcu-series.fcu-s1 polyline { stroke: var(--check); } .fcu-series.fcu-s1 circle { fill: var(--check); }
+.fcu-series-label { font: 600 12px Inter, sans-serif; }
+.fcu-series-label.fcu-s0 { fill: var(--data); } .fcu-series-label.fcu-s1 { fill: var(--check); }
+.fcu-cells { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 10px; }
+.fcu-cell { display: grid; justify-items: center; min-width: 30px; padding: 2px 3px; border-radius: 5px; border: 1px solid var(--app-line); background: var(--app-panel); opacity: .5; }
+.fcu-cell b { font: 600 13px var(--mono); }
+.fcu-cell small { font: 9.5px var(--mono); color: var(--app-muted); }
+.fcu-cell-range { opacity: 1; background: color-mix(in srgb, var(--data) 10%, var(--app-panel)); }
+.fcu-cell-done { opacity: .3; }
+.fcu-cell-now { opacity: 1; border-color: var(--check); outline: 2px solid var(--check); background: color-mix(in srgb, var(--check) 18%, var(--app-panel)); }
+.fcu-bars { width: 100%; max-width: 520px; display: block; }
+.fcu-bar rect { fill: color-mix(in srgb, var(--data) 45%, var(--app-panel)); }
+.fcu-bar-hot rect { fill: var(--check); }
+.fcu-gc-edge { stroke: var(--app-muted); stroke-width: 1.8; }
+.fcu-gc-head { fill: var(--app-muted); }
+.fcu-gc-cell circle { fill: var(--app-sunk); stroke: var(--app-line-strong); stroke-width: 2; }
+.fcu-gc-cell text { font: 700 15px var(--mono); fill: var(--app-text); }
+.fcu-gc-marked circle { fill: color-mix(in srgb, var(--done) 25%, var(--app-panel)); stroke: var(--done); }
+.fcu-gc-free circle { fill: color-mix(in srgb, var(--refuse) 18%, var(--app-panel)); stroke: var(--refuse); stroke-dasharray: 4 3; }
+.fcu-gc-cell.fcu-now circle { stroke: var(--check); stroke-width: 3.5; }

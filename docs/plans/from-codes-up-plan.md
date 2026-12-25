@@ -161,7 +161,7 @@ and the machine running it.
 As built: functions and lists were left out of Tally to keep each lesson one idea. They return in stage 5,
 where lists are needed to measure anything.
 
-### Stage 5: Speed (outline)
+### Stage 5: Speed (written, 5.1–5.6; the outline was)
 
 Question: why are some solutions vastly faster than others? Measure on the second machine first, where an
 instruction count is exact, then in JavaScript. 5.1 Counting instructions: runCpu2's steps as the cost; the
@@ -173,7 +173,20 @@ the counts plotted · 5.5 Hash tables: a table of 16 buckets, a hash function, c
 measured · 5.6 Memory that cleans itself: a free list, then mark-and-sweep garbage collection over a small heap,
 stepped. Gate: given a slow program, find and remove its n² part, and show the counts before and after.
 
-Later stages get lesson outlines when stage 5 is written.
+### Stage 6: Operating systems (outline)
+
+Question: how can many programs share one machine safely? Built on the second machine's state objects, so
+a "process" is literally a saved { pc, a, sp, mem } . 6.1 Two programs, one processor: save and restore the
+registers (a context switch), run each for a few instructions in turn: time slicing, stepped · 6.2 A
+scheduler: a ready queue, round robin with a time slice; measure waiting time; then priorities and
+starvation · 6.3 Interrupts: a timer that forces the switch, so a program that loops for ever can't keep the
+processor · 6.4 Protection: each process gets a base and a limit; every read2/write2 checks it; a stray
+STORE becomes a fault instead of wrecking another program · 6.5 System calls: a TRAP instruction that asks
+the kernel to do what a program may not (print, ask for memory), with the kernel's own code · 6.6 Files: a
+tiny file system over an array of blocks: a directory, a free map, open/read/write. Gate: run three
+programs, one malicious (it loops and writes outside its memory), and show the other two finish correctly.
+
+Later stages get lesson outlines when stage 6 is written.
 
 ## Status board
 
@@ -190,4 +203,5 @@ Later stages get lesson outlines when stage 5 is written.
 | Stage 3 · Assembly, 3.1–3.5 (tokens, one line, labels + two passes, disassembler + round trip, a program) | done 2026-12-24; `steps/stage4.js`, `flows4.js`, `widgets/Assembly.jsx` (assembler editor with listing, pass stepper, symbol table, and the CPU widget running the result); end-to-end pass on 3.2 and 3.5 |
 | Stage 3 · A bigger machine, 3.6–3.10 (12-bit machine + dispatch table, one assembler for two machines, LOADX/STOREX, JNEG + largest-of-list gate, stack + CALL/RET) | done 2026-12-24; `steps/stage5.js`, `flows5.js`, `widgets/Machine2.jsx`; programs leave answers at label `out` (outOf), the stack grows down from 255; end-to-end pass on 3.6 and 3.10 |
 | Stage 4 · Languages, 4.1–4.6 (scanner, recursive-descent parser, evaluator, statements + interpreter, compiler, while/if compiled and checked against the interpreter) | done 2026-12-24; the language is called Tally; `steps/stage6.js`, `flows6.js`, `widgets/Language.jsx` (character view, tree view, statement stepper, compiler with colour-matched assembly, machine run, interpreter-vs-machine table); end-to-end pass on 4.1 and 4.6 |
-| Stage 5 · Speed | next: outline in the Stage 5 section, then build |
+| Stage 5 · Speed, 5.1–5.6 (instruction counts and doubling ratios, linear vs binary search, insertion vs merge sort, hash tables, mark-and-sweep GC, gate: remove an n²) | done 2026-12-24; `steps/stage7.js`, `flows7.js` (one loop-chart layout helper), `widgets/Speed.jsx` (cost plots from the learner's counters, search cells, sort bars, buckets, heap graph); end-to-end pass on 5.1 and 5.6. Lists in Tally were not built: costs are counted in JavaScript after 5.1 |
+| Stage 6 · Operating systems | next: outline in the Stage 6 section, then build |

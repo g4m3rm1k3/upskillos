@@ -63,7 +63,7 @@ export default function FromCodesUp() {
           <span className={progress[s.id] ? 'fcu-status fcu-complete' : 'fcu-status'}>{progress[s.id] ? '✓' : s.num}</span><span>{s.title}</span>
         </button></li>)}</ol>
       </details>)}
-        <p className="fcu-coming">Next: <strong>Stage 5 · Speed</strong>. Count every instruction a program runs, and find out why some ways are thousands of times faster.</p>
+        <p className="fcu-coming">Next: <strong>Stage 6 · Operating systems</strong>. Several programs sharing your one processor and memory, without wrecking each other.</p>
       </nav>
     </aside>
     <main className="fcu-main">
