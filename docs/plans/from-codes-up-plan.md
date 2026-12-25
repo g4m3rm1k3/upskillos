@@ -366,3 +366,25 @@ costs about 166 more than merge, and the lesson says so.
 | Keyboard and focus pass | done 2026-12-25: every lesson (all 98) tabbed through in a browser, light for 0–48 and dark for 49–97; every focused control in the lab has a visible focus ring and an accessible name, and Esc leaves the editor for the Run the checks button. A lesson was completed by keyboard alone (Tab into codes.js, type, Ctrl+Enter: "Every check passes"), and the 11.3 deadlock was driven to its cycle by keyboard. Fixed: the ring on filled primary buttons was the button's own colour, now the text colour |
 | Read-through for clarity | done: 40 terse check messages rewritten to say what is wanted and why; a failing check now shows "You gave X; the check wants Y". A scan of every bolded term against earlier lessons found only plain-English uses or forward references that name their lesson. |
 | Owner review | next: the owner works through the course; fix what they report |
+
+## Phase 2: one machine the learner owns
+
+The 14 stages are built. Phase 2 deepens and connects them instead of adding stages. It comes from an outside review (2026-12-25). Each claim was checked against the code before it was listed.
+
+Checked and done:
+- **Widgets fell back to the lab's code.** An earlier lesson's widget compared the whole file with the copy saved when the lesson passed, so adding any later function sent it back to the lab's code. Now any version of codes.js that passes the lesson's checks in the sandbox is trusted (commit 465e40999).
+
+Order of work. Each item is built with the same rules as the stages: build it, show it working, then name it; nothing is copied.
+
+| # | Item | What it is | Status |
+|---|---|---|---|
+| 1 | Files, not one file | The finished codes.js is 3,572 lines and 332 functions. Split it into one file per stage folder (signals/, logic/, hardware/, language/, os/, …) using Grapher Lab's multi-file `prepare`. Keep one name space, so the no-clash check still holds. Add go-to-definition, find usages, export/import of the whole project, and a "run every earlier check" button. Migrate an existing codes.js by cutting it at the lesson boundaries. | next |
+| 2 | Follow `5 + 3` down | One trace view: source → tokens → tree → generated code → machine words → fetch/decode/execute → ALU → full adder → gates → relays, with a breadcrumb and step back. Every layer runs the learner's own functions where they have passed, and it opens the existing widget for that layer. | |
+| 3 | My Computer | A persistent page that boots the learner's machine: their CPU, assembler, compiler and kernel, with a console, registers, memory and a parts list showing which parts are theirs and which are the lab's. It is the home for items 2 and 5. | |
+| 4 | Break it, fix it | One fault per stage, planted in the learner's own machine ("2 + 3 works, 7 + 1 gives 0"), with probes, breakpoints and expected-versus-actual. Fixed by finding the fault, not by replacing the part. | |
+| 5 | Synchronised views | Where a lesson has more than one picture of the same thing (adder: switches, schematic, truth table, JS, timing), changing one updates all the others. Start with the full adder, the latch and the datapath. | |
+| 6 | Maths behind this machine | A short section where a lesson already needs the maths, e.g. how many wires select 1 of 256 cells, worked by experiment before the logarithm is named. | |
+| 7 | Depth audit | Compare the review's topic list (CMOS, setup/hold, IEEE 754, interrupts, virtual memory, FSMs/Turing machines, entropy/error correction, graphics) with what is actually built, then deepen the thin ones inside existing stages. | |
+| 8 | Practice and mastery | Generated practice (fresh numbers, circuits, traces), blank-page rebuilds, and optimisation challenges (fewer gates, fewer cycles). | |
+
+Not adopted as written: a whole new set of stage projects. Most stages already end in a gate project. The capstone "graphing calculator in your own language on your own computer" becomes part of item 3.
