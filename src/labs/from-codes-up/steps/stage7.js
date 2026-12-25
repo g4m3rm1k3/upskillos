@@ -10,6 +10,13 @@ export const stage7 = [
     id: 'fcu-5-1-measure', stage: STAGE, num: '5.1', minutes: 30,
     title: 'Measuring the cost of a program',
     makes: 'A measurement of how a compiled program\'s instruction count grows with its input',
+    walk: [
+      {"say": "\"Fast\" means nothing until it's measured. On your machine the measure is exact: every instruction takes the same clock ticks, so the number of instructions run **is** the time.", "ask": {"kind": "choice", "prompt": "Why count instructions instead of timing with a stopwatch?", "options": ["The count is the same every run; a stopwatch changes with whatever else the computer is doing", "Stopwatches can't measure programs"], "answer": "The count is the same every run; a stopwatch changes with whatever else the computer is doing", "hint": "Would two runs of the same program give the same stopwatch time?", "why": "The instruction count depends only on the program and its input, so it can be compared fairly."}},
+      {"say": "One number at one size says little. What matters is **how the cost grows**. The trick: double n and divide the new cost by the old one.", "ask": {"kind": "number", "prompt": "A program costs 20 at n = 1, 40 at n = 2 and 80 at n = 4. What is each ratio?", "answer": 2, "hint": "40 ÷ 20, and 80 ÷ 40.", "why": "Both are 2: doubling n doubles the cost. That is **linear** growth."}},
+      {"say": "Another program costs 16 at n = 4, 64 at n = 8 and 256 at n = 16.", "ask": {"kind": "number", "prompt": "What is each doubling ratio?", "answer": 4, "hint": "64 ÷ 16.", "why": "4: doubling n quadruples the cost. It grows with n × n: **quadratic**. At n = 1000 that is a million; at n = 1,000,000 a million million."}},
+      {"say": "A ratio close to 1 means the cost barely grows, like a cost that goes with the number of digits of n: **logarithmic**. Measured ratios are rarely exact. The sum 1 + … + n compiled from Tally gives 1.97, 1.98, 1.99.", "ask": {"kind": "choice", "prompt": "Why are those ratios slightly under 2?", "options": ["A few instructions before and after the loop don't grow, and matter less as n grows", "The measurement is wrong", "The machine speeds up"], "answer": "A few instructions before and after the loop don't grow, and matter less as n grows", "hint": "Which part of the cost doesn't depend on n?", "why": "The setup and the HALT cost the same at every n, so they pull the ratio below 2, less and less as the loop dominates."}},
+      {"say": "Below you measure a compiled program at several sizes and compute its doubling ratios."},
+    ],
     board: [
       `"Fast" means nothing until it's measured. On your machine the measure is exact: \`runCpu2\` already counts every instruction run. Each one takes the same clock ticks, so the count **is** the time, in units of one instruction.
 
@@ -77,6 +84,13 @@ function ratios(rows) {
     id: 'fcu-5-2-search', stage: STAGE, num: '5.2', minutes: 35,
     title: 'Searching: every item, or half each time',
     makes: 'Linear and binary search, each counting the items it looks at',
+    walk: [
+      {"say": "To find a number in a list, look at each item until you find it: **linear search**.", "ask": {"kind": "number", "prompt": "In the worst case, how many looks does linear search need in a list of 1024?", "answer": 1024, "hint": "The target might be last, or missing.", "why": "1024: every item. The cost grows with n."}},
+      {"say": "If the list is **sorted**, there is a better way. Look at the middle. If the target is bigger, it can only be in the right half; if smaller, the left half. One look throws away half the list. Then do it again on the half that's left.", "ask": {"kind": "number", "prompt": "How many halvings take 1024 down to 1?", "answer": 10, "hint": "1024, 512, 256, …", "why": "1024 → 512 → 256 → 128 → 64 → 32 → 16 → 8 → 4 → 2 → 1: 10 halvings. Plus a final look, about 11 looks instead of 1024."}},
+      {"say": "That is **binary search**: about log₂ n looks.", "ask": {"kind": "number", "prompt": "About how many looks does binary search need in a sorted list of a million?", "answer": 20, "hint": "2²⁰ is about a million.", "why": "About 20, against a million for linear search."}},
+      {"say": "Binary search is far faster, but it leans on one thing about the list.", "ask": {"kind": "choice", "prompt": "Why can't binary search work on an unsorted list?", "options": ["Comparing with the middle tells you nothing about which half the target is in", "It would be too slow", "It can"], "answer": "Comparing with the middle tells you nothing about which half the target is in", "hint": "Without order, could a bigger number be on the left?", "why": "Throwing half away only works if everything bigger is on one side. So the list must be sorted first, and sorting costs something too: the next lesson."}},
+      {"say": "Below you write both searches, each counting its looks in an object the caller reads afterwards: measuring an algorithm without a stopwatch."},
+    ],
     board: [
       `To find a number in a list, look at each item until you find it: **linear search**. In a list of a million, a million looks in the worst case. The cost grows with n.
 
@@ -160,6 +174,13 @@ function binarySearch(list, target, count) {
     id: 'fcu-5-3-sort', stage: STAGE, num: '5.3', minutes: 45,
     title: 'Sorting: n² or n log n',
     makes: 'Insertion sort and merge sort, with their comparisons counted and compared',
+    walk: [
+      {"say": "**Insertion sort** is how many people sort cards: take each item and slide it left past every bigger one. A list in reverse order is the worst case: item k slides past all k items before it.", "ask": {"kind": "number", "prompt": "Reverse-sorting a list of 64 this way: 0 + 1 + 2 + … + 63 comparisons. How many is that?", "answer": 2016, "hint": "64 × 63 ÷ 2.", "why": "64 × 63 ÷ 2 = 2016, about n² ÷ 2. Double the list and the work goes up four times."}},
+      {"say": "**Merge sort** does it differently. Split the list in half, sort each half (the same function on a smaller list), then **merge**: two sorted lists become one by repeatedly taking the smaller of their two front items.", "ask": {"kind": "choice", "prompt": "Merge [1, 4, 9] and [2, 3, 10]. What comes out?", "options": ["[1, 2, 3, 4, 9, 10]", "[1, 4, 9, 2, 3, 10]", "[1, 2, 4, 3, 9, 10]"], "answer": "[1, 2, 3, 4, 9, 10]", "hint": "Compare 1 and 2, take 1; compare 4 and 2, take 2; …", "why": "Each step takes the smaller front item, so the result is sorted, with at most one comparison per item placed."}},
+      {"say": "How many levels of halving does merge sort have?", "ask": {"kind": "number", "prompt": "A list of 1024 is halved again and again until the pieces are 1 long. How many levels is that?", "answer": 10, "hint": "Same as binary search's halvings.", "why": "log₂ 1024 = 10 levels."}},
+      {"say": "At each level, all n items are merged once.", "ask": {"kind": "number", "prompt": "So about how many comparisons does merge sort need for 1024 items (n × levels)?", "answer": 10240, "hint": "1024 × 10.", "why": "About 10,000, against insertion sort's half a million for the same list. That is **n log n** against **n²**."}},
+      {"say": "Merge sort is recursive, like evaluate in 4.3: it sorts nothing itself until the pieces are 1 long, and all the work happens in the merges on the way back up. Below you write merge, merge sort and insertion sort, and count their comparisons."},
+    ],
     board: [
       `**Insertion sort** is how many people sort cards: take each item and slide it left past every bigger one. A list in reverse order is the worst case: item k slides past all k before it, so about n²/2 comparisons. Double the list, four times the work.
 
@@ -263,6 +284,12 @@ function merge(a, b, count) {
     id: 'fcu-5-4-hash', stage: STAGE, num: '5.4', minutes: 40,
     title: 'Hash tables: compute where it is',
     makes: 'A hash table with buckets, and a count of how few looks a lookup takes',
+    walk: [
+      {"say": "Even binary search takes 20 looks in a million. Memory is fast at one thing: going straight to word k (2.6). So what if you could **compute** where a key belongs?", "ask": {"kind": "choice", "prompt": "To jump straight to a key's place, what do you need?", "options": ["A way to turn the key into a number", "A sorted list", "A bigger memory"], "answer": "A way to turn the key into a number", "hint": "Memory is reached by number.", "why": "Turn the key into a number and go to that place. That is a **hash function**."}},
+      {"say": "Our hash: start at 0, and for each character multiply by 31 and add the character's code, keeping the remainder after dividing by the table size.", "ask": {"kind": "choice", "prompt": "Why multiply by 31 before adding each character?", "options": ["So the order matters: \"ab\" and \"ba\" land in different places", "To make the number bigger", "No reason"], "answer": "So the order matters: \"ab\" and \"ba\" land in different places", "hint": "Without the multiply, the hash would just add the codes.", "why": "Plain adding gives \"ab\" and \"ba\" the same sum. Multiplying first weights each character by its position."}},
+      {"say": "The table is a list of **buckets**. Put stores the key in bucket hash(key); get computes the same hash and looks only there. Two keys can land in the same bucket, a **collision**, so each bucket is a short list.", "ask": {"kind": "number", "prompt": "1000 keys spread evenly over 2003 buckets. About how many keys does a bucket hold?", "answer": 0.5, "hint": "1000 ÷ 2003.", "why": "About half a key per bucket, so a lookup takes one or two looks, however many keys there are, as long as the table grows with the data."}},
+      {"say": "The table size matters: with a size like 1024 (a power of two) the remainder keeps only the low bits of the mix, and keys pile up. A prime size like 2003 spreads them evenly. This is how JavaScript objects, Python dictionaries and database indexes find things. Below you write the hash, put and get, and measure the looks."},
+    ],
     board: [
       `Memory is fast at one thing: going straight to word k (lesson 2.6). So turn the **key** into a number and go there. A **hash function** mixes a key's characters into a number from 0 to size − 1: start at 0, and for each character multiply by 31 and add its code, keeping the remainder. Multiplying first makes the order count, so "ab" and "ba" land in different places.
 
@@ -337,6 +364,12 @@ function get(table, key, count) {
     id: 'fcu-5-5-gc', stage: STAGE, num: '5.5', minutes: 40,
     title: 'Memory that cleans itself: mark and sweep',
     makes: 'A garbage collector that finds unreachable cells and frees them',
+    walk: [
+      {"say": "A program's data is a web of **cells** that point at each other: a list cell at the next one, an object at its fields. The program reaches cells only through its **roots**: its variables and its stack.", "ask": {"kind": "choice", "prompt": "A cell that no chain of pointers from any root reaches. Can the program ever use it again?", "options": ["No: it's garbage, and its memory can be reused", "Yes, if it searches memory"], "answer": "No: it's garbage, and its memory can be reused", "hint": "How does a program get to any cell?", "why": "Every use starts from a root and follows pointers. Unreachable means unusable: **garbage**."}},
+      {"say": "**Mark and sweep** finds garbage in two passes. **Mark**: start at each root and follow every pointer, marking each cell reached. **Sweep**: free every unmarked cell. Cells: 0 points at 1; 1 points at nothing; 2 points at nothing. The root is cell 0.", "ask": {"kind": "number", "prompt": "Which cell is freed?", "answer": 2, "hint": "Mark from 0: which cells are reached?", "why": "0 and 1 are marked; nothing reaches 2, so it is freed."}},
+      {"say": "A simpler idea: count how many pointers point at each cell, and free it when the count reaches 0.", "ask": {"kind": "choice", "prompt": "Cells 3 and 4 point at each other, and nothing else reaches them. What does counting do?", "options": ["Never frees them: each keeps the other's count at 1", "Frees both"], "answer": "Never frees them: each keeps the other's count at 1", "hint": "What is each one's count?", "why": "Each is pointed at once, by the other, so neither count reaches 0. Mark and sweep frees the pair, because marking starts from the roots, not from the cells."}},
+      {"say": "Marking must not go round a loop for ever: a cell already marked isn't followed again. JavaScript, Python and Java collect garbage this way, which is why you never free memory by hand in them. Below you write mark and collect."},
+    ],
     board: [
       `A program's data is a web of **cells** that point at each other: a list cell points at the next, an object at its fields. The program can only reach cells through its **roots**: its variables and its stack (3.10). A cell that no chain of pointers from a root reaches can never be used again. It's **garbage**, and its memory can be reused.
 
@@ -409,6 +442,12 @@ function collect(heap) {
     id: 'fcu-5-6-gate', stage: STAGE, num: '5.6', minutes: 35,
     title: 'Gate: find the n² and remove it',
     makes: 'A duplicate finder rewritten from n² comparisons to about n looks, with the counts to prove it',
+    walk: [
+      {"say": "Here is a program that checks whether a list has any value twice: it compares every item with every later item, a loop inside a loop.", "ask": {"kind": "number", "prompt": "For 1000 items with no repeats, how many comparisons is that? (1000 × 999 ÷ 2)", "answer": 499500, "hint": "1000 × 999 ÷ 2.", "why": "499,500, half a million. For 100,000 items it would be five thousand million."}},
+      {"say": "The inner loop's job is to answer one question: \"have I seen this value before?\"", "ask": {"kind": "choice", "prompt": "Which structure from this stage answers that in a few looks?", "options": ["A hash table", "Binary search on the unsorted list", "Merge sort"], "answer": "A hash table", "hint": "5.4.", "why": "A hash table answers \"is this key here?\" in a handful of looks. Go through the list once: look each item up; if it's there, that's a repeat; if not, put it in."}},
+      {"say": "Measure before and after.", "ask": {"kind": "choice", "prompt": "With the hash table, double the list. Roughly what happens to the looks?", "options": ["They about double", "They quadruple", "They stay the same"], "answer": "They about double", "hint": "One pass, a few looks per item.", "why": "A few looks per item, once each: linear. Doubling the list doubles the work, instead of quadrupling it."}},
+      {"say": "That is this stage's skill: find the part that grows fastest, ask what question it answers, and answer it with a better structure. Then measure, because a claim of speed without counts is a guess. Below you write the fast version and prove it with counts."},
+    ],
     board: [
       `Here is a program that checks whether a list has any value twice. It compares every item with every later item: a loop inside a loop. For a list of n with no repeats, that's n(n − 1)/2 comparisons. For 1000 items, half a million; for 100,000, five billion.
 
