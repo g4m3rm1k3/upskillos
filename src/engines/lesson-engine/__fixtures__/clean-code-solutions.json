@@ -1,0 +1,26 @@
+{
+  "level-0.md": {
+    "Challenge: readability_audit": "const LARGE_ORDER_THRESHOLD = 100\nconst LARGE_ORDER_DISCOUNT = 0.1\n\nfunction discountedLargeOrders(orderTotals) {\n  return orderTotals\n    .filter((total) => total > LARGE_ORDER_THRESHOLD)\n    .map((total) => Math.round(total * (1 - LARGE_ORDER_DISCOUNT) * 100) / 100)\n}\n",
+    "Challenge: name_the_condition": "const ALLOWED_COUNTRIES = ['UK', 'IE']\n\nfunction isAdult(user) {\n  return user.age >= 18\n}\n\nfunction isInAllowedCountry(user) {\n  return ALLOWED_COUNTRIES.includes(user.country)\n}\n\nfunction isInGoodStanding(user) {\n  return !user.banned && Boolean(user.verifiedAt)\n}\n\nfunction canPlaceBet(user) {\n  return isAdult(user) && isInAllowedCountry(user) && isInGoodStanding(user)\n}\n"
+  },
+  "level-1.md": {
+    "Challenge: rename_for_clarity": "const CACHE_TTL_MS = 24 * 60 * 60 * 1000\n\nfunction isFresh(entry, now) {\n  return now - entry.storedAt < CACHE_TTL_MS\n}\n",
+    "Challenge: no_flag_arguments": "function toDollars(cents) {\n  return (cents / 100).toFixed(2)\n}\n\nfunction formatPriceForDisplay(cents) {\n  return '$' + toDollars(cents)\n}\n\nfunction formatPriceForCsv(cents) {\n  return toDollars(cents)\n}\n"
+  },
+  "level-2.md": {
+    "Challenge: decompose_function": "function round2(n) {\n  return Math.round(n * 100) / 100\n}\n\nfunction calculateSubtotal(items) {\n  return items.reduce((sum, item) => sum + item.price * item.quantity, 0)\n}\n\nfunction calculateDiscount(subtotal, coupon) {\n  return coupon === 'SAVE10' ? round2(subtotal * 0.1) : 0\n}\n\nfunction calculateTax(taxableAmount) {\n  return taxableAmount * 0.08\n}\n\nfunction calculateOrderSummary(order) {\n  const subtotal = calculateSubtotal(order.items)\n  const discount = calculateDiscount(subtotal, order.coupon)\n  const tax = calculateTax(subtotal - discount)\n  return {\n    subtotal: round2(subtotal),\n    discount: round2(discount),\n    tax: round2(tax),\n    total: round2(subtotal - discount + tax),\n  }\n}\n",
+    "Challenge: honest_functions": "function displayName(user) {\n  if (user.firstName && user.lastName) return `${user.firstName} ${user.lastName}`\n  return user.username\n}\n\nfunction markSeen(user, now) {\n  return { ...user, lastSeen: now }\n}\n"
+  },
+  "level-3.md": {
+    "Challenge: comment_audit": "const MS_PER_DAY = 24 * 60 * 60 * 1000\n\nfunction utcMidnight(date) {\n  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())\n}\n\nfunction calendarDaysBetween(a, b) {\n  return Math.round((utcMidnight(b) - utcMidnight(a)) / MS_PER_DAY)\n}\n",
+    "Challenge: constants_over_comments": "const BASE_DELAY_MS = 500\nconst MAX_DELAY_MS = 30 * 1000\n\nfunction retryDelay(attempt) {\n  return Math.min(MAX_DELAY_MS, BASE_DELAY_MS * 2 ** attempt)\n}\n"
+  },
+  "level-4.md": {
+    "Challenge: restructure_function": "function round2(n) {\n  return Math.round(n * 100) / 100\n}\n\nfunction applyPromoCode(cart, promoCode, currentDate) {\n  if (!cart) return { error: 'Cart is required' }\n  if (!promoCode) return { error: 'Promo code is required' }\n  if (promoCode.expiresAt < currentDate) return { error: 'Promo code expired' }\n  if (cart.total < promoCode.minimumOrder) return { error: 'Order total too low' }\n\n  return {\n    discount: round2(cart.total * promoCode.discountRate),\n    newTotal: round2(cart.total * (1 - promoCode.discountRate)),\n  }\n}\n",
+    "Challenge: flatten_with_guards": "function shippingLabel(order) {\n  if (!order) return 'No order'\n  if (!order.address) return 'Missing address'\n  if (order.items.length === 0) return 'Nothing to ship'\n\n  return `${order.address.name}, ${order.address.city} (${order.items.length} items)`\n}\n"
+  },
+  "level-5.md": {
+    "Challenge: refactor_report": "const LOYALTY_THRESHOLD = 100\nconst LOYALTY_RATE = 0.15\nconst LISTED_STATUSES = ['active', 'featured']\n\nconst round2 = (n) => Math.round(n * 100) / 100\n\nfunction isListable(product) {\n  return product.category != null && product.price > 0 && LISTED_STATUSES.includes(product.status)\n}\n\nfunction uniqueById(products) {\n  const seen = new Set()\n  return products.filter((p) => !seen.has(p.id) && seen.add(p.id))\n}\n\nfunction withLoyaltyPrice(product, applyLoyaltyDiscount) {\n  const discounted = applyLoyaltyDiscount && product.price >= LOYALTY_THRESHOLD\n  const price = discounted ? product.price * (1 - LOYALTY_RATE) : product.price\n  return { id: product.id, name: product.name, price: round2(price), category: product.category, discounted }\n}\n\nfunction buildProductReport(products, options = {}) {\n  const applyLoyaltyDiscount = options.applyLoyaltyDiscount ?? false\n  return uniqueById(products.filter(isListable))\n    .map((p) => withLoyaltyPrice(p, applyLoyaltyDiscount))\n    .sort((a, b) => a.price - b.price)\n}\n",
+    "Challenge: pipeline_refactor": "function invoiceTotals(lines) {\n  const totals = lines\n    .filter((line) => !line.voided)\n    .reduce((acc, line) => ({ ...acc, [line.invoice]: (acc[line.invoice] ?? 0) + line.amount }), {})\n  return Object.fromEntries(\n    Object.entries(totals)\n      .filter(([, total]) => total !== 0)\n      .map(([invoice, total]) => [invoice, Math.round(total * 100) / 100]),\n  )\n}\n"
+  }
+}

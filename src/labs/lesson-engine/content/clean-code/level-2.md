@@ -73,6 +73,8 @@ async function registerUser(userData) {
 }
 ```
 
+**What this shows:**
+
 ```text
 THE BENEFITS OF ONE RESPONSIBILITY:
   → registerUser() is a clear sequence of three named steps — readable as documentation
@@ -135,6 +137,20 @@ async function processOrder(order) {
   await markOrderCompleted(order)
   await notifyCustomer(order.customer, `Your order is complete: ${formatItemList(order.items)}`)
 }
+```
+
+```check
+How do you tell that a function has more than one responsibility?
+- [x] Describing it needs "and": it loads the order **and** applies discounts **and** sends the email :: Each "and" is a candidate for its own function.
+- [ ] It's longer than ten lines :: Length is a hint, not the rule.
+- [ ] It has more than one parameter :: Parameters don't measure responsibilities.
+```
+
+```check
+"One level of abstraction per function" means:
+- [ ] Every function must be one line :: It's about mixing levels, not length.
+- [x] A function shouldn't mix high-level steps (`chargeCustomer(order)`) with low-level details (string padding, index arithmetic) :: Read top to bottom, each function should tell one story at one zoom level.
+- [ ] Functions can only call functions at the same level :: They call lower levels; they just don't do the lower-level work inline.
 ```
 
 ## Function length
@@ -201,6 +217,14 @@ function appendPlaceholder(list) {
 
 Break a large function into smaller single-responsibility functions.
 
+```hint
+Write the three helpers first; each is one expression.
+---
+`calculateOrderSummary` should then read as four steps: subtotal, discount, tax, total.
+---
+Round once, at the end, with a small `round2` helper.
+```
+
 ```challenge
 function calculateOrderSummary(order) {
   // This function does too many things. Implement it by decomposing into helpers:
@@ -240,15 +264,94 @@ const order = {
 }
 
 const subtotal = calculateSubtotal(order.items)
-assert subtotal === 81.00   // (10*3) + (25.5*2)
+assert subtotal === 81.00
 
 const discount = calculateDiscount(subtotal, 'SAVE10')
 assert discount === 8.10 && calculateDiscount(subtotal, null) === 0
 
 const tax = calculateTax(subtotal - discount)
-assert Math.abs(tax - 5.83) < 0.01   // (81 - 8.1) * 0.08 = 5.832
+assert Math.abs(tax - 5.83) < 0.01
 
 const summary = calculateOrderSummary(order)
 assert summary.subtotal === 81.00 && summary.discount === 8.10
 assert Math.abs(summary.tax - 5.83) < 0.01 && Math.abs(summary.total - (81.00 - 8.10 + 5.832)) < 0.01
+assert /calculateSubtotal\(/.test(calculateOrderSummary.toString()) && /calculateDiscount\(/.test(calculateOrderSummary.toString()) && /calculateTax\(/.test(calculateOrderSummary.toString())
+```
+
+```solution
+function round2(n) {
+  return Math.round(n * 100) / 100
+}
+
+function calculateSubtotal(items) {
+  return items.reduce((sum, item) => sum + item.price * item.quantity, 0)
+}
+
+function calculateDiscount(subtotal, coupon) {
+  return coupon === 'SAVE10' ? round2(subtotal * 0.1) : 0
+}
+
+function calculateTax(taxableAmount) {
+  return taxableAmount * 0.08
+}
+
+function calculateOrderSummary(order) {
+  const subtotal = calculateSubtotal(order.items)
+  const discount = calculateDiscount(subtotal, order.coupon)
+  const tax = calculateTax(subtotal - discount)
+  return {
+    subtotal: round2(subtotal),
+    discount: round2(discount),
+    tax: round2(tax),
+    total: round2(subtotal - discount + tax),
+  }
+}
+```
+
+
+## Challenge: honest_functions
+
+`getDisplayName(user)` sounds like a read, but it also stamps `user.lastSeen`. That's a dishonest function: a caller who just wants a name changes data.
+
+Split it:
+
+- `displayName(user)`: pure; returns `'First Last'`, or the `username` when either name is missing;
+- `markSeen(user, now)`: returns a **new** user with `lastSeen: now`, leaving the given user unchanged.
+
+The tests check what your code does, and read its source (`fn.toString()`) for the structure this lesson is about.
+
+```hint
+`displayName` touches nothing: `user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.username`.
+---
+`markSeen` returns `{ ...user, lastSeen: now }`.
+---
+Take the time as a parameter instead of calling `Date.now()` inside: it keeps the function honest and testable.
+```
+
+```challenge javascript
+function getDisplayName(user) {
+  user.lastSeen = Date.now()
+  if (user.firstName && user.lastName) return `${user.firstName} ${user.lastName}`
+  return user.username
+}
+```
+
+```test
+const ada = { username: 'ada99', firstName: 'Ada', lastName: 'Lovelace' }
+assert displayName(ada) === 'Ada Lovelace' && ada.lastSeen === undefined
+assert displayName({ username: 'bo', firstName: 'Bo' }) === 'bo' && displayName({ username: 'cy', lastName: 'X' }) === 'cy'
+const seen = markSeen(ada, 1700000000000)
+assert seen.lastSeen === 1700000000000 && seen.username === 'ada99' && ada.lastSeen === undefined && seen !== ada
+assert !/Date\.now/.test(markSeen.toString()) && displayName.length === 1
+```
+
+```solution
+function displayName(user) {
+  if (user.firstName && user.lastName) return `${user.firstName} ${user.lastName}`
+  return user.username
+}
+
+function markSeen(user, now) {
+  return { ...user, lastSeen: now }
+}
 ```
