@@ -50,6 +50,13 @@ Hello, DOM
 
 **CS lens:** `textContent` sets a raw text node — no HTML parsing, no XSS risk. The browser treats the assigned string as literal characters, never as markup. `<script>alert(1)</script>` assigned via `textContent` appears as visible text, not as executable code. This is why `textContent` is always preferred over `innerHTML` when you are inserting data that came from a user or an external API.
 
+```check
+After `el.textContent = "<b>Hi</b>"`, what does the page show?
+- [ ] **Hi** in bold :: That is what `innerHTML` would do. `textContent` never reads its value as markup.
+- [x] The characters `<b>Hi</b>`, tags and all :: `textContent` makes one text node, so the angle brackets are shown as ordinary characters.
+- [ ] Nothing, because the tags are removed :: Nothing is removed. Every character of the string is shown.
+```
+
 ## innerHTML — Markup In and Out
 
 `element.innerHTML` — reads the element's content including all HTML markup. Writing to it causes the browser to **parse the string as HTML** and replace all child nodes with the resulting element tree.
@@ -69,7 +76,7 @@ Hello, DOM
 ```javascript
 const card = document.querySelector("#card")
 
-console.log(card.innerHTML)
+console.log(card.innerHTML.trim())
 
 card.innerHTML = `
   <h2 style="color: #2563eb;">New Title</h2>
@@ -80,14 +87,17 @@ card.innerHTML = `
 console.log(card.querySelector("strong").textContent)
 ```
 
-```text
-(the original HTML markup)
+```output
+<h2>Original title</h2>
+  <p>Original paragraph.</p>
 JavaScript
 ```
 
+`card.innerHTML` reads back the markup exactly as it sits inside `#card`, line breaks and indentation included; `.trim()` removes only the line breaks at the very start and end.
+
 `card.innerHTML = ...` — replaces all children with the parsed result of the template literal string. The browser parses the string as HTML, creates element nodes, and inserts them. `card.querySelector("strong")` then works because those nodes are now in the DOM.
 
-**SE lens:** Never assign `innerHTML` from untrusted sources (user input, API responses, URL parameters). If user input contains `<script>`, `innerHTML` will execute it — this is a **Cross-Site Scripting (XSS)** vulnerability. Use `textContent` for user-supplied text. Use `innerHTML` only for developer-authored markup.
+**SE lens:** Never assign `innerHTML` from untrusted sources (user input, API responses, URL parameters). If user input contains markup such as `<img src=x onerror="stealCookies()">`, `innerHTML` builds that element and its `onerror` code runs. That is a **Cross-Site Scripting (XSS)** vulnerability. (A `<script>` tag inserted through `innerHTML` does not run, but attributes like `onerror` do, so that is no protection.) Use `textContent` for user-supplied text. Use `innerHTML` only for developer-authored markup.
 
 ## getAttribute and setAttribute
 
@@ -181,6 +191,14 @@ Write a function `swapContent(idA, idB)` that swaps the `textContent` of two ele
 
 The swap must be symmetric: the text that was in `idA` ends up in `idB` and vice versa. Store one value in a temporary variable before overwriting.
 
+```hint
+Find both elements first: `const a = document.getElementById(idA)`, and the same for `b`.
+---
+If you write `a.textContent = b.textContent` first, `a`'s old text is gone. Save it before that: `const saved = a.textContent`.
+---
+Then `a.textContent = b.textContent` and `b.textContent = saved`.
+```
+
 ```challenge
 function swapContent(idA, idB) {
   // TODO
@@ -195,4 +213,35 @@ assert document.querySelector("#b").textContent === "Alpha"
 swapContent("a", "b")
 assert document.querySelector("#a").textContent === "Alpha"
 assert document.querySelector("#b").textContent === "Beta"
+```
+
+## Challenge: safe_greeting
+
+`showGreeting(id, name)` puts `Hello, NAME!` into the element with that id. The `name` comes from a form the visitor fills in, and the starting code below uses `innerHTML`. A visitor who types `<img src=x onerror=alert(1)>` as their name gets that markup built into the page.
+
+Fix it so that whatever the visitor typed is shown as plain text, exactly as typed.
+
+```hint
+The bug is the property, not the text: `innerHTML` turns the string into elements.
+---
+`textContent` puts the string in as characters, so `<img ...>` appears as text and no element is made.
+---
+`` document.getElementById(id).textContent = `Hello, ${name}!` ``
+```
+
+```challenge
+function showGreeting(id, name) {
+  document.getElementById(id).innerHTML = `Hello, ${name}!`
+}
+```
+
+```test
+document.body.innerHTML = '<p id="greeting"></p>'
+showGreeting("greeting", "Ada")
+assert document.getElementById("greeting").textContent === "Hello, Ada!"
+showGreeting("greeting", "<img src=x>")
+assert document.getElementById("greeting").textContent === "Hello, <img src=x>!"
+assert document.querySelector("#greeting img") === null
+showGreeting("greeting", "<b>Bo</b>")
+assert document.querySelector("#greeting b") === null
 ```

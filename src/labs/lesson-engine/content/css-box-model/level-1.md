@@ -56,6 +56,13 @@ Now add `box-sizing: border-box` to `.col` and both columns fit perfectly regard
 
 You say `50%`, the element is exactly `50%`. Padding and border are subtracted from the content area — they do not add to the outside.
 
+```check
+A box has `box-sizing: border-box; width: 100px; padding: 60px`. How wide is it?
+- [ ] 100px :: The padding alone is 120px, more than the width. The content can't be narrower than zero.
+- [x] 120px :: The content area shrinks to 0, and the box can't get smaller than its padding and border: 60 + 60.
+- [ ] 220px :: That is what `content-box` would give. `border-box` takes the padding from inside, as far as it can.
+```
+
 ## The universal reset
 
 Every modern project starts with this. Try removing `box-sizing: border-box` from the rule below and see the layout shift.
@@ -90,15 +97,25 @@ Every modern project starts with this. Try removing `box-sizing: border-box` fro
 
 ## Challenge: border-box
 
-Apply `box-sizing: border-box` to `#box` so its total rendered width stays at `300px` despite padding and border.
+The box must be `300px` wide in total, padding and border included:
 
-1. Set `box-sizing` to `border-box`
-2. Set `width` to `300px`
-3. Set `padding` to `30px`
-4. Set `border` to `5px solid rgb(16, 185, 129)`
+1. `box-sizing: border-box`
+2. `width: 300px`
+3. `30px` of padding
+4. a border `5px solid rgb(16, 185, 129)`
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+With `border-box`, `width` is the outside of the border: padding and border are taken from the inside.
+---
+So the content area is 300 − 2×30 − 2×5 = 230px, and you never have to work that out.
+---
+All four declarations go in `#box { ... }`.
+```
 
 ```html
-<div id="box">Fixed Width</div>
+<div id="box" data-check="box">Fixed Width</div>
 ```
 
 ```challenge
@@ -107,11 +124,69 @@ Apply `box-sizing: border-box` to `#box` so its total rendered width stays at `3
 }
 ```
 
-```test
-var box = document.querySelector('#box')
-var s = getComputedStyle(box)
-assert s.boxSizing === 'border-box'
-assert s.width === '300px'
-assert s.paddingTop === '30px'
-assert s.borderTopWidth === '5px'
+```solution
+#box {
+  box-sizing: border-box;
+  width: 300px;
+  padding: 30px;
+  border: 5px solid rgb(16, 185, 129);
+}
+```
+
+```test page
+widths: 1024
+props: box-sizing padding-top border-top-width border-top-color
+```
+
+## Challenge: two_columns
+
+The two columns are each `width: 50%` with padding and a border, so together they are wider than the row, and the second one drops below the first.
+
+Fix it the way most projects do, with one rule at the top of the stylesheet that makes every element (and its `::before` and `::after`) use `border-box`. Don't change the `.col` rule.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Two 50% columns add up to 100%, but in `content-box` the padding and border are added on top of each.
+---
+The universal reset: `*, *::before, *::after { box-sizing: border-box; }`.
+---
+Put it above the `.col` rule. The column widths then include their padding and border, and both fit in one row.
+```
+
+```html
+<div class="row" style="overflow:hidden;">
+  <div class="col" data-check="left column">Left</div>
+  <div class="col" data-check="right column">Right</div>
+</div>
+```
+
+```challenge
+.col {
+  float: left;
+  width: 50%;
+  padding: 20px;
+  border: 2px solid #94a3b8;
+}
+```
+
+```solution
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.col {
+  float: left;
+  width: 50%;
+  padding: 20px;
+  border: 2px solid #94a3b8;
+}
+```
+
+```test page
+widths: 375 1024
+props: box-sizing
+require: *
 ```

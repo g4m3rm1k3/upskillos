@@ -131,6 +131,13 @@ body { background: #0f172a; padding: 24px; font-family: Georgia, serif; }
 .mag-meta span { color: #64748b; font-size: 12px; font-style: normal; }
 ```
 
+```check
+A grid is `300px` wide with `grid-template-columns: 2fr 1fr` and no gap. How wide is the first column?
+- [ ] 150px :: `2fr 1fr` is three shares, not two halves.
+- [x] 200px :: Three shares of 100px: the first column takes two of them.
+- [ ] 2px :: `fr` is a share of the free space, not a pixel unit.
+```
+
 ## Pattern 3 — Photo mosaic with spanning
 
 A magazine-style photo grid where certain images are larger. Explicit placement makes this effortless.
@@ -222,18 +229,27 @@ button { background: #6366f1; color: white; border: none; padding: 10px 20px; bo
 
 ## Challenge: magazine_grid
 
-Build a two-column magazine layout.
+Build the two-column magazine layout:
 
-1. `.layout` — `display: grid`, `grid-template-columns: 2fr 1fr`, `gap: 20px`
-2. `#hero` — `grid-column: 1 / -1` (full width)
-3. `#body` — stays in column 1
-4. `#sidebar` — stays in column 2
+1. `.layout`: a grid with columns in a `2 : 1` ratio and `20px` gaps
+2. `#hero`: across both columns
+3. `#body` and `#sidebar` then fall into the two columns of the next row by themselves
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`grid-template-columns: 2fr 1fr` gives the first column twice the share.
+---
+`#hero { grid-column: 1 / -1; }` spans from the first line to the last.
+---
+The other two items are placed automatically, one per column.
+```
 
 ```html
-<div class="layout" style="background:#1e293b;padding:16px;border-radius:10px;max-width:600px;">
-  <div id="hero" style="background:#1e1b4b;height:100px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#818cf8;font-family:system-ui;font-weight:700;">Hero Image</div>
-  <div id="body" style="background:#0f172a;padding:16px;border-radius:8px;color:#94a3b8;font-family:system-ui;font-size:14px;">Article body content goes here.</div>
-  <div id="sidebar" style="background:#0f172a;padding:16px;border-radius:8px;color:#64748b;font-family:system-ui;font-size:13px;">Sidebar content.</div>
+<div class="layout" style="background:#1e293b;padding:16px;border-radius:10px;max-width:600px;" data-check="layout">
+  <div id="hero" style="background:#1e1b4b;height:100px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#818cf8;font-family:system-ui;font-weight:700;" data-check="hero">Hero Image</div>
+  <div id="body" style="background:#0f172a;padding:16px;border-radius:8px;color:#94a3b8;font-family:system-ui;font-size:14px;" data-check="body">Article body content goes here.</div>
+  <div id="sidebar" style="background:#0f172a;padding:16px;border-radius:8px;color:#64748b;font-family:system-ui;font-size:13px;" data-check="sidebar">Sidebar content.</div>
 </div>
 ```
 
@@ -247,12 +263,67 @@ Build a two-column magazine layout.
 }
 ```
 
-```test
-var layout = getComputedStyle(document.querySelector('.layout'))
-var hero = getComputedStyle(document.querySelector('#hero'))
-assert layout.display === 'grid'
-var cols = layout.gridTemplateColumns.split(' ')
-assert cols.length === 2
-assert hero.gridColumnStart === '1'
-assert hero.gridColumnEnd === '-1' || hero.gridColumnEnd === '3'
+```solution
+.layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+
+#hero {
+  grid-column: 1 / -1;
+}
+```
+
+```test page
+widths: 1024
+props: display
+```
+
+## Challenge: aligned_form
+
+The settings form's labels and fields should line up in two columns: the labels' column as wide as the longest label, the fields taking the rest. `8px` between rows, `12px` between label and field, and each label centred vertically against its field.
+
+The HTML is just label, input, label, input…, with no wrappers.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`grid-template-columns: max-content 1fr` sizes the first column to its widest label.
+---
+The labels and inputs fill the cells in order: label in column 1, input in column 2, next row.
+---
+`.form { display: grid; grid-template-columns: max-content 1fr; gap: 8px 12px; align-items: center; }`
+```
+
+```html
+<form class="form" style="width:420px;" data-check="form">
+  <label for="n" data-check="name label">Name</label><input id="n" data-check="name field">
+  <label for="e" data-check="email label">Email address</label><input id="e" data-check="email field">
+  <label for="t" data-check="tz label">Time zone</label><input id="t" data-check="tz field">
+</form>
+```
+
+```challenge
+.form input {
+  padding: 6px;
+}
+```
+
+```solution
+.form {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.form input {
+  padding: 6px;
+}
+```
+
+```test page
+widths: 1024
+props: display
 ```

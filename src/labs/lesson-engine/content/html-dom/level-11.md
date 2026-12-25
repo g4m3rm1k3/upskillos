@@ -166,6 +166,13 @@ The pattern — one state object, one render function, re-render on every change
 
 The cost is performance: rebuilding DOM on every change is wasteful for large lists. React's virtual DOM, Vue's reactive system, and Svelte's compiled updates are all optimisations of this exact pattern — they avoid rebuilding elements that have not changed. But the mental model is the same.
 
+```check
+`render()` rebuilds the list with `replaceChildren`. You saved `const first = list.querySelector("li")` before a click, and the click re-rendered. What is `first` now?
+- [ ] The new first item :: A variable holds one element object. Re-rendering creates new elements; it doesn't update your variable.
+- [x] The old element, no longer on the page :: `replaceChildren` removed it. Changing it changes nothing visible, so query the page again after each render.
+- [ ] `null` :: The variable still holds the old element. It just isn't in the document any more.
+```
+
 ## Challenge: make_toggle_list
 
 Write a function `makeToggleList(containerId, items)` that:
@@ -174,6 +181,14 @@ Write a function `makeToggleList(containerId, items)` that:
 3. Clicking a `<li>` toggles its `"active"` class using the state-driven pattern: update a state array of which indices are active, then re-render
 
 The state must be an array of booleans (one per item). Clicking `<li>` at index `i` toggles `state[i]` and calls render again.
+
+```hint
+Make the state once: `const state = items.map(() => false)`. Then write `function render() { ... }` and call it once at the end.
+---
+In `render`, rebuild the whole `<ul>`: for each item at index `i`, create an `<li>`, add the class `"active"` when `state[i]` is true, and give it a click listener.
+---
+The listener changes the state, not the element: `state[i] = !state[i]`, then `render()`. Put the new `<ul>` in with `container.replaceChildren(ul)` so the old one goes.
+```
 
 ```challenge
 function makeToggleList(containerId, items) {
@@ -193,4 +208,45 @@ lis()[0].click()
 assert lis()[0].classList.contains("active") === false
 lis()[2].click()
 assert lis()[2].classList.contains("active") === true
+```
+
+## Challenge: counter_app
+
+Write `makeCounterApp(containerId)`, a small state-driven app. The state is one object, `{ count: 0 }`. A `render()` function rebuilds the container from the state:
+
+```text
+<p class="count">0</p>
+<button class="inc">+</button>
+<button class="reset">Reset</button>
+```
+
+Clicking **+** adds one to `state.count`, and **Reset** sets it back to `0`. Both then call `render()`. No listener changes the text directly: the page always comes from the state.
+
+```hint
+`const state = { count: 0 }` and `const container = document.getElementById(containerId)`, then `function render() { ... }`, and call `render()` once at the end.
+---
+In `render`, create the three elements, set the paragraph's `textContent` to `String(state.count)`, and add a click listener to each button that changes `state.count` and then calls `render()`.
+---
+Finish `render` with `container.replaceChildren(p, inc, reset)`, so each render replaces the old elements instead of adding more.
+```
+
+```challenge
+function makeCounterApp(containerId) {
+  // TODO: state, render(), and two buttons that change the state then render
+}
+```
+
+```test
+document.body.innerHTML = '<div id="app"></div>'
+makeCounterApp("app")
+const count = () => document.querySelector("#app .count").textContent
+assert count() === "0"
+document.querySelector("#app .inc").click()
+document.querySelector("#app .inc").click()
+assert count() === "2"
+document.querySelector("#app .reset").click()
+assert count() === "0"
+document.querySelector("#app .inc").click()
+assert count() === "1"
+assert document.querySelectorAll("#app button").length === 2
 ```

@@ -43,7 +43,7 @@ class Program
 }
 ```
 
-```text
+```output
 int: 42
 string: hello
 double: 3.14
@@ -84,7 +84,7 @@ class Program
 }
 ```
 
-```text
+```output
 Rex is a Labrador
 Generic is an animal
 ```
@@ -114,7 +114,7 @@ class Program
 }
 ```
 
-```text
+```output
 3, 4
 ```
 
@@ -141,7 +141,7 @@ class Program
 }
 ```
 
-```text
+```output
 3
 3
 ```

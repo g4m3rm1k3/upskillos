@@ -5,6 +5,7 @@
 // Replace this file to target a different execution environment.
 
 import type { ExecutionResult, Lang, OutputLine } from './types'
+import { runJSInFrame, usesPage } from './frameRunner'
 
 // Lazy imports so the engine doesn't load heavy runtimes (Pyodide) until first run
 async function getRunner() {
@@ -190,7 +191,8 @@ export async function executeCode(code: string, lang: Lang): Promise<ExecutionRe
       })
       if (result?.error) err(result.error)
     } else if (norm === 'javascript' || norm === 'js') {
-      const r = await runner.runJSInline(code)
+      // Code that works on a page gets a page of its own, so it can't rebuild the app's (frameRunner.ts).
+      const r = usesPage(code) && typeof document !== 'undefined' ? await runJSInFrame(code) : await runner.runJSInline(code)
       if (r.output && r.output !== '(no output)') out(r.output)
       if (r.error) err(r.error)
     } else if (norm === 'typescript' || norm === 'ts') {

@@ -119,6 +119,13 @@ The shimmer is a gradient moving left-to-right on a dark background — `backgro
 
 **CS lens:** The shimmer technique uses `background-size: 200% 100%` to make the gradient wider than the element, then animates `background-position` to move the gradient. The bright stripe sweeps across because the gradient is 200% wide and the animation moves it 400% (from -200% to 200%). This is a common pattern for any "scanning" or "sweeping" visual effect.
 
+```check
+Why does a skeleton screen feel faster than a blank page with a spinner?
+- [ ] It loads the data sooner :: The data arrives at the same time either way.
+- [x] It shows the shape of what is coming, so the page doesn't jump when the content arrives :: The reader sees where things will be, and the layout stays put.
+- [ ] Browsers render gradients faster :: Speed of drawing isn't the reason.
+```
+
 ## Toast / notification slide-in
 
 A notification that appears from the corner, stays for a moment, then fades out.
@@ -171,16 +178,28 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 ## Challenge: skeleton_shimmer
 
-Build a skeleton card with the shimmer animation.
+The skeleton lines already have their gradient. Make the highlight sweep across them:
 
-1. `@keyframes shimmer` — animate `background-position` from `-200% 0` to `200% 0`
-2. `.sk-line` — gradient + `background-size: 200% 100%` + `animation: shimmer 1.5s ease infinite`
+1. `@keyframes shimmer`: `background-position` from `-200% 0` to `200% 0`
+2. `.sk-line`: the gradient twice as wide as the line (`background-size: 200% 100%`), and `shimmer` running for `1.5s`, `ease`, forever
+
+The grader samples where the highlight is at the start and halfway through.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+The gradient has to be wider than the line, or moving it shows nothing: `background-size: 200% 100%`.
+---
+`@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }`
+---
+`animation: shimmer 1.5s ease infinite;`
+```
 
 ```html
-<div class="skeleton">
-  <div class="sk-line sk-title" id="skt"></div>
-  <div class="sk-line sk-body1" id="skb1"></div>
-  <div class="sk-line sk-body2" id="skb2"></div>
+<div class="skeleton" data-check="skeleton">
+  <div class="sk-line sk-title" id="skt" data-check="title line"></div>
+  <div class="sk-line sk-body1" id="skb1" data-check="line 1"></div>
+  <div class="sk-line sk-body2" id="skb2" data-check="line 2"></div>
 </div>
 ```
 
@@ -196,7 +215,8 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 .sk-line {
   border-radius: 4px;
   height: 14px;
-  /* add gradient background, background-size, and animation */
+  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  /* add background-size and animation */
 }
 
 .sk-title { width: 60%; }
@@ -204,13 +224,86 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 .sk-body2 { width: 80%; }
 ```
 
-```test
-var lines = document.querySelectorAll('.sk-line')
-assert lines.length >= 3
-var style = getComputedStyle(lines[0])
-assert style.animationName === 'shimmer'
-var rules = Array.from(document.styleSheets[0].cssRules)
-var hasKeyframe = rules.some(r => r.constructor.name === 'CSSKeyframesRule')
-assert hasKeyframe
-assert parseFloat(style.height) >= 10
+```solution
+body { background: #0f172a; padding: 24px; font-family: system-ui; }
+
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+.skeleton { background: #1e293b; padding: 20px; border-radius: 10px; display: flex; flex-direction: column; gap: 10px; }
+
+.sk-line {
+  border-radius: 4px;
+  height: 14px;
+  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease infinite;
+}
+
+.sk-title { width: 60%; }
+.sk-body1 { width: 100%; }
+.sk-body2 { width: 80%; }
+```
+
+```test page
+widths: 1024
+props: background-size animation-name animation-duration animation-iteration-count background-position@0% background-position@50%
+```
+
+## Challenge: toast_slide_in
+
+The toast slides in from the right when it appears: it starts moved right by its own width plus a bit (`translateX(120%)`) and transparent, and ends in place and opaque. Name the animation `slide-in`; it takes `300ms` with `ease-out` and keeps its first frame until it starts (`both`).
+
+The grader samples the start and the middle of the slide.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Only the starting frame needs writing: with no `to`, the animation ends at the element's own style.
+---
+`@keyframes slide-in { from { transform: translateX(120%); opacity: 0; } }`
+---
+`.toast { animation: slide-in 300ms ease-out both; }`
+```
+
+```html
+<div class="toast" role="status" data-check="toast">Saved</div>
+```
+
+```challenge
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  background: #1e293b;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-family: system-ui;
+}
+```
+
+```solution
+@keyframes slide-in {
+  from { transform: translateX(120%); opacity: 0; }
+}
+
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  background: #1e293b;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-family: system-ui;
+  animation: slide-in 300ms ease-out both;
+}
+```
+
+```test page
+widths: 1024
+props: animation-name animation-duration animation-fill-mode transform@0% opacity@0% transform@50%
 ```

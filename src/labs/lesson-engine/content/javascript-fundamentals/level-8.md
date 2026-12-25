@@ -55,7 +55,7 @@ const promise = delay(100)
 console.log("Promise created:", promise)
 ```
 
-```text
+```output
 Promise created: Promise { <pending> }
 ```
 
@@ -77,7 +77,7 @@ async function main() {
 main()
 ```
 
-```text
+```output
 Hello from a promise
 This runs after the promise resolves
 ```
@@ -108,11 +108,18 @@ async function main() {
 main()
 ```
 
-```text
+```output
 Total: 30
 ```
 
 Each `await` pauses until that promise resolves. The function reads sequentially from top to bottom, even though the actual work is asynchronous. This is why `async/await` exists — the alternative (chaining `.then()` calls) becomes hard to read with more than two steps.
+
+```check
+`fetchAndProcess` is an `async` function that returns `30`. What does `console.log(fetchAndProcess())` print, without `await`?
+- [ ] `30` :: An `async` function always hands back a Promise. You get the 30 only by awaiting it.
+- [x] A Promise, such as `Promise { <pending> }` :: Calling an `async` function returns a Promise straight away. The value inside comes later, through `await`.
+- [ ] `undefined` :: It does return something: a Promise that will hold 30.
+```
 
 ## Error Handling with try/catch
 
@@ -144,7 +151,7 @@ async function main() {
 main()
 ```
 
-```text
+```output
 Operation succeeded
 Caught: Operation failed
 ```
@@ -171,7 +178,7 @@ async function main() {
 main()
 ```
 
-```text
+```output
 [ 'first', 'second', 'third' ]
 ```
 
@@ -186,6 +193,14 @@ Write an async function `retry(asyncOperation, maxAttempts)` that calls `asyncOp
 `asyncOperation` is a function that returns a Promise. It may resolve or reject. Call it with no arguments.
 
 Use a `for` loop from `1` to `maxAttempts`. Use `try/catch` inside the loop to catch rejections. On the last attempt, do not catch the error — let it propagate.
+
+```hint
+Inside the loop, the line that might fail is `return await asyncOperation()`. If it succeeds, the `return` ends the whole function with the result.
+---
+Wrap that line in `try { ... } catch (error) { ... }`. In the `catch`, remember the error (`lastError = error`) and let the loop go round again.
+---
+After the loop, every attempt has failed, so `throw lastError`. Declare `let lastError` before the loop so it is still visible there.
+```
 
 ```challenge
 async function retry(asyncOperation, maxAttempts) {
@@ -206,4 +221,40 @@ let threw = false
 const alwaysFails = () => Promise.reject(new Error("always fails"))
 try { await retry(alwaysFails, 2) } catch (e) { threw = true }
 assert threw
+```
+
+## Challenge: total_price
+
+`getPrice(id)` returns a Promise of one product's price; think of it as a slow request to a server. Write `async function totalPrice(ids, getPrice)` that gets the price of every id in the array and returns the sum.
+
+The requests don't depend on each other, so start them all at once with `Promise.all` instead of awaiting them one by one.
+
+`await totalPrice([1, 2, 3], id => Promise.resolve(id * 10))` → `60`
+
+```hint
+`ids.map(id => getPrice(id))` gives an array of Promises, all started at once.
+---
+`await Promise.all(thatArray)` waits for all of them and gives an array of prices, in the same order as the ids.
+---
+Sum that array with `reduce((sum, price) => sum + price, 0)` and return it. With no ids, `Promise.all([])` gives `[]`, and the sum is `0`.
+```
+
+```challenge
+async function totalPrice(ids, getPrice) {
+  // TODO: get every price at once with Promise.all, then add them up
+}
+```
+
+```test
+const tenEach = id => Promise.resolve(id * 10)
+const sumOfThree = await totalPrice([1, 2, 3], tenEach)
+assert sumOfThree === 60
+const sumOfNone = await totalPrice([], tenEach)
+assert sumOfNone === 0
+let started = 0
+const slow = id => { started = started + 1; return new Promise(resolve => setTimeout(() => resolve(id), 5)) }
+const pending = totalPrice([1, 2, 3, 4], slow)
+assert started === 4
+const sumOfSlow = await pending
+assert sumOfSlow === 10
 ```

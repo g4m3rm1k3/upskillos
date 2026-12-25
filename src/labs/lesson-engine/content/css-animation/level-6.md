@@ -144,21 +144,41 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 **Congratulations — CSS Animation complete!** You've covered transitions, transform, keyframes, easing, micro-animations, animation patterns, and performance and accessibility. The CSS curriculum continues with TypeScript Fundamentals.
 
+```check
+Which two properties can the browser animate without laying out or repainting the page?
+- [ ] `width` and `height` :: Changing size moves everything around it: a new layout on every frame.
+- [x] `transform` and `opacity` :: The compositor moves and fades the element's already-drawn layer.
+- [ ] `top` and `left` :: These are layout properties too.
+```
+
 ## Challenge: reduced_motion
 
-Add a prefers-reduced-motion media query that disables animation.
+The box spins forever, which some readers find distracting or even sickening. They can ask their system for less motion.
 
-1. `.box` — `animation: spin 1s linear infinite`
-2. `@media (prefers-reduced-motion: reduce)` — `.box { animation: none }`
+1. `.box`: `spin`, `1s`, `linear`, forever
+2. for readers who prefer reduced motion: no animation at all
+
+The grader compares the page twice: as most readers see it, and as a reader who asked for reduced motion sees it.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`@media (prefers-reduced-motion: reduce) { ... }` applies only for those readers.
+---
+Inside it: `.box { animation: none; }`
+---
+Keep the normal animation outside the query, so everyone else still gets it.
+```
 
 ```html
 <div class="box-wrap">
-  <div class="box" id="spin-box">⚡</div>
+  <div class="box" id="spin-box" data-check="box">⚡</div>
 </div>
 ```
 
 ```challenge
 body { background: #0f172a; padding: 40px; font-family: system-ui; display: flex; align-items: center; justify-content: center; min-height: 200px; }
+
 .box-wrap { display: flex; align-items: center; justify-content: center; }
 
 @keyframes spin {
@@ -179,14 +199,99 @@ body { background: #0f172a; padding: 40px; font-family: system-ui; display: flex
 /* add prefers-reduced-motion query */
 ```
 
-```test
-var box = getComputedStyle(document.querySelector('.box'))
-assert box.animationName === 'spin'
-var rules = Array.from(document.styleSheets[0].cssRules)
-var hasKeyframe = rules.some(r => r.constructor.name === 'CSSKeyframesRule')
-assert hasKeyframe
-var hasMedia = rules.some(r => r.constructor.name === 'CSSMediaRule' && (r.conditionText || '').includes('reduced-motion'))
-assert hasMedia
-var mediaRule = rules.find(r => r.constructor.name === 'CSSMediaRule' && (r.conditionText || '').includes('reduced-motion'))
-assert Array.from(mediaRule.cssRules || []).length > 0
+```solution
+body { background: #0f172a; padding: 40px; font-family: system-ui; display: flex; align-items: center; justify-content: center; min-height: 200px; }
+
+.box-wrap { display: flex; align-items: center; justify-content: center; }
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.box {
+  background: #6366f1;
+  color: white;
+  width: 60px; height: 60px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  animation: spin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    animation: none;
+  }
+}
+```
+
+```test page
+widths: 1024
+props: animation-name animation-duration animation-iteration-count
+motion: reduce
+```
+
+## Challenge: keep_the_fade
+
+Each card fades in and rises `16px` (`rise`, `500ms`, `ease-out`, `both`). For readers who prefer reduced motion, keep the fade but drop the movement: give them a `fade` animation that only changes opacity, with the same timing.
+
+The grader samples the first frame as most readers see it, and as a reduced-motion reader sees it.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Reduced motion doesn't have to mean no animation: fades don't move anything across the screen.
+---
+`@keyframes fade { from { opacity: 0; } }`
+---
+`@media (prefers-reduced-motion: reduce) { .card { animation-name: fade; } }`
+```
+
+```html
+<div class="card" data-check="card">Lesson 3: Easing</div>
+```
+
+```challenge
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+.card {
+  background: #e0e7ff;
+  padding: 16px;
+  border-radius: 10px;
+  font-family: system-ui;
+  animation: rise 500ms ease-out both;
+}
+```
+
+```solution
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+.card {
+  background: #e0e7ff;
+  padding: 16px;
+  border-radius: 10px;
+  font-family: system-ui;
+  animation: rise 500ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation-name: fade;
+  }
+}
+```
+
+```test page
+widths: 1024
+props: animation-duration opacity@0% transform@0%
+motion: reduce
 ```

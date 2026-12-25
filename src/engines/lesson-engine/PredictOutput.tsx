@@ -6,6 +6,7 @@
 // course test (courseChallenges.desktop.test.ts) proves the shown output is what the code prints.
 import { useState } from 'react'
 import { CodeBlockPre } from '../../components/math/CodeBlock.jsx'
+import { HintLadder, QuickCheck } from './LessonBlocks'
 
 const tidy = (text: string) => text.replace(/\r\n/g, '\n').split('\n').map(l => l.trimEnd()).join('\n').trim()
 
@@ -48,6 +49,10 @@ export default function PredictOutput({ text }: { text: string }) {
 // fence an ordinary code block.
 export function LessonPre({ children }: { children?: any }) {
   const code = Array.isArray(children) ? children[0] : children
-  if (/\blanguage-output\b/.test(code?.props?.className ?? '')) return <PredictOutput text={String(code.props.children ?? '')} />
+  const cls = code?.props?.className ?? ''
+  const body = String(code?.props?.children ?? '')
+  if (/\blanguage-output\b/.test(cls)) return <PredictOutput text={body} />
+  if (/\blanguage-hint\b/.test(cls)) return <HintLadder text={body} />
+  if (/\blanguage-check\b/.test(cls)) return <QuickCheck text={body} />
   return <CodeBlockPre>{children}</CodeBlockPre>
 }

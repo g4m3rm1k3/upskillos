@@ -43,6 +43,13 @@ addBtn.addEventListener("click", () => {
 `item.textContent = ...` — sets the text on the detached node. This is safe to do before insertion.
 `list.appendChild(item)` — moves the node from detached to inside `#list`, as the last child. The moment this line runs, the item appears on the page.
 
+```check
+`const li = document.createElement("li")` and `li.textContent = "New"` have run, and nothing else. Where is the new item?
+- [ ] At the end of the first list on the page :: `createElement` never places anything. The element has no parent yet.
+- [x] Nowhere on the page; it exists only in memory :: A created element is detached until something like `appendChild` or `append` puts it into the tree.
+- [ ] At the end of `<body>` :: Nothing is inserted automatically, not even into `<body>`.
+```
+
 **Open the Tree tab and click Add item.** The tree does not update automatically (it shows the initial HTML snapshot), but the DOM tab renders the live result after each run.
 
 **CS lens:** The DOM tree is a linked list of nodes. `appendChild` updates three pointers: the new node's `parentNode`, the previous last child's `nextSibling`, and the parent's `lastChild`. These pointer updates are O(1) regardless of how many children already exist. Creating then inserting is always cheaper than serialising HTML and assigning `innerHTML`, because `innerHTML` parses the whole string, tears out the old subtree, and replaces it.
@@ -173,6 +180,14 @@ Write a function `buildList(containerId, items)` that creates a `<ul>` element c
 
 Each `<li>` should have `textContent` equal to the corresponding item string. The `<ul>` must not exist in the HTML before `buildList` runs — create it entirely with `createElement`.
 
+```hint
+Make the list first: `const ul = document.createElement("ul")`.
+---
+For each string, make an `<li>`, set its `textContent`, and add it to the list: `for (const text of items) { ... ul.append(li) }`.
+---
+Finally put the finished list into the page: `document.getElementById(containerId).append(ul)`.
+```
+
 ```challenge
 function buildList(containerId, items) {
   // TODO
@@ -188,4 +203,42 @@ assert ul.children.length === 3
 assert ul.children[0].textContent === "Alpha"
 assert ul.children[2].textContent === "Gamma"
 assert ul.tagName === "UL"
+```
+
+## Challenge: render_cards
+
+Write `renderCards(containerId, cards)`. `cards` is an array of objects like `{ title: "Ada", body: "First programmer" }`. For each one, add this to the container:
+
+```text
+<div class="card">
+  <h4>title</h4>
+  <p>body</p>
+</div>
+```
+
+Build each card with `createElement`, the way `makeCard` does above. The titles and bodies are data, so set them with `textContent`: a title such as `<b>Bold</b>` must appear as those characters, not as bold text.
+
+```hint
+Write the card-making part as its own small function, like `makeCard`: create the `div`, give it `className = "card"`, create the `h4` and `p`, set their `textContent`, and `append` them to the div.
+---
+Then loop: `for (const card of cards) { container.append(makeCard(card.title, card.body)) }`, with `container` found by `document.getElementById(containerId)`.
+---
+Check the order: inside each card the `<h4>` comes before the `<p>`, and the cards appear in the order of the array.
+```
+
+```challenge
+function renderCards(containerId, cards) {
+  // TODO: one div.card per object, with an h4 and a p inside
+}
+```
+
+```test
+document.body.innerHTML = '<section id="people"></section>'
+renderCards("people", [{ title: "Ada", body: "First programmer" }, { title: "Grace", body: "Compiler pioneer" }])
+assert document.querySelectorAll("#people .card").length === 2
+assert document.querySelector("#people .card h4").textContent === "Ada"
+assert document.querySelectorAll("#people .card p")[1].textContent === "Compiler pioneer"
+renderCards("people", [{ title: "<b>Bold</b>", body: "x" }])
+assert document.querySelectorAll("#people .card")[2].querySelector("h4").textContent === "<b>Bold</b>"
+assert document.querySelector("#people b") === null
 ```

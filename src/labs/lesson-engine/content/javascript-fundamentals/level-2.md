@@ -26,7 +26,7 @@ function computeCircle(radius) {
 console.log(computeCircle(5))
 ```
 
-```text
+```output
 78.53975
 ```
 
@@ -55,7 +55,7 @@ console.log(header())
 console.log(footer())
 ```
 
-```text
+```output
 OpenCalc — Learn to Code
 © OpenCalc
 ```
@@ -87,7 +87,7 @@ console.log(scale(3))
 console.log(scale(7))
 ```
 
-```text
+```output
 30
 70
 ```
@@ -110,7 +110,7 @@ showLabel()
 console.log(label)
 ```
 
-```text
+```output
 local
 global
 ```
@@ -118,6 +118,13 @@ global
 Inside `showLabel`, `label` refers to the local `"local"`. Outside, it refers to the global `"global"`. The global is not changed — just hidden from inside the function.
 
 **CS lens:** Shadowing works because scope lookup stops at the first match. The runtime does not scan all scopes and then decide — it stops as soon as it finds the name. This is a property of lexical scoping: names resolve based on where the code is written, not how it is called.
+
+```check
+A global `const level = 1`, and `function raise() { const level = 5; return level + 1 }`. What does `console.log(raise(), level)` print?
+- [x] `6 1` :: Inside `raise`, the local `level` (5) shadows the global, so it returns 6. The global `level` was never touched and is still 1.
+- [ ] `6 5` :: The local `level` disappears when `raise` returns. Outside, the name means the global again.
+- [ ] `2 1` :: Lookup stops at the first match, and the local `level` is found before the global one.
+```
 
 ## Block Scope
 
@@ -143,7 +150,7 @@ console.log(categorise(75))
 console.log(categorise(60))
 ```
 
-```text
+```output
 A
 B
 C
@@ -169,7 +176,7 @@ function sumSquares(x, y) {
 console.log(sumSquares(3, 4))
 ```
 
-```text
+```output
 25
 ```
 
@@ -200,6 +207,14 @@ Write a function `describeRange(minimum, maximum)` that returns a string describ
 
 The span is `maximum - minimum`. Use a template literal. The format is exactly: `"Range: ${minimum} to ${maximum}, span: ${span}"`.
 
+```hint
+Work out the span first and keep it in a variable: `const span = maximum - minimum`.
+---
+A template literal uses backticks, and `${...}` puts a value inside it: `` `span: ${span}` ``.
+---
+Return the whole string; don't `console.log` it. The tests check the value the function gives back.
+```
+
 ```challenge
 function describeRange(minimum, maximum) {
   // TODO
@@ -212,4 +227,39 @@ assert describeRange(0, 100) === "Range: 0 to 100, span: 100"
 assert describeRange(5, 5) === "Range: 5 to 5, span: 0"
 assert describeRange(-10, 10) === "Range: -10 to 10, span: 20"
 assert typeof describeRange(0, 1) === "string"
+```
+
+## Challenge: block_scope_bug
+
+`describeTemp(celsius)` should return `"hot"` from 25° up, `"mild"` from 10° up to 25°, and `"cold"` below 10°. Every call throws `ReferenceError: label is not defined`.
+
+Run the tests to see the error, then fix the function so that `label` still exists on the `return` line. Block Scope above has the rule.
+
+```hint
+Each `const label` lives only inside the `{ }` of its own branch. By the `return` line, all three are gone.
+---
+Declare the name once, before the `if`, with `let label`. Inside the branches, assign to it without `const`.
+---
+Another fix: `return "hot"` inside each branch, so no variable has to outlive its block.
+```
+
+```challenge
+function describeTemp(celsius) {
+  if (celsius >= 25) {
+    const label = "hot"
+  } else if (celsius >= 10) {
+    const label = "mild"
+  } else {
+    const label = "cold"
+  }
+  return label
+}
+```
+
+```test
+assert describeTemp(30) === "hot"
+assert describeTemp(25) === "hot"
+assert describeTemp(15) === "mild"
+assert describeTemp(10) === "mild"
+assert describeTemp(-5) === "cold"
 ```

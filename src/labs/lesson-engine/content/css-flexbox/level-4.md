@@ -118,19 +118,38 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 **Next:** `gap` — the right way to add space between flex items.
 
+```check
+What does `flex: 1` expand to?
+- [ ] `flex-grow: 1` and nothing else :: The shorthand always sets all three parts.
+- [x] `flex: 1 1 0%` :: Grow 1, shrink 1, and a basis of 0, so the items share all the space, not just what's left after their content.
+- [ ] `flex: 1 1 auto` :: That is `flex: auto`. With `flex: 1` the basis is 0.
+```
+
 ## Challenge: flex_sizing
 
-Set the three items to grow proportionally: the sidebar stays fixed, the main content fills remaining space.
+The sidebar and the aside keep fixed widths, and the main column takes all the space left over:
 
-1. `#sidebar` — `flex: 0 0 200px` (fixed, no grow or shrink)
-2. `#main` — `flex: 1` (claims all remaining space)
-3. `#aside` — `flex: 0 0 160px` (fixed, no grow or shrink)
+1. `#sidebar`: exactly `200px`, never growing or shrinking
+2. `#main`: fills the remaining space
+3. `#aside`: exactly `160px`, never growing or shrinking
+
+The grader checks it at 768px and 1280px: only `#main` should change width.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+The `flex` shorthand is grow, shrink, basis: `flex: 0 0 200px` starts at 200px and never changes.
+---
+`flex: 1` lets the main column grow into all the free space.
+---
+`#aside { flex: 0 0 160px; }`
+```
 
 ```html
-<div class="layout" style="display:flex;gap:16px;background:#1e293b;padding:16px;border-radius:8px;">
-  <div id="sidebar">Sidebar</div>
-  <div id="main">Main Content</div>
-  <div id="aside">Aside</div>
+<div class="layout" style="display:flex;gap:16px;background:#1e293b;padding:16px;border-radius:8px;" data-check="layout">
+  <div id="sidebar" data-check="sidebar">Sidebar</div>
+  <div id="main" data-check="main">Main Content</div>
+  <div id="aside" data-check="aside">Aside</div>
 </div>
 ```
 
@@ -158,13 +177,100 @@ Set the three items to grow proportionally: the sidebar stays fixed, the main co
 }
 ```
 
-```test
-var sb = getComputedStyle(document.querySelector('#sidebar'))
-var main = getComputedStyle(document.querySelector('#main'))
-var aside = getComputedStyle(document.querySelector('#aside'))
-assert sb.flexGrow === '0' && sb.flexShrink === '0'
-assert sb.flexBasis === '200px'
-assert main.flexGrow === '1'
-assert aside.flexGrow === '0' && aside.flexShrink === '0'
-assert aside.flexBasis === '160px'
+```solution
+#sidebar, #main, #aside {
+  background: #6366f1;
+  color: white;
+  padding: 20px 12px;
+  border-radius: 6px;
+  font-family: system-ui;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+#sidebar {
+  flex: 0 0 200px;
+}
+
+#main {
+  flex: 1;
+}
+
+#aside {
+  flex: 0 0 160px;
+}
+```
+
+```test page
+widths: 768 1280
+props: display
+```
+
+## Challenge: one_two_one
+
+The three columns should be exactly `1 : 2 : 1` in width, whatever their text: the middle column twice as wide as each side.
+
+The starting CSS uses `flex-grow`, but the columns with more text come out wider. Fix it.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`flex-grow` shares out only the space left after each item's basis. With the default basis `auto`, longer text starts wider.
+---
+A basis of 0 means all the space is shared out, so the ratio is exact.
+---
+`.a, .c { flex: 1; }` and `.b { flex: 2; }`: the shorthand sets the basis to 0.
+```
+
+```html
+<div class="cols" data-check="row">
+  <div class="a" data-check="left">Left</div>
+  <div class="b" data-check="middle">Middle</div>
+  <div class="c" data-check="right">A right-hand column with much more text in it than the others</div>
+</div>
+```
+
+```challenge
+.cols {
+  display: flex;
+  gap: 12px;
+}
+
+.cols > div {
+  background: #e0e7ff;
+  padding: 12px;
+}
+
+.a, .c {
+  flex-grow: 1;
+}
+
+.b {
+  flex-grow: 2;
+}
+```
+
+```solution
+.cols {
+  display: flex;
+  gap: 12px;
+}
+
+.cols > div {
+  background: #e0e7ff;
+  padding: 12px;
+}
+
+.a, .c {
+  flex: 1;
+}
+
+.b {
+  flex: 2;
+}
+```
+
+```test page
+widths: 768 1280
+props: display
 ```

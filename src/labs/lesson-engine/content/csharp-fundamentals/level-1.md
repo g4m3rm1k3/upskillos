@@ -37,7 +37,7 @@ class Program
 }
 ```
 
-```text
+```output
 False
 True
 True
@@ -91,7 +91,7 @@ class Program
 }
 ```
 
-```text
+```output
 C
 ```
 
@@ -136,7 +136,7 @@ class Program
 }
 ```
 
-```text
+```output
 Wednesday
 ```
 
@@ -182,7 +182,7 @@ class Program
 }
 ```
 
-```text
+```output
 Weekend
 ```
 

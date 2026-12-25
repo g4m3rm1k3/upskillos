@@ -68,6 +68,13 @@ ORDER BY avg_price DESC;
 -- SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT
 ```
 
+```check
+`SELECT role, name, COUNT(*) FROM users GROUP BY role`: what is wrong with `name`?
+- [x] Each group has many names, so which one appears isn't defined :: Most databases reject it; SQLite picks one row's name. Select only grouped columns and aggregates.
+- [ ] Nothing :: The result looks fine but means nothing: the name is one arbitrary member of the group.
+- [ ] `name` must come first :: Column order doesn't matter here.
+```
+
 ## HAVING — filtering groups
 
 `WHERE` filters individual rows before grouping. `HAVING` filters groups after aggregation.
@@ -107,17 +114,66 @@ ORDER BY avg_price DESC;
 
 ## Challenge: group_by
 
-Write a query that counts users per role. Select `role` and `COUNT(*) AS user_count` from `users`, grouped by `role`, ordered by `user_count` descending.
+Count the users in each role: return `role` and the count as `user_count`, the biggest group first.
+
+Your query runs on the lesson's table, then on a second table you can't see, and what it returns is compared with the answer's: the same columns, the same rows, in the same order when the task asks for one.
+
+```hint
+`GROUP BY role` makes one row per role; `COUNT(*)` counts the rows in each group.
+---
+Name the count with `AS user_count`, so you can sort by it.
+---
+`SELECT role, COUNT(*) AS user_count FROM users GROUP BY role ORDER BY user_count DESC;`
+```
 
 ```challenge sql
 -- Your query:
 ```
 
-```test
-var q = code.trim().toLowerCase().replace(/\s+/g, ' ')
-assert q.includes('select') && q.includes('role')
-assert q.includes('count(*)') && q.includes('as user_count')
-assert q.includes('from users')
-assert q.includes('group by role')
-assert q.includes('order by user_count desc') || q.includes('order by 2 desc')
+```test rows
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL);
+INSERT INTO users (name, role) VALUES
+  ('Ada', 'student'), ('Grace', 'admin'), ('Linus', 'student'), ('Margaret', 'teacher'),
+  ('Dennis', 'student'), ('Ken', 'teacher'), ('Barbara', 'student');
+---
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL);
+INSERT INTO users (name, role) VALUES
+  ('Alan', 'teacher'), ('Edsger', 'teacher'), ('Tony', 'teacher'), ('John', 'admin'), ('Niklaus', 'admin'),
+  ('Frances', 'student'), ('Donald', 'teacher'), ('Leslie', 'teacher');
+```
+
+```solution
+SELECT role, COUNT(*) AS user_count FROM users GROUP BY role ORDER BY user_count DESC;
+```
+
+## Challenge: big_spenders
+
+Find the customers who have spent **more than 100** in total: return `customer` and their total as `total`, the biggest spender first.
+
+Your query runs on the lesson's table, then on a second table you can't see, and what it returns is compared with the answer's: the same columns, the same rows, in the same order when the task asks for one.
+
+```hint
+Total per customer: `SUM(amount) … GROUP BY customer`.
+---
+`WHERE` filters rows before grouping; a condition on the total needs `HAVING`, which filters groups.
+---
+`SELECT customer, SUM(amount) AS total FROM orders GROUP BY customer HAVING total > 100 ORDER BY total DESC;`
+```
+
+```challenge sql
+-- Your query:
+```
+
+```test rows
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer TEXT NOT NULL, amount REAL NOT NULL);
+INSERT INTO orders (customer, amount) VALUES
+  ('Ada', 60), ('Grace', 20), ('Ada', 55), ('Linus', 150), ('Grace', 30), ('Margaret', 99), ('Linus', 10);
+---
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer TEXT NOT NULL, amount REAL NOT NULL);
+INSERT INTO orders (customer, amount) VALUES
+  ('Ken', 101), ('Barbara', 40), ('Barbara', 40), ('Barbara', 40), ('Alan', 100), ('Ken', 5);
+```
+
+```solution
+SELECT customer, SUM(amount) AS total FROM orders GROUP BY customer HAVING SUM(amount) > 100 ORDER BY total DESC;
 ```

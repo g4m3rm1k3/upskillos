@@ -1,0 +1,11 @@
+{
+  "level-1.md": {
+    "Challenge: cheap_from_two_authors": "select title from courses where author_id in (1, 3) and price < 30"
+  },
+  "level-4.md": {
+    "Challenge: courses_per_author": "SELECT u.name, (SELECT count(*) FROM courses c WHERE c.author_id = u.id) AS course_count FROM users u ORDER BY 1"
+  },
+  "level-7.md": {
+    "Challenge: schema_design": "create table authors (id integer primary key, name text not null, email text not null unique);\ncreate table posts (id integer primary key, title text not null, body text, author_id integer not null, foreign key (author_id) references authors(id));"
+  }
+}

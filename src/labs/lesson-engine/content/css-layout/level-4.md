@@ -86,36 +86,103 @@ Sticky is the combination of `relative` and `fixed`: it occupies space in normal
 
 **Next:** Floats — the legacy positioning tool for text wrapping and the original multi-column layout technique, still found in millions of production stylesheets.
 
+```check
+A heading has `position: sticky` but no `top`, `bottom`, `left` or `right`. What does it do when you scroll?
+- [ ] It sticks to the top of the window :: Sticky needs to know where to stick. Without an offset there is no threshold.
+- [x] It scrolls away like a normal element :: With no offset, sticky never sticks: it behaves like `position: relative`.
+- [ ] It becomes fixed :: Sticky never takes an element out of the flow.
+```
+
 ## Challenge: fixed and sticky
 
-Apply fixed positioning to `#nav` and sticky positioning to `#section-head`.
+Pin the navigation to the window and make the section heading sticky:
 
-1. Set `position` of `#nav` to `fixed`, `top` to `0`, and `background-color` to `rgb(15, 23, 42)`
-2. Set `position` of `#section-head` to `sticky`, `top` to `60px`
-3. Set `background-color` of `#section-head` to `rgb(30, 41, 59)`
+1. `#nav`: `position: fixed` at `top: 0`, background `rgb(15, 23, 42)`
+2. `#section-head`: `position: sticky` at `top: 60px`, background `rgb(30, 41, 59)`
+
+The grader measures the page before any scrolling: the fixed nav leaves the flow, so the content moves up under it.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`position: fixed` places an element against the window; it takes no space in the page any more.
+---
+`position: sticky; top: 60px` keeps the heading in the flow until scrolling would take it above 60px, then holds it there, below the 60px nav.
+---
+Both need their `top`; sticky without one never sticks.
+```
 
 ```html
-<nav id="nav" style="width:100%;height:60px;padding:0 16px;"></nav>
-<div style="height:400px;overflow-y:auto;">
-  <h2 id="section-head" style="padding:8px;">Section Header</h2>
+<nav id="nav" style="width:100%;height:60px;padding:0 16px;box-sizing:border-box;" data-check="nav"></nav>
+<div style="height:400px;overflow-y:auto;" data-check="scroller">
+  <h2 id="section-head" style="padding:8px;color:white;" data-check="section head">Section Header</h2>
   <p>Content below...</p>
 </div>
 ```
 
 ```challenge
 /* Apply fixed and sticky positioning */
-
 ```
 
-```test
-var nav = document.querySelector('#nav')
-var head = document.querySelector('#section-head')
-var sN = getComputedStyle(nav)
-var sH = getComputedStyle(head)
-assert sN.position === 'fixed'
-assert sN.top === '0px'
-assert sN.backgroundColor === 'rgb(15, 23, 42)'
-assert sH.position === 'sticky'
-assert sH.top === '60px'
-assert sH.backgroundColor === 'rgb(30, 41, 59)'
+```solution
+#nav {
+  position: fixed;
+  top: 0;
+  background-color: rgb(15, 23, 42);
+}
+
+#section-head {
+  position: sticky;
+  top: 60px;
+  background-color: rgb(30, 41, 59);
+}
+```
+
+```test page
+widths: 1024
+props: position top background-color
+```
+
+## Challenge: cookie_bar
+
+The cookie notice should be pinned to the bottom of the window, full width, whatever is scrolled. It should not take up space in the page.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`position: fixed` pins it to the window and removes it from the flow.
+---
+`bottom: 0` puts it at the bottom. `left: 0; right: 0` stretches it across the full width.
+---
+`.cookie-bar { position: fixed; bottom: 0; left: 0; right: 0; }`
+```
+
+```html
+<p data-check="page text">Page content.</p>
+<div class="cookie-bar" data-check="cookie bar">We use cookies to remember your progress. <button>OK</button></div>
+```
+
+```challenge
+.cookie-bar {
+  background: #0f172a;
+  color: white;
+  padding: 12px 16px;
+}
+```
+
+```solution
+.cookie-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #0f172a;
+  color: white;
+  padding: 12px 16px;
+}
+```
+
+```test page
+widths: 375 1024
+props: position
 ```

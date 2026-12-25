@@ -83,6 +83,13 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 This is a common surprise: `:is(h1, #title)` has specificity `(1,0,0)` everywhere it is used, even when matching an `h1`.
 
+```check
+What is the specificity of `:is(#nav, .menu) a`?
+- [ ] (0,1,1): the class and the type :: `:is()` takes the specificity of its most specific argument, and `#nav` is an ID.
+- [x] (1,0,1) :: `:is()` counts as its strongest argument, the ID `#nav`, plus one type for `a`.
+- [ ] (0,0,1): `:is()` itself counts for nothing :: That is `:where()`. `:is()` counts as its strongest argument.
+```
+
 ## :where() — Zero Specificity
 
 `:where()` matches the same elements as `:is()` but contributes **zero** specificity — making it trivially easy to override. This is the standard tool for library and framework base styles.
@@ -180,15 +187,26 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 ## Challenge: specificity_calculation
 
-Write three rules targeting the `#output` element. The test checks that the element's colour is `rgb(220, 38, 38)` — red. That means the red rule must have the highest specificity.
+Write three rules for the paragraph `#output`:
 
-Requirements:
-- One rule must use only a type selector (`p`) with `color: blue`
-- One rule must use a class selector (`.info`) with `color: green`
-- One rule must target `#output` (or use `#output` within a compound selector) with `color: rgb(220, 38, 38)` — this must win
+- a type selector, `p`, with blue text
+- a class selector, `.info`, with green text
+- a rule that targets the ID, `#output` (alone or in a compound selector), with red text `rgb(220, 38, 38)`
+
+The red must win. Put the rules in any order: specificity, not position, should decide.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Specificity is counted as (IDs, classes, types). `p` is (0,0,1), `.info` is (0,1,0) and `#output` is (1,0,0).
+---
+Compare from the left: one ID beats any number of classes. So the ID rule wins even if it comes first in the file.
+---
+`#output { color: rgb(220, 38, 38); }`
+```
 
 ```html
-<p id="output" class="info">Which colour wins?</p>
+<p id="output" class="info" data-check="output">Which colour wins?</p>
 ```
 
 ```challenge
@@ -201,13 +219,79 @@ p {
 }
 
 /* The winning rule — must target #output */
-
 ```
 
-```test
-var el = getComputedStyle(document.querySelector('#output'))
-assert el.color === 'rgb(220, 38, 38)'   // #output rule wins
-assert el.color !== 'rgb(0, 0, 255)'   // p's blue lost
-assert el.color !== 'rgb(0, 128, 0)'   // .info's green lost
-assert el.fontSize === '15px'   // unrelated cascade-layer rule still applies
+```solution
+#output {
+  color: rgb(220, 38, 38);
+}
+
+p {
+  color: blue;
+}
+
+.info {
+  color: green;
+}
+```
+
+```test page
+widths: 1024
+props: color
+```
+
+## Challenge: where_for_defaults
+
+A design system ships default link styles that teams must be able to override with a plain class. Its default rule is written `#site-nav a`, which contains an ID, so no single class can beat it: the team's `.brand-link` links stay grey.
+
+Rewrite the default rule with `:where()` so that it has no specificity at all. Then `.brand-link` wins without any change to it.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`:where(...)` matches exactly what its argument matches, but adds zero specificity.
+---
+Wrap the whole default selector: `:where(#site-nav a) { ... }`.
+---
+With the defaults at (0,0,0), `.brand-link` at (0,1,0) wins. Leave the `.brand-link` rule as it is.
+```
+
+```html
+<nav id="site-nav">
+  <a href="#" data-check="plain link">Docs</a>
+  <a href="#" class="brand-link" data-check="brand link">Pricing</a>
+</nav>
+```
+
+```challenge
+/* Design-system defaults */
+#site-nav a {
+  color: #334155;
+  text-decoration: none;
+}
+
+/* The team's override: leave as it is */
+.brand-link {
+  color: #7c3aed;
+  font-weight: 700;
+}
+```
+
+```solution
+/* Design-system defaults */
+:where(#site-nav a) {
+  color: #334155;
+  text-decoration: none;
+}
+
+/* The team's override: leave as it is */
+.brand-link {
+  color: #7c3aed;
+  font-weight: 700;
+}
+```
+
+```test page
+widths: 1024
+props: color font-weight text-decoration-line
 ```

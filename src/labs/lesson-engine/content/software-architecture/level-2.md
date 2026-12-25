@@ -60,7 +60,7 @@ analyseComponent('UserService', [
 ])
 ```
 
-```text
+```output
 [UtilsService] Cohesion: low
   Concept "email": sendEmail, validateEmail
   Concept "dates": formatDate, parseDate
@@ -219,7 +219,7 @@ violations.forEach(v => {
 })
 ```
 
-```text
+```output
 Found 1 SDP violation(s):
 
   VIOLATION: stable component "Domain" depends on instable "PostgresRepo"

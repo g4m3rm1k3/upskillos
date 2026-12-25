@@ -48,6 +48,13 @@ form.addEventListener("submit", event => {
 `event.preventDefault()` — prevents page reload on submit (Level 7).
 `JSON.stringify(obj, null, 2)` — converts the object to a formatted JSON string. `null` skips a replacer function; `2` sets 2-space indentation.
 
+```check
+The user types `5` into a number field. What does `input.value + 1` give?
+- [ ] `6` :: `value` is always a string, even for `type="number"`. Convert it first with `Number(input.value)`.
+- [x] `"51"` :: `input.value` is the string `"5"`, and `+` with a string joins text.
+- [ ] `NaN` :: Nothing fails to convert here. The string is simply joined with the 1.
+```
+
 ## Checkboxes and Radio Buttons
 
 Checkboxes use `.checked` (a boolean), not `.value`:
@@ -176,6 +183,16 @@ Write a function `validateForm(formId)` that finds the form, intercepts `submit`
 4. If `email` does not include `"@"`, sets `#error` to `"Invalid email"` and returns
 5. Otherwise sets `#result` to `"Submitted: username / email"` (actual values) and clears `#error`
 
+In every case, call `event.preventDefault()` first, so the browser doesn't submit the form and reload the page (Level 7).
+
+```hint
+Register the listener with the event: `form.addEventListener("submit", event => { event.preventDefault() ... })`.
+---
+Read both fields inside the listener, so you get what is in them at submit time: `const username = form.querySelector("#username").value.trim()`, and the same for the email.
+---
+Check in order and stop early with `return`: an empty username first, then `!email.includes("@")`. If both checks pass, set `#result` and clear `#error` with `textContent = ""`.
+```
+
 ```challenge
 function validateForm(formId) {
   // TODO
@@ -195,7 +212,43 @@ document.querySelector("#email").value = "notanemail"
 form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))
 assert document.querySelector("#error").textContent === "Invalid email"
 document.querySelector("#email").value = "ada@example.com"
-form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))
+const lastSubmit = new Event("submit", { bubbles: true, cancelable: true })
+form.dispatchEvent(lastSubmit)
 assert document.querySelector("#result").textContent === "Submitted: ada / ada@example.com"
 assert document.querySelector("#error").textContent === ""   // error cleared on successful submit
+assert lastSubmit.defaultPrevented === true   // the page must not reload
+```
+
+## Challenge: order_summary
+
+Write `orderSummary(formId)`. The form has a `<select id="size">` and a checkbox `<input type="checkbox" id="gift">`. Return a sentence describing the order from what is chosen right now:
+
+- size `"medium"`, gift unticked → `"Size: medium"`
+- size `"large"`, gift ticked → `"Size: large, gift wrapped"`
+
+```hint
+A select's chosen option is in its `value`, the same as a text field's: `form.querySelector("#size").value`.
+---
+A checkbox's `value` doesn't change when it is ticked. Read `checked` instead, which is `true` or `false`.
+---
+Start with `` let summary = `Size: ${size}` ``, add `", gift wrapped"` when `checked` is true, and return it.
+```
+
+```challenge
+function orderSummary(formId) {
+  // TODO: read the select's value and the checkbox's checked state
+}
+```
+
+```test
+document.body.innerHTML = '<form id="order"><select id="size"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select><input type="checkbox" id="gift"></form>'
+document.querySelector("#size").value = "medium"
+assert orderSummary("order") === "Size: medium"
+document.querySelector("#gift").checked = true
+assert orderSummary("order") === "Size: medium, gift wrapped"
+document.querySelector("#size").value = "large"
+assert orderSummary("order") === "Size: large, gift wrapped"
+document.querySelector("#gift").checked = false
+document.querySelector("#size").value = "small"
+assert orderSummary("order") === "Size: small"
 ```

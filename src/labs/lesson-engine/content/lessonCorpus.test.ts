@@ -119,14 +119,22 @@ describe.each(registeredFiles.filter(f => filesOnDisk.includes(f)))('lesson: %s'
         }
       })
 
-      if (SUPPORTED_TEST_LANGS.has(intendedLang)) {
+      if (step.testKind) {
+        // ```test page / ```test rows compare the learner's work with a hidden ```solution.
+        it(`step "${stepLabel}": has a solution to compare with`, () => {
+          expect(step.solution?.trim(), `${step.testKind} test without a solution fence`).toBeTruthy()
+        })
+      } else if (SUPPORTED_TEST_LANGS.has(intendedLang)) {
         const assertionLines = step.tests
           .split('\n')
           .map(l => l.trim())
           .filter(l => l.startsWith('assert '))
+        // TypeScript challenges also check types: `rejects:` / `accepts:` lines (typeChecker.ts) count
+        // toward the minimum; the maximum is for the runtime asserts.
+        const typeLines = step.tests.split('\n').filter(l => /^\s*(rejects|accepts):/.test(l))
 
         it(`step "${stepLabel}": has 4-6 assertions`, () => {
-          expect(assertionLines.length, `found ${assertionLines.length} assertions:\n${step.tests}`).toBeGreaterThanOrEqual(4)
+          expect(assertionLines.length + typeLines.length, `found ${assertionLines.length} assertions:\n${step.tests}`).toBeGreaterThanOrEqual(4)
           expect(assertionLines.length, `found ${assertionLines.length} assertions:\n${step.tests}`).toBeLessThanOrEqual(6)
         })
       }
@@ -149,9 +157,9 @@ describe.each(registeredFiles.filter(f => filesOnDisk.includes(f)))('lesson: %s'
     }
 
     it(`step "${stepLabel}": is not a mix of concept examples and a challenge (never both)`, () => {
-      const hasRunnableExample = step.examples.some(e =>
-        !['html', 'text', 'plaintext'].includes(e.lang.toLowerCase())
-      )
+      // In a ```test page challenge the html, css and js blocks are the parts of the page, not examples.
+      const context = step.testKind === 'page' ? ['html', 'css', 'js', 'javascript', 'text', 'plaintext'] : ['html', 'text', 'plaintext']
+      const hasRunnableExample = step.examples.some(e => !context.includes(e.lang.toLowerCase()))
       if (step.challenge !== null) {
         expect(hasRunnableExample, 'a step with a challenge should not also carry a runnable (non-context) example — split into two steps').toBe(false)
       }

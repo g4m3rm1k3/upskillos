@@ -40,6 +40,10 @@ doubled = total * 2
 print(doubled)
 ```
 
+```output
+70
+```
+
 Then use ‹ and › to step through it. Watch each variable appear the moment Python assigns it.
 
 ```text
@@ -54,6 +58,13 @@ You are watching Python think. The debugger makes the invisible visible.
 
 **CS lens:** The debugger works by **instrumentation** — the tracing system records the program's state (variable names and values) after every statement executes, then replays that recording for you. No code is re-executed when you step. You are watching a recording, not running the program in real time.
 
+```check
+You are at step 4 and press ‹ to go back to step 3. What happens?
+- [ ] Python undoes line 4 :: Python never undoes anything. The run already finished; the debugger is showing what it recorded.
+- [x] The debugger shows what it recorded at step 3; no code runs again :: Stepping moves through a recording of the run, in either direction.
+- [ ] The program runs again from the start and stops at step 3 :: Nothing runs again. The whole run was recorded once, and stepping replays that recording.
+```
+
 ## The Variables Panel
 
 The variables panel shows you every name that currently exists in the program's memory, and what value each name holds.
@@ -65,6 +76,10 @@ temperature_celsius = 100
 temperature_fahrenheit = (temperature_celsius * 9 / 5) + 32
 boiling_description = "Water boils at " + str(temperature_fahrenheit) + "F"
 print(boiling_description)
+```
+
+```output
+Water boils at 212.0F
 ```
 
 **A new atom: `str()`**
@@ -87,6 +102,10 @@ def celsius_to_fahrenheit(celsius):
 reading_one = celsius_to_fahrenheit(0)
 reading_two = celsius_to_fahrenheit(100)
 print(reading_one, reading_two)
+```
+
+```output
+32.0 212.0
 ```
 
 **Enable Debug and step through this.** Watch what happens:
@@ -121,6 +140,10 @@ def average(value_a, value_b, value_c):
 print(average(10, 20, 30))
 ```
 
+```output
+30.0
+```
+
 Expected: the average of 10, 20, and 30 is `20.0`. What does it actually return?
 
 Step through it. Find the line. The bug is on line 3 — `total / 2` should be `total / 3` (three numbers, not two). The debugger shows you `total = 60` at step 2, then `result = 30.0` at step 3 — wrong. Without the debugger you might have stared at this for minutes. With it, you found it in seconds.
@@ -140,10 +163,48 @@ def distance_between(x1, y1, x2, y2):
     pass
 ```
 
+```hint
+Work it out in pieces: `dx = x2 - x1` and `dy = y2 - y1`.
+---
+Square both with `** 2`, add them, then take the square root with `** 0.5`. Step through with Debug and check `dx` and `dy` first.
+---
+`return ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5`
+```
+
 ```test
 assert distance_between(0, 0, 3, 4) == 5.0
 assert distance_between(0, 0, 0, 0) == 0.0
 assert distance_between(1, 1, 4, 5) == 5.0
 assert round(distance_between(0, 0, 1, 1), 5) == round(2 ** 0.5, 5)
 assert distance_between(-3, -4, 0, 0) == 5.0
+```
+
+## Challenge: fix_the_discount
+
+`total_price(price, quantity, discount)` should return what a customer pays: `price` times `quantity`, less the discount. `discount` is a fraction: `0.25` means 25% off, so 3 items at 10 with `0.25` off cost `22.5`.
+
+It returns the wrong answer. Don't guess: tick Debug, click Run Tests, and step through the first test until a variable holds a value you didn't expect. Then fix that line.
+
+```challenge
+def total_price(price, quantity, discount):
+    subtotal = price * quantity
+    saved = subtotal * discount
+    total = subtotal - discount
+    return total
+```
+
+```hint
+Predict each variable for `total_price(10, 3, 0.25)`: `subtotal` should be 30 and `saved` should be 7.5. Which variable comes out wrong?
+---
+`total` comes out as 29.75: the line subtracts `discount` (0.25), not the amount saved.
+---
+Line 4 becomes `total = subtotal - saved`.
+```
+
+```test
+assert total_price(10, 3, 0.25) == 22.5
+assert total_price(4, 5, 0.5) == 10.0
+assert total_price(20, 2, 0.1) == 36.0
+assert total_price(6, 4, 0.75) == 6.0
+assert total_price(100, 1, 0) == 100
 ```

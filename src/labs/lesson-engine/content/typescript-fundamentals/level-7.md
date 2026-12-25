@@ -47,13 +47,15 @@ if (safe.error) {
 }
 ```
 
-```text
-// 'import type' — only imports the type, not the value
-// At runtime this import compiles to nothing — types are erased.
-// Use it for interface/type imports to improve bundler tree-shaking.
+In a project with both files, `app.ts` prints `5` and then `Division by zero`. This page runs one file at a time, so it can't run the pair.
 
-// 'export type' — same idea: only exports the type
-// Useful when a type is used across modules but has no runtime value.
+The `type` in `type MathResult` marks a type-only import: it compiles to nothing, because types are erased. `export type` is the same idea on the exporting side. Marking type-only imports lets a bundler drop them safely.
+
+```check
+`math.ts` contains `export function add(...)` and also `function round2(...)` without `export`. What can `app.ts` import from it?
+- [x] Only `add` :: A module's names are private unless exported. `round2` is visible only inside `math.ts`.
+- [ ] Both, because they are in the same file :: Being in the file isn't enough; only exported names cross the module boundary.
+- [ ] Neither, until `math.ts` has a default export :: Named exports work on their own. A default export is optional.
 ```
 
 **CS lens:** TypeScript modules follow the **module pattern** — each file is a private scope by default. Only exported identifiers are visible to importers. This is the same concept as Python's module system or Java's package-private visibility. The `import type` / `export type` distinction exists because TypeScript types are erased at compile time — bundlers (like Vite, esbuild) can dead-code-eliminate imports that are type-only. Without `type`, the bundler doesn't know if an import has a runtime value.
@@ -77,18 +79,7 @@ Analytics.track("course_started", { courseId: "python-fundamentals" });
 Analytics.identify("user-123", { plan: "pro" });
 ```
 
-```text
-// The @types/* packages on npm are community-maintained declaration files
-// for popular JavaScript packages:
-
-// npm install --save-dev @types/node   — adds types for Node.js built-ins
-// npm install --save-dev @types/react  — adds types for React
-
-// When you install @types/react, TypeScript knows that:
-// import React from 'react' → React.FC, React.useState, etc. are all typed.
-
-// Without @types/react, every React import would be 'any'.
-```
+The `@types/*` packages on npm are community-maintained declaration files for popular JavaScript packages. `npm install --save-dev @types/node` adds types for Node.js's built-in modules; `@types/react` adds them for React. Without a declaration file, everything imported from an untyped package is `any`.
 
 ## Re-exports and barrel files
 
@@ -109,21 +100,21 @@ import { Course, User, SERIES } from "./types";
 // import { SERIES } from "./types/series"
 ```
 
+A barrel file can be paired with path aliases in `tsconfig.json`, so imports don't depend on how deep the importing file sits:
+
 ```text
-// tsconfig.json paths — set up module path aliases:
 {
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@types/*": ["src/types/*"],
+      "@app-types/*": ["src/types/*"],
       "@utils/*": ["src/utils/*"]
     }
   }
 }
-
-// With paths configured:
-import { Course } from "@types/course";  // resolves to src/types/course.ts
 ```
+
+With that, `import { Course } from "@app-types/course"` resolves to `src/types/course.ts`. (Avoid aliasing `@types/*`: that prefix belongs to the type packages from npm.)
 
 **SE lens:** Barrel files implement the **facade pattern** — a single entry point that hides the internal module structure. The internal structure can be reorganized freely without affecting importers. This is why React can move internal code between files between versions without breaking `import { useState } from 'react'`. The public API is stable; the implementation is free to change.
 
@@ -137,24 +128,61 @@ import { Course } from "@types/course";  // resolves to src/types/course.ts
 
 ## Challenge: export_import
 
-Use import/export syntax.
+Write a function `formatCourse(name: string): string` that returns `"Course: " + name`, and **export** it, so other files can import it.
 
-Create and use an exported function.
+The grader looks at the file's exports, the way an importing file would: a function that isn't exported can't be imported, even if it works.
+
+```hint
+`export` goes in front of the declaration: `export function formatCourse(name: string): string { ... }`.
+---
+The body is one line: `` return `Course: ${name}` ``.
+---
+If the tests say `exports.formatCourse` is undefined, the function works but isn't exported yet.
+```
 
 ```challenge typescript
-// In this lesson engine, we simulate exports in a single file.
-// Write a function 'formatCourse' that takes a name: string and returns 'Course: ${name}'
-// Then export it (in a real module you'd write: export function formatCourse...)
-// For this challenge, just define it — the test will check it directly.
-
 function formatCourse(name: string): string {
-  // implement
+  // implement, then export the function
 }
 ```
 
 ```test
-assert typeof formatCourse === 'function'
-assert formatCourse("Python") === "Course: Python"
+assert typeof exports.formatCourse === "function"
+assert exports.formatCourse("Python") === "Course: Python"
 assert formatCourse("CSS") === "Course: CSS"
 assert formatCourse("SQL") === "Course: SQL"
+rejects: formatCourse(42)
+```
+
+## Challenge: export_type
+
+Export a type and a function that uses it. `Grade` is exactly one of `"A"`, `"B"` or `"C"`. `grade(score: number): Grade` gives `"A"` from 90, `"B"` from 70, and `"C"` below that.
+
+Exporting the type lets other files declare variables of type `Grade`, and TypeScript then rejects `"D"` anywhere in the project.
+
+```hint
+A type is exported like a function: `export type Grade = "A" | "B" | "C";`.
+---
+`export function grade(score: number): Grade { ... }` with `if (score >= 90) return "A"`, then the `"B"` check, then `return "C"`.
+---
+Because the return type is `Grade`, TypeScript rejects a typo such as `return "a"` inside the function as well.
+```
+
+```challenge typescript
+type Grade = string;
+
+function grade(score: number): Grade {
+  if (score >= 90) return "A";
+  if (score >= 70) return "B";
+  return "C";
+}
+```
+
+```test
+assert typeof exports.grade === "function"
+assert exports.grade(95) === "A"
+assert exports.grade(70) === "B"
+assert exports.grade(69) === "C"
+rejects: const g: Grade = "D"
+accepts: const top: Grade = "A"
 ```

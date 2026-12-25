@@ -87,6 +87,13 @@ p { color: #60a5fa; }                  /* declared later — wins on source orde
 
 This is why the order of your CSS rules matters. Rules for specific components at the bottom of the file will override general rules at the top — which is usually what you want.
 
+```check
+Two rules have the same specificity: `.note { color: red }` comes first and `.note { color: blue }` comes later in the file. What colour is the note?
+- [ ] Red, because it was defined first :: The cascade's last tie-breaker goes the other way: later wins.
+- [x] Blue :: Same origin, same specificity, so source order decides, and the later rule wins.
+- [ ] A mix of the two :: The cascade always picks one value per property; it never blends them.
+```
+
 ## !important — Escaping the Cascade
 
 `!important` bypasses the normal cascade priority and promotes a declaration to the highest priority within its origin. Here the `.error !important` rule wins even though `#special` has higher specificity normally.
@@ -126,15 +133,26 @@ The Computed panel shows the winning value; the Styles panel shows all competing
 
 ## Challenge: cascade_order
 
-The HTML element `#message` has multiple rules competing for the same properties. Write rules so that:
-1. A type selector `p` sets `color: black` and `font-size: 14px`
-2. A class selector `.info` sets `color: blue` and `font-size: 16px`
-3. The `#message` ID selector sets `color: green` — which should win due to higher specificity
+Three rules compete for the paragraph `#message`, which also has the class `info`:
 
-The test verifies the computed result (what actually wins), not how many rules you wrote.
+1. a type selector `p` sets black text at `14px`
+2. a class selector `.info` sets blue text at `16px`
+3. the ID selector `#message` sets green text
+
+Write all three. The result should be green text at `16px`: work out why before you check.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Each property is decided on its own. For `color`, all three rules compete; for `font-size`, only `p` and `.info` do.
+---
+An ID selector beats a class selector, which beats a type selector, wherever they appear in the file.
+---
+So `color` comes from `#message` (green) and `font-size` from `.info` (16px), because `#message` doesn't set a size.
+```
 
 ```html
-<p id="message" class="info">Status message</p>
+<p id="message" class="info" data-check="message">Status message</p>
 ```
 
 ```challenge
@@ -151,10 +169,84 @@ p {
 }
 ```
 
-```test
-var el = getComputedStyle(document.querySelector('#message'))
-assert el.color === 'rgb(0, 128, 0)'   // #message (ID) wins over p and .info
-assert el.color !== 'rgb(0, 0, 0)' && el.color !== 'rgb(0, 0, 255)'   // p's and .info's color lost
-assert el.fontSize === '16px'   // .info (class) wins over p for font-size
-assert el.fontSize !== '14px'   // p's font-size lost
+```solution
+p {
+  color: black;
+  font-size: 14px;
+}
+
+.info {
+  color: blue;
+  font-size: 16px;
+}
+
+#message {
+  color: green;
+}
+```
+
+```test page
+widths: 1024
+props: color font-size
+```
+
+## Challenge: override_without_important
+
+A third-party stylesheet, which you can't edit, makes every button in `.widget` grey with `.widget button { ... }`. Your "Buy" button, `.buy`, should be green `#16a34a` with white text.
+
+The starting CSS uses `!important`, which works but makes the next override even harder. Replace it with a selector that is specific enough to win on its own.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`.widget button` has the specificity of one class and one type selector. `.buy` alone has one class, which loses.
+---
+Add specificity rather than `!important`: `.widget .buy` has two classes, and two classes beat a class plus a type.
+---
+`.widget .buy { background-color: #16a34a; color: white; }`, with no `!important`.
+```
+
+```html
+<div class="widget">
+  <button data-check="cancel">Cancel</button>
+  <button class="buy" data-check="buy">Buy</button>
+</div>
+```
+
+```challenge
+/* Third-party CSS: leave this rule as it is */
+.widget button {
+  background-color: #94a3b8;
+  color: #0f172a;
+  padding: 8px 16px;
+  border: none;
+}
+
+/* Your rule */
+.buy {
+  background-color: #16a34a !important;
+  color: white !important;
+}
+```
+
+```solution
+/* Third-party CSS: leave this rule as it is */
+.widget button {
+  background-color: #94a3b8;
+  color: #0f172a;
+  padding: 8px 16px;
+  border: none;
+}
+
+/* Your rule */
+.widget .buy {
+  background-color: #16a34a;
+  color: white;
+}
+```
+
+```test page
+widths: 1024
+props: background-color color
+forbid: !important
 ```

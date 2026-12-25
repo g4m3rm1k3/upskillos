@@ -22,6 +22,7 @@ function createUserRepository() {
   const store = new Map([
     [1, { id: 1, name: 'Alice', email: 'alice@example.com', role: 'admin' }],
     [2, { id: 2, name: 'Bob',   email: 'bob@example.com',   role: 'user'  }],
+    [3, { id: 3, name: 'Cara',  email: 'cara@example.com',  role: 'user'  }],
   ])
   return {
     findById(id) { return store.get(id) || null },
@@ -85,21 +86,27 @@ console.log(controller.handleGet({ params: { id: '99' } }))
 console.log('\nPROMOTE /users/2 (by admin 1):')
 console.log(controller.handlePromote({ params: { id: '2' }, userId: 1 }))
 
-console.log('\nPROMOTE /users/2 (by non-admin 2):')
-console.log(controller.handlePromote({ params: { id: '2' }, userId: 2 }))
+console.log('\nPROMOTE /users/3 (by non-admin 3):')
+console.log(controller.handlePromote({ params: { id: '3' }, userId: 3 }))
 ```
 
-```text
+```output
 GET /users/1:
-{ status: 200, body: { id: 1, name: 'Alice', email: 'alice@example.com', role: 'admin' } }
+{
+  status: 200,
+  body: { id: 1, name: 'Alice', email: 'alice@example.com', role: 'admin' }
+}
 
 GET /users/99:
 { status: 404, body: { error: 'User 99 not found' } }
 
 PROMOTE /users/2 (by admin 1):
-{ status: 200, body: { id: 2, name: 'Bob', email: 'bob@example.com', role: 'admin' } }
+{
+  status: 200,
+  body: { id: 2, name: 'Bob', email: 'bob@example.com', role: 'admin' }
+}
 
-PROMOTE /users/2 (by non-admin 2):
+PROMOTE /users/3 (by non-admin 3):
 { status: 403, body: { error: 'Only admins can promote users' } }
 ```
 

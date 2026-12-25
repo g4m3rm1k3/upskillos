@@ -34,7 +34,7 @@ int main() {
 }
 ```
 
-```text
+```output
 3, 4
 1, 2
 ```
@@ -87,7 +87,7 @@ int main() {
 }
 ```
 
-```text
+```output
 Distance: 5
 Midpoint: 1.5, 2
 ```
@@ -133,7 +133,7 @@ int main() {
 }
 ```
 
-```text
+```output
 Average GPA: 3.63333
 First student ID: 101
 ```
@@ -167,7 +167,7 @@ int main() {
 }
 ```
 
-```text
+```output
 6, 2
 ```
 

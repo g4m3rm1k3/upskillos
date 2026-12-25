@@ -71,6 +71,13 @@ button { display: block; width: 100%; padding: 10px; border-radius: 6px; border:
 form:has(input:invalid) button[type="submit"] { opacity: 0.4; pointer-events: none; background: #334155; }
 ```
 
+```check
+Does `.card:has(> img)` match a card whose image sits inside a `<figure>` inside the card?
+- [ ] Yes, the image is inside the card :: `> img` inside `:has()` asks for a direct child, not any descendant.
+- [x] No :: `:has(> img)` needs the image to be a direct child. Here its parent is the `<figure>`.
+- [ ] `:has()` can't take a combinator :: It can: `:has(> img)` and `:has(+ p)` are both valid.
+```
+
 ## :has() with sibling combinators
 
 `:has()` can look sideways at siblings too. An `<h2>` that is followed by a `<p>` (not another heading) gets tighter margin-bottom.
@@ -107,41 +114,97 @@ h2:has(+ p) { margin-bottom: 4px; color: #3b82f6; }
 
 ## Challenge: parent selection
 
-1. Set `border-color` of `.card:has(img)` to `rgb(59, 130, 246)`
-2. Set `border-style` to `solid` and `border-width` to `2px` on `.card:has(img)`
-3. Set `background-color` of `.card:not(:has(img))` to `rgb(30, 41, 59)`
-4. Set `opacity` of the submit button inside `form:has(input:invalid)` to `0.4`
-5. Set `pointer-events` of that button to `none`
+Use `:has()` to style elements by what they contain:
+
+1. a `.card` that contains an `<img>`: a `2px` solid border in `rgb(59, 130, 246)`
+2. a `.card` without an image: background `rgb(30, 41, 59)`
+3. the submit button inside a form that has an invalid input: opacity `0.4` and `pointer-events: none`
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`.card:has(img)` is a card with an image anywhere inside it. `.card:not(:has(img))` is one without.
+---
+The border is three values: `border: 2px solid rgb(59, 130, 246)`.
+---
+`form:has(input:invalid) button { opacity: 0.4; pointer-events: none; }`
+```
 
 ```html
-<div class="card" id="with-img">
+<div class="card" data-check="card with image">
   <img src="" alt="photo">
   <p>Card with image</p>
 </div>
-<div class="card" id="no-img">
+<div class="card" data-check="card without image">
   <p>Card without image</p>
 </div>
-<form id="frm">
+<form>
   <input type="email" value="not-an-email" required>
-  <button type="submit" id="sub">Submit</button>
+  <button type="submit" data-check="submit">Submit</button>
 </form>
 ```
 
 ```challenge
 /* Use :has() */
-
 ```
 
-```test
-var withImg = document.querySelector('#with-img')
-var noImg = document.querySelector('#no-img')
-var sub = document.querySelector('#sub')
-var sW = getComputedStyle(withImg)
-var sSub = getComputedStyle(sub)
-assert sW.borderTopColor === 'rgb(59, 130, 246)'
-assert sW.borderTopWidth === '2px'
-assert sW.borderTopStyle === 'solid'
-assert getComputedStyle(noImg).backgroundColor === 'rgb(30, 41, 59)'
-assert sSub.opacity === '0.4'
-assert sSub.pointerEvents === 'none'
+```solution
+.card:has(img) {
+  border: 2px solid rgb(59, 130, 246);
+}
+
+.card:not(:has(img)) {
+  background-color: rgb(30, 41, 59);
+}
+
+form:has(input:invalid) button {
+  opacity: 0.4;
+  pointer-events: none;
+}
+```
+
+```test page
+widths: 1024
+props: border-top-color border-top-width border-top-style background-color opacity pointer-events
+```
+
+## Challenge: done_tasks
+
+When a task's checkbox is ticked, the whole list item should show it is done: grey text `#94a3b8`, struck through (`text-decoration: line-through`). Unticked items look normal.
+
+The grader ticks the first box, then compares.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+The style goes on the `<li>`, but the state is on the checkbox inside it. That is what `:has()` is for.
+---
+`li:has(input:checked)` is a list item that contains a ticked checkbox.
+---
+`li:has(input:checked) { color: #94a3b8; text-decoration: line-through; }`
+```
+
+```html
+<ul>
+  <li data-check="task 1"><label><input type="checkbox" data-check="box 1"> Buy milk</label></li>
+  <li data-check="task 2"><label><input type="checkbox" data-check="box 2"> Write the report</label></li>
+  <li data-check="task 3"><label><input type="checkbox" checked data-check="box 3"> Book the dentist</label></li>
+</ul>
+```
+
+```challenge
+/* Style the items whose checkbox is ticked */
+```
+
+```solution
+li:has(input:checked) {
+  color: #94a3b8;
+  text-decoration: line-through;
+}
+```
+
+```test page
+widths: 1024
+props: color text-decoration-line
+click: box 1
 ```

@@ -55,7 +55,7 @@ bad_update()
 print(pi)
 ```
 
-```text
+```output
 78.53975
 3.14159
 ```
@@ -76,7 +76,7 @@ register_user()
 print(total_users)
 ```
 
-```text
+```output
 2
 ```
 
@@ -110,12 +110,28 @@ outer()
 print(message)
 ```
 
-```text
+```output
 outer
 global
 ```
 
 `inner()` has no local `message`, so Python looks in the enclosing scope (`outer`) and finds `"outer"`. The top-level `print` finds the global `"global"`.
+
+```check
+What does this print?
+
+    x = 10
+
+    def change():
+        x = 20
+
+    change()
+    print(x)
+
+- [x] `10` :: `x = 20` inside the function makes a new *local* `x`. The global `x` is untouched.
+- [ ] `20` :: Assigning inside a function creates a local name unless the function says `global x`.
+- [ ] An error :: Both assignments are allowed; they just bind two different names called `x`.
+```
 
 ## Challenge: make_counter
 
@@ -130,10 +146,49 @@ def running_total(values_list):
     pass
 ```
 
+```hint
+Start a local `total = 0` inside the function.
+---
+`for value in values_list:` and add each value to `total`.
+---
+`total = 0`, `for value in values_list: total = total + value`, then `return total`.
+```
+
 ```test
 assert running_total([1, 2, 3]) == 6
 assert running_total([10, 20, 30]) == 60
 assert running_total([]) == 0
 assert running_total([-1, 1]) == 0
 assert running_total([100]) == 100
+```
+
+## Challenge: no_global_total
+
+This function adds up a basket of prices. It works the first time you call it, and gives wrong answers after that. Run the tests and look at the second one: the total carries over from the first call, because `total` lives outside the function.
+
+Fix it so every call starts from zero, with no `global`.
+
+```challenge
+total = 0
+
+def basket_total(prices):
+    global total
+    for price in prices:
+        total = total + price
+    return total
+```
+
+```hint
+A global keeps its value between calls. A local starts fresh each time the function runs.
+---
+Delete the `global total` line and put `total = 0` inside the function, before the loop.
+---
+The function body: `total = 0`, the same `for` loop, `return total`. The `total = 0` at the top of the file can go.
+```
+
+```test
+assert basket_total([1, 2, 3]) == 6
+assert basket_total([10]) == 10
+assert basket_total([]) == 0
+assert basket_total([2.5, 2.5]) == 5.0
 ```

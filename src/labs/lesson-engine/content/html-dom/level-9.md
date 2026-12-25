@@ -47,6 +47,13 @@ All `dataset` values are **strings**. `user.dataset.userId` is `"1"`, not `1`. C
 
 **CS lens:** `dataset` is a `DOMStringMap` — a live, writable object backed by the element's attributes. Reading `dataset.foo` is equivalent to `getAttribute("data-foo")`. Writing `dataset.foo = "bar"` is equivalent to `setAttribute("data-foo", "bar")`. The `DOMStringMap` proxy makes the attribute interface look like a plain object.
 
+```check
+How do you read `data-last-login="2026-01-05"` from an element `el`?
+- [ ] `el.dataset["last-login"]` :: The hyphenated name is the HTML spelling. In `dataset`, the `data-` prefix goes and the rest becomes camelCase.
+- [x] `el.dataset.lastLogin` :: `data-` is dropped and `last-login` becomes `lastLogin`.
+- [ ] `el.dataset.dataLastLogin` :: The `data-` prefix is not part of the `dataset` name.
+```
+
 ## Writing and Deleting data-* with dataset
 
 ```html
@@ -124,6 +131,10 @@ toolbar.addEventListener("click", event => {
 
 `delete element.dataset.propertyName` — removes the attribute:
 
+```html
+<div id="player" data-score="0" data-level="1">Player one</div>
+```
+
 ```javascript
 const item = document.querySelector("#player")
 delete item.dataset.level
@@ -139,6 +150,14 @@ undefined
 Write a function `filterByTag(listId, tag)` that shows only list items whose `data-tag` attribute matches `tag`, and hides the rest by setting their `style.display` to `"none"` (hide) or `""` (show).
 
 `item.dataset.tag` reads the `data-tag` attribute. Comparing with `=== tag` checks for an exact match.
+
+```hint
+Visit every item in the list: `for (const item of list.querySelectorAll("li")) { ... }`.
+---
+Each item is either shown or hidden, so set `style.display` on every one, not only the hidden ones. Otherwise items hidden by an earlier call stay hidden.
+---
+`item.style.display = item.dataset.tag === tag ? "" : "none"`
+```
 
 ```challenge
 function filterByTag(listId, tag) {
@@ -157,4 +176,37 @@ assert all[3].style.display === "none"
 filterByTag("items", "veg")
 assert all[0].style.display === "none"
 assert all[1].style.display !== "none"
+```
+
+## Challenge: sum_data_prices
+
+Each item in the basket carries its price in a `data-price` attribute. `basketTotal(listId)` should return the sum as a number. With the starting code, a basket of 12 and 9.5 comes to `"0129.5"`.
+
+Run the tests, work out why, and fix it.
+
+```hint
+Every `dataset` value is a string, because attributes are text. So `total + item.dataset.price` is number + string, and `+` joins text.
+---
+Turn each price into a number before adding: `Number(item.dataset.price)`.
+---
+`total = total + Number(item.dataset.price)`. An empty basket still returns `0`.
+```
+
+```challenge
+function basketTotal(listId) {
+  let total = 0
+  for (const item of document.querySelectorAll(`#${listId} li`)) {
+    total = total + item.dataset.price
+  }
+  return total
+}
+```
+
+```test
+document.body.innerHTML = '<ul id="basket"><li data-price="12">Book</li><li data-price="9.5">Pen</li></ul><ul id="empty"></ul>'
+assert basketTotal("basket") === 21.5
+assert typeof basketTotal("basket") === "number"
+assert basketTotal("empty") === 0
+document.querySelector("#basket").innerHTML += '<li data-price="0.5">Clip</li>'
+assert basketTotal("basket") === 22
 ```

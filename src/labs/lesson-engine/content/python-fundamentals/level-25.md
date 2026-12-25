@@ -22,7 +22,7 @@ print(math.floor(3.7))
 print(math.ceil(3.2))
 ```
 
-```text
+```output
 3.141592653589793
 4.0
 3
@@ -48,7 +48,7 @@ print(sqrt(25))
 print(log(e))
 ```
 
-```text
+```output
 3.141592653589793
 5.0
 1.0
@@ -69,9 +69,9 @@ print(rnd.random())
 ```
 
 ```text
-4
-tails
-0.7234891234
+(a whole number from 1 to 6, e.g. 4)
+(heads or tails)
+(a float from 0.0 up to 1.0, e.g. 0.7234891234)
 ```
 
 - `random.randint(a, b)` — returns a random integer between `a` and `b` inclusive.
@@ -92,9 +92,9 @@ print(now.strftime("%Y-%m-%d %H:%M"))
 ```
 
 ```text
-2026-07-11
-2026
-2026-07-11 06:12
+(today's date, e.g. 2026-07-11)
+(the current year, e.g. 2026)
+(the date and time now, e.g. 2026-07-11 06:12)
 ```
 
 `date.today()` — returns the current date as a `date` object.
@@ -115,13 +115,20 @@ print(joined)
 ```
 
 ```text
-/home/user
-Users/ada/documents/file.txt
+(the folder your program runs in, e.g. /home/user)
+(Users/ada/documents/file.txt, with \ between the parts on Windows)
 ```
 
 `os.path.join()` builds file paths correctly for the current operating system — it uses `\` on Windows and `/` on Unix, so your code works on both.
 
 **SE lens:** Modules enforce **separation of concerns** at the file level. Each module has one job. `math` does mathematics. `random` does randomness. `datetime` handles dates and times. When you write your own modules, each file should have a single, clear responsibility. This is the same Single Responsibility Principle that applies to functions, applied at the file level.
+
+```check
+After `import math`, what does `sqrt(16)` do?
+- [ ] Returns `4.0` :: `import math` brings in the name `math`, not the names inside it.
+- [x] Raises a `NameError` :: Use `math.sqrt(16)`, or import the name itself with `from math import sqrt`.
+- [ ] Returns `4` :: It doesn't run at all: `sqrt` on its own isn't defined.
+```
 
 ## Challenge: statistics_summary
 
@@ -144,6 +151,14 @@ def statistics_summary(numbers):
     pass
 ```
 
+```hint
+Work out `mean` first; the variance needs it.
+---
+`variance = sum((x - mean) ** 2 for x in numbers) / len(numbers)`, and the standard deviation is `math.sqrt(variance)`.
+---
+`return {"mean": round(mean, 2), "variance": round(variance, 2), "std_dev": round(math.sqrt(variance), 2)}`
+```
+
 ```test
 result = statistics_summary([2, 4, 4, 4, 5, 5, 7, 9])
 assert result["mean"] == 5.0
@@ -152,4 +167,30 @@ assert result["std_dev"] == 2.0
 result2 = statistics_summary([1, 2, 3])
 assert result2["mean"] == 2.0
 assert round(result2["variance"], 2) == 0.67
+```
+
+## Challenge: days_between
+
+Write `days_between(start, end)` that returns how many days apart two dates are. The dates come as text in the form `"2026-01-01"`. `days_between("2026-01-01", "2026-03-01")` is `59`.
+
+Counting days by hand means knowing month lengths and leap years. The `datetime` module already knows them.
+
+```challenge
+def days_between(start, end):
+    pass
+```
+
+```hint
+`from datetime import date`, then `date.fromisoformat("2026-01-01")` turns the text into a date.
+---
+Subtracting two dates gives a `timedelta`, and its `.days` is the number of days.
+---
+`return (date.fromisoformat(end) - date.fromisoformat(start)).days`, with the import as the first line of the function.
+```
+
+```test
+assert days_between("2026-01-01", "2026-03-01") == 59
+assert days_between("2024-02-28", "2024-03-01") == 2
+assert days_between("2026-12-25", "2026-12-25") == 0
+assert days_between("2026-12-31", "2027-01-01") == 1
 ```

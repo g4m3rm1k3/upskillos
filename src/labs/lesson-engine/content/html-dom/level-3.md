@@ -103,6 +103,13 @@ Write:
 ```
 The toggle pattern keeps the Boolean logic inside the DOM API rather than in application code.
 
+```check
+`box` has no classes. What does `box.classList.toggle("open")` return the second time it is called?
+- [ ] `true` :: The first call adds the class and returns `true`. The second call removes it.
+- [x] `false` :: The second call removes `open` again, and `toggle` returns `false` when it removed the class.
+- [ ] `undefined` :: `toggle` always returns a boolean: whether the class is there afterwards.
+```
+
 ## classList.contains
 
 `element.classList.contains(className)` — returns `true` if the element has that class, `false` otherwise. Use it when you need to read current state before making a decision:
@@ -156,6 +163,14 @@ Write a function `toggleTheme(buttonId, targetId)` that:
 
 `classList.toggle(className)` returns `true` if the class was added.
 
+```hint
+Find both elements once, outside the listener: `const button = document.getElementById(buttonId)`, and the same for the target.
+---
+In the click listener, keep what `toggle` returns: `const isDark = target.classList.toggle("dark")`. It is `true` when the class was just added.
+---
+Set the button's text from that: `button.textContent = isDark ? "Switch to light" : "Switch to dark"`.
+```
+
 ```challenge
 function toggleTheme(buttonId, targetId) {
   // TODO
@@ -173,4 +188,66 @@ assert btn.textContent === "Switch to light"
 btn.click()
 assert app.classList.contains("dark") === false
 assert btn.textContent === "Switch to dark"
+```
+
+## Challenge: theme_switch_page
+
+Now the same idea on a real page, with one thing added: **accessibility**. A toggle button tells a screen reader whether it is on with `aria-pressed`. Without it, a blind user hears "Switch to dark, button" and has no way to know which mode is on.
+
+Write the page's script so that each click on the button (or Space or Enter while it has focus):
+
+1. toggles the class `dark` on the card (the CSS already styles `.card.dark`)
+2. sets the button's `aria-pressed` to `"true"` in dark mode and `"false"` otherwise
+3. sets the button's text to `Switch to light` in dark mode and `Switch to dark` otherwise
+
+Your page is clicked and keyed for real, at a phone width and a laptop width, and compared with a working version after each step. A real `<button>` already turns Space and Enter into clicks, so a click listener covers the keyboard too.
+
+```html
+<main class="card" data-check="card">
+  <h2 data-check="heading">Reading mode</h2>
+  <p>Long text is easier on the eyes in dark mode at night.</p>
+  <button id="theme" type="button" aria-pressed="false" data-check="switch">Switch to dark</button>
+</main>
+```
+
+```css
+body { font-family: system-ui, sans-serif; margin: 0; padding: 24px; background: #f1f5f9; }
+.card { max-width: 420px; margin: 0 auto; padding: 24px; border-radius: 12px; background: #ffffff; color: #0f172a; }
+.card.dark { background: #0f172a; color: #e2e8f0; }
+.card button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid currentColor; background: transparent; color: inherit; }
+```
+
+```challenge js
+const button = document.querySelector('#theme')
+const card = document.querySelector('.card')
+
+// TODO: on click, toggle "dark" on the card, then update aria-pressed and the text
+```
+
+```hint
+Start with `button.addEventListener('click', () => { ... })`.
+---
+`card.classList.toggle('dark')` returns `true` when it just added the class. Keep that in a variable, say `isDark`.
+---
+`aria-pressed` must be the text `"true"` or `"false"`: `button.setAttribute('aria-pressed', String(isDark))`.
+---
+The text: `button.textContent = isDark ? 'Switch to light' : 'Switch to dark'`.
+```
+
+```test page
+widths: 375 1024
+click: switch
+key: Space
+key: Enter
+```
+
+```solution
+const button = document.querySelector('#theme')
+const card = document.querySelector('.card')
+
+button.addEventListener('click', () => {
+  const isDark = card.classList.toggle('dark')
+  button.setAttribute('aria-pressed', String(isDark))
+  button.textContent = isDark ? 'Switch to light' : 'Switch to dark'
+})
 ```

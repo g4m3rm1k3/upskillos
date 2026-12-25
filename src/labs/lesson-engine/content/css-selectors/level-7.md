@@ -102,31 +102,126 @@ body { background: #0f172a; font-family: system-ui; padding: 16px; }
 
 **Next series:** CSS Box Model — how every element's size is calculated, what padding/margin/border actually do, and why `box-sizing: border-box` is the first rule in every professional stylesheet.
 
+```check
+`p { color: red; }` is not in any layer, and `@layer theme { #intro p { color: blue; } }` is. What colour is a paragraph inside `#intro`?
+- [ ] Blue, because its selector is more specific :: Specificity is only compared within the same layer. Layers are decided first.
+- [x] Red :: Styles outside any layer beat every layer, whatever the specificity.
+- [ ] Whichever comes later in the file :: Source order is only the last tie-breaker, after layers and specificity.
+```
+
 ## Challenge: layers
 
-Define two layers — `base` and `theme` — so that `theme` rules always win even when `base` rules have higher specificity.
+Set up two layers so that `theme` always wins, even against a more specific selector in `base`:
 
-1. Declare layers in order: `base`, `theme`
-2. In `@layer base`: set `color` of `#msg` to `rgb(148, 163, 184)` using an ID selector
-3. In `@layer base`: set `font-size` of `#msg` to `14px`
-4. In `@layer theme`: set `color` of `.message` to `rgb(59, 130, 246)` using a class selector
-5. In `@layer theme`: set `font-weight` of `.message` to `700`
+1. declare the order `base, theme` (the starter does)
+2. in `@layer base`: `#msg` gets colour `rgb(148, 163, 184)` and font size `14px`
+3. in `@layer theme`: `.message` gets colour `rgb(59, 130, 246)` and weight `700`
+
+The paragraph should end up blue, bold and 14px.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Rules go inside a layer's block: `@layer base { #msg { ... } }`.
+---
+Between layers, the later layer in the declared order wins, whatever the specificity inside them. So the class in `theme` beats the ID in `base`.
+---
+The font size comes from `base`, because `theme` doesn't set one.
+```
 
 ```html
-<p id="msg" class="message">Which layer wins?</p>
+<p id="msg" class="message" data-check="message">Which layer wins?</p>
 ```
 
 ```challenge
 /* Declare layers so theme beats base */
 @layer base, theme;
-
 ```
 
-```test
-var msg = document.querySelector('#msg')
-var s = getComputedStyle(msg)
-assert s.color === 'rgb(59, 130, 246)'
-assert s.fontWeight === '700'
-assert s.fontSize === '14px'
-assert s.color !== 'rgb(148, 163, 184)'
+```solution
+@layer base, theme;
+
+@layer base {
+  #msg {
+    color: rgb(148, 163, 184);
+    font-size: 14px;
+  }
+}
+
+@layer theme {
+  .message {
+    color: rgb(59, 130, 246);
+    font-weight: 700;
+  }
+}
+```
+
+```test page
+widths: 1024
+props: color font-weight font-size
+require: @layer theme
+forbid: !important
+```
+
+## Challenge: tame_the_framework
+
+A framework's rule `#app .btn` paints every button grey, and your own `.btn` rule can't override it: the framework's ID wins.
+
+Without changing either selector and without `!important`, make your purple button win by putting the framework's rule into a layer called `framework`.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Unlayered styles beat every layer. So putting the framework in a layer, and leaving yours outside, makes yours win.
+---
+Wrap the framework's rule: `@layer framework { #app .btn { ... } }`.
+---
+Your `.btn` rule stays as it is, outside any layer.
+```
+
+```html
+<div id="app">
+  <button class="btn" data-check="button">Buy now</button>
+</div>
+```
+
+```challenge
+/* Framework CSS */
+#app .btn {
+  background-color: #94a3b8;
+  color: #0f172a;
+  padding: 8px 16px;
+  border: none;
+}
+
+/* Your CSS */
+.btn {
+  background-color: #7c3aed;
+  color: white;
+}
+```
+
+```solution
+/* Framework CSS */
+@layer framework {
+  #app .btn {
+    background-color: #94a3b8;
+    color: #0f172a;
+    padding: 8px 16px;
+    border: none;
+  }
+}
+
+/* Your CSS */
+.btn {
+  background-color: #7c3aed;
+  color: white;
+}
+```
+
+```test page
+widths: 1024
+props: background-color color
+require: @layer framework
+forbid: !important
 ```

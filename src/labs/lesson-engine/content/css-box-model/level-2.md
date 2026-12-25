@@ -51,6 +51,13 @@ When two vertical margins meet, they collapse into the larger of the two — not
 #note { color: #94a3b8; font-size: 12px; font-family: system-ui; }
 ```
 
+```check
+A paragraph with `margin-bottom: 30px` is followed by one with `margin-top: 20px`. How big is the gap between them?
+- [ ] 50px :: Vertical margins between blocks don't add up; they collapse.
+- [x] 30px :: The two margins collapse into one, the size of the larger.
+- [ ] 20px :: Collapsing keeps the larger margin, not the smaller.
+```
+
 ## Stopping collapse with flexbox or padding
 
 Margins inside a flex container never collapse. Switch between `display: block` and `display: flex` on `#container` to see the gap change.
@@ -97,16 +104,26 @@ Margins inside a flex container never collapse. Switch between `display: block` 
 
 ## Challenge: margins
 
-Centre `#box` horizontally in its parent and apply spacing.
+Centre the `200px` box inside its `400px` container, with space above and below:
 
-1. Set `width` to `200px` on `#box`
-2. Set `margin-left` and `margin-right` to `auto`
-3. Set `margin-top` and `margin-bottom` to `40px`
-4. Set `padding` to `16px`
+1. `width: 200px`
+2. left and right margins `auto`
+3. top and bottom margins `40px`
+4. `16px` of padding
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`margin: auto` on the left and right shares the free space equally, so a block with a width sits in the middle.
+---
+`margin: 40px auto` sets top and bottom to 40px, left and right to auto, in one declaration.
+---
+`auto` margins only centre a block that has a width narrower than its container.
+```
 
 ```html
-<div id="container" style="width:400px;background:#1e293b;">
-  <div id="box">Centered</div>
+<div style="width:400px;background:#1e293b;padding:1px 0;" data-check="container">
+  <div id="box" style="background:#3b82f6;color:white;" data-check="box">Centered</div>
 </div>
 ```
 
@@ -116,12 +133,73 @@ Centre `#box` horizontally in its parent and apply spacing.
 }
 ```
 
-```test
-var box = document.querySelector('#box')
-var s = getComputedStyle(box)
-assert s.width === '200px'
-assert s.marginLeft === '100px'
-assert s.marginRight === '100px'
-assert s.marginTop === '40px'
-assert s.paddingTop === '16px'
+```solution
+#box {
+  width: 200px;
+  margin: 40px auto;
+  padding: 16px;
+}
+```
+
+```test page
+widths: 1024
+props: padding-top
+```
+
+## Challenge: collapsed_gap
+
+The design has a `40px` gap between the two cards. The starting CSS gives the first card `margin-bottom: 24px` and the second `margin-top: 16px`, expecting 24 + 16 = 40, but the gap comes out at 24px.
+
+Make the gap 40px. Keep the cards as normal blocks.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Vertical margins between blocks collapse: the gap is the larger of the two, 24px, not their sum.
+---
+Put all the space on one side: one card gets the whole 40px, the other none.
+---
+`.first { margin-bottom: 40px; } .second { margin-top: 0; }`
+```
+
+```html
+<div class="first" data-check="first card">First card</div>
+<div class="second" data-check="second card">Second card</div>
+```
+
+```challenge
+.first,
+.second {
+  padding: 16px;
+  background: #e0e7ff;
+}
+
+.first {
+  margin-bottom: 24px;
+}
+
+.second {
+  margin-top: 16px;
+}
+```
+
+```solution
+.first,
+.second {
+  padding: 16px;
+  background: #e0e7ff;
+}
+
+.first {
+  margin-bottom: 40px;
+}
+
+.second {
+  margin-top: 0;
+}
+```
+
+```test page
+widths: 1024
+props: display
 ```

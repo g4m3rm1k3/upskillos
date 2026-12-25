@@ -88,6 +88,13 @@ ORDER BY popular_courses.enrollment_count DESC;
 
 **CS lens:** CTEs are **named subexpressions** in the query's scope. They implement the same concept as `let` bindings in functional languages: give a complex expression a name and use that name multiple times. Without CTEs, you'd either repeat the subquery (duplicated, error-prone) or nest it deeper and deeper (unreadable). CTEs are the SQL equivalent of extracting a complex expression into a named variable.
 
+```check
+Why name a subquery with `WITH` instead of nesting it?
+- [ ] It runs faster :: Usually the database plans both the same way.
+- [x] The query reads top to bottom, and the named result can be used more than once :: That is what a CTE is for: readability and reuse.
+- [ ] Nested subqueries aren't allowed in WHERE :: They are; level 5 starts with them.
+```
+
 ## Recursive CTEs
 
 Recursive CTEs can query hierarchical data (trees, graphs) without knowing the depth in advance.
@@ -135,7 +142,17 @@ SELECT name, depth FROM category_tree ORDER BY depth, name;
 
 ## Challenge: cte_query
 
-Write a CTE called `recent_courses` that selects `id` and `title` from `courses` where `created_at >= '2026-01-01'`. Then write the outer SELECT that retrieves `title` from `recent_courses`, ordered by `title` ascending.
+Write a CTE named `recent_courses` holding the `id` and `title` of courses created on or after `2026-01-01`. Then select the `title` from `recent_courses`, sorted A to Z.
+
+Your query runs on the lesson's table, then on a second table you can't see, and what it returns is compared with the answer's: the same columns, the same rows, in the same order when the task asks for one.
+
+```hint
+`WITH recent_courses AS ( SELECT … ) SELECT … FROM recent_courses …`
+---
+Dates stored as `YYYY-MM-DD` text sort like dates, so `created_at >= '2026-01-01'` works.
+---
+`WITH recent_courses AS (SELECT id, title FROM courses WHERE created_at >= '2026-01-01') SELECT title FROM recent_courses ORDER BY title;`
+```
 
 ```challenge sql
 WITH recent_courses AS (
@@ -144,10 +161,53 @@ WITH recent_courses AS (
 -- select title from recent_courses, ordered by title
 ```
 
-```test
-var q = code.trim().toLowerCase().replace(/\s+/g, ' ')
-assert q.includes('with') && q.includes('recent_courses') && q.includes('as (')
-assert q.includes('from courses') && q.includes('created_at') && q.includes("'2026-01-01'")
-assert q.includes('select title') && q.includes('from recent_courses')
-assert q.includes('order by title')
+```test rows
+CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, price REAL, created_at TEXT);
+INSERT INTO courses (title, price, created_at) VALUES
+  ('Python Fundamentals', 0, '2025-03-01'), ('CSS Mastery', 25, '2026-02-10'), ('JavaScript', 19, '2025-11-30'),
+  ('SQL Basics', 10, '2026-01-01'), ('Go in Practice', 35, '2026-05-20'), ('Algorithms', 45, '2024-09-09');
+---
+CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, price REAL, created_at TEXT);
+INSERT INTO courses (title, price, created_at) VALUES
+  ('Zig', 12, '2026-07-01'), ('Elixir', 40, '2025-12-31'), ('C', 8, '2026-03-03'), ('Haskell', 50, '2023-01-01'), ('Kotlin', 25, '2026-04-04');
+```
+
+```solution
+WITH recent_courses AS (
+  SELECT id, title FROM courses WHERE created_at >= '2026-01-01'
+)
+SELECT title FROM recent_courses ORDER BY title;
+```
+
+## Challenge: above_average
+
+List the `title` and `price` of the courses that cost **more than the average price**, most expensive first. Don't type the average in: the second table has a different one.
+
+Your query runs on the lesson's table, then on a second table you can't see, and what it returns is compared with the answer's: the same columns, the same rows, in the same order when the task asks for one.
+
+```hint
+A subquery can stand where a value goes: `WHERE price > (SELECT …)`.
+---
+`(SELECT AVG(price) FROM courses)` is worked out from whatever rows the table has.
+---
+`SELECT title, price FROM courses WHERE price > (SELECT AVG(price) FROM courses) ORDER BY price DESC;`
+```
+
+```challenge sql
+-- Your query:
+```
+
+```test rows
+CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, price REAL, created_at TEXT);
+INSERT INTO courses (title, price, created_at) VALUES
+  ('Python Fundamentals', 0, '2025-03-01'), ('CSS Mastery', 25, '2026-02-10'), ('JavaScript', 19, '2025-11-30'),
+  ('SQL Basics', 10, '2026-01-01'), ('Go in Practice', 35, '2026-05-20'), ('Algorithms', 45, '2024-09-09');
+---
+CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, price REAL, created_at TEXT);
+INSERT INTO courses (title, price, created_at) VALUES
+  ('Zig', 12, '2026-07-01'), ('Elixir', 40, '2025-12-31'), ('C', 8, '2026-03-03'), ('Haskell', 50, '2023-01-01'), ('Kotlin', 25, '2026-04-04');
+```
+
+```solution
+SELECT title, price FROM courses WHERE price > (SELECT AVG(price) FROM courses) ORDER BY price DESC;
 ```

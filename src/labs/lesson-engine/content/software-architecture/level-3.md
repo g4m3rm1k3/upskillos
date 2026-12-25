@@ -47,7 +47,7 @@ function demonstrateMinimalSurface() {
 demonstrateMinimalSurface()
 ```
 
-```text
+```output
 Default connection (most common case):
   connecting to postgres://localhost/myapp
   config: maxConns=10, timeout=5000ms, ssl=false
@@ -103,9 +103,15 @@ function demonstrateMisuse() {
 demonstrateMisuse()
 ```
 
-```text
+```output
 Good API with correct usage:
-{ name: 'Alice', email: 'alice@example.com', age: 30, isAdmin: false, isVerified: false }
+{
+  name: 'Alice',
+  email: 'alice@example.com',
+  age: 30,
+  isAdmin: false,
+  isVerified: false
+}
 
 Good API catches misuse early:
   Error caught: email must be valid
@@ -183,7 +189,7 @@ demonstrateGraphQL()
 demonstrategRPC()
 ```
 
-```text
+```output
 REST approach:
   Request 1: GET /users/1  → full user object (overfetch)
   Request 2: GET /users/1/orders  → all orders
@@ -198,7 +204,13 @@ GraphQL approach:
 gRPC approach:
   Binary protocol (not JSON) — faster, smaller
   Generated type-safe clients for Go, Java, Python, etc.
-  ...
+  Proto contract:
+    service UserService {
+    rpc GetUser (UserRequest) returns (UserResponse);
+    }
+    message UserRequest { int32 id = 1; }
+    message UserResponse { string name = 1; string email = 2; }
+  Best for: internal service-to-service calls where performance matters
 ```
 
 **CS lens:** REST, GraphQL, and gRPC occupy different positions on the **server-client coupling** spectrum. REST couples clients to URL structure and response shape. GraphQL decouples clients from response shape but couples them to a schema. gRPC couples clients tightly to a proto definition, but the code generation makes that coupling explicit and type-checked. More coupling = less flexibility; less coupling = more complexity. Choose based on who your clients are and how they change.
@@ -249,7 +261,7 @@ function demonstrateEvolution() {
 demonstrateEvolution()
 ```
 
-```text
+```output
 v1 → v2: compatible
   Added fields: createdAt ← callers ignore these safely
 

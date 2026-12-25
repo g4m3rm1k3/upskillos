@@ -29,7 +29,7 @@ class Program
 }
 ```
 
-```text
+```output
 0 1 2 3 4 
 ```
 
@@ -67,7 +67,7 @@ class Program
 }
 ```
 
-```text
+```output
 0 1 2 
 10 
 ```
@@ -94,7 +94,7 @@ class Program
 }
 ```
 
-```text
+```output
 0 1 2 3 4 
 ```
 
@@ -127,7 +127,7 @@ class Program
 }
 ```
 
-```text
+```output
 1 3 
 ```
 
@@ -158,7 +158,7 @@ class Program
 }
 ```
 
-```text
+```output
 0 1 2 3 4 5 6 7 8 
 ```
 

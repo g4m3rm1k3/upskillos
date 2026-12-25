@@ -34,6 +34,11 @@ print("Hello, world!")
 print("Python is running your code.")
 ```
 
+```output
+Hello, world!
+Python is running your code.
+```
+
 Click Run. Python executes line 1 (`print("Hello, world!")`), then line 2. Nothing more.
 
 **CS lens:** This execution model is called **sequential execution** — the default mode of every program. Instructions run in the order they appear unless something explicitly changes that order (a loop, a branch, a function call). You will see those later. For now, everything runs top to bottom.
@@ -81,11 +86,17 @@ print('Single quotes work too.')
 print("You can print numbers:", 42)
 ```
 
+```output
+The output appears here.
+Single quotes work too.
+You can print numbers: 42
+```
+
 Run this. The output tab shows three lines. Each `print()` call produces one line because Python adds a newline after each one automatically.
 
 ## Writing Code That Can Be Tested
 
-The lesson engine tests your code by calling functions you write. A **function** is a named block of code you define once and can call many times. The full treatment of functions is in Level 19 — but you need the container now so the challenges can work.
+The lesson engine tests your code by calling functions you write. A **function** is a named block of code you define once and can call many times. The full treatment of functions is in Level 18 — but you need the container now so the challenges can work.
 
 Here is the shape every challenge in this series uses:
 
@@ -106,12 +117,25 @@ A new atom appears in the example below:
 
 `+` — when used between two strings, **concatenates** (joins) them into one. `"Hello, " + "Ada"` produces `"Hello, Ada"`. This is different from `+` between numbers, which adds them. The type of the operands determines what `+` does.
 
+```check
+What does `"3" + "4"` produce?
+- [ ] `7` :: That is what `3 + 4` gives: numbers add. These are strings (they are in quotes), and `+` between strings joins them.
+- [x] `"34"` :: Two strings, joined end to end.
+- [ ] `"3 4"` :: `+` puts nothing between the strings, not even a space.
+- [ ] An error :: Joining two strings is allowed. The error comes from mixing a string and a number, as in `"3" + 4`.
+```
+
 ```python
 def greet(name):
     return "Hello, " + name + "!"
 
 print(greet("Ada"))
 print(greet("Python"))
+```
+
+```output
+Hello, Ada!
+Hello, Python!
 ```
 
 Click Run. The code calls `greet` twice — once with `"Ada"`, once with `"Python"`. Each call hands the value to `name` inside the function, the function builds a string and hands it back with `return`, and `print()` displays the result.
@@ -132,9 +156,41 @@ def introduce(name, language):
     pass  # pass is a placeholder — it means "do nothing yet". Replace this line with your return statement.
 ```
 
+```hint
+Start from `greet` above: `"Hello, " + name + "!"` joins three pieces. Yours joins five.
+---
+The five pieces: `"My name is "`, `name`, `" and I write "`, `language`, `"."`. Watch the spaces inside the quotes.
+---
+`return "My name is " + name + " and I write " + language + "."`
+```
+
 ```test
 assert introduce("Ada", "Python") == "My name is Ada and I write Python."
 assert introduce("Grace", "Fortran") == "My name is Grace and I write Fortran."
 assert introduce("Linus", "C") == "My name is Linus and I write C."
 assert introduce("Guido", "Python") == "My name is Guido and I write Python."
+```
+
+## Challenge: return_not_print
+
+A function that **prints** its answer shows it on the screen but hands nothing back to the code that called it. The tests call your function and check the value it *returns*, so a printed answer doesn't count.
+
+The function below prints when it should return. Run the tests first and read the message: `got None`. `None` is Python's value for "nothing": it is what a function gives back when it has no `return`. Then fix the function so it returns the full name.
+
+```challenge
+def full_name(first, last):
+    print(first + " " + last)
+```
+
+```hint
+Swap `print(...)` for `return ...`. A `return` needs no parentheses.
+---
+`return first + " " + last`
+```
+
+```test
+assert full_name("Ada", "Lovelace") == "Ada Lovelace"
+assert full_name("Grace", "Hopper") == "Grace Hopper"
+assert full_name("Alan", "Turing") == "Alan Turing"
+assert full_name("Katherine", "Johnson") == "Katherine Johnson"
 ```

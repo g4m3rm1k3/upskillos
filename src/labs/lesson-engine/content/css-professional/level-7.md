@@ -195,32 +195,52 @@ function setTab(btn, id) {
 
 **Congratulations — CSS Professional complete.** You've covered cascade layers, native HTML elements, CSS state ownership, CSS/JavaScript integration, scroll-driven animations, `@property`, and professional methodology. You are now equipped to write and maintain CSS at production scale.
 
+```check
+Why build the switch on a real, hidden `<input type="checkbox">` instead of a `<div>` with a click handler?
+- [ ] Divs can't be styled as switches :: They can; the problem is everything else.
+- [x] The checkbox brings keyboard use, focus, form submission and a state screen readers announce, for free :: A div needs all of that rebuilt by hand, and usually some of it is forgotten.
+- [ ] Checkboxes animate faster :: Animation speed is the same.
+```
+
 ## Challenge: professional_component
 
-Build a styled toggle switch.
+The switch is a real checkbox, hidden, with a styled track and thumb after it. Clicking toggles the checkbox, but the switch doesn't show it. When it is checked:
+
+1. the track turns `#6366f1`
+2. the thumb slides `20px` to the right (`transform: translateX(20px)`)
+
+The grader clicks the checkbox, then compares.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+The state lives in the hidden checkbox; `:checked` reads it.
+---
+The track comes right after the checkbox: `.toggle-switch__input:checked + .toggle-switch__track`.
+---
+The thumb is inside the track: add ` .toggle-switch__thumb` to that selector for the slide.
+```
 
 ```html
-<label id="toggle-label" class="toggle-switch">
-  <input type="checkbox" class="toggle-switch__input">
-  <span class="toggle-switch__track">
-    <span class="toggle-switch__thumb"></span>
+<label id="toggle-label" class="toggle-switch" data-check="switch">
+  <input type="checkbox" class="toggle-switch__input" data-check="checkbox">
+  <span class="toggle-switch__track" data-check="track">
+    <span class="toggle-switch__thumb" data-check="thumb"></span>
   </span>
   <span class="toggle-switch__label">Enable feature</span>
 </label>
 ```
 
-```challenge css
-.toggle-switch { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; font-family: system-ui, sans-serif; font-size: 0.9rem; color: #0f172a; }
+```challenge
+.toggle-switch { display: flex; align-items: center; gap: 0.75rem; font-family: system-ui, sans-serif; font-size: 0.9rem; color: #0f172a; }
 .toggle-switch__input { position: absolute; opacity: 0; width: 0; height: 0; }
 .toggle-switch__track {
   width: 44px; height: 24px;
   background: #e2e8f0;
   border-radius: 99px;
   position: relative;
-  transition: background 200ms;
   flex-shrink: 0;
 }
-.toggle-switch__input:checked + .toggle-switch__track { background: #6366f1; }
 .toggle-switch__thumb {
   position: absolute;
   top: 2px; left: 2px;
@@ -228,21 +248,132 @@ Build a styled toggle switch.
   background: white;
   border-radius: 50%;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
-  transition: transform 200ms;
 }
-.toggle-switch__input:checked + .toggle-switch__track .toggle-switch__thumb { transform: translateX(20px); }
 ```
 
-```test
-const label = document.querySelector('#toggle-label')
-const input = document.querySelector('.toggle-switch__input')
-const track = document.querySelector('.toggle-switch__track')
-const thumb = document.querySelector('.toggle-switch__thumb')
-assert label && input && track && thumb
-assert getComputedStyle(track).borderRadius !== '0px'
-assert getComputedStyle(thumb).background !== '' || getComputedStyle(thumb).backgroundColor !== 'transparent'
-input.click()
-assert input.checked === true
-input.click()
-assert input.checked === false
+```solution
+.toggle-switch { display: flex; align-items: center; gap: 0.75rem; font-family: system-ui, sans-serif; font-size: 0.9rem; color: #0f172a; }
+.toggle-switch__input { position: absolute; opacity: 0; width: 0; height: 0; }
+.toggle-switch__track {
+  width: 44px; height: 24px;
+  background: #e2e8f0;
+  border-radius: 99px;
+  position: relative;
+  flex-shrink: 0;
+}
+.toggle-switch__thumb {
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 20px; height: 20px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+}
+
+.toggle-switch__input:checked + .toggle-switch__track {
+  background: #6366f1;
+}
+
+.toggle-switch__input:checked + .toggle-switch__track .toggle-switch__thumb {
+  transform: translateX(20px);
+}
+```
+
+```test page
+widths: 1024
+props: background-color
+click: checkbox
+```
+
+## Challenge: switch_focus_ring
+
+Keyboard users can Tab to the hidden checkbox, but nothing shows that the switch has focus. Show a ring on the track when the checkbox has keyboard focus: `outline: 2px solid #6366f1` with `outline-offset: 2px`.
+
+The grader presses Tab, then compares.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+The checkbox has the focus, but it is invisible; the ring has to go on the track next to it.
+---
+`:focus-visible` matches keyboard focus. Combine it with `+`: `.toggle-switch__input:focus-visible + .toggle-switch__track`.
+---
+`{ outline: 2px solid #6366f1; outline-offset: 2px; }`
+```
+
+```html
+<label id="toggle-label" class="toggle-switch" data-check="switch">
+  <input type="checkbox" class="toggle-switch__input" data-check="checkbox">
+  <span class="toggle-switch__track" data-check="track">
+    <span class="toggle-switch__thumb" data-check="thumb"></span>
+  </span>
+  <span class="toggle-switch__label">Enable feature</span>
+</label>
+```
+
+```challenge
+.toggle-switch { display: flex; align-items: center; gap: 0.75rem; font-family: system-ui, sans-serif; font-size: 0.9rem; color: #0f172a; }
+.toggle-switch__input { position: absolute; opacity: 0; width: 0; height: 0; }
+.toggle-switch__track {
+  width: 44px; height: 24px;
+  background: #e2e8f0;
+  border-radius: 99px;
+  position: relative;
+  flex-shrink: 0;
+}
+.toggle-switch__thumb {
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 20px; height: 20px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+}
+
+.toggle-switch__input:checked + .toggle-switch__track {
+  background: #6366f1;
+}
+
+.toggle-switch__input:checked + .toggle-switch__track .toggle-switch__thumb {
+  transform: translateX(20px);
+}
+```
+
+```solution
+.toggle-switch { display: flex; align-items: center; gap: 0.75rem; font-family: system-ui, sans-serif; font-size: 0.9rem; color: #0f172a; }
+.toggle-switch__input { position: absolute; opacity: 0; width: 0; height: 0; }
+.toggle-switch__track {
+  width: 44px; height: 24px;
+  background: #e2e8f0;
+  border-radius: 99px;
+  position: relative;
+  flex-shrink: 0;
+}
+.toggle-switch__thumb {
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 20px; height: 20px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+}
+
+.toggle-switch__input:checked + .toggle-switch__track {
+  background: #6366f1;
+}
+
+.toggle-switch__input:checked + .toggle-switch__track .toggle-switch__thumb {
+  transform: translateX(20px);
+}
+
+.toggle-switch__input:focus-visible + .toggle-switch__track {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
+}
+```
+
+```test page
+widths: 1024
+props: outline-style outline-color outline-offset
+key: Tab
 ```

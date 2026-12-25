@@ -76,6 +76,13 @@ a[href$=".pdf"]::after  { content: " [PDF]"; font-size: 0.75em; background: #ef4
 a[href*="github"] { font-weight: 700; }
 ```
 
+```check
+Does `a[href$=".pdf"]` match `<a href="/files/report.pdf?v=2">`?
+- [ ] Yes, the address contains `.pdf` :: "Contains" is `*=`. `$=` checks the very end of the value.
+- [x] No :: `$=` means "ends with", and this value ends with `?v=2`. `a[href*=".pdf"]` would match it.
+- [ ] Only if the file exists :: Selectors look at the attribute's text, never at what it points to.
+```
+
 ## Data attributes — state without JS class toggling
 
 `data-*` attributes carry custom state. CSS reads them directly — no JavaScript class toggling needed to reflect state visually.
@@ -109,39 +116,100 @@ body { background: #0f172a; font-family: system-ui; padding: 16px; }
 
 ## Challenge: attributes
 
-Style the elements using attribute selectors only.
+Nothing on this page has a class or an ID. Style it by its attributes:
 
-1. Set `opacity` of any `input[disabled]` to `0.4`
-2. Set `color` of links starting with `https` to `rgb(16, 185, 129)`
-3. Set `background-color` of `[data-status="error"]` to `rgb(239, 68, 68)`
-4. Set `background-color` of `[data-status="ok"]` to `rgb(16, 185, 129)`
+1. any `<input>` with the `disabled` attribute: opacity `0.4`
+2. links whose `href` starts with `https`: colour `rgb(16, 185, 129)`
+3. the element with `data-status="error"`: background `rgb(239, 68, 68)`
+4. the element with `data-status="ok"`: background `rgb(16, 185, 129)`
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`[disabled]` matches an element that has the attribute at all, whatever its value: `input[disabled]`.
+---
+`^=` means "starts with": `a[href^="https"]`.
+---
+An exact value goes in quotes: `[data-status="error"]`.
+```
 
 ```html
-<input id="txt" type="text" value="Editable">
-<input id="off" type="text" value="Disabled" disabled>
-<a id="secure" href="https://example.com">Secure link</a>
-<a id="plain" href="http://example.com">Plain link</a>
-<div id="err" data-status="error">Error</div>
-<div id="ok" data-status="ok">OK</div>
+<input type="text" value="Editable" data-check="editable input">
+<input type="text" value="Disabled" disabled data-check="disabled input">
+<a href="https://example.com" data-check="secure link">Secure link</a>
+<a href="http://example.com" data-check="plain link">Plain link</a>
+<div data-status="error" data-check="error">Error</div>
+<div data-status="ok" data-check="ok">OK</div>
 ```
 
 ```challenge
-/* Style by attribute — no class or ID selectors */
-
+/* Style by attribute */
 ```
 
-```test
-var off = document.querySelector('#off')
-var secure = document.querySelector('#secure')
-var plain = document.querySelector('#plain')
-var err = document.querySelector('#err')
-var ok = document.querySelector('#ok')
-var sOff = getComputedStyle(off)
-var sSecure = getComputedStyle(secure)
-var sErr = getComputedStyle(err)
-var sOk = getComputedStyle(ok)
-assert sOff.opacity === '0.4'
-assert sSecure.color === 'rgb(16, 185, 129)'
-assert sErr.backgroundColor === 'rgb(239, 68, 68)'
-assert sOk.backgroundColor === 'rgb(16, 185, 129)'
+```solution
+input[disabled] {
+  opacity: 0.4;
+}
+
+a[href^="https"] {
+  color: rgb(16, 185, 129);
+}
+
+[data-status="error"] {
+  background-color: rgb(239, 68, 68);
+}
+
+[data-status="ok"] {
+  background-color: rgb(16, 185, 129);
+}
+```
+
+```test page
+widths: 1024
+props: opacity color background-color
+```
+
+## Challenge: file_links
+
+In the downloads list, links to PDF files should be red `#b91c1c` and bold (`700`), and links that open in a new tab (`target="_blank"`) should have a dotted underline (`text-decoration-style: dotted`).
+
+Use attribute selectors: the HTML has no classes to help.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A PDF link is one whose `href` ends with `.pdf`: `a[href$=".pdf"]`.
+---
+A new-tab link has `target="_blank"`: `a[target="_blank"]`.
+---
+`text-decoration-style: dotted` changes the underline links already have.
+```
+
+```html
+<ul>
+  <li><a href="/files/report.pdf" data-check="pdf link">Annual report</a></li>
+  <li><a href="/notes.html" data-check="page link">Release notes</a></li>
+  <li><a href="https://example.com/guide.pdf" target="_blank" data-check="external pdf">Guide (new tab)</a></li>
+  <li><a href="https://example.com" target="_blank" data-check="external link">Website (new tab)</a></li>
+</ul>
+```
+
+```challenge
+/* Style links by their href and target */
+```
+
+```solution
+a[href$=".pdf"] {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+a[target="_blank"] {
+  text-decoration-style: dotted;
+}
+```
+
+```test page
+widths: 1024
+props: color font-weight text-decoration-style
 ```

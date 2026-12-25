@@ -1,0 +1,21 @@
+{
+  "level-0.md": {
+    "Challenge: first_rule": "div {\n  background: rgb(70, 130, 180);\n  color: #fff;\n  padding: 20px 20px 20px 20px;\n}\n",
+    "Challenge: button_link": "a.button {\n  background: #16a34a;\n  color: #ffffff;\n  padding: 12px 20px 12px 20px;\n  border-radius: 8px;\n  text-decoration-line: none;\n}\n"
+  },
+  "level-1.md": {
+    "Challenge: active_link": "nav a { color: #475569; }\n.active { color: #1d4ed8; font-weight: bold; }\n"
+  },
+  "level-2.md": {
+    "Challenge: see_through_panel": ".caption {\n  background-color: #0f172a99;\n  color: white;\n  padding: 12px;\n  margin: 0;\n}\n"
+  },
+  "level-3.md": {
+    "Challenge: nested_em_fix": "html {\n  font-size: 16px;\n}\n\nli {\n  font-size: 19.2px;\n}\n"
+  },
+  "level-6.md": {
+    "Challenge: override_without_important": "/* Third-party CSS: leave this rule as it is */\n.widget button {\n  background-color: #94a3b8;\n  color: #0f172a;\n  padding: 8px 16px;\n  border: none;\n}\n\n.widget button.buy {\n  background-color: #16a34a;\n  color: white;\n}\n"
+  },
+  "level-9.md": {
+    "Challenge: invisible_box": ".accent-bar {\n  background-color: #6366f1;\n  height: 4px;\n  max-width: 48px;\n}\n"
+  }
+}

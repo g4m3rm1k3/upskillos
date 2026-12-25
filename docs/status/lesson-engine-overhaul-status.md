@@ -1,0 +1,328 @@
+# Lesson Engine overhaul: work queue and handoff
+
+The plan is [docs/plans/lesson-engine-overhaul-plan.md](../plans/lesson-engine-overhaul-plan.md) (the bar, the features, the order). This file is the queue the unattended loop works through, one item per round, and the record of what each round did. Owner direction 2026-12-25: "keep building full sessions, make all lessons good, make the interface look better, continue until it's all done."
+
+## Rules for every round
+
+1. Take the first unchecked item below. Do only that item (split it here first if it is too big for one round).
+2. Verify it: the tests beside what changed (`npx vitest run <folder>`, from PowerShell in `C:\Users\...`), `npm run typecheck` when TypeScript changed, `npx vite-node scripts/lesson-engine-scorecard.ts` when lessons changed, the lesson checkers from AGENTS.md for lesson files. UI work: open the real route with Playwright (`npx vite --port 5199 --strictPort` in the background, `localhost`, first load takes ~2 minutes), screenshots in dark and light at 1440×900 and 1280×760, then stop the server. Stopping the background task leaves vite's node process running: afterwards stop whatever still listens on port 5199 (check its command line is this repo's vite first).
+3. **One heavy run at a time.** Never start a second vitest or build while one runs. Never run the whole suite; `courseChallenges.desktop.test.ts` only for the course just changed.
+4. Lesson text: the owner asked for every lesson to be made good, so rounds write and repair lesson text directly (the web-Claude draft workflow is for when the owner is drafting). Follow docs/standards/lesson-writing-standard.md: taught before used, facts checked by running the code, outputs proven.
+5. Commit and push Lesson Engine files after each verified round (owner, 2026-12-25: "keep building and push often"). Stage only Lesson Engine files by path, never `git add -A`. Never restore whole files: other sessions edit the repo. Don't touch files outside Lesson Engine unless an item says so.
+6. Mark the item done here with the date and one line of what was verified; add follow-ups as new items. No reports in chat; message the owner only for a real blocker.
+
+## Queue
+
+### A. Interface (make it look and feel better)
+- [x] A1 Course list (`SeriesListView`): group courses by area (web, languages, CS, engineering practice), show each course's level count, progress and scorecard state; search box. Browser review. **Done 2026-12-25:** groups in `seriesGroups.ts` (test: every course in exactly one group), search, a Continue row for started courses, compact cards with clamped descriptions and text badges sized to fit. Scorecard state left off: it is author data, not something a learner needs. Checked dark 1440×900 and light 1280×760; search, empty search, clear and keyboard open all work.
+- [x] A2 Course page (`LevelListView`): phase headings from series.ts comments, compact level rows, "continue where you left off" as the main action, placement test button kept. Browser review. **Done 2026-12-25:** main action "Start/Continue: Level N · title" opens the next open level (ringed in the list), compact rows and hero, text badges sized to fit; phase headings skipped (only Python has phase notes). Checked dark 1440×900.
+- [x] A3 Lesson page (`LessonView`): clearer step progress (step dots with titles), readable prose width, results tab shows each failed check as "expected … got …" instead of the raw assert line (engine `testRunner.ts` labels). Browser review. **Done 2026-12-25:** reading-only steps fill the main area at 72ch with an "Ask the tutor" toggle; step dots are buttons with titles (challenges are diamonds, passed ones green); failed JS/CSS checks say `expected "flex", got "block"` (`splitComparison` in testRunner.ts, each side evaluated once; tests); tab padding fits all tabs. Checked dark 1440×900, light 1280×760, a real failing CSS challenge. Python/C++/C# checks still say only pass/fail (follow-up A5).
+- [x] A4 Challenge editor (`ChallengeStep`): Reset to starting code, keyboard shortcut to run tests (Ctrl+Enter), visible focus. Browser review. **Done 2026-12-25:** ↺ Reset (asks first when changed), Ctrl/Cmd+Enter runs tests, the learner's code is kept per challenge in localStorage (keyed by the starting code), focus rings on the controls. Checked in the browser (JavaScript Fundamentals level 2): edit, Ctrl+Enter, leave and return (code kept), Reset. Engine tests 7,079 passed; typecheck clean.
+- [x] A5 Expected/got messages for Python checks (`buildPythonHarness`), then C++/C#/Java where the harness allows. **Done 2026-12-25:** Python `assert a == b` / `!=` failures now say `expected 'Hello Ann', got 'Hi Ann'` (repr, cut to 120; `splitPythonComparison`; each side once). Result parser keeps labels that contain '|' and reads details after '|=>'. Tests; real-Python run; audit of python-fundamentals + dsa-python: 59/59 starters still fail. C++/C#/Kotlin left as pass/fail: their values have no general print form.
+
+### B. Predict before reveal (feature 1.1)
+- [x] B1 Script `scripts/lesson-engine-outputs.ts`: for JavaScript and Python lessons, run each example and compare with the ```text block after it; report mismatches; `--convert` turns proven blocks into ```output. Tests. **Done 2026-12-25:** `scripts/lesson-engine-outputs.ts` (JS/TS through the page's runJSInline, Python with `-P -X utf8`, run twice — six hash seeds when braces appear — so changing output is never proven; verdicts match / format (whitespace only) / mismatch / error; `--convert`, `--accept file:line` for blocks a person has checked, `--verbose`, `--json`). Verified by real runs over all 557 example/text pairs, not unit tests.
+  - Found and fixed on the way: the page's JS runner printed values as JSON (`undefined` → blank line, NaN → null, Map → {}): new `src/utils/inspectValue.js` prints like Node (25 cases checked against util.inspect); the runner now waits up to 3 s for un-awaited async code and timers (async examples printed nothing before). Lesson bugs: Python 1/4/10/18 wrong outputs; Professional Engineering 2 had an endless loop that froze the tab (`runAll`); PE 1 wrong score; PE 4 wrong Amdahl numbers; Software Architecture 1 "non-admin" promotion succeeded (example bug; added a third user); SA 0 table marked winners wrongly (now ranks low<medium<high); several outputs cut short with "..." now shown in full.
+  - Gap: an endless synchronous loop in learner code still freezes the tab (the runner shares the page's thread); follow-up F4.
+- [x] B2 Run it course by course (Python Fundamentals, JavaScript Fundamentals, TypeScript, DSA in Python, HTML & DOM where text output applies); fix every mismatch it finds in the lesson. **Done 2026-12-25 (first pass):** converted 236 proven outputs to ```output across 60 files (224 exact, 12 whitespace/accepted). Remaining 186 mismatches are mostly commentary in ```text (not output) or output that changes per run (ids, times, set order); 135 examples raise (deliberate error demos, DOM/browser-only code).
+- [x] B3 C++ and C#: courseChallenges.desktop.test.ts already proves outputs; convert their ```text blocks to ```output and rerun that test for each. **Done 2026-12-25:** 130 C++/C# outputs converted to ```output (4 with placeholder lines in parentheses left as text); `courseChallenges.desktop.test.ts` 68/68 passed on this computer. Scorecard now: 366 predict points (was 0).
+
+### C. Engine features for every course
+- [x] C1 Hint ladder (```hint fences, shown one at a time, count stored). Parser + component + tests. **Done 2026-12-25:** ```hint fences (hints split by `---`), `HintLadder` in `LessonBlocks.tsx`, rendered through `LessonPre` (lesson text and placement test). First use: JavaScript Fundamentals level 2 challenge. Tests; browser dark/light. The count of hints used is not stored yet (needed by F2).
+- [x] C2 Quick check (```check fence: question, options, the right one, why each wrong one is wrong). Parser + component + tests; scorecard counts it. **Done 2026-12-25:** ```check fences (question; `- [x]`/`- [ ]` options with `:: why`), `QuickCheck` in `LessonBlocks.tsx`: wrong picks explain and allow retry, right pick locks. First use: JavaScript Fundamentals level 1 (return values). Tests; browser dark/light. Also fixed: CS/SE lens boxes printed raw `**bold**` (now Markdown).
+- [x] C3 Page grader (```test page): sandboxed frame, `data-check` elements, boxes and computed styles at three widths, plain-sentence failures. Tests with Playwright. **Done 2026-12-25:** `pageGrader.ts`: a challenge with a hidden ```solution and ```test page (optional `widths:`, `props:`, `tolerance:`) renders learner and solution CSS with the same HTML in hidden frames at each width, measures every `data-check` element (box + colour, background, font size/weight, corner radius) and reports plain sentences ("card 2 at 375px wide: 8px too high"). Parser reads `solution`/`test page`; scorecard counts page tests as behaviour. Unit tests (spec, comparison, parser). First use: CSS Flexbox level 3 (flex_wrap), task reworded to describe the result. Browser, dark 1440×900 and light 1280×760: starting code fails with reasons, a differently written correct answer passes 15/15, an 8px gap fails 13/15. Also: challenge runs keep the Tests tab in front instead of jumping to the preview.
+- [x] C4 SQL graded by rows (```test sql): run on a fixed SQLite database, compare rows. **Done 2026-12-25:** `rowGrader.ts`. Format: a ```test rows fence whose body is setup SQL (tables, rows), with extra data sets after a `---` line, plus a hidden ```solution query. Each data set loads into fresh sql.js databases; the learner's query and the solution run there and are compared on columns, row count and rows (in order when the solution has ORDER BY, using `sameRows`/`isOrdered` from `utils/sqlite.js`). Failures read like "Your query is missing the row ('Ada'); it has an extra row ('Zig')", "has the right rows in the wrong order", "has no ORDER BY…". SQLite errors are shown as they are. The corpus rule "4-6 assertions" is replaced, for page and rows tests, by "has a solution to compare with". 10 unit tests. First use: SQL Fundamentals level 2 (order_limit), with a hint ladder and a hidden second table that catches hard-coded titles. Browser, dark 1440×900 and light 1280×760: an empty query asks for one; a differently written correct query passes 2/2; a missing ORDER BY and an extra column fail with those reasons. Also fixed the corpus failure from C3 (flex_wrap).
+- [x] C5 Interaction tests inside ```test page (click, type, tab, drag). **Done 2026-12-25:** the page grader now takes any one part of a page from the learner (```challenge css, js or html; the rest from the step's html/css/js blocks) and lines `click: x`, `type: x text`, `key: Tab|Shift+Tab|Enter|Space|Escape…`, `drag: a to b` in the ```test page fence. After each action both pages are measured again: boxes, visibility, styles (colours shown as hex), each element's own text, ARIA state (pressed/expanded/checked/selected/current/hidden), checkbox and input values, and where focus is. One result per action and width, one line per element that differs. Keys behave like a browser's (Tab moves focus through the tab order, Enter and Space click buttons); drag fires both HTML drag-and-drop and pointer events. The runner has its own scope, tracks focus itself (a hidden frame can lose focus), uses timers rather than animation frames (Chrome skips those in off-screen frames), renders the two pages one after the other, and gives focus back to the editor. Errors in the learner's script are reported first. Page challenges show index.html / styles.css / script.js tabs, preview the whole page, and hide Debug. Fixed on the way: ChallengeStep wasn't remounted between challenges, so the previous challenge's code was saved under the next one's key (now keyed per challenge); numbered and bulleted lists in lesson text had no markers. First use: new html-dom level 3 challenge `theme_switch_page` (toggle with aria-pressed, clicked then Space then Enter, at 375 and 1024). Unit tests for actions, states, visibility/text/ARIA, the page document and colours. Browser (dark 1440×900, light 1280×760): starter 8/12 with reasons; answer 12/12; missing aria-pressed fails on that alone; pointerdown-only passes the click but fails Space; a script error is reported. Called directly: HTML drag and pointer drag both pass; a removed tab stop fails with "focus is on b2; the design has it on b1".
+
+### D. Courses, one round each (bar: correct, active every ~600 words, 2+ challenges per level graded on behaviour, hints, checks replacing keyword challenges)
+- D1 Python Fundamentals (37 levels). Each level gets: a second challenge graded on behaviour (with a hidden-case test so a hard-coded answer fails), a hint ladder on every challenge, a ```check where reading runs past ~600 words. Verify: real-Python audit (starters fail, answers pass), corpus test, scorecard.
+  - [x] D1a levels 0–5. **Done 2026-12-25:** second challenge per level (return_not_print, fence_length, fix_the_discount, three_errors, stat_line, three_years_growth), hints on all 12 challenges, a quick check per level, 13 new predict blocks. Fixed: level 3 test failed correct answers (`divide(1,3) == round(1/3,10)`); level 1 used `=` before teaching it; level 0 pointed to functions in two different levels. Answers stored in `__fixtures__/python-fundamentals-solutions.json` (marked `_partial`: only listed levels tested); the desktop test now accepts an example that raises the error its traceback names. Verified: desktop test 18/18 with real Python (every output, every starter fails, every answer passes), corpus 6651 passed, typecheck clean, engine suite 7156 passed. Scorecard: Python 6/37 levels at the bar, all courses 21/458.
+  - [x] D1b levels 6–11. **Done 2026-12-25:** second challenges add_form_numbers, minutes_to_hours, mask_card, slugify, receipt_row, comment_is_right (the comment is the spec, the code is the bug); hints on all 12; checks on bool("False"), // and %, slicing, string immutability, :.2f rounding. Level 11's docstring is now tested (placeholder must be replaced). Verified: desktop test 36/36 with real Python for levels 0–11, corpus 6675 passed. Scorecard: Python 12/37, all courses 27/458.
+  - [x] D1c levels 12–17. **Done 2026-12-25:** second challenges parse_price, can_ride, ticket_price (boundary ages), years_to_double (while with an unknown count), longest_word (tie keeps the first), countdown (range with step -1); hints on all 12; checks on int("3.5"), chained comparisons, elif order, while exit value, the overwrite-instead-of-add accumulator bug, range with a step. Fixed: level 14 pointed to BMI in Level 13 (it is Level 7). Verified: desktop test 54/54 with real Python for levels 0–17, corpus 6699 passed. Scorecard: Python 18/37, all courses 33/458.
+  - [x] D1d levels 18–23. **Done 2026-12-25:** second challenges greet_with_default (default args, starter shows the missing-argument TypeError), no_global_total (scope: a global total that carries over between calls), grid_sum (nested lists), remove_duplicates, closest_point (tuple unpacking), group_by_length (dict of lists); hints on all 12; checks on a function with no return, local vs global x, list aliasing, `.sort()` returning None, tuple assignment, `.get()` on a missing key. Note: level 19's first challenge is titled make_counter but asks for running_total; title kept (step titles key the stored answers and may key progress). Verified: desktop test 72/72 with real Python for levels 0–23, corpus 6723 passed. Scorecard: Python 24/37, all courses 39/458.
+  - [x] D1e levels 24–29. **Done 2026-12-25:** second challenges missing_students (set difference), days_between (datetime), parse_age (catch and re-raise with a clear message), long_word_lengths (dict comprehension), parse_config (key=value lines, split at the first =), approx_equal (float tolerance); hints on all 12; checks on set length, `import math` vs `sqrt`, finally, comprehension filter, mode "w" erasing, what passing tests prove. New in the Python test harness: `error_from(fn, *args)` returns `"ValueError: message"` or `"no error"`, so a one-line test can check an error is raised; level 26's safe_average now tests its empty-list error (it never did). Fixed examples: level 28's read examples needed the file from the first example (now write it first, so each runs on its own); outputs that change per run or per computer (set order, random, today's date, working folder, Windows paths) now use "(…, e.g. …)" lines. The desktop test also accepts a shown blank line the runtime drops. Verified: desktop test 90/90 with real Python for levels 0–29, corpus 6747, typecheck clean. Scorecard: Python 30/37, all courses 45/458.
+  - [x] D1f levels 30–36: each level now has a check, hints on every challenge and a second challenge (guard_clauses, average_or_none, outdated_packages, to_camel_case, make_report, column_values, safe_query). Fixes: the L33 rule text; the L31 empty-string output now shown with repr; the L32 sys output uses placeholder lines. Verified: desktop Python test 111/111 (all 37 levels), corpus 6775/6775, scorecard 52/458 at the bar, Python 37/37.
+- [x] D2 JavaScript Fundamentals. **Done 2026-12-25:** the desktop test now covers JavaScript too (`TOOLCHAIN.javascript`, run in-process through the page's runner) with `__fixtures__/javascript-fundamentals-solutions.json` (all 10 levels). Second challenges fix_the_total (the `+` coercion bug), greet_arrow (arrow + default), block_scope_bug (const inside if blocks), fahrenheit_above (map then filter, input unchanged), total_by_category, count_doublings (while), once (closure), shape_family (extends, polymorphic describe), total_price (Promise.all; the test checks every request starts before any finishes), fix_the_fallback (`||` vs `??`); hints on all 20 challenges; 15 quick checks. Fixed: count_words had a test that always passed (`hasOwnProperty !== undefined`); level 9's import examples showed output the one-file runner can't produce (now a sentence saying what they print in a project). Verified: desktop test 30/30 (every output, every starter fails, every answer passes), corpus 6815, typecheck clean. Scorecard: JavaScript 10/10 at the bar, all courses 62/458.
+- [x] D3 HTML, DOM, and JavaScript. **Done 2026-12-25.** Found first: **running the tests of any DOM challenge wiped out the whole app** (the tests do `document.body.innerHTML = …`, and JavaScript ran in the app's own page), leaving a blank screen. Fix: `frameRunner.ts`; the executor now runs JavaScript that mentions `document` or `window` in a hidden sandboxed frame of its own (same output format, top-level await and timer wait as runJSInline). Checked in the browser: app intact, tests report. New `scripts/lesson-engine-browser-check.cjs <course>` does the desktop test's three checks in a real browser through the page's modules (examples run on their step's HTML); html-dom is excluded from the desktop test. Content: second challenges set_title, text_or_missing (null check), safe_greeting (innerHTML XSS → textContent), render_cards, set_items (replaceChildren on re-render), enter_to_submit (keydown), stop_the_bubble, order_summary (select + checkbox), sum_data_prices (dataset strings), sort_without_mutating, counter_app (state → render); hints on all 23 challenges (theme_switch_page already had them); 12 checks; validate_form now also requires preventDefault. Fixed: innerHTML XSS text (a `<script>` via innerHTML does not run; `onerror` does); level 5 claimed removing while looping a NodeList is unsafe (querySelectorAll is a snapshot; `children` is live); click-only outputs shown as if printed on run (now sentences); level 9's delete example had no `#player` on its step; level 0/2 outputs now what the page prints. Verified: browser check 36/36 (every example, every starter fails, every answer passes), corpus 6859, engine suite 7505, typecheck clean. Scorecard: HTML/DOM 12/12, all courses 73/458. Follow-up: TypeScript examples that use the DOM still run in the app's page (runTSInline); none found yet.
+- D4 TypeScript Fundamentals
+  - [x] D4a Type checking. **Done 2026-12-25.** Found: TypeScript challenges were graded with the types stripped, so leaving every type out (or typing everything `any`) passed. New `typeChecker.ts`: the real compiler (the `typescript` package, lazily loaded, as live-machine does) in strict mode, standard library and DOM included, loaded on first use. A TypeScript challenge now gets "Type-checks in strict TypeScript" (first three errors with their lines) plus the runtime asserts; test lines `rejects: <code>` must not compile against the learner's code (wrong argument types, private members) and `accepts: <code>` must (an optional field left out). The build needed `exhaustive: true` on the glob: without it the production build bundled no library files (dev was fine), so a missing standard library now raises a visible error instead of grading. Verified: 8 unit tests; the desktop test now runs TypeScript (`TOOLCHAIN.typescript`, fixture with all 8 answers: every starter fails, every answer passes); in the browser, dev and the production build (`vite preview`): an untyped answer fails only the type check (4/5), a typed one passes 5/5; typecheck clean; corpus + testRunner 6887 passed; build passes, 112 library chunks.
+  - [x] D4b Lessons. **Done 2026-12-25:** every "output" block under an example (26, all comments or compiler errors) is now real output (`console.log` added, shown as ```output to predict), the compiler's error message after a sentence (each checked against the real compiler), or prose; multi-file module examples say what they print in a project. Second challenges replace_any, readonly_id, shape_area (discriminated union), last_item (generic with `T | undefined`), omit_password, parse_guard (guard for `unknown` JSON), implements_contract, export_type; export_import now needs a real `export` (the test reads `exports`); `rejects:`/`accepts:` lines on all 16 challenges; hints on all 16; 8 checks. Engine fixes on the way: checked code is now a module (names like `open`/`name` clashed with DOM globals); a `rejects:` line naming something the code doesn't define no longer counts as rejected; the desktop test matches a JavaScript error by its message (JS errors have no name prefix); the corpus counts type lines toward the 4-assertion minimum. Fixed: tsconfig example aliased `@types/*`, which collides with npm's type packages. Verified: desktop test 24/24 (every output, every starter fails, every answer passes, types included), typeChecker 10 tests, corpus 6911, typecheck clean. Scorecard: TypeScript 8/8, all courses 81/458.
+- [x] D5 The ten CSS courses onto the page grader (C3), one or two courses per round
+  - [x] D5a CSS Fundamentals. **Done 2026-12-25:** every challenge is now a page challenge (`data-check` HTML, hidden ```solution, ```test page with widths and props) instead of keyword tests; each level got a second page challenge, hints on all 20 and a check. Second challenges: button_link, active_link, see_through_panel (opacity vs rgba), nested_em_fix (em compounding → rem), readable_paragraph (65ch), icon_follows_text (currentColor), override_without_important, where_for_defaults (`:where()` zero specificity), theme_by_variable (redefine variables per variant), invisible_box (an empty div has no height). Fixed: specificity_calculation's old test demanded a 15px size the task never asked for. Engine: new `forbid: <text>` line in ```test page (the answer must not contain the text, comments ignored), because a rendered page can't show whether `!important` was used; unit test added. Fixture `css-fundamentals-solutions.json` holds 6 alternative answers written differently from the solutions. Verified: browser check 20/20 (every starter fails, every solution and stored answer passes); in the browser, dark 1440×900 and light 1280×760, level 6: the `!important` starter fails only "Doesn't use !important" with a readable reason, the specific-selector answer passes 3/3; corpus + pageGrader 6956; typecheck clean. Scorecard: all courses 91/458.
+  - [x] D5b CSS Selectors. **Done 2026-12-25:** all 8 challenges are page challenges. IDs were removed from their HTML so the selector the level teaches is the way to reach each element: combinators with only `.card`, attributes with no classes at all. Each level got a second page challenge, hints on all 16 and a check. Second challenges: after_the_heading (`~`), file_links (`$=`, `target`), lead_paragraph (`:first-child` → `:first-of-type` fix), live_validation (`:not(:placeholder-shown):invalid`), active_buttons (`:not(a, b)`), done_tasks (`li:has(input:checked)`, grader ticks a box), required_marker (`::after`), tame_the_framework (wrap a framework rule in a layer). form states now has the grader untick the checkbox, so styling the label directly fails. Titles were kept, because they are progress keys. Engine: props can name a pseudo-element (`content::before`, `color::placeholder`; failures read "the ::before's content is …"), and a new `require: <text>` line pairs with `forbid:` (the layers challenges require `@layer`, since one specific selector draws the same page). Unit tests added. Fixture `css-selectors-solutions.json`: 4 alternative answers. Verified:
+    - Browser check 16/16.
+    - Wrong-answer probe: a different star, a missing italic placeholder, an uncoloured asterisk, a label styled directly, `:valid` without `:placeholder-shown`, styling only the pre-ticked task, and no layers each fail with a readable reason.
+    - In the app, light 1280×760: the post-click failure wraps cleanly in the Tests pane.
+    - Corpus + pageGrader 6997; typecheck clean.
+    - Scorecard 99/458.
+  - [x] D5c CSS Box Model. **Done 2026-12-25:** all 8 challenges are page challenges, judged mostly by where the boxes land and how big they are. Each level got a second challenge, hints on all 16 and a check. Second challenges:
+    - exact_card_width: work out the content-box width; `box-sizing` is forbidden.
+    - two_columns: the universal border-box reset; `require: *`.
+    - collapsed_gap: margin collapse.
+    - ring_without_shift: an outline instead of a border.
+    - two_line_summary: line-clamp, checked by height.
+    - nav_pills: inline links ignore width.
+    - fluid_heading: `clamp()` checked at 320, 768 and 1280.
+    - popup_under_header: the stacking-context trap.
+    Old tests loosened: the responsive-sizing container had an inline `width:400px` that hid the task; it is now checked at 375 and 1024. Engine: new opt-in `on-top` prop that hit-tests an element's centre and reports "shown on top is no, covered by header". Fixture: 4 alternative answers. Verified:
+    - Browser check 16/16.
+    - Wrong-answer probe, each failing with a readable reason: the stacking starter (covered by header), `box-sizing` used where forbidden, `.col` edited instead of the reset, 20+20 margins, box-shadow for the ring, a one-line ellipsis, a fixed `5vw`.
+    - Corpus + pageGrader 7037; typecheck clean.
+    - Scorecard 107/458.
+  - [x] D5d CSS Layout. **Done 2026-12-25:** all 8 challenges are page challenges, with hints, a check per level and a second challenge each:
+    - menu_rows: block links.
+    - margin_escape: a child margin collapsing through its parent, fixed with flow-root.
+    - shift_without_moving_others: relative instead of a negative margin.
+    - photo_overlay: `inset: 0` with no positioned ancestor.
+    - cookie_bar: fixed to the bottom, at 375 and 1024.
+    - clear_the_footer.
+    - trapped_modal: a leftover `transform` traps a fixed backdrop.
+    - blob_behind_text: `z-index: -1` vanishing behind the card, fixed with isolation; uses `on-top`.
+    The stacking-context challenge now asks for A over B (z 2 over 1, overlap enlarged) and checks it with `on-top`. Fixture: 3 alternative answers (overflow-hidden BFC, `clear: left`, `z-index: 0` context). Verified:
+    - Browser check 16/16. The first run caught the blob starter passing: the paragraph covered the blob's centre in both pages, so the blob moved to the bottom corner.
+    - Wrong-answer probe: old z-index values, the overlay and modal starters, transform instead of relative, absolute instead of fixed. Each fails with a readable reason.
+    - Corpus 7064.
+    - Scorecard 115/458.
+  - [x] D5e CSS Flexbox. **Done 2026-12-25:** all 9 levels have page challenges; flex_wrap (C3's first) was kept as it was. Each challenge now has hints, each level a check and a second challenge:
+    - dialog_buttons: row-reverse.
+    - push_right: an auto margin; `space-between` is forbidden.
+    - price_baseline.
+    - tag_list: wrapping tags with a two-value gap.
+    - one_two_one: an exact 1:2:1, so basis 0 vs auto.
+    - hero_reorder: column plus `order: -1` below 600px.
+    - media_object.
+    - footer_at_bottom: `min-height: 100vh` with `main { flex: 1 }`.
+    - photo_gallery: flex stretches the last row, grid keeps the columns.
+    Alignment is judged by where boxes land, so `start`/`end` answers pass too. Fixture: 4 alternative answers (`start`/`end`, width + `flex-shrink: 0`, `flex: 1 1 0`, other order numbers). Verified:
+    - Browser check 18/18.
+    - Wrong-answer probe: `justify-content: end` for row-reverse, `space-between`, `flex-end` for baseline, the flex-grow starter, no media query, `height` without `flex: 1`, the gallery starter. Each fails with a readable reason.
+    - Corpus 7109.
+    - Scorecard 124/458.
+  - [x] D5f CSS Grid. **Done 2026-12-25:** all 8 challenges are page challenges, with hints, a check per level and a second challenge each:
+    - app_shell_rows: `48px 1fr 40px`.
+    - keep_card_width: auto-fill vs auto-fit.
+    - featured_tile: span 2×2.
+    - stack_on_phone: redraw the areas below 600px.
+    - centred_icon: `place-items`.
+    - fill_the_holes: dense.
+    - aligned_form: `max-content 1fr` labels.
+    - pinned_buttons: grid rows plus flex cards with `margin-top: auto`.
+    The old tests accepted any 3 columns or any span; now the result must match the design. Fixture: 4 alternative answers (`repeat` with column/row gaps, `grid-area`/`span` placement, `place-items`, a `justify-content: space-between` card). Verified:
+    - Browser check 16/16.
+    - Wrong-answer probe: fixed 4 columns, the auto-fit starter, a wrong phone order, the no-dense starter, a flex column without the auto margin. Each fails with a readable reason.
+    - Corpus 7149.
+    - Scorecard 132/458.
+  - [x] D5g CSS Visual Design. **Done 2026-12-25.** Found: **every challenge's starting code already was the answer**, so each one passed untouched, and the tests only asked for things like "any non-transparent background". All 8 were rewritten as real tasks whose starting state is wrong in a specific way:
+    - a grey scale to build from one hue
+    - flat type
+    - off-scale spacing
+    - no shadows
+    - a low-contrast button with `outline: none`, where the grader presses Tab and checks the `:focus-visible` ring
+    - a hard-coded light card in a `data-theme="dark"` wrapper
+    - a rebrand needing one `--brand` token (`require: var(--brand)`)
+    - missing button variants
+
+    Second challenges: status_alerts (one hue, three lightness jobs), modular_scale (ratio 1.25), grouped_fields (proximity), pressed_toggle (`aria-pressed` + inset shadow, the grader clicks), links_not_by_colour, soft_dark, danger_variant (override the component token), ghost_and_small (variant + size modifier). Hints and a check on every level. Engine:
+    - Pixel style values within 0.5px count as equal, so 1.95rem against 31.25px passes.
+    - `require`/`forbid` ignore spaces and letter case.
+    - Unit test added.
+
+    Verified:
+    - Browser check 16/16; Selectors and Box Model rechecked 16/16 each after the grader change.
+    - Wrong-answer probe: no focus ring fails after Tab, an always-pressed toggle fails, the token override written with no spaces in upper case passes, rounded rem passes.
+    - Corpus + pageGrader 7203; typecheck clean.
+    - Scorecard 140/458.
+  - [x] D5h CSS Professional. **Done 2026-12-25.** Same finding as D5g: every starting code was already the answer. All 8 were rewritten as tasks graded by what the page does:
+    - layers so a utility beats a more specific component (`require: @layer utilities`, `!important` forbidden)
+    - a `<dialog>` styled after the grader clicks Open, `::backdrop` included
+    - `.panel-hidden` given its CSS, with the grader clicking the toggle
+    - a button reading the CSS variables its script sets, with the grader clicking
+    - a scroll-driven reveal
+    - `@property` whose initial value sizes the box
+    - BEM link and modifier rules
+    - the switch's `:checked` track and thumb, with the grader clicking
+    Second challenges:
+    - layer_order_bug
+    - faq_open_state (`details[open]`)
+    - active_tab (`data-state`)
+    - progress_variable (`var(--progress, 0%)`)
+    - reading_progress
+    - typed_token (a registered `<color>` falls back from a typo)
+    - featured_card (BEM modifier)
+    - switch_focus_ring (`:focus-visible + track`, the grader presses Tab)
+    Hints and a check on every level.
+
+    Engine:
+    - The grader's Tab now reaches zero-size, see-through inputs, as browsers do. It used to skip anything with no width and height.
+    - A scroll timeline's progress isn't stable in the hidden grading frame (the same answer measured 0 once and 1 the next), so the two scroll-driven challenges check the computed animation settings (name, timeline, range, fill). The progress bar fills with `background-size`, so its box doesn't change.
+    - New fixture with 1 alternative answer.
+
+    Verified:
+    - Browser check 16/16; the other Tab users (Visual Design 4, HTML/DOM 3) rechecked and pass.
+    - Wrong-answer probe:
+      - no backdrop: "the ::backdrop's background is #000000 at 10% opacity; the design has … 50%"
+      - every summary styled
+      - a panel that is always hidden
+      - a fixed 70%
+      - the typo removed instead of registering the property
+      - a ring that is always on
+      Each fails.
+    - Corpus + pageGrader 7243; typecheck clean.
+    - Scorecard 148/458.
+  - [x] D5i CSS Responsive. **Done 2026-12-25.** The old tests checked that rules existed (a `CSSMediaRule`, its condition text), and level 0's starting code already had half the answer. All 8 are now page challenges graded at more than one window width (375/1024, or 375/768/1280), so a breakpoint has to actually switch the layout:
+    - viewport units: `50vh` hero, `8vw` heading
+    - media query: cards a row from 600px
+    - mobile first: sidebar and content
+    - fluid type with `clamp()`
+    - a 16/9 frame and `object-fit: cover`
+    - an auto-fit grid (`forbid: @media`)
+    - container query: two wrappers of 300px and 500px in one window, so only a container query can tell them apart
+    - full page: fluid title plus a container-query card
+    Second challenges:
+    - vmin_logo
+    - hide_on_small (`max-width`)
+    - rewrite_mobile_first (`forbid: max-width`)
+    - fluid_section_padding
+    - image_reset
+    - sidebar_wraps (flex-grow 999, no media query)
+    - container_units (`cqi`)
+    - pricing_row
+    Hints and a check on every level. New fixture with 2 alternative answers (range syntax `width >= 600px`; a named container).
+
+    Verified:
+    - Browser check 16/16.
+    - Wrong-answer probe, each fails with a readable reason:
+      - a breakpoint too wide
+      - media queries instead of auto-fit ("Doesn't use @media")
+      - `@media` instead of `@container`
+      - `contain` instead of `cover`
+      - fixed font sizes
+      - no wrap
+      - `vw` instead of `vmin`
+    - A correct answer in compressed, upper-case form passes.
+    - Corpus 7269; no engine change.
+    - Scorecard 156/458.
+  - [x] D5j CSS Animation. **Done 2026-12-25.** The old tests checked rule types and the text of the CSS (`cssText.includes('translateY')`). All 7 levels are now page challenges. The grader needed four new abilities first (all in `pageGrader.ts`, with tests):
+    - **`hover: name`** (and `hover: none`). A page can't move the real pointer, so while grading, `:hover` in the CSS becomes the class `__oc-hover`, which the action gives the element and everything around it. Hover media queries are left alone.
+    - **Motion props.** Props named `animation-*` or `transition-*` are read with the grader's no-motion sheet switched off, so durations, easing and delays are what the CSS sets. A list whose entries are all the same reads as one entry, so `transition: all 250ms` matches one transition per property.
+    - **`prop@N%`** (for example `transform@50%`). The element's `@keyframes` are replayed with the Web Animations API, paused N% of the way through. Keyframes the CSS leaves out are filled with the element's own style and eased like the browser does (the first version faded linearly there, which hid the caret challenge's 25% sample).
+    - **`motion: reduce`.** An extra pass that answers `prefers-reduced-motion` queries as "reduce", labelled "at 1024px wide, with reduced motion".
+    Challenges:
+    - hover lift (hover)
+    - transform hover (hover)
+    - spinner (samples at 50%: upside down)
+    - drop with a cubic-bezier overshoot (the easing decides the 50% sample)
+    - skeleton shimmer
+    - stagger delays
+    - reduced motion (both passes)
+    Second challenges:
+    - focus_glow
+    - grow_from_corner (`transform-origin`, graded by where the tag ends up)
+    - bounce
+    - caret_blink (`step-end`)
+    - toast_slide_in
+    - progress_fill (implicit `to`)
+    - keep_the_fade (reduced motion keeps opacity, drops movement)
+    Hints and a check on every level. New fixture with 2 alternative answers (`transition: all`; a `to`-only spin with `1turn`).
+
+    Verified:
+    - Browser check 14/14.
+    - Rechecked after the engine change, all passing: Professional 16/16, Flexbox 18/18, Fundamentals 20/20, Visual Design 16/16.
+    - Wrong-answer probe, each fails with a readable reason:
+      - transition only on `:hover` ("transition-duration is 0s; the design has 0.25s")
+      - grows from the centre ("13px too far left")
+      - `ease` instead of `linear`
+      - a half-turn spin
+      - plain `ease` on the drop
+      - a fading caret ("opacity 25% of the way through the animation is 0.197597; the design has 1")
+      - no stagger
+      - no reduced-motion query
+      - `animation: none` instead of a fade
+    - The bare `(prefers-reduced-motion)` form with a fade passes.
+    - Corpus + pageGrader 7323; typecheck clean.
+    - Scorecard 163/458.
+- [x] D6 SQL Fundamentals and Database Design onto row grading (C4)
+  - [x] D6a SQL Fundamentals. **Done 2026-12-25.** The old tests checked the text of the query (`q.includes('group by role')`), so a query that didn't run could pass and a correct one written differently could fail. All 8 levels are now graded by rows, with a hidden second table on every challenge. The row grader gained `then: <sql>` lines (`rowGrader.ts`, 3 new tests): they run after the learner's statements and after the answer's, and their results are compared, including whether they fail. With them, INSERT, UPDATE, DELETE, CREATE TABLE and CREATE INDEX are graded by the tables they leave. Foreign keys are now enforced in graded databases.
+    Second challenges:
+    - inactive_emails
+    - cheap_from_two_authors (AND before OR)
+    - page_two (LIMIT/OFFSET with a tie-break)
+    - big_spenders (HAVING)
+    - courses_per_author (LEFT JOIN with COUNT(column))
+    - above_average (subquery; the hidden table has a different average)
+    - delete_old_sessions (boundary day stays)
+    - index_author (read back through pragma_index_info, any index name)
+    The schema challenge reads columns back and tries 8 inserts: a duplicate email, a missing name or email, a post by an author who doesn't exist, a post with no title.
+    Hints and a check on every level. New fixture with 3 alternative answers: `IN (1, 3)`, a correlated subquery count, and a table-level `FOREIGN KEY` clause.
+
+    Verified:
+    - Browser check 16/16.
+    - Wrong-answer probe, each fails with the reason:
+      - `SELECT *`
+      - the AND/OR precedence bug
+      - `OFFSET 2`
+      - no ORDER BY ("right rows in the wrong order; it has no ORDER BY")
+      - WHERE instead of HAVING
+      - `COUNT(*)` on a left join
+      - a hard-coded average (caught after adding a hidden course priced between the two averages)
+      - UPDATE without WHERE
+      - `<=` deleting the boundary day
+      - no UNIQUE or foreign key ("`INSERT … ('Lost', 42)` works on your tables; on the answer's it fails (FOREIGN KEY constraint failed)")
+      - an index on the wrong column
+    - Fixed a tie in a hidden group count that made "biggest first" ambiguous.
+    - Corpus + rowGrader 7349; typecheck clean.
+    - Scorecard 171/458.
+  - [x] D6b Database Design. **Done 2026-12-25.** Every challenge was a JavaScript object of keyword answers (`blogModel_why.length > 15`). All are now SQL graded by the rows or tables they produce, and the concept questions became quick checks (11 across the 6 levels).
+    Challenges:
+    - transfer as one transaction (the hidden table has other balances)
+    - no_negative_balance (`CHECK`)
+    - the library schema (10 checks: columns, unique email and ISBN, foreign keys both ways, required date, repeat loans allowed)
+    - enrollments_junction (composite primary key)
+    - 3NF split with `INSERT … SELECT DISTINCT`
+    - rebuild_the_report (join back to the flat shape)
+    - a composite index plus an email index (read back through pragma_index_info)
+    - unique_email (`CREATE UNIQUE INDEX` on a table that has rows)
+    - three join queries split into three challenges: inner join, a LEFT JOIN count, HAVING on an average
+    - expand plus backfill (`CAST(19.99*100)` is 1998, so the data catches a missing `ROUND`)
+    - contract_step (`DROP COLUMN`)
+    Titles kept.
+    Lesson fix: level 0 said a failed UPDATE triggers an "automatic" ROLLBACK. It now says the program runs ROLLBACK, and that PostgreSQL refuses further statements until it does.
+    New fixture with 3 alternative answers.
+
+    Verified:
+    - Browser check 13/13.
+    - Wrong-answer probe, each fails with its reason:
+      - hard-coded balances
+      - no CHECK
+      - no foreign keys and a non-unique ISBN
+      - a surrogate id instead of the composite key
+      - no DISTINCT
+      - two single-column indexes
+      - a plain index
+      - WHERE instead of HAVING
+      - CAST without ROUND ("(1, 19.99, 1998)")
+      - dropping the wrong column
+    - Fixed a tie in a hidden genre average.
+    - Corpus 7364.
+    - Scorecard 177/458.
+- [ ] D7 Concept courses with keyword grading → quick checks and behaviour challenges (Git ×2, Contribute, Software Construction, CS Foundations, Debugging, the rest from the scorecard's "Weak grading" column)
+- [ ] D8 C++ Fundamentals and C# Fundamentals to the bar (correctness done 2026-12-19)
+- [ ] D9 Java, Kotlin, Java Architecture (after the desktop JDK finding in the challenge audit)
+- [ ] D10 Rust, Go, React, Vue: rewrite in their own language or rename (audit finding 3)
+- [ ] D11 Remaining courses in scorecard order, weakest first
+
+### E. Front-end craft track (plan Phase 2)
+- [ ] E1 Rebuild-this-design challenge type (1.4) with an overlay
+- [ ] E2 Track outline and first stage (foundations: centring, box model) using the page grader
+- [ ] E3 Components stage (toggle, tabs, modal, drag and drop) with interaction tests
+- [ ] E4 Design craft and page-type stages with rebuild challenges
+
+### F. Deepen
+- [ ] F1 Live controls (```playground)
+- [ ] F2 Review queue of missed checks
+- [ ] F3 Placement test mixes in quick checks
+- [ ] F4 Run learner JavaScript in a worker with a time limit, so an endless loop can be stopped instead of freezing the tab.
+
+## Done
+
+- 2026-12-25 Scorecard (`scripts/lesson-engine-scorecard.ts`) and placement test (Find my starting point): see the plan's status board.

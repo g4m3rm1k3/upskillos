@@ -21,7 +21,7 @@ assert celsius_to_fahrenheit(-40) == -40.0
 print("All assertions passed.")
 ```
 
-```text
+```output
 All assertions passed.
 ```
 
@@ -79,7 +79,7 @@ test_is_even()
 print("test_is_even passed.")
 ```
 
-```text
+```output
 test_is_even passed.
 ```
 
@@ -101,7 +101,7 @@ print(result == 2.0)
 print(round(result, 10) == 2.0)
 ```
 
-```text
+```output
 2.0
 True
 True
@@ -110,6 +110,13 @@ True
 For this case `==` works, but `average([1, 1, 1])` gives `1.0000000000000002` on some hardware. Use `round(result, N) == expected` or `abs(result - expected) < 1e-9` whenever the computation involves division, multiplication of floats, or `math` functions.
 
 **Enable Debug and step through the is_even test function** to watch Python evaluate each assertion. Notice the debugger enters `is_even` on each call.
+
+```check
+Your function passes every one of your tests. What does that prove?
+- [ ] The function is correct :: Tests only check the cases you thought of. A case you didn't test can still be wrong.
+- [x] It gives the right answer for the cases you tested :: Which is why good tests pick the cases most likely to break: empty, one item, boundaries.
+- [ ] The tests are correct :: A test can be wrong too, expecting the wrong answer; then a wrong function passes it.
+```
 
 ## Challenge: is_palindrome
 
@@ -124,6 +131,14 @@ def is_palindrome(text):
     pass
 ```
 
+```hint
+Clean the text first: remove spaces with `.replace(" ", "")` and lowercase it.
+---
+A string reads the same backwards when it equals its reverse, `s[::-1]`.
+---
+`cleaned = text.replace(" ", "").lower()` then `return cleaned == cleaned[::-1]`
+```
+
 ```test
 assert is_palindrome("racecar") == True
 assert is_palindrome("hello") == False
@@ -131,4 +146,29 @@ assert is_palindrome("") == True
 assert is_palindrome("A man a plan a canal Panama") == True
 assert is_palindrome("Was it a car or a cat I saw") == True
 assert is_palindrome("not a palindrome") == False
+```
+
+## Challenge: approx_equal
+
+`0.1 + 0.2 == 0.3` is `False`, so tests compare floats with a tolerance. Write `approx_equal(a, b, tolerance=1e-9)` that returns `True` when `a` and `b` differ by no more than `tolerance`.
+
+```challenge
+def approx_equal(a, b, tolerance=1e-9):
+    return a == b
+```
+
+```hint
+The difference can be negative; `abs(a - b)` makes it a distance.
+---
+Compare that distance with the tolerance: `<=`.
+---
+`return abs(a - b) <= tolerance`
+```
+
+```test
+assert approx_equal(0.1 + 0.2, 0.3) == True
+assert approx_equal(1.0, 1.1) == False
+assert approx_equal(1.0, 1.05, tolerance=0.1) == True
+assert approx_equal(-2.0, -2.0) == True
+assert approx_equal(100, 100.5, 0.1) == False
 ```

@@ -95,7 +95,7 @@ for (const series of SERIES) {
       if (['css', 'jsx', 'react', 'vue'].includes(lang)) { rows.push({ ...base, lang, verdict: 'skipped', passed: 0, total: 0, note: 'needs a browser page' }); continue }
       let results
       try {
-        results = await gradeChallenge(code, step.tests, lang, executor)
+        results = await gradeChallenge(code, step.tests, lang, executor, '', step.testKind ? { testKind: step.testKind, solution: step.solution } : undefined)
       } catch (e: any) {
         rows.push({ ...base, lang, verdict: 'crashed', passed: 0, total: 0, note: String(e?.message ?? e).slice(0, 300) }); continue
       }

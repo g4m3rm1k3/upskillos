@@ -126,6 +126,13 @@ document.querySelector('.target-box').addEventListener('mouseenter', function() 
 }
 ```
 
+```check
+A script runs `el.style.setProperty('--size', '40px')`. A rule elsewhere has `.box { width: var(--size); }`, and `el` is the box's parent. What happens?
+- [ ] Nothing: variables set from JavaScript are read-only :: They are ordinary custom properties on the element's inline style.
+- [x] The box becomes 40px wide :: The variable is set on the parent and inherited by the box, whose rule reads it.
+- [ ] Only `el` changes :: Custom properties inherit, so every descendant that reads `--size` sees 40px.
+```
+
 ## Responding to CSS transitions with JavaScript
 
 ```html
@@ -173,43 +180,119 @@ document.querySelector('.target-box').addEventListener('mouseenter', function() 
 
 ## Challenge: js_css_variable
 
-Write JavaScript that sets a CSS variable to change a button's color.
+The button's script sets two CSS variables on the page, `--btn-dynamic-bg` (to green) and `--btn-dynamic-text`. But the button's CSS uses fixed colours, so nothing changes when you click.
+
+Make the button read its colours from the two variables, with the indigo and white as their starting values on `:root`. The grader clicks the button, then compares.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+JavaScript writes the value with `style.setProperty('--btn-dynamic-bg', ...)`; CSS reads it with `var(--btn-dynamic-bg)`.
+---
+Give both variables starting values on `:root`: `--btn-dynamic-bg: #6366f1; --btn-dynamic-text: white;`.
+---
+`#color-btn { background: var(--btn-dynamic-bg); color: var(--btn-dynamic-text); }`
+```
 
 ```html
-<button id="color-btn" onclick="
+<button id="color-btn" data-check="button" onclick="
   document.documentElement.style.setProperty('--btn-dynamic-bg', 'hsl(142, 60%, 40%)');
   document.documentElement.style.setProperty('--btn-dynamic-text', 'white');
   this.textContent = 'Color changed!';
 ">Change my color</button>
 ```
 
-```challenge css
-:root {
-  --btn-dynamic-bg: #6366f1;
-  --btn-dynamic-text: white;
-}
+```challenge
 #color-btn {
+  background: #6366f1;
+  color: white;
   padding: 0.6rem 1.5rem;
-  background: var(--btn-dynamic-bg);
-  color: var(--btn-dynamic-text);
   border: none;
   border-radius: 7px;
   font-weight: 600;
-  cursor: pointer;
-  transition: background 300ms;
   font-size: 0.9rem;
 }
 ```
 
-```test
-const btn = document.querySelector('#color-btn')
-const initialBg = getComputedStyle(btn).backgroundColor
-assert getComputedStyle(btn).transition.includes('background') || getComputedStyle(btn).transitionProperty.includes('background')
-btn.click()
-const newBg = getComputedStyle(btn).backgroundColor
-assert newBg !== initialBg
-assert btn.textContent.includes('changed')
-const rootStyle = document.documentElement.style.getPropertyValue('--btn-dynamic-bg')
-assert rootStyle.includes('142') || rootStyle.includes('green') || newBg.includes('51, 1')
-assert document.documentElement.style.getPropertyValue('--btn-dynamic-text').includes('white')
+```solution
+:root {
+  --btn-dynamic-bg: #6366f1;
+  --btn-dynamic-text: white;
+}
+
+#color-btn {
+  background: var(--btn-dynamic-bg);
+  color: var(--btn-dynamic-text);
+  padding: 0.6rem 1.5rem;
+  border: none;
+  border-radius: 7px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+```
+
+```test page
+widths: 1024
+props: background-color color
+click: button
+```
+
+## Challenge: progress_variable
+
+The script sets `--progress` on the bar each time "Advance" is clicked (to `70%` after one click). Make the fill's width follow the variable, starting at `0%` when the variable hasn't been set yet.
+
+The grader clicks "Advance" once, then compares.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`var()` takes a fallback for when the variable isn't set: `var(--progress, 0%)`.
+---
+The variable is set on `.bar`; the fill inside it inherits it.
+---
+`.bar-fill { width: var(--progress, 0%); }`
+```
+
+```html
+<div class="bar" id="bar" data-check="bar"><div class="bar-fill" data-check="fill"></div></div>
+<button data-check="advance" onclick="document.getElementById('bar').style.setProperty('--progress', '70%')">Advance</button>
+```
+
+```challenge
+.bar {
+  width: 300px;
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.bar-fill {
+  height: 100%;
+  background: #6366f1;
+}
+```
+
+```solution
+.bar {
+  width: 300px;
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.bar-fill {
+  width: var(--progress, 0%);
+  height: 100%;
+  background: #6366f1;
+}
+```
+
+```test page
+widths: 1024
+props: background-color
+click: advance
 ```

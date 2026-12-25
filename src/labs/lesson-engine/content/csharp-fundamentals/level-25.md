@@ -37,7 +37,7 @@ class Program
 }
 ```
 
-```text
+```output
 Type: DivideByZeroException
 Message: Attempted to divide by zero.
 Has a stack trace: True
@@ -70,7 +70,7 @@ class Program
 }
 ```
 
-```text
+```output
 2
 ```
 
@@ -135,7 +135,7 @@ class Program
 }
 ```
 
-```text
+```output
 70
 Caught: Withdrawal amount must be positive
 Caught: Insufficient funds
@@ -172,7 +172,7 @@ class Program
 }
 ```
 
-```text
+```output
 49
 ```
 

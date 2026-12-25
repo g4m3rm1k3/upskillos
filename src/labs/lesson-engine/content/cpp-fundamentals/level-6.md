@@ -45,7 +45,7 @@ int main() {
 }
 ```
 
-```text
+```output
 Area: 15
 Perimeter: 16
 ```
@@ -90,7 +90,7 @@ int main() {
 }
 ```
 
-```text
+```output
 Area: 15
 Unit area: 1
 ```
@@ -149,7 +149,7 @@ int main() {
 }
 ```
 
-```text
+```output
 Withdrew: 1
 Balance: 120
 Overdraft attempt: 0

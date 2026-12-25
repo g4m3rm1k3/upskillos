@@ -36,7 +36,7 @@ class Program
 }
 ```
 
-```text
+```output
 4
 88
 95
@@ -72,7 +72,7 @@ class Program
 }
 ```
 
-```text
+```output
 0
 5
 ```
@@ -101,7 +101,7 @@ class Program
 }
 ```
 
-```text
+```output
 Caught: IndexOutOfRangeException
 ```
 
@@ -131,7 +131,7 @@ class Program
 }
 ```
 
-```text
+```output
 1 2 5 8 9 
 9 8 5 2 1 
 ```
@@ -162,7 +162,7 @@ class Program
 }
 ```
 
-```text
+```output
 1
 9
 2

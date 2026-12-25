@@ -87,6 +87,13 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 **CS lens:** `transform` operates on the element's **local coordinate system**. The browser applies the transform in the order written, right-to-left in the matrix multiplication sense. `translateX(20px) rotate(45deg)` is different from `rotate(45deg) translateX(20px)` — order matters because rotation changes the axis directions.
 
+```check
+Does moving an element with `transform: translateY(-6px)` push the elements below it?
+- [ ] Yes, like a margin :: Margins change the layout; transforms don't.
+- [x] No: it is drawn moved, but its space in the layout stays where it was :: That is why transforms are cheap to animate: nothing else has to be laid out again.
+- [ ] Only inside flexbox :: Transforms never affect layout, in any layout mode.
+```
+
 ## Combining transforms — the card flip
 
 Multiple transforms combine in one `transform` declaration. The classic "flip card" uses `rotateY(180deg)` with `perspective` and `backface-visibility`.
@@ -149,13 +156,27 @@ body { background: #0f172a; padding: 40px; font-family: system-ui; display: flex
 
 ## Challenge: transform_hover
 
-Apply multiple transforms on hover.
+Lift the card toward the reader on hover:
 
-1. `.card` — `transition: transform 300ms ease`
-2. `.card:hover` — `transform: translateY(-6px) scale(1.03)`
+1. `.card`: transform transitions over `300ms` with `ease`
+2. `.card:hover`: moves up `6px` and grows to `1.03` times its size, both in one `transform`
+
+The grader hovers over the card.
+
+The grader skips straight to where each transition or animation ends, and reads the timing you set (duration, easing) from your CSS.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Two transform functions go in one `transform`, separated by a space. A second `transform` line would replace the first.
+---
+`transform: translateY(-6px) scale(1.03);`
+---
+`.card { transition: transform 300ms ease; }`
+```
 
 ```html
-<div class="card" id="transform-card">
+<div class="card" id="transform-card" data-check="card">
   <div style="font-size:2rem;">⚡</div>
   <div style="color:#e2e8f0; font-weight:700; margin-top:8px;">JavaScript</div>
 </div>
@@ -178,13 +199,78 @@ body { background: #0f172a; padding: 40px; font-family: system-ui; display: flex
 }
 ```
 
-```test
-var card = getComputedStyle(document.querySelector('.card'))
-assert card.transition.includes('transform') || card.transitionProperty.includes('transform')
-assert parseFloat(card.transitionDuration) > 0
-var rules = Array.from(document.styleSheets[0].cssRules)
-var cssText = rules.map(r => r.cssText || '').join(' ')
-assert cssText.includes('translateY')
-assert cssText.includes('scale')
-assert getComputedStyle(document.querySelector('.card')).borderRadius !== '0px'
+```solution
+body { background: #0f172a; padding: 40px; font-family: system-ui; display: flex; justify-content: center; }
+
+.card {
+  background: #1e293b;
+  padding: 24px;
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 300ms ease;
+}
+
+.card:hover {
+  transform: translateY(-6px) scale(1.03);
+}
+```
+
+```test page
+widths: 1024
+props: transform transition-duration
+```
+
+## Challenge: grow_from_corner
+
+On hover, the tag grows to `1.5` times its size. Grown from its centre it spills over the label to its left, so it should grow from its **left edge** instead (`transform-origin`). It eases in over `200ms`.
+
+The grader hovers over the tag and compares where the tag ends up.
+
+The grader skips straight to where each transition or animation ends, and reads the timing you set (duration, easing) from your CSS.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`transform-origin` sets the point that stays still while the element scales or rotates. The default is the centre.
+---
+`transform-origin: left center;` (or `left`)
+---
+`.tag:hover { transform: scale(1.5); }` and `.tag { transition: transform 200ms; }`
+```
+
+```html
+<p style="font-family:system-ui;"><span data-check="label">Status:</span> <span class="tag" data-check="tag">New</span></p>
+```
+
+```challenge
+.tag {
+  display: inline-block;
+  background: #dcfce7;
+  color: #166534;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+```
+
+```solution
+.tag {
+  display: inline-block;
+  background: #dcfce7;
+  color: #166534;
+  padding: 2px 10px;
+  border-radius: 999px;
+  transform-origin: left center;
+  transition: transform 200ms;
+}
+
+.tag:hover {
+  transform: scale(1.5);
+}
+```
+
+```test page
+widths: 1024
+props: transition-duration
+hover: tag
 ```

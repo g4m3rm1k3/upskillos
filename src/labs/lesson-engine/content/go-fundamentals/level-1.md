@@ -119,7 +119,7 @@ async function demonstrateUnbufferedChannel() {
 demonstrateUnbufferedChannel()
 ```
 
-```text
+```output
 main: waiting to receive...
 goroutine: sending 42
 goroutine: send complete
@@ -195,7 +195,7 @@ async function demonstrateBufferedChannel() {
 demonstrateBufferedChannel()
 ```
 
-```text
+```output
 --- Filling buffer ---
   sent 1, buffer: [1]
   sent 2, buffer: [1, 2]
@@ -245,7 +245,7 @@ async function demonstrateSelect() {
 demonstrateSelect()
 ```
 
-```text
+```output
 waiting on ch1, ch2, timeout...
 ch2 won: world
 ```

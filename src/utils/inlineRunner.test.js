@@ -33,3 +33,24 @@ await failing()
     expect(output).toBe('42')
   })
 })
+
+describe('runJSInline prints what a console would', () => {
+  it('prints undefined, NaN and arrays like Node', async () => {
+    const { output } = await runJSInline('console.log(undefined); console.log(0/0); console.log([1, 2, 3])')
+    expect(output).toBe('undefined\nNaN\n[ 1, 2, 3 ]')
+  })
+
+  it('waits for an async function that is called without await', async () => {
+    const { output } = await runJSInline('async function main() { const x = await Promise.resolve(30); console.log(`Total: ${x}`) }\nmain()')
+    expect(output).toBe('Total: 30')
+  })
+
+  it('waits for timers and intervals, in order', async () => {
+    const { output } = await runJSInline(`
+setTimeout(() => console.log('second'), 300)
+setTimeout(() => console.log('first'), 5)
+let n = 0
+const id = setInterval(() => { n++; if (n === 3) { clearInterval(id); console.log('ticked 3') } }, 5)`)
+    expect(output).toBe('first\nticked 3\nsecond')
+  })
+})

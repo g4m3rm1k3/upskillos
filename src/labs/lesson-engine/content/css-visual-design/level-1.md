@@ -112,42 +112,144 @@ By the end of this lesson you will understand type scales and the mathematical r
 
 **Next:** Spacing systems — the 8-point grid and consistent spatial relationships.
 
+```check
+Why do headings usually get a tighter line height than body text?
+- [ ] Browsers require it :: Any line height works; this is a design choice.
+- [x] Big type with body-size spacing looks loose, and headings are short, so the eye doesn't need help finding the next line :: Line height is relative to the font size: 1.6 of 32px is a lot of air between two heading lines.
+- [ ] Tighter spacing makes text bolder :: Spacing doesn't change weight.
+```
+
 ## Challenge: type_hierarchy
 
-Apply a clear heading/body hierarchy.
+Everything in the article is the same size and weight, with lines squeezed together. Give it a hierarchy:
+
+1. the heading: `2rem`, bold `700`, line height `1.2`, and `1rem` of space below it (no other margin)
+2. the body: `1rem`, line height `1.6`, colour `#334155`
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Size and weight make the heading the first thing the eye lands on.
+---
+Headings want tight line height (1.1–1.3); body text wants room between lines (1.5–1.7).
+---
+`.demo-heading { margin: 0 0 1rem; }` keeps only the space below.
+```
 
 ```html
 <div id="article-demo">
-  <h1 class="demo-heading">Main Heading</h1>
-  <p class="demo-body">Body text that explains things in detail. It should be readable and comfortable at normal reading sizes.</p>
+  <h1 class="demo-heading" data-check="heading">Main Heading</h1>
+  <p class="demo-body" data-check="body">Body text that explains things in detail. It should be readable and comfortable at normal reading sizes, with enough space between its lines that the eye finds the next one.</p>
 </div>
 ```
 
-```challenge css
-#article-demo { font-family: system-ui, sans-serif; }
+```challenge
+#article-demo {
+  font-family: system-ui, sans-serif;
+  width: 420px;
+}
+
+.demo-heading,
+.demo-body {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.1;
+  margin: 0;
+}
+```
+
+```solution
+#article-demo {
+  font-family: system-ui, sans-serif;
+  width: 420px;
+}
+
+.demo-heading,
+.demo-body {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.1;
+  margin: 0;
+}
+
 .demo-heading {
   font-size: 2rem;
   font-weight: 700;
   line-height: 1.2;
   margin: 0 0 1rem;
 }
+
 .demo-body {
-  font-size: 1rem;
   line-height: 1.6;
   color: #334155;
 }
 ```
 
-```test
-const heading = document.querySelector('.demo-heading')
-const body = document.querySelector('.demo-body')
-const hSize = parseFloat(getComputedStyle(heading).fontSize)
-const bSize = parseFloat(getComputedStyle(body).fontSize)
-assert hSize > bSize * 1.4
-assert hSize >= 20
-assert bSize >= 14
-const hWeight = getComputedStyle(heading).fontWeight
-assert parseInt(hWeight) >= 600
-const bLineHeight = parseFloat(getComputedStyle(body).lineHeight) / parseFloat(getComputedStyle(body).fontSize)
-assert bLineHeight >= 1.4
+```test page
+widths: 1024
+props: font-size font-weight color
+```
+
+## Challenge: modular_scale
+
+Build a type scale with a ratio of `1.25`: each heading level is 1.25 times the one below it, starting from the body at `1rem` (16px).
+
+So `h3` is 1.25 × 16, `h2` is 1.25 × that, and `h1` 1.25 × that again. Set the three heading sizes.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+16 × 1.25 = 20px, × 1.25 = 25px, × 1.25 = 31.25px.
+---
+In rem (16px each): `1.25rem`, `1.5625rem`, `1.953125rem`. Pixels are fine too.
+---
+`h1 { font-size: 31.25px; } h2 { font-size: 25px; } h3 { font-size: 20px; }`
+```
+
+```html
+<h1 data-check="h1">Heading one</h1>
+<h2 data-check="h2">Heading two</h2>
+<h3 data-check="h3">Heading three</h3>
+<p data-check="body">Body text at 1rem.</p>
+```
+
+```challenge
+body {
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+}
+
+h1, h2, h3 {
+  margin: 0 0 8px;
+  line-height: 1.2;
+}
+```
+
+```solution
+body {
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+}
+
+h1, h2, h3 {
+  margin: 0 0 8px;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 1.953125rem;
+}
+
+h2 {
+  font-size: 1.5625rem;
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+```
+
+```test page
+widths: 1024
+props: font-size
 ```

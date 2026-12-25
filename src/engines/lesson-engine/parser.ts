@@ -32,7 +32,7 @@ const RUNNABLE_LANGS = new Set([
   'java',
   'kotlin',
 ])
-const SPECIAL_LANGS  = new Set(['challenge', 'test', 'project'])
+const SPECIAL_LANGS  = new Set(['challenge', 'test', 'project', 'solution'])
 
 function extractFences(text: string): { fences: Fence[]; prose: string } {
   const fences: Fence[] = []
@@ -84,6 +84,8 @@ function buildStep(raw: string, idx: number, metaLang: string): LessonStep {
   const examples: CodeSnippet[] = []
   let challenge: CodeSnippet | null = null
   let tests: string | null = null
+  let testKind: 'page' | 'rows' | undefined
+  let solution: string | null = null
   let project: LessonProject | null = null
   let projectIsChallenge = false
 
@@ -114,7 +116,12 @@ function buildStep(raw: string, idx: number, metaLang: string): LessonStep {
       const inferredLang = explicit || ((prev && !NON_CHALLENGE_LANGS.has(prev)) ? prev : metaLang)
       challenge = { lang: inferredLang, code: f.code }
     } else if (f.lang === 'test') {
-      tests = f.code
+      if (tokens.includes('page')) testKind = 'page'
+      if (tokens.includes('rows')) testKind = 'rows'
+      // A page or rows test may have no settings at all; it still has to count as a test.
+      tests = f.code || (testKind === 'page' ? '# compared with the solution at the default widths' : testKind === 'rows' ? '-- compared with the solution on an empty database' : f.code)
+    } else if (f.lang === 'solution') {
+      solution = f.code
     } else {
       const flags = f.info.split(/\s+/).slice(1)
       examples.push({
@@ -133,7 +140,7 @@ function buildStep(raw: string, idx: number, metaLang: string): LessonStep {
     challenge = { lang: project.kind, code: firstEditable.code }
   }
 
-  return { id: `step-${idx}`, title, prose, lenses, examples, challenge, tests, project }
+  return { id: `step-${idx}`, title, prose, lenses, examples, challenge, tests, project, ...(testKind ? { testKind } : {}), ...(solution !== null ? { solution } : {}) }
 }
 
 const LANG_BY_EXTENSION: Record<string, string> = { xaml: 'xml', cs: 'csharp', xml: 'xml', json: 'json', csproj: 'xml' }

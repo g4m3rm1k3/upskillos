@@ -32,7 +32,7 @@ int main() {
 }
 ```
 
-```text
+```output
 Hello, Alice!
 Length: 5
 First char: A
@@ -74,7 +74,7 @@ int main() {
 }
 ```
 
-```text
+```output
 World
 7
 not found
@@ -120,7 +120,7 @@ int main() {
 }
 ```
 
-```text
+```output
 Count: 4
 First: 88
 Average: 87

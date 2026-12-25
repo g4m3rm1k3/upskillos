@@ -48,7 +48,7 @@ function explainGoDesign() {
 explainGoDesign()
 ```
 
-```text
+```output
 Goal: Fast compilation
   Problem: C++ builds took 45 minutes. Python is interpreted. Go compiles in seconds.
   Mechanism: No header files, no circular imports, explicit dependency graph
@@ -203,7 +203,7 @@ function demonstrateGoTypes() {
 demonstrateGoTypes()
 ```
 
-```text
+```output
 point: { x: 3, y: 4 }
 server.port: 8080
 nums: [ 1, 2, 3, 4, 5 ]
@@ -236,7 +236,7 @@ function explainOmissions() {
 explainOmissions()
 ```
 
-```text
+```output
 Omitted: Exceptions
   Why: Exceptions create invisible control flow. Go uses error return values — every failure is explicit.
 Omitted: Inheritance

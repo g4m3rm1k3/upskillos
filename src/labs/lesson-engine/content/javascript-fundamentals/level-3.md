@@ -25,7 +25,7 @@ console.log(names.length)
 console.log(empty.length)
 ```
 
-```text
+```output
 [ 88, 92, 75, 95, 83 ]
 3
 0
@@ -46,7 +46,7 @@ console.log(medals[1])
 console.log(medals[medals.length - 1])
 ```
 
-```text
+```output
 Gold
 Silver
 Bronze
@@ -73,7 +73,7 @@ console.log(temperatures)
 console.log(temperatures.length)
 ```
 
-```text
+```output
 [ 22, 30, 18, 25 ]
 4
 ```
@@ -99,7 +99,7 @@ const average = total / scores.length
 console.log(`Average: ${average}`)
 ```
 
-```text
+```output
 Average: 86.6
 ```
 
@@ -119,7 +119,7 @@ console.log(celsius)
 console.log(fahrenheit)
 ```
 
-```text
+```output
 [ 0, 20, 37, 100 ]
 [ 32, 68, 98.6, 212 ]
 ```
@@ -127,6 +127,13 @@ console.log(fahrenheit)
 `celsius.map(c => c * 9 / 5 + 32)` — for each element `c` in `celsius`, compute `c * 9 / 5 + 32` and put the result in the new array. The arrow function `c => c * 9 / 5 + 32` is the transform (functions from Level 1).
 
 **CS lens:** `map` implements the **map operation** from functional programming — applying a function to every element of a collection and collecting the results. It is one of three primitive operations that replace most manual loops: map (transform), filter (select), reduce (combine).
+
+```check
+After `const prices = [10, 20]` and `const doubled = prices.map(p => p * 2)`, what is `prices`?
+- [x] `[10, 20]` :: `map` builds a new array for its result and leaves the original alone.
+- [ ] `[20, 40]` :: That is `doubled`. `map` never writes into the array it was called on.
+- [ ] `[10, 20, 20, 40]` :: `map` doesn't append. It returns a separate array of the same length.
+```
 
 ## filter — Select Elements
 
@@ -141,7 +148,7 @@ console.log(passing)
 console.log(highHonours)
 ```
 
-```text
+```output
 [ 88, 92, 75, 95, 83, 70 ]
 [ 92, 95 ]
 ```
@@ -149,6 +156,13 @@ console.log(highHonours)
 `score => score >= 70` — a **predicate function**: takes one value, returns `true` or `false`. `filter` keeps the elements where the predicate returns `true`.
 
 `>=` — greater-than-or-equal operator. Returns `true` if the left operand is ≥ the right operand.
+
+```check
+What does `[3, 8, 1].filter(n => n > 10)` return?
+- [ ] `undefined` :: `filter` always returns an array, even when nothing passes.
+- [x] `[]` :: No element passes the test, so the new array is empty.
+- [ ] `[false, false, false]` :: That would be `map` with the same arrow function. `filter` keeps or drops elements; it never stores the `true`/`false` results.
+```
 
 ## reduce — Combine Into One Value
 
@@ -163,7 +177,7 @@ console.log(total)
 console.log(maximum)
 ```
 
-```text
+```output
 433
 95
 ```
@@ -185,6 +199,14 @@ Use `reduce` for `total`, divide by `scores.length` for `average`, and `filter` 
 
 Return an object literal: `{ total: ..., average: ..., passing: ... }`. Object literals are covered fully in Level 4 — for now, `{ key: value }` creates an object with one property named `key` holding `value`.
 
+```hint
+Work out the three values in separate `const` lines, then return them together: `return { total: total, average: average, passing: passing }`.
+---
+`total` is `scores.reduce((sum, s) => sum + s, 0)`. `average` is `total / scores.length`.
+---
+`passing` counts the scores that pass: `scores.filter(s => s >= 70).length`. A score of exactly 70 passes.
+```
+
 ```challenge
 function summariseScores(scores) {
   // TODO
@@ -197,4 +219,35 @@ assert summariseScores([80, 60, 90, 70]).average === 75
 assert summariseScores([80, 60, 90, 70]).passing === 3
 assert summariseScores([100]).total === 100
 assert summariseScores([50, 50]).passing === 0
+```
+
+## Challenge: fahrenheit_above
+
+Write `fahrenheitAbove(celsius, minimum)`: convert every reading in the array `celsius` to Fahrenheit, then keep only the ones at or above `minimum` (in Fahrenheit). Return the new array, in the original order, and leave the input array unchanged.
+
+`fahrenheitAbove([0, 20, 37, 100], 90)` → `[98.6, 212]`
+
+This is `map` followed by `filter`: each method returns an array, so the second can be called straight on the result of the first.
+
+```hint
+Convert first: `celsius.map(c => c * 9 / 5 + 32)` gives every reading in Fahrenheit.
+---
+Then filter that new array: `.filter(f => f >= minimum)`. Call it directly after the `map(...)`.
+---
+`return celsius.map(c => c * 9 / 5 + 32).filter(f => f >= minimum)`. Neither method changes `celsius`.
+```
+
+```challenge
+function fahrenheitAbove(celsius, minimum) {
+  // TODO: map to Fahrenheit, then keep readings >= minimum
+}
+```
+
+```test
+assert JSON.stringify(fahrenheitAbove([0, 20, 37, 100], 90)) === "[98.6,212]"
+assert JSON.stringify(fahrenheitAbove([0, 20], 32)) === "[32,68]"
+assert JSON.stringify(fahrenheitAbove([-40, 10], 100)) === "[]"
+const readings = [100, 0]
+assert JSON.stringify(fahrenheitAbove(readings, 0)) === "[212,32]"
+assert readings[0] === 100
 ```

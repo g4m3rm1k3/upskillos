@@ -33,7 +33,7 @@ int main() {
 }
 ```
 
-```text
+```output
 10
 10
 99
@@ -77,7 +77,7 @@ int main() {
 }
 ```
 
-```text
+```output
 Inside (value): 10
 After value: 5
 Inside (ref): 10
@@ -116,7 +116,7 @@ int main() {
 }
 ```
 
-```text
+```output
 Min: 1
 Max: 9
 ```
@@ -145,7 +145,7 @@ int main() {
 }
 ```
 
-```text
+```output
 18
 ```
 

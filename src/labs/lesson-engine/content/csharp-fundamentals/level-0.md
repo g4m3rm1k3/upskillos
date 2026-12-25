@@ -23,7 +23,7 @@ class Program
 }
 ```
 
-```text
+```output
 Hello, C#
 ```
 
@@ -61,7 +61,7 @@ class Program
 }
 ```
 
-```text
+```output
 28
 36.6
 True
@@ -97,7 +97,7 @@ class Program
 }
 ```
 
-```text
+```output
 Int32
 String
 Double
@@ -131,7 +131,7 @@ class Program
 }
 ```
 
-```text
+```output
 7
 Hello, Alice!
 Hello, Bob!

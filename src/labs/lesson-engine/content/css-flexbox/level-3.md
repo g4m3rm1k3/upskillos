@@ -80,6 +80,13 @@ small { font-weight: 400; color: #64748b; }
 
 `flex: 1 1 200px` means: start at 200px wide, grow to fill available space, shrink if needed. Items with `flex-basis: 200px` fit two or three per row depending on the container width — and wrap naturally without a single media query.
 
+```check
+A flex row has `flex-wrap: nowrap` (the default) and more items than fit. What happens?
+- [ ] They wrap onto a second row :: Wrapping is off by default. That is `flex-wrap: wrap`.
+- [x] They shrink to fit, and overflow the container once they can't shrink further :: Items have `flex-shrink: 1` by default, so they squeeze; text and fixed widths stop them, and then they overflow.
+- [ ] The extra items are hidden :: Flexbox never hides items; only `overflow` clips.
+```
+
 ## align-content — controlling wrapped rows
 
 When items wrap, `align-content` controls how the **rows themselves** are distributed on the cross axis. It is `justify-content` but for rows, not items. It has no effect when there is only one row.
@@ -124,17 +131,28 @@ body { background: #0f172a; padding: 16px; font-family: system-ui; }
 
 ## Challenge: flex_wrap
 
-Create a wrapping card grid.
+Make the four cards into a grid that wraps with the window, using only what this lesson taught:
 
-1. `.grid` — `display: flex`, `flex-wrap: wrap`, `gap: 16px`
-2. `.card` — `flex: 1 1 160px` (grow, shrink, basis)
+- Cards sit side by side in rows, with a **16px** gap between them in both directions.
+- No card gets narrower than **160px** of content. When a row has no room for another card, the next card wraps onto a new row.
+- Cards in a row share any spare width equally, so each row fills the full width, including a last row with a single card.
+
+The grader draws your page and the finished design side by side on a phone (375px), a tablet (768px) and a desktop (1280px) window, and compares where each card lands. It tells you which card is off, at which width, and by how much.
+
+```hint
+Wrapping is a property of the flex **container** (`.grid`), and so is the gap.
+---
+Each card's size comes from three numbers on the **item**: how much it may grow, how much it may shrink, and where it starts (its basis).
+---
+`flex: 1 1 160px` on `.card` means: start at 160px, grow to share spare space, shrink if you must.
+```
 
 ```html
-<div class="grid">
-  <div class="card" id="c1">Card 1</div>
-  <div class="card" id="c2">Card 2</div>
-  <div class="card" id="c3">Card 3</div>
-  <div class="card" id="c4">Card 4</div>
+<div class="grid" data-check="grid">
+  <div class="card" data-check="card 1">Card 1</div>
+  <div class="card" data-check="card 2">Card 2</div>
+  <div class="card" data-check="card 3">Card 3</div>
+  <div class="card" data-check="card 4">Card 4</div>
 </div>
 ```
 
@@ -154,13 +172,88 @@ Create a wrapping card grid.
 }
 ```
 
-```test
-var g = getComputedStyle(document.querySelector('.grid'))
-var c = getComputedStyle(document.querySelector('#c1'))
-assert g.display === 'flex'
-assert g.flexWrap === 'wrap'
-assert g.gap === '16px'
-assert c.flexGrow === '1'
-assert c.flexShrink === '1'
-assert c.flexBasis === '160px'
+```solution
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.card {
+  flex: 1 1 160px;
+  background: #6366f1;
+  color: white;
+  padding: 20px;
+  border-radius: 8px;
+  font-family: system-ui;
+  font-weight: 600;
+  text-align: center;
+}
+```
+
+```test page
+widths: 375 768 1280
+```
+
+## Challenge: tag_list
+
+The course's tags run off the side of the narrow card on one line. Let them wrap onto as many lines as they need, with `6px` between tags across and `8px` between lines.
+
+Tags keep their natural width: they don't stretch to fill a line.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`flex-wrap: wrap` lets items move to a new line when the current one is full.
+---
+`gap` takes two values, rows first: `gap: 8px 6px`. Or write `row-gap` and `column-gap`.
+---
+Don't give the tags `flex-grow`: they should keep the width of their text.
+```
+
+```html
+<div class="card" style="width:240px;padding:12px;border:1px solid #cbd5e1;" data-check="card">
+  <div class="tags" data-check="tags">
+    <span class="tag" data-check="tag 1">Python</span>
+    <span class="tag" data-check="tag 2">Data structures</span>
+    <span class="tag" data-check="tag 3">Beginner</span>
+    <span class="tag" data-check="tag 4">Recursion</span>
+    <span class="tag" data-check="tag 5">Testing</span>
+  </div>
+</div>
+```
+
+```challenge
+.tags {
+  display: flex;
+}
+
+.tag {
+  background: #e0e7ff;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+```
+
+```solution
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 6px;
+}
+
+.tag {
+  background: #e0e7ff;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+```
+
+```test page
+widths: 1024
+props: display
 ```

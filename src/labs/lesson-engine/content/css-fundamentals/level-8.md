@@ -126,6 +126,13 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 This is how dark mode works — change two variables on `:root` and the entire page re-themes with no JavaScript.
 
+```check
+`:root { --gap: 8px; } .compact { --gap: 4px; }`. An element inside `.compact` uses `margin: var(--gap)`. What margin does it get?
+- [ ] 8px, from `:root` :: Custom properties inherit like `color` does, so the nearest ancestor that sets one wins.
+- [x] 4px :: `.compact` redefines `--gap`, and everything inside it inherits the new value.
+- [ ] Nothing: a variable can only be defined once :: Redefining a custom property on a smaller part of the page is the usual way to make variants.
+```
+
 ## calc() — Arithmetic with Variables
 
 `calc()` lets you compute values at layout time, including mixing units. Edit `--sidebar-width` and the main content area adjusts automatically.
@@ -248,20 +255,27 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 ## Challenge: design_tokens
 
-Define the following custom properties on `:root`:
-- `--color-primary: #6d28d9` (purple)
-- `--color-bg: #faf5ff` (very light purple)
-- `--radius: 12px`
-- `--spacing: 1.25rem`
+Define these custom properties on `:root`:
 
-Then apply them so that `#card` has:
-- `background-color: var(--color-bg)`
-- `border: 2px solid var(--color-primary)`
-- `border-radius: var(--radius)`
-- `padding: var(--spacing)`
+- `--color-primary`: `#6d28d9`
+- `--color-bg`: `#faf5ff`
+- `--radius`: `12px`
+- `--spacing`: `1.25rem`
+
+Then style `#card` using only the variables: background `--color-bg`, a `2px` solid border in `--color-primary`, corners `--radius`, padding `--spacing`.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A custom property is declared like any property, with two dashes: `--radius: 12px;` inside `:root { }`.
+---
+Read it with `var()`: `border-radius: var(--radius);`.
+---
+`var()` works inside a shorthand too: `border: 2px solid var(--color-primary);`.
+```
 
 ```html
-<div id="card">Content</div>
+<div id="card" data-check="card">Content</div>
 ```
 
 ```challenge
@@ -274,11 +288,82 @@ Then apply them so that `#card` has:
 }
 ```
 
-```test
-var card = getComputedStyle(document.querySelector('#card'))
-assert card.backgroundColor === 'rgb(250, 245, 255)'
-assert card.borderTopColor === 'rgb(109, 40, 217)'
-assert card.borderTopWidth === '2px'
-assert card.borderRadius === '12px'
-assert card.paddingTop === '20px'
+```solution
+:root {
+  --color-primary: #6d28d9;
+  --color-bg: #faf5ff;
+  --radius: 12px;
+  --spacing: 1.25rem;
+}
+
+#card {
+  background-color: var(--color-bg);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius);
+  padding: var(--spacing);
+}
+```
+
+```test page
+widths: 1024
+props: background-color border-top-color border-top-width border-top-left-radius padding-top
+```
+
+## Challenge: theme_by_variable
+
+The two cards share one rule, `.card`, that reads its colours from variables. Make the second card, `.card.dark`, dark (background `#1e293b`, text `#f8fafc`) by redefining the two variables for it, without repeating `background-color` or `color` in a second rule.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+The `.card` rule already uses `var(--card-bg)` and `var(--card-text)`. Leave it as it is.
+---
+Add a rule for `.card.dark` that sets only the variables: `--card-bg: #1e293b;` and `--card-text: #f8fafc;`.
+---
+Custom properties cascade, so the dark card's own values replace the ones from `:root` for that card only.
+```
+
+```html
+<div class="card" data-check="light card">Light card</div>
+<div class="card dark" data-check="dark card">Dark card</div>
+```
+
+```challenge
+:root {
+  --card-bg: #ffffff;
+  --card-text: #0f172a;
+}
+
+.card {
+  background-color: var(--card-bg);
+  color: var(--card-text);
+  padding: 16px;
+  margin: 8px;
+  border: 1px solid #cbd5e1;
+}
+```
+
+```solution
+:root {
+  --card-bg: #ffffff;
+  --card-text: #0f172a;
+}
+
+.card {
+  background-color: var(--card-bg);
+  color: var(--card-text);
+  padding: 16px;
+  margin: 8px;
+  border: 1px solid #cbd5e1;
+}
+
+.card.dark {
+  --card-bg: #1e293b;
+  --card-text: #f8fafc;
+}
+```
+
+```test page
+widths: 1024
+props: background-color color
 ```

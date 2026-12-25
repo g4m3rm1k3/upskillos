@@ -46,6 +46,13 @@ object
 
 **CS lens:** `window` is the **global object** — the root of the scope chain. When you write a bare name like `setTimeout` and it is not a local variable or function parameter, the JavaScript engine walks up the scope chain and eventually finds it on `window`. This is why global variables and browser APIs look identical from inside a function.
 
+```check
+Inside a function you call `setTimeout(...)` and never declared it anywhere. Where does JavaScript find it?
+- [ ] It throws `ReferenceError` :: It would, if no scope had the name. But the lookup ends at the global object, and `setTimeout` is one of its properties.
+- [x] On `window`, at the end of the scope chain :: The lookup goes outward from the function and ends at the global object, `window`, which provides `setTimeout`.
+- [ ] JavaScript itself provides it, like `if` :: `setTimeout` isn't part of the language. The browser (or Node) adds it as a property of the global object.
+```
+
 ## document — The Page as an Object
 
 `document` is the most important property on `window`. It represents the current HTML page as a live, navigable object tree. Every HTML element on the page is a node in that tree.
@@ -79,12 +86,14 @@ console.warn("This is a warning")
 console.error("This is an error")
 ```
 
-```text
+```output
 Simple message
-42 true [1, 2, 3]
-This is a warning
-This is an error
+42 true [ 1, 2, 3 ]
+⚠ This is a warning
+✗ This is an error
 ```
+
+That is how this page's output panel shows them: arrays with spaces inside the brackets, as Node prints them, and ⚠ and ✗ marking warnings and errors. A browser's devtools console shows the same values with its own formatting: `[1, 2, 3]` as an expandable `(3) [1, 2, 3]`, warnings in yellow and errors in red.
 
 `console.log` accepts any number of arguments of any type, separated by commas. It is the primary debugging tool for browser JavaScript — the equivalent of Python's `print()`.
 
@@ -115,6 +124,14 @@ Write a function `environmentInfo()` that returns an object with three propertie
 
 `typeof name` — returns the type of a variable as a string. If the variable does not exist, returns `"undefined"` instead of throwing.
 
+```hint
+Return one object literal with the three keys: `return { hasDocument: ..., hasConsole: ..., windowType: ... }`.
+---
+`typeof document !== "undefined"` is `true` exactly when `document` exists. Using `typeof` means a missing name gives `false` instead of an error.
+---
+`windowType` is just `typeof window`, which gives the string `"object"` in a browser.
+```
+
 ```challenge
 function environmentInfo() {
   // TODO
@@ -128,4 +145,37 @@ assert info.hasConsole === true
 assert info.windowType === "object"
 assert typeof info === "object"
 assert Object.keys(info).length === 3
+```
+
+## Challenge: set_title
+
+Write `setTitle(newTitle)`. It changes the page's title (the text in the browser tab) to `newTitle` and returns the title the page had before, so the caller can put it back later.
+
+```text
+document.title = "Inbox"
+setTitle("Inbox (3 new)")   → "Inbox"
+document.title              → "Inbox (3 new)"
+```
+
+```hint
+`document.title` can be read and written. Save the old value in a variable before you change it.
+---
+`const previous = document.title`, then `document.title = newTitle`.
+---
+Return `previous`, not `document.title`. By that point `document.title` already holds the new title.
+```
+
+```challenge
+function setTitle(newTitle) {
+  document.title = newTitle
+}
+```
+
+```test
+document.title = "Inbox"
+assert setTitle("Inbox (3 new)") === "Inbox"
+assert document.title === "Inbox (3 new)"
+assert setTitle("Done") === "Inbox (3 new)"
+assert document.title === "Done"
+assert setTitle("") === "Done"
 ```

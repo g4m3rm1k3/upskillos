@@ -120,6 +120,13 @@ body { background: #0f172a; padding: 20px; font-family: system-ui; }
 
 **CS lens:** Container queries create a **scoped layout context**. The browser resolves container size first, then evaluates `@container` rules for all descendants. This is why `container-type: inline-size` is required — without it, the browser doesn't know what to measure against. `inline-size` measures width; `size` measures both width and height.
 
+```check
+Why use a container query for a card instead of a media query?
+- [ ] Container queries are faster :: Speed isn't the difference.
+- [x] The card's layout depends on the space it is given, which can be narrow in a sidebar on a wide screen :: A media query only knows the window; a container query knows the card's own box.
+- [ ] Media queries don't work inside flexbox :: They work anywhere; they just answer the wrong question for components.
+```
+
 ## Named containers
 
 When nesting containers, name them to target a specific ancestor.
@@ -172,16 +179,37 @@ body { background: #0f172a; padding: 20px; font-family: system-ui; }
 
 ## Challenge: container_query
 
-Set up a container query that changes a card's layout.
+The same card sits in a narrow `300px` wrapper and a wide `500px` one, in the same window. A media query can't tell them apart; a container query can.
 
-1. `.card-wrapper` — `container-type: inline-size`
-2. `@container (min-width: 400px)` — `.card` becomes `flex-direction: row`
+1. `.card-wrapper`: a size container (`container-type: inline-size`)
+2. `@container (min-width: 400px)`: the card becomes a row, with the image `40%` wide
+
+Only the card in the wide wrapper should change.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`container-type: inline-size` lets children query the wrapper's width.
+---
+`@container (min-width: 400px) { .card { flex-direction: row; } .card-img { width: 40%; } }`
+---
+The wrapper's width counts without its padding: 500 − 32 = 468px, over 400; 300 − 32 is under.
+```
 
 ```html
-<div class="card-wrapper" style="width: 500px; background: #1e293b; padding: 16px; border-radius: 10px;">
-  <div class="card">
-    <div class="card-img" id="cimg" style="background:#6366f1; color:white; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:13px;">Image</div>
-    <div class="card-body" id="cbody">
+<div class="card-wrapper" style="width: 300px; background: #1e293b; padding: 16px; border-radius: 10px; margin-bottom: 12px;" data-check="wrapper 1">
+  <div class="card" data-check="card 1">
+    <div class="card-img" style="background:#6366f1; color:white; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:13px;" data-check="image 1">Image</div>
+    <div class="card-body" data-check="body 1">
+      <div style="color:#e2e8f0; font-weight:700; margin-bottom:4px; font-size:14px;">Card Title</div>
+      <div style="color:#64748b; font-size:12px;">Card description text goes here.</div>
+    </div>
+  </div>
+</div>
+<div class="card-wrapper" style="width: 500px; background: #1e293b; padding: 16px; border-radius: 10px; margin-bottom: 12px;" data-check="wrapper 2">
+  <div class="card" data-check="card 2">
+    <div class="card-img" style="background:#6366f1; color:white; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:13px;" data-check="image 2">Image</div>
+    <div class="card-body" data-check="body 2">
       <div style="color:#e2e8f0; font-weight:700; margin-bottom:4px; font-size:14px;">Card Title</div>
       <div style="color:#64748b; font-size:12px;">Card description text goes here.</div>
     </div>
@@ -208,15 +236,86 @@ body { background: #0f172a; padding: 20px; font-family: system-ui; }
 /* add @container query */
 ```
 
-```test
-var wrapper = getComputedStyle(document.querySelector('.card-wrapper'))
-assert wrapper.containerType === 'inline-size'
-var rules = Array.from(document.styleSheets[0].cssRules)
-var hasContainer = rules.some(r => r.constructor.name === 'CSSContainerRule')
-assert hasContainer
-var containerRule = rules.find(r => r.constructor.name === 'CSSContainerRule')
-assert containerRule.conditionText.includes('400')
-var innerRules = Array.from(containerRule.cssRules || [])
-assert innerRules.length > 0
-assert innerRules.some(r => r.selectorText && r.selectorText.includes('.card'))
+```solution
+body { background: #0f172a; padding: 20px; font-family: system-ui; }
+
+.card-wrapper {
+  container-type: inline-size;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-img { width: 100%; aspect-ratio: 16/9; border-radius: 8px; }
+.card-body { padding: 4px; }
+
+@container (min-width: 400px) {
+  .card {
+    flex-direction: row;
+  }
+
+  .card-img {
+    width: 40%;
+  }
+}
+```
+
+```test page
+widths: 1024
+props: display
+```
+
+## Challenge: container_units
+
+The card title should scale with its card, not with the window: `6cqi` (6% of the container's inline size), clamped between `1rem` and `1.75rem`.
+
+The two wrappers are `260px` and `520px` wide; the grader checks both in one window.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`cqi` is 1% of the container's inline size (its width, in horizontal writing).
+---
+The wrapper needs `container-type: inline-size` for the unit to refer to it.
+---
+`.title { font-size: clamp(1rem, 6cqi, 1.75rem); }`
+```
+
+```html
+<div class="wrap" style="width:260px;" data-check="small wrapper"><h3 class="title" data-check="small title">Course title</h3></div>
+<div class="wrap" style="width:520px;" data-check="large wrapper"><h3 class="title" data-check="large title">Course title</h3></div>
+```
+
+```challenge
+.wrap {
+  background: #f1f5f9;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+
+.title {
+  margin: 0;
+}
+```
+
+```solution
+.wrap {
+  container-type: inline-size;
+  background: #f1f5f9;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1rem, 6cqi, 1.75rem);
+}
+```
+
+```test page
+widths: 1024
+props: font-size
 ```

@@ -62,6 +62,13 @@ By the end of this lesson you will understand BEM naming conventions and why the
 
 **CS lens:** BEM enforces low specificity by design — every rule uses a single class selector (specificity 0,1,0). No nesting, no IDs, no element selectors. The double-underscore and double-dash delimiters visually encode the hierarchy in the class name, so the HTML is self-documenting. The downside: class names become verbose and the methodology requires discipline to enforce consistently across a team.
 
+```check
+In BEM, what is `card__title--large`?
+- [ ] A block :: A block has no `__` or `--`: `card`.
+- [x] A modifier of the `title` element of the `card` block :: `__` marks an element inside a block, `--` a variant of it.
+- [ ] A new block called `title--large` :: The part before `__` is always the block.
+```
+
 ## Composition with utility classes
 
 ```html
@@ -163,17 +170,30 @@ By the end of this lesson you will understand BEM naming conventions and why the
 
 ## Challenge: bem_naming
 
-Write a BEM-named navigation component.
+The navigation's HTML uses BEM names: the block `nav`, the element `nav__link`, and the modifier `nav__link--active`. Only the block is styled. Add:
+
+1. `.nav__link`: padding `0.4rem 0.9rem`, rounded `6px`, no underline, `0.875rem`, colour `#475569`
+2. `.nav__link--active`: background `#6366f1`, white text
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+In BEM each class is used on its own: `.nav__link`, not `.nav a`.
+---
+The modifier rule only holds what changes: background and colour.
+---
+Because every BEM selector is one class, all have the same specificity, and the modifier wins by coming later.
+```
 
 ```html
-<nav id="bem-nav" class="nav">
-  <a class="nav__link nav__link--active" href="#">Home</a>
-  <a class="nav__link" href="#">About</a>
-  <a class="nav__link" href="#">Contact</a>
+<nav id="bem-nav" class="nav" data-check="nav">
+  <a class="nav__link nav__link--active" href="#" data-check="home">Home</a>
+  <a class="nav__link" href="#" data-check="about">About</a>
+  <a class="nav__link" href="#" data-check="contact">Contact</a>
 </nav>
 ```
 
-```challenge css
+```challenge
 .nav {
   display: flex;
   gap: 0.25rem;
@@ -183,29 +203,94 @@ Write a BEM-named navigation component.
   border: 1px solid #e2e8f0;
   font-family: system-ui, sans-serif;
 }
+```
+
+```solution
+.nav {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  font-family: system-ui, sans-serif;
+}
+
 .nav__link {
   padding: 0.4rem 0.9rem;
   border-radius: 6px;
   text-decoration: none;
   font-size: 0.875rem;
-  font-weight: 500;
   color: #475569;
-  transition: background 150ms, color 150ms;
 }
+
 .nav__link--active {
   background: #6366f1;
   color: white;
 }
 ```
 
-```test
-const nav = document.querySelector('#bem-nav')
-const links = document.querySelectorAll('.nav__link')
-assert links.length >= 2
-const activeLink = document.querySelector('.nav__link--active')
-assert activeLink !== null
-const activeBg = getComputedStyle(activeLink).backgroundColor
-const normalBg = getComputedStyle(links[1]).backgroundColor
-assert activeBg !== normalBg
-assert getComputedStyle(nav).display === 'flex'
+```test page
+widths: 1024
+props: background-color color text-decoration-line font-size
+```
+
+## Challenge: featured_card
+
+The second card has the modifier `card--featured`. Style it: border colour `#6366f1`, and its title element `card__title` in `#4f46e5`. Normal cards keep their grey border and dark title.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+The modifier goes on the block, so `.card--featured` changes the border.
+---
+A modifier on the block can reach its elements: `.card--featured .card__title`.
+---
+`.card--featured { border-color: #6366f1; } .card--featured .card__title { color: #4f46e5; }`
+```
+
+```html
+<div class="card" data-check="card"><h3 class="card__title" data-check="title">Basic</h3></div>
+<div class="card card--featured" data-check="featured card"><h3 class="card__title" data-check="featured title">Pro</h3></div>
+```
+
+```challenge
+.card {
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+
+.card__title {
+  margin: 0;
+  color: #0f172a;
+}
+```
+
+```solution
+.card {
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+
+.card__title {
+  margin: 0;
+  color: #0f172a;
+}
+
+.card--featured {
+  border-color: #6366f1;
+}
+
+.card--featured .card__title {
+  color: #4f46e5;
+}
+```
+
+```test page
+widths: 1024
+props: border-top-color color
 ```

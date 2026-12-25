@@ -92,12 +92,21 @@ print(sys.path[:3])
 ```
 
 ```text
-3.12.0 (main, Oct  2 2023, 00:00:00)
-/home/user/project-a/venv/bin/python
-['/home/user/project-a', '/home/user/project-a/venv/lib/python3.12/site-packages', ...]
+(your Python version, e.g. 3.12.0 (main, Oct  2 2023, 00:00:00))
+(the interpreter's path, e.g. /home/user/project-a/venv/bin/python)
+(the first three search folders, e.g. ['/home/user/project-a', '/home/user/project-a/venv/lib/python3.12/site-packages', ...])
 ```
 
+Each line depends on your machine, so yours will differ.
+
 `sys.executable` shows the path to the Python interpreter — when a virtual environment is active, it points inside the `venv` directory. `sys.path` is the list of directories Python searches when you write `import something`. The `site-packages` entry in `sys.path` is where `pip` installs packages.
+
+```check
+Why does a project share `requirements.txt` but not its `venv` folder?
+- [x] The list is small and works everywhere; the folder is large and built for one computer :: Anyone can rebuild an identical environment from the list with `pip install -r requirements.txt`.
+- [ ] The `venv` folder holds passwords :: It holds installed packages and a copy of Python, built for this one computer.
+- [ ] `requirements.txt` is needed to run Python at all :: Python runs without it; it records which packages *this project* needs.
+```
 
 ## Challenge: parse_requirements
 
@@ -114,6 +123,14 @@ def parse_requirements(requirements_text):
     pass
 ```
 
+```hint
+Go through `requirements_text.splitlines()`; skip lines that are empty or start with `#`.
+---
+`name, version = line.split("==")` gives the two parts as a tuple to keep.
+---
+Collect the tuples in a list and `return sorted(result)`: tuples sort by their first item, the name.
+```
+
 ```test
 req = "requests==2.31.0\nflask==3.0.0\n# a comment\npytest==8.1.0\n"
 assert parse_requirements(req) == [("flask", "3.0.0"), ("pytest", "8.1.0"), ("requests", "2.31.0")]
@@ -121,4 +138,28 @@ assert parse_requirements("") == []
 assert parse_requirements("# just a comment\n") == []
 assert parse_requirements("numpy==1.26.0\n") == [("numpy", "1.26.0")]
 assert parse_requirements("# comment\nzope==5.0\nalpha==1.0\n") == [("alpha", "1.0"), ("zope", "5.0")]
+```
+
+## Challenge: outdated_packages
+
+`installed` and `required` are dictionaries from package name to version. Write `outdated_packages(installed, required)` that returns, in alphabetical order, every required package that is missing or installed at a different version: those are the ones `pip install -r requirements.txt` would change.
+
+```challenge
+def outdated_packages(installed, required):
+    pass
+```
+
+```hint
+Loop over `required.items()`: for each name and version, look up what is installed.
+---
+`installed.get(name)` gives `None` when it isn't installed, and `None` never equals a version string, so one comparison covers both cases.
+---
+`return sorted(name for name, version in required.items() if installed.get(name) != version)`
+```
+
+```test
+assert outdated_packages({"flask": "3.0.0", "pytest": "7.0"}, {"flask": "3.0.0", "pytest": "8.1.0"}) == ["pytest"]
+assert outdated_packages({}, {"numpy": "1.26"}) == ["numpy"]
+assert outdated_packages({"a": "1"}, {}) == []
+assert outdated_packages({"b": "2", "a": "1"}, {"a": "2", "b": "3"}) == ["a", "b"]
 ```

@@ -141,18 +141,35 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 **Next:** Real-world flex patterns — sticky footer, split sidebar layout, holy grail.
 
+```check
+A link styled with `order: -1` shows first. Which link does the Tab key reach first?
+- [ ] The one shown first :: `order` changes only where items are drawn, not the order of the HTML.
+- [x] The first one in the HTML :: Keyboard and screen-reader order follow the source, which is why `order` should be used with care.
+- [ ] It depends on the browser :: All browsers follow the HTML order for Tab.
+```
+
 ## Challenge: gap_and_order
 
-1. `.row` — `display: flex`, `gap: 20px`
-2. `#first-visual` — `order: -1` (appears first visually even though it is second in HTML)
-3. `#last-visual` — `order: 10` (appears last)
+1. `.row`: a flex row with `20px` gaps
+2. `#first-visual`, second in the HTML, shows first
+3. `#last-visual` shows last
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`order` defaults to 0. A lower number comes earlier, a higher one later.
+---
+`#first-visual { order: -1; }` moves it before all the 0s.
+---
+`#last-visual` is already last in the HTML; give it a high `order` anyway, so it stays last if items are added.
+```
 
 ```html
-<div class="row">
-  <div class="box" id="html-first">HTML 1st</div>
-  <div class="box" id="first-visual">HTML 2nd → Visual 1st</div>
-  <div class="box" id="html-third">HTML 3rd</div>
-  <div class="box" id="last-visual">HTML 4th → Visual last</div>
+<div class="row" data-check="row">
+  <div class="box" id="html-first" data-check="html 1st">HTML 1st</div>
+  <div class="box" id="first-visual" data-check="visual 1st">HTML 2nd → Visual 1st</div>
+  <div class="box" id="html-third" data-check="html 3rd">HTML 3rd</div>
+  <div class="box" id="last-visual" data-check="visual last">HTML 4th → Visual last</div>
 </div>
 ```
 
@@ -176,12 +193,94 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 /* Set gap on .row, order on #first-visual and #last-visual */
 ```
 
-```test
-var r = getComputedStyle(document.querySelector('.row'))
-var fv = getComputedStyle(document.querySelector('#first-visual'))
-var lv = getComputedStyle(document.querySelector('#last-visual'))
-assert r.display === 'flex'
-assert r.gap === '20px'
-assert parseInt(fv.order) < 0
-assert parseInt(lv.order) >= 10
+```solution
+.row {
+  display: flex;
+  gap: 20px;
+  background: #1e293b;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.box {
+  background: #6366f1;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-family: system-ui;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+#first-visual {
+  order: -1;
+}
+
+#last-visual {
+  order: 10;
+}
+```
+
+```test page
+widths: 1024
+props: display
+```
+
+## Challenge: hero_reorder
+
+The hero has its text first in the HTML, then the image. On a desktop they sit side by side, text on the left, `24px` apart. On a phone (below `600px`) they stack, with the **image on top**.
+
+The grader checks 375px and 1024px.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Desktop first: `.hero { display: flex; gap: 24px; }`.
+---
+In `@media (max-width: 600px)`, switch to `flex-direction: column` and give the image `order: -1`.
+---
+`order` only changes the drawing order, so the text still comes first for screen readers.
+```
+
+```html
+<section class="hero" data-check="hero">
+  <div class="text" data-check="text"><h2 style="margin:0;">Learn CSS by building</h2><p>Short lessons, real pages.</p></div>
+  <div class="image" data-check="image"></div>
+</section>
+```
+
+```challenge
+.image {
+  width: 240px;
+  height: 140px;
+  background: #94a3b8;
+}
+```
+
+```solution
+.hero {
+  display: flex;
+  gap: 24px;
+}
+
+.image {
+  width: 240px;
+  height: 140px;
+  background: #94a3b8;
+}
+
+@media (max-width: 600px) {
+  .hero {
+    flex-direction: column;
+  }
+
+  .image {
+    order: -1;
+  }
+}
+```
+
+```test page
+widths: 375 1024
+props: display
 ```

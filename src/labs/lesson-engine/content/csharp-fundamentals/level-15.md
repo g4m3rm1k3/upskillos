@@ -25,7 +25,7 @@ class Program
 }
 ```
 
-```text
+```output
 Alice
 30
 ```
@@ -52,7 +52,7 @@ class Program
 }
 ```
 
-```text
+```output
 Alice
 30
 ```
@@ -86,7 +86,7 @@ class Program
 }
 ```
 
-```text
+```output
 1
 9
 ```
@@ -113,7 +113,7 @@ class Program
 }
 ```
 
-```text
+```output
 Bob
 25
 ```
@@ -143,7 +143,7 @@ class Program
 }
 ```
 
-```text
+```output
 2
 1
 ```

@@ -1,0 +1,14 @@
+{
+  "level-1.md": {
+    "Challenge: two_columns": "* { box-sizing: border-box; }\n\n.col {\n  float: left;\n  width: 50%;\n  padding: 20px;\n  border: 2px solid #94a3b8;\n}\n"
+  },
+  "level-2.md": {
+    "Challenge: collapsed_gap": ".first,\n.second {\n  padding: 16px;\n  background: #e0e7ff;\n}\n\n.first {\n  margin-bottom: 0;\n}\n\n.second {\n  margin-top: 40px;\n}\n"
+  },
+  "level-6.md": {
+    "Challenge: responsive sizing": "#container { max-width: 500px; }\n#card { min-height: 120px; padding: clamp(12px, 3%, 24px); }\n#video { aspect-ratio: 16/9; }\n"
+  },
+  "level-7.md": {
+    "Challenge: popup_under_header": ".content {\n  position: relative;\n  z-index: 3;\n}\n\n.popup {\n  position: absolute;\n  top: -40px;\n  left: 40px;\n  z-index: 9999;\n  background: white;\n  border: 1px solid #cbd5e1;\n  padding: 12px;\n}\n"
+  }
+}

@@ -41,7 +41,7 @@ print(person["birth_year"])
 print(person["active"])
 ```
 
-```text
+```output
 <class 'dict'>
 Ada Lovelace
 1815
@@ -73,7 +73,7 @@ print(json_text)
 print(type(json_text))
 ```
 
-```text
+```output
 {"username": "grace_h", "score": 9500, "premium": false, "tags": ["admin", "beta"]}
 <class 'str'>
 ```
@@ -89,7 +89,7 @@ config = {"host": "localhost", "port": 8080, "debug": True}
 print(json.dumps(config, indent=2))
 ```
 
-```text
+```output
 {
   "host": "localhost",
   "port": 8080,
@@ -124,7 +124,7 @@ for result in data["results"]:
     print(f"{result['city']}: {result['temp_c']}°C")
 ```
 
-```text
+```output
 ok
 Nairobi
 Cape Town: 22°C
@@ -137,6 +137,13 @@ Oslo: 5°C
 **Enable Debug and step through this.** Inspect `data` in the variables panel to see the full nested structure Python built from the JSON string.
 
 **SE lens:** Real API responses are deeply nested. Always read the API documentation to know the structure before writing code that navigates it. If the structure changes between API versions, every line of `data["key1"]["key2"]` navigation breaks. In production, validate the structure with a schema library or at minimum check that expected keys exist with `.get()` before accessing them.
+
+```check
+What does `json.dumps({"ok": True, "note": None})` give?
+- [ ] `'{"ok": True, "note": None}'` :: That's how Python prints the dict. JSON has its own spellings.
+- [x] `'{"ok": true, "note": null}'` :: JSON writes `true`, `false` and `null` in lowercase.
+- [ ] `"{'ok': true, 'note': null}"` :: JSON strings always use double quotes.
+```
 
 ## Challenge: extract_names
 
@@ -152,6 +159,14 @@ def extract_names(json_text):
     pass
 ```
 
+```hint
+`people = json.loads(json_text)` gives a list of dictionaries.
+---
+Keep the names where `person["active"]` is true, then sort them.
+---
+`return sorted(person["name"] for person in people if person["active"])`
+```
+
 ```test
 data = '[{"name": "Ada", "active": true}, {"name": "Grace", "active": false}, {"name": "Linus", "active": true}]'
 assert extract_names(data) == ["Ada", "Linus"]
@@ -159,4 +174,30 @@ assert extract_names("[]") == []
 assert extract_names('[{"name": "Alan", "active": false}]') == []
 assert extract_names('[{"name": "Z", "active": true}, {"name": "A", "active": true}]') == ["A", "Z"]
 assert extract_names('[{"name": "Only", "active": true}]') == ["Only"]
+```
+
+## Challenge: make_report
+
+Write `make_report(name, scores)` that returns a JSON *string* describing a student, with three fields: `"name"`, `"average"` (the mean score) and `"passed"` (true when the average is 50 or more). The tests read your string back with `json.loads`, so any valid JSON with those fields passes.
+
+```challenge
+def make_report(name, scores):
+    import json
+    pass
+```
+
+```hint
+Build an ordinary Python dictionary first.
+---
+`{"name": name, "average": sum(scores) / len(scores), "passed": ...}`, where `passed` compares the average with 50.
+---
+`return json.dumps(report)`: it turns `True` into `true` for you.
+```
+
+```test
+import json
+assert type(make_report("Ada", [80, 90])) == str
+assert json.loads(make_report("Ada", [80, 90])) == {"name": "Ada", "average": 85.0, "passed": True}
+assert json.loads(make_report("Bo", [40, 50])) == {"name": "Bo", "average": 45.0, "passed": False}
+assert json.loads(make_report("Cy", [50])) == {"name": "Cy", "average": 50.0, "passed": True}
 ```

@@ -135,6 +135,13 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 **CS lens:** You can combine both: use Grid for the outer layout (column definitions), use Flexbox inside each card (column direction, push button to bottom). This combination appears in virtually every real-world component library.
 
+```check
+Which is the better tool for a row of tags of different lengths that should wrap like words?
+- [x] Flexbox :: Flex sizes each item from its content and wraps line by line, which is exactly how tags behave.
+- [ ] Grid :: Grid would force the tags into columns of a fixed width, leaving gaps after short tags.
+- [ ] Neither; use floats :: Floats can wrap, but need clearing and give no gap control. Flexbox replaced them for this.
+```
+
 ## Combining both — the real pattern
 
 A Grid macro layout for the page structure, Flexbox micro layout for each component within the grid.
@@ -208,22 +215,32 @@ body { background: #0f172a; margin: 0; padding: 24px; font-family: system-ui; }
 
 ## Challenge: flex_vs_grid
 
-Build both: a flex tag row and a 3-column grid.
+Build both:
 
-1. `.tags` — `display: flex`, `flex-wrap: wrap`, `gap: 8px`
-2. `.grid` — `display: grid`, `grid-template-columns: repeat(3, 1fr)`, `gap: 12px`
+1. `.tags`: a flex row that wraps, `8px` gaps
+2. `.grid`: a grid of three equal columns, `12px` gaps
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Tags have different lengths and should wrap naturally: that is flexbox.
+---
+`.tags { display: flex; flex-wrap: wrap; gap: 8px; }`
+---
+`.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }`
+```
 
 ```html
-<div class="tags">
-  <span class="tag">Python</span>
-  <span class="tag">CSS</span>
-  <span class="tag">JavaScript</span>
-  <span class="tag">React</span>
+<div class="tags" data-check="tags">
+  <span class="tag" data-check="python">Python</span>
+  <span class="tag" data-check="css">CSS</span>
+  <span class="tag" data-check="javascript">JavaScript</span>
+  <span class="tag" data-check="react">React</span>
 </div>
-<div class="grid" style="margin-top:16px;">
-  <div class="cell">A</div>
-  <div class="cell">B</div>
-  <div class="cell">C</div>
+<div class="grid" style="margin-top:16px;" data-check="grid">
+  <div class="cell" data-check="a">A</div>
+  <div class="cell" data-check="b">B</div>
+  <div class="cell" data-check="c">C</div>
 </div>
 ```
 
@@ -240,13 +257,82 @@ Build both: a flex tag row and a 3-column grid.
 }
 ```
 
-```test
-var tags = getComputedStyle(document.querySelector('.tags'))
-var grid = getComputedStyle(document.querySelector('.grid'))
-assert tags.display === 'flex'
-assert tags.flexWrap === 'wrap'
-assert tags.gap === '8px'
-assert grid.display === 'grid'
-assert grid.gridTemplateColumns.split(' ').length === 3
-assert grid.gap === '12px' || grid.rowGap === '12px'
+```solution
+.tag  { background: #334155; color: #e2e8f0; padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-family: system-ui; }
+.cell { background: #6366f1; color: white; padding: 16px; border-radius: 6px; text-align: center; font-family: system-ui; font-weight: 700; }
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+```
+
+```test page
+widths: 375 1024
+props: display
+```
+
+## Challenge: photo_gallery
+
+The gallery has five photos in rows of three. With the starting flexbox CSS, the two photos in the last row stretch to fill it. In the design every photo is the same width, column-aligned, and the last row just has an empty space.
+
+Switch the gallery to the tool that keeps columns.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Flex items in a wrapped row only know about their own row, so the last row's items share its whole width.
+---
+Grid columns exist independently of the items: the last row's photos stay in the first two columns.
+---
+`.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }`, and the photos need no `flex`.
+```
+
+```html
+<div class="gallery" data-check="gallery">
+  <div class="photo" data-check="photo 1"></div>
+  <div class="photo" data-check="photo 2"></div>
+  <div class="photo" data-check="photo 3"></div>
+  <div class="photo" data-check="photo 4"></div>
+  <div class="photo" data-check="photo 5"></div>
+</div>
+```
+
+```challenge
+.gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.photo {
+  flex: 1 1 30%;
+  height: 80px;
+  background: #94a3b8;
+}
+```
+
+```solution
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.photo {
+  height: 80px;
+  background: #94a3b8;
+}
+```
+
+```test page
+widths: 375 1024
+props: display
 ```

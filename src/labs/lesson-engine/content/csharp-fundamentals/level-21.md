@@ -108,7 +108,7 @@ class Program
 }
 ```
 
-```text
+```output
 True
 False
 True

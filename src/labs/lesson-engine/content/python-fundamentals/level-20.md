@@ -28,7 +28,7 @@ print(names)
 print(len(temperatures))
 ```
 
-```text
+```output
 [22, 35, 18, 29, 41]
 ['Ada', 'Grace', 'Linus']
 5
@@ -49,7 +49,7 @@ print(scores[1:4])
 print(scores[:3])
 ```
 
-```text
+```output
 88
 83
 [92, 75, 95]
@@ -70,7 +70,7 @@ temperatures[2] = 20
 print(temperatures)
 ```
 
-```text
+```output
 [22, 35, 18, 29, 41]
 [22, 35, 20, 29, 41]
 ```
@@ -91,7 +91,7 @@ print("yellow" in allowed_colours)
 print("green" not in allowed_colours)
 ```
 
-```text
+```output
 True
 False
 False
@@ -112,7 +112,7 @@ average = total / len(grades)
 print(f"Average grade: {average:.1f}")
 ```
 
-```text
+```output
 Average grade: 86.6
 ```
 
@@ -127,7 +127,7 @@ for position, medal in enumerate(podium):
     print(f"{position + 1}. {medal}")
 ```
 
-```text
+```output
 1. Gold
 2. Silver
 3. Bronze
@@ -150,12 +150,25 @@ print(matrix[1])
 print(matrix[1][2])
 ```
 
-```text
+```output
 [4, 5, 6]
 6
 ```
 
 `matrix[1]` — the second row (a list). `matrix[1][2]` — the element at row 1, column 2.
+
+```check
+What does this print?
+
+    a = [1, 2]
+    b = a
+    b[0] = 99
+    print(a)
+
+- [ ] `[1, 2]` :: `b = a` doesn't copy the list. Both names point to the same list, so a change through `b` shows through `a`.
+- [x] `[99, 2]` :: One list, two names. Changing an element through either name changes the list both see.
+- [ ] An error :: Lists can be changed in place; that's what makes them different from strings.
+```
 
 ## Challenge: reverse_list
 
@@ -170,10 +183,43 @@ def reverse_list(items):
     pass
 ```
 
+```hint
+Start with an empty result, `[]`, and walk the list from the last index down to 0.
+---
+`range(len(items) - 1, -1, -1)` gives the indexes backwards. Add `[items[i]]` to the result each time: `result = result + [items[i]]`.
+---
+`items[::-1]` also gives a reversed copy, in one step.
+```
+
 ```test
 assert reverse_list([1, 2, 3]) == [3, 2, 1]
 assert reverse_list([]) == []
 assert reverse_list([42]) == [42]
 assert reverse_list(["a", "b", "c"]) == ["c", "b", "a"]
 assert reverse_list([1, 2, 3, 4, 5]) == [5, 4, 3, 2, 1]
+```
+
+## Challenge: grid_sum
+
+A spreadsheet region is a list of rows, each row a list of numbers: `[[1, 2], [3, 4]]`. Write `grid_sum(grid)` that returns the total of every number in it. Rows can be different lengths, and a row can be empty.
+
+```challenge
+def grid_sum(grid):
+    pass
+```
+
+```hint
+One loop for the rows, and a second loop inside it for the numbers in each row.
+---
+`for row in grid:` then `for number in row:` and add `number` to a running total.
+---
+`total = 0`, the two nested loops with `total = total + number` inside, then `return total`.
+```
+
+```test
+assert grid_sum([[1, 2], [3, 4]]) == 10
+assert grid_sum([]) == 0
+assert grid_sum([[5]]) == 5
+assert grid_sum([[1, 2, 3], [4, 5, 6], [7, 8, 9]]) == 45
+assert grid_sum([[], [1]]) == 1
 ```

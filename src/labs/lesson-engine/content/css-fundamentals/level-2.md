@@ -117,6 +117,13 @@ div { padding: 16px; margin: 8px 0; border-radius: 6px; font-size: 14px; font-we
 #ok-note { color: #64748b; font-size: 13px; }
 ```
 
+```check
+What does `#ff000080` mean?
+- [ ] A dark red :: The first six digits are full red. The last two are something else.
+- [x] Pure red at about 50% opacity :: Eight hex digits are red, green, blue and alpha. `80` is 128 out of 255, about half.
+- [ ] It isn't a valid colour :: Eight-digit hex colours are valid in every current browser.
+```
+
 ## The opacity Property
 
 `opacity` sets the transparency of the **entire element** (including its children). The left card uses `opacity: 0.4` — notice the text fades too. The right card uses `background-color` with alpha, keeping the text fully opaque.
@@ -147,17 +154,28 @@ Use `opacity` when you want to fade everything. Use `background-color: rgb(..., 
 
 ## Challenge: color_palette
 
-The HTML below has three `<div>` elements. Apply colours so that:
-1. `#primary` has `background-color: hsl(213, 80%, 45%)`
-2. `#secondary` has `background-color: rgb(16, 185, 129)` (emerald green)
-3. `#accent` has `background-color: #f59e0b` (amber)
+Give the three boxes their brand colours, each written in the format named:
 
-All three should have `color: white`.
+1. `#primary`: `hsl(213, 80%, 45%)`
+2. `#secondary`: `rgb(16, 185, 129)`
+3. `#accent`: `#f59e0b`
+
+All three have white text.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Each box gets its own rule with `background-color`.
+---
+Write each colour exactly in the notation given; all three notations are valid values for `background-color`.
+---
+`color: white` goes in each rule, or once in a rule that selects all three: `#primary, #secondary, #accent { color: white; }`.
+```
 
 ```html
-<div id="primary" style="padding:20px;margin:8px;">Primary</div>
-<div id="secondary" style="padding:20px;margin:8px;">Secondary</div>
-<div id="accent" style="padding:20px;margin:8px;">Accent</div>
+<div id="primary" style="padding:20px;margin:8px;" data-check="primary">Primary</div>
+<div id="secondary" style="padding:20px;margin:8px;" data-check="secondary">Secondary</div>
+<div id="accent" style="padding:20px;margin:8px;" data-check="accent">Accent</div>
 ```
 
 ```challenge
@@ -172,17 +190,72 @@ All three should have `color: white`.
 #accent {
 
 }
-
 ```
 
-```test
-var p = getComputedStyle(document.querySelector('#primary'))
-var s = getComputedStyle(document.querySelector('#secondary'))
-var a = getComputedStyle(document.querySelector('#accent'))
-assert p.backgroundColor === 'rgb(20, 114, 222)'
-assert s.backgroundColor === 'rgb(16, 185, 129)'
-assert a.backgroundColor === 'rgb(245, 158, 11)'
-assert p.color === 'rgb(255, 255, 255)'
-assert s.color === 'rgb(255, 255, 255)'
-assert a.color === 'rgb(255, 255, 255)'
+```solution
+#primary {
+  background-color: hsl(213, 80%, 45%);
+  color: white;
+}
+
+#secondary {
+  background-color: rgb(16, 185, 129);
+  color: white;
+}
+
+#accent {
+  background-color: #f59e0b;
+  color: white;
+}
+```
+
+```test page
+widths: 1024
+props: background-color color
+```
+
+## Challenge: see_through_panel
+
+The caption panel should let the photo show through its background, `rgba(15, 23, 42, 0.6)`, while its text stays solid white and fully readable.
+
+The starting CSS uses `opacity`, and the text fades along with the background. Fix it.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Compare the two in the lesson: `opacity` fades the element and everything inside it, text included.
+---
+To make only the background see-through, put the transparency in the colour itself: an `rgba()` colour with alpha `0.6`.
+---
+Remove `opacity`, and set `background-color: rgba(15, 23, 42, 0.6)` with `color: white`.
+```
+
+```html
+<div style="background:linear-gradient(135deg,#f97316,#db2777);padding:40px 16px 16px;">
+  <p class="caption" data-check="caption">Sunset over the harbour</p>
+</div>
+```
+
+```challenge
+.caption {
+  background-color: rgb(15, 23, 42);
+  color: white;
+  opacity: 0.6;
+  padding: 12px;
+  margin: 0;
+}
+```
+
+```solution
+.caption {
+  background-color: rgba(15, 23, 42, 0.6);
+  color: white;
+  padding: 12px;
+  margin: 0;
+}
+```
+
+```test page
+widths: 1024
+props: background-color color opacity
 ```

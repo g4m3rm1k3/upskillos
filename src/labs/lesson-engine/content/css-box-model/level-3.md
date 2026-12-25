@@ -66,6 +66,13 @@ button { padding: 10px 20px; margin: 8px; font-family: system-ui; background: #1
 #note { color: #94a3b8; font-size: 12px; font-family: system-ui; }
 ```
 
+```check
+A 100px wide box gets `outline: 4px solid`. How wide is it now, as far as the layout is concerned?
+- [x] Still 100px :: An outline is drawn outside the border without taking space, so nothing around it moves.
+- [ ] 108px :: That is what `border: 4px solid` would do in `content-box`. An outline takes no space.
+- [ ] 104px :: An outline is drawn on all sides, but it never changes the box's size.
+```
+
 ## box-shadow — depth and focus rings without layout impact
 
 `box-shadow` is also paint-only. Use it for card elevation or as a focus indicator alternative to `outline`. Try editing the blur and spread values.
@@ -93,15 +100,25 @@ button { padding: 10px 20px; margin: 8px; font-family: system-ui; background: #1
 
 ## Challenge: borders
 
-Apply border and border-radius to `#card`.
+Give the card its borders:
 
-1. Set `border` to `2px solid rgb(51, 65, 85)`
-2. Set `border-top` to `4px solid rgb(59, 130, 246)` (overrides top only)
-3. Set `border-radius` to `8px`
-4. Set `padding` to `24px`
+1. a `2px solid rgb(51, 65, 85)` border all round
+2. but a thicker top border, `4px solid rgb(59, 130, 246)`
+3. corners rounded by `8px`
+4. `24px` of padding
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Write the all-round `border` first, then `border-top` after it: the later declaration replaces the top side only.
+---
+In the other order, `border` would come second and reset the top too.
+---
+`border-radius: 8px` rounds all four corners.
+```
 
 ```html
-<div id="card">Card content</div>
+<div id="card" data-check="card">Card content</div>
 ```
 
 ```challenge
@@ -110,13 +127,67 @@ Apply border and border-radius to `#card`.
 }
 ```
 
-```test
-var card = document.querySelector('#card')
-var s = getComputedStyle(card)
-assert s.borderTopWidth === '4px'
-assert s.borderTopColor === 'rgb(59, 130, 246)'
-assert s.borderRightWidth === '2px'
-assert s.borderRightColor === 'rgb(51, 65, 85)'
-assert s.borderRadius === '8px'
-assert s.paddingTop === '24px'
+```solution
+#card {
+  border: 2px solid rgb(51, 65, 85);
+  border-top: 4px solid rgb(59, 130, 246);
+  border-radius: 8px;
+  padding: 24px;
+}
+```
+
+```test page
+widths: 1024
+props: border-top-width border-top-color border-right-width border-right-color border-top-left-radius
+```
+
+## Challenge: ring_without_shift
+
+The selected card gets a highlight ring. The starting CSS draws it with a `3px` border, so the selected card grows and pushes the next card down.
+
+Draw the ring with an `outline` instead, `3px solid #2563eb`, so the cards stay exactly where they were.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A border is part of the box; adding one makes the box bigger. An outline is drawn outside and takes no space.
+---
+`outline` takes the same three values as `border`: `outline: 3px solid #2563eb`.
+---
+Replace the `border` declaration in `.selected`; nothing else changes.
+```
+
+```html
+<div class="card" data-check="first card">Basic plan</div>
+<div class="card selected" data-check="selected card">Pro plan</div>
+<div class="card" data-check="third card">Team plan</div>
+```
+
+```challenge
+.card {
+  padding: 12px;
+  margin: 8px;
+  background: #f1f5f9;
+}
+
+.selected {
+  border: 3px solid #2563eb;
+}
+```
+
+```solution
+.card {
+  padding: 12px;
+  margin: 8px;
+  background: #f1f5f9;
+}
+
+.selected {
+  outline: 3px solid #2563eb;
+}
+```
+
+```test page
+widths: 1024
+props: outline-style outline-width outline-color
 ```

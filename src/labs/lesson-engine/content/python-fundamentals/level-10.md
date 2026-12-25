@@ -29,7 +29,7 @@ print(fact)
 print(combo)
 ```
 
-```text
+```output
 Hello, Ada!
 Ada was born in 1815.
 Ada writes Python.
@@ -53,7 +53,7 @@ print(f"Half of width: {width / 2}")
 print(f"Type of width: {type(width).__name__}")
 ```
 
-```text
+```output
 Area: 40
 Total: 29.97
 Half of width: 4.0
@@ -77,7 +77,7 @@ print(f"Temperature: {temperature:.1f}°F")
 print(f"Population: {population:,}")
 ```
 
-```text
+```output
 Pi to 2 places: 3.14
 Pi to 4 places: 3.1416
 Temperature: 98.6°F
@@ -104,10 +104,10 @@ print(f"|{'Name':<10}|{'Score':>10}|")
 print(f"|{'Alice':<10}|{9850:>10,}|")
 ```
 
-```text
+```output
 |Revenue   |   125,430|
 |Name      |     Score|
-|Alice     |      9,850|
+|Alice     |     9,850|
 ```
 
 - `:<10` — left-align in a field 10 characters wide
@@ -115,6 +115,13 @@ print(f"|{'Alice':<10}|{9850:>10,}|")
 - `:>10,` — right-align and add thousands separators
 
 This lets you build aligned tables in plain text output.
+
+```check
+What does `f"{2 / 3:.2f}"` produce?
+- [ ] `"0.66"` :: `.2f` rounds to two places, it doesn't cut off: 0.666… rounds up.
+- [x] `"0.67"` :: Two decimal places, rounded.
+- [ ] `"0.6666666666666666"` :: That is `str(2 / 3)`. The `:.2f` after it sets two decimal places.
+```
 
 ## Debugging with f-strings: The = Specifier
 
@@ -131,7 +138,7 @@ print(f"{area=}")
 print(f"{width * height * 2=}")
 ```
 
-```text
+```output
 width=8
 height=5
 area=40
@@ -153,10 +160,44 @@ def format_reading(sensor_name, value, unit):
     pass
 ```
 
+```hint
+An f-string with three `{}` parts: the name, the value and the unit.
+---
+Only the value needs a format: `{value:.2f}`.
+---
+`return f"{sensor_name}: {value:.2f} {unit}"`
+```
+
 ```test
 assert format_reading("Temperature", 98.6, "°F") == "Temperature: 98.60 °F"
 assert format_reading("Pressure", 1013.25, "hPa") == "Pressure: 1013.25 hPa"
 assert format_reading("Humidity", 45.0, "%") == "Humidity: 45.00 %"
 assert format_reading("Speed", 0.5, "m/s") == "Speed: 0.50 m/s"
 assert format_reading("Voltage", 3.3, "V") == "Voltage: 3.30 V"
+```
+
+## Challenge: receipt_row
+
+A till receipt lines its prices up on the right. Write `receipt_row(item, price)` that returns one row: the item left-aligned in a field 10 characters wide, then the price right-aligned in a field 8 characters wide with 2 decimal places.
+
+`receipt_row("Coffee", 3.5)` returns `"Coffee        3.50"`: `"Coffee"` padded to 10 characters, then `"    3.50"`.
+
+```challenge
+def receipt_row(item, price):
+    pass
+```
+
+```hint
+Two `{}` fields. The item uses `:<10`.
+---
+Width and decimals go in one format: width first, then precision. `{price:>8.2f}`.
+---
+`return f"{item:<10}{price:>8.2f}"`
+```
+
+```test
+assert receipt_row("Coffee", 3.5) == "Coffee        3.50"
+assert receipt_row("Bagel", 12) == "Bagel        12.00"
+assert receipt_row("Tea", 0.99) == "Tea           0.99"
+assert receipt_row("Sandwich", 104.5) == "Sandwich    104.50"
 ```

@@ -30,6 +30,9 @@ The file closes automatically when the `with` block ends — you do not call `.c
 `"r"` (read mode) is the default:
 
 ```python
+with open("log.txt", "w") as log_file:  # write the file first, so this runs on its own
+    log_file.write("Server started.\nListening on port 8080.\n")
+
 with open("log.txt", "r") as log_file:
     content = log_file.read()
 
@@ -51,6 +54,9 @@ Listening on port 8080.
 For large files, `.read()` loads everything into memory at once. Iterating over the file object yields one line at a time — O(1) memory regardless of file size:
 
 ```python
+with open("log.txt", "w") as log_file:  # write the file first, so this runs on its own
+    log_file.write("Server started.\nListening on port 8080.\n")
+
 line_number = 1
 
 with open("log.txt", "r") as log_file:
@@ -97,12 +103,19 @@ print(lines)
 print(len(lines))
 ```
 
-```text
+```output
 ['sales: 120', 'returns: 5', 'net: 115']
 3
 ```
 
 `str.splitlines()` handles `\n` (Unix), `\r\n` (Windows), and `\r` (old Mac) correctly. `str.split("\n")` only handles `\n` — prefer `.splitlines()` when processing file content.
+
+```check
+`notes.txt` holds a week of notes. What does `open("notes.txt", "w")` do to them?
+- [ ] Keeps them and adds to the end :: That is mode `"a"` (append).
+- [x] Erases them as soon as the file opens :: Mode `"w"` starts the file empty, even if you never write anything.
+- [ ] Raises an error because the file exists :: That is mode `"x"`, which refuses to overwrite.
+```
 
 ## Challenge: count_lines_and_words
 
@@ -119,10 +132,42 @@ def count_lines_and_words(text):
     pass
 ```
 
+```hint
+`text.splitlines()` gives the lines; skip any where `line.strip() == ""`.
+---
+For each kept line, add 1 to the line count and `len(line.split())` to the word count.
+---
+Return both as a tuple: `return (lines, words)`.
+```
+
 ```test
 assert count_lines_and_words("hello world\nfoo bar baz") == (2, 5)
 assert count_lines_and_words("one two three") == (1, 3)
 assert count_lines_and_words("") == (0, 0)
 assert count_lines_and_words("hello\n\nworld") == (2, 2)
 assert count_lines_and_words("a b\nc d\ne f") == (3, 6)
+```
+
+## Challenge: parse_config
+
+Settings files often hold one `key=value` per line, with `#` for comment lines. Write `parse_config(text)` that returns a dictionary of the settings, as strings. Skip blank lines and lines starting with `#`, and remove spaces around keys and values. A value may itself contain `=`, as in a web address.
+
+```challenge
+def parse_config(text):
+    pass
+```
+
+```hint
+Go through `text.splitlines()`; `line.strip()` first, then skip it if it is empty or `startswith("#")`.
+---
+`line.split("=", 1)` splits at the first `=` only, so `"url=http://x?a=b"` gives two parts.
+---
+`key, value = line.split("=", 1)`, then `settings[key.strip()] = value.strip()`.
+```
+
+```test
+assert parse_config("a=1\nb=2") == {"a": "1", "b": "2"}
+assert parse_config("# comment\nname=Ada\n\nlang = Python") == {"name": "Ada", "lang": "Python"}
+assert parse_config("") == {}
+assert parse_config("url=http://x?a=b") == {"url": "http://x?a=b"}
 ```

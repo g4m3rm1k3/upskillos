@@ -69,6 +69,13 @@ By the end of this lesson you will understand HSL color notation and why it make
 .s900 { background: hsl(var(--h), var(--s), 15%); color: hsl(var(--h), 30%, 80%); }
 ```
 
+```check
+You change `hsl(200, 60%, 50%)` to `hsl(200, 60%, 80%)`. What have you made?
+- [x] A tint of the same colour :: Raising the lightness mixes towards white while keeping the hue: a tint.
+- [ ] A different hue :: The hue is the first number, 200, and it hasn't changed.
+- [ ] A shade :: A shade goes darker, with lower lightness.
+```
+
 ## Semantic color roles
 
 ```html
@@ -109,41 +116,130 @@ By the end of this lesson you will understand HSL color notation and why it make
 
 ## Challenge: color_scale
 
-Build a 3-step color scale using HSL.
+The brand colour is `hsl(210, 70%, 50%)`. Build a three-step scale from it by changing only the lightness:
+
+1. `.light-swatch`: a tint at `85%` lightness
+2. `.mid-swatch`: the brand colour itself
+3. `.dark-swatch`: a shade at `30%` lightness
+
+Hue and saturation stay the same in all three.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+In `hsl(hue, saturation, lightness)` the last number moves a colour towards white (100%) or black (0%).
+---
+Keep `210, 70%` in every swatch and change only the last value.
+---
+`.light-swatch { background: hsl(210, 70%, 85%); }`
+```
 
 ```html
 <div id="scale-demo">
-  <div class="light-swatch"></div>
-  <div class="mid-swatch"></div>
-  <div class="dark-swatch"></div>
+  <div class="light-swatch" data-check="light"></div>
+  <div class="mid-swatch" data-check="mid"></div>
+  <div class="dark-swatch" data-check="dark"></div>
 </div>
 ```
 
-```challenge css
+```challenge
 #scale-demo {
   display: flex;
   gap: 0.5rem;
 }
+
 #scale-demo div {
   width: 60px;
   height: 60px;
   border-radius: 6px;
 }
-.light-swatch { background: hsl(200, 60%, 80%); }
-.mid-swatch   { background: hsl(200, 60%, 50%); }
-.dark-swatch  { background: hsl(200, 60%, 25%); }
+
+.light-swatch { background: #cbd5e1; }
+.mid-swatch   { background: #cbd5e1; }
+.dark-swatch  { background: #cbd5e1; }
 ```
 
-```test
-const swatches = document.querySelectorAll('#scale-demo div')
-assert swatches.length === 3
-const light = getComputedStyle(swatches[0]).backgroundColor
-const mid   = getComputedStyle(swatches[1]).backgroundColor
-const dark  = getComputedStyle(swatches[2]).backgroundColor
-assert light !== mid && mid !== dark && light !== dark
-assert light !== 'transparent' && mid !== 'transparent' && dark !== 'transparent'
-const lightLum = light.match(/\d+/g).slice(0,3).reduce((a,b) => a + +b, 0)
-const darkLum  = dark.match(/\d+/g).slice(0,3).reduce((a,b) => a + +b, 0)
-assert lightLum > darkLum
-assert getComputedStyle(swatches[0]).width === getComputedStyle(swatches[1]).width
+```solution
+#scale-demo {
+  display: flex;
+  gap: 0.5rem;
+}
+
+#scale-demo div {
+  width: 60px;
+  height: 60px;
+  border-radius: 6px;
+}
+
+.light-swatch { background: hsl(210, 70%, 85%); }
+.mid-swatch   { background: hsl(210, 70%, 50%); }
+.dark-swatch  { background: hsl(210, 70%, 30%); }
+```
+
+```test page
+widths: 1024
+props: background-color
+```
+
+## Challenge: status_alerts
+
+Give the three alerts their colours. Each uses one hue (success `142`, warning `38`, danger `0`) at saturation `70%`, in three lightness steps:
+
+- background at `94%` lightness
+- text at `25%`
+- a `4px` left border at `45%`
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+One hue per meaning; the lightness decides each colour's job: pale for the background, dark for readable text, mid for the accent border.
+---
+`.success { background: hsl(142, 70%, 94%); color: hsl(142, 70%, 25%); border-left: 4px solid hsl(142, 70%, 45%); }`
+---
+The other two are the same with hue `38` and `0`.
+```
+
+```html
+<div class="alert success" data-check="success">Saved.</div>
+<div class="alert warning" data-check="warning">Your trial ends in 3 days.</div>
+<div class="alert danger" data-check="danger">Payment failed.</div>
+```
+
+```challenge
+.alert {
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+}
+```
+
+```solution
+.alert {
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+}
+
+.success {
+  background: hsl(142, 70%, 94%);
+  color: hsl(142, 70%, 25%);
+  border-left: 4px solid hsl(142, 70%, 45%);
+}
+
+.warning {
+  background: hsl(38, 70%, 94%);
+  color: hsl(38, 70%, 25%);
+  border-left: 4px solid hsl(38, 70%, 45%);
+}
+
+.danger {
+  background: hsl(0, 70%, 94%);
+  color: hsl(0, 70%, 25%);
+  border-left: 4px solid hsl(0, 70%, 45%);
+}
+```
+
+```test page
+widths: 1024
+props: background-color color border-left-color border-left-width
 ```

@@ -27,6 +27,13 @@ The space the element would have occupied is **preserved** — other elements do
 
 **CS lens:** `position: relative` does not change the layout tree. The element's normal-flow position is computed first, then a translation offset is applied as a paint operation. This is why surrounding elements are unaffected — the layout algorithm uses the original position; only the rendering step applies the offset.
 
+```check
+A paragraph gets `position: relative; top: 20px`. What happens to the paragraph after it?
+- [x] Nothing: it stays where it was :: The moved paragraph's original space stays reserved, so the next one doesn't move. The two may now overlap.
+- [ ] It moves down 20px too :: That is what `margin-top: 20px` would do. A relative offset moves only the element itself.
+- [ ] It moves up into the gap :: The gap isn't free: it is still reserved for the moved paragraph.
+```
+
 ## The two reasons to use position: relative
 
 **1. Visual nudging** — shifting an element slightly from its flow position without affecting surrounding layout.
@@ -69,32 +76,97 @@ Without `position: relative` on `#card`, the badge would jump to the nearest pos
 
 ## Challenge: relative
 
-Apply `position: relative` to `#badge` to shift it visually without affecting surrounding layout.
+Shift the badge a little without moving anything around it:
 
-1. Set `position` of `#card` to `relative` (makes it a positioned ancestor)
-2. Set `position` of `#badge` to `relative`, `top` to `-4px`, and `left` to `8px`
-3. Set `background-color` of `#badge` to `rgb(59, 130, 246)`
+1. `#card`: `position: relative`
+2. `#badge`: `position: relative`, `4px` up and `8px` to the right (`top: -4px; left: 8px`)
+3. `#badge`: background `rgb(59, 130, 246)`
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`position: relative` with `top` and `left` moves the element from where it would have been.
+---
+Its original space stays reserved, so the paragraph doesn't move.
+---
+`top: -4px` moves it up; `left: 8px` moves it right, away from the left edge.
+```
 
 ```html
-<div id="card">
-  <span id="badge">New</span>
-  <p id="text">Card content below the badge</p>
+<div id="card" style="padding:16px;background:#f1f5f9;" data-check="card">
+  <span id="badge" style="color:white;padding:2px 8px;" data-check="badge">New</span>
+  <p id="text" data-check="text">Card content below the badge</p>
 </div>
 ```
 
 ```challenge
 /* Use position: relative */
-
 ```
 
-```test
-var card = document.querySelector('#card')
-var badge = document.querySelector('#badge')
-var sC = getComputedStyle(card)
-var sB = getComputedStyle(badge)
-assert sC.position === 'relative'
-assert sB.position === 'relative'
-assert sB.top === '-4px'
-assert sB.left === '8px'
-assert sB.backgroundColor === 'rgb(59, 130, 246)'
+```solution
+#card {
+  position: relative;
+}
+
+#badge {
+  position: relative;
+  top: -4px;
+  left: 8px;
+  background-color: rgb(59, 130, 246);
+}
+```
+
+```test page
+widths: 1024
+props: position background-color
+```
+
+## Challenge: shift_without_moving_others
+
+The notice should overlap the photo above it by `10px`, but the paragraph after the notice must stay where it is.
+
+The starting CSS uses `margin-top: -10px`, which pulls the paragraph up too. Fix it.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A negative margin changes the space the notice takes, so everything after it moves.
+---
+`position: relative; top: -10px` moves the notice by 10px and leaves its space where it was.
+---
+Replace the margin with the two declarations.
+```
+
+```html
+<div style="height:80px;background:#94a3b8;" data-check="photo"></div>
+<div class="notice" data-check="notice">Photo by Ada</div>
+<p data-check="paragraph">The paragraph after the notice.</p>
+```
+
+```challenge
+.notice {
+  margin-top: -10px;
+  margin-left: 12px;
+  width: max-content;
+  padding: 4px 8px;
+  background: white;
+  border: 1px solid #cbd5e1;
+}
+```
+
+```solution
+.notice {
+  position: relative;
+  top: -10px;
+  margin-left: 12px;
+  width: max-content;
+  padding: 4px 8px;
+  background: white;
+  border: 1px solid #cbd5e1;
+}
+```
+
+```test page
+widths: 1024
+props: position
 ```

@@ -37,7 +37,7 @@ function demonstrateReference() {
 demonstrateReference()
 ```
 
-```text
+```output
 ref reads: hello
 s still there: hello
 ```
@@ -117,7 +117,7 @@ function simulateBorrowRules() {
 simulateBorrowRules()
 ```
 
-```text
+```output
 two immutable refs: 42 42
 after mutable write: 100
 borrow error: cannot borrow as mutable: immutable borrows exist
@@ -181,7 +181,7 @@ function demonstrateLifetimes() {
 demonstrateLifetimes()
 ```
 
-```text
+```output
 valid deref: still alive
 runtime caught (Rust catches this at compile time): dangling reference: 'y' was dropped
 ```
@@ -214,7 +214,7 @@ Rust's rule: **a reference's lifetime must be a subset of the value's lifetime**
 console.log('borrow checker errors are compile-time bug reports')
 ```
 
-```text
+```output
 borrow checker errors are compile-time bug reports
 ```
 

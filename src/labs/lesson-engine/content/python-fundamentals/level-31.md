@@ -17,13 +17,15 @@ def greet(name: str, times: int) -> str:
 
 result = greet("Hello", 3)
 print(result)
-print(greet("Hi", 0))
+print(repr(greet("Hi", 0)))
 ```
 
 ```text
 Hello Hello Hello 
-(empty string)
+''
 ```
+
+`repr()` shows the empty string as `''`. A plain `print` of it would print a blank line.
 
 `name: str` — the caller is expected to pass a string.
 `times: int` — the caller is expected to pass an integer.
@@ -50,7 +52,7 @@ print(is_adult(17))
 print(repeat_char("-", 10))
 ```
 
-```text
+```output
 10000.0
 False
 ----------
@@ -72,7 +74,7 @@ def print_header(title: str) -> None:
 print_header("Sales Report")
 ```
 
-```text
+```output
 ============
 Sales Report
 ============
@@ -100,7 +102,7 @@ print(swap(("Alice", "Bob")))
 print(get_grade({"Alice": "A", "Bob": "B"}, "Alice"))
 ```
 
-```text
+```output
 87.5
 ('Bob', 'Alice')
 A
@@ -125,7 +127,7 @@ print(find_first_negative([1, -3, 5, -7]))
 print(find_first_negative([1, 2, 3]))
 ```
 
-```text
+```output
 -3
 None
 ```
@@ -133,6 +135,13 @@ None
 `Optional[int]` is the annotation for "returns an int, or None if no match is found." Without the annotation, the caller cannot tell from the signature alone whether `None` is a possible return value.
 
 **SE lens:** `Optional` is a documentation contract. It tells callers: "check for `None` before using this value." In production code, forgetting to handle `None` is the source of countless `AttributeError` and `TypeError` crashes. Annotating with `Optional` forces the issue into the open.
+
+```check
+`clamp` says `value: int`. What happens when you call `clamp("5", 0, 10)`?
+- [ ] Python refuses to call it :: Python doesn't check annotations when the code runs. They are notes for people and tools.
+- [x] It runs, and fails or misbehaves inside, because nothing checked the type :: A type checker such as mypy would have flagged the call before you ran it; Python itself won't.
+- [ ] Python converts `"5"` to `5` first :: Annotations never convert anything.
+```
 
 ## Challenge: clamp
 
@@ -149,6 +158,14 @@ def clamp(value: int, minimum: int, maximum: int) -> int:
     pass
 ```
 
+```hint
+Two guards: `if value < minimum: return minimum`, then the same for `maximum`.
+---
+If neither guard returned, the value is already in range: `return value`.
+---
+`return max(minimum, min(value, maximum))` does it in one line.
+```
+
 ```test
 assert clamp(5, 0, 10) == 5
 assert clamp(-3, 0, 10) == 0
@@ -156,4 +173,30 @@ assert clamp(15, 0, 10) == 10
 assert clamp(0, 0, 10) == 0
 assert clamp(10, 0, 10) == 10
 assert clamp(7, 7, 7) == 7
+```
+
+## Challenge: average_or_none
+
+An average of nothing has no sensible number. Write `average_or_none(values: list[float]) -> Optional[float]` that returns the average, or `None` for an empty list, instead of crashing with a `ZeroDivisionError`. Keep the annotations: the `Optional` tells every caller they must handle `None`.
+
+```challenge
+from typing import Optional
+
+def average_or_none(values: list[float]) -> Optional[float]:
+    return sum(values) / len(values)
+```
+
+```hint
+Check for the empty list before dividing.
+---
+`if not values: return None`. An empty list is falsy.
+---
+After the guard, the existing `return sum(values) / len(values)` is safe.
+```
+
+```test
+assert average_or_none([1.0, 2.0, 3.0]) == 2.0
+assert average_or_none([]) == None
+assert average_or_none([5.5]) == 5.5
+assert "return" in average_or_none.__annotations__
 ```

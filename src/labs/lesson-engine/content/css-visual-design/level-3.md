@@ -62,6 +62,13 @@ By the end of this lesson you will understand CSS `box-shadow` syntax, be able t
 
 **CS lens:** `box-shadow` syntax: `offset-x offset-y blur-radius spread-radius color`. Stacking two shadows (a soft large shadow + a sharp small shadow) better approximates how real shadows look — physical objects cast a large diffuse shadow from ambient light and a sharp direct shadow from a point source. The `rgb(0 0 0 / 0.10)` syntax uses the modern space-separated form with `/` for alpha, equivalent to `rgba(0,0,0,0.10)`.
 
+```check
+You add `box-shadow: 0 12px 24px rgb(0 0 0 / 0.14)` to a card. What happens to the elements below it?
+- [ ] They move down by about 12px :: Shadows are painted outside the box and take no space in the layout.
+- [x] Nothing: the shadow doesn't take up space :: Like an outline, a shadow is only painted; the card's box keeps its size.
+- [ ] The card shrinks to make room :: A shadow never changes the box.
+```
+
 ## Interactive elevation (hover lift)
 
 ```html
@@ -152,36 +159,117 @@ By the end of this lesson you will understand CSS `box-shadow` syntax, be able t
 
 ## Challenge: shadow_elevation
 
-Add a hover elevation effect to a card.
+Use the shadow tokens to give the three cards three heights:
+
+1. `.resting`: the small shadow, for a card lying on the page
+2. `.raised`: the medium shadow, for a card that stands out
+3. `.floating`: the large shadow, for something above everything, like a menu
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Each card gets `box-shadow: var(--shadow-…)`.
+---
+Bigger blur and offset read as higher off the page.
+---
+`.raised { box-shadow: var(--shadow-md); }`
+```
 
 ```html
-<div id="elev-card">Hover over me</div>
+<div class="card resting" data-check="resting">Resting</div>
+<div class="card raised" data-check="raised">Raised</div>
+<div class="card floating" data-check="floating">Floating</div>
 ```
 
-```challenge css
-#elev-card {
-  padding: 2rem;
+```challenge
+:root {
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.08);
+  --shadow-md: 0 4px 8px rgb(0 0 0 / 0.10);
+  --shadow-lg: 0 12px 24px rgb(0 0 0 / 0.14);
+}
+
+.card {
+  padding: 1.5rem;
+  margin: 1rem;
   background: white;
   border-radius: 10px;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.10);
-  transition: box-shadow 200ms ease, transform 200ms ease;
-  display: inline-block;
   font-family: system-ui, sans-serif;
-  font-weight: 600;
-  cursor: pointer;
-}
-#elev-card:hover {
-  box-shadow: 0 10px 20px rgb(0 0 0 / 0.12);
-  transform: translateY(-3px);
 }
 ```
 
-```test
-const card = document.querySelector('#elev-card')
-const base = getComputedStyle(card).boxShadow
-assert base !== 'none'
-assert base.includes('rgb') || base.includes('rgba')
-assert getComputedStyle(card).backgroundColor !== 'transparent'
-assert getComputedStyle(card).transition.includes('box-shadow')
-assert getComputedStyle(card).transition.includes('transform')
+```solution
+:root {
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.08);
+  --shadow-md: 0 4px 8px rgb(0 0 0 / 0.10);
+  --shadow-lg: 0 12px 24px rgb(0 0 0 / 0.14);
+}
+
+.card {
+  padding: 1.5rem;
+  margin: 1rem;
+  background: white;
+  border-radius: 10px;
+  font-family: system-ui, sans-serif;
+}
+
+.resting  { box-shadow: var(--shadow-sm); }
+.raised   { box-shadow: var(--shadow-md); }
+.floating { box-shadow: var(--shadow-lg); }
+```
+
+```test page
+widths: 1024
+props: box-shadow
+```
+
+## Challenge: pressed_toggle
+
+The "Bold" toggle button sets `aria-pressed` when clicked. When it is pressed, it should look pushed in: background `#e2e8f0` with an inset shadow `inset 0 2px 4px rgb(0 0 0 / 0.2)`. When not pressed, it keeps its normal look.
+
+The grader clicks it, then compares.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Style the state, not the click: `.toggle[aria-pressed="true"] { ... }`.
+---
+`inset` puts the shadow inside the box, so it looks pressed in rather than lifted.
+---
+`.toggle[aria-pressed="true"] { background: #e2e8f0; box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.2); }`
+```
+
+```html
+<button class="toggle" aria-pressed="false" data-check="toggle"
+  onclick="this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') === 'true' ? 'false' : 'true')">Bold</button>
+```
+
+```challenge
+.toggle {
+  padding: 8px 16px;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+```
+
+```solution
+.toggle {
+  padding: 8px 16px;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+.toggle[aria-pressed="true"] {
+  background: #e2e8f0;
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.2);
+}
+```
+
+```test page
+widths: 1024
+props: background-color box-shadow
+click: toggle
 ```

@@ -25,7 +25,7 @@ print(score == 85)
 print(score != 85)
 ```
 
-```text
+```output
 True
 False
 True
@@ -54,7 +54,7 @@ print("banana" > "apple")
 print("cat" < "dog")
 ```
 
-```text
+```output
 True
 False
 True
@@ -82,7 +82,7 @@ print(is_speeding)
 print(is_not_speeding)
 ```
 
-```text
+```output
 True
 False
 True
@@ -106,7 +106,7 @@ print(bool("hello"))
 print(bool(None))
 ```
 
-```text
+```output
 False
 True
 False
@@ -134,12 +134,19 @@ print(is_comfortable)
 print(is_healthy_hr)
 ```
 
-```text
+```output
 True
 True
 ```
 
 `18 <= temperature <= 26` is equivalent to `18 <= temperature and temperature <= 26` — Python checks both conditions.
+
+```check
+What does `1 < 3 < 2` give?
+- [ ] `True` :: `1 < 3` is true, but a chain needs every link: it means `1 < 3 and 3 < 2`.
+- [x] `False` :: It means `1 < 3 and 3 < 2`, and `3 < 2` is false.
+- [ ] An error :: Python allows chained comparisons; it reads them as `1 < 3 and 3 < 2`.
+```
 
 ## Challenge: is_leap_year
 
@@ -160,10 +167,44 @@ def is_leap_year(year):
     pass
 ```
 
+```hint
+Write the three facts as comparisons first: `year % 4 == 0`, `year % 100 != 0`, `year % 400 == 0`.
+---
+Divisible by 4 *and* (not a century *or* divisible by 400). The parentheses matter.
+---
+`return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)`
+```
+
 ```test
 assert is_leap_year(2000) == True
 assert is_leap_year(1900) == False
 assert is_leap_year(2024) == True
 assert is_leap_year(2023) == False
 assert is_leap_year(1600) == True
+```
+
+## Challenge: can_ride
+
+A roller coaster lets you on if you are at least 140 cm tall, or at least 120 cm tall with an adult. Write `can_ride(height_cm, with_adult)` that returns `True` or `False`. `with_adult` is a bool. No `if` needed: one expression with `and` and `or` does it.
+
+```challenge
+def can_ride(height_cm, with_adult):
+    pass
+```
+
+```hint
+Two ways in: `height_cm >= 140`, or the second rule.
+---
+The second rule has two parts that must both hold: `height_cm >= 120 and with_adult`.
+---
+`return height_cm >= 140 or (height_cm >= 120 and with_adult)`
+```
+
+```test
+assert can_ride(150, False) == True
+assert can_ride(130, True) == True
+assert can_ride(130, False) == False
+assert can_ride(110, True) == False
+assert can_ride(140, False) == True
+assert can_ride(120, True) == True
 ```

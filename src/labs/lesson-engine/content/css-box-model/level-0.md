@@ -41,6 +41,13 @@ Notice: the margin area is transparent — you can see the page background throu
 
 **CS lens:** This is a compositional data structure. Each box nests inside the next. The browser lays out the page by computing these four values for every element and placing the resulting rectangles in space.
 
+```check
+A box has `width: 200px; padding: 20px; border: 4px solid; margin: 32px`. How wide is the part you see, border included?
+- [ ] 200px :: That is the content only. Padding and border are added outside it.
+- [x] 248px :: 200 + 20 + 20 + 4 + 4. The margin is outside the border, so it adds space around the box, not to it.
+- [ ] 312px :: That adds the margins too. Margin is empty space outside the border, not part of the box.
+```
+
 ## The content-box sizing trap
 
 By default, `width` sets the content area only. Padding and border are added on top — so your box ends up wider than declared. Change `width` to `200px` and calculate what actually renders.
@@ -81,15 +88,25 @@ Total rendered width: 200 + 20 + 20 + 4 + 4 = **248px**. This surprises every de
 
 ## Challenge: box_model
 
-Apply box model properties to `#box` so the tests pass.
+Give the box all four layers:
 
-1. Set `width` to `200px`
-2. Set `padding` to `20px` on all sides
-3. Set `border` to `4px solid rgb(59, 130, 246)`
-4. Set `margin` to `32px` on all sides
+1. content `200px` wide
+2. `20px` of padding on every side
+3. a border `4px solid rgb(59, 130, 246)`
+4. `32px` of margin on every side
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Each layer is its own property: `width`, `padding`, `border` and `margin`.
+---
+`border` takes width, style and colour in one: `border: 4px solid rgb(59, 130, 246)`.
+---
+With the default `content-box` sizing, `width` is the content only: the box you see is 200 + 2×20 + 2×4 = 248px wide.
+```
 
 ```html
-<div id="box">Box</div>
+<div id="box" data-check="box">Box</div>
 ```
 
 ```challenge
@@ -98,13 +115,58 @@ Apply box model properties to `#box` so the tests pass.
 }
 ```
 
-```test
-var box = document.querySelector('#box')
-var s = getComputedStyle(box)
-assert s.width === '200px'
-assert s.paddingTop === '20px'
-assert s.paddingRight === '20px'
-assert s.borderTopWidth === '4px'
-assert s.borderTopColor === 'rgb(59, 130, 246)'
-assert s.marginTop === '32px'
+```solution
+#box {
+  width: 200px;
+  padding: 20px;
+  border: 4px solid rgb(59, 130, 246);
+  margin: 32px;
+}
+```
+
+```test page
+widths: 1024
+props: border-top-color border-top-style
+```
+
+## Challenge: exact_card_width
+
+The design's card is exactly `320px` wide, border included, with `24px` of padding and a `1px` solid `#cbd5e1` border.
+
+Keep the default `content-box` sizing (no `box-sizing` yet) and work out the `width` that gives 320px.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+In `content-box`, the visible width is width + left and right padding + left and right border.
+---
+320 − 2×24 − 2×1 = 270.
+---
+`.card { width: 270px; padding: 24px; border: 1px solid #cbd5e1; }`
+```
+
+```html
+<div class="card" data-check="card">Exactly 320px wide, border included.</div>
+```
+
+```challenge
+.card {
+  width: 320px;
+  padding: 24px;
+  border: 1px solid #cbd5e1;
+}
+```
+
+```solution
+.card {
+  width: 270px;
+  padding: 24px;
+  border: 1px solid #cbd5e1;
+}
+```
+
+```test page
+widths: 1024
+props: padding-left border-left-width
+forbid: box-sizing
 ```

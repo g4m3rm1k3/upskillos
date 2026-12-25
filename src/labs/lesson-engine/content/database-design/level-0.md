@@ -80,12 +80,36 @@ BEGIN;
   UPDATE accounts SET balance = balance + 100 WHERE id = 'bob';
 COMMIT;
 
--- If either UPDATE fails, ROLLBACK (automatic) undoes both.
+-- If either UPDATE fails, the program runs ROLLBACK, which undoes both. (PostgreSQL also
+-- refuses every further statement in the transaction until it does.)
 -- If server crashes after COMMIT, the WAL guarantees both updates are applied on recovery.
 -- If server crashes before COMMIT, neither update is applied.
 ```
 
 **CS lens:** The write-ahead log (WAL) that provides durability and crash recovery is a technique from database systems theory. Before modifying any data page on disk, the database writes a log record describing the intended change. On recovery after a crash, the database replays all committed log records (REDO) and undoes all uncommitted ones (UNDO). This log-before-data rule is what makes durability possible without flushing every write to disk synchronously (which would be too slow). Modern databases (PostgreSQL, MySQL InnoDB, SQLite) all use WAL. Git also uses a similar mechanism — the git object store is append-only, and references are updated atomically.
+
+```check
+```check
+A transfer runs two UPDATEs. The second fails. Which guarantee lets the program undo the first?
+- [x] Atomicity :: The transaction is all or nothing: ROLLBACK undoes every statement since BEGIN.
+- [ ] Durability :: Durability is about committed data surviving a crash.
+- [ ] Isolation :: Isolation is about what other transactions can see meanwhile.
+```
+
+```check
+The database says COMMIT succeeded, then the server loses power. Is the transfer saved?
+- [x] Yes :: Durability: the change was in the write-ahead log before COMMIT returned.
+- [ ] No, it was still in memory :: That would break the promise COMMIT makes.
+- [ ] Only half of it :: Atomicity rules out half a transaction, before or after a crash.
+```
+
+```check
+While Ada's transfer runs, Bob reads her balance. What does Isolation promise?
+- [ ] Bob waits until the server restarts :: Nothing about restarts here.
+- [x] He sees the balance from before the transfer or after it, never in between :: Other transactions never see the half-done state.
+- [ ] He sees the newest value, even uncommitted :: That is a "dirty read", which isolation prevents.
+```
+```
 
 ## Relational vs document stores: choosing the right model
 
@@ -131,41 +155,72 @@ THE MYTH of "use NoSQL for scale":
 
 ## Challenge: database_concepts
 
-Apply the ACID concepts and model-selection knowledge to concrete scenarios.
+Move **30** from Ada's account to Grace's, as one transaction: start it, take 30 from Ada, add 30 to Grace, commit. Don't type the new balances in: the second table starts with different ones.
 
-```challenge javascript
-const databaseConcepts = {
-  // ACID: A bank transfer involves two UPDATE statements. Which ACID property
-  // ensures that if the second UPDATE fails, the first is rolled back?
-  atomicityProperty: '',    // one of: 'Atomicity', 'Consistency', 'Isolation', 'Durability'
+Your statements run on the lesson's table, then on a second one you can't see. Afterwards the grader reads the tables and compares them with the answer's.
 
-  // ACID: After "COMMIT", the server loses power. Will the data be saved?
-  durabilityQuestion: '',   // 'yes' or 'no'
-
-  // ACID: While Alice's money transfer is running, Bob queries Alice's balance.
-  // Which property ensures Bob sees either the full before or after state, not the middle?
-  isolationProperty: '',
-
-  // MODEL CHOICE: you are building a blog platform. Posts have: title, body, author,
-  // tags (variable number), published_at. Comments belong to posts and have: body, author.
-  // You need to query: all posts by author, total comments per post, posts with a given tag.
-  // Relational or document store?
-  blogModel: '',            // 'relational' or 'document'
-  blogModel_why: '',
-
-  // MODEL CHOICE: you store user profiles where each user can add completely arbitrary
-  // custom fields. Different users have 0–50 custom fields of varying types.
-  // You always fetch the entire profile in one go. No joins needed.
-  profileModel: '',         // 'relational' or 'document'
-  profileModel_why: '',
-}
+```hint
+`BEGIN;` … `COMMIT;` wraps the two updates so they succeed or fail together.
+---
+`UPDATE accounts SET balance = balance - 30 WHERE name = 'Ada';` works from whatever the balance is.
+---
+The second update adds to Grace: `balance = balance + 30 WHERE name = 'Grace'`.
 ```
 
-```test
-const d = databaseConcepts
-assert d.atomicityProperty === 'Atomicity'
-assert d.durabilityQuestion === 'yes'
-assert d.isolationProperty === 'Isolation'
-assert d.blogModel === 'relational'    && d.blogModel_why.length > 15
-assert d.profileModel === 'document'  && d.profileModel_why.length > 15
+```challenge sql
+-- Your transaction:
+```
+
+```test rows
+CREATE TABLE accounts (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, balance INTEGER NOT NULL);
+INSERT INTO accounts (name, balance) VALUES ('Ada', 100), ('Grace', 40), ('Linus', 75);
+then: SELECT name, balance FROM accounts ORDER BY id
+---
+CREATE TABLE accounts (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, balance INTEGER NOT NULL);
+INSERT INTO accounts (name, balance) VALUES ('Grace', 5), ('Ada', 30), ('Ken', 0);
+```
+
+```solution
+BEGIN;
+UPDATE accounts SET balance = balance - 30 WHERE name = 'Ada';
+UPDATE accounts SET balance = balance + 30 WHERE name = 'Grace';
+COMMIT;
+```
+
+## Challenge: no_negative_balance
+
+Consistency means the database refuses data that breaks its rules. Create the `accounts` table so a balance can never go below zero:
+
+`accounts`: `id INTEGER PRIMARY KEY`, `name TEXT NOT NULL UNIQUE`, `balance INTEGER NOT NULL`, with a `CHECK` that `balance >= 0`.
+
+Your statements run on an empty database. The grader then reads back the columns of each table, and tries inserts your tables should accept and ones they should reject.
+
+```hint
+A `CHECK (condition)` constraint rejects any INSERT or UPDATE that makes the condition false.
+---
+It can go after the column: `balance INTEGER NOT NULL CHECK (balance >= 0)`.
+---
+The grader inserts an account, then tries to overdraw it and to open one at -5: both must be rejected; a balance of exactly 0 is allowed.
+```
+
+```challenge sql
+-- Your CREATE TABLE:
+```
+
+```test rows
+then: SELECT name, upper(type), pk FROM pragma_table_info('accounts') ORDER BY cid
+then: INSERT INTO accounts (name, balance) VALUES ('Ada', 50)
+then: UPDATE accounts SET balance = balance - 80 WHERE name = 'Ada'
+then: INSERT INTO accounts (name, balance) VALUES ('Grace', -5)
+then: INSERT INTO accounts (name, balance) VALUES ('Linus', 0)
+then: INSERT INTO accounts (name, balance) VALUES ('Ada', 10)
+then: SELECT name, balance FROM accounts ORDER BY id
+```
+
+```solution
+CREATE TABLE accounts (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  balance INTEGER NOT NULL CHECK (balance >= 0)
+);
 ```

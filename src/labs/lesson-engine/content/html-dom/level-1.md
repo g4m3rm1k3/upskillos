@@ -119,6 +119,13 @@ true
 
 `missing.textContent` would throw: `TypeError: Cannot read properties of null`. In real applications, always check for `null` before accessing properties: `if (element) { ... }`.
 
+```check
+The page has three `<li>` elements. What does `document.querySelector("li")` return?
+- [x] The first `<li>` :: `querySelector` stops at the first match, in document order.
+- [ ] All three, as a list :: That is `querySelectorAll`. `querySelector` always gives a single element (or `null`).
+- [ ] `null`, because the selector matches more than one :: `null` means no match at all. Several matches just means the first one is returned.
+```
+
 ## The DOM Tree Structure
 
 Every node has properties describing its position in the tree:
@@ -170,6 +177,14 @@ Write a function `findAndCount(selector)` that returns an object with two proper
 
 `NodeList` has a `.length` property, identical to arrays.
 
+```hint
+`found` asks one question: is `document.querySelector(selector)` something other than `null`?
+---
+`found: document.querySelector(selector) !== null` gives a real `true` or `false`.
+---
+`count: document.querySelectorAll(selector).length`. A selector with no matches gives an empty list, whose length is `0`.
+```
+
 ```challenge
 function findAndCount(selector) {
   // TODO
@@ -184,4 +199,34 @@ const r2 = findAndCount("#__no_such_element_xyz")
 assert r2.found === false
 assert r2.count === 0
 assert typeof findAndCount("p") === "object"
+```
+
+## Challenge: text_or_missing
+
+Write `textOf(selector)`. It returns the `textContent` of the first element matching `selector`, or the string `"(missing)"` when nothing matches. It must never throw.
+
+The starting code below works only when the element exists. Run the tests to see what a missing element does to it, then add the null check from Null Safety above.
+
+```hint
+Run the tests first. The missing-element case fails with `Cannot read properties of null`: `querySelector` gave `null`, and the next line reads a property of it.
+---
+Keep the result in a variable and check it before reading `.textContent`: `if (element === null) { return "(missing)" }`.
+---
+A shorter form: `return element ? element.textContent : "(missing)"`. An element is truthy, and `null` is falsy.
+```
+
+```challenge
+function textOf(selector) {
+  const element = document.querySelector(selector)
+  return element.textContent
+}
+```
+
+```test
+document.body.innerHTML = '<h1 id="title">Welcome</h1><p class="note">First</p><p class="note">Second</p>'
+assert textOf("#title") === "Welcome"
+assert textOf(".note") === "First"
+assert textOf("#nothing-here") === "(missing)"
+assert textOf("table") === "(missing)"
+assert textOf("p") === "First"
 ```

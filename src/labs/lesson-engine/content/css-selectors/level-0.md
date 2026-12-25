@@ -71,6 +71,13 @@ h2 + p { font-size: 1.15rem; color: #94a3b8; margin-top: 0; }
 p    { color: #64748b; font-size: 0.95rem; }
 ```
 
+```check
+Here are three siblings in this order: `<h2>`, `<img>`, `<p>`. Which element does `h2 + p` match?
+- [ ] The paragraph :: `+` means the very next sibling, and the element right after the `<h2>` is the `<img>`.
+- [x] None of them :: The sibling right after the `<h2>` is an `<img>`, not a `<p>`, so nothing matches. `h2 ~ p` would match the paragraph.
+- [ ] The image :: The selector ends in `p`, so it can only ever match a paragraph.
+```
+
 ## General sibling `~` — all subsequent siblings
 
 `~` matches all siblings that come after. When `#active` is in the list, every `<li>` after it gets dimmed. Change `.active ~ li` to `.active + li` and only the one immediately after gets dimmed.
@@ -106,42 +113,100 @@ li { list-style: none; padding: 8px 12px; color: #e2e8f0; background: #1e293b; m
 
 ## Challenge: combinators
 
-Style the card below using only combinators — no classes or IDs on anything except `.card`.
+Style the card using combinators. The only class on the page is `.card`, and nothing has an ID, so the relationships between elements are all you have to work with.
 
-1. Set `color` of any `<a>` inside `.card` to `rgb(59, 130, 246)`
-2. Set `font-size` of the `<p>` that is a **direct child** of `.card` to `0.9rem`
-3. Set `color` of the `<p>` immediately after `<h2>` to `rgb(100, 116, 139)`
-4. Set `list-style` of direct `<li>` children of `.card ul` to `none`
+1. every `<a>` anywhere inside `.card`: colour `rgb(59, 130, 246)`
+2. every `<p>` that is a **direct child** of `.card`: font size `0.9rem`
+3. the `<p>` **immediately after** the `<h2>`: colour `rgb(100, 116, 139)`
+4. the `<li>` elements directly inside the card's `<ul>`: no bullet (`list-style: none`)
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A space means "anywhere inside": `.card a`. `>` means "a direct child": `.card > p`.
+---
+`+` means "the very next sibling": `h2 + p` matches only the paragraph that comes right after the heading.
+---
+`.card ul > li { list-style: none; }`
+```
 
 ```html
 <div class="card">
-  <h2>Card Title</h2>
-  <p id="sub">Subtitle paragraph</p>
+  <h2 data-check="title">Card Title</h2>
+  <p data-check="subtitle">Subtitle paragraph</p>
   <ul>
-    <li><a href="#">Link One</a></li>
-    <li><a href="#">Link Two</a></li>
+    <li data-check="item 1"><a href="#" data-check="link 1">Link One</a></li>
+    <li data-check="item 2"><a href="#" data-check="link 2">Link Two</a></li>
   </ul>
-  <p id="footer">Footer text</p>
+  <p data-check="footer">Footer text</p>
 </div>
 ```
 
 ```challenge
-/* Use combinators — no classes or IDs */
-
+/* Use combinators: .card is the only class */
 ```
 
-```test
-var card = document.querySelector('.card')
-var link = document.querySelector('.card a')
-var directP = document.querySelector('.card > p')
-var afterH2 = document.querySelector('h2 + p')
-var li = document.querySelector('.card ul > li')
-var sLink = getComputedStyle(link)
-var sDirectP = getComputedStyle(directP)
-var sAfterH2 = getComputedStyle(afterH2)
-var sLi = getComputedStyle(li)
-assert sLink.color === 'rgb(59, 130, 246)'
-assert sDirectP.fontSize === '14.4px'
-assert sAfterH2.color === 'rgb(100, 116, 139)'
-assert sLi.listStyleType === 'none'
+```solution
+.card a {
+  color: rgb(59, 130, 246);
+}
+
+.card > p {
+  font-size: 0.9rem;
+}
+
+h2 + p {
+  color: rgb(100, 116, 139);
+}
+
+.card ul > li {
+  list-style: none;
+}
+```
+
+```test page
+widths: 1024
+props: color font-size list-style-type
+```
+
+## Challenge: after_the_heading
+
+In this notes section, every paragraph that comes **after** the `<h3>`, at the same level, should be indented and quieter: colour `#475569` and a left margin of `16px`.
+
+The introduction before the heading and the paragraph nested inside the `<div>` must stay as they are.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`h3 + p` would match only the first paragraph after the heading. The task wants all of them.
+---
+`~` is the general sibling combinator: `h3 ~ p` matches every later `<p>` with the same parent.
+---
+The nested paragraph isn't a sibling of the `<h3>` (its parent is the `<div>`), so `h3 ~ p` leaves it alone.
+```
+
+```html
+<section>
+  <p data-check="intro">Introduction, before the heading.</p>
+  <h3 data-check="heading">Notes</h3>
+  <p data-check="note 1">First note.</p>
+  <div><p data-check="nested">Inside a box.</p></div>
+  <p data-check="note 2">Second note.</p>
+</section>
+```
+
+```challenge
+/* Indent every paragraph after the h3 */
+```
+
+```solution
+h3 ~ p {
+  color: #475569;
+  margin-left: 16px;
+}
+```
+
+```test page
+widths: 1024
+props: color
 ```

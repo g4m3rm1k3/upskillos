@@ -45,7 +45,7 @@ connection.commit()
 print("Table created.")
 ```
 
-```text
+```output
 Table created.
 ```
 
@@ -80,7 +80,7 @@ connection.commit()
 print("Rows inserted.")
 ```
 
-```text
+```output
 Rows inserted.
 ```
 
@@ -112,7 +112,7 @@ for name, price in rows:
     print(f"{name}: £{price:.2f}")
 ```
 
-```text
+```output
 Banana: £0.50
 Apple: £1.20
 ```
@@ -122,6 +122,13 @@ Apple: £1.20
 `WHERE stock > ?` — filters rows. `ORDER BY price` — sorts ascending by price. The `(100,)` is a one-element tuple providing the parameter for `?`. A bare `100` without the comma is an integer, not a tuple — `executemany` and `execute` both require tuples for parameters.
 
 `cursor.fetchone()` — returns the next single row as a tuple, or `None` if there are no more rows. Use it when you expect exactly one result.
+
+```check
+A query matches no rows. What does `cursor.fetchall()` return?
+- [x] `[]` :: An empty list: there were no rows to return. That's not an error.
+- [ ] `None` :: `fetchall()` always returns a list, empty when nothing matched.
+- [ ] It raises an error :: Matching nothing is a normal answer to a question.
+```
 
 ## Challenge: query_high_scorers
 
@@ -139,6 +146,14 @@ def query_high_scorers(scores, threshold):
     pass
 ```
 
+```hint
+`conn = sqlite3.connect(":memory:")`, then `CREATE TABLE scores (name TEXT, score INTEGER)`.
+---
+`conn.executemany("INSERT INTO scores VALUES (?, ?)", scores)` inserts them all; then `SELECT name FROM scores WHERE score > ? ORDER BY name` with `(threshold,)`.
+---
+`return [name for (name,) in rows]`: each row is a one-item tuple.
+```
+
 ```test
 data = [("Alice", 92), ("Bob", 45), ("Eve", 88), ("Dan", 55)]
 assert query_high_scorers(data, 80) == ["Alice", "Eve"]
@@ -146,4 +161,34 @@ assert query_high_scorers(data, 90) == ["Alice"]
 assert query_high_scorers(data, 100) == []
 assert query_high_scorers(data, 44) == ["Alice", "Bob", "Dan", "Eve"]
 assert query_high_scorers([], 50) == []
+```
+
+## Challenge: safe_query
+
+This function finds people's ages by name, but it builds its SQL with an f-string. Run the tests: a name with an apostrophe, `Sean O'Brien`, breaks the query, and a crafted name, `x' OR '1'='1`, returns *everyone*. That second one is SQL injection. Fix the query with a `?` placeholder.
+
+```challenge
+def find_ages(people, name):
+    import sqlite3
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE people (name TEXT, age INTEGER)")
+    conn.executemany("INSERT INTO people VALUES (?, ?)", people)
+    rows = conn.execute(f"SELECT age FROM people WHERE name = '{name}'").fetchall()
+    return [age for (age,) in rows]
+```
+
+```hint
+The insert line already does it right. Do the same in the `SELECT`.
+---
+Replace `'{name}'` with `?`, drop the `f`, and pass the value separately as a one-item tuple: `(name,)`.
+---
+`rows = conn.execute("SELECT age FROM people WHERE name = ?", (name,)).fetchall()`
+```
+
+```test
+data = [("Ada", 36), ("Sean O'Brien", 41), ("Bo", 29)]
+assert find_ages(data, "Ada") == [36]
+assert find_ages(data, "Sean O'Brien") == [41]
+assert find_ages(data, "x' OR '1'='1") == []
+assert find_ages(data, "Nobody") == []
 ```

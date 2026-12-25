@@ -26,7 +26,7 @@ print(f"Large: {large_area:.2f}")
 print(f"Unit:  {unit_area:.2f}")
 ```
 
-```text
+```output
 Small: 78.54
 Large: 1256.64
 Unit:  3.14
@@ -48,7 +48,7 @@ print(greet("Ada", "Dr."))
 print(greet("Grace", "Admiral"))
 ```
 
-```text
+```output
 Hello, Dr. Ada.
 Hello, Admiral Grace.
 ```
@@ -68,7 +68,7 @@ print(power(3, 3))
 print(power(2, 10))
 ```
 
-```text
+```output
 9
 27
 1024
@@ -98,7 +98,7 @@ print(classify_score(83))
 print(classify_score(65))
 ```
 
-```text
+```output
 A
 B
 F
@@ -120,10 +120,10 @@ result = print_banner("Hello")
 print(f"Return value: {result}")
 ```
 
-```text
-========
+```output
+=====
 Hello
-========
+=====
 Return value: None
 ```
 
@@ -150,11 +150,24 @@ low, high = min_and_max([3, 1, 4, 1, 5, 9, 2, 6])
 print(f"Min: {low}, Max: {high}")
 ```
 
-```text
+```output
 Min: 1, Max: 9
 ```
 
 `return smallest, largest` returns both values. `low, high = min_and_max(...)` unpacks them into two separate variables.
+
+```check
+What does this print?
+
+    def setup():
+        size = 5
+
+    print(setup())
+
+- [ ] `5` :: `setup` stores 5 in a local name but never returns it.
+- [x] `None` :: A function with no `return` gives back `None`.
+- [ ] Nothing :: `print()` always prints something; here it prints the value the call gave back, `None`.
+```
 
 ## Challenge: fizzbuzz
 
@@ -173,6 +186,14 @@ def fizzbuzz(number):
     pass
 ```
 
+```hint
+Divisible by 3 means `number % 3 == 0`.
+---
+Test the combined case first: `if number % 3 == 0 and number % 5 == 0: return "FizzBuzz"`. Then 3, then 5.
+---
+After the three `if`/`elif` branches, the last line is `return str(number)`.
+```
+
 ```test
 assert fizzbuzz(15) == "FizzBuzz"
 assert fizzbuzz(3) == "Fizz"
@@ -180,4 +201,30 @@ assert fizzbuzz(5) == "Buzz"
 assert fizzbuzz(7) == "7"
 assert fizzbuzz(30) == "FizzBuzz"
 assert fizzbuzz(1) == "1"
+```
+
+## Challenge: greet_with_default
+
+Write `greet(name, greeting="Hello")` that returns `"Hello, Ada!"` for `greet("Ada")`, and uses the greeting when one is given: `greet("Bo", "Hi")` returns `"Hi, Bo!"`. The tests also pass the greeting by name: `greet("Cy", greeting="Hey")`.
+
+The starting code has the right body but no default. Run the tests to see what Python says when an argument is missing.
+
+```challenge
+def greet(name, greeting):
+    return greeting + ", " + name + "!"
+```
+
+```hint
+A missing argument is a `TypeError`: Python won't guess a value.
+---
+A default goes in the `def` line: `greeting="Hello"`. It is used only when the caller leaves the argument out.
+---
+`def greet(name, greeting="Hello"):`
+```
+
+```test
+assert greet("Ada") == "Hello, Ada!"
+assert greet("Bo", "Hi") == "Hi, Bo!"
+assert greet("Cy", greeting="Hey") == "Hey, Cy!"
+assert greet("Di") == "Hello, Di!"
 ```

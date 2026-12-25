@@ -155,24 +155,41 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 **Debug tip:** In DevTools, Grid containers show a solid "grid" badge; Flex containers show a "flex" badge. When debugging a nested layout, click the badge on the outer container first, then work inward.
 
+```check
+You need a toolbar: a row of buttons of different widths, with one pushed to the far end. Grid or Flexbox?
+- [ ] Grid, because it is newer :: Newer isn't the test. Grid suits two-dimensional layouts with fixed tracks.
+- [x] Flexbox :: It is one row of items sized by their content, with one pushed aside by an auto margin: a one-dimensional job.
+- [ ] Neither: use floats :: Floats can't push an item to the end or centre items vertically without hacks.
+```
+
 ## Challenge: grid_and_flex
 
-Build a page using both Grid (outer structure) and Flexbox (inner components).
+Use Grid for the page and Flexbox for the parts inside it:
 
-1. `.layout` — `display: grid`, `grid-template-columns: 160px 1fr`, `grid-template-rows: 50px 1fr`
-2. `.header` — `display: flex`, `justify-content: space-between`, `align-items: center`
-3. `.content` — `display: flex`, `flex-direction: column`, `gap: 12px`
+1. `.layout`: a grid with columns `160px 1fr` and rows `50px 1fr` (the header already spans both columns)
+2. `.header`: a flex row, brand at the left end and button at the right end, centred vertically
+3. `.content`: a flex column with `12px` gaps
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Grid draws the page's structure: two columns, two rows.
+---
+`.header { display: flex; justify-content: space-between; align-items: center; }`
+---
+`.content { display: flex; flex-direction: column; gap: 12px; }`
+```
 
 ```html
-<div class="layout" style="background:#0f172a;border-radius:10px;overflow:hidden;min-height:200px;gap:2px;">
-  <div class="header" style="grid-column:1/-1;background:#1e293b;padding:0 16px;">
-    <span style="color:#818cf8;font-family:system-ui;font-weight:700;">Brand</span>
-    <button style="background:#6366f1;color:white;border:none;padding:6px 12px;border-radius:6px;font-family:system-ui;cursor:pointer;">Sign Up</button>
+<div class="layout" style="background:#0f172a;border-radius:10px;overflow:hidden;min-height:200px;gap:2px;" data-check="layout">
+  <div class="header" style="grid-column:1/-1;background:#1e293b;padding:0 16px;" data-check="header">
+    <span style="color:#818cf8;font-family:system-ui;font-weight:700;" data-check="brand">Brand</span>
+    <button style="background:#6366f1;color:white;border:none;padding:6px 12px;border-radius:6px;font-family:system-ui;cursor:pointer;" data-check="button">Sign Up</button>
   </div>
-  <div class="sidebar" style="background:#0f172a;border-right:1px solid #1e293b;padding:12px;color:#64748b;font-family:system-ui;font-size:13px;">Sidebar</div>
-  <div class="content" style="background:#1e293b;padding:16px;">
-    <div style="background:#334155;border-radius:6px;padding:12px;color:#e2e8f0;font-family:system-ui;font-size:13px;">Item 1</div>
-    <div style="background:#334155;border-radius:6px;padding:12px;color:#e2e8f0;font-family:system-ui;font-size:13px;">Item 2</div>
+  <div class="sidebar" style="background:#0f172a;border-right:1px solid #1e293b;padding:12px;color:#64748b;font-family:system-ui;font-size:13px;" data-check="sidebar">Sidebar</div>
+  <div class="content" style="background:#1e293b;padding:16px;" data-check="content">
+    <div style="background:#334155;border-radius:6px;padding:12px;color:#e2e8f0;font-family:system-ui;font-size:13px;" data-check="item 1">Item 1</div>
+    <div style="background:#334155;border-radius:6px;padding:12px;color:#e2e8f0;font-family:system-ui;font-size:13px;" data-check="item 2">Item 2</div>
   </div>
 </div>
 ```
@@ -191,13 +208,88 @@ Build a page using both Grid (outer structure) and Flexbox (inner components).
 }
 ```
 
-```test
-var layout  = getComputedStyle(document.querySelector('.layout'))
-var header  = getComputedStyle(document.querySelector('.header'))
-var content = getComputedStyle(document.querySelector('.content'))
-assert layout.display === 'grid'
-var cols = layout.gridTemplateColumns.split(' ')
-assert cols.length === 2
-assert header.display === 'flex' && header.justifyContent === 'space-between' && header.alignItems === 'center'
-assert content.display === 'flex' && content.flexDirection === 'column'
+```solution
+.layout {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  grid-template-rows: 50px 1fr;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+```
+
+```test page
+widths: 768 1280
+props: display
+```
+
+## Challenge: pinned_buttons
+
+The course cards sit in a 3-column grid, so each row of cards is the same height. But the cards have descriptions of different lengths, and their "Start" buttons end up at different heights.
+
+Make each card a flex column and push its button to the bottom, so the buttons line up across the row.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Grid already makes the cards in a row equally tall. The space inside each card is the problem.
+---
+`.card { display: flex; flex-direction: column; }` stacks title, text and button.
+---
+`.card button { margin-top: auto; }` takes all the spare space above the button, pushing it to the bottom.
+```
+
+```html
+<div class="cards" data-check="cards">
+  <div class="card" data-check="card 1"><h3 style="margin:0 0 6px;">HTML</h3><p style="margin:0 0 12px;">Structure.</p><button data-check="button 1">Start</button></div>
+  <div class="card" data-check="card 2"><h3 style="margin:0 0 6px;">CSS</h3><p style="margin:0 0 12px;">Selectors, the box model, layout with flexbox and grid, and responsive design for every screen.</p><button data-check="button 2">Start</button></div>
+  <div class="card" data-check="card 3"><h3 style="margin:0 0 6px;">JavaScript</h3><p style="margin:0 0 12px;">Make pages interactive.</p><button data-check="button 3">Start</button></div>
+</div>
+```
+
+```challenge
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.card {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+}
+```
+
+```solution
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+}
+
+.card button {
+  margin-top: auto;
+}
+```
+
+```test page
+widths: 1024
+props: display
 ```

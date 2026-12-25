@@ -2,11 +2,12 @@ import { getSqlJs } from './sqlite.js'
 import { getPyodide } from './pyodideRuntime.js'
 import { executeScript } from '../engines/openmat/openmatEngine.js'
 import { createEnv, evalSchemeSource } from '../engines/scheme/schemeEngine.js'
+import { inspectValue } from './inspectValue.js'
 
-function fmtVal(v) {
-  if (typeof v === 'string') return v
-  try { return JSON.stringify(v, null, 2) } catch { return String(v) }
-}
+// console.log arguments print the way Node and browser consoles show them (undefined, NaN,
+// [ 1, 2, 3 ], Map(1) { 'a' => 1 }), not as JSON, which turned undefined into a blank line.
+const fmtVal = inspectValue
+const ASYNC_WAIT_MS = 3000
 
 function transformESM(src) {
   src = src.replace(
@@ -245,17 +246,36 @@ export async function runJSInline(code) {
   }
   const req = makeInlineRequire()
   const mod = { exports: {} }
+  // Code that calls an async function without awaiting it (`main()`), or uses timers, logs after
+  // the top level returns. Timers are counted, and the run waits for them (and for promises in
+  // between) before collecting output, up to ASYNC_WAIT_MS; intervals still running then are stopped.
+  const timers = new Set()
+  const later = (real, clear, repeat) => (fn, ms, ...a) => {
+    const id = real(() => { if (!repeat) timers.delete(id); try { fn(...a) } catch (e) { lines.push(`✗ ${e.message}`) } }, ms)
+    timers.add(id)
+    return id
+  }
+  const t = {
+    setTimeout: later(setTimeout, clearTimeout, false),
+    setInterval: later(setInterval, clearInterval, true),
+    clearTimeout: id => { timers.delete(id); clearTimeout(id) },
+    clearInterval: id => { timers.delete(id); clearInterval(id) },
+  }
   try {
     // Wrapped in an async IIFE so top-level `await` works (e.g. test assertions like
     // `const result = await loadDashboard(...)`) — the outer Function itself can't be
     // async (the Function constructor never produces one), but it can synchronously
     // return the promise from an async arrow function, which we await here.
-    const r = await Function('console', 'require', 'module', 'exports',
-      `"use strict";\nreturn (async () => {\n${src}\n})()`)(api, req, mod, mod.exports)
+    const r = await Function('console', 'require', 'module', 'exports', 'setTimeout', 'setInterval', 'clearTimeout', 'clearInterval',
+      `"use strict";\nreturn (async () => {\n${src}\n})()`)(api, req, mod, mod.exports, t.setTimeout, t.setInterval, t.clearTimeout, t.clearInterval)
     if (r !== undefined) lines.push(fmtVal(r))
   } catch (e) {
     return { output: lines.join('\n'), error: e.message }
   }
+  const started = Date.now()
+  do { await new Promise(res => setTimeout(res, timers.size ? 10 : 0)) }
+  while (timers.size && Date.now() - started < ASYNC_WAIT_MS)
+  for (const id of timers) { clearTimeout(id); clearInterval(id) }
   if (req._apps.length) lines.push(...runExpressOutput(req._apps))
   return { output: lines.join('\n') || '(no output)', error: null }
 }

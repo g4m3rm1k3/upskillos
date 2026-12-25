@@ -82,6 +82,13 @@ nav { display: flex; justify-content: space-between; align-items: center; backgr
 .cta { background: #6366f1; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
 ```
 
+```check
+A flex row with `justify-content: space-between` has only one item. Where does it go?
+- [ ] In the middle :: That is `space-around` or `space-evenly`. `space-between` only puts space between items.
+- [x] At the start :: With one item there is nothing to put space between, so it stays at the start.
+- [ ] At the end :: The first item always goes to the start; with no last item there is nothing at the end.
+```
+
 ## center — the hero pattern
 
 `justify-content: center` combined with `align-items: center` on a flex container is the shortest path to perfect centering — horizontal and vertical simultaneously.
@@ -123,18 +130,28 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; margin: 0; }
 
 ## Challenge: justify_content
 
-Set up the nav container to use `space-between` and the hero to use `center`.
+Lay out the two bars:
 
-1. `.nav` — `display: flex`, `justify-content: space-between`, `align-items: center`
-2. `.hero` — `display: flex`, `justify-content: center`, `align-items: center`
+1. `.nav`: a flex row with the logo at the left end and the button at the right end, both centred vertically
+2. `.hero`: a flex container with its text in the exact middle, both ways
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`justify-content: space-between` puts the first item at the start and the last at the end.
+---
+`align-items: center` centres items on the cross axis, vertically in a row.
+---
+The hero needs both: `justify-content: center; align-items: center`.
+```
 
 ```html
-<nav class="nav">
-  <div id="logo">Logo</div>
-  <button id="btn">Sign Up</button>
+<nav class="nav" data-check="nav">
+  <div id="logo" data-check="logo">Logo</div>
+  <button id="btn" data-check="button">Sign Up</button>
 </nav>
-<div class="hero">
-  <p id="hero-text">Centred content</p>
+<div class="hero" data-check="hero">
+  <p id="hero-text" data-check="hero text">Centred content</p>
 </div>
 ```
 
@@ -158,13 +175,85 @@ Set up the nav container to use `space-between` and the hero to use `center`.
 #btn { background: #3b82f6; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
 ```
 
-```test
-var nav = getComputedStyle(document.querySelector('.nav'))
-var hero = getComputedStyle(document.querySelector('.hero'))
-assert nav.display === 'flex'
-assert nav.justifyContent === 'space-between'
-assert nav.alignItems === 'center'
-assert hero.display === 'flex'
-assert hero.justifyContent === 'center'
-assert hero.alignItems === 'center'
+```solution
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1e3a5f;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  height: 60px;
+  box-sizing: border-box;
+}
+
+.hero {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #1e1b4b;
+  height: 120px;
+  border-radius: 8px;
+}
+
+#logo, #btn, #hero-text { color: white; margin: 0; font-family: system-ui; }
+#btn { background: #3b82f6; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+```
+
+```test page
+widths: 375 1024
+props: display
+```
+
+## Challenge: push_right
+
+The navigation has the logo, then two links next to it, and **Sign in** on its own at the far right. Everything is `16px` apart and centred vertically.
+
+`space-between` would spread all four items out. Use it on nothing: push only the last item right with an `auto` margin.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+In a flex row, an `auto` margin takes all the free space on its side.
+---
+`margin-left: auto` on the last item pushes it, and only it, to the right-hand end.
+---
+`.nav { display: flex; align-items: center; gap: 16px; }` and `.signin { margin-left: auto; }`
+```
+
+```html
+<nav class="nav" data-check="nav">
+  <strong data-check="logo">Logo</strong>
+  <a href="#" data-check="courses">Courses</a>
+  <a href="#" data-check="pricing">Pricing</a>
+  <a href="#" class="signin" data-check="sign in">Sign in</a>
+</nav>
+```
+
+```challenge
+.nav {
+  padding: 12px 16px;
+  background: #f1f5f9;
+}
+```
+
+```solution
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: #f1f5f9;
+}
+
+.signin {
+  margin-left: auto;
+}
+```
+
+```test page
+widths: 375 1024
+props: display
+forbid: space-between
 ```

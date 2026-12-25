@@ -25,7 +25,7 @@ print(dividend // divisor)
 print(dividend % divisor)
 ```
 
-```text
+```output
 22
 12
 85
@@ -52,7 +52,7 @@ print(9 ** 0.5)
 print(2 ** -1)
 ```
 
-```text
+```output
 1024
 3.0
 0.5
@@ -83,7 +83,7 @@ print(result_c)
 print(result_d)
 ```
 
-```text
+```output
 14
 20
 512
@@ -116,7 +116,7 @@ print(type(10 / 2))
 print(type(10 // 2))
 ```
 
-```text
+```output
 <class 'int'>
 <class 'float'>
 <class 'float'>
@@ -132,7 +132,7 @@ print(0.1 + 0.2)
 print(0.1 + 0.2 == 0.3)
 ```
 
-```text
+```output
 0.30000000000000004
 False
 ```
@@ -150,9 +150,16 @@ print(round(result, 10) == round(expected, 10))
 print(abs(result - expected) < tolerance)
 ```
 
-```text
+```output
 True
 True
+```
+
+```check
+What does `print(17 // 5, 17 % 5)` print?
+- [ ] `3.4 2` :: `//` is floor division: it drops the fraction, giving `3`. `/` is the one that gives `3.4`.
+- [x] `3 2` :: 5 goes into 17 three whole times (`//`), with 2 left over (`%`).
+- [ ] `3 0.4` :: `%` gives the remainder as a whole amount, 2, not the leftover fraction.
 ```
 
 **CS lens:** IEEE 754 is the standard for floating-point arithmetic used by virtually every processor and language. 64-bit floats (Python's default) have about 15–17 significant decimal digits of precision. This is sufficient for most calculations but catastrophic for financial software — bank systems use exact decimal arithmetic, not floats.
@@ -168,7 +175,7 @@ print(max(3, 1, 4, 1, 5, 9))
 print(min(3, 1, 4, 1, 5, 9))
 ```
 
-```text
+```output
 42
 3.7
 3.14
@@ -197,9 +204,42 @@ def bmi(weight_kg, height_m):
     pass
 ```
 
+```hint
+Square the height first: `height_m ** 2`.
+---
+Divide the weight by that, then round: `round(..., 1)`.
+---
+`return round(weight_kg / (height_m ** 2), 1)`
+```
+
 ```test
 assert bmi(70, 1.75) == 22.9
 assert bmi(90, 1.80) == 27.8
 assert bmi(50, 1.60) == 19.5
 assert bmi(100, 1.70) == 34.6
+```
+
+## Challenge: minutes_to_hours
+
+A video player shows a length like `2h 5m`. Write `minutes_to_hours(total_minutes)` that turns a whole number of minutes into that text: `minutes_to_hours(125)` returns `"2h 5m"`.
+
+```challenge
+def minutes_to_hours(total_minutes):
+    pass
+```
+
+```hint
+The whole hours are how many times 60 goes into the minutes: `total_minutes // 60`.
+---
+The minutes left over are the remainder: `total_minutes % 60`. Both are ints, so use `str()` to join them into text.
+---
+`return str(total_minutes // 60) + "h " + str(total_minutes % 60) + "m"`
+```
+
+```test
+assert minutes_to_hours(125) == "2h 5m"
+assert minutes_to_hours(60) == "1h 0m"
+assert minutes_to_hours(59) == "0h 59m"
+assert minutes_to_hours(0) == "0h 0m"
+assert minutes_to_hours(1441) == "24h 1m"
 ```

@@ -91,6 +91,13 @@ ORDER BY users.name, courses.title;
 | Carol   | CSS     | NULL            | NULL         |  ← no progress yet
 ```
 
+```check
+A course has an `author_id` that matches no user. Which join still returns that course?
+- [ ] `INNER JOIN users` :: An inner join keeps only rows with a match on both sides.
+- [x] `courses LEFT JOIN users` :: Every row of the left table stays; the user's columns are NULL.
+- [ ] Neither :: LEFT JOIN keeps it.
+```
+
 ## JOIN vs subquery
 
 Both can express the same logic. JOINs are usually faster. Subqueries are sometimes more readable.
@@ -131,18 +138,70 @@ For large tables, the optimizer usually handles both well — but INNER JOIN is 
 
 ## Challenge: join_query
 
-Write an INNER JOIN query that selects `courses.title` and `users.name AS author` from `courses`, joined to `users` on `courses.author_id = users.id`. Results should be ordered by `courses.title` ascending.
+List each course's `title` with its author's name as `author`, joining `courses` to `users` on `courses.author_id = users.id`. Courses without a matching author are left out. Sort by title, A to Z.
+
+Your query runs on the lesson's table, then on a second table you can't see, and what it returns is compared with the answer's: the same columns, the same rows, in the same order when the task asks for one.
+
+```hint
+`FROM courses JOIN users ON courses.author_id = users.id`
+---
+Both tables could have a `name` or `id`; prefix columns with the table: `users.name AS author`.
+---
+`SELECT courses.title, users.name AS author FROM courses JOIN users ON courses.author_id = users.id ORDER BY courses.title;`
+```
 
 ```challenge sql
 -- Your JOIN query:
 ```
 
-```test
-var q = code.trim().toLowerCase().replace(/\s+/g, ' ')
-assert q.includes('select') && q.includes('from courses')
-assert q.includes('courses.title') || (q.includes('title') && q.includes('courses'))
-assert q.includes('users.name') || q.includes('name')
-assert q.includes('as author')
-assert q.includes('inner join users') || q.includes('join users')
-assert q.includes('on') && q.includes('author_id') && q.includes('users.id')
+```test rows
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, author_id INTEGER);
+INSERT INTO users (id, name) VALUES (1, 'Ada'), (2, 'Grace'), (3, 'Linus'), (4, 'Margaret');
+INSERT INTO courses (title, author_id) VALUES
+  ('Python Fundamentals', 1), ('CSS Mastery', 1), ('JavaScript', 2), ('SQL Basics', 2), ('Go in Practice', 3), ('Orphan Notes', 9);
+---
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, author_id INTEGER);
+INSERT INTO users (id, name) VALUES (1, 'Ken'), (2, 'Barbara'), (3, 'Alan');
+INSERT INTO courses (title, author_id) VALUES ('Zig', 3), ('Ada', 3), ('C', 1), ('Elixir', 3);
+```
+
+```solution
+SELECT courses.title, users.name AS author FROM courses INNER JOIN users ON courses.author_id = users.id ORDER BY courses.title;
+```
+
+## Challenge: courses_per_author
+
+For **every** user, return their `name` and how many courses they wrote as `course_count`, including users who wrote none (0). Sort by name.
+
+Your query runs on the lesson's table, then on a second table you can't see, and what it returns is compared with the answer's: the same columns, the same rows, in the same order when the task asks for one.
+
+```hint
+An inner join drops users with no courses; `users LEFT JOIN courses` keeps them.
+---
+`COUNT(*)` counts the row a left join adds for a user with no courses, giving 1. `COUNT(courses.id)` skips NULLs, giving 0.
+---
+`SELECT users.name, COUNT(courses.id) AS course_count FROM users LEFT JOIN courses ON courses.author_id = users.id GROUP BY users.id ORDER BY users.name;`
+```
+
+```challenge sql
+-- Your query:
+```
+
+```test rows
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, author_id INTEGER);
+INSERT INTO users (id, name) VALUES (1, 'Ada'), (2, 'Grace'), (3, 'Linus'), (4, 'Margaret');
+INSERT INTO courses (title, author_id) VALUES
+  ('Python Fundamentals', 1), ('CSS Mastery', 1), ('JavaScript', 2), ('SQL Basics', 2), ('Go in Practice', 3), ('Orphan Notes', 9);
+---
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, author_id INTEGER);
+INSERT INTO users (id, name) VALUES (1, 'Ken'), (2, 'Barbara'), (3, 'Alan');
+INSERT INTO courses (title, author_id) VALUES ('Zig', 3), ('Ada', 3), ('C', 1), ('Elixir', 3);
+```
+
+```solution
+SELECT users.name, COUNT(courses.id) AS course_count FROM users LEFT JOIN courses ON courses.author_id = users.id GROUP BY users.id ORDER BY users.name;
 ```

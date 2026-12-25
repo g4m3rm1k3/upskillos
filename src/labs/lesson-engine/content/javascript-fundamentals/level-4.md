@@ -27,7 +27,7 @@ console.log(person.name)
 console.log(person.birthYear)
 ```
 
-```text
+```output
 { name: 'Ada Lovelace', birthYear: 1815, occupation: 'mathematician' }
 Ada Lovelace
 1815
@@ -53,7 +53,7 @@ console.log(config["max-retries"])
 console.log(config[setting])
 ```
 
-```text
+```output
 3
 5000
 ```
@@ -61,6 +61,13 @@ console.log(config[setting])
 `config["max-retries"]` — bracket notation is required when the key contains a hyphen (hyphens are not valid in identifiers). `config.max-retries` would be interpreted as `config.max` minus `retries` — a different expression entirely.
 
 `config[setting]` — evaluates `setting` to get the string `"timeout"`, then looks up that property. This lets you look up properties dynamically at runtime.
+
+```check
+`const key = "timeout"` and `const config = { timeout: 5000, key: 1 }`. What is `config[key]`?
+- [x] `5000` :: Brackets evaluate what is inside them. `key` holds `"timeout"`, so this reads `config.timeout`.
+- [ ] `1` :: That is `config.key`. Dot notation uses the word itself as the property name; brackets use the variable's value.
+- [ ] `undefined` :: The variable `key` holds a property name that exists, so the lookup finds it.
+```
 
 ## Modifying Objects
 
@@ -79,7 +86,7 @@ delete user.email
 console.log(user)
 ```
 
-```text
+```output
 { name: 'Linus Torvalds', role: 'creator' }
 ```
 
@@ -105,7 +112,7 @@ console.log(name)
 console.log(moons)
 ```
 
-```text
+```output
 Mars
 2
 ```
@@ -130,12 +137,19 @@ console.log(describePlanet(mars))
 console.log(describePlanet(earth))
 ```
 
-```text
+```output
 Mars: 227.9M km from the Sun, 2 moon(s)
 Earth: 149.6M km from the Sun, 1 moon(s)
 ```
 
 `{ name, distanceFromSun, moons }` as a parameter — the function receives an object and immediately destructures it. The caller passes one argument (the whole object) rather than three separate arguments.
+
+```check
+What is `moons` after `const { name, moons } = { name: "Venus" }`?
+- [ ] An error :: Destructuring a missing property doesn't throw.
+- [x] `undefined` :: There is no `moons` property, and reading a missing property gives `undefined`. Destructuring does the same.
+- [ ] `0` :: JavaScript doesn't guess a number. A missing property is `undefined`.
+```
 
 ## Iterating Object Entries
 
@@ -153,7 +167,7 @@ for (const [name, score] of Object.entries(scores)) {
 }
 ```
 
-```text
+```output
 ada: 95
 grace: 88
 linus: 72
@@ -174,6 +188,14 @@ Write a function `countWords(sentence)` that takes a string and returns an objec
 
 To check if a property exists: `object[key] === undefined` is true when the key has not been set yet.
 
+```hint
+Split the sentence into words, then visit each one: `for (const word of sentence.split(" ")) { ... }`.
+---
+Inside the loop, a word seen for the first time has `counts[word] === undefined`. Set it to `1`. Otherwise add one to it.
+---
+Use brackets, not a dot: `counts[word]` uses the word in the variable, while `counts.word` would always mean a property literally named "word".
+```
+
 ```challenge
 function countWords(sentence) {
   const counts = {}
@@ -187,5 +209,38 @@ assert countWords("the cat sat").the === 1
 assert countWords("the cat sat on the mat").the === 2
 assert countWords("a a a").a === 3
 assert Object.keys(countWords("one two")).length === 2
-assert countWords("").hasOwnProperty !== undefined
+assert countWords("to be or not to be").be === 2
+```
+
+## Challenge: total_by_category
+
+Write `totalByCategory(expenses)`. It takes an array of objects such as `{ category: "food", amount: 12 }` and returns an object holding the total for each category.
+
+`totalByCategory([{ category: "food", amount: 12 }, { category: "rent", amount: 500 }, { category: "food", amount: 8 }])` → `{ food: 20, rent: 500 }`
+
+The word-count pattern works here too, with an amount added each time instead of 1. Destructuring each expense in the loop makes the body short.
+
+```hint
+Start with `const totals = {}` and loop: `for (const { category, amount } of expenses) { ... }`. Destructuring in the loop gives you both values by name.
+---
+The category is in a variable, so use brackets: `totals[category]`. The first time a category appears it is `undefined`, so start it at `0` before adding.
+---
+`if (totals[category] === undefined) { totals[category] = 0 }`, then `totals[category] = totals[category] + amount`. Return `totals` after the loop.
+```
+
+```challenge
+function totalByCategory(expenses) {
+  const totals = {}
+  // TODO: add each expense's amount to its category's total
+  return totals
+}
+```
+
+```test
+const spending = [{ category: "food", amount: 12 }, { category: "rent", amount: 500 }, { category: "food", amount: 8 }]
+assert totalByCategory(spending).food === 20
+assert totalByCategory(spending).rent === 500
+assert Object.keys(totalByCategory(spending)).length === 2
+assert totalByCategory([{ category: "bus", amount: 2 }, { category: "bus", amount: 2 }, { category: "bus", amount: 3 }]).bus === 7
+assert Object.keys(totalByCategory([])).length === 0
 ```

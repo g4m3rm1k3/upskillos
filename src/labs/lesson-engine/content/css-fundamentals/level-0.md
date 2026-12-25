@@ -79,6 +79,13 @@ h1 {
 
 CSS has hundreds of properties. Learning CSS is not memorising them all — it is building a mental model of which category of property to reach for, then looking up the exact syntax.
 
+```check
+A rule contains `colr: red; font-size: 20px;`. What does the browser do?
+- [ ] It ignores the whole rule :: The browser throws away only what it can't understand, one declaration at a time.
+- [x] It skips `colr: red` and still applies `font-size: 20px` :: An unknown property is ignored on its own, with no error message. The rest of the rule still works.
+- [ ] It shows an error and stops loading the stylesheet :: CSS never stops on a mistake. That is why a typo can go unnoticed: nothing complains.
+```
+
 ## The Browser's Default Stylesheet
 
 Before you write a single line of CSS, the browser already applies its own styles. Below shows the browser defaults for common elements — the `<h1>` is large and bold, the `<a>` is blue and underlined. Add your own overrides to beat those defaults.
@@ -104,27 +111,85 @@ Every style you write either adds to or **overrides** these defaults. When a CSS
 
 ## Challenge: first_rule
 
-The HTML below has a `<div id="target">` element. Write a CSS rule that:
-1. Makes the background colour of `#target` `steelblue`
-2. Sets the text colour to `white`
-3. Sets the padding to `20px`
+Style the `<div id="target">` so that it has:
 
-Your CSS can use any valid selector that targets the element — `#target`, `div`, or anything else. The test checks the computed result, not your implementation.
+1. a `steelblue` background
+2. white text
+3. `20px` of padding on every side
+
+Any selector that reaches the element will do: `#target`, `div`, or another.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A rule is a selector, then declarations inside braces: `#target { ... }`.
+---
+The three properties are `background-color`, `color` and `padding`. Each declaration ends with a semicolon.
+---
+`padding: 20px` sets all four sides at once.
+```
 
 ```html
-<div id="target">Hello, CSS</div>
+<div id="target" data-check="target">Hello, CSS</div>
 ```
 
 ```challenge
 /* Write your CSS rule below */
-
 ```
 
-```test
-var el = document.querySelector('#target')
-var s = getComputedStyle(el)
-assert s.backgroundColor === 'rgb(70, 130, 180)'
-assert s.color === 'rgb(255, 255, 255)'
-assert s.paddingTop === '20px'
-assert s.paddingLeft === '20px'
+```solution
+#target {
+  background-color: steelblue;
+  color: white;
+  padding: 20px;
+}
+```
+
+```test page
+widths: 375 1024
+props: background-color color padding-top padding-left
+```
+
+## Challenge: button_link
+
+The link below should look like a button from the design:
+
+- green background `#16a34a` and white text
+- `12px` of padding top and bottom, `20px` left and right
+- corners rounded by `8px`
+- no underline
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Select the link by its class: `.button { ... }`.
+---
+`padding` takes two values for this: `padding: 12px 20px` means 12px top and bottom, 20px left and right.
+---
+Links are underlined by the browser's default stylesheet. `text-decoration: none` removes it.
+```
+
+```html
+<a href="#" class="button" data-check="button">Start the course</a>
+```
+
+```challenge
+.button {
+
+}
+```
+
+```solution
+.button {
+  background-color: #16a34a;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+```
+
+```test page
+widths: 375 1024
+props: background-color color padding-top padding-left border-top-left-radius text-decoration-line
 ```

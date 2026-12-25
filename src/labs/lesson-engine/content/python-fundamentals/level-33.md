@@ -111,23 +111,39 @@ def celsius_from_fahrenheit(fahrenheit: float) -> float:
 
 Both functions work identically. The second one explains itself. A reader of the first must guess: is `x` Fahrenheit or Celsius? What does `y` do? (It does nothing — `y` is unused, which a linter would flag as `F841`.)
 
+```check
+Under PEP 8, which name fits a constant, a value set once and never changed?
+- [ ] `maxRetries` :: camelCase isn't used for any kind of name in PEP 8.
+- [ ] `max_retries` :: snake_case is for variables and functions. A constant is shouted.
+- [x] `MAX_RETRIES` :: Constants are UPPER_CASE with underscores.
+- [ ] `MaxRetries` :: CapWords is for class names.
+```
+
 ## Challenge: to_snake_case
 
 Write a function `to_snake_case(name)` that converts a camelCase or PascalCase identifier to snake_case.
 
 Rules:
-- Insert an underscore before every uppercase letter that follows a lowercase letter
+- Insert an underscore before every uppercase letter except the first character
 - Lowercase the entire result
 
 `char.isupper()` — `True` if `char` is an uppercase letter.
 `char.islower()` — `True` if `char` is a lowercase letter.
 `char.lower()` — returns the lowercased character.
 
-Build the result character by character. When you find an uppercase letter that is preceded by a lowercase letter, prepend `_` before lowercasing it.
+Build the result character by character. When you find an uppercase letter that isn't the first character, add `_` before it, then lowercase it. That splits an acronym letter by letter (`HTMLParser` becomes `h_t_m_l_parser`); real tools treat acronyms specially, which this challenge leaves out.
 
 ```challenge
 def to_snake_case(name):
     pass
+```
+
+```hint
+Build the result one character at a time.
+---
+For an uppercase character that isn't the first (`i > 0`), add `"_"` before its lowercase form.
+---
+`for i, ch in enumerate(name):` then `if ch.isupper() and i > 0: result += "_"`, and always `result += ch.lower()`.
 ```
 
 ```test
@@ -137,4 +153,28 @@ assert to_snake_case("myVariableName") == "my_variable_name"
 assert to_snake_case("alreadylower") == "alreadylower"
 assert to_snake_case("HTMLParser") == "h_t_m_l_parser"
 assert to_snake_case("getHTTPResponse") == "get_h_t_t_p_response"
+```
+
+## Challenge: to_camel_case
+
+The other direction: JavaScript code and many JSON APIs use camelCase. Write `to_camel_case(name)` that turns a snake_case name into camelCase: `"my_variable_name"` becomes `"myVariableName"`.
+
+```challenge
+def to_camel_case(name):
+    pass
+```
+
+```hint
+`name.split("_")` gives the words.
+---
+The first word stays as it is; every later word gets a capital first letter: `word.capitalize()`.
+---
+`words = name.split("_")` then `return words[0] + "".join(word.capitalize() for word in words[1:])`
+```
+
+```test
+assert to_camel_case("my_variable_name") == "myVariableName"
+assert to_camel_case("single") == "single"
+assert to_camel_case("http_status_code") == "httpStatusCode"
+assert to_camel_case("a_b") == "aB"
 ```

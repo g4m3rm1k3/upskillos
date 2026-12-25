@@ -119,6 +119,13 @@ body { background: #0f172a; padding: 16px; font-family: system-ui; }
 
 **CS lens:** The auto-placement algorithm runs in a single pass — without `dense`, it never backtracks to fill holes. With `dense`, it uses a "greedy backfill" — at each step, it finds the first available spot that can fit the item, potentially out of order. Useful for Pinterest-style masonry-ish grids.
 
+```check
+A grid defines its columns but no rows, and has no `grid-auto-rows`. How tall are the rows it makes?
+- [ ] Zero until you set them :: Implicit rows are sized `auto` by default.
+- [x] As tall as their content :: The default `grid-auto-rows` is `auto`: each row fits its tallest item.
+- [ ] Equal shares of the container :: That would be `1fr`. The default is `auto`.
+```
+
 ## Dynamic lists — the implicit grid pattern
 
 The most common real use of implicit grids: items come from data (API response, user input). You define the column structure; rows are created automatically as needed.
@@ -179,18 +186,28 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 ## Challenge: auto_flow
 
-Set up a grid that auto-creates rows as items flow in.
+Set up a grid that makes its rows as the items need them:
 
-1. `.grid` — `display: grid`, `grid-template-columns: repeat(3, 1fr)`, `grid-auto-rows: 80px`, `gap: 10px`
-2. `#wide` — `grid-column: span 2`
+1. `.grid`: three equal columns, every row `80px` tall, `10px` gaps
+2. `#wide`: spans two columns
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Rows you don't define are made as needed; `grid-auto-rows: 80px` sets their height.
+---
+`grid-column: span 2` widens the item to two columns from wherever it lands.
+---
+`.grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 80px; gap: 10px; }`
+```
 
 ```html
-<div class="grid">
-  <div class="item" id="a">A</div>
-  <div class="item" id="wide">Wide (span 2)</div>
-  <div class="item" id="b">B</div>
-  <div class="item" id="c">C</div>
-  <div class="item" id="d">D</div>
+<div class="grid" data-check="grid">
+  <div class="item" data-check="a">A</div>
+  <div class="item" id="wide" data-check="wide">Wide (span 2)</div>
+  <div class="item" data-check="b">B</div>
+  <div class="item" data-check="c">C</div>
+  <div class="item" data-check="d">D</div>
 </div>
 ```
 
@@ -218,12 +235,135 @@ Set up a grid that auto-creates rows as items flow in.
 }
 ```
 
-```test
-var g = getComputedStyle(document.querySelector('.grid'))
-var w = getComputedStyle(document.querySelector('#wide'))
-assert g.display === 'grid'
-var cols = g.gridTemplateColumns.split(' ')
-assert cols.length === 3
-assert g.gap === '10px' || g.columnGap === '10px'
-assert w.gridColumnEnd === 'span 2' || w.gridColumnStart === 'span 2' || w.gridColumn.includes('span 2')
+```solution
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 80px;
+  gap: 10px;
+  background: #1e293b;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.item {
+  background: #6366f1;
+  color: white;
+  border-radius: 6px;
+  font-family: system-ui;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#wide {
+  background: #059669;
+}
+
+#wide {
+  grid-column: span 2;
+}
+```
+
+```test page
+widths: 1024
+props: display
+```
+
+## Challenge: fill_the_holes
+
+The third item spans two columns. It doesn't fit next to A and B, so it moves to the next row and leaves a hole at the end of the first row.
+
+The design fills that hole with the next item that fits. Turn that on with one property; the HTML order stays the same.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+By default the grid places items strictly in order and never goes back to an earlier gap.
+---
+`grid-auto-flow: dense` lets later small items fill earlier holes.
+---
+`.grid { grid-auto-flow: dense; }`, added to the existing rule.
+```
+
+```html
+<div class="grid" data-check="grid">
+  <div class="item" data-check="a">A</div>
+  <div class="item" data-check="b">B</div>
+  <div class="item" id="wide" data-check="wide">Wide</div>
+  <div class="item" data-check="c">C</div>
+  <div class="item" data-check="d">D</div>
+</div>
+```
+
+```challenge
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 60px;
+  gap: 10px;
+  background: #1e293b;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.item {
+  background: #6366f1;
+  color: white;
+  border-radius: 6px;
+  font-family: system-ui;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#wide {
+  background: #059669;
+}
+
+#wide {
+  grid-column: span 2;
+}
+```
+
+```solution
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 60px;
+  grid-auto-flow: dense;
+  gap: 10px;
+  background: #1e293b;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.item {
+  background: #6366f1;
+  color: white;
+  border-radius: 6px;
+  font-family: system-ui;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#wide {
+  background: #059669;
+}
+
+#wide {
+  grid-column: span 2;
+}
+```
+
+```test page
+widths: 1024
+props: display
 ```

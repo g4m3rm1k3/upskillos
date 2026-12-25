@@ -78,6 +78,13 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 
 **CS lens:** The indeterminate bar uses `transform: translateX()` rather than `left`, keeping it GPU-composited. The gradient on the indeterminate bar adds visual interest without extra DOM elements — the `linear-gradient` is a CSS image applied to the `background`.
 
+```check
+A list has 30 items, each delayed `100ms` more than the last. What is the problem?
+- [x] The last item waits 3 seconds to appear :: Keep staggers short, or cap the delay after the first few items.
+- [ ] Browsers allow at most 10 delays :: There is no such limit.
+- [ ] Delays only work on the first item :: Every element can have its own delay.
+```
+
 ## Pulsing badge / notification dot
 
 A pulsing ring animation for notification badges — communicates "there is something new here."
@@ -130,17 +137,29 @@ The ring starts at `scale(0.8)` (slightly smaller than the badge) and expands to
 
 ## Challenge: stagger_reveal
 
-Add staggered animation delays to a list.
+Reveal the list one item after another:
 
-1. `@keyframes reveal` — `from { opacity: 0; transform: translateY(12px) }` to `to { opacity: 1; transform: translateY(0) }`
-2. `.item` — `animation: reveal 400ms ease both`
-3. `:nth-child(1)` through `:nth-child(3)` — delays 0ms, 100ms, 200ms
+1. `@keyframes reveal`: from transparent and `12px` lower, to opaque and in place
+2. `.item`: `reveal`, `400ms`, `ease`, fill mode `both`
+3. delays: the first item `0ms`, the second `100ms`, the third `200ms`
+
+The grader checks each item's delay and samples the reveal's first frame.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`both` matters here: during its delay, an item already shows the first frame (hidden), instead of flashing visible and then vanishing.
+---
+`.item:nth-child(2) { animation-delay: 100ms; }`
+---
+`.item:nth-child(3) { animation-delay: 200ms; }`; the first item keeps the default `0s`.
+```
 
 ```html
-<ul class="list">
-  <li class="item" id="li1">First item</li>
-  <li class="item" id="li2">Second item</li>
-  <li class="item" id="li3">Third item</li>
+<ul class="list" data-check="list">
+  <li class="item" id="li1" data-check="item 1">First item</li>
+  <li class="item" id="li2" data-check="item 2">Second item</li>
+  <li class="item" id="li3" data-check="item 3">Third item</li>
 </ul>
 ```
 
@@ -166,13 +185,91 @@ ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: col
 /* add :nth-child delays */
 ```
 
-```test
-var items = document.querySelectorAll('.item')
-assert items.length >= 3
-var s1 = getComputedStyle(items[0])
-var s2 = getComputedStyle(items[1])
-var s3 = getComputedStyle(items[2])
-assert s1.animationName === 'reveal'
-assert s2.animationDelay !== s1.animationDelay || s2.animationDelay !== '0s'
-assert s3.animationDelay !== s2.animationDelay
+```solution
+body { background: #0f172a; padding: 24px; font-family: system-ui; }
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.item {
+  background: #1e293b;
+  color: #e2e8f0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  animation: reveal 400ms ease both;
+}
+
+.item:nth-child(2) { animation-delay: 100ms; }
+.item:nth-child(3) { animation-delay: 200ms; }
+```
+
+```test page
+widths: 1024
+props: animation-name animation-duration animation-delay animation-fill-mode opacity@0% transform@0%
+```
+
+## Challenge: progress_fill
+
+The progress bar's fill is already `70%` wide. Make it grow from nothing when the page loads: a `fill` animation that starts at `width: 0`, over `1s`, `ease-out`, fill mode `both`.
+
+The grader samples the bar at the start and halfway through.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+Leave out the `to` keyframe: the animation ends at the element's own width, so the same keyframes work for any value.
+---
+`@keyframes fill { from { width: 0; } }`
+---
+`.bar-fill { animation: fill 1s ease-out both; }`
+```
+
+```html
+<div class="bar" data-check="bar"><div class="bar-fill" data-check="fill"></div></div>
+```
+
+```challenge
+.bar {
+  background: #e2e8f0;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  width: 70%;
+  background: #6366f1;
+}
+```
+
+```solution
+@keyframes fill {
+  from { width: 0; }
+}
+
+.bar {
+  background: #e2e8f0;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  width: 70%;
+  background: #6366f1;
+  animation: fill 1s ease-out both;
+}
+```
+
+```test page
+widths: 1024
+props: animation-name animation-duration animation-fill-mode width@0% width@50%
 ```

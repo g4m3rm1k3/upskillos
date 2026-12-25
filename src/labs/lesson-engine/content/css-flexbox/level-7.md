@@ -117,6 +117,13 @@ body { background: #0f172a; margin: 0; font-family: system-ui; padding: 24px; }
 .stat-lbl   { color: #64748b; font-size: 12px; margin-top: 4px; }
 ```
 
+```check
+Why does the sidebar need `flex-shrink: 0` as well as `width: 220px`?
+- [ ] It doesn't; `width` is always kept :: In a flex row, `width` is only the starting size: items shrink by default when space runs out.
+- [x] Without it, a long line in the content can squeeze the sidebar narrower than 220px :: `flex-shrink: 1` is the default, so the width gives way; `0` keeps it.
+- [ ] To stop it growing :: Growing is `flex-grow`, which is already 0 by default.
+```
+
 ## Pattern 4 — Equal-height cards with pinned footer
 
 Cards in a row stretch to equal height. The "button at the bottom" effect uses `flex-direction: column` + `flex: 1` on the growing body.
@@ -180,18 +187,26 @@ button  { background: #6366f1; color: white; border: none; padding: 7px 14px; bo
 
 ## Challenge: sidebar_layout
 
-Build the sidebar+content pattern.
+Build the sidebar and content layout: the sidebar is always `220px` wide and never squeezed, and the content takes the rest.
 
-1. `.app` — `display: flex`
-2. `.sidebar` — `width: 220px`, `flex-shrink: 0`
-3. `.content` — `flex: 1`
+The grader checks 768px and 1280px.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`.app { display: flex; }` puts the two side by side.
+---
+`width: 220px` alone can shrink when space is short; `flex-shrink: 0` stops it.
+---
+`.content { flex: 1; }`
+```
 
 ```html
-<div class="app" style="background:#1e293b;border-radius:10px;overflow:hidden;min-height:180px;">
-  <aside class="sidebar" style="background:#0f172a;padding:16px;">
+<div class="app" style="background:#1e293b;border-radius:10px;overflow:hidden;min-height:180px;" data-check="app">
+  <aside class="sidebar" style="background:#0f172a;padding:16px;" data-check="sidebar">
     <p style="color:#64748b;margin:0;font-size:13px;">Sidebar</p>
   </aside>
-  <main class="content" style="padding:16px;">
+  <main class="content" style="padding:16px;" data-check="content">
     <p id="content-text" style="color:#94a3b8;font-size:14px;margin:0;">Main content fills remaining space</p>
   </main>
 </div>
@@ -212,12 +227,86 @@ Build the sidebar+content pattern.
 }
 ```
 
-```test
-var app  = getComputedStyle(document.querySelector('.app'))
-var sb   = getComputedStyle(document.querySelector('.sidebar'))
-var main = getComputedStyle(document.querySelector('.content'))
-assert app.display === 'flex'
-assert sb.width === '220px'
-assert sb.flexShrink === '0'
-assert main.flexGrow === '1'
+```solution
+.app {
+  display: flex;
+  font-family: system-ui;
+}
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+}
+
+.content {
+  flex: 1;
+}
+```
+
+```test page
+widths: 768 1280
+props: display
+```
+
+## Challenge: footer_at_bottom
+
+On a short page the footer floats in the middle of the window. In the design it sits at the bottom of the window when there's little content (and after the content when there's a lot).
+
+Use a flex column on `.page` that is at least the window's height, with the main area taking up the spare space.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`.page { display: flex; flex-direction: column; min-height: 100vh; }`
+---
+`main { flex: 1; }` grows to fill whatever height is left, which pushes the footer down.
+---
+`min-height`, not `height`: a long page can still grow past the window.
+```
+
+```html
+<div class="page" data-check="page">
+  <header data-check="header">Header</header>
+  <main data-check="main">Not much content here.</main>
+  <footer data-check="footer">Footer</footer>
+</div>
+```
+
+```challenge
+body {
+  margin: 0;
+}
+
+header, footer {
+  background: #1e293b;
+  color: white;
+  padding: 12px;
+}
+```
+
+```solution
+body {
+  margin: 0;
+}
+
+header, footer {
+  background: #1e293b;
+  color: white;
+  padding: 12px;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+}
+```
+
+```test page
+widths: 375 1024
+props: display
 ```

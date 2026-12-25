@@ -111,6 +111,13 @@ body { background: #0f172a; padding: 16px; font-family: system-ui; }
 
 `justify-content` only has an effect when the grid tracks have explicit sizes (not `1fr`) that don't fill the container.
 
+```check
+A grid has three `100px` columns inside a `600px` container. Which property moves the three columns as a group to the middle of the container?
+- [ ] `justify-items: center` :: That centres each item inside its own cell; the columns stay at the left.
+- [x] `justify-content: center` :: The columns don't fill the container, and `justify-content` places the whole set of tracks within it.
+- [ ] `align-content: center` :: That works on the vertical axis, for the rows.
+```
+
 ## place-items shorthand — the centering trick
 
 `place-items: center` on a grid container centres all items in their cells on both axes — the two-line perfect centering for any content, any size.
@@ -150,15 +157,23 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; margin: 0; }
 
 ## Challenge: grid_alignment
 
-Centre all items in their grid cells and centre the grid in its container.
+Make a grid of three `100px` columns with `80px` rows and `12px` gaps, and centre each `50px` item in its cell, both ways.
 
-1. `.grid` — `display: grid`, `grid-template-columns: repeat(3, 100px)`, `grid-auto-rows: 80px`, `gap: 12px`, `justify-items: center`, `align-items: center`
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`grid-template-columns: repeat(3, 100px)`; rows that are made as needed take `grid-auto-rows: 80px`.
+---
+`justify-items` aligns items across their cell; `align-items` up and down.
+---
+Both `center`, or the shorthand `place-items: center`.
+```
 
 ```html
-<div class="grid">
-  <div class="item" id="i1">A</div>
-  <div class="item" id="i2">B</div>
-  <div class="item" id="i3">C</div>
+<div class="grid" data-check="grid">
+  <div class="item" data-check="item A">A</div>
+  <div class="item" data-check="item B">B</div>
+  <div class="item" data-check="item C">C</div>
 </div>
 ```
 
@@ -183,12 +198,93 @@ Centre all items in their grid cells and centre the grid in its container.
 }
 ```
 
-```test
-var g = getComputedStyle(document.querySelector('.grid'))
-assert g.display === 'grid'
-assert g.justifyItems === 'center'
-assert g.alignItems === 'center'
-var cols = g.gridTemplateColumns.split(' ')
-assert cols.length === 3
-assert g.gap === '12px' || g.columnGap === '12px'
+```solution
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 100px);
+  grid-auto-rows: 80px;
+  gap: 12px;
+  justify-items: center;
+  align-items: center;
+  background: #1e293b;
+  padding: 16px;
+  border-radius: 10px;
+}
+
+.item {
+  background: #6366f1;
+  color: white;
+  width: 50px;
+  height: 50px;
+  border-radius: 6px;
+  font-family: system-ui;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+```
+
+```test page
+widths: 1024
+props: display
+```
+
+## Challenge: centred_icon
+
+Centre the icon in the middle of its `120px` square tile, with the two-word grid trick from this lesson.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A grid container with one item puts it in a single cell the size of the container.
+---
+`place-items: center` centres it in that cell both ways.
+---
+`.tile { display: grid; place-items: center; }`
+```
+
+```html
+<div class="tile" data-check="tile">
+  <div class="icon" data-check="icon"></div>
+</div>
+```
+
+```challenge
+.tile {
+  width: 120px;
+  height: 120px;
+  background: #e0e7ff;
+  border-radius: 16px;
+}
+
+.icon {
+  width: 32px;
+  height: 32px;
+  background: #6366f1;
+  border-radius: 8px;
+}
+```
+
+```solution
+.tile {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  background: #e0e7ff;
+  border-radius: 16px;
+}
+
+.icon {
+  width: 32px;
+  height: 32px;
+  background: #6366f1;
+  border-radius: 8px;
+}
+```
+
+```test page
+widths: 1024
+props: display
 ```

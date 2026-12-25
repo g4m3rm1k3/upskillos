@@ -99,6 +99,13 @@ By the end of this lesson you will understand `animation-timeline` and `animatio
 }
 ```
 
+```check
+An element has `animation: grow linear both; animation-timeline: scroll();`, and `grow` lasts no particular time. What drives its progress?
+- [ ] The clock, over the default 0 seconds :: With a scroll timeline, time doesn't drive the animation at all.
+- [x] How far the nearest scroll container has been scrolled :: `scroll()` maps the scroll position from top to bottom onto the animation from 0% to 100%.
+- [ ] The mouse position :: Scroll timelines follow scrolling only.
+```
+
 ## Scroll-driven parallax
 
 ```html
@@ -159,16 +166,43 @@ By the end of this lesson you will understand `animation-timeline` and `animatio
 
 ## Challenge: scroll_reveal
 
-Set up a scroll-driven reveal animation for an element.
+The box below the fold should fade in as it scrolls into view, driven by scrolling rather than time:
+
+1. a `@keyframes reveal-fade` from `opacity: 0` to `opacity: 1`
+2. on `.reveal-box`: `animation: reveal-fade linear both`, `animation-timeline: view()`, `animation-range: entry 0% entry 60%`
+
+How far a scroll timeline has run can't be measured reliably in the grader's hidden page, so it checks the animation settings the browser ends up with: name, timeline and range.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`animation-timeline: view()` ties the animation's progress to how far the element has come into its scroll container's view.
+---
+`both` keeps the first keyframe applied before the range starts, so the box waits at opacity 0.
+---
+Write `animation-timeline` after the `animation` shorthand: the shorthand resets it.
+```
 
 ```html
 <div style="height:200px; overflow-y:scroll; border:1px solid #e2e8f0; border-radius:8px; padding:1rem;">
-  <div style="height:150px; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-family:system-ui; font-size:0.875rem;">Scroll down...</div>
-  <div id="reveal-target" class="reveal-box">I appear on scroll!</div>
+  <div style="height:250px; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-family:system-ui; font-size:0.875rem;">Scroll down...</div>
+  <div id="reveal-target" class="reveal-box" data-check="box">I appear on scroll!</div>
 </div>
 ```
 
-```challenge css
+```challenge
+.reveal-box {
+  padding: 2rem;
+  background: #6366f1;
+  color: white;
+  border-radius: 10px;
+  font-family: system-ui, sans-serif;
+  font-weight: 600;
+  text-align: center;
+}
+```
+
+```solution
 .reveal-box {
   padding: 2rem;
   background: #6366f1;
@@ -181,17 +215,72 @@ Set up a scroll-driven reveal animation for an element.
   animation-timeline: view();
   animation-range: entry 0% entry 60%;
 }
+
 @keyframes reveal-fade {
-  from { opacity: 0; transform: translateY(30px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 ```
 
-```test
-const box = document.querySelector('.reveal-box')
-assert box !== null
-const style = getComputedStyle(box)
-assert style.animationName !== 'none'
-assert style.borderRadius !== '0px'
-assert style.backgroundColor !== 'transparent'
+```test page
+widths: 1024
+props: animation-name animation-timeline animation-range-start animation-range-end animation-fill-mode
+```
+
+## Challenge: reading_progress
+
+A reading-progress bar at the top of the scroll box should fill from left to right as the reader scrolls. The bar's colour is a background image (a one-colour gradient), so filling it means growing its `background-size`:
+
+- a `@keyframes grow` from `background-size: 0% 100%` to `background-size: 100% 100%`
+- on `.progress`: `animation: grow linear both` and `animation-timeline: scroll()`
+
+As in the first challenge, the grader checks the animation settings.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+The gradient is drawn from the top-left, so a growing `background-size` fills from the left.
+---
+`animation: grow linear both; animation-timeline: scroll();` (the timeline after the shorthand).
+---
+`scroll()` with no arguments uses the nearest scroll container: the box the bar is in.
+```
+
+```html
+<div style="height:200px; overflow-y:scroll; border:1px solid #e2e8f0;" data-check="scroller">
+  <div class="progress" data-check="progress"></div>
+  <div style="height:800px; padding:1rem; font-family:system-ui;">A long article…</div>
+</div>
+```
+
+```challenge
+.progress {
+  position: sticky;
+  top: 0;
+  height: 4px;
+  background: linear-gradient(#6366f1, #6366f1) no-repeat;
+  background-size: 0% 100%;
+}
+```
+
+```solution
+.progress {
+  position: sticky;
+  top: 0;
+  height: 4px;
+  background: linear-gradient(#6366f1, #6366f1) no-repeat;
+  background-size: 0% 100%;
+  animation: grow linear both;
+  animation-timeline: scroll();
+}
+
+@keyframes grow {
+  from { background-size: 0% 100%; }
+  to   { background-size: 100% 100%; }
+}
+```
+
+```test page
+widths: 1024
+props: animation-name animation-timeline animation-fill-mode
 ```

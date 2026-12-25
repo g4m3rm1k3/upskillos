@@ -28,7 +28,7 @@ class Program
 }
 ```
 
-```text
+```output
 5
 10
 ```
@@ -66,7 +66,7 @@ class Program
 }
 ```
 
-```text
+```output
 1
 99
 ```
@@ -103,7 +103,7 @@ class Program
 }
 ```
 
-```text
+```output
 99
 99
 ```
@@ -143,7 +143,7 @@ class Program
 }
 ```
 
-```text
+```output
 1
 ```
 
@@ -175,7 +175,7 @@ class Program
 }
 ```
 
-```text
+```output
 999
 ```
 

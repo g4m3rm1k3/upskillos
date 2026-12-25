@@ -5,6 +5,7 @@ import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 import type { LessonStep, Executor, UiTheme, TestResult } from './types'
 import type { TraceEvent } from '../../labs/codelens/codelens/types'
 import { gradeChallenge, buildTestHarness } from './testRunner'
+import { learnerPart, pageDocument, stepPageParts, withPart, type PageParts, type PagePart } from './pageGrader'
 import { runPython } from '../../labs/codelens/codelens/interpreter/pythonTracer'
 import { run as runJS } from '../js/interpreter/interpreter.js'
 
@@ -16,6 +17,17 @@ interface Props {
   onSeek?: (step: number) => void
   onResults?: (results: TestResult[]) => void
   onOutput?: (lines: { text: string; kind: string }[]) => void
+}
+
+// The learner's code for a challenge is kept between visits, keyed by the challenge's starting
+// code (so an edited challenge starts fresh rather than restoring code written for the old one).
+const savedKey = (starter: string) => {
+  let h = 0
+  for (let i = 0; i < starter.length; i++) h = (h * 31 + starter.charCodeAt(i)) | 0
+  return `oc-le-code:${h}`
+}
+const loadSaved = (starter: string) => {
+  try { return localStorage.getItem(savedKey(starter)) ?? starter } catch { return starter }
 }
 
 function toMonacoLang(lang: string): string {
@@ -36,25 +48,47 @@ export default function ChallengeStep({ step, executor, ui, onTrace, onSeek, onR
 
   const { challenge, tests } = step
   const lang = challenge?.lang ?? 'python'
+  // A ```test page challenge: the page is the step's html/css/js examples, minus the part the learner writes.
+  const isPage = step.testKind === 'page'
+  const pageParts: PageParts = stepPageParts(step, lang)
 
-  const [code, setCode] = useState(challenge?.code ?? '')
+  const starter = challenge?.code ?? ''
+  const [code, setCode] = useState(() => loadSaved(starter))
   const [running, setRunning] = useState(false)
   const [debugOn, setDebugOn] = useState(false)
   const [traceEvents, setTraceEvents] = useState<TraceEvent[]>([])
   const [traceStep, setTraceStep] = useState(0)
-  const [activeFileTab, setActiveFileTab] = useState<'html' | 'css'>('css')
+  const [activeFileTab, setActiveFileTab] = useState<PagePart>(step.testKind === 'page' ? learnerPart(lang) : 'css')
+
+  useEffect(() => {
+    try {
+      if (code === starter) localStorage.removeItem(savedKey(starter))
+      else localStorage.setItem(savedKey(starter), code)
+    } catch { /* private window */ }
+  }, [code, starter])
+
+  function resetCode() {
+    if (code !== starter && !window.confirm('Put back the starting code? Your changes to this challenge will be lost.')) return
+    setCode(starter)
+  }
+
+  // Ctrl+Enter (Cmd+Enter) in the editor runs the tests; a ref keeps the latest handler.
+  const runRef = useRef<() => void>(() => {})
+  const bindRun = (editor: any, monaco: any) => {
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current())
+  }
 
   const editorRef = useRef<any>(null)
   const monacoRef = useRef<any>(null)
   const decorationsRef = useRef<string[]>([])
 
   useEffect(() => {
-    setCode(challenge?.code ?? '')
+    setCode(loadSaved(challenge?.code ?? ''))
     setDebugOn(false)
     setTraceEvents([])
     setTraceStep(0)
-    setActiveFileTab('css')
-  }, [challenge?.code])
+    setActiveFileTab(isPage ? learnerPart(lang) : 'css')
+  }, [challenge?.code]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Highlight current line in Monaco via decorations
   useEffect(() => {
@@ -101,8 +135,15 @@ export default function ChallengeStep({ step, executor, ui, onTrace, onSeek, onR
         ? (step.examples.find(e => e.lang.toLowerCase() === 'html')?.code ?? '')
         : ''
 
-      const testResults = await gradeChallenge(code, tests, lang, executor, htmlStructure)
+      const testResults = await gradeChallenge(code, tests, lang, executor, htmlStructure,
+        step.testKind ? { testKind: step.testKind, solution: step.solution, page: pageParts } : undefined)
       if (onResults) onResults(testResults)
+
+      // A page challenge previews the whole page, with the learner's part put in.
+      if (isPage && onOutput) {
+        onOutput([{ text: pageDocument(withPart(pageParts, learnerPart(lang), code)), kind: 'preview' }])
+        return
+      }
 
       // For CSS challenges: emit a live DOM preview so the DOM tab shows the result
       if ((isCSSChallenge || isJSXChallenge || isVueChallenge) && onOutput && htmlStructure) {
@@ -142,8 +183,20 @@ export default function ChallengeStep({ step, executor, ui, onTrace, onSeek, onR
     ? (step.examples.find(e => e.lang.toLowerCase() === 'html')?.code ?? '')
     : ''
 
-  // File tabs for multi-file challenges (CSS = index.html + styles.css)
-  const fileTabs = isCSSChallenge && htmlStructure
+  // File tabs for multi-file challenges. A page challenge shows every part of the page, with only
+  // the learner's part editable; a plain CSS challenge shows index.html + styles.css.
+  const pageFiles = [
+    { id: 'html' as const, label: 'index.html', lang: 'html' },
+    { id: 'css' as const, label: 'styles.css', lang: 'css' },
+    { id: 'js' as const, label: 'script.js', lang: 'javascript' },
+  ]
+  const fileTabs = isPage
+    ? pageFiles
+        .filter(f => f.id === learnerPart(lang) || pageParts[f.id].trim())
+        .map(f => f.id === learnerPart(lang)
+          ? { ...f, value: code, readOnly: false }
+          : { ...f, value: pageParts[f.id], readOnly: true })
+    : isCSSChallenge && htmlStructure
     ? [
         { id: 'html' as const, label: 'index.html',  lang: 'html', value: htmlStructure, readOnly: true  },
         { id: 'css'  as const, label: 'styles.css',  lang: 'css',  value: code,          readOnly: false },
@@ -151,6 +204,8 @@ export default function ChallengeStep({ step, executor, ui, onTrace, onSeek, onR
     : null
 
   const activeTab = fileTabs?.find(t => t.id === activeFileTab) ?? null
+
+  runRef.current = () => { if (!running && tests) handleRun() }
 
   // Shared controls rendered on right side of whatever header row is used
   const controls = (
@@ -167,14 +222,20 @@ export default function ChallengeStep({ step, executor, ui, onTrace, onSeek, onR
             className={`text-[11px] ${ui.txt2} hover:text-red-400 bg-transparent border-none cursor-pointer`}>✕ exit</button>
         </>
       )}
-      {!isTracing && !isCSSChallenge && (
-        <label className={`flex items-center gap-1 text-[11px] cursor-pointer select-none ${debugOn ? 'text-brand-400' : ui.txt2}`}>
+      {!isTracing && !isCSSChallenge && !isPage && (
+        <label className={`flex items-center gap-1 whitespace-nowrap text-[11px] cursor-pointer select-none ${debugOn ? 'text-brand-400' : ui.txt2}`}>
           <input type="checkbox" checked={debugOn && canDebug} disabled={!canDebug} onChange={e => setDebugOn(e.target.checked)} className="w-3 h-3 accent-brand-500 disabled:opacity-40" />
           Debug
         </label>
       )}
+      {!isTracing && (
+        <button type="button" onClick={resetCode} disabled={code === starter}
+          title="Put back the starting code"
+          className={`whitespace-nowrap text-[11px] ${ui.txt2} hover:text-brand-400 bg-transparent border-none cursor-pointer disabled:opacity-30 disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 rounded`}>↺ Reset</button>
+      )}
       <button type="button"
-        className="bg-brand-500 hover:bg-brand-600 text-xs font-semibold px-3 py-0.5 rounded border-none cursor-pointer text-white disabled:opacity-40"
+        title="Run the tests (Ctrl+Enter)"
+        className="shrink-0 whitespace-nowrap bg-brand-500 hover:bg-brand-600 text-xs font-semibold px-3 py-0.5 rounded border-none cursor-pointer text-white disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
         onClick={handleRun} disabled={running || !tests}>
         {running ? '…' : isTracing ? '↺ Re-run Tests' : '▶ Run Tests'}
       </button>
@@ -252,6 +313,7 @@ export default function ChallengeStep({ step, executor, ui, onTrace, onSeek, onR
               onMount={(editor, monaco) => {
                 editorRef.current = editor
                 monacoRef.current = monaco
+                bindRun(editor, monaco)
               }}
               options={{
                 fontSize: 13,
@@ -278,6 +340,7 @@ export default function ChallengeStep({ step, executor, ui, onTrace, onSeek, onR
             onMount={(editor, monaco) => {
               editorRef.current = editor
               monacoRef.current = monaco
+              bindRun(editor, monaco)
             }}
             options={{
               fontSize: 13,

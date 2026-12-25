@@ -9,7 +9,7 @@ lang: python
 
 Every programmer, at every level of experience, gets error messages. The difference between a beginner and an expert is not that experts get fewer errors — it is that experts can read an error message and know exactly where to look within ten seconds.
 
-An error message is not a failure. It is Python telling you precisely what went wrong, on which line, and why. A programmer who cannot read error messages is flying blind. A programmer who can reads them like a map.
+An error message is not a failure. It is Python telling you precisely what went wrong, on which line, and why. A programmer who cannot read error messages is flying blind. A programmer who can read them has a map.
 
 This lesson teaches the three most common Python errors and how to read the traceback that accompanies them. You will see real errors, understand what they mean, and know how to fix them.
 
@@ -153,6 +153,10 @@ message = "I am " + str(age) + " years old."
 print(message)
 ```
 
+```output
+I am 25 years old.
+```
+
 **Common TypeErrors:**
 
 ```text
@@ -163,6 +167,13 @@ TypeError: 'NoneType' object is not subscriptable         → used [] on None
 ```
 
 **CS lens:** Python is a **dynamically typed** language — types are checked at runtime, not at compile time. This is why a TypeError happens when the line *executes*, not when Python first reads your file. A **statically typed** language like TypeScript or Java checks types before the program runs, catching TypeErrors before you ever click Run. Both approaches have tradeoffs; Python chose runtime checking for flexibility.
+
+```check
+Which error does `print("Total: " + 5)` raise?
+- [ ] SyntaxError :: The line is written correctly: Python can read it. The problem only shows when it runs.
+- [ ] NameError :: Every name here exists: `print` is built in, and the rest are values.
+- [x] TypeError :: `+` can't join a string and an int. `"Total: " + str(5)` works.
+```
 
 ## Errors Are Not Failures — They Are Feedback
 
@@ -193,10 +204,45 @@ def divide(numerator, denominator):
     pass
 ```
 
+```hint
+`/` divides and always gives a float.
+---
+`return numerator / denominator`
+```
+
 ```test
 assert divide(10, 2) == 5.0
 assert divide(7, 2) == 3.5
 assert divide(0, 5) == 0.0
 assert divide(100, 4) == 25.0
-assert divide(1, 3) == round(1/3, 10)
+assert round(divide(1, 3), 10) == round(1 / 3, 10)
+```
+
+## Challenge: three_errors
+
+`receipt_line(item, quantity, price)` should return a line for a receipt: `receipt_line("Pen", 3, 1.5)` gives `"Pen: 3 x 1.5 = 4.5"`.
+
+It contains three errors, one of each kind from this lesson. Python stops at the first one, so they show up one at a time. For each: run the tests, read the last line of the message (which error, which line), fix that one thing, and run again.
+
+```challenge
+def receipt_line(item, quantity, price):
+    total = (quantity * price
+    return item + ": " + quantity + " x " + str(price) + " = " + str(totl)
+```
+
+```hint
+First error: a `SyntaxError` on line 2. Count the brackets: one opens, none closes.
+---
+Second: a `NameError`, `totl`. The variable is called `total`.
+---
+Third: a `TypeError`. `quantity` is an int, and `+` only joins strings. Wrap it in `str()`, like `price`.
+---
+Line 2: `total = quantity * price`. Line 3: `return item + ": " + str(quantity) + " x " + str(price) + " = " + str(total)`
+```
+
+```test
+assert receipt_line("Pen", 3, 1.5) == "Pen: 3 x 1.5 = 4.5"
+assert receipt_line("Book", 2, 12.0) == "Book: 2 x 12.0 = 24.0"
+assert receipt_line("Mug", 1, 8.25) == "Mug: 1 x 8.25 = 8.25"
+assert receipt_line("Cable", 4, 2.5) == "Cable: 4 x 2.5 = 10.0"
 ```

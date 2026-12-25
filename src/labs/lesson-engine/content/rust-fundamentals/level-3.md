@@ -39,7 +39,7 @@ console.log(matchResult(divide(10, 0)))
 console.log(matchResult(divide(-6, 3)))
 ```
 
-```text
+```output
 success: 5
 error: division by zero
 success: -2
@@ -185,7 +185,7 @@ function demonstrateUnwrapping() {
 demonstrateUnwrapping()
 ```
 
-```text
+```output
 unwrap: 42
 expect: 8080
 answer: 5
@@ -231,7 +231,7 @@ function demonstrateChaining() {
 demonstrateChaining()
 ```
 
-```text
+```output
 { ok: true, value: 4 }
 { ok: false, error: 'must be positive: -4' }
 { ok: false, error: 'not a number: hello' }

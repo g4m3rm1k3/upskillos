@@ -79,6 +79,13 @@ body { background: #0f172a; padding: 20px; font-family: system-ui; }
 
 `clamp(1.5rem, 5vw, 3rem)` — the middle value `5vw` grows as the viewport widens. At 300px wide: `5% × 300 = 15px` → below minimum → clamps to `1.5rem (24px)`. At 800px wide: `5% × 800 = 40px` → between min and max → uses `40px`. At 1200px wide: `5% × 1200 = 60px` → above maximum → clamps to `3rem (48px)`.
 
+```check
+What size is `font-size: clamp(1.5rem, 4vw, 2.5rem)` in an 800px wide window?
+- [x] 32px :: 4vw of 800px is 32px, between 24px and 40px, so the preferred value is used.
+- [ ] 24px :: The minimum only applies when 4vw would be smaller, under 600px wide.
+- [ ] 40px :: The maximum only applies from 1000px wide.
+```
+
 ## A fluid type scale
 
 A complete typographic scale using `clamp()` for all heading levels and body text. No media queries needed for type.
@@ -118,15 +125,27 @@ small{ color: #64748b; font-size: 0.8rem; }
 
 ## Challenge: fluid_type
 
-Use clamp() for a heading and body text.
+Make the text fluid, with no breakpoints:
 
-1. `h1` — `font-size: clamp(1.5rem, 4vw, 2.5rem)`
-2. `p` — `font-size: clamp(0.9rem, 1.5vw, 1.1rem)`
+1. `h1`: `4vw`, but never under `1.5rem` or over `2.5rem`
+2. `p`: `1.5vw`, but never under `0.9rem` or over `1.1rem`
+
+The grader checks 375px, 768px and 1280px.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`clamp(min, preferred, max)` uses the preferred value while it sits between the limits.
+---
+`h1 { font-size: clamp(1.5rem, 4vw, 2.5rem); }`
+---
+`p { font-size: clamp(0.9rem, 1.5vw, 1.1rem); }`
+```
 
 ```html
-<div class="article">
-  <h1 id="title">Fluid Typography</h1>
-  <p id="body">This text should scale fluidly with the viewport width, staying within minimum and maximum bounds.</p>
+<div class="article" data-check="article">
+  <h1 id="title" data-check="title">Fluid Typography</h1>
+  <p id="body" data-check="body">This text should scale fluidly with the viewport width, staying within minimum and maximum bounds.</p>
 </div>
 ```
 
@@ -148,16 +167,63 @@ p {
 }
 ```
 
-```test
-var h1Style = getComputedStyle(document.querySelector('h1'))
-var pStyle  = getComputedStyle(document.querySelector('p'))
-var h1Size = parseFloat(h1Style.fontSize)
-var pSize  = parseFloat(pStyle.fontSize)
-assert h1Size >= 24
-assert pSize >= 13
-assert h1Size > pSize
-var sheets = Array.from(document.styleSheets[0].cssRules)
-var cssText = sheets.map(r => r.cssText).join(' ')
-assert cssText.includes('clamp')
-assert (cssText.match(/clamp/g) || []).length >= 2
+```solution
+body { background: #0f172a; padding: 24px; font-family: system-ui; }
+.article { background: #1e293b; padding: 24px; border-radius: 12px; }
+
+h1 {
+  color: #818cf8;
+  margin: 0 0 12px;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+p {
+  color: #94a3b8;
+  line-height: 1.7;
+  margin: 0;
+  font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+}
+```
+
+```test page
+widths: 375 768 1280
+props: font-size
+```
+
+## Challenge: fluid_section_padding
+
+The section's padding should breathe with the window: `5vw` on every side, but at least `16px` and at most `48px`.
+
+The grader checks 375px, 768px and 1280px.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`clamp()` works for any length, not only font sizes.
+---
+At 375px, 5vw is under 16px; at 1280px it is over 48px.
+---
+`.section { padding: clamp(16px, 5vw, 48px); }`
+```
+
+```html
+<section class="section" data-check="section"><h2 style="margin:0;" data-check="heading">Why learn CSS?</h2></section>
+```
+
+```challenge
+.section {
+  background: #e0e7ff;
+}
+```
+
+```solution
+.section {
+  background: #e0e7ff;
+  padding: clamp(16px, 5vw, 48px);
+}
+```
+
+```test page
+widths: 375 768 1280
+props: padding-top
 ```

@@ -32,7 +32,7 @@ int main() {
 }
 ```
 
-```text
+```output
 C
 ```
 
@@ -72,7 +72,7 @@ int main() {
 }
 ```
 
-```text
+```output
 1 2 3 4 5 
 ```
 
@@ -100,7 +100,7 @@ int main() {
 }
 ```
 
-```text
+```output
 Sum 1..10: 55
 ```
 
@@ -131,7 +131,7 @@ int main() {
 }
 ```
 
-```text
+```output
 1	2	3
 2	4	6
 3	6	9
@@ -160,7 +160,7 @@ int main() {
 }
 ```
 
-```text
+```output
 1 3 5 
 ```
 

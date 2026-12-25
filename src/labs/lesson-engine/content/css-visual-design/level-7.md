@@ -82,6 +82,13 @@ By the end of this lesson you will see how all the techniques from this series a
 .ds-preview-text { margin: 0; font-size: var(--text-sm); color: var(--color-brand-600); font-family: system-ui, sans-serif; font-weight: 500; }
 ```
 
+```check
+Why does a design system give every button a `1px solid transparent` border, even the ones that show no border?
+- [ ] Browsers need a border to draw a button :: They don't; it is a layout choice.
+- [x] So a variant with a visible border is the same size as one without :: The border takes space either way, so switching variants never shifts the layout by a pixel.
+- [ ] To make focus rings work :: Focus rings use `outline`, which takes no space.
+```
+
 ## Components built on the tokens
 
 ```html
@@ -205,16 +212,29 @@ By the end of this lesson you will see how all the techniques from this series a
 
 ## Challenge: ds_button_variants
 
-Build two button variants using design tokens.
+The base `.ch-btn` rule holds what every button shares. Add the two variants, using only the tokens:
+
+1. `.ch-primary`: background `--ch-primary`, text `--ch-primary-text`
+2. `.ch-secondary`: background `--ch-secondary-bg`, text `--ch-secondary-text`, border colour `--ch-border`
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A variant only sets what differs from the base: here, colours.
+---
+The base already gives every button a 1px transparent border, so the secondary only needs `border-color`.
+---
+`.ch-secondary { background: var(--ch-secondary-bg); color: var(--ch-secondary-text); border-color: var(--ch-border); }`
+```
 
 ```html
 <div id="ds-challenge">
-  <button class="ch-btn ch-primary">Save changes</button>
-  <button class="ch-btn ch-secondary">Cancel</button>
+  <button class="ch-btn ch-primary" data-check="primary">Save changes</button>
+  <button class="ch-btn ch-secondary" data-check="secondary">Cancel</button>
 </div>
 ```
 
-```challenge css
+```challenge
 :root {
   --ch-primary: hsl(245, 80%, 55%);
   --ch-primary-text: white;
@@ -223,20 +243,157 @@ Build two button variants using design tokens.
   --ch-border: #e2e8f0;
   --ch-radius: 8px;
 }
+
 #ds-challenge { display: flex; gap: 8px; }
-.ch-btn { padding: 8px 18px; border-radius: var(--ch-radius); font-weight: 600; font-size: 0.875rem; cursor: pointer; border: 1px solid transparent; }
-.ch-primary   { background: var(--ch-primary); color: var(--ch-primary-text); }
-.ch-secondary { background: var(--ch-secondary-bg); color: var(--ch-secondary-text); border-color: var(--ch-border); }
+
+.ch-btn {
+  padding: 8px 18px;
+  border-radius: var(--ch-radius);
+  font-weight: 600;
+  font-size: 0.875rem;
+  border: 1px solid transparent;
+}
 ```
 
-```test
-const primary   = document.querySelector('.ch-primary')
-const secondary = document.querySelector('.ch-secondary')
-assert primary && secondary
-const pBg = getComputedStyle(primary).backgroundColor
-const sBg = getComputedStyle(secondary).backgroundColor
-assert pBg !== sBg
-assert getComputedStyle(primary).color.includes('255, 255, 255')
-assert parseFloat(getComputedStyle(primary).borderRadius) > 0
-assert getComputedStyle(primary).cursor === 'pointer'
+```solution
+:root {
+  --ch-primary: hsl(245, 80%, 55%);
+  --ch-primary-text: white;
+  --ch-secondary-bg: #f1f5f9;
+  --ch-secondary-text: #0f172a;
+  --ch-border: #e2e8f0;
+  --ch-radius: 8px;
+}
+
+#ds-challenge { display: flex; gap: 8px; }
+
+.ch-btn {
+  padding: 8px 18px;
+  border-radius: var(--ch-radius);
+  font-weight: 600;
+  font-size: 0.875rem;
+  border: 1px solid transparent;
+}
+
+.ch-primary {
+  background: var(--ch-primary);
+  color: var(--ch-primary-text);
+}
+
+.ch-secondary {
+  background: var(--ch-secondary-bg);
+  color: var(--ch-secondary-text);
+  border-color: var(--ch-border);
+}
+```
+
+```test page
+widths: 1024
+props: background-color color border-top-color
+```
+
+## Challenge: ghost_and_small
+
+Add two more parts to the system:
+
+1. `.ch-ghost`: a quiet variant with no background (`transparent`), text in `--ch-primary`, and no visible border
+2. `.ch-small`: a size modifier that works with any variant: padding `4px 10px` and font size `0.75rem`
+
+The last button uses both classes.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A variant sets colours; a size modifier sets padding and font size. Keeping them separate means any variant can be any size.
+---
+`.ch-ghost { background: transparent; color: var(--ch-primary); }` (the base border is already transparent).
+---
+`.ch-small { padding: 4px 10px; font-size: 0.75rem; }`
+```
+
+```html
+<div id="ds-challenge">
+  <button class="ch-btn ch-primary" data-check="primary">Save changes</button>
+  <button class="ch-btn ch-ghost" data-check="ghost">Skip</button>
+  <button class="ch-btn ch-ghost ch-small" data-check="small ghost">Details</button>
+</div>
+```
+
+```challenge
+:root {
+  --ch-primary: hsl(245, 80%, 55%);
+  --ch-primary-text: white;
+  --ch-secondary-bg: #f1f5f9;
+  --ch-secondary-text: #0f172a;
+  --ch-border: #e2e8f0;
+  --ch-radius: 8px;
+}
+
+#ds-challenge { display: flex; gap: 8px; }
+
+.ch-btn {
+  padding: 8px 18px;
+  border-radius: var(--ch-radius);
+  font-weight: 600;
+  font-size: 0.875rem;
+  border: 1px solid transparent;
+}
+
+.ch-primary {
+  background: var(--ch-primary);
+  color: var(--ch-primary-text);
+}
+
+.ch-secondary {
+  background: var(--ch-secondary-bg);
+  color: var(--ch-secondary-text);
+  border-color: var(--ch-border);
+}
+```
+
+```solution
+:root {
+  --ch-primary: hsl(245, 80%, 55%);
+  --ch-primary-text: white;
+  --ch-secondary-bg: #f1f5f9;
+  --ch-secondary-text: #0f172a;
+  --ch-border: #e2e8f0;
+  --ch-radius: 8px;
+}
+
+#ds-challenge { display: flex; gap: 8px; }
+
+.ch-btn {
+  padding: 8px 18px;
+  border-radius: var(--ch-radius);
+  font-weight: 600;
+  font-size: 0.875rem;
+  border: 1px solid transparent;
+}
+
+.ch-primary {
+  background: var(--ch-primary);
+  color: var(--ch-primary-text);
+}
+
+.ch-secondary {
+  background: var(--ch-secondary-bg);
+  color: var(--ch-secondary-text);
+  border-color: var(--ch-border);
+}
+
+.ch-ghost {
+  background: transparent;
+  color: var(--ch-primary);
+}
+
+.ch-small {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+}
+```
+
+```test page
+widths: 1024
+props: background-color color border-top-color padding-left font-size
 ```

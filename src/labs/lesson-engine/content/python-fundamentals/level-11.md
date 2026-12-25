@@ -105,12 +105,20 @@ Write a function `hypotenuse(leg_a, leg_b)` that returns the length of the hypot
 
 The Pythagorean theorem: `c = √(a² + b²)`, implemented as `(leg_a**2 + leg_b**2) ** 0.5`.
 
-Write the function with a docstring that describes: what it computes, what the parameters are, and what it returns. The docstring is not tested — only the return value is — but write it anyway.
+Write the function with a docstring that describes: what it computes, what the parameters are, and what it returns. The tests check the return value, and that you replaced the placeholder docstring with your own.
 
 ```challenge
 def hypotenuse(leg_a, leg_b):
     """Write your docstring here."""
     pass
+```
+
+```hint
+The formula is given: `(leg_a**2 + leg_b**2) ** 0.5`.
+---
+A docstring describes the function to someone who will call it, for example: `"""Return the hypotenuse of a right triangle with legs leg_a and leg_b."""`
+---
+Replace the placeholder with your docstring, and `pass` with `return (leg_a ** 2 + leg_b ** 2) ** 0.5`.
 ```
 
 ```test
@@ -119,4 +127,32 @@ assert hypotenuse(5, 12) == 13.0
 assert hypotenuse(0, 5) == 5.0
 assert round(hypotenuse(1, 1), 5) == round(2 ** 0.5, 5)
 assert hypotenuse(8, 15) == 17.0
+assert hypotenuse.__doc__ and "Write your docstring" not in hypotenuse.__doc__, "replace the placeholder docstring"
+```
+
+## Challenge: comment_is_right
+
+When a comment and the code disagree, one of them is wrong. Here the comment is the shop's actual pricing rule, and the code is the bug.
+
+Shipping costs 5.00, plus 1.50 for every *whole* kilogram: a 2.5 kg parcel pays for 2 kg, so `shipping_cost(2.5)` is `8.0`. Fix the code so it does what the comment says.
+
+```challenge
+def shipping_cost(weight_kg):
+    # 5.00 base charge, plus 1.50 for every whole kilogram
+    return 5 + 1.5 * weight_kg
+```
+
+```hint
+Read the comment word by word, then the code. Which word does the code ignore?
+---
+"Whole" kilograms: 2.5 kg counts as 2. Floor division from Level 7 drops the fraction: `weight_kg // 1`.
+---
+`return 5 + 1.5 * (weight_kg // 1)`
+```
+
+```test
+assert shipping_cost(2.5) == 8.0
+assert shipping_cost(0.4) == 5.0
+assert shipping_cost(3) == 9.5
+assert shipping_cost(10.9) == 20.0
 ```

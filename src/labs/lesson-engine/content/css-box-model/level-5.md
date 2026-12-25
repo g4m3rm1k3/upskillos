@@ -63,6 +63,13 @@ p    { color: #e2e8f0; font-family: system-ui; background: #1e293b; padding: 12p
 .purple  { background: #6366f1; color: white; }
 ```
 
+```check
+A `<span>` gets `width: 200px; height: 50px`. What changes?
+- [ ] It becomes 200 by 50 pixels :: An inline element takes the size of its text. `width` and `height` are ignored.
+- [x] Nothing :: Width and height don't apply to inline elements. `display: inline-block` would make them work.
+- [ ] Only the height :: Neither applies to an inline element.
+```
+
 ## display: none vs visibility: hidden
 
 `none` removes the element from layout entirely. `visibility: hidden` hides it but keeps its space. Edit both and watch what happens to the surrounding elements.
@@ -93,34 +100,107 @@ p    { color: #e2e8f0; font-family: system-ui; background: #1e293b; padding: 12p
 
 ## Challenge: display
 
-Apply display values to make the layout correct.
+Give each element its display type:
 
-1. Set `display` of `#block-el` to `block` and `width` to `100%`
-2. Set `display` of `#inline-el` to `inline`
-3. Set `display` of `#ib` to `inline-block`, `padding` to `8px 16px`
-4. Set `display` of `#gone` to `none`
+1. `#block-el`: a block, full width
+2. `#inline-el`: inline
+3. `#ib`: inline-block with `8px 16px` of padding
+4. `#gone`: removed from the page entirely
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A `<div>` is already a block and a `<span>` already inline, but writing it out is the exercise: `display: block`, `display: inline`.
+---
+`display: inline-block` keeps the element in the line of text but lets padding and width push other things away.
+---
+`display: none` removes the element and its space. `visibility: hidden` would leave a gap.
+```
 
 ```html
-<div id="block-el">Block</div>
-<span id="inline-el">Inline</span>
-<span id="ib">Inline-Block</span>
-<div id="gone">Hidden</div>
+<div id="block-el" style="background:#e0e7ff;" data-check="block">Block</div>
+<span id="inline-el" style="background:#fef3c7;" data-check="inline">Inline</span>
+<span id="ib" style="background:#dcfce7;" data-check="inline-block">Inline-Block</span>
+<div id="gone" data-check="gone">Hidden</div>
+<p data-check="after">The paragraph after.</p>
 ```
 
 ```challenge
 /* Set display values */
-
 ```
 
-```test
-var block = document.querySelector('#block-el')
-var inline = document.querySelector('#inline-el')
-var ib = document.querySelector('#ib')
-var gone = document.querySelector('#gone')
-assert getComputedStyle(block).display === 'block'
-assert getComputedStyle(block).width !== '0px'
-assert getComputedStyle(inline).display === 'inline'
-assert getComputedStyle(ib).display === 'inline-block'
-assert getComputedStyle(ib).paddingTop === '8px'
-assert getComputedStyle(gone).display === 'none'
+```solution
+#block-el {
+  display: block;
+  width: 100%;
+}
+
+#inline-el {
+  display: inline;
+}
+
+#ib {
+  display: inline-block;
+  padding: 8px 16px;
+}
+
+#gone {
+  display: none;
+}
+```
+
+```test page
+widths: 1024
+props: display padding-top
+```
+
+## Challenge: nav_pills
+
+The navigation links should be pills: each `120px` wide, with `8px` of padding above and below, centred text, on one line.
+
+The starting CSS sets all that, but the links ignore their width. Fix it with one declaration.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A link is inline, and inline elements ignore `width`. Their vertical padding is drawn but doesn't push anything away.
+---
+`display: inline-block` keeps them side by side in the line and lets width and padding take effect.
+---
+Add `display: inline-block;` to `.pill`.
+```
+
+```html
+<nav>
+  <a href="#" class="pill" data-check="home pill">Home</a>
+  <a href="#" class="pill" data-check="courses pill">Courses</a>
+  <a href="#" class="pill" data-check="about pill">About</a>
+</nav>
+<p data-check="below">Content below the navigation.</p>
+```
+
+```challenge
+.pill {
+  width: 120px;
+  padding: 8px 0;
+  text-align: center;
+  background: #e0e7ff;
+  border-radius: 9999px;
+}
+```
+
+```solution
+.pill {
+  display: inline-block;
+  width: 120px;
+  padding: 8px 0;
+  text-align: center;
+  background: #e0e7ff;
+  border-radius: 9999px;
+}
+```
+
+```test page
+widths: 1024
+props: display
 ```

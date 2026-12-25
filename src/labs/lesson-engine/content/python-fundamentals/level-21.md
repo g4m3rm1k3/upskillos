@@ -24,7 +24,7 @@ languages.extend(["Go", "Rust"])
 print(languages)
 ```
 
-```text
+```output
 ['Python', 'JavaScript', 'TypeScript']
 ['Python', 'JavaScript', 'TypeScript', 'Go', 'Rust']
 ```
@@ -41,7 +41,7 @@ fruits.insert(1, "banana")
 print(fruits)
 ```
 
-```text
+```output
 ['apple', 'banana', 'cherry', 'date']
 ```
 
@@ -60,7 +60,7 @@ stack.remove(3)
 print(stack)
 ```
 
-```text
+```output
 Popped: 5, List: [1, 2, 3, 4]
 [1, 2, 4]
 ```
@@ -83,7 +83,7 @@ print(words)
 print(sorted_words)
 ```
 
-```text
+```output
 [75, 83, 88, 92, 95]
 ['banana', 'apple', 'cherry']
 ['apple', 'banana', 'cherry']
@@ -108,7 +108,7 @@ print(votes.count("no"))
 print(votes.index("no"))
 ```
 
-```text
+```output
 4
 2
 1
@@ -130,13 +130,25 @@ print(reference)
 print(copy)
 ```
 
-```text
+```output
 [1, 2, 3, 4]
 [1, 2, 3, 4]
 [1, 2, 3]
 ```
 
 `reference = original` makes both names point to the same list — a change to `original` is visible through `reference`. `.copy()` creates a new list with independent identity.
+
+```check
+What does this print?
+
+    nums = [3, 1, 2]
+    result = nums.sort()
+    print(result)
+
+- [ ] `[1, 2, 3]` :: `.sort()` sorts `nums` itself and returns nothing. `sorted(nums)` is the one that returns a new list.
+- [x] `None` :: `.sort()` changes the list in place and returns `None`. `nums` is now `[1, 2, 3]`, but `result` is `None`.
+- [ ] `[3, 1, 2]` :: `result` isn't the list at all: `.sort()` returns `None`.
+```
 
 ## Challenge: top_three
 
@@ -153,9 +165,42 @@ def top_three(scores):
     pass
 ```
 
+```hint
+`sorted(scores, reverse=True)` gives a new list, highest first, and leaves `scores` alone.
+---
+The first three of that list are the slice `[:3]`.
+---
+`return sorted(scores, reverse=True)[:3]`
+```
+
 ```test
 assert top_three([88, 92, 75, 95, 83]) == [95, 92, 88]
 assert top_three([1, 2, 3]) == [3, 2, 1]
 assert top_three([5, 5, 5, 5]) == [5, 5, 5]
 assert top_three([100, 0, 50, 75, 25]) == [100, 75, 50]
+```
+
+## Challenge: remove_duplicates
+
+Write `remove_duplicates(items)` that returns a new list with each value kept only the first time it appears, in the original order: `[1, 2, 1, 3, 2]` gives `[1, 2, 3]`. Don't change `items`.
+
+```challenge
+def remove_duplicates(items):
+    pass
+```
+
+```hint
+Build a new list, `result = []`, and look at each item in turn.
+---
+Only `append` an item if it is `not in result` yet.
+---
+`result = []`, `for item in items: if item not in result: result.append(item)`, then `return result`.
+```
+
+```test
+assert remove_duplicates([1, 2, 1, 3, 2]) == [1, 2, 3]
+assert remove_duplicates([]) == []
+assert remove_duplicates(["a", "a"]) == ["a"]
+assert remove_duplicates([3, 2, 1]) == [3, 2, 1]
+assert remove_duplicates(["b", "a", "b", "c", "a"]) == ["b", "a", "c"]
 ```

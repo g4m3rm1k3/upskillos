@@ -94,6 +94,13 @@ body { background: #0f172a; padding: 20px; font-family: system-ui; }
 
 `object-fit: cover` is the workhorse — it fills the container and crops the edges. Combined with `object-position: center` (the default), it keeps the centre of the image visible. Perfect for hero images, thumbnails, and card images.
 
+```check
+A square image is set to `width: 100%; height: 100%` in a wide 16:9 box. What does `object-fit: contain` do?
+- [ ] Crops the top and bottom :: That is `cover`, which fills the box and crops.
+- [x] Shows the whole image, with empty bands at the sides :: `contain` scales it to fit inside the box without cropping, keeping its shape.
+- [ ] Stretches it to 16:9 :: That is the default, `fill`, which distorts the image.
+```
+
 ## aspect-ratio — preventing layout shift
 
 Declaring `aspect-ratio` on an image's container (or the image itself) reserves space for it before it loads. Without it, the page jumps when images load — the dreaded Cumulative Layout Shift (CLS).
@@ -148,14 +155,26 @@ body { background: #0f172a; padding: 20px; font-family: system-ui; }
 
 ## Challenge: responsive_image
 
-Make an image container responsive with a fixed aspect ratio.
+The photo frame should keep a `16 / 9` shape at any width, and the square photo should fill it completely, cropped rather than squashed:
 
-1. `.img-box` — `width: 100%`, `aspect-ratio: 16 / 9`, `overflow: hidden`
-2. `.img-fill` — `width: 100%`, `height: 100%`, `object-fit: cover`
+1. `.img-box`: full width, `aspect-ratio: 16 / 9`, clips what's outside (`overflow: hidden`)
+2. `.img-fill`: full width and height of the box, `object-fit: cover`
+
+The grader checks 375px and 1024px.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`aspect-ratio` works out the height from the width, so the box keeps its shape.
+---
+An image stretched to a box of a different shape is squashed unless you set `object-fit`.
+---
+`cover` fills the box and crops the overflow; `contain` would fit the whole image and leave bars.
+```
 
 ```html
-<div class="img-box">
-  <div class="img-fill" id="img-element" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); display:flex; align-items:center; justify-content:center; color:white; font-family:system-ui; font-weight:700;">16:9 Image</div>
+<div class="img-box" data-check="frame">
+  <img class="img-fill" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%236366f1'/%3E%3Ccircle cx='150' cy='150' r='90' fill='%23f59e0b'/%3E%3C/svg%3E" alt="A sun on a purple background" data-check="photo">
 </div>
 ```
 
@@ -169,16 +188,67 @@ body { background: #0f172a; padding: 20px; }
 }
 
 .img-fill {
+  display: block;
   /* add width, height, object-fit */
 }
 ```
 
-```test
-var box  = getComputedStyle(document.querySelector('.img-box'))
-var fill = getComputedStyle(document.querySelector('.img-fill'))
-assert box.width !== '0px'
-assert box.aspectRatio === '16 / 9' || box.aspectRatio === '16/9'
-assert box.overflow === 'hidden'
-assert fill.width !== '0px'
-assert fill.height !== '0px'
+```solution
+body { background: #0f172a; padding: 20px; }
+
+.img-box {
+  border-radius: 10px;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.img-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+```
+
+```test page
+widths: 375 1024
+props: object-fit
+```
+
+## Challenge: image_reset
+
+The article's image is `800px` wide, so on a phone it runs off the screen. Add the image reset from the lesson: images never wider than their container, height following the width, and no gap under them (`display: block`).
+
+The grader checks 375px and 1024px.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`max-width: 100%` shrinks an image that is wider than its container, and leaves smaller ones alone.
+---
+`height: auto` keeps the shape as the width shrinks.
+---
+`img { max-width: 100%; height: auto; display: block; }`
+```
+
+```html
+<article style="padding:12px;" data-check="article"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='400'%3E%3Crect width='800' height='400' fill='%2394a3b8'/%3E%3C/svg%3E" width="800" height="400" alt="A grey placeholder" data-check="image"><p data-check="caption">Caption.</p></article>
+```
+
+```challenge
+/* add the image reset */
+```
+
+```solution
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+```
+
+```test page
+widths: 375 1024
+props: display
 ```

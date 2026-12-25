@@ -32,7 +32,7 @@ class Program
 }
 ```
 
-```text
+```output
 13
 HELLO, WORLD!
 hello, world!
@@ -70,7 +70,7 @@ class Program
 }
 ```
 
-```text
+```output
 hello world
 hello
 ```
@@ -102,7 +102,7 @@ class Program
 }
 ```
 
-```text
+```output
 0,1,2,3,4,
 10
 ```
@@ -132,7 +132,7 @@ class Program
 }
 ```
 
-```text
+```output
 4
 a-b-c-d-
 a|b|c|d
@@ -159,7 +159,7 @@ class Program
 }
 ```
 
-```text
+```output
 True
 True
 True

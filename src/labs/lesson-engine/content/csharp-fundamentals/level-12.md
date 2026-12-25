@@ -67,7 +67,7 @@ class Program
 }
 ```
 
-```text
+```output
 Circle with radius 5
   Area: 78.54
   Perimeter: 31.42
@@ -137,7 +137,7 @@ class Program
 }
 ```
 
-```text
+```output
 3
 2
 world
@@ -177,7 +177,7 @@ class Program
 }
 ```
 
-```text
+```output
 7
 banana
 2.5

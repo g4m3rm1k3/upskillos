@@ -113,6 +113,13 @@ By the end of this lesson you will understand the `@property` syntax (`syntax`, 
 .gradient-card p  { margin: 0; font-size: 0.875rem; opacity: 0.9; line-height: 1.5; }
 ```
 
+```check
+Why can't a normal custom property like `--size` be transitioned smoothly from `50%` to `100%`?
+- [ ] Custom properties can't change at all :: They change fine; they just jump.
+- [x] Without a registered type, the browser treats the value as text and can't work out the values in between :: Registering it with `@property` and `syntax: '<percentage>'` gives it a type that can be interpolated.
+- [ ] Percentages can never be animated :: `width: 50%` to `width: 100%` animates fine; the problem is the untyped variable.
+```
+
 ## @property for validated tokens
 
 ```html
@@ -161,13 +168,42 @@ By the end of this lesson you will understand the `@property` syntax (`syntax`, 
 
 ## Challenge: animated_property
 
-Use @property to make a custom property animatable.
+The box's width comes from `--demo-size`, which the hover rule changes to `100%`. But `--demo-size` has no value until hover, so the box is full width all the time, and even on hover the change can't animate: the browser doesn't know it is a percentage.
 
-```html
-<div id="prop-demo">Hover me</div>
+Register the property with `@property`: syntax `'<percentage>'`, initial value `50%`, not inherited. Then the box starts at half width, and the hover grows it smoothly.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`@property --demo-size { ... }` takes three descriptors: `syntax`, `inherits` and `initial-value`.
+---
+The initial value is used whenever the property has no value, so the box is 50% wide until hover.
+---
+With a type, the browser can work out the values in between, which is what a transition needs.
 ```
 
-```challenge css
+```html
+<div id="prop-demo" data-check="box">Hover me</div>
+```
+
+```challenge
+#prop-demo {
+  width: var(--demo-size);
+  padding: 1rem;
+  background: #6366f1;
+  color: white;
+  border-radius: 8px;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+  transition: --demo-size 400ms ease;
+}
+
+#prop-demo:hover {
+  --demo-size: 100%;
+}
+```
+
+```solution
 @property --demo-size {
   syntax: '<percentage>';
   initial-value: 50%;
@@ -181,27 +217,76 @@ Use @property to make a custom property animatable.
   color: white;
   border-radius: 8px;
   font-family: system-ui, sans-serif;
-  font-weight: 600;
   text-align: center;
   transition: --demo-size 400ms ease;
-  min-height: 3rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
+
 #prop-demo:hover {
   --demo-size: 100%;
 }
 ```
 
-```test
-const el = document.querySelector('#prop-demo')
-const style = getComputedStyle(el)
-assert style.transition.includes('--demo-size') || style.transitionProperty.includes('--demo-size')
-assert style.backgroundColor !== 'transparent'
-const rules = Array.from(document.styleSheets[0].cssRules)
-const hasProp = rules.some(r => r.constructor.name === 'CSSPropertyRule' || (r.cssText || '').includes('@property'))
-assert hasProp
-assert getComputedStyle(el).borderRadius !== '0px'
-assert parseFloat(getComputedStyle(el).minHeight) >= 30
+```test page
+widths: 1024
+props: background-color
+```
+
+## Challenge: typed_token
+
+A component sets its brand colour with a typo, `--brand: 12px`. Because `--brand` is an ordinary custom property, the button's `background: var(--brand)` becomes invalid, and the button loses its background entirely.
+
+Register `--brand` as a colour (`syntax: '<color>'`, inherited, initial value `#6366f1`). An invalid value then falls back to the initial colour instead of to nothing. Leave the typo in place.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+A registered property checks its values against the syntax. One that doesn't match is replaced by the initial value.
+---
+`@property --brand { syntax: '<color>'; inherits: true; initial-value: #6366f1; }`
+---
+Put it at the top of the stylesheet; the rest stays as it is.
+```
+
+```html
+<div class="widget"><button class="btn" data-check="button">Buy now</button></div>
+```
+
+```challenge
+.widget {
+  --brand: 12px; /* a typo: leave it */
+}
+
+.btn {
+  background: var(--brand);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+}
+```
+
+```solution
+@property --brand {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #6366f1;
+}
+
+.widget {
+  --brand: 12px; /* a typo: leave it */
+}
+
+.btn {
+  background: var(--brand);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+}
+```
+
+```test page
+widths: 1024
+props: background-color
+require: --brand: 12px
 ```

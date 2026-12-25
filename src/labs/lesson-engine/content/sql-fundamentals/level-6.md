@@ -105,6 +105,13 @@ TRUNCATE TABLE temp_import;
 -- DELETE without WHERE: removes all rows, can be rolled back (if in a transaction).
 ```
 
+```check
+What does `DELETE FROM sessions;` do?
+- [ ] Deletes the table :: That is `DROP TABLE sessions`.
+- [x] Deletes every row and keeps the empty table :: With no WHERE, every row matches.
+- [ ] Nothing, a DELETE needs a WHERE :: SQL doesn't require one, which is why it is dangerous.
+```
+
 ## Transactions — wrapping multiple statements
 
 A **transaction** groups statements so they succeed or fail as a unit. Either all changes commit, or none do.
@@ -146,10 +153,20 @@ ROLLBACK;  -- both updates are undone
 
 ## Challenge: insert_update
 
-Write two statements:
+Two statements on the `products` table:
 
-1. An `INSERT INTO products (name, price)` adding a row with `name = 'Widget'` and `price = 9.99`.
-2. An `UPDATE products` that sets `price = 12.99` where `name = 'Widget'` — include a WHERE clause.
+1. Insert a product named `Widget` costing `9.99`.
+2. Change the Widget's price to `12.99`. Only the Widget: the table has other products.
+
+Your statements run on the lesson's table, then on a second one you can't see. Afterwards the grader reads the tables and compares them with the answer's.
+
+```hint
+`INSERT INTO products (name, price) VALUES ('Widget', 9.99);`: the `id` fills itself in.
+---
+`UPDATE products SET price = 12.99` alone changes **every** row.
+---
+`UPDATE products SET price = 12.99 WHERE name = 'Widget';`
+```
 
 ```challenge sql
 -- Your INSERT:
@@ -157,10 +174,48 @@ Write two statements:
 -- Your UPDATE (include WHERE):
 ```
 
-```test
-var q = code.trim().toLowerCase().replace(/\s+/g, ' ')
-assert q.includes('insert into products') && q.includes('name') && q.includes('price')
-assert q.includes("'widget'") && q.includes('9.99')
-assert q.includes('update products') && q.includes('set price') && q.includes('12.99')
-assert q.includes('where name') && q.split("'widget'").length >= 2
+```test rows
+CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price REAL NOT NULL);
+INSERT INTO products (name, price) VALUES ('Gadget', 4.5), ('Gizmo', 20);
+then: SELECT name, price FROM products ORDER BY id
+---
+CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price REAL NOT NULL);
+INSERT INTO products (name, price) VALUES ('Sprocket', 3), ('Doohickey', 7.25), ('Thingamajig', 1);
+```
+
+```solution
+INSERT INTO products (name, price) VALUES ('Widget', 9.99);
+UPDATE products SET price = 12.99 WHERE name = 'Widget';
+```
+
+## Challenge: delete_old_sessions
+
+Delete every session last seen **before** `2026-01-01`. Sessions on that day or later stay.
+
+Your statements run on the lesson's table, then on a second one you can't see. Afterwards the grader reads the tables and compares them with the answer's.
+
+```hint
+`DELETE FROM sessions WHERE …`
+---
+"Before" is `<`; a session on `2026-01-01` itself must stay.
+---
+`DELETE FROM sessions WHERE last_seen < '2026-01-01';`
+```
+
+```challenge sql
+-- Your DELETE:
+```
+
+```test rows
+CREATE TABLE sessions (id INTEGER PRIMARY KEY, user_name TEXT, last_seen TEXT);
+INSERT INTO sessions (user_name, last_seen) VALUES
+  ('ada', '2025-12-30'), ('grace', '2026-01-02'), ('linus', '2025-06-01'), ('ada', '2026-03-15');
+then: SELECT user_name, last_seen FROM sessions ORDER BY id
+---
+CREATE TABLE sessions (id INTEGER PRIMARY KEY, user_name TEXT, last_seen TEXT);
+INSERT INTO sessions (user_name, last_seen) VALUES ('ken', '2026-01-01'), ('alan', '2025-12-31'), ('barbara', '2024-02-29');
+```
+
+```solution
+DELETE FROM sessions WHERE last_seen < '2026-01-01';
 ```

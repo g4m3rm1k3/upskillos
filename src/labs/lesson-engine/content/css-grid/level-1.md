@@ -100,6 +100,13 @@ body { background: #0f172a; padding: 24px; font-family: system-ui; }
 .sidebar-layout { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 8px; background: #1e293b; padding: 10px; border-radius: 8px; }
 ```
 
+```check
+A `500px` wide grid has `grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))` and no gap. How wide is each column?
+- [ ] 200px :: 200px is the minimum. Two fit, and `1fr` shares the leftover 100px between them.
+- [x] 250px :: Two 200px columns fit (a third wouldn't), then the 100px left over is shared: 250px each.
+- [ ] 166px :: Three columns would be under the 200px minimum, so only two are made.
+```
+
 ## auto-fill and auto-fit — responsive without media queries
 
 `repeat(auto-fill, minmax(200px, 1fr))` creates as many columns as fit, each at least 200px wide. No media queries needed — items wrap naturally.
@@ -142,16 +149,30 @@ body { background: #0f172a; padding: 16px; font-family: system-ui; }
 
 ## Challenge: repeat_minmax
 
-Create a responsive card grid.
+Make the cards a responsive grid with no media query:
 
-1. `.grid` — `display: grid`, `grid-template-columns: repeat(auto-fit, minmax(160px, 1fr))`, `gap: 16px`
+- as many columns as fit, each at least `160px` wide
+- the columns share any spare width equally, so the row is always full
+- a `16px` gap
+
+The grader checks a phone, a tablet and a desktop.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`repeat(auto-fit, ...)` makes as many columns as fit in the width.
+---
+`minmax(160px, 1fr)` is each column's size: never under 160px, and sharing spare space.
+---
+`.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }`
+```
 
 ```html
-<div class="grid">
-  <div class="card" id="c1">Card 1</div>
-  <div class="card" id="c2">Card 2</div>
-  <div class="card" id="c3">Card 3</div>
-  <div class="card" id="c4">Card 4</div>
+<div class="grid" data-check="grid">
+  <div class="card" data-check="card 1">Card 1</div>
+  <div class="card" data-check="card 2">Card 2</div>
+  <div class="card" data-check="card 3">Card 3</div>
+  <div class="card" data-check="card 4">Card 4</div>
 </div>
 ```
 
@@ -171,12 +192,89 @@ Create a responsive card grid.
 }
 ```
 
-```test
-var g = getComputedStyle(document.querySelector('.grid'))
-assert g.display === 'grid'
-assert g.gap === '16px' || g.columnGap === '16px'
-var cols = g.gridTemplateColumns
-assert cols !== 'none' && cols !== ''
-var cardWidth = document.querySelector('#c1').getBoundingClientRect().width
-assert cardWidth >= 160   // minmax(160px, ...) enforces a minimum column width
+```solution
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: #6366f1;
+  color: white;
+  padding: 24px 16px;
+  border-radius: 8px;
+  font-family: system-ui;
+  font-weight: 700;
+  text-align: center;
+}
+```
+
+```test page
+widths: 375 768 1280
+props: display
+```
+
+## Challenge: keep_card_width
+
+On a wide screen, a search returns only two results. With `auto-fit`, the two cards stretch across the whole page. The design keeps the empty columns, so each card stays the width it would have in a full row.
+
+Change one word.
+
+The grader draws your page and the finished design side by side and compares the elements: their size, position and the styles this challenge is about. It tells you which element differs and how.
+
+```hint
+`auto-fit` collapses the empty tracks, so the cards share their width. `auto-fill` keeps them.
+---
+With `auto-fill` the empty columns still take their share, so the two cards keep their size.
+---
+`grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));`
+```
+
+```html
+<div class="grid" data-check="grid">
+  <div class="card" data-check="card 1">Result 1</div>
+  <div class="card" data-check="card 2">Result 2</div>
+</div>
+```
+
+```challenge
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: #6366f1;
+  color: white;
+  padding: 24px 16px;
+  border-radius: 8px;
+  font-family: system-ui;
+  font-weight: 700;
+  text-align: center;
+}
+```
+
+```solution
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: #6366f1;
+  color: white;
+  padding: 24px 16px;
+  border-radius: 8px;
+  font-family: system-ui;
+  font-weight: 700;
+  text-align: center;
+}
+```
+
+```test page
+widths: 1280
+props: display
 ```

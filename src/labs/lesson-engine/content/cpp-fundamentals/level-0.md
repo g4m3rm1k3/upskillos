@@ -23,7 +23,7 @@ int main() {
 }
 ```
 
-```text
+```output
 Hello, C++
 ```
 
@@ -60,7 +60,7 @@ int main() {
 }
 ```
 
-```text
+```output
 28
 36.6
 1
@@ -98,7 +98,7 @@ int main() {
 }
 ```
 
-```text
+```output
 Area: 78.5398
 Weeks: 2
 ```
@@ -130,7 +130,7 @@ int main() {
 }
 ```
 
-```text
+```output
 22
 12
 85

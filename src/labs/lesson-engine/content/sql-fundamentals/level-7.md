@@ -77,6 +77,13 @@ CREATE TABLE orders (
 
 **CS lens:** Constraints implement **invariants** at the data layer — properties that must always be true. `UNIQUE` is a set invariant (no duplicates). `CHECK` is a predicate invariant (value satisfies a condition). `NOT NULL` is an existence invariant (value must be present). The database engine enforces these as atomic operations during INSERT/UPDATE, even under concurrent writes. Application-level validation (checking in API code) is not a substitute — two concurrent requests can both pass validation and then both insert, violating a uniqueness constraint.
 
+```check
+Which constraint stops two authors from sharing an email?
+- [ ] `NOT NULL` :: That only stops a missing email.
+- [x] `UNIQUE` :: The database rejects a second row with the same value.
+- [ ] `PRIMARY KEY` on `id` :: That keeps ids unique, not emails.
+```
+
 ## Indexes — making queries fast
 
 Without an index, the database reads every row to find matches (a full table scan). An index is a B-tree that maps column values to row locations, making lookups O(log n) instead of O(n).
@@ -123,21 +130,88 @@ CREATE UNIQUE INDEX idx_users_email_unique ON users(email);
 
 ## Challenge: schema_design
 
-Write two `CREATE TABLE` statements for a simple blog:
+Create the two tables of a small blog:
 
-1. `authors` table with columns: `id INTEGER PRIMARY KEY`, `name TEXT NOT NULL`, `email TEXT UNIQUE NOT NULL`.
-2. `posts` table with columns: `id INTEGER PRIMARY KEY`, `title TEXT NOT NULL`, `body TEXT`, `author_id INTEGER NOT NULL REFERENCES authors(id)`.
+1. `authors`: `id INTEGER PRIMARY KEY`, `name TEXT NOT NULL`, `email TEXT UNIQUE NOT NULL`
+2. `posts`: `id INTEGER PRIMARY KEY`, `title TEXT NOT NULL`, `body TEXT`, `author_id INTEGER NOT NULL REFERENCES authors(id)`
 
-The `REFERENCES authors(id)` makes `author_id` a foreign key — the database will reject any post with an `author_id` that doesn't exist in `authors`.
+`REFERENCES authors(id)` makes `author_id` a foreign key: the database rejects a post whose author doesn't exist.
+
+Your statements run on an empty database. The grader then reads back the columns of each table, and tries inserts your tables should accept and ones they should reject.
+
+```hint
+Create `authors` first: `posts` refers to it.
+---
+Constraints go after the type: `email TEXT UNIQUE NOT NULL`.
+---
+The grader tries a second author with the same email, an author with no email, a post by author 42 and a post with no title: each must be rejected.
+```
 
 ```challenge sql
 -- Your CREATE TABLE statements:
 ```
 
-```test
-var q = code.trim().toLowerCase().replace(/\s+/g, ' ')
-assert q.includes('create table authors') && q.includes('create table posts')
-assert q.includes('primary key') && q.includes('not null') && q.includes('unique')
-assert q.includes('references authors') && q.includes('author_id')
-assert q.includes('email')
+```test rows
+then: SELECT name, upper(type), pk FROM pragma_table_info('authors') ORDER BY cid
+then: SELECT name, upper(type), pk FROM pragma_table_info('posts') ORDER BY cid
+then: INSERT INTO authors (name, email) VALUES ('Ada', 'ada@example.com')
+then: INSERT INTO authors (name, email) VALUES ('Ann', 'ada@example.com')
+then: INSERT INTO authors (name) VALUES ('No Email')
+then: INSERT INTO authors (email) VALUES ('nameless@example.com')
+then: INSERT INTO posts (title, author_id) VALUES ('Hello', 1)
+then: INSERT INTO posts (title, author_id) VALUES ('Lost', 42)
+then: INSERT INTO posts (author_id) VALUES (1)
+then: INSERT INTO posts (title) VALUES ('Anonymous')
+```
+
+```solution
+CREATE TABLE authors (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL
+);
+
+CREATE TABLE posts (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  body TEXT,
+  author_id INTEGER NOT NULL REFERENCES authors(id)
+);
+```
+
+## Challenge: index_author
+
+The blog's author page runs `SELECT * FROM posts WHERE author_id = ?` on every visit. Add an index on `posts.author_id` so the database can find an author's posts without reading the whole table. Name it whatever you like.
+
+Your statement runs on the blog's tables. The grader then reads which columns of `posts` have an index you created, and compares them with the answer's.
+
+```hint
+`CREATE INDEX <name> ON <table>(<column>);`
+---
+A common naming pattern is `idx_<table>_<column>`.
+---
+`CREATE INDEX idx_posts_author_id ON posts(author_id);`
+```
+
+```challenge sql
+-- Your CREATE INDEX:
+```
+
+```test rows
+CREATE TABLE authors (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL
+);
+CREATE TABLE posts (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  body TEXT,
+  author_id INTEGER NOT NULL REFERENCES authors(id)
+);
+then: SELECT ii.name FROM pragma_index_list('posts') il, pragma_index_info(il.name) ii WHERE il.origin = 'c'
+```
+
+```solution
+CREATE INDEX idx_posts_author_id ON posts(author_id);
 ```

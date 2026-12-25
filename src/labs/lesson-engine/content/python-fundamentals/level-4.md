@@ -33,7 +33,7 @@ print()
 ```
 
 Output:
-```text
+```output
 Python is readable
 1 2 3
 only one value
@@ -52,7 +52,7 @@ print("a", "b", "c", sep="")
 print("one", "two", "three", sep=" | ")
 ```
 
-```text
+```output
 2026-07-11
 abc
 one | two | three
@@ -75,11 +75,23 @@ print(".", end="")
 print(".")
 ```
 
-```text
+```output
 Loading...
 ```
 
 All four calls write to the same line because none of them end with `\n` until the last one. `end=""` replaces the default newline with an empty string.
+
+```check
+What does this print?
+
+    print("a", "b", sep="-", end="!")
+    print("c")
+
+- [x] `a-b!c` on one line :: `sep` goes between the items, `end` replaces the newline, so `c` follows straight on.
+- [ ] `a-b!` then `c` on the next line :: `end="!"` replaces the newline, so there is no line break after the `!`.
+- [ ] `a-b-!c` :: `sep` only goes *between* items, never after the last one.
+- [ ] `a - b !c` :: `sep="-"` replaces the default space; it isn't added to it.
+```
 
 ## Printing Different Types
 
@@ -95,10 +107,9 @@ print("Total:", items_in_cart * price_per_item)
 print("Member discount:", is_member)
 ```
 
-```text
+```output
 Items: 3
 Total: 29.97
-Items: 3
 Member discount: True
 ```
 
@@ -119,10 +130,44 @@ def join_words(separator, word_a, word_b, word_c):
     pass
 ```
 
+```hint
+`print` puts the separator *between* the words: after the first and after the second, not after the last.
+---
+`word_a + separator + word_b + separator + word_c`
+---
+`return word_a + separator + word_b + separator + word_c`
+```
+
 ```test
 assert join_words("-", "2026", "07", "11") == "2026-07-11"
 assert join_words(", ", "red", "green", "blue") == "red, green, blue"
 assert join_words("", "a", "b", "c") == "abc"
 assert join_words(" | ", "one", "two", "three") == "one | two | three"
 assert join_words(" ", "Hello", "beautiful", "world") == "Hello beautiful world"
+```
+
+## Challenge: stat_line
+
+`print("Speed:", 42, "km/h")` does two jobs for you: it turns `42` into text, and it puts a space between the items. Write `stat_line(label, value, unit)` that returns that same line as a string, so `stat_line("Speed", 42, "km/h")` gives `"Speed: 42 km/h"`.
+
+`value` is a number (an int or a float). `label` and `unit` are strings.
+
+```challenge
+def stat_line(label, value, unit):
+    pass
+```
+
+```hint
+`+` only joins strings, so the number needs `str(value)`.
+---
+The pieces: `label`, `": "`, `str(value)`, `" "`, `unit`.
+---
+`return label + ": " + str(value) + " " + unit`
+```
+
+```test
+assert stat_line("Speed", 42, "km/h") == "Speed: 42 km/h"
+assert stat_line("Height", 1.8, "m") == "Height: 1.8 m"
+assert stat_line("Battery", 100, "%") == "Battery: 100 %"
+assert stat_line("Temp", -3.5, "C") == "Temp: -3.5 C"
 ```

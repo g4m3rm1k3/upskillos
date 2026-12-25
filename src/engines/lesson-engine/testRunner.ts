@@ -1,4 +1,6 @@
 import type { TestResult, Executor } from './types'
+import { runRowTests } from './rowGrader'
+import { runPageTests, type PageParts } from './pageGrader'
 
 export const OC_PREFIX = '__OC_TEST__'
 
@@ -33,10 +35,55 @@ export function stripTrailingLineComment(line: string): string {
 // that depends on it not having happened yet). Every harness below walks lines once, in
 // order, and only treats an `assert `-prefixed line specially.
 
+// Python source that formats a value for a failure message: its repr, cut to 120 characters, on
+// one line, with no '|' (the result line's separator).
+const PY_FMT = `def __oc_fmt(v):
+    try:
+        s = repr(v)
+    except Exception:
+        s = '?'
+    s = s.replace('|', '/').replace('\\n', ' ')
+    return s if len(s) <= 120 else s[:117] + '...'
+
+def error_from(fn, *args, **kwargs):
+    try:
+        fn(*args, **kwargs)
+    except Exception as e:
+        return type(e).__name__ + ': ' + str(e)
+    return 'no error'`
+
+// error_from(fn, *args) is there for tests that check an error is raised, in one line:
+//   assert error_from(safe_average, []) == "ValueError: Cannot average an empty list"
+
+// A Python assertion that is one plain `left == right` (or !=), with no message after a comma,
+// no and/or/if/lambda/not at the top level and no trailing # comment. Anything else keeps the
+// plain pass/fail message.
+export function splitPythonComparison(expr: string): { left: string; op: string; right: string } | null {
+  let depth = 0
+  let quote: string | null = null
+  let flat = ''   // the expression with strings and brackets blanked, to look for keywords safely
+  for (let i = 0; i < expr.length; i++) {
+    const ch = expr[i]
+    if (quote) {
+      if (ch === '\\') { i++; flat += '  '; continue }
+      if (ch === quote) quote = null
+      flat += ' '
+      continue
+    }
+    if (ch === "'" || ch === '"') { quote = ch; flat += ' '; continue }
+    if ('([{'.includes(ch)) depth++
+    if (')]}'.includes(ch)) depth--
+    flat += depth > 0 || ')]}'.includes(ch) ? ' ' : ch
+  }
+  if (/[#,]|\b(and|or|if|else|lambda|not|is|in)\b|===|!==|<|>/.test(flat)) return null
+  const cmp = splitComparison(expr)
+  return cmp && (cmp.op === '==' || cmp.op === '!=') ? cmp : null
+}
+
 function buildPythonHarness(userCode: string, testCode: string): string {
   const lines = testCode.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'))
 
-  const out = [userCode, '']
+  const out = [userCode, '', PY_FMT]
 
   for (const line of lines) {
     if (!line.startsWith('assert ')) {
@@ -46,9 +93,21 @@ function buildPythonHarness(userCode: string, testCode: string): string {
     const escaped = line.replace(/\\/g, '\\\\').replace(/'/g, "\\'")
     // Print immediately (not buffered) so a later preamble line that throws doesn't
     // discard results already earned by assertions that ran before it.
+    const cmp = splitPythonComparison(line.slice('assert '.length))
     out.push(`try:`)
-    out.push(`    ${line}`)
-    out.push(`    print('${OC_PREFIX}PASS|${escaped}')`)
+    if (cmp) {
+      // Each side evaluated once, left first, exactly as `assert left == right` would.
+      out.push(`    __l = (${cmp.left})`)
+      out.push(`    __r = (${cmp.right})`)
+      out.push(`    if not (__l ${cmp.op} __r):`)
+      const msg = cmp.op === '==' ? `'expected ' + __oc_fmt(__r) + ', got ' + __oc_fmt(__l)` : `'expected anything but ' + __oc_fmt(__r)`
+      out.push(`        print('${OC_PREFIX}FAIL|${escaped}|=>' + ${msg})`)
+      out.push(`    else:`)
+      out.push(`        print('${OC_PREFIX}PASS|${escaped}')`)
+    } else {
+      out.push(`    ${line}`)
+      out.push(`    print('${OC_PREFIX}PASS|${escaped}')`)
+    }
     out.push(`except AssertionError:`)
     out.push(`    print('${OC_PREFIX}FAIL|${escaped}')`)
     out.push(`except Exception as __e:`)
@@ -58,10 +117,56 @@ function buildPythonHarness(userCode: string, testCode: string): string {
   return out.join('\n')
 }
 
+// Splits `left === right` (or !==, ==, !=) at the top level of an assertion, so a failed check
+// can say what it got: "expected 'flex', got 'block'" instead of "Assertion failed". Returns
+// null for anything that isn't one plain comparison (&&, ||, ?:, commas, arrows, < and >), which
+// then keeps the old pass/fail message. Each side is still evaluated exactly once, left first.
+export function splitComparison(expr: string): { left: string; op: string; right: string } | null {
+  let depth = 0
+  let quote: string | null = null
+  let found: { at: number; op: string } | null = null
+  for (let i = 0; i < expr.length; i++) {
+    const ch = expr[i]
+    if (quote) {
+      if (ch === '\\') { i++; continue }
+      if (ch === quote) quote = null
+      continue
+    }
+    if (ch === "'" || ch === '"' || ch === '`') { quote = ch; continue }
+    if (ch === '(' || ch === '[' || ch === '{') { depth++; continue }
+    if (ch === ')' || ch === ']' || ch === '}') { depth--; continue }
+    if (depth !== 0) continue
+    const two = expr.slice(i, i + 2)
+    if (two === '&&' || two === '||' || two === '=>' && expr[i - 1] !== '=' && expr[i - 1] !== '!' || ch === '?' || ch === ',') return null
+    const op = expr.startsWith('===', i) ? '===' : expr.startsWith('!==', i) ? '!==' : two === '==' ? '==' : two === '!=' ? '!=' : null
+    if (op) {
+      if (found) return null
+      found = { at: i, op }
+      i += op.length - 1
+    }
+  }
+  if (!found) return null
+  const left = expr.slice(0, found.at).trim()
+  const right = expr.slice(found.at + found.op.length).trim()
+  return left && right ? { left, op: found.op, right } : null
+}
+
+// JavaScript source that formats a value for a failure message (strings quoted, long ones cut).
+const FMT = `function __fmt(v){try{var s=typeof v==='string'?JSON.stringify(v):typeof v==='undefined'?'undefined':typeof v==='function'?'a function':JSON.stringify(v);if(s===undefined)s=String(v);return s.length>120?s.slice(0,117)+'...':s}catch(e){return String(v)}}`
+
+// The statements that set __ok and __detail for one assertion expression.
+function jsAssertion(expr: string, failText: string): string {
+  const cmp = splitComparison(expr)
+  if (!cmp) return `var __ok = !!(${expr}); var __detail = __ok ? undefined : ${JSON.stringify(failText)};`
+  const negated = cmp.op.startsWith('!')
+  return `var __l = (${cmp.left}); var __r = (${cmp.right}); var __ok = __l ${cmp.op} __r; ` +
+    `var __detail = __ok ? undefined : ${negated ? `'expected anything but ' + __fmt(__r)` : `'expected ' + __fmt(__r) + ', got ' + __fmt(__l)`};`
+}
+
 function buildJSHarness(userCode: string, testCode: string): string {
   const lines = testCode.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//'))
 
-  const out = [userCode, '']
+  const out = [userCode, '', FMT]
 
   for (const line of lines) {
     if (!line.startsWith('assert ')) {
@@ -71,8 +176,8 @@ function buildJSHarness(userCode: string, testCode: string): string {
     const expr = stripTrailingLineComment(line.slice('assert '.length))
     const label = JSON.stringify(line)
     out.push(`try {`)
-    out.push(`  const __ok = !!(${expr});`)
-    out.push(`  console.log('${OC_PREFIX}' + JSON.stringify({label:${label},passed:__ok,detail:__ok?undefined:'Assertion failed'}));`)
+    out.push(`  ${jsAssertion(expr, 'Assertion failed')}`)
+    out.push(`  console.log('${OC_PREFIX}' + JSON.stringify({label:${label},passed:__ok,detail:__detail}));`)
     out.push(`} catch(__e) {`)
     out.push(`  console.log('${OC_PREFIX}' + JSON.stringify({label:${label},passed:false,detail:String(__e?.message ?? __e)}));`)
     out.push(`}`)
@@ -221,7 +326,7 @@ function buildKotlinHarness(userCode: string, testCode: string): string {
 // than printing OC_PREFIX-tagged stdout lines.
 function buildInterleavedAssertions(testCode: string): string {
   const lines = testCode.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//'))
-  const out: string[] = []
+  const out: string[] = [FMT]
   for (const line of lines) {
     if (!line.startsWith('assert ')) {
       out.push(line)
@@ -230,8 +335,8 @@ function buildInterleavedAssertions(testCode: string): string {
     const expr = stripTrailingLineComment(line.slice('assert '.length))
     const label = JSON.stringify(line)
     out.push(`try {
-  var __ok = Boolean(${expr});
-  results.push({label:${label},passed:__ok,detail:__ok?undefined:'Expected true'});
+  ${jsAssertion(expr, 'Expected true')}
+  results.push({label:${label},passed:__ok,detail:__detail});
 } catch(e) {
   results.push({label:${label},passed:false,detail:e.message});
 }`)
@@ -263,14 +368,21 @@ export function parseTestResults(output: string[]): TestResult[] {
         } catch {}
         return { label: 'Invalid test result', passed: false, detail: payload }
       }
-      const parts = l.slice(OC_PREFIX.length).split('|')
-      const status = parts[0]
-      const label = parts[1] ?? ''
-      const detail = parts[2]
+      // A failure may end in "|=>what it got", written by the comparison harnesses.
+      const body = l.slice(OC_PREFIX.length)
+      const got = body.lastIndexOf('|=>')
+      const head = got >= 0 ? body.slice(0, got) : body
+      const bar = head.indexOf('|')
+      const status = bar >= 0 ? head.slice(0, bar) : head
+      let label = bar >= 0 ? head.slice(bar + 1) : ''
+      let detail: string | undefined
+      // ERROR lines end in "|message"; a label (source code) may itself contain '|'.
+      if (status === 'ERROR') { const end = label.lastIndexOf('|'); if (end >= 0) { detail = label.slice(end + 1); label = label.slice(0, end) } }
+      else if (label.endsWith('|')) label = label.slice(0, -1)   // some harnesses end FAIL lines with '|'
       return {
         label,
         passed: status === 'PASS',
-        detail: status === 'ERROR' ? `Error: ${detail}` : status === 'FAIL' ? 'Assertion failed' : undefined,
+        detail: status === 'ERROR' ? `Error: ${detail}` : status === 'FAIL' ? (got >= 0 ? body.slice(got + 3) : 'Assertion failed') : undefined,
       }
     })
 }
@@ -341,14 +453,29 @@ export async function gradeChallenge(
   lang: string,
   executor: Executor,
   html = '',
+  graded?: { testKind?: 'page' | 'rows'; solution?: string | null; page?: PageParts },
 ): Promise<TestResult[]> {
   const norm = lang.toLowerCase()
+  if (graded?.testKind === 'page') return runPageTests(code, lang, graded.page ?? { html, css: '', js: '' }, graded.solution ?? '', testCode)
+  if (graded?.testKind === 'rows') return runRowTests(code, testCode, graded.solution ?? '')
   if (norm === 'css') return runCSSTests(code, html, testCode)
   if (norm === 'jsx' || norm === 'react') return runJSXTests(code, testCode, 'react')
   if (norm === 'vue') return runJSXTests(code, testCode, 'vue')
   if (norm === 'sql' || norm === 'sqlite') return runSqlTests(code, testCode, executor)
   if (norm.endsWith('-program')) return runProgramOutputTest(code, testCode, norm.slice(0, -'-program'.length), executor)
+  if (norm === 'typescript' || norm === 'ts') return runTypeScriptTests(code, testCode, lang, executor)
   return runTests(code, testCode, lang, executor)
+}
+
+// TypeScript challenges are graded twice: by the real compiler in strict mode (the code type-checks;
+// each `accepts:` line of the test does and each `rejects:` line does not; typeChecker.ts), then by running the asserts with the types stripped.
+export async function runTypeScriptTests(code: string, testCode: string, lang: string, executor: Executor): Promise<TestResult[]> {
+  const { gradeTypes, splitTypeTests } = await import('./typeChecker')
+  const { rejects, accepts, runtime } = splitTypeTests(testCode)
+  const types = await gradeTypes(code, rejects, accepts)
+    .catch((e: Error) => [{ label: 'Type check', passed: false, detail: e.message }])
+  const run = /^\s*assert /m.test(runtime) ? await runTests(code, runtime, lang, executor) : []
+  return [...types, ...run]
 }
 
 // ── JSX/React/Vue test runner ─────────────────────────────────────────────────

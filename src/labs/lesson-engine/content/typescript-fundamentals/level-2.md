@@ -27,11 +27,18 @@ function findCourse(id: Id): string {
     return `Looking up course by ID: ${id}`;
   }
 }
+console.log(findCourse("python-fundamentals"));
+console.log(findCourse(42));
 ```
 
+```output
+Looking up course by slug: python-fundamentals
+Looking up course by ID: 42
+```
+
+A value outside the union is rejected:
+
 ```text
-findCourse("python-fundamentals")  // → "Looking up course by slug: python-fundamentals"
-findCourse(42)                      // → "Looking up course by ID: 42"
 findCourse(true)
 //         ^^^^
 // Argument of type 'boolean' is not assignable to parameter of type 'Id'.
@@ -68,14 +75,16 @@ function describeCourse(course: Course): string {
     case "archived":  return `Archived: ${course.archivedReason}`;
   }
 }
+console.log(describeCourse({ status: "draft", draftNote: "needs examples" }));
+console.log(describeCourse({ status: "archived", archivedReason: "replaced by v2" }));
 ```
 
-```text
-// TypeScript knows which subtype you have in each case:
-// In case "draft": course is DraftCourse, so course.draftNote exists
-// In case "published": course is PublishedCourse, so course.publishedAt exists
-// If you miss a case, TypeScript reports an exhaustiveness error (with strictness settings)
+```output
+Draft: needs examples
+Archived: replaced by v2
 ```
+
+In each `case`, TypeScript knows which variant `course` is: in `case "draft"` it is a `DraftCourse`, so `course.draftNote` exists. Delete one of the cases and TypeScript reports that the function doesn't return a string on every path, because the return type says it always does.
 
 **CS lens:** The discriminated union is TypeScript's implementation of the **algebraic data type** (ADT) pattern, specifically the **sum type** (one of). Haskell, Rust, and Swift have this built into the language (`enum` in Rust). TypeScript achieves the same thing through unions and a shared discriminant property (`status` in this case). Sum types are the standard model for state machines — every state is a distinct variant, and the compiler enforces that every variant is handled.
 
@@ -107,16 +116,20 @@ const lesson: PublishedLesson = {
   authorId: 1,
   authorName: "Alice",
 };
+console.log(Object.keys(lesson).length);
 ```
 
-```text
-// PublishedLesson has ALL properties from LessonContent, Timestamped, and Authored
-// Missing any one of them is a compile error.
+```output
+6
+```
 
-// Intersection vs Extends:
-// intersection (&) — compose at the type level (no interface declaration)
-// extends — compose at the interface level (creates a new named interface)
-// They produce the same result. Use & when you don't need to name the intermediate type.
+`PublishedLesson` has all the properties of `LessonContent`, `Timestamped` and `Authored`, six in all; leaving any one out is a compile error. `&` and `extends` produce the same shape. Use `&` when you don't need to give the combined type its own interface.
+
+```check
+Which value can a variable of type `{ name: string } & { age: number }` hold?
+- [ ] `{ name: "Ada" }` :: An intersection needs everything from both sides. This one has no `age`.
+- [x] `{ name: "Ada", age: 36 }` :: `&` means all of: the value must have `name` and `age`.
+- [ ] Either `{ name: "Ada" }` or `{ age: 36 }` :: That is a union, `|`. An intersection must satisfy both types at once.
 ```
 
 **SE lens:** Intersection types implement the **mixin pattern** — composing small, single-responsibility interfaces into larger ones. `Timestamped` and `Authored` are reusable behaviours that any entity (lesson, course, comment) might have. Keeping them separate and composing at the type level mirrors the principle of interface segregation: each interface is as small as possible, clients use only what they need.
@@ -135,6 +148,14 @@ Use a union type and handle both cases.
 
 Write a function `formatId` that accepts `id: string | number` and returns `"str:${id}"` if it's a string, or `"num:${id}"` if it's a number.
 
+```hint
+`typeof id === "string"` tells the two cases apart. Inside that `if`, TypeScript treats `id` as a `string`.
+---
+Return in both branches: `` if (typeof id === "string") { return `str:${id}` } ``, then `` return `num:${id}` `` after it.
+---
+Keep the parameter type `string | number`: the grader checks that `formatId(true)` is still rejected.
+```
+
 ```challenge typescript
 function formatId(id: string | number): string {
   // check the type and return the right format
@@ -143,7 +164,43 @@ function formatId(id: string | number): string {
 
 ```test
 assert formatId("abc") === "str:abc"
+rejects: formatId(true)
 assert formatId(42) === "num:42"
 assert formatId("hello") === "str:hello"
 assert formatId(0) === "num:0"
+```
+
+## Challenge: shape_area
+
+`Shape` is a discriminated union: every shape has a `kind` that says which one it is. Write `area(shape: Shape): number`.
+
+- a circle's area is `Math.PI * radius ** 2`
+- a square's area is `side ** 2`
+
+Switch on `shape.kind`. In each case, TypeScript knows which properties exist, so `shape.radius` is allowed only in the circle case.
+
+```hint
+`switch (shape.kind) { case "circle": ... case "square": ... }`
+---
+In `case "circle":` return `Math.PI * shape.radius ** 2`; in `case "square":` return `shape.side ** 2`.
+---
+If TypeScript says the function lacks an ending return statement, a case is missing or doesn't `return`.
+```
+
+```challenge typescript
+type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "square"; side: number };
+
+function area(shape: Shape): number {
+  // TODO: switch on shape.kind
+}
+```
+
+```test
+assert area({ kind: "square", side: 3 }) === 9
+assert Math.round(area({ kind: "circle", radius: 1 }) * 100) === 314
+assert area({ kind: "square", side: 0.5 }) === 0.25
+assert Math.round(area({ kind: "circle", radius: 2 })) === 13
+rejects: area({ kind: "circle", side: 2 })
 ```

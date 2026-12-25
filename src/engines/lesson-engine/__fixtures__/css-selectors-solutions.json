@@ -1,0 +1,14 @@
+{
+  "level-0.md": {
+    "Challenge: combinators": ".card a { color: #3b82f6; }\n.card > p { font-size: 14.4px; }\n.card h2 + p { color: #64748b; }\n.card > ul > li { list-style-type: none; }\n"
+  },
+  "level-2.md": {
+    "Challenge: structure": "li:nth-child(1) { color: #3b82f6; }\nli:nth-last-child(1) { color: #ef4444; }\nli:nth-child(2n) { background: #1e293b; }\nli:nth-child(3) { font-weight: bold; }\n"
+  },
+  "level-4.md": {
+    "Challenge: active_buttons": "button:not([disabled]):not(.ghost) {\n  background-color: #2563eb;\n  color: white;\n}\n"
+  },
+  "level-6.md": {
+    "Challenge: required_marker": "label { display: block; }\nlabel.required::after { content: ' *'; color: rgb(220, 38, 38); }\n"
+  }
+}
