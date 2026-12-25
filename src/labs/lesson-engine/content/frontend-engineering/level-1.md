@@ -88,6 +88,8 @@ document.getElementById('increment').onclick = () => {
 }
 ```
 
+**What this shows:**
+
 ```text
 SHARED STORE RULES:
   → State is READ-ONLY from outside the store
@@ -176,6 +178,20 @@ cartStore.dispatch({ type: 'APPLY_COUPON', code: 'SAVE10' })
 
 **CS lens:** The reducer pattern is the **state machine formalised**: the state is the current state; the action is the input event; the reducer is the transition function. Given any state and any action, the transition function deterministically produces the next state. Because the reducer is a pure function, you can trace every state transition: record every action dispatched, and you can replay them in any order to reproduce any sequence of states. This is how Redux's time-travel debugger works — it replays actions from a log.
 
+```check
+Why must a reducer return a **new** object instead of changing the old one?
+- [x] Code that decides whether to re-render compares references: `prev === next`. A mutated object looks unchanged :: Immutable updates make "did anything change?" a single comparison.
+- [ ] JavaScript objects can't be changed :: They can; that's the problem.
+- [ ] New objects are faster to create :: Copying costs something; it's paid for by cheap change detection.
+```
+
+```check
+A dropdown's open/closed flag is used only by that dropdown. Where should it live?
+- [ ] In the global store, so everything is in one place :: Global state for local concerns adds noise and coupling.
+- [x] In the component's local state :: Lift state up only when more than one component needs it.
+- [ ] In `localStorage` :: It doesn't need to survive a reload.
+```
+
 ## Derived state and selectors
 
 Computing values from state should be done in selectors — pure functions that derive computed values from state.
@@ -207,6 +223,8 @@ store.subscribe((state) => {
 })
 ```
 
+**What this shows:**
+
 ```text
 SELECTORS SOLVE:
   → Computed values are not duplicated in state (total is not stored; it is derived)
@@ -231,51 +249,224 @@ SELECTORS SOLVE:
 
 ## Challenge: reducer_store
 
-Implement a todo list with a reducer-based store.
+Write `createTodoReducer()`, returning a reducer `(state, action) => newState` that never changes the state it's given. With `state` undefined it starts from `{ todos: [], nextId: 1, filter: 'all' }`.
 
-```challenge
+- `ADD_TODO` `{ text }`: adds `{ id: nextId, text, done: false }` with the text trimmed, and increments `nextId`. Empty text (after trimming) changes nothing.
+- `TOGGLE_TODO` and `DELETE_TODO` `{ id }`: toggle or remove that todo. Todos you didn't change keep their **same object**.
+- `SET_FILTER` `{ filter }`: `'all'`, `'active'` or `'done'`; anything else changes nothing.
+
+"Changes nothing" means returning the **same state object**, so the app can skip re-rendering. An unknown action, an unknown id or setting the filter it already has all return the same object.
+
+Also write `selectVisibleTodos(state)` for the current filter.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`switch (action.type)` with a `case` per action and `default: return state`. A default parameter, `state = INITIAL`, handles the start.
+---
+Toggle with `map`, returning the same todo object for every id that doesn't match. Check the id exists first (`some`), and return `state` if it doesn't.
+---
+`ADD_TODO`: `{ ...state, todos: [...state.todos, newTodo], nextId: state.nextId + 1 }`.
+```
+
+```challenge javascript
 function createTodoReducer() {
-  // Returns a reducer function: (state, action) → newState
-  // Initial state: { todos: [], nextId: 1, filter: 'all' }
-  //
-  // Actions:
-  //   { type: 'ADD_TODO', text: string }
-  //     → adds { id, text, done: false } to todos, increments nextId
-  //   { type: 'TOGGLE_TODO', id: number }
-  //     → toggles the done state of the todo with the given id
-  //   { type: 'DELETE_TODO', id: number }
-  //     → removes the todo with the given id
-  //   { type: 'SET_FILTER', filter: 'all' | 'active' | 'done' }
-  //     → sets the filter
-  //   Unknown actions → return state unchanged
+  // return (state, action) => newState
 }
 
 function selectVisibleTodos(state) {
-  // Returns todos based on state.filter:
-  //   'all':    all todos
-  //   'active': todos where done === false
-  //   'done':   todos where done === true
+  // todos for state.filter
 }
 ```
 
 ```test
 const reducer = createTodoReducer()
-let state = { todos: [], nextId: 1, filter: 'all' }
-
-state = reducer(state, { type: 'ADD_TODO', text: 'Buy milk' })
-assert state.todos.length === 1 && state.todos[0].done === false && state.nextId === 2
-
-state = reducer(state, { type: 'ADD_TODO', text: 'Read book' })
-state = reducer(state, { type: 'TOGGLE_TODO', id: 1 })
-assert state.todos[0].done === true
-
+const empty = reducer(undefined, { type: '@@INIT' })
+let state = reducer(empty, { type: 'ADD_TODO', text: '  Buy milk ' })
+assert empty.todos.length === 0 && state.todos[0].text === 'Buy milk' && state.todos[0].id === 1 && state.nextId === 2
+const before = reducer(state, { type: 'ADD_TODO', text: 'Read book' })
+state = reducer(before, { type: 'TOGGLE_TODO', id: 1 })
+assert state.todos[0].done === true && before.todos[0].done === false && state.todos[1] === before.todos[1]
+assert reducer(state, { type: 'ADD_TODO', text: '   ' }) === state && reducer(state, { type: 'TOGGLE_TODO', id: 99 }) === state && reducer(state, { type: 'DELETE_TODO', id: 99 }) === state
 state = reducer(state, { type: 'SET_FILTER', filter: 'active' })
-const visible = selectVisibleTodos(state)
-assert visible.length === 1 && visible[0].text === 'Read book'
+assert selectVisibleTodos(state).map((t) => t.text).join() === 'Read book' && reducer(state, { type: 'SET_FILTER', filter: 'bogus' }) === state && reducer(state, { type: 'SET_FILTER', filter: 'active' }) === state
+const deleted = reducer(state, { type: 'DELETE_TODO', id: 2 })
+assert deleted.todos.length === 1 && state.todos.length === 2 && reducer(deleted, { type: 'UNKNOWN' }) === deleted
+assert selectVisibleTodos(reducer(deleted, { type: 'SET_FILTER', filter: 'done' })).length === 1
+```
 
-state = reducer(state, { type: 'DELETE_TODO', id: 2 })
-assert state.todos.length === 1
+```solution
+const INITIAL_TODOS = { todos: [], nextId: 1, filter: 'all' }
+const FILTERS = ['all', 'active', 'done']
 
-// Unknown action → unchanged, same reference
-assert reducer(state, { type: 'UNKNOWN' }) === state
+function createTodoReducer() {
+  return function reducer(state = INITIAL_TODOS, action) {
+    const exists = (id) => state.todos.some((todo) => todo.id === id)
+    switch (action.type) {
+      case 'ADD_TODO': {
+        const text = (action.text ?? '').trim()
+        if (!text) return state
+        const todo = { id: state.nextId, text, done: false }
+        return { ...state, todos: [...state.todos, todo], nextId: state.nextId + 1 }
+      }
+      case 'TOGGLE_TODO':
+        if (!exists(action.id)) return state
+        return {
+          ...state,
+          todos: state.todos.map((todo) => (todo.id === action.id ? { ...todo, done: !todo.done } : todo)),
+        }
+      case 'DELETE_TODO':
+        if (!exists(action.id)) return state
+        return { ...state, todos: state.todos.filter((todo) => todo.id !== action.id) }
+      case 'SET_FILTER':
+        if (!FILTERS.includes(action.filter) || action.filter === state.filter) return state
+        return { ...state, filter: action.filter }
+      default:
+        return state
+    }
+  }
+}
+
+function selectVisibleTodos(state) {
+  if (state.filter === 'active') return state.todos.filter((todo) => !todo.done)
+  if (state.filter === 'done') return state.todos.filter((todo) => todo.done)
+  return state.todos
+}
+```
+
+## Challenge: create_store
+
+Write the store that holds a reducer's state: `createStore(reducer, initialState)`.
+
+- If `initialState` is undefined, start from `reducer(undefined, { type: '@@INIT' })`.
+- `getState()`.
+- `dispatch(action)`: runs the reducer and returns the action. Listeners are called only if the state **actually changed** (a new object), so a no-op action costs no re-render.
+- `subscribe(listener)`: returns an unsubscribe function.
+- A reducer that calls `dispatch` while running gets `Error('Reducers may not dispatch')`. Reducers must be pure; the error makes a broken one fail loudly. After that error the store must still work.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep `state`, a `Set` of listeners and a `dispatching` flag.
+---
+In `dispatch`: throw if `dispatching`; otherwise set it, run the reducer inside `try`, and clear it in `finally`, so a thrown error can't leave the store stuck.
+---
+`if (next !== state) { state = next; [...listeners].forEach((listener) => listener()) }`. Copying the set first means a listener that unsubscribes during the loop doesn't disturb it.
+```
+
+```challenge javascript
+function createStore(reducer, initialState) {
+  // getState, dispatch, subscribe
+}
+```
+
+```test
+const counter = (state = { count: 0 }, action) => (action.type === 'inc' ? { count: state.count + (action.by ?? 1) } : state)
+const store = createStore(counter)
+let calls = 0
+const unsubscribe = store.subscribe(() => calls++)
+assert store.getState().count === 0 && store.dispatch({ type: 'inc', by: 2 }).type === 'inc' && store.getState().count === 2 && calls === 1
+store.dispatch({ type: 'nothing' })
+assert calls === 1
+unsubscribe(); store.dispatch({ type: 'inc' })
+assert calls === 1 && store.getState().count === 3 && createStore(counter, { count: 10 }).getState().count === 10
+let nested = null
+let message = ''
+nested = createStore((state = 0, action) => { if (action.type === 'go') nested.dispatch({ type: 'again' }); return state + 1 })
+try { nested.dispatch({ type: 'go' }) } catch (error) { message = error.message }
+assert message === 'Reducers may not dispatch' && nested.getState() === 1
+nested.dispatch({ type: 'ok' })
+assert nested.getState() === 2
+```
+
+```solution
+function createStore(reducer, initialState) {
+  let state = initialState === undefined ? reducer(undefined, { type: '@@INIT' }) : initialState
+  let dispatching = false
+  const listeners = new Set()
+
+  return {
+    getState: () => state,
+    dispatch(action) {
+      if (dispatching) throw new Error('Reducers may not dispatch')
+      let next
+      try {
+        dispatching = true
+        next = reducer(state, action)
+      } finally {
+        dispatching = false
+      }
+      if (next !== state) {
+        state = next
+        ;[...listeners].forEach((listener) => listener())
+      }
+      return action
+    },
+    subscribe(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+  }
+}
+```
+
+## Challenge: memo_selector
+
+A selector that filters or totals runs on every render. Write `createSelector(inputs, compute)`, which skips the work when nothing it depends on has changed:
+
+- `inputs` is an array of functions, each picking one piece of state (`(state) => state.todos`).
+- The selector runs every input, and calls `compute(...inputValues)` only if some input value differs (by `===`) from the last call's. Otherwise it returns the **same** result object as last time, so a component given it can skip re-rendering too.
+- `selector.recomputations()` says how many times `compute` has run.
+
+This is why reducers must keep unchanged data as the same objects: the selector's cheap `===` check depends on it.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Remember `lastArgs` and `lastResult` in the closure.
+---
+`const args = inputs.map((input) => input(state))`, then `lastArgs && args.every((arg, i) => arg === lastArgs[i])` means nothing changed.
+---
+Count each call to `compute` in a variable that `selector.recomputations` returns.
+```
+
+```challenge javascript
+function createSelector(inputs, compute) {
+  // recompute only when an input value changes
+}
+```
+
+```test
+const selectVisible = createSelector([(s) => s.todos, (s) => s.filter], (todos, filter) => todos.filter((t) => filter === 'all' || (filter === 'done') === t.done))
+const todos = [{ text: 'a', done: true }, { text: 'b', done: false }]
+const state = { todos, filter: 'done', theme: 'dark' }
+const first = selectVisible(state)
+assert first.length === 1 && selectVisible({ ...state, theme: 'light' }) === first && selectVisible.recomputations() === 1
+const second = selectVisible({ ...state, filter: 'all' })
+assert second.length === 2 && selectVisible.recomputations() === 2
+assert selectVisible({ ...state, filter: 'all', todos: [...todos] }) !== second && selectVisible.recomputations() === 3
+const total = createSelector([(s) => s.items], (items) => items.reduce((sum, item) => sum + item.price, 0))
+const items = [{ price: 2 }, { price: 3 }]
+assert total({ items }) === 5 && total({ items }) === 5 && total.recomputations() === 1 && total({ items: [] }) === 0 && total.recomputations() === 2
+```
+
+```solution
+function createSelector(inputs, compute) {
+  let lastArgs = null
+  let lastResult
+  let recomputations = 0
+
+  function selector(state) {
+    const args = inputs.map((input) => input(state))
+    const unchanged = lastArgs !== null && args.every((arg, i) => arg === lastArgs[i])
+    if (unchanged) return lastResult
+    lastArgs = args
+    recomputations++
+    lastResult = compute(...args)
+    return lastResult
+  }
+
+  selector.recomputations = () => recomputations
+  return selector
+}
 ```
