@@ -50,6 +50,8 @@ function calculateShipping(order, carrier) {
 // CARRIERS['dhl'] = (order) => order.weightKg * 4.00 + 4.00
 ```
 
+**What this shows:**
+
 ```text
 CARRIERS is a registry: a map of names to implementations.
 Extending the system is adding an entry to the registry.
@@ -96,6 +98,8 @@ const slackNotifier = (user, message) => sendSlackDM(user.slackId, message)
 // sendNotification never changes.
 ```
 
+**What this shows:**
+
 ```text
 The composed version does not know what a "notification" is.
 It knows: "a notifier is a function that takes a user and a message."
@@ -103,6 +107,20 @@ Any function with that signature can be a notifier.
 
 The extension path: write the new function, pass it to sendNotification.
 No modification of existing code required.
+```
+
+```check
+Why can a new rule be added to `VALIDATORS` without editing `validate()`?
+- [x] `validate()` looks the rule up by name, so it works with any rule in the table: open for extension, closed for modification :: New behaviour is new data, not changed code.
+- [ ] Because JavaScript objects are dynamic :: That makes it possible; the design is what makes it safe.
+- [ ] It can't; `validate()` must change :: It doesn't: try it in the challenge.
+```
+
+```check
+You need logging around an existing function that other code calls. Which approach changes nothing that already works?
+- [ ] Add `console.log` lines inside the function :: That modifies tested code.
+- [x] Wrap it: a new function that logs and calls the original, used where logging is wanted :: Composition adds behaviour around code without touching it.
+- [ ] Copy the function and edit the copy :: Two copies drift apart.
 ```
 
 ## What to extend vs what to replace
@@ -141,6 +159,14 @@ consider redesign. If you find yourself adding naturally, extend.
 
 Extend this validation system to support a new `minLength` rule, without modifying `validate()` itself.
 
+```hint
+`validate()` already looks rules up by name in `VALIDATORS`: you only add an entry.
+---
+`minLength: (value, minLen) => …`, the mirror of `maxLength`.
+---
+`typeof value === 'string' && value.length >= minLen`.
+```
+
 ```challenge
 const VALIDATORS = {
   required: (value, _param) => value !== null && value !== undefined && value !== '',
@@ -170,4 +196,56 @@ const r4 = validate('', [{ type: 'required' }])
 assert r4.valid === false && r4.rule === 'required'
 const r5 = validate('exact', [{ type: 'minLength', param: 5 }, { type: 'maxLength', param: 5 }])
 assert r5.valid === true
+```
+
+## Challenge: add_by_wrapping
+
+Add caching to slow functions **without editing them**, by wrapping. `withCache(fn)` returns a function that:
+
+- calls `fn` with the same arguments and returns its result;
+- remembers results by their arguments (use `JSON.stringify(args)` as the key), so the same arguments call `fn` only once;
+- does **not** remember failures: if `fn` throws, the error reaches the caller and the next call tries again;
+- has a `clear()` method that forgets everything.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep a `Map` in the closure; the wrapper is `(...args) => { … }`.
+---
+`if (cache.has(key)) return cache.get(key)`; otherwise call `fn(...args)` first and store only if it returned.
+---
+Functions are objects: `wrapped.clear = () => cache.clear()`.
+```
+
+```challenge javascript
+function withCache(fn) {
+  return fn
+}
+```
+
+```test
+let calls = 0; const slowSquare = n => { calls++; return n * n }; const fast = withCache(slowSquare)
+assert fast(4) === 16 && fast(4) === 16 && calls === 1 && fast(5) === 25 && calls === 2
+let tries = 0; const flaky = withCache(x => { tries++; if (tries === 1) throw new Error('first fails'); return x })
+let error = ''; try { flaky(1) } catch (e) { error = e.message }
+assert error === 'first fails' && flaky(1) === 1 && flaky(1) === 1 && tries === 2
+const add = withCache((a, b) => { calls++; return a + b }); calls = 0
+assert add(1, 2) === 3 && add(2, 1) === 3 && add(1, 2) === 3 && calls === 2 && add(1, 5) === 6 && calls === 3
+fast.clear(); calls = 0
+assert fast(4) === 16 && calls === 1
+```
+
+```solution
+function withCache(fn) {
+  const cache = new Map()
+  const wrapped = (...args) => {
+    const key = JSON.stringify(args)
+    if (cache.has(key)) return cache.get(key)
+    const result = fn(...args)
+    cache.set(key, result)
+    return result
+  }
+  wrapped.clear = () => cache.clear()
+  return wrapped
+}
 ```

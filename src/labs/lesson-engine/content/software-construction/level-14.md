@@ -100,6 +100,8 @@ class OrderService {
 }
 ```
 
+**What this shows:**
+
 ```text
 What can change without touching validateOrder():
   Switch from PostgreSQL to MongoDB → new orderRepo, same validateOrder
@@ -116,6 +118,20 @@ These are kept separate so that technology changes cannot accidentally modify bu
 ```
 
 **CS lens:** The separation of stable core from variable shell is a manifestation of the **principle of least astonishment** applied at the architecture level: changing the database should not surprise the team by also requiring changes to the business logic. The core cannot know about the shell; the shell depends on the core. This directed dependency graph — shell → core — is the dependency inversion principle in architectural form. It is also what makes the core independently testable: it has no dependencies on the shell at all.
+
+```check
+The report must now also be sent as CSV. With computation separated from formatting, what changes?
+- [x] One new function, `formatAsCSV`; `computeReport` and the text format are untouched :: The axis of change (output format) has its own place.
+- [ ] `computeReport` gets a `format` parameter :: That mixes the two concerns again.
+- [ ] Everything :: Only if the concerns were still mixed.
+```
+
+```check
+Which parts of a system should be the most stable?
+- [ ] The parts that touch the outside world (UI, file formats, vendors) :: Those change most often.
+- [x] The core rules everything else depends on; the volatile edges depend on the core, not the other way round :: Stable core, variable shell.
+- [ ] Whatever was written first :: Age isn't stability.
+```
 
 ## Accepting that requirements will change
 
@@ -152,6 +168,14 @@ Every answer is a design decision.
 
 Refactor this fixed-format report generator to separate computation from formatting, so that a new format (CSV) can be added without modifying `computeReport()`.
 
+```hint
+`computeReport` returns data: `{ orders: [{ id, total }], totalOrders }`.
+---
+`formatAsText` rebuilds exactly the lines `generateReport` makes, from that data.
+---
+CSV: the header `orderId,total`, then one line per order, the id and `total.toFixed(2)` joined by a comma; join the lines with `'\n'`.
+```
+
 ```challenge
 // CURRENT: computation and formatting are mixed
 function generateReport(orders) {
@@ -186,9 +210,59 @@ const orders = [
 const report = computeReport(orders)
 assert report.orders.length === 2 && report.totalOrders === 2
 assert Math.abs(report.orders[0].total - 25) < 0.01 && Math.abs(report.orders[1].total - 100) < 0.01
-const text = formatAsText(report)
-assert text.includes('A1') && text.includes('25.00') && text.includes('B2')
-const csv = formatAsCSV(report)
-assert csv.includes('orderId') && csv.includes('total')
-assert csv.includes('A1') && csv.includes('B2')
+assert formatAsText(report) === generateReport(orders)
+assert formatAsCSV(report) === 'orderId,total\nA1,25.00\nB2,100.00'
+assert formatAsText(computeReport([])) === '=== ORDERS REPORT ===\nTotal orders: 0' && formatAsCSV(computeReport([])) === 'orderId,total'
+```
+
+## Challenge: pluggable_pricing
+
+Prices get new rules every few months. Make adding one a matter of adding a function, not editing the engine. `createPricing(rules)` returns `{ price(item, context) }`:
+
+- each rule is a function `(price, item, context) => newPrice`;
+- `price` starts from `item.basePrice`, runs the rules in order, each getting the previous result, and returns the final price rounded to cents, never below 0;
+- the engine knows nothing about any particular rule.
+
+Then write two rules as values: `memberDiscount` (10% off when `context.member` is true) and `bulkDiscount` (5 off when `item.qty` is at least 10).
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`rules.reduce((price, rule) => rule(price, item, context), item.basePrice)`.
+---
+Clamp and round at the end: `Math.max(0, Math.round(p * 100) / 100)`.
+---
+`const memberDiscount = (price, item, context) => context.member ? price * 0.9 : price`.
+```
+
+```challenge javascript
+function createPricing(rules) {
+  return { price(item, context) { return item.basePrice } }
+}
+
+const memberDiscount = (price, item, context) => price
+const bulkDiscount = (price, item, context) => price
+```
+
+```test
+const pricing = createPricing([memberDiscount, bulkDiscount])
+assert pricing.price({ basePrice: 100, qty: 1 }, { member: false }) === 100 && pricing.price({ basePrice: 100, qty: 1 }, { member: true }) === 90
+assert pricing.price({ basePrice: 100, qty: 10 }, { member: true }) === 85 && createPricing([bulkDiscount, memberDiscount]).price({ basePrice: 100, qty: 10 }, { member: true }) === 85.5
+assert createPricing([bulkDiscount]).price({ basePrice: 3, qty: 12 }, {}) === 0 && createPricing([]).price({ basePrice: 19.999, qty: 1 }, {}) === 20
+const seen = []; createPricing([(p, item, ctx) => { seen.push([p, item.id, ctx.when]); return p * 2 }, p => p + 1]).price({ id: 'x', basePrice: 4, qty: 1 }, { when: 'now' })
+assert JSON.stringify(seen) === '[[4,"x","now"]]' && createPricing([p => p * 2, p => p + 1]).price({ basePrice: 4, qty: 1 }, {}) === 9
+```
+
+```solution
+function createPricing(rules) {
+  return {
+    price(item, context) {
+      const final = rules.reduce((price, rule) => rule(price, item, context), item.basePrice)
+      return Math.max(0, Math.round(final * 100) / 100)
+    },
+  }
+}
+
+const memberDiscount = (price, item, context) => (context.member ? price * 0.9 : price)
+const bulkDiscount = (price, item, context) => (item.qty >= 10 ? price - 5 : price)
 ```

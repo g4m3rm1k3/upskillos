@@ -36,6 +36,20 @@ Each sub-problem has one clear owner, one clear contract, and one clear reason t
 
 The test of a decomposition: can you explain what each piece does in one sentence without using the word "and"? If a piece requires "and", it contains at least two responsibilities and should be split further.
 
+```check
+How do you know a problem has been decomposed far enough?
+- [x] Each piece can be described in one sentence without "and", and can be written and tested on its own :: When a piece still does two things, split it again.
+- [ ] When every function is under five lines :: Length is a symptom; one job per piece is the goal.
+- [ ] When there are at least ten functions :: The count follows from the problem, not a target.
+```
+
+```check
+You decompose a search into normalise → match → rank → take the top N. Which is the main benefit?
+- [ ] It runs faster :: Splitting rarely changes speed.
+- [x] Each step can be tested alone, and one can change (a new ranking rule) without touching the others :: The coordinating function shows the whole flow in four lines.
+- [ ] Nobody needs to read the code :: Small named steps make code easier to read, not unnecessary to read.
+```
+
 ## Top-down vs bottom-up
 
 There are two approaches to decomposition. Both are valid. They are tools, not rules.
@@ -96,17 +110,12 @@ console.log(validateInput('not-an-email', 'short'))
 // independently, because each was built and verified in isolation first
 ```
 
-```text
-Running validateInput('user@example.com', 'hunter2'):
-  isValidEmail('user@example.com') → true   (has '@' and '.')
-  isStrongPassword('hunter2')      → false  ('hunter2' is 7 chars, needs 8)
-  result: { emailValid: true, passwordValid: false }
-
-Running validateInput('notanemail', 'correcthorsebatterystaple'):
-  isValidEmail('notanemail')                → false (no '@')
-  isStrongPassword('correcthorsebatterystaple') → true
-  result: { emailValid: false, passwordValid: true }
+```output
+{ emailValid: true, passwordValid: true }
+{ emailValid: false, passwordValid: false }
 ```
+
+Each check can also fail on its own: `validateInput('alice@example.com', 'hunter2')` gives `{ emailValid: true, passwordValid: false }`, because `'hunter2'` has 7 characters and the rule needs 8.
 
 **CS lens:** Decomposition is the computational equivalent of **divide and conquer** — the algorithmic strategy where a problem is split into sub-problems of the same form, each solved independently, and the solutions combined. Merge sort is the canonical example: split the array in two, sort each half (recursively), merge the results. Software decomposition applies the same principle to structure rather than algorithms: divide the responsibility, solve each piece, compose the results. The guarantee both strategies rely on is the same — that the sub-problems are independent enough that solving one does not invalidate the solution to another.
 
@@ -122,42 +131,106 @@ Running validateInput('notanemail', 'correcthorsebatterystaple'):
 
 ## Challenge: decompose_search
 
-Decompose a search feature into its distinct sub-problems.
+Build the search feature as the decomposition it describes: four small functions and one that coordinates them.
 
-A search feature does the following: the user types a query, the system cleans and normalises it, searches a list of items, ranks the results by relevance, and returns the top five.
+- `normaliseQuery(raw)`: trim, lower-case, and collapse runs of spaces into one.
+- `findMatches(query, items)`: the items (strings) that contain **every** word of the query, compared in lower case.
+- `rankResults(query, matches)`: sorted so that items **starting with** the query's first word come first; ties keep their original order.
+- `topN(results, n)`: the first `n`.
+- `search(raw, items)`: normalise, match, rank, then the top **5**.
 
-```challenge
-// Name each sub-problem as a function signature.
-// Each function should do exactly one thing.
-// Use descriptive parameter names.
-const searchDecomposition = {
-  // The function that cleans/normalises raw user input:
-  step1: '',  // e.g. "normaliseQuery(rawInput)"
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-  // The function that searches items for matches:
-  step2: '',
+```hint
+`raw.trim().toLowerCase().replace(/\s+/g, ' ')`.
+---
+`query.split(' ').every(word => item.toLowerCase().includes(word))`.
+---
+`Array.prototype.sort` is stable: sort by `(starts(b) ? 1 : 0) - (starts(a) ? 1 : 0)` and equal items keep their order.
+```
 
-  // The function that ranks results by relevance:
-  step3: '',
+```challenge javascript
+function normaliseQuery(raw) {}
+function findMatches(query, items) {}
+function rankResults(query, matches) {}
+function topN(results, n) {}
+function search(raw, items) {}
+```
 
-  // The function that limits results to the top N:
-  step4: '',
+```test
+assert normaliseQuery('  Red   Shoes ') === 'red shoes'
+assert JSON.stringify(findMatches('red shoe', ['Red Shoes', 'Blue shoes', 'shoe, red', 'Red hat'])) === '["Red Shoes","shoe, red"]'
+assert JSON.stringify(rankResults('shoe', ['red shoe', 'Shoe rack', 'blue shoe', 'shoelace'])) === '["Shoe rack","shoelace","red shoe","blue shoe"]'
+assert JSON.stringify(topN([1, 2, 3], 2)) === '[1,2]' && JSON.stringify(topN([1], 5)) === '[1]'
+const items = ['lamp', 'desk lamp', 'Lamp shade', 'floor lamp', 'lamp oil', 'lampshade', 'reading lamp', 'chair']
+assert JSON.stringify(search('  LAMP ', items)) === '["lamp","Lamp shade","lamp oil","lampshade","desk lamp"]'
+```
 
-  // The function that orchestrates all of the above:
-  step5: '',
+```solution
+function normaliseQuery(raw) {
+  return raw.trim().toLowerCase().replace(/\s+/g, ' ')
+}
+function findMatches(query, items) {
+  const words = query.split(' ')
+  return items.filter(item => words.every(word => item.toLowerCase().includes(word)))
+}
+function rankResults(query, matches) {
+  const first = query.split(' ')[0]
+  const starts = item => item.toLowerCase().startsWith(first) ? 1 : 0
+  return [...matches].sort((a, b) => starts(b) - starts(a))
+}
+function topN(results, n) {
+  return results.slice(0, n)
+}
+function search(raw, items) {
+  const query = normaliseQuery(raw)
+  return topN(rankResults(query, findMatches(query, items)), 5)
+}
+```
+
+## Challenge: decompose_word_report
+
+Decompose "the most common words in a text" yourself. The tests only call `topWords(text, n)`, but write it as small steps (for example: split into words, count them, sort the counts).
+
+- Words are runs of letters and apostrophes, compared in lower case (`Don't` and `don't` are the same word).
+- Return the `n` most common as `[word, count]` pairs, most common first; equal counts in alphabetical order.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Words: `text.toLowerCase().match(/[a-z']+/g) ?? []`.
+---
+Count with a `Map`: `counts.set(word, (counts.get(word) ?? 0) + 1)`.
+---
+Sort `[...counts]` by count descending, then `a[0].localeCompare(b[0])`; slice to `n`.
+```
+
+```challenge javascript
+function topWords(text, n) {
+  return []
 }
 ```
 
 ```test
-assert searchDecomposition.step1 !== '' && searchDecomposition.step2 !== '' && searchDecomposition.step3 !== '' && searchDecomposition.step4 !== '' && searchDecomposition.step5 !== ''
-const s1 = searchDecomposition.step1.toLowerCase()
-assert s1.includes('normalise') || s1.includes('normalize') || s1.includes('clean') || s1.includes('sanitise') || s1.includes('sanitize') || s1.includes('parse')
-const s2 = searchDecomposition.step2.toLowerCase()
-assert s2.includes('search') || s2.includes('find') || s2.includes('match') || s2.includes('filter')
-const s3 = searchDecomposition.step3.toLowerCase()
-assert s3.includes('rank') || s3.includes('sort') || s3.includes('score') || s3.includes('order')
-const s4 = searchDecomposition.step4.toLowerCase()
-assert s4.includes('top') || s4.includes('limit') || s4.includes('slice') || s4.includes('first') || s4.includes('take')
-const s5 = searchDecomposition.step5.toLowerCase()
-assert s5.includes('search') || s5.includes('run') || s5.includes('execute') || s5.includes('perform')
+assert JSON.stringify(topWords('the cat and the hat', 1)) === '[["the",2]]'
+assert JSON.stringify(topWords('b a c a b a', 3)) === '[["a",3],["b",2],["c",1]]'
+assert JSON.stringify(topWords("Don't stop. don't STOP now!", 2)) === '[["don\'t",2],["stop",2]]'
+assert JSON.stringify(topWords('zeta alpha mid', 2)) === '[["alpha",1],["mid",1]]' && JSON.stringify(topWords('', 3)) === '[]'
+assert JSON.stringify(topWords('One, two; two... THREE three three', 5)) === '[["three",3],["two",2],["one",1]]'
+```
+
+```solution
+function words(text) {
+  return text.toLowerCase().match(/[a-z']+/g) ?? []
+}
+function countWords(list) {
+  const counts = new Map()
+  for (const word of list) counts.set(word, (counts.get(word) ?? 0) + 1)
+  return counts
+}
+function topWords(text, n) {
+  return [...countWords(words(text))]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, n)
+}
 ```

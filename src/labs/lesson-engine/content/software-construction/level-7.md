@@ -70,6 +70,8 @@ filterState.setMaxPrice(500)
 const current = filterState.getFilters()   // { category: 'electronics', maxPrice: 500, inStock: false }
 ```
 
+**What this shows:**
+
 ```text
 What changed:
   filters is now private to createFilterState(). Only three functions can touch it.
@@ -82,6 +84,20 @@ whether in an object, a module, or a closure.
 ```
 
 **CS lens:** The discipline of minimising mutable shared state is the practical application of the **principle of least privilege** applied to data: each piece of code should have access to only the state it genuinely needs to do its job. In functional programming, this is taken to the extreme — no mutable state at all. In practice, the goal is not zero state but **localised state**: state that is owned by exactly one module, modified through exactly one interface, and visible to exactly the code that needs it.
+
+```check
+Two variables, `isLoading` and `hasError`, track a request. What is the trouble?
+- [x] Four combinations exist, including `isLoading && hasError`, which should be impossible :: One `status` value (`'idle' | 'loading' | 'error' | 'done'`) makes impossible states impossible to write.
+- [ ] Booleans are slow :: Speed isn't the issue; invalid combinations are.
+- [ ] Nothing :: The impossible combination will eventually happen through a bug.
+```
+
+```check
+Where should a piece of state live?
+- [ ] In a global variable, so everything can reach it :: Everything can then change it too, and bugs can come from anywhere.
+- [x] In the smallest scope that needs it, changed only through a few named functions :: Fewer places that can change it means fewer places to look when it is wrong.
+- [ ] Copied into every module that reads it :: Copies drift apart.
+```
 
 ## State machines — when transitions matter
 
@@ -119,6 +135,8 @@ function transition(currentState, nextState, action) {
 }
 ```
 
+**What this shows:**
+
 ```text
 Using the state machine:
   status = transition('pending', 'confirmed', () => sendConfirmationEmail(order))
@@ -149,6 +167,14 @@ After:  invalid transitions throw immediately at the point of the mistake.
 
 Implement a state machine for a support ticket system. Tickets move through: `open` → `in_progress` → `resolved` → `closed`. A ticket can also be `cancelled` from `open` or `in_progress`. No other transitions are valid.
 
+```hint
+List each state's allowed next states: `open: ['in_progress', 'cancelled']`.
+---
+`closed` and `cancelled` are final: empty lists.
+---
+`if (!TICKET_TRANSITIONS[currentState]?.includes(nextState)) throw new Error(...)`.
+```
+
 ```challenge
 const TICKET_TRANSITIONS = {
   // fill in the allowed transitions for each state
@@ -168,4 +194,62 @@ assert transitionTicket('open', 'cancelled') === 'cancelled'
 assert transitionTicket('in_progress', 'cancelled') === 'cancelled'
 let threw = false; try { transitionTicket('resolved', 'open') } catch { threw = true }
 assert threw
+```
+
+## Challenge: tiny_store
+
+Centralise state the way many apps do: `createStore(reducer, initialState)` returns:
+
+- `getState()`: the current state;
+- `dispatch(action)`: replaces the state with `reducer(state, action)`, then calls every subscriber with **no** arguments;
+- `subscribe(listener)`: adds a listener and returns a function that removes it.
+
+The reducer is pure: it returns a new state. If it throws, the state must stay as it was and no listener runs.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep `state` and a `Set` of listeners in the closure.
+---
+`dispatch`: compute `const next = reducer(state, action)` first; only then assign and notify.
+---
+`subscribe` returns `() => listeners.delete(listener)`.
+```
+
+```challenge javascript
+function createStore(reducer, initialState) {
+  return {}
+}
+```
+
+```test
+const counter = (state, action) => { if (action.type === 'add') return { count: state.count + action.by }; if (action.type === 'bad') throw new Error('bad'); return state }
+const store = createStore(counter, { count: 0 }); let heard = 0; const stop = store.subscribe(() => heard++)
+store.dispatch({ type: 'add', by: 2 }); store.dispatch({ type: 'add', by: 3 })
+assert store.getState().count === 5 && heard === 2
+stop(); store.dispatch({ type: 'add', by: 1 })
+assert store.getState().count === 6 && heard === 2
+let failed = false, other = 0; store.subscribe(() => other++); try { store.dispatch({ type: 'bad' }) } catch (e) { failed = true }
+assert failed && store.getState().count === 6 && other === 0
+const second = createStore(counter, { count: 1 }); let a = 0, b = 0; second.subscribe(() => a++); second.subscribe(() => b++); second.dispatch({ type: 'add', by: 1 })
+assert a === 1 && b === 1 && second.getState().count === 2 && store.getState().count === 6
+```
+
+```solution
+function createStore(reducer, initialState) {
+  let state = initialState
+  const listeners = new Set()
+  return {
+    getState() { return state },
+    dispatch(action) {
+      const next = reducer(state, action)
+      state = next
+      for (const listener of listeners) listener()
+    },
+    subscribe(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+  }
+}
 ```

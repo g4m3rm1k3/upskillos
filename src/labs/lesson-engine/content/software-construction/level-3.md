@@ -52,6 +52,8 @@ average([1, 2, 3])    // → 2
 boundedBy(5, 0, 10)   // ReferenceError: boundedBy is not defined
 ```
 
+**What this shows:**
+
 ```text
 The module has:
   PUBLIC API:   clamp(), average()
@@ -97,6 +99,8 @@ export function removeUser(id) {
 }
 ```
 
+**What this shows:**
+
 ```text
 Public API of user-store.js:
   addUser(id, name, email)  → undefined (throws if id exists)
@@ -119,6 +123,20 @@ They do not write:
 ```
 
 **CS lens:** The concept of a public API with private implementation is an application of **information hiding** — the principle formulated by David Parnas in 1972, which states that each module should hide a design decision that is likely to change. The Map in user-store.js is a design decision that could change (to a database, to a different data structure). Hiding it means that change is localised to the module. Information hiding is the theoretical foundation of encapsulation in object-oriented programming, interfaces in typed systems, and abstract data types in computer science.
+
+```check
+A cart module's `getItems()` returns its internal array. What can go wrong?
+- [x] A caller can push to or edit that array and change the cart without going through `add` or `remove` :: Return copies, so the module alone controls its state.
+- [ ] Nothing: arrays are passed by value :: Arrays are objects; the caller gets the same one.
+- [ ] It is slower :: Speed isn't the problem; broken rules are.
+```
+
+```check
+Why keep a module's helper functions out of its public API?
+- [ ] They might have bugs :: So might the public ones.
+- [x] Anything public is a promise: callers start depending on it, so it can't change freely :: A small API leaves the inside free to be rewritten.
+- [ ] JavaScript can't export more than five names :: There is no such limit.
+```
 
 ## Designing a stable API
 
@@ -147,6 +165,8 @@ export function getAllUsers() {
   // The internal Map could become a database query. Same return value.
 }
 ```
+
+**What this shows:**
 
 ```text
 Properties of a stable API:
@@ -178,35 +198,108 @@ Properties of a stable API:
 
 ## Challenge: design_module_api
 
-Design the public API for a shopping cart module. The cart stores items (each with a name, price, and quantity) and calculates totals.
+Build the shopping cart module behind the API this lesson designed. `createCart()` returns an object with exactly these functions, and keeps its items **private** (not reachable from outside):
 
-```challenge
-// Define what the public API should look like.
-// Each value should be a function signature as a string.
-// Example: "addItem(name, price, quantity)"
-const cartAPI = {
-  // Add an item to the cart (or increase quantity if it already exists):
-  add: '',
+- `add(name, price, qty = 1)`: adds the item, or increases its quantity if the name is already there (keeping the first price);
+- `remove(name)`: removes it entirely;
+- `getQuantity(name)`: its quantity, `0` if absent;
+- `getTotal()`: the sum of price × quantity, rounded to cents;
+- `getItems()`: an array of `{ name, price, qty }` **copies**, in the order they were first added. Changing it must not change the cart.
 
-  // Remove an item from the cart entirely by name:
-  remove: '',
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-  // Get the current quantity of a specific item (0 if not in cart):
-  getQuantity: '',
+```hint
+Keep the items in a `Map` inside `createCart`, and return an object of functions that use it: the closure keeps it private.
+---
+In `add`, look the name up first: `const item = items.get(name); if (item) item.qty += qty; else items.set(name, { name, price, qty })`.
+---
+`getItems: () => [...items.values()].map(item => ({ ...item }))`.
+```
 
-  // Get the total price of everything in the cart:
-  getTotal: '',
-
-  // Get all items as a plain array (not the internal data structure):
-  getItems: '',
+```challenge javascript
+function createCart() {
+  return {}
 }
 ```
 
 ```test
-assert cartAPI.add !== '' && cartAPI.remove !== '' && cartAPI.getQuantity !== '' && cartAPI.getTotal !== '' && cartAPI.getItems !== ''
-assert cartAPI.add.includes('(') && cartAPI.add.includes('name') && (cartAPI.add.includes('price') || cartAPI.add.includes('cost'))
-assert cartAPI.remove.includes('(') && cartAPI.remove.includes('name')
-assert cartAPI.getQuantity.includes('(') && cartAPI.getQuantity.includes('name')
-assert cartAPI.getTotal.includes('(') && cartAPI.getTotal.includes(')')
-assert cartAPI.getItems.includes('(') && cartAPI.getItems.includes(')')
+const cart = createCart(); cart.add('pen', 2.5, 2); cart.add('ink', 9.99); cart.add('pen', 3, 1)
+assert cart.getQuantity('pen') === 3 && cart.getQuantity('ink') === 1 && cart.getQuantity('cap') === 0
+assert cart.getTotal() === 17.49
+const list = cart.getItems(); list[0].qty = 100; list.push({ name: 'hack', price: 1, qty: 1 })
+assert JSON.stringify(cart.getItems()) === '[{"name":"pen","price":2.5,"qty":3},{"name":"ink","price":9.99,"qty":1}]'
+cart.remove('pen')
+assert cart.getTotal() === 9.99 && JSON.stringify(Object.keys(cart).sort()) === '["add","getItems","getQuantity","getTotal","remove"]'
+```
+
+```solution
+function createCart() {
+  const items = new Map()
+  return {
+    add(name, price, qty = 1) {
+      const item = items.get(name)
+      if (item) item.qty += qty
+      else items.set(name, { name, price, qty })
+    },
+    remove(name) { items.delete(name) },
+    getQuantity(name) { return items.get(name)?.qty ?? 0 },
+    getTotal() {
+      let total = 0
+      for (const { price, qty } of items.values()) total += price * qty
+      return Math.round(total * 100) / 100
+    },
+    getItems() { return [...items.values()].map(item => ({ ...item })) },
+  }
+}
+```
+
+## Challenge: recent_events
+
+Design and build `createEventLog(max)`, a module that remembers the last `max` events and nothing more:
+
+- `record(event)`: adds an event (any value); when there are more than `max`, the oldest is dropped;
+- `recent(n)`: up to `n` events, **newest first**, as a new array;
+- `count()`: how many events are kept right now.
+
+`max` must be a whole number of at least 1, or `createEventLog` throws a `RangeError`. Nothing else is public.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep an array in the closure; `push` on record, then `shift` while it is longer than `max`.
+---
+`recent(n)`: `events.slice(-n).reverse()` (slice copies first, so reverse doesn't change the log). Watch `n = 0`: `slice(-0)` is the whole array.
+---
+`Number.isInteger(max) && max >= 1`.
+```
+
+```challenge javascript
+function createEventLog(max) {
+  return {}
+}
+```
+
+```test
+const log = createEventLog(3); ['a', 'b', 'c', 'd'].forEach(e => log.record(e))
+assert log.count() === 3 && JSON.stringify(log.recent(10)) === '["d","c","b"]'
+assert JSON.stringify(log.recent(2)) === '["d","c"]' && JSON.stringify(log.recent(0)) === '[]'
+const got = log.recent(3); got.length = 0
+assert log.count() === 3 && JSON.stringify(Object.keys(log).sort()) === '["count","recent","record"]'
+let errors = 0; for (const bad of [0, 2.5, -1]) { try { createEventLog(bad) } catch (e) { if (e instanceof RangeError) errors++ } }
+assert errors === 3 && createEventLog(1).count() === 0
+```
+
+```solution
+function createEventLog(max) {
+  if (!Number.isInteger(max) || max < 1) throw new RangeError('max must be a whole number of at least 1')
+  const events = []
+  return {
+    record(event) {
+      events.push(event)
+      while (events.length > max) events.shift()
+    },
+    recent(n) { return n <= 0 ? [] : events.slice(-n).reverse() },
+    count() { return events.length },
+  }
+}
 ```

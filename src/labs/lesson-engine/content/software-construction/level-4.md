@@ -58,6 +58,8 @@ function averageOf(numbers) {
 }
 ```
 
+**What this shows:**
+
 ```text
 averageOf([1, 2, 3])   → 2       (valid input, succeeds)
 averageOf([])          → throws  RangeError: averageOf: array must contain at least one number
@@ -69,6 +71,20 @@ A developer reading this in a log can fix it without reading the source.
 ```
 
 **CS lens:** Throwing on invalid input is an implementation of **design by contract** — the principle formulated by Bertrand Meyer in Eiffel. The contract states: if the caller meets the preconditions, the function guarantees the postconditions. If the caller violates the preconditions, the function owes nothing — but it should still signal the violation clearly rather than producing incorrect results. Defensive programming (checking all preconditions) and offensive programming (crashing loudly on violations) are not opposites. You check defensively; you crash offensively.
+
+```check
+`generateResetToken(userId)` is called with `undefined`. What should it do?
+- [x] Throw at once: a missing id is a bug in the caller, and failing loudly shows exactly where :: Invalid input from your own code is a programming error.
+- [ ] Return `null` :: The caller may not check, and the bug surfaces later, far from its cause.
+- [ ] Make a token for user `undefined` :: That hides the bug and creates bad data.
+```
+
+```check
+Looking up a user by email finds nobody. Is that an error?
+- [ ] Yes: throw :: An unregistered email is a normal answer to the question, not a bug.
+- [x] No: return `null` (or a result saying "not found"), because callers expect it and must handle it :: Exceptions are for what shouldn't happen; expected outcomes are return values.
+- [ ] Only on weekends :: The rule doesn't depend on timing.
+```
 
 ## Expected failures — return information, not exceptions
 
@@ -102,6 +118,8 @@ function parseJSON(text) {
   }
 }
 ```
+
+**What this shows:**
 
 ```text
 parseJSON('{"name":"Alice"}')   → { ok: true,  value: { name: 'Alice' } }
@@ -155,6 +173,8 @@ async function generateReport(params) {
 }
 ```
 
+**What this shows:**
+
 ```text
 Error handling levels:
 
@@ -178,32 +198,107 @@ Rule: handle errors at the level that has enough context to handle them well.
 
 ## Challenge: error_strategy
 
-Design the error handling for a password reset system.
+Implement the password-reset functions, each with the error strategy its situation calls for:
 
-```challenge
-// For each function, decide: should it throw, return null, or return a result object?
-// Fill in 'throw', 'null', or 'result' and explain why.
-const errorStrategy = {
-  // findUserByEmail(email): looks up a user — email might not be registered
-  findUserByEmail_returns: '',     // 'throw', 'null', or 'result'
-  findUserByEmail_why: '',
+- `findUserByEmail(users, email)`: the user whose `email` matches, compared ignoring case; `null` if none (an expected outcome).
+- `generateResetToken(userId)`: throws a `TypeError` unless `userId` is a positive whole number (a caller's bug); otherwise returns `'reset-' + userId`.
+- `sendResetEmail(email, token, send)`: calls `send(email, token)`. The network may fail: return `{ ok: true }` when it works and `{ ok: false, error: <the error's message> }` when `send` throws, instead of letting the exception escape.
 
-  // generateResetToken(userId): creates a secure token — userId must be a valid number
-  generateResetToken_returns: '',
-  generateResetToken_why: '',
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-  // sendResetEmail(email, token): sends an email — network might be down
-  sendResetEmail_returns: '',
-  sendResetEmail_why: '',
+```hint
+`users.find(u => u.email.toLowerCase() === email.toLowerCase()) ?? null`.
+---
+`if (!Number.isInteger(userId) || userId <= 0) throw new TypeError('userId must be a positive whole number')`.
+---
+Wrap only the `send` call in `try { … } catch (e) { return { ok: false, error: e.message } }`.
+```
+
+```challenge javascript
+function findUserByEmail(users, email) {}
+
+function generateResetToken(userId) {}
+
+function sendResetEmail(email, token, send) {}
+```
+
+```test
+const users = [{ id: 1, email: 'Ana@Example.com' }, { id: 2, email: 'bo@example.com' }]
+assert findUserByEmail(users, 'ana@example.com').id === 1 && findUserByEmail(users, 'zed@example.com') === null
+assert generateResetToken(7) === 'reset-7'
+let types = 0; for (const bad of [undefined, 0, -3, 1.5, '7']) { try { generateResetToken(bad) } catch (e) { if (e instanceof TypeError) types++ } }
+assert types === 5
+const sent = []; const ok = sendResetEmail('bo@example.com', 'reset-2', (to, t) => sent.push(to + ' ' + t))
+assert JSON.stringify(ok) === '{"ok":true}' && JSON.stringify(sent) === '["bo@example.com reset-2"]' && JSON.stringify(sendResetEmail('x', 't', () => { throw new Error('network down') })) === '{"ok":false,"error":"network down"}'
+```
+
+```solution
+function findUserByEmail(users, email) {
+  return users.find(user => user.email.toLowerCase() === email.toLowerCase()) ?? null
+}
+
+function generateResetToken(userId) {
+  if (!Number.isInteger(userId) || userId <= 0) throw new TypeError('userId must be a positive whole number')
+  return 'reset-' + userId
+}
+
+function sendResetEmail(email, token, send) {
+  try {
+    send(email, token)
+    return { ok: true }
+  } catch (error) {
+    return { ok: false, error: error.message }
+  }
+}
+```
+
+## Challenge: retry_then_propagate
+
+Some failures are worth a second try (a flaky network); after that, the error belongs to the caller. Write `withRetry(fn, attempts)`:
+
+- call `fn()`; if it returns, return its value;
+- if it throws, call it again, up to `attempts` calls in all;
+- if every call threw, throw the **last** error, unchanged (same object), so the caller sees the real cause;
+- `attempts` below 1 is a caller's bug: throw a `RangeError` without calling `fn`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A `for` loop from 1 to `attempts`, with `try { return fn() } catch (e) { last = e }` inside.
+---
+After the loop, `throw last`.
+---
+Check `attempts` before the loop.
+```
+
+```challenge javascript
+function withRetry(fn, attempts) {
+  return fn()
 }
 ```
 
 ```test
-const strategy = errorStrategy
-assert strategy.findUserByEmail_returns !== '' && strategy.findUserByEmail_why !== ''
-assert strategy.generateResetToken_returns !== '' && strategy.generateResetToken_why !== ''
-assert strategy.sendResetEmail_returns !== '' && strategy.sendResetEmail_why !== ''
-assert strategy.findUserByEmail_returns === 'null' || strategy.findUserByEmail_returns === 'result'
-assert strategy.generateResetToken_returns === 'throw'
-assert strategy.sendResetEmail_returns === 'result' || strategy.sendResetEmail_returns === 'throw'
+let calls = 0; const flaky = () => { calls++; if (calls < 3) throw new Error('try ' + calls); return 'done' }
+assert withRetry(flaky, 5) === 'done' && calls === 3
+calls = 0; const boom = new Error('always'); let caught = null; try { withRetry(() => { calls++; throw boom }, 4) } catch (e) { caught = e }
+assert caught === boom && calls === 4
+calls = 0; let range = null; try { withRetry(() => { calls++ }, 0) } catch (e) { range = e }
+assert range instanceof RangeError && calls === 0
+calls = 0; caught = null; try { withRetry(() => { calls++; throw new Error('n' + calls) }, 2) } catch (e) { caught = e }
+assert caught.message === 'n2' && withRetry(() => 0, 1) === 0
+```
+
+```solution
+function withRetry(fn, attempts) {
+  if (attempts < 1) throw new RangeError('attempts must be at least 1')
+  let last
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      return fn()
+    } catch (error) {
+      last = error
+    }
+  }
+  throw last
+}
 ```

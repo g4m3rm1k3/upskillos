@@ -39,6 +39,8 @@ const user = {
 }
 ```
 
+**What this shows:**
+
 ```text
 The domain model does not leak the API's quirks into the rest of the program.
 
@@ -82,6 +84,8 @@ function parseUserFromAPI(raw) {
 }
 ```
 
+**What this shows:**
+
 ```text
 Running parseUserFromAPI(apiResponse):
   raw.usr_id    = 'u_123'     → id: 'u_123'
@@ -92,13 +96,27 @@ Running parseUserFromAPI(apiResponse):
   raw.usr_active = 1              → isActive: true
 
 Running parseUserFromAPI({}):
-  raw.usr_id is undefined → throws: "usr_id is required"
+  raw.usr_id is undefined → throws: "parseUserFromAPI: usr_id is required"
 
 After parseUserFromAPI() succeeds, the rest of the program trusts the shape.
 No defensive checks scattered throughout the codebase. The boundary does the work.
 ```
 
 **CS lens:** Validating at the boundary and trusting inside is the **parse, don't validate** principle: instead of passing raw data through the program and validating it at every use site, parse raw data at the entry point into a type-safe domain model, then rely on that model being correct everywhere else. This converts a validation problem (repeated everywhere) into a parsing problem (solved once). The concept is formalised in typed systems as **making illegal states unrepresentable** — if the type system cannot represent `isActive = 1`, then functions receiving a valid User object can never encounter that case.
+
+```check
+Why convert `prod_price_cents: 1999` into a model at the boundary, instead of passing the raw object around?
+- [x] The rest of the program then works with one clean shape, and bad data is rejected in one place :: Every other function can trust its input.
+- [ ] Because APIs are always wrong :: The point is one translation point, whatever the source.
+- [ ] To make the object smaller :: Size isn't the aim; clarity and validation are.
+```
+
+```check
+You look up products by id thousands of times. Which structure fits?
+- [ ] An array, searched with `find` each time :: Each lookup scans the whole list.
+- [x] A `Map` from id to product :: Lookups by key take the same short time however many products there are.
+- [ ] A string of ids joined with commas :: You'd have to parse it for every lookup.
+```
 
 ## Choosing between data structures
 
@@ -114,7 +132,7 @@ const users = [
   // ...
 ]
 // Looking up user u_5000: scan from the beginning → O(n). Slow.
-const user = users.find(u => u.id === 'u_5000')
+const slowLookup = users.find(u => u.id === 'u_5000')
 
 // Map indexed by ID (right choice):
 const userMap = new Map([
@@ -122,8 +140,10 @@ const userMap = new Map([
   ['u_002', { id: 'u_002', name: 'Bob' }],
 ])
 // Looking up u_5000: direct key access → O(1). Instant.
-const user = userMap.get('u_5000')
+const fastLookup = userMap.get('u_5000')
 ```
+
+**What this shows:**
 
 ```text
 Choosing a data structure:
@@ -163,6 +183,14 @@ Model a product in an e-commerce system and write the boundary parser.
 
 A raw product from an API looks like: `{ prod_id, prod_title, prod_price_cents, prod_tags, prod_in_stock }` where `prod_price_cents` is an integer (e.g. 1999 for $19.99), `prod_tags` is a comma-separated string, and `prod_in_stock` is 0 or 1.
 
+```hint
+Validate first: `if (!raw.prod_id || !raw.prod_title) throw new Error(...)`.
+---
+Cents to dollars: `raw.prod_price_cents / 100`; tags: `raw.prod_tags.split(',')`.
+---
+`inStock: raw.prod_in_stock === 1` turns 0/1 into a boolean.
+```
+
 ```challenge
 function parseProduct(raw) {
   // Returns: { id, title, priceUsd, tags (array), inStock (boolean) }
@@ -175,8 +203,58 @@ const p = parseProduct({ prod_id: 'p1', prod_title: 'Hat', prod_price_cents: 199
 assert p.id === 'p1'
 assert p.title === 'Hat'
 assert Math.abs(p.priceUsd - 19.99) < 0.001
-assert Array.isArray(p.tags) && p.tags.includes('clothing') && p.tags.includes('sale')
+assert JSON.stringify(p.tags) === '["clothing","sale"]'
 assert p.inStock === true
 let threw = false; try { parseProduct({ prod_title: 'Hat' }) } catch { threw = true }
 assert threw
+```
+
+## Challenge: index_products
+
+The catalogue arrives as an array of parsed products (`{ id, title, tags, inStock }`). Build the structures the shop needs, in one function, `indexCatalogue(products)`, which returns:
+
+- `byId`: a `Map` from id to product;
+- `byTag`: a plain object from each tag to the **sorted** ids of the products that have it;
+- `inStockIds`: a `Set` of the ids that are in stock.
+
+Two products with the same id are a data error: throw an `Error` whose message includes the id.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+One loop over the products fills all three.
+---
+`(byTag[tag] ??= []).push(product.id)`, then sort each list at the end.
+---
+`if (byId.has(product.id)) throw new Error('duplicate id ' + product.id)`.
+```
+
+```challenge javascript
+function indexCatalogue(products) {
+  return { byId: new Map(), byTag: {}, inStockIds: new Set() }
+}
+```
+
+```test
+const list = [{ id: 'p3', title: 'Hat', tags: ['clothing', 'sale'], inStock: true }, { id: 'p1', title: 'Scarf', tags: ['clothing'], inStock: false }, { id: 'p2', title: 'Mug', tags: ['kitchen', 'sale'], inStock: true }]
+const index = indexCatalogue(list)
+assert index.byId instanceof Map && index.byId.get('p1').title === 'Scarf' && index.byId.size === 3
+assert JSON.stringify(index.byTag) === '{"clothing":["p1","p3"],"sale":["p2","p3"],"kitchen":["p2"]}'
+assert index.inStockIds instanceof Set && JSON.stringify([...index.inStockIds].sort()) === '["p2","p3"]'
+let message = ''; try { indexCatalogue([list[0], { ...list[1], id: 'p3' }]) } catch (e) { message = e.message }
+assert /\bp3\b/.test(message) && indexCatalogue([]).byId.size === 0
+```
+
+```solution
+function indexCatalogue(products) {
+  const byId = new Map(), byTag = {}, inStockIds = new Set()
+  for (const product of products) {
+    if (byId.has(product.id)) throw new Error('duplicate id ' + product.id)
+    byId.set(product.id, product)
+    for (const tag of product.tags) (byTag[tag] ??= []).push(product.id)
+    if (product.inStock) inStockIds.add(product.id)
+  }
+  for (const tag in byTag) byTag[tag].sort()
+  return { byId, byTag, inStockIds }
+}
 ```
