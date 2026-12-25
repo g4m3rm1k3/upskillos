@@ -215,6 +215,20 @@ gRPC approach:
 
 **CS lens:** REST, GraphQL, and gRPC occupy different positions on the **server-client coupling** spectrum. REST couples clients to URL structure and response shape. GraphQL decouples clients from response shape but couples them to a schema. gRPC couples clients tightly to a proto definition, but the code generation makes that coupling explicit and type-checked. More coupling = less flexibility; less coupling = more complexity. Choose based on who your clients are and how they change.
 
+```check
+A response field `createdAt` is added to `GET /users`. Is that a breaking change?
+- [x] No: well-behaved clients ignore fields they don't know, so adding is safe :: Removing or renaming a field is what breaks them.
+- [ ] Yes, every change is breaking :: Then no API could ever evolve without a new version.
+- [ ] Only for mobile clients :: The rule is the same for every client.
+```
+
+```check
+A request field `phone` changes from optional to required. Why is that breaking?
+- [ ] It isn't; the server just validates more :: Existing clients don't send it, so their working requests start failing.
+- [x] Requests that worked yesterday (without `phone`) are rejected today :: Request rules can be relaxed safely, never tightened.
+- [ ] Because the field name changed :: The name didn't change.
+```
+
 ## API Versioning and Evolution
 
 ```javascript
@@ -274,20 +288,40 @@ v1 → v3: BREAKING
 
 ## Challenge: api_compatibility_checker
 
-Implement an API compatibility checker.
+Compare two versions of an API description and decide whether old clients still work. `createApiCompatibilityChecker()` returns `{ check }`.
 
-`createApiCompatibilityChecker()` — returns an object with:
-- `.check(oldSpec, newSpec)` — `oldSpec` and `newSpec` are `{ endpoints: Array<{ method: string, path: string, fields: string[] }> }`; returns `{ compatible: boolean, breakingChanges: string[], addedFeatures: string[] }`
+Each spec is `{ endpoints: [{ method, path, request, response }] }`, where `request` maps field names to `'required'` or `'optional'` (it may be missing: no fields) and `response` lists the fields returned. An endpoint's key is `'<METHOD> <path>'`, with the method upper-cased.
 
-Breaking changes: removed endpoint, removed field from existing endpoint.
-Additive changes: new endpoint, new field in existing endpoint.
-`compatible` is `true` only if `breakingChanges.length === 0`.
+`check(oldSpec, newSpec)` returns `{ compatible, breakingChanges, addedFeatures, bump }`. Go through the **old** endpoints in order. For each one:
 
-```challenge
+- Missing from the new spec: breaking, `'removed endpoint GET /users'`.
+- Otherwise:
+  - each old response field that's gone: breaking, `'GET /users: removed response field email'`;
+  - each new response field: added, `'GET /users: added response field createdAt'`;
+  - then, in the new request's field order:
+    - a new required field: breaking, `'POST /users: added required request field phone'`;
+    - a new optional one: added, `'POST /users: added optional request field nickname'`;
+    - optional becoming required: breaking, `'POST /users: request field phone is now required'`.
+
+Then each new endpoint, in the new spec's order: added, `'added endpoint DELETE /users/:id'`.
+
+`compatible` is true when there are no breaking changes. `bump` is the semantic-version part to raise: `'major'` for breaking changes, else `'minor'` for additions, else `'patch'`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Index the new endpoints: `new Map(newSpec.endpoints.map((e) => [keyOf(e), e]))`, with `keyOf = (e) => `${e.method.toUpperCase()} ${e.path}``.
+---
+Use `old.request ?? {}` and `Object.hasOwn` when comparing request fields.
+---
+The response lists are arrays: `!next.response.includes(field)` finds removals, and the reverse finds additions.
+```
+
+```challenge javascript
 function createApiCompatibilityChecker() {
   return {
     check(oldSpec, newSpec) {
-      return { compatible: true, breakingChanges: [], addedFeatures: [] }
+      return { compatible: true, breakingChanges: [], addedFeatures: [], bump: 'patch' }
     },
   }
 }
@@ -295,29 +329,205 @@ function createApiCompatibilityChecker() {
 
 ```test
 const checker = createApiCompatibilityChecker()
-const v1 = {
-  endpoints: [
-    { method: 'GET',  path: '/users',    fields: ['id', 'name', 'email'] },
-    { method: 'POST', path: '/users',    fields: ['name', 'email'] },
-  ]
-}
-const v2 = {
-  endpoints: [
-    { method: 'GET',    path: '/users',       fields: ['id', 'name', 'email', 'createdAt'] },
-    { method: 'POST',   path: '/users',        fields: ['name', 'email'] },
-    { method: 'DELETE', path: '/users/:id',    fields: [] },
-  ]
-}
+const v1 = { endpoints: [{ method: 'GET', path: '/users', response: ['id', 'name', 'email'] }, { method: 'POST', path: '/users', request: { name: 'required', phone: 'optional' }, response: ['id'] }] }
+const v2 = { endpoints: [{ method: 'get', path: '/users', response: ['id', 'name', 'email', 'createdAt'] }, { method: 'POST', path: '/users', request: { name: 'required', phone: 'optional', nickname: 'optional' }, response: ['id'] }, { method: 'DELETE', path: '/users/:id', response: [] }] }
 const r1 = checker.check(v1, v2)
-assert r1.compatible === true
-assert r1.breakingChanges.length === 0
-assert r1.addedFeatures.length === 2
-const v3 = {
-  endpoints: [
-    { method: 'GET', path: '/users', fields: ['id', 'name'] },
-  ]
-}
+assert r1.compatible === true && r1.bump === 'minor' && r1.addedFeatures.join(' | ') === 'GET /users: added response field createdAt | POST /users: added optional request field nickname | added endpoint DELETE /users/:id'
+const v3 = { endpoints: [{ method: 'GET', path: '/users', response: ['id', 'name'] }, { method: 'POST', path: '/users', request: { name: 'required', phone: 'required', referrer: 'required' }, response: ['id'] }] }
 const r2 = checker.check(v1, v3)
-assert r2.compatible === false
-assert r2.breakingChanges.length >= 2
+assert r2.compatible === false && r2.bump === 'major' && r2.breakingChanges.join(' | ') === 'GET /users: removed response field email | POST /users: request field phone is now required | POST /users: added required request field referrer'
+const r3 = checker.check(v1, { endpoints: [v1.endpoints[1]] })
+assert r3.breakingChanges.join() === 'removed endpoint GET /users' && r3.addedFeatures.length === 0 && checker.check(v1, { endpoints: [{ method: 'GET', path: '/users', response: ['id', 'name', 'createdAt'] }, v1.endpoints[1]] }).bump === 'major'
+const same = checker.check(v1, v1)
+assert same.compatible === true && same.bump === 'patch' && same.breakingChanges.length === 0 && same.addedFeatures.length === 0
+assert checker.check(v1, { endpoints: [v1.endpoints[0], { method: 'POST', path: '/users', request: { name: 'optional' }, response: ['id'] }] }).bump === 'patch'
+```
+
+```solution
+function createApiCompatibilityChecker() {
+  const keyOf = (endpoint) => `${endpoint.method.toUpperCase()} ${endpoint.path}`
+
+  return {
+    check(oldSpec, newSpec) {
+      const breakingChanges = []
+      const addedFeatures = []
+      const newByKey = new Map(newSpec.endpoints.map((endpoint) => [keyOf(endpoint), endpoint]))
+      const oldKeys = new Set(oldSpec.endpoints.map(keyOf))
+
+      for (const old of oldSpec.endpoints) {
+        const key = keyOf(old)
+        const next = newByKey.get(key)
+        if (!next) {
+          breakingChanges.push(`removed endpoint ${key}`)
+          continue
+        }
+        for (const field of old.response) {
+          if (!next.response.includes(field)) breakingChanges.push(`${key}: removed response field ${field}`)
+        }
+        for (const field of next.response) {
+          if (!old.response.includes(field)) addedFeatures.push(`${key}: added response field ${field}`)
+        }
+        const oldRequest = old.request ?? {}
+        for (const [field, rule] of Object.entries(next.request ?? {})) {
+          if (!Object.hasOwn(oldRequest, field)) {
+            if (rule === 'required') breakingChanges.push(`${key}: added required request field ${field}`)
+            else addedFeatures.push(`${key}: added optional request field ${field}`)
+          } else if (oldRequest[field] === 'optional' && rule === 'required') {
+            breakingChanges.push(`${key}: request field ${field} is now required`)
+          }
+        }
+      }
+
+      for (const endpoint of newSpec.endpoints) {
+        if (!oldKeys.has(keyOf(endpoint))) addedFeatures.push(`added endpoint ${keyOf(endpoint)}`)
+      }
+
+      const bump = breakingChanges.length > 0 ? 'major' : addedFeatures.length > 0 ? 'minor' : 'patch'
+      return { compatible: breakingChanges.length === 0, breakingChanges, addedFeatures, bump }
+    },
+  }
+}
+```
+
+## Challenge: deprecation_policy
+
+Retiring an endpoint politely: announce it with headers well before it disappears, then answer `410 Gone`. Write `deprecationResponse(deprecations, request, now)`:
+
+- `deprecations` is a list of `{ method, path, deprecatedAt, sunsetAt, successor }` (dates as ISO strings; `successor` may be missing). `request` is `{ method, path }` (the method in any case). `now` is milliseconds.
+- Not in the list, or `now` is before `deprecatedAt`: `{ status: null, headers: {} }`. `null` means "let the normal handler answer".
+- Deprecated but before the sunset: `{ status: null, headers }`, the handler still answers but with these headers added:
+  - `Deprecation`: `@` followed by the deprecation time in whole Unix seconds, e.g. `'@1767225600'` (RFC 9745);
+  - `Sunset`: the sunset time as an HTTP date, which is what `Date.prototype.toUTCString()` produces (RFC 8594);
+  - `Link`: `'<successor>; rel="successor-version"'`, only when there is a successor.
+- At or after the sunset: `{ status: 410, headers, body: { error: { code: 'GONE', message } } }` with the same headers, and the message `'GET /v1/users was retired; use /v2/users'`, or just `'GET /v1/users was retired'` without a successor.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Find the entry with `request.method.toUpperCase()` and the path. `Date.parse` turns the ISO strings into milliseconds.
+---
+`Math.floor(Date.parse(entry.deprecatedAt) / 1000)` gives Unix seconds; `new Date(entry.sunsetAt).toUTCString()` gives the HTTP date.
+---
+Build the headers once, then decide between `null` and 410 by comparing `now` with the sunset.
+```
+
+```challenge javascript
+function deprecationResponse(deprecations, request, now) {
+  // { status: null | 410, headers, body? }
+}
+```
+
+```test
+const deprecations = [{ method: 'GET', path: '/v1/users', deprecatedAt: '2026-01-01T00:00:00Z', sunsetAt: '2026-07-01T00:00:00Z', successor: '/v2/users' }, { method: 'POST', path: '/v1/login', deprecatedAt: '2026-01-01T00:00:00Z', sunsetAt: '2026-03-01T00:00:00Z' }]
+const during = deprecationResponse(deprecations, { method: 'get', path: '/v1/users' }, Date.parse('2026-02-01T00:00:00Z'))
+assert during.status === null && during.headers.Deprecation === '@1767225600' && during.headers.Sunset === 'Wed, 01 Jul 2026 00:00:00 GMT' && during.headers.Link === '</v2/users>; rel="successor-version"'
+const gone = deprecationResponse(deprecations, { method: 'GET', path: '/v1/users' }, Date.parse('2026-07-01T00:00:00Z'))
+assert gone.status === 410 && gone.body.error.code === 'GONE' && gone.body.error.message === 'GET /v1/users was retired; use /v2/users' && gone.headers.Sunset === 'Wed, 01 Jul 2026 00:00:00 GMT'
+const login = deprecationResponse(deprecations, { method: 'POST', path: '/v1/login' }, Date.parse('2026-05-01T00:00:00Z'))
+assert login.status === 410 && login.body.error.message === 'POST /v1/login was retired' && !('Link' in login.headers)
+assert deprecationResponse(deprecations, { method: 'GET', path: '/v2/users' }, Date.parse('2026-02-01T00:00:00Z')).status === null && Object.keys(deprecationResponse(deprecations, { method: 'GET', path: '/v2/users' }, Date.parse('2026-02-01T00:00:00Z')).headers).length === 0
+const early = deprecationResponse(deprecations, { method: 'GET', path: '/v1/users' }, Date.parse('2025-12-31T23:59:59Z'))
+assert early.status === null && Object.keys(early.headers).length === 0 && deprecationResponse(deprecations, { method: 'DELETE', path: '/v1/users' }, Date.parse('2026-08-01T00:00:00Z')).status === null
+```
+
+```solution
+function deprecationResponse(deprecations, request, now) {
+  const entry = deprecations.find((d) => d.method === request.method.toUpperCase() && d.path === request.path)
+  if (!entry || now < Date.parse(entry.deprecatedAt)) return { status: null, headers: {} }
+
+  const headers = {
+    Deprecation: `@${Math.floor(Date.parse(entry.deprecatedAt) / 1000)}`,
+    Sunset: new Date(entry.sunsetAt).toUTCString(),
+  }
+  if (entry.successor) headers.Link = `<${entry.successor}>; rel="successor-version"`
+
+  if (now < Date.parse(entry.sunsetAt)) return { status: null, headers }
+  const retired = `${entry.method} ${entry.path} was retired`
+  const message = entry.successor ? `${retired}; use ${entry.successor}` : retired
+  return { status: 410, headers, body: { error: { code: 'GONE', message } } }
+}
+```
+
+## Challenge: select_fields
+
+GraphQL's answer to over-fetching is letting the client name the fields it wants. Write that idea for any JSON: `selectFields(data, selection)`, where `selection` looks like `'id,name,orders{id,total},address{city}'`.
+
+- Fields are names (letters, digits, `_`, not starting with a digit) separated by commas; a field may have a nested selection in `{ }`. Whitespace anywhere is ignored.
+- A syntax error throws `Error('Unexpected character at <index>')`, the index in the selection with whitespace removed: `'id,,name'` fails at 3, `'orders{}'` at 7, `''` at 0.
+- The result has only the selected fields, in the selection's order. A nested selection applies to an object, or to **each item** of an array. A `null` value stays `null`. A field without a nested selection is copied as it is.
+- A field the data doesn't have (as its own property) throws `Error('Unknown field: <path>')`, with a dotted path: `'orders.price'`. Selecting inside a value that isn't an object counts as unknown too.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Parse first, into a tree like `{ id: true, orders: { id: true, total: true } }`. A recursive `parseList()` reads a name with a regex, then an optional `{ ... }` by calling itself, then a comma or the end.
+---
+Keep a shared index `i`. Before reading a name, try `/^[A-Za-z_][A-Za-z0-9_]*/.exec(text.slice(i))`; no match means a syntax error at `i`.
+---
+Apply the tree recursively: arrays map over their items; for objects check `Object.hasOwn(value, field)` and build the path as you go down.
+```
+
+```challenge javascript
+function selectFields(data, selection) {
+  // only the selected fields
+}
+```
+
+```test
+const errorOf = (fn) => { try { fn(); return 'no error' } catch (error) { return error.message } }
+const user = { id: 7, name: 'Ada', email: 'ada@example.com', address: { city: 'London', street: '1 High St' }, orders: [{ id: 1, total: 30, items: 3 }, { id: 2, total: 12, items: 1 }], manager: null }
+const out = selectFields(user, 'id, name, orders { id, total }, address{city}')
+assert JSON.stringify(out) === '{"id":7,"name":"Ada","orders":[{"id":1,"total":30},{"id":2,"total":12}],"address":{"city":"London"}}'
+assert selectFields(user, 'manager{name}').manager === null && selectFields(user, 'address').address.street === '1 High St' && selectFields([user, { ...user, id: 8 }], 'id').map((u) => u.id).join() === '7,8'
+assert errorOf(() => selectFields(user, 'orders{price}')) === 'Unknown field: orders.price' && errorOf(() => selectFields(user, 'id{x}')) === 'Unknown field: id.x' && errorOf(() => selectFields(user, 'constructor')) === 'Unknown field: constructor'
+assert errorOf(() => selectFields(user, 'id,,name')) === 'Unexpected character at 3' && errorOf(() => selectFields(user, 'orders{}')) === 'Unexpected character at 7' && errorOf(() => selectFields(user, '')) === 'Unexpected character at 0'
+assert errorOf(() => selectFields(user, 'orders{id')) === 'Unexpected character at 9' && errorOf(() => selectFields(user, 'id}')) === 'Unexpected character at 2' && errorOf(() => selectFields(user, '9lives')) === 'Unexpected character at 0'
+```
+
+```solution
+function parseSelection(raw) {
+  const text = raw.replace(/\s+/g, '')
+  let i = 0
+  const fail = () => {
+    throw new Error(`Unexpected character at ${i}`)
+  }
+
+  function parseList() {
+    const fields = {}
+    for (;;) {
+      const name = /^[A-Za-z_][A-Za-z0-9_]*/.exec(text.slice(i))
+      if (!name) fail()
+      i += name[0].length
+      let nested = true
+      if (text[i] === '{') {
+        i++
+        nested = parseList()
+        if (text[i] !== '}') fail()
+        i++
+      }
+      fields[name[0]] = nested
+      if (text[i] !== ',') return fields
+      i++
+    }
+  }
+
+  const tree = parseList()
+  if (i !== text.length) fail()
+  return tree
+}
+
+function applySelection(value, tree, path) {
+  if (Array.isArray(value)) return value.map((item) => applySelection(item, tree, path))
+  const result = {}
+  for (const [field, nested] of Object.entries(tree)) {
+    if (value === null || typeof value !== 'object' || !Object.hasOwn(value, field)) throw new Error(`Unknown field: ${path}${field}`)
+    const inner = value[field]
+    result[field] = nested === true || inner === null ? inner : applySelection(inner, nested, `${path}${field}.`)
+  }
+  return result
+}
+
+function selectFields(data, selection) {
+  return applySelection(data, parseSelection(selection), '')
+}
 ```

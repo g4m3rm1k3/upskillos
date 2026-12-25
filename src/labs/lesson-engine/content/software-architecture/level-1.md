@@ -156,7 +156,7 @@ bus.subscribe('order.placed', ({ orderId, userId }) => {
 // The order service only knows about placing orders — not who cares:
 function placeOrder(bus) {
   return function(userId, items) {
-    const orderId = Math.random().toString(36).slice(2, 8)
+    const orderId = 'ord-1001'   // a real system would generate a unique id
     const total = items.reduce((sum, i) => sum + i.price, 0)
     // Single publish triggers all subscribers:
     bus.publish('order.placed', { orderId, userId, items, total })
@@ -172,11 +172,11 @@ console.log(`order id: ${id}`)
 
 ```text
 --- Placing order ---
-[EventBus] published: order.placed {"orderId":"abc123","userId":42,"items":[...],"total":69.98}
-[PaymentService] charging 69.98 for order abc123
-[InventoryService] reserving 2 items for order abc123
-[NotificationService] emailing user 42 about order abc123
-order id: abc123
+[EventBus] published: order.placed {"orderId":"ord-1001","userId":42,"items":[{"name":"Widget","price":19.99},{"name":"Gadget","price":49.99}],"total":69.98}
+[PaymentService] charging 69.98 for order ord-1001
+[InventoryService] reserving 2 items for order ord-1001
+[NotificationService] emailing user 42 about order ord-1001
+order id: ord-1001
 ```
 
 Execution trace — adding a new consumer requires zero changes to OrderService:
@@ -225,7 +225,7 @@ function createOrderServiceApp(userServiceClient) {
         if (resp.status !== 200) {
           return { status: 400, body: { error: `invalid user: ${resp.body.error}` } }
         }
-        const orderId = Date.now()
+        const orderId = orders.size + 1
         orders.set(orderId, { id: orderId, userId: body.userId, items: body.items })
         return { status: 201, body: orders.get(orderId) }
       }
@@ -247,18 +247,32 @@ async function demonstrateMicroservices() {
   console.log(`status: ${r2.status}`, r2.body)
 }
 
-demonstrateMicroservices()
+await demonstrateMicroservices()
 ```
 
 ```text
 --- Valid order ---
-status: 201 { id: 1234567890, userId: 1, items: [ 'widget' ] }
+status: 201 { id: 1, userId: 1, items: [ 'widget' ] }
 
 --- Invalid user ---
 status: 400 { error: 'invalid user: not found' }
 ```
 
 **CS lens:** Every cross-service call introduces a **network failure mode** that doesn't exist in a monolith. The User service may be slow, overloaded, or down. The Order service must handle all of these: timeouts, retries with backoff, circuit breakers. The fallacies of distributed computing (Peter Deutsch, 1994): "the network is reliable," "latency is zero," "bandwidth is infinite," "the network is secure" — all false, all biting microservice teams.
+
+```check
+A team of four is building a new product with unclear domain boundaries. Why is microservices usually the wrong starting point?
+- [x] Service boundaries are expensive to move, and with unclear domains you'll draw them in the wrong places; a modular monolith lets you find them first :: Plus the operational cost of many deployables lands on a tiny team.
+- [ ] Microservices can't be written by small teams :: They can; it just rarely pays off.
+- [ ] Monoliths are always faster :: Speed isn't the deciding factor here.
+```
+
+```check
+In an event-driven design, the order service publishes `OrderPlaced`. What does it know about the email service?
+- [ ] It calls the email service after publishing :: Then it isn't event-driven, just a call with extra steps.
+- [x] Nothing: consumers subscribe on their own, so new reactions can be added without touching the publisher :: The price is that the whole flow is harder to see and debug.
+- [ ] It waits for the email to be sent before replying :: Publishers don't wait for consumers.
+```
 
 ## Non-Usage
 
@@ -268,37 +282,227 @@ status: 400 { error: 'invalid user: not found' }
 
 ## Challenge: style_selector
 
-Implement an architecture style recommender based on system requirements.
+Recommend an architectural style from the requirements, and say which rule decided it. `createStyleSelector()` returns `{ recommend }`.
 
-`createStyleSelector()` — returns an object with:
-- `.recommend(requirements)` — `requirements` is `{ teamSize: number, needsIndependentScaling: boolean, manyDownstreamEffects: boolean, prioritiseMaintainability: boolean, clearDomainBoundaries: boolean }`; returns `{ style: string, reason: string }`
+`recommend(requirements)` takes `{ teamSize, needsIndependentScaling, manyDownstreamEffects, prioritiseMaintainability, clearDomainBoundaries }`:
 
-Rules (apply in order, first match wins):
-1. `teamSize < 5` → `'modular-monolith'`
-2. `needsIndependentScaling && clearDomainBoundaries && teamSize >= 10` → `'microservices'`
-3. `manyDownstreamEffects && !needsIndependentScaling` → `'event-driven'`
-4. `prioritiseMaintainability` → `'layered'`
-5. default → `'modular-monolith'`
+- `teamSize` must be a positive integer: else `Error('teamSize must be a positive integer')`. Each of the four flags must be a boolean: else `Error('<flag> must be true or false')`, checking them in the order listed.
+- Rules, first match wins, returning `{ style, rule, reason }`:
 
-```challenge
+| rule | when | style | reason |
+|---|---|---|---|
+| 1 | `teamSize < 5` | `modular-monolith` | `'small team: one deployable keeps operations simple'` |
+| 2 | independent scaling, clear boundaries, `teamSize >= 10` | `microservices` | `'independent scaling with clear boundaries and teams to own services'` |
+| 3 | many downstream effects, no independent scaling | `event-driven` | `'many reactions to the same events'` |
+| 4 | maintainability prioritised | `layered` | `'maintainability first: clear separation of concerns'` |
+| 5 | otherwise | `modular-monolith` | `'default: start simple, split along module boundaries later'` |
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Validate first: `Number.isInteger(teamSize) && teamSize > 0`, then loop over the four flag names checking `typeof requirements[flag] === 'boolean'`.
+---
+A table of rules, each with `when(r)`, `style` and `reason`, then `RULES.findIndex((rule) => rule.when(requirements))`: the rule number is the index plus one.
+---
+Make the last rule's `when` always true, so `findIndex` always finds one.
+```
+
+```challenge javascript
 function createStyleSelector() {
   return {
     recommend(requirements) {
-      return { style: 'modular-monolith', reason: '' }
+      return { style: 'modular-monolith', rule: 5, reason: '' }
     },
   }
 }
 ```
 
 ```test
+const errorOf = (fn) => { try { fn(); return 'no error' } catch (error) { return error.message } }
 const sel = createStyleSelector()
-const r1 = sel.recommend({ teamSize: 3, needsIndependentScaling: true, manyDownstreamEffects: false, prioritiseMaintainability: true, clearDomainBoundaries: true })
-assert r1.style === 'modular-monolith'
-const r2 = sel.recommend({ teamSize: 15, needsIndependentScaling: true, manyDownstreamEffects: false, prioritiseMaintainability: false, clearDomainBoundaries: true })
-assert r2.style === 'microservices'
-const r3 = sel.recommend({ teamSize: 8, needsIndependentScaling: false, manyDownstreamEffects: true, prioritiseMaintainability: false, clearDomainBoundaries: false })
-assert r3.style === 'event-driven'
-const r4 = sel.recommend({ teamSize: 6, needsIndependentScaling: false, manyDownstreamEffects: false, prioritiseMaintainability: true, clearDomainBoundaries: false })
-assert r4.style === 'layered'
-assert typeof r1.reason === 'string' && r1.reason.length > 0
+const base = { teamSize: 8, needsIndependentScaling: false, manyDownstreamEffects: false, prioritiseMaintainability: false, clearDomainBoundaries: false }
+const r1 = sel.recommend({ ...base, teamSize: 4, needsIndependentScaling: true, clearDomainBoundaries: true })
+assert r1.style === 'modular-monolith' && r1.rule === 1 && r1.reason === 'small team: one deployable keeps operations simple' && sel.recommend({ ...base, teamSize: 5 }).rule === 5
+assert sel.recommend({ ...base, teamSize: 10, needsIndependentScaling: true, clearDomainBoundaries: true }).style === 'microservices' && sel.recommend({ ...base, teamSize: 9, needsIndependentScaling: true, clearDomainBoundaries: true }).rule === 5
+assert sel.recommend({ ...base, manyDownstreamEffects: true }).style === 'event-driven' && sel.recommend({ ...base, manyDownstreamEffects: true, needsIndependentScaling: true, prioritiseMaintainability: true }).style === 'layered'
+const fallback = sel.recommend(base)
+assert fallback.style === 'modular-monolith' && fallback.rule === 5 && fallback.reason === 'default: start simple, split along module boundaries later' && sel.recommend({ ...base, prioritiseMaintainability: true }).reason === 'maintainability first: clear separation of concerns'
+assert errorOf(() => sel.recommend({ ...base, teamSize: 0 })) === 'teamSize must be a positive integer' && errorOf(() => sel.recommend({ ...base, teamSize: '8' })) === 'teamSize must be a positive integer' && errorOf(() => sel.recommend({ ...base, manyDownstreamEffects: 'yes', clearDomainBoundaries: undefined })) === 'manyDownstreamEffects must be true or false'
+```
+
+```solution
+const FLAGS = ['needsIndependentScaling', 'manyDownstreamEffects', 'prioritiseMaintainability', 'clearDomainBoundaries']
+
+const RULES = [
+  { when: (r) => r.teamSize < 5, style: 'modular-monolith', reason: 'small team: one deployable keeps operations simple' },
+  {
+    when: (r) => r.needsIndependentScaling && r.clearDomainBoundaries && r.teamSize >= 10,
+    style: 'microservices',
+    reason: 'independent scaling with clear boundaries and teams to own services',
+  },
+  { when: (r) => r.manyDownstreamEffects && !r.needsIndependentScaling, style: 'event-driven', reason: 'many reactions to the same events' },
+  { when: (r) => r.prioritiseMaintainability, style: 'layered', reason: 'maintainability first: clear separation of concerns' },
+  { when: () => true, style: 'modular-monolith', reason: 'default: start simple, split along module boundaries later' },
+]
+
+function createStyleSelector() {
+  return {
+    recommend(requirements) {
+      if (!Number.isInteger(requirements.teamSize) || requirements.teamSize <= 0) throw new Error('teamSize must be a positive integer')
+      for (const flag of FLAGS) {
+        if (typeof requirements[flag] !== 'boolean') throw new Error(`${flag} must be true or false`)
+      }
+      const index = RULES.findIndex((rule) => rule.when(requirements))
+      return { style: RULES[index].style, rule: index + 1, reason: RULES[index].reason }
+    },
+  }
+}
+```
+
+## Challenge: layer_checker
+
+A layered architecture only stays layered if something checks the imports. Write `checkLayers(layers, imports, options)`:
+
+- `layers` lists layer names from top to bottom: `['ui', 'application', 'domain', 'infrastructure']`.
+- `imports` is a list of `{ from, to }` module paths; a module's layer is the first segment of its path (`'ui/OrderPage'` is in `ui`).
+- A module may import from its own layer or any layer below. Importing from a layer above: `'<from> -> <to>: <fromLayer> may not depend on <toLayer>'`.
+- With `options.strict`, a module may only use its own layer or the one directly below; skipping layers gives `'<from> -> <to>: skips <the skipped layers, joined by ", ">'`.
+- A path whose layer isn't in the list: `'<from> -> <to>: unknown layer <name>'` (the first unknown one).
+- Return the violation messages in import order; an empty list means the rules hold.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`const rank = new Map(layers.map((layer, i) => [layer, i]))`. A `Map` won't find `toString` the way a plain object would.
+---
+`const distance = rank.get(toLayer) - rank.get(fromLayer)`: negative is upward; more than 1 skips layers.
+---
+The skipped layers are `layers.slice(rank.get(fromLayer) + 1, rank.get(toLayer))`.
+```
+
+```challenge javascript
+function checkLayers(layers, imports, options = {}) {
+  // list of violation messages
+}
+```
+
+```test
+const layers = ['ui', 'application', 'domain', 'infrastructure']
+const imports = [{ from: 'ui/OrderPage', to: 'application/PlaceOrder' }, { from: 'application/PlaceOrder', to: 'domain/Order' }, { from: 'domain/Order', to: 'domain/Money' }, { from: 'ui/OrderPage', to: 'domain/Order' }, { from: 'domain/Order', to: 'ui/Toast' }]
+assert checkLayers(layers, imports).join(' | ') === 'domain/Order -> ui/Toast: domain may not depend on ui'
+assert checkLayers(layers, imports, { strict: true }).join(' | ') === 'ui/OrderPage -> domain/Order: skips application | domain/Order -> ui/Toast: domain may not depend on ui'
+assert checkLayers(layers, [{ from: 'ui/A', to: 'infrastructure/Db' }], { strict: true })[0] === 'ui/A -> infrastructure/Db: skips application, domain' && checkLayers(layers, [{ from: 'ui/A', to: 'infrastructure/Db' }]).length === 0
+assert checkLayers(layers, [{ from: 'scripts/seed', to: 'domain/Order' }, { from: 'ui/A', to: 'toString/B' }]).join(' | ') === 'scripts/seed -> domain/Order: unknown layer scripts | ui/A -> toString/B: unknown layer toString'
+assert checkLayers(layers, []).length === 0 && checkLayers(layers, [{ from: 'infrastructure/Db', to: 'domain/Order' }])[0] === 'infrastructure/Db -> domain/Order: infrastructure may not depend on domain'
+```
+
+```solution
+function checkLayers(layers, imports, options = {}) {
+  const rank = new Map(layers.map((layer, i) => [layer, i]))
+  const violations = []
+
+  for (const { from, to } of imports) {
+    const fromLayer = from.split('/')[0]
+    const toLayer = to.split('/')[0]
+    const unknown = [fromLayer, toLayer].find((layer) => !rank.has(layer))
+    if (unknown !== undefined) {
+      violations.push(`${from} -> ${to}: unknown layer ${unknown}`)
+      continue
+    }
+    const distance = rank.get(toLayer) - rank.get(fromLayer)
+    if (distance < 0) violations.push(`${from} -> ${to}: ${fromLayer} may not depend on ${toLayer}`)
+    else if (options.strict && distance > 1) {
+      violations.push(`${from} -> ${to}: skips ${layers.slice(rank.get(fromLayer) + 1, rank.get(toLayer)).join(', ')}`)
+    }
+  }
+  return violations
+}
+```
+
+## Challenge: event_bus
+
+Write the heart of an event-driven system: `createEventBus()`, returning `{ subscribe, publish, deadLetters }`.
+
+- `subscribe(type, handler)` returns an `unsubscribe` function. The same handler subscribed twice runs twice; each `unsubscribe` removes only its own subscription, and calling it again does nothing.
+- `publish(type, payload)` is async. It runs every handler for that type (handlers may be async) and resolves to `{ delivered, failed }`, the counts. One handler throwing must not stop the others or reject `publish`.
+- A handler subscribed **while** an event is being published doesn't receive that event.
+- Failures go to the dead-letter list as `{ type, payload, reason }` (the error's message). An event with no subscribers also goes there, with reason `'no subscribers'`, and gives `{ delivered: 0, failed: 0 }`.
+- `deadLetters()` returns a copy of the list.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Store an array per type and **replace** it on every change (`[...list, entry]`, `list.filter(...)`) instead of mutating it. Then `publish` can take the current array as a snapshot.
+---
+Wrap each subscription in its own object, `{ handler }`, so `unsubscribe` removes that object, not every use of the handler.
+---
+`await Promise.allSettled(list.map((entry) => Promise.resolve().then(() => entry.handler(payload))))` catches synchronous throws too.
+```
+
+```challenge javascript
+function createEventBus() {
+  // return { subscribe, publish, deadLetters }
+}
+```
+
+```test
+const bus = createEventBus()
+const seen = []
+const email = (order) => { seen.push(`email ${order.id}`) }
+bus.subscribe('OrderPlaced', email)
+const stopStock = bus.subscribe('OrderPlaced', async (order) => { await null; seen.push(`stock ${order.id}`) })
+bus.subscribe('OrderPlaced', () => { throw new Error('loyalty service down') })
+const first = await bus.publish('OrderPlaced', { id: 1 })
+assert first.delivered === 2 && first.failed === 1 && seen.join() === 'email 1,stock 1' && bus.deadLetters()[0].reason === 'loyalty service down' && bus.deadLetters()[0].payload.id === 1
+stopStock(); stopStock()
+const late = []
+bus.subscribe('OrderPlaced', () => { bus.subscribe('OrderPlaced', () => late.push('late')) })
+const second = await bus.publish('OrderPlaced', { id: 2 })
+assert second.delivered === 2 && seen.join() === 'email 1,stock 1,email 2' && late.length === 0
+const twice = createEventBus()
+let count = 0
+const handler = () => { count++ }
+const stopOne = twice.subscribe('Tick', handler); twice.subscribe('Tick', handler)
+await twice.publish('Tick', {}); stopOne(); await twice.publish('Tick', {})
+assert count === 3
+const none = await twice.publish('Nobody', { x: 1 })
+assert none.delivered === 0 && none.failed === 0 && twice.deadLetters()[0].reason === 'no subscribers' && twice.deadLetters()[0].type === 'Nobody'
+twice.deadLetters().push('junk')
+assert twice.deadLetters().length === 1
+```
+
+```solution
+function createEventBus() {
+  const subscriptions = new Map()
+  const letters = []
+
+  return {
+    subscribe(type, handler) {
+      const entry = { handler }
+      subscriptions.set(type, [...(subscriptions.get(type) ?? []), entry])
+      return function unsubscribe() {
+        subscriptions.set(type, (subscriptions.get(type) ?? []).filter((other) => other !== entry))
+      }
+    },
+    async publish(type, payload) {
+      const list = subscriptions.get(type) ?? []
+      if (list.length === 0) {
+        letters.push({ type, payload, reason: 'no subscribers' })
+        return { delivered: 0, failed: 0 }
+      }
+      const results = await Promise.allSettled(list.map((entry) => Promise.resolve().then(() => entry.handler(payload))))
+      let failed = 0
+      for (const result of results) {
+        if (result.status === 'rejected') {
+          failed++
+          letters.push({ type, payload, reason: result.reason?.message ?? String(result.reason) })
+        }
+      }
+      return { delivered: results.length - failed, failed }
+    },
+    deadLetters() {
+      return letters.map((letter) => ({ ...letter }))
+    },
+  }
+}
 ```
