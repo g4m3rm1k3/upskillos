@@ -94,9 +94,9 @@ PROGRAMS WITH OOD:
 
 ```javascript
 // WITHOUT encapsulation: caller manipulates internal state directly
-const account = { balance: 1000, transactions: [] }
-account.balance -= 200   // caller directly mutates internal state
-account.transactions.push({ amount: -200, type: 'debit' })   // must also know to do this
+const rawAccount = { balance: 1000, transactions: [] }
+rawAccount.balance -= 200   // caller directly mutates internal state
+rawAccount.transactions.push({ amount: -200, type: 'debit' })   // must also know to do this
 // Problem: if the rule changes (minimum balance check), it must be enforced everywhere
 
 // WITH encapsulation: the object owns its state and enforces its rules
@@ -125,6 +125,8 @@ console.log(account.balance)   // 800
 // account.#balance = 5000    // SyntaxError: private field
 ```
 
+**What this shows:**
+
 ```text
 WHAT ENCAPSULATION ACHIEVES:
   → The minimum-balance rule lives in ONE place (the debit method)
@@ -134,6 +136,20 @@ WHAT ENCAPSULATION ACHIEVES:
 ```
 
 **CS lens:** Private fields (`#balance`) are a language-enforced encapsulation boundary. The JavaScript engine enforces the access restriction at the bytecode level — there is no way to read `#balance` from outside the class except through the getter. This is **information hiding** at the language level: the implementation detail (how balance is stored) is hidden from callers; only the contract (you can read the balance, you can debit within limits) is visible. Every module system, package boundary, and API is applying the same principle at a different granularity.
+
+```check
+What is the main benefit of keeping `balance` private behind `deposit` and `withdraw`?
+- [x] Every change goes through methods that enforce the rules, so the balance can't become invalid :: No code anywhere can set `balance = -500`; the class guarantees its own invariants.
+- [ ] It makes the code run faster :: Encapsulation is about correctness and change, not speed.
+- [ ] It hides the balance from the user interface :: The getter still shows it; only writing is controlled.
+```
+
+```check
+`processOrder(order, payment)` calls `payment.process(amount)`. You add a gift-card payment type. What changes?
+- [x] Only a new `GiftCardPayment` class with a `process` method :: `processOrder` depends on the method, not the type: that's polymorphism.
+- [ ] `processOrder`, to add a branch for gift cards :: That's the `switch`-on-type design polymorphism replaces.
+- [ ] Every existing payment class :: They don't know the new one exists.
+```
 
 ## Polymorphism in practice
 
@@ -183,6 +199,8 @@ await processOrder(order, new BankTransferPayment('021000021', '123456789'))
 await processOrder(order, new WalletPayment('0x742d35Cc6...'))
 ```
 
+**What this shows:**
+
 ```text
 WHAT POLYMORPHISM ACHIEVES:
   → processOrder() works with any payment type — past, present, and future
@@ -202,47 +220,156 @@ WHAT POLYMORPHISM ACHIEVES:
 
 ## Challenge: oop_concepts
 
-Reason about OOD principles in concrete scenarios.
+Write a `BankAccount` class that protects its own rules.
 
-```challenge
-function oopConcepts(scenario) {
-  if (scenario === 'encapsulation-purpose') {
-    // A BankAccount stores balance internally and only exposes debit/credit methods.
-    // What is the primary benefit of encapsulating the balance?
-    return {
-      benefit: '',   // one sentence describing the main encapsulation benefit
-    }
-  }
+- `new BankAccount(owner, openingBalance = 0)`: the opening balance must be a number, zero or more, else `RangeError('Opening balance must be zero or more')`. `owner` is a public field.
+- `deposit(amount)` and `withdraw(amount)`: the amount must be a positive number (`'10'` is not), else `RangeError('Amount must be a positive number')`. Withdrawing more than the balance throws `Error('Insufficient funds')` and changes nothing.
+- `balance`: a getter. Store the balance in a **private field** (`#balance`), so `account.balance = 1000000` can't change it and it doesn't show up in `Object.keys` or `JSON.stringify`.
+- `history()`: the transactions so far, as `{ type: 'deposit' | 'withdrawal', amount }`, returned as a **copy**: changing the returned array or its objects must not change the account.
 
-  if (scenario === 'polymorphism-add-type') {
-    // You have processOrder(order, payment) that calls payment.process(amount).
-    // You want to add a gift card payment type.
-    // Which files need to change?
-    // Options: 'only add GiftCardPayment class',
-    //          'add GiftCardPayment class and update processOrder',
-    //          'update processOrder only'
-    return {
-      filesChanged: '',
-    }
-  }
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-  if (scenario === 'private-field') {
-    // In JavaScript, what does `#balance` (hash prefix) on a class field mean?
-    return {
-      meaning: '',   // one sentence
-    }
-  }
+```hint
+Declare private fields at the top of the class body: `#balance` and `#history = []`. Only methods inside the class can touch them.
+---
+`get balance() { return this.#balance }`, with no setter, makes the property read-only from outside.
+---
+`history()` must copy the objects too: `this.#history.map((entry) => ({ ...entry }))`.
+```
+
+```challenge javascript
+class BankAccount {
+  // private balance, deposit, withdraw, balance getter, history()
 }
 ```
 
 ```test
-const enc = oopConcepts('encapsulation-purpose')
-assert enc.benefit.length > 20
+const errorOf = (fn) => { try { fn(); return 'no error' } catch (error) { return error.message } }
+const account = new BankAccount('Ada', 100)
+account.deposit(50); account.withdraw(30)
+assert account.balance === 120 && account.owner === 'Ada'
+assert errorOf(() => account.withdraw(500)) === 'Insufficient funds' && account.balance === 120
+assert errorOf(() => account.deposit(-5)) === 'Amount must be a positive number' && errorOf(() => account.deposit('10')) === 'Amount must be a positive number' && account.balance === 120
+errorOf(() => { account.balance = 1000000 })
+assert account.balance === 120 && !/120/.test(JSON.stringify(account)) && Object.keys(account).join() === 'owner'
+const log = account.history(); log.push({ type: 'deposit', amount: 1000000 }); log[0].amount = 0
+assert account.history().length === 2 && account.history()[0].amount === 50 && account.history()[1].type === 'withdrawal'
+assert errorOf(() => new BankAccount('Bo', -1)) === 'Opening balance must be zero or more' && new BankAccount('Cy').balance === 0
+```
 
-const poly = oopConcepts('polymorphism-add-type')
-assert poly.filesChanged === 'only add GiftCardPayment class'
+```solution
+class BankAccount {
+  #balance
+  #history = []
 
-const priv = oopConcepts('private-field')
-assert priv.meaning.length > 20
-assert priv.meaning.toLowerCase().includes('private') || priv.meaning.toLowerCase().includes('access')
+  constructor(owner, openingBalance = 0) {
+    if (!Number.isFinite(openingBalance) || openingBalance < 0) {
+      throw new RangeError('Opening balance must be zero or more')
+    }
+    this.owner = owner
+    this.#balance = openingBalance
+  }
+
+  get balance() {
+    return this.#balance
+  }
+
+  deposit(amount) {
+    BankAccount.#checkAmount(amount)
+    this.#balance += amount
+    this.#history.push({ type: 'deposit', amount })
+  }
+
+  withdraw(amount) {
+    BankAccount.#checkAmount(amount)
+    if (amount > this.#balance) throw new Error('Insufficient funds')
+    this.#balance -= amount
+    this.#history.push({ type: 'withdrawal', amount })
+  }
+
+  history() {
+    return this.#history.map((entry) => ({ ...entry }))
+  }
+
+  static #checkAmount(amount) {
+    if (!Number.isFinite(amount) || amount <= 0) throw new RangeError('Amount must be a positive number')
+  }
+}
+```
+
+## Challenge: polymorphic_checkout
+
+Write two payment classes with the same method, and a `checkout` that never asks which one it has.
+
+- `new CardPayment(last4)`: `charge(amount)` returns `'card ending 4242 charged 30.00'`.
+- `new GiftCardPayment(code, balance)`: `charge(amount)` takes the amount off a private balance and returns `'gift card GIFT-1 charged 30.00, 20.00 left'`; more than the balance throws `Error('Gift card balance too low')`.
+- `checkout(cart, payment)`: totals the cart (`price * quantity`), rounds to cents, and returns `payment.charge(total)`.
+
+The tests pay with a class you've never seen, so `checkout` must work with **any** object that has `charge`. They also read `checkout`'s source: no `instanceof`, `typeof`, `.type`, `constructor` or `switch`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Each class owns its behaviour: the card formats its own message, the gift card checks and reduces its own balance.
+---
+`checkout` is two lines: compute the total with `reduce`, then `return payment.charge(Math.round(total * 100) / 100)`.
+---
+`amount.toFixed(2)` gives the two decimals in the messages.
+```
+
+```challenge javascript
+class CardPayment {
+  // charge(amount)
+}
+
+class GiftCardPayment {
+  // charge(amount), with a private balance
+}
+
+function checkout(cart, payment) {
+  // total the cart, then charge the payment
+}
+```
+
+```test
+const errorOf = (fn) => { try { fn(); return 'no error' } catch (error) { return error.message } }
+const cart = [{ price: 12.5, quantity: 2 }, { price: 5, quantity: 1 }]
+assert checkout(cart, new CardPayment('4242')) === 'card ending 4242 charged 30.00'
+const gift = new GiftCardPayment('GIFT-1', 50)
+assert checkout(cart, gift) === 'gift card GIFT-1 charged 30.00, 20.00 left' && errorOf(() => checkout(cart, gift)) === 'Gift card balance too low'
+class CryptoPayment { charge(amount) { return `crypto ${amount}` } }
+assert checkout([{ price: 0.1, quantity: 3 }], new CryptoPayment()) === 'crypto 0.3'
+assert !/instanceof|\.type|typeof|constructor|switch/.test(checkout.toString()) && checkout([], new CardPayment('1111')) === 'card ending 1111 charged 0.00'
+```
+
+```solution
+class CardPayment {
+  constructor(last4) {
+    this.last4 = last4
+  }
+
+  charge(amount) {
+    return `card ending ${this.last4} charged ${amount.toFixed(2)}`
+  }
+}
+
+class GiftCardPayment {
+  #balance
+
+  constructor(code, balance) {
+    this.code = code
+    this.#balance = balance
+  }
+
+  charge(amount) {
+    if (amount > this.#balance) throw new Error('Gift card balance too low')
+    this.#balance -= amount
+    return `gift card ${this.code} charged ${amount.toFixed(2)}, ${this.#balance.toFixed(2)} left`
+  }
+}
+
+function checkout(cart, payment) {
+  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  return payment.charge(Math.round(total * 100) / 100)
+}
 ```

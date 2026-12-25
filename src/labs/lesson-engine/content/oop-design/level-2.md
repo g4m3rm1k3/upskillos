@@ -142,12 +142,14 @@ class ReadOnlyList {
 }
 ```
 
+**What this shows:**
+
 ```text
 LSP VIOLATION SIGNALS:
   → Subclass overrides a method to throw "not supported" or "not implemented"
   → Callers check `instanceof` before calling a method (means types are not substitutable)
   → Subclass requires callers to call methods in a specific order the parent doesn't require
-  → Subclass weakens a precondition or strengthens a postcondition
+  → Subclass demands more of its callers (a stronger precondition) or promises less (a weaker postcondition)
 
 LSP COMPLIANCE SIGNALS:
   → Any code that works with the parent class works with the subclass unchanged
@@ -183,13 +185,27 @@ No client should depend on methods it does not use. Large interfaces should be s
 
 **SE lens:** Interface Segregation forces you to think about what each CALLER needs. A caching layer needs read/write. An analytics service needs only read. An admin tool needs list/clear/count. Segregating by caller need means each caller depends only on what it uses — so changing backup logic doesn't break the cache, and changing the cache doesn't break the admin tool. This is a specific application of the dependency rule: depend on what you need, not on what happens to be nearby.
 
+```check
+`UserManager` handles login, profile updates, emails, audit logs, billing and sessions: 800 lines. Which principle does it break?
+- [x] Single Responsibility: it has many reasons to change, owned by different people :: Split it by responsibility; each part changes for one reason.
+- [ ] Liskov Substitution :: Nothing is being substituted.
+- [ ] Interface Segregation :: That's about clients depending on methods they don't use; the core problem here is one class doing everything.
+```
+
+```check
+`class PermanentList extends MutableList { remove() { throw new Error('not supported') } }`. Code written for `MutableList` crashes when given one. Which principle?
+- [ ] Open/Closed :: The class was extended, not modified.
+- [x] Liskov Substitution: a subclass must work everywhere its parent does :: A read-only list shouldn't be a kind of mutable list; make mutable extend read-only instead.
+- [ ] Dependency Inversion :: No dependency is being created.
+```
+
 ## D — Dependency Inversion Principle
 
 High-level modules should not depend on low-level modules. Both should depend on abstractions. Abstractions should not depend on details.
 
 ```javascript
 // VIOLATION: OrderService depends directly on the concrete EmailService
-class OrderService {
+class CoupledOrderService {
   async completeOrder(order) {
     order.status = 'completed'
     await db.orders.save(order)
@@ -217,12 +233,14 @@ class OrderService {
 
 // In tests: inject a fake notifier
 const fakeNotifier = { sendConfirmation: async () => {} }
-const service = new OrderService(fakeRepository, fakeNotifier)
+const testService = new OrderService(fakeRepository, fakeNotifier)
 
 // In production: inject the real email service
 const emailNotifier = new EmailNotificationService(config.emailApiKey)
-const service = new OrderService(realRepository, emailNotifier)
+const productionService = new OrderService(realRepository, emailNotifier)
 ```
+
+**What this shows:**
 
 ```text
 DEPENDENCY INVERSION ACHIEVES:
@@ -240,54 +258,170 @@ DEPENDENCY INVERSION ACHIEVES:
 
 ## Challenge: solid_principles
 
-Identify which SOLID principle is violated in each scenario.
+Refactor toward Single Responsibility and Dependency Inversion: a report service that gets its collaborators instead of creating them.
 
-```challenge
-function identifyViolation(scenario) {
-  // Returns: { principle: string, description: string }
-  //   principle: 'SRP' | 'OCP' | 'LSP' | 'ISP' | 'DIP'
-  //   description: one sentence explaining the violation
+`new ReportService({ orders, formatter, now })`:
 
-  if (scenario === 'god-class') {
-    // UserManager: handles authentication, profile updates, email sending, audit logging,
-    // billing, and session management — 800 lines, 40 methods.
+- `orders.findByMonth(month)` returns `[{ id, total }]`;
+- `formatter.format(report)` turns a report object into text;
+- `now()` returns the current `Date`.
+
+`monthlyReport(month)` builds `{ month, count, revenue, generatedAt }` (revenue rounded to cents, `generatedAt` as an ISO string from `now()`) and returns `formatter.format(...)` of it.
+
+Also write two formatters: `jsonFormatter` (`JSON.stringify`) and `csvFormatter`, which gives `'month,count,revenue\n2024-03,2,30.30'` (revenue with two decimals).
+
+The tests pass fakes and a formatter of their own, and read `ReportService`'s source: it creates nothing (`new SomeClass`) and reads no clock (`Date.now`, `new Date`) itself.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+The constructor just stores what it's given: `this.orders = orders`, and so on.
+---
+`const revenue = Math.round(rows.reduce((sum, order) => sum + order.total, 0) * 100) / 100`.
+---
+Formatters are plain objects with a `format(report)` method; the service doesn't know which one it has.
+```
+
+```challenge javascript
+class ReportService {
+  // constructor({ orders, formatter, now }), monthlyReport(month)
+}
+
+const jsonFormatter = {}
+
+const csvFormatter = {}
+```
+
+```test
+const orders = { findByMonth: (month) => (month === '2024-03' ? [{ id: 1, total: 10.1 }, { id: 2, total: 20.2 }] : []) }
+const fixedNow = () => new Date('2024-04-01T09:00:00Z')
+const report = JSON.parse(new ReportService({ orders, formatter: jsonFormatter, now: fixedNow }).monthlyReport('2024-03'))
+assert report.revenue === 30.3 && report.count === 2 && report.generatedAt === '2024-04-01T09:00:00.000Z' && report.month === '2024-03'
+assert new ReportService({ orders, formatter: csvFormatter, now: fixedNow }).monthlyReport('2024-03') === 'month,count,revenue\n2024-03,2,30.30'
+assert new ReportService({ orders, formatter: csvFormatter, now: fixedNow }).monthlyReport('2024-01') === 'month,count,revenue\n2024-01,0,0.00'
+const seen = []
+const custom = { format: (r) => { seen.push(r); return 'custom' } }
+assert new ReportService({ orders, formatter: custom, now: fixedNow }).monthlyReport('2024-03') === 'custom' && seen[0].count === 2
+assert !/new [A-Z]|Date\.now|new Date/.test(ReportService.toString())
+```
+
+```solution
+class ReportService {
+  constructor({ orders, formatter, now }) {
+    this.orders = orders
+    this.formatter = formatter
+    this.now = now
   }
 
-  if (scenario === 'throws-not-supported') {
-    // class PermanentList extends MutableList {
-    //   remove() { throw new Error('Cannot remove from permanent list') }
-    // }
-    // Code that uses MutableList calls remove() and crashes with PermanentList.
+  monthlyReport(month) {
+    const rows = this.orders.findByMonth(month)
+    const revenue = Math.round(rows.reduce((sum, order) => sum + order.total, 0) * 100) / 100
+    return this.formatter.format({
+      month,
+      count: rows.length,
+      revenue,
+      generatedAt: this.now().toISOString(),
+    })
   }
+}
 
-  if (scenario === 'hardcoded-new') {
-    // class ReportService {
-    //   generate() { const db = new PostgresDatabase(); return db.query(...) }
-    // }
-    // Cannot test without a real Postgres database.
-  }
+const jsonFormatter = {
+  format: (report) => JSON.stringify(report),
+}
 
-  if (scenario === 'switch-on-type') {
-    // function renderWidget(widget) {
-    //   if (widget.type === 'button') { ... }
-    //   else if (widget.type === 'input') { ... }
-    //   else if (widget.type === 'dropdown') { ... }
-    // }
-    // Adding 'checkbox' requires modifying renderWidget.
-  }
+const csvFormatter = {
+  format: (report) => `month,count,revenue\n${report.month},${report.count},${report.revenue.toFixed(2)}`,
+}
+```
+
+## Challenge: liskov_contract
+
+Liskov Substitution is about **behaviour**: a subclass must keep its parent's promises, not just its method names. The practical tool is a contract test that every implementation must pass.
+
+Write `checkListContract(makeList)`. `makeList()` returns a fresh list with `add(item)`, `remove(item)`, a `size` property and `toArray()`. Check these rules, each on its **own fresh list**, and return the names of the ones broken, in this order:
+
+1. `'add grows size by one'` (even when the item is already in the list)
+2. `'add appends to the end'`
+3. `'remove returns true and shrinks for a present item'`
+4. `'remove returns false and changes nothing for a missing item'`
+5. `'toArray returns a copy'`
+
+A method that throws breaks the rule it was being checked for. The tests hand you lists that dedupe, sort, refuse to remove, never remove, and leak their insides: your probes must be designed to catch each.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Write each rule as a function `(makeList) => boolean` in an object keyed by its name, then `Object.entries(rules).filter(...)` for the broken ones. Run each inside `try`; a throw counts as broken.
+---
+Design the probes: add the **same** item twice for rule 1, add `'b'` then `'a'` for rule 2 (a sorting list puts `'a'` last only if it doesn't sort).
+---
+For rule 5: push onto the returned array, then check `size` and a second `toArray()` are unchanged.
+```
+
+```challenge javascript
+function checkListContract(makeList) {
+  // return the names of the broken rules, in order
 }
 ```
 
 ```test
-const g = identifyViolation('god-class')
-assert g.principle === 'SRP' && g.description.length > 15
+const makeList = (overrides) => () => { const items = []; const list = { add: (item) => { items.push(item) }, remove: (item) => { const i = items.findIndex((x) => x === item); if (i === -1) return false; items.splice(i, 1); return true }, get size() { return items.length }, toArray: () => [...items] }; return Object.assign(list, overrides(items)) }
+const good = makeList(() => ({}))
+assert checkListContract(good).length === 0
+assert checkListContract(makeList(() => ({ remove: () => { throw new Error('permanent') } }))).join('|') === 'remove returns true and shrinks for a present item|remove returns false and changes nothing for a missing item'
+assert checkListContract(makeList((items) => ({ add: (item) => { items.push(item); items.sort() } }))).join('|') === 'add appends to the end'
+assert checkListContract(makeList((items) => ({ add: (item) => { if (!items.some((x) => x === item)) items.push(item) } }))).join('|') === 'add grows size by one'
+assert checkListContract(makeList((items) => ({ toArray: () => items }))).join('|') === 'toArray returns a copy' && checkListContract(makeList(() => ({ remove: () => false }))).join('|') === 'remove returns true and shrinks for a present item'
+let made = 0
+checkListContract(() => { made++; return good() })
+assert made === 5
+```
 
-const t = identifyViolation('throws-not-supported')
-assert t.principle === 'LSP' && t.description.length > 15
+```solution
+const LIST_RULES = {
+  'add grows size by one': (makeList) => {
+    const list = makeList()
+    list.add('x')
+    list.add('x')
+    return list.size === 2
+  },
+  'add appends to the end': (makeList) => {
+    const list = makeList()
+    list.add('b')
+    list.add('a')
+    const items = list.toArray()
+    return items[items.length - 1] === 'a'
+  },
+  'remove returns true and shrinks for a present item': (makeList) => {
+    const list = makeList()
+    list.add('a')
+    list.add('b')
+    return list.remove('a') === true && list.size === 1 && list.toArray().join() === 'b'
+  },
+  'remove returns false and changes nothing for a missing item': (makeList) => {
+    const list = makeList()
+    list.add('a')
+    return list.remove('missing') === false && list.size === 1
+  },
+  'toArray returns a copy': (makeList) => {
+    const list = makeList()
+    list.add('a')
+    list.toArray().push('sneaky')
+    return list.size === 1 && list.toArray().length === 1
+  },
+}
 
-const h = identifyViolation('hardcoded-new')
-assert h.principle === 'DIP' && h.description.length > 15
+function holds(rule, makeList) {
+  try {
+    return rule(makeList)
+  } catch {
+    return false
+  }
+}
 
-const s = identifyViolation('switch-on-type')
-assert s.principle === 'OCP' && s.description.length > 15
+function checkListContract(makeList) {
+  return Object.entries(LIST_RULES)
+    .filter(([, rule]) => !holds(rule, makeList))
+    .map(([name]) => name)
+}
 ```

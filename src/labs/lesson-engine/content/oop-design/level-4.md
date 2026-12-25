@@ -160,6 +160,20 @@ class NotificationService {
 }
 ```
 
+```check
+Why does every channel (email, SMS, push) implement the same `send(notification)`?
+- [x] The service can treat them alike, and a new channel is added without touching the service :: That's the Strategy and Open/Closed ideas working together.
+- [ ] JavaScript requires classes to share method names :: It doesn't; it's a design choice.
+- [ ] So that all channels send at the same speed :: The interface says nothing about speed.
+```
+
+```check
+The SMS provider is down. What should happen to the email and push notifications?
+- [ ] They should fail too, so the results stay consistent :: Users would lose every message because of one provider.
+- [x] They still go out; the SMS result records the failure :: Each channel succeeds or fails on its own: failures are isolated.
+- [ ] The whole send should be retried until SMS works :: That delays everything else behind one outage.
+```
+
 ## How this design satisfies the requirements
 
 ```text
@@ -198,46 +212,132 @@ REQ 6: Adding a new channel without changing existing code
 
 ## Challenge: notification_service
 
-Implement the notification service with channel composition.
+Write `createNotificationService(channels)`. Each channel has an optional `name` and an async `send(notification)` that resolves to `{ ok: true }`, resolves to `{ ok: false, error }`, or throws.
 
-```challenge
-function createNotificationService(channels) {
-  // channels: array of objects with { send(notification) } method
-  // Returns an object with:
-  //   send(notification): sends to all channels in parallel
-  //     Returns: Promise<Array<{ channel: string, ok: boolean, error?: string }>>
-  //              channel: index (0, 1, 2...) converted to string OR channels[i].name if it exists
-  //   addChannel(channel): adds a channel to the service (returns the service for chaining)
-  //   channelCount(): returns the number of channels
+- `send(notification)` sends to all channels **at the same time** and resolves to one result per channel, in channel order: `{ channel, ok }`, plus `error` when it failed. `channel` is the channel's `name`, or its index as a string when it has none.
+- A channel that **throws** is a failure like any other (`error` is the thrown message); it never rejects the whole send and never stops the other channels.
+- `addChannel(channel)` adds one and returns the service, so calls can be chained.
+- `channelCount()`.
+
+The tests time it: two channels that take 60 ms each must finish in well under 120 ms.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`Promise.all(channels.map(async (channel, index) => { ... }))` starts them all at once and keeps the order.
+---
+Inside, wrap `await channel.send(notification)` in `try`/`catch` and turn every outcome into a result object.
+---
+Copy the starting array (`[...channels]`) so `addChannel` doesn't change the caller's array.
+```
+
+```challenge javascript
+function createNotificationService(channels = []) {
+  // send, addChannel, channelCount
 }
 ```
 
 ```test
 const log = []
-const makeChannel = (name, shouldFail = false) => ({
-  name,
-  async send(notification) {
-    log.push(`${name}:${notification.to}`)
-    if (shouldFail) return { ok: false, error: `${name} failed` }
-    return { ok: true }
+const makeChannel = (name, behaviour = 'ok') => ({ name, async send(notification) { log.push(`${name}:${notification.to}`); await new Promise((resolve) => setTimeout(resolve, 60)); if (behaviour === 'throw') throw new Error(`${name} is down`); if (behaviour === 'refuse') return { ok: false, error: `${name} refused` }; return { ok: true } } })
+const channels = [makeChannel('email'), makeChannel('sms')]
+const service = createNotificationService(channels)
+const started = Date.now()
+const results = await service.send({ to: 'ada@example.com' })
+const elapsed = Date.now() - started
+assert results.length === 2 && results.every((r) => r.ok) && results.map((r) => r.channel).join() === 'email,sms'
+assert elapsed < 110 && log.join() === 'email:ada@example.com,sms:ada@example.com'
+assert service.addChannel(makeChannel('push', 'throw')).addChannel(makeChannel('slack', 'refuse')) === service && service.channelCount() === 4 && channels.length === 2
+const mixed = await service.send({ to: 'bo@example.com' })
+assert mixed[2].ok === false && mixed[2].error === 'push is down' && mixed[3].error === 'slack refused' && mixed[0].ok === true
+assert (await createNotificationService([{ send: async () => ({ ok: true }) }]).send({})).map((r) => r.channel).join() === '0'
+```
+
+```solution
+function createNotificationService(channels = []) {
+  const all = [...channels]
+
+  async function sendTo(channel, index, notification) {
+    const name = channel.name ?? String(index)
+    try {
+      const result = await channel.send(notification)
+      if (result && result.ok === false) return { channel: name, ok: false, error: result.error }
+      return { channel: name, ok: true }
+    } catch (error) {
+      return { channel: name, ok: false, error: error.message }
+    }
   }
-})
 
-const service = createNotificationService([
-  makeChannel('email'),
-  makeChannel('sms'),
-])
+  const service = {
+    send: (notification) => Promise.all(all.map((channel, index) => sendTo(channel, index, notification))),
+    addChannel(channel) {
+      all.push(channel)
+      return service
+    },
+    channelCount: () => all.length,
+  }
+  return service
+}
+```
 
-const notification = { to: 'user@example.com', subject: 'Hello', body: 'World' }
-const results = await service.send(notification)
-assert results.length === 2 && results.every(r => r.ok)
-assert log.includes('email:user@example.com') && log.includes('sms:user@example.com')
+## Challenge: channel_policy
 
-// Add a failing channel — other channels still succeed independently
-service.addChannel(makeChannel('push', true))
-assert service.channelCount() === 3
+Which channels should a notification use? Put the rules in one place: `chooseChannels(notification, user, hour)` returns the channel names to use, in the order of `user.channels` (for example `['push', 'email', 'sms']`).
 
-const results2 = await service.send({ to: 'other@example.com', subject: 'Test', body: 'Test' })
-assert results2.find(r => r.channel === 'push').ok === false && results2.find(r => r.channel === 'push').error.includes('failed')
-assert results2.find(r => r.channel === 'email').ok === true
+1. `priority: 'critical'`: every one of the user's channels. Nothing below applies.
+2. If the notification's `type` is in `user.optOut`: none.
+3. `type: 'marketing'`: email only.
+4. During the user's quiet hours, drop `'sms'` and `'push'`. `user.quietHours` is `{ start, end }` in whole hours, start included and end excluded, and it can wrap past midnight (`{ start: 22, end: 7 }`). No `quietHours` means never quiet.
+
+Return a new array: changing it must not change the user.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Critical first: `if (notification.priority === 'critical') return [...user.channels]`.
+---
+Quiet hours that wrap: if `start <= end`, quiet means `hour >= start && hour < end`; otherwise `hour >= start || hour < end`.
+---
+Filter in steps: start from a copy of the channels (or only email for marketing), then filter out `sms` and `push` when quiet.
+```
+
+```challenge javascript
+function chooseChannels(notification, user, hour) {
+  // return the channels to use, in the user's order
+}
+```
+
+```test
+const ada = { channels: ['push', 'email', 'sms'], optOut: ['marketing'], quietHours: { start: 22, end: 7 } }
+assert chooseChannels({ type: 'order-shipped' }, ada, 12).join() === 'push,email,sms'
+assert chooseChannels({ type: 'order-shipped' }, ada, 23).join() === 'email' && chooseChannels({ type: 'order-shipped' }, ada, 3).join() === 'email' && chooseChannels({ type: 'order-shipped' }, ada, 7).join() === 'push,email,sms'
+assert chooseChannels({ type: 'security-alert', priority: 'critical' }, ada, 3).join() === 'push,email,sms' && chooseChannels({ type: 'marketing' }, ada, 12).length === 0 && chooseChannels({ type: 'marketing', priority: 'critical' }, ada, 12).length === 3
+const bo = { channels: ['sms', 'email'], quietHours: { start: 13, end: 14 } }
+assert chooseChannels({ type: 'marketing' }, bo, 9).join() === 'email' && chooseChannels({ type: 'reminder' }, bo, 13).join() === 'email' && chooseChannels({ type: 'reminder' }, bo, 14).join() === 'sms,email'
+const cy = { channels: ['email', 'push'] }
+const result = chooseChannels({ type: 'reminder', priority: 'critical' }, cy, 3); result.push('x')
+assert chooseChannels({ type: 'reminder' }, cy, 3).join() === 'email,push' && cy.channels.length === 2
+```
+
+```solution
+const INTERRUPTING = ['sms', 'push']
+
+function inQuietHours(quietHours, hour) {
+  if (!quietHours) return false
+  const { start, end } = quietHours
+  return start <= end ? hour >= start && hour < end : hour >= start || hour < end
+}
+
+function chooseChannels(notification, user, hour) {
+  if (notification.priority === 'critical') return [...user.channels]
+  if ((user.optOut ?? []).includes(notification.type)) return []
+
+  let channels = notification.type === 'marketing'
+    ? user.channels.filter((channel) => channel === 'email')
+    : [...user.channels]
+  if (inQuietHours(user.quietHours, hour)) {
+    channels = channels.filter((channel) => !INTERRUPTING.includes(channel))
+  }
+  return channels
+}
 ```

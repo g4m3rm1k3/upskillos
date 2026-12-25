@@ -62,6 +62,8 @@ unsubscribe()       // remove the listener
 store.increment()   // no log — listener removed
 ```
 
+**What this shows:**
+
 ```text
 WHERE OBSERVER APPEARS IN THE WILD:
   → DOM addEventListener/removeEventListener
@@ -117,12 +119,14 @@ sortData([3, 1, 4, 1, 5], 'quickSort')
 sortData([3, 1, 4, 1, 5], 'nativeSort')
 ```
 
+**What this shows:**
+
 ```text
 STRATEGY IN THE REAL WORLD:
   → Authentication strategies (passport.js: LocalStrategy, JWTStrategy, GoogleStrategy)
   → Rendering strategies (server-side vs client-side vs static generation)
   → Validation strategies (different rules for different form types)
-  → Payment processing strategies (from the browser-apis lesson's example)
+  → Payment processing strategies (the payment classes in this course's polymorphism example)
   → Compression strategies (gzip vs brotli vs none based on client support)
 
 STRATEGY vs OPEN/CLOSED PRINCIPLE:
@@ -182,6 +186,8 @@ const service = new TimedUserService(new LoggedUserService(new UserService()))
 await service.getUser(123)   // logs + times the call
 ```
 
+**What this shows:**
+
 ```text
 DECORATOR IN THE REAL WORLD:
   → Express middleware (each middleware decorates the request/response)
@@ -193,6 +199,20 @@ DECORATOR IN THE REAL WORLD:
 ```
 
 **SE lens:** The Decorator pattern is the runtime alternative to compile-time subclassing. Subclassing decides capabilities at class definition time; decorating decides them at object creation time. This makes decorating far more flexible: you can add logging to some UserService instances and not others, or add timing only in production. This flexibility is why middleware architectures (Express, Koa, Redux middleware) all use the decorator pattern — the pipeline of behaviours is configured at runtime based on environment and configuration.
+
+```check
+What does the Observer pattern buy you when an order is placed and email, analytics and inventory must react?
+- [x] The order code emits one event and knows nothing about who listens; adding a fourth reaction changes no order code :: The subject is decoupled from its observers.
+- [ ] It makes the reactions run in parallel :: Plain observers run one after another.
+- [ ] It guarantees every reaction succeeds :: Error handling is still your job.
+```
+
+```check
+A shipping-cost function has a growing `if/else` per carrier. What does the Strategy pattern change?
+- [ ] It removes the need for carriers :: The carriers stay; their rules move.
+- [x] Each carrier's rule becomes an interchangeable object or function with the same signature, chosen at run time :: New carriers are added, not edited in.
+- [ ] It caches the costs :: Strategy is about choosing behaviour, not caching.
+```
 
 ## Factory pattern
 
@@ -230,6 +250,8 @@ function createDatabase(config) {
 const db = createDatabase({ type: process.env.DB_TYPE ?? 'memory', url: process.env.DB_URL })
 ```
 
+**What this shows:**
+
 ```text
 FACTORY IN THE REAL WORLD:
   → React.createElement() (factory for virtual DOM elements)
@@ -248,33 +270,148 @@ FACTORY IN THE REAL WORLD:
 
 ## Challenge: event_emitter
 
-Implement a typed event emitter that supports multiple event types.
+Write `createEventEmitter()`, the Observer pattern as most libraries ship it. It returns:
 
-```challenge
+- `on(event, handler)`: registers the handler and returns a function that unregisters it. Registering the same handler twice means it runs twice.
+- `off(event, handler)`: removes **one** registration of that handler.
+- `once(event, handler)`: like `on`, but the handler is removed after its first call.
+- `emit(event, data)`: calls the event's handlers in registration order with `data`; returns `true` if there were any, `false` if not.
+- `listenerCount(event)`.
+
+The trap the tests check: a handler that removes itself (or another) **during** `emit` must not make the emitter skip the next handler. Removing an item from an array you're looping over shifts everything after it.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Store a `Map` from event name to an array of handlers.
+---
+Never change an array in place: `on` stores `[...list, handler]`, `off` stores a copy without one entry (find it with `lastIndexOf`). Then `emit` loops over the array it read at the start, untouched by removals.
+---
+`once` wraps the handler: `const wrapper = (data) => { off(event, wrapper); handler(data) }`, then `return on(event, wrapper)`.
+```
+
+```challenge javascript
 function createEventEmitter() {
-  // Returns an object with:
-  //   on(event, handler): adds a handler for the event; returns an unsubscribe function
-  //   off(event, handler): removes the specific handler
-  //   emit(event, data): calls all handlers registered for the event with data
-  //   listenerCount(event): returns the number of listeners for the event
+  // on, off, once, emit, listenerCount
 }
 ```
 
 ```test
 const emitter = createEventEmitter()
-
 const received = []
-const unsub = emitter.on('data', (value) => received.push(value))
-emitter.on('data', (value) => received.push(value * 2))
+const unsubscribe = emitter.on('data', (value) => received.push(value))
+const doubler = (value) => received.push(value * 2)
+emitter.on('data', doubler)
+assert emitter.emit('data', 5) === true && received.join() === '5,10' && emitter.listenerCount('data') === 2
+unsubscribe(); emitter.emit('data', 7); emitter.off('data', doubler)
+assert received.join() === '5,10,14' && emitter.emit('data', 1) === false && emitter.emit('unknown', 99) === false && emitter.listenerCount('unknown') === 0
+const onceCalls = []
+emitter.once('ready', (v) => onceCalls.push(v)); emitter.emit('ready', 'a'); emitter.emit('ready', 'b')
+assert onceCalls.join() === 'a' && emitter.listenerCount('ready') === 0
+const order = []
+const selfRemoving = () => { order.push('first'); emitter.off('tick', selfRemoving) }
+emitter.on('tick', selfRemoving); emitter.on('tick', () => order.push('second')); emitter.emit('tick')
+assert order.join() === 'first,second' && emitter.listenerCount('tick') === 1
+const twice = []
+const handler = () => twice.push(1)
+emitter.on('x', handler); emitter.on('x', handler); emitter.emit('x'); emitter.off('x', handler); emitter.emit('x')
+assert twice.length === 3 && emitter.listenerCount('x') === 1
+```
 
-emitter.emit('data', 5)
-assert received[0] === 5 && received[1] === 10
-assert emitter.listenerCount('data') === 2
+```solution
+function createEventEmitter() {
+  const handlers = new Map()
+  const listFor = (event) => handlers.get(event) ?? []
 
-unsub()
-emitter.emit('data', 7)
-assert received.length === 3 && received[2] === 14   // only the second handler fired
+  function on(event, handler) {
+    handlers.set(event, [...listFor(event), handler])
+    return () => off(event, handler)
+  }
 
-emitter.emit('unknown', 99)   // no listeners — no error
-assert emitter.listenerCount('data') === 1 && emitter.listenerCount('unknown') === 0
+  function off(event, handler) {
+    const list = listFor(event)
+    const index = list.lastIndexOf(handler)
+    if (index !== -1) handlers.set(event, [...list.slice(0, index), ...list.slice(index + 1)])
+  }
+
+  function once(event, handler) {
+    const wrapper = (data) => {
+      off(event, wrapper)
+      handler(data)
+    }
+    return on(event, wrapper)
+  }
+
+  function emit(event, data) {
+    const list = listFor(event)
+    list.forEach((handler) => handler(data))
+    return list.length > 0
+  }
+
+  return { on, off, once, emit, listenerCount: (event) => listFor(event).length }
+}
+```
+
+## Challenge: logging_decorator
+
+A decorator adds behaviour to an object without changing its class or its callers. Write `withLogging(target, log)`: it returns an object that behaves exactly like `target` but records every **method call** in the array `log`:
+
+- before the call: `'add(2, 3)'`, the method name and each argument as `JSON.stringify` gives it, joined with `', '`;
+- after it returns: `'add returned 5'` (the result through `JSON.stringify`);
+- if it throws: `'divide threw divide by zero'`, then rethrow the same error.
+
+Reading a property that isn't a function is passed through and not logged. The decorated object must still pass `instanceof` for the target's class, and methods that use **private fields** (`#memory`) must keep working: a `Proxy` whose methods run with `this` set to the proxy breaks them, because the proxy doesn't have the target's private fields.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`new Proxy(target, { get(object, property, receiver) { ... } })` intercepts every property read, and keeps `instanceof` working.
+---
+In `get`, read the value with `Reflect.get(object, property, receiver)`. If it isn't a function, return it. Otherwise return a wrapper function that logs.
+---
+In the wrapper, call `value.apply(object, args)`: `object` is the real target, so private fields are found. Use `try`/`catch` to log a throw, then `throw error`.
+```
+
+```challenge javascript
+function withLogging(target, log) {
+  // return an object that logs every method call into log
+}
+```
+
+```test
+class Calculator { #memory = 0; add(a, b) { return a + b } store(value) { this.#memory = value; return this.#memory } divide(a, b) { if (b === 0) throw new Error('divide by zero'); return a / b } }
+const log = []
+const calc = withLogging(new Calculator(), log)
+assert calc.add(2, 3) === 5 && log.join(' | ') === 'add(2, 3) | add returned 5'
+assert calc.store(42) === 42 && log[2] === 'store(42)' && log[3] === 'store returned 42'
+let message = ''
+try { calc.divide(1, 0) } catch (error) { message = error.message }
+assert message === 'divide by zero' && log[4] === 'divide(1, 0)' && log[5] === 'divide threw divide by zero'
+const settings = withLogging({ theme: 'dark', label: (name) => `[${name}]` }, log)
+assert settings.theme === 'dark' && settings.label('x') === '[x]' && log[6] === 'label("x")' && log[7] === 'label returned "[x]"'
+assert calc instanceof Calculator && log.length === 8
+```
+
+```solution
+function withLogging(target, log) {
+  return new Proxy(target, {
+    get(object, property, receiver) {
+      const value = Reflect.get(object, property, receiver)
+      if (typeof value !== 'function') return value
+
+      const name = String(property)
+      return function (...args) {
+        log.push(`${name}(${args.map((arg) => JSON.stringify(arg)).join(', ')})`)
+        try {
+          const result = value.apply(object, args)
+          log.push(`${name} returned ${JSON.stringify(result)}`)
+          return result
+        } catch (error) {
+          log.push(`${name} threw ${error.message}`)
+          throw error
+        }
+      }
+    },
+  })
+}
 ```
