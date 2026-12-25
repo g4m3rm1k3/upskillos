@@ -120,6 +120,20 @@ When to use worktrees:
   • Hot patches: maintain a worktree permanently checked out to main for fast hotfixes
 ```
 
+```check
+A teammate clones a project with a submodule using plain `git clone`. What is in the submodule's folder?
+- [ ] The submodule's files :: Plain clone doesn't fetch submodules.
+- [x] Nothing: they need `git submodule update --init` (or `git clone --recurse-submodules`) :: The parent repository stores only the submodule's URL (in `.gitmodules`) and the commit it is pinned to.
+- [ ] The latest commit of the submodule's default branch :: The parent pins an exact commit, not a branch.
+```
+
+```check
+You have `main` checked out and need to fix a bug on `release` without stashing. What does `git worktree add ../hotfix release` give you?
+- [x] A second folder with `release` checked out, sharing the same repository and history :: Commits made in either folder are in the same repository.
+- [ ] A copy of the repository :: Worktrees share one `.git`; nothing is cloned.
+- [ ] `release` checked out in the current folder :: That is `git switch release`.
+```
+
 ## rerere — reuse recorded resolutions
 
 ```bash
@@ -231,32 +245,165 @@ git check-attr -a src/auth/validator.js
 
 ## Challenge: git_advanced
 
-Answer questions about submodules, worktrees, rerere, and .gitattributes.
+`.gitmodules` records each submodule. Write `parseGitmodules(text)`, returning one object `{ name, path, url }` per `[submodule "…"]` section, in file order:
+
+```text
+[submodule "libs/engine"]
+	path = libs/engine
+	url = https://example.com/engine.git
+```
+
+Lines are indented with tabs or spaces, there may be spaces around `=`, and lines starting with `#` or `;` are comments.
+
+Write the logic as a JavaScript function: **▶ Run Tests** calls it with real file contents, including some you can't see.
+
+```hint
+Go line by line; trim each line.
+---
+A line matching `/^\[submodule "(.*)"\]$/` starts a new object; push it to the result.
+---
+For `key = value` lines, set that key on the current object.
+```
 
 ```challenge javascript
-const advanced = {
-  // What command clones a repo AND initializes all its submodules in one step?
-  cloneWithSubmodules: '',
-
-  // What does a worktree allow you to do that a regular git checkout cannot?
-  worktreeAdvantage: '',
-
-  // What must be true for rerere to automatically replay a conflict resolution?
-  rererCondition: '',
-
-  // What .gitattributes setting prevents Windows/Linux line ending conflicts?
-  lineEndings: '',
-
-  // After a teammate pushes a commit that moves the pinned submodule forward,
-  // what command updates your local submodule to match?
-  updateSubmodule: '',
-};
+function parseGitmodules(text) {
+  return []
+}
 ```
 
 ```test
-assert advanced.cloneWithSubmodules.includes('clone') && advanced.cloneWithSubmodules.includes('recurse-submodules')
-assert advanced.worktreeAdvantage.toLowerCase().includes('multiple') || advanced.worktreeAdvantage.toLowerCase().includes('simultaneously') || advanced.worktreeAdvantage.toLowerCase().includes('same time') || advanced.worktreeAdvantage.toLowerCase().includes('two branch')
-assert advanced.rererCondition.toLowerCase().includes('same') || advanced.rererCondition.toLowerCase().includes('enabled') || advanced.rererCondition.toLowerCase().includes('identical') || advanced.rererCondition.toLowerCase().includes('recorded')
-assert advanced.lineEndings.toLowerCase().includes('text=auto') || advanced.lineEndings.toLowerCase().includes('eol=lf') || advanced.lineEndings.toLowerCase().includes('text') && advanced.lineEndings.toLowerCase().includes('lf')
-assert advanced.updateSubmodule.includes('submodule') && advanced.updateSubmodule.includes('update')
+assert JSON.stringify(parseGitmodules('[submodule "libs/engine"]\n\tpath = libs/engine\n\turl = https://example.com/engine.git\n')) === '[{"name":"libs/engine","path":"libs/engine","url":"https://example.com/engine.git"}]'
+assert parseGitmodules('[submodule "a"]\n  path=vendor/a\n  url=git@example.com:a.git\n[submodule "b"]\n  path = vendor/b\n  url = https://example.com/b.git').length === 2
+assert parseGitmodules('[submodule "a"]\n  path=vendor/a\n  url=git@example.com:a.git\n[submodule "b"]\n  path = vendor/b\n  url = https://example.com/b.git')[1].path === 'vendor/b'
+assert JSON.stringify(parseGitmodules('# pinned = yes\n[submodule "x"]\n\turl = https://e.com/x.git\n; url = https://old.e.com/x.git\n\t# path = old/x\n\tpath = deps/x')) === '[{"name":"x","url":"https://e.com/x.git","path":"deps/x"}]'
+assert JSON.stringify(parseGitmodules('')) === '[]'
+```
+
+```solution
+function parseGitmodules(text) {
+  const modules = []
+  for (const raw of text.split('\n')) {
+    const line = raw.trim()
+    if (!line || line.startsWith('#') || line.startsWith(';')) continue
+    const section = line.match(/^\[submodule "(.*)"\]$/)
+    if (section) { modules.push({ name: section[1] }); continue }
+    const at = line.indexOf('=')
+    if (at > 0 && modules.length) modules[modules.length - 1][line.slice(0, at).trim()] = line.slice(at + 1).trim()
+  }
+  return modules
+}
+```
+
+## Challenge: worktree_for_branch
+
+Scripts read `git worktree list --porcelain`, which prints one block per worktree, separated by blank lines:
+
+```text
+worktree /home/sam/game
+HEAD 3f1c2a9e...
+branch refs/heads/main
+
+worktree /home/sam/game-hotfix
+HEAD 9b7d0c1f...
+detached
+```
+
+Write `worktreeFor(branch, output)`: the folder where `branch` (a short name such as `main`) is checked out, or `null` if no worktree has it. A detached worktree has no branch.
+
+Write the logic as a JavaScript function: **▶ Run Tests** calls it with real file contents, including some you can't see.
+
+```hint
+Split the output into blocks on blank lines.
+---
+In each block, the `worktree ` line gives the path and the `branch ` line gives `refs/heads/<name>`.
+---
+Compare the branch line with `'branch refs/heads/' + branch` exactly, so `main` doesn't match `main-old`.
+```
+
+```challenge javascript
+function worktreeFor(branch, output) {
+  return null
+}
+```
+
+```test
+assert worktreeFor('main', 'worktree /home/sam/game\nHEAD 3f1c\nbranch refs/heads/main\n\nworktree /home/sam/game-hotfix\nHEAD 9b7d\ndetached\n') === '/home/sam/game'
+assert worktreeFor('release', 'worktree /a\nHEAD 1\nbranch refs/heads/main\n\nworktree /b\nHEAD 2\nbranch refs/heads/release\n') === '/b'
+assert worktreeFor('fix', 'worktree /a\nHEAD 1\nbranch refs/heads/main\n') === null
+assert worktreeFor('main', 'worktree /a\nHEAD 1\nbranch refs/heads/main-old\n\nworktree /c\nHEAD 3\ndetached') === null
+assert worktreeFor('feature/map', 'worktree /x/y z\nHEAD 1\nbranch refs/heads/feature/map') === '/x/y z'
+```
+
+```solution
+function worktreeFor(branch, output) {
+  for (const block of output.split(/\n\s*\n/)) {
+    const lines = block.split('\n')
+    const path = lines.find(line => line.startsWith('worktree '))
+    if (path && lines.includes('branch refs/heads/' + branch)) return path.slice('worktree '.length)
+  }
+  return null
+}
+```
+
+## Challenge: attributes_for
+
+`.gitattributes` gives files settings by pattern, one rule per line: a pattern, then attributes such as `text`, `-text`, `binary` or `eol=lf`.
+
+```text
+*.png binary
+*.sh text eol=lf
+docs/*.md -text
+```
+
+Write `attributesFor(path, text)` returning an object of the attributes that apply to `path`: `text` → `{ text: true }`, `-text` → `{ text: false }`, `eol=lf` → `{ eol: 'lf' }`. When several lines match, apply them top to bottom, so later lines win. Patterns:
+
+- without a `/`, the pattern matches the file's **name** in any folder;
+- with a `/`, it matches the whole path from the top;
+- `*` matches any characters except `/`.
+
+Skip blank lines and lines starting with `#`.
+
+Write the logic as a JavaScript function: **▶ Run Tests** calls it with real file contents, including some you can't see.
+
+```hint
+Turn a pattern into a regular expression: escape `.`, turn `*` into `[^/]*`, anchor it with `^…$`.
+---
+Test patterns without `/` against `path.split('/').pop()`, the others against the whole path.
+---
+For each attribute: `-name` → false, `name=value` → value, `name` → true. `Object.assign` lets later lines win.
+```
+
+```challenge javascript
+function attributesFor(path, text) {
+  return {}
+}
+```
+
+```test
+assert JSON.stringify(attributesFor('img/logo.png', '*.png binary')) === '{"binary":true}'
+assert JSON.stringify(attributesFor('scripts/build.sh', '# shell\n*.sh text eol=lf\n')) === '{"text":true,"eol":"lf"}'
+assert JSON.stringify(attributesFor('docs/guide.md', '*.md text\ndocs/*.md -text')) === '{"text":false}'
+assert JSON.stringify(attributesFor('src/docs/guide.md', '*.md text\ndocs/*.md -text')) === '{"text":true}'
+assert JSON.stringify(attributesFor('notes.txt', '*.md text')) === '{}' && JSON.stringify(attributesFor('apng', '*.png binary')) === '{}'
+assert JSON.stringify(attributesFor('a/b.c.sh', '*.sh eol=crlf\n\nb.c.sh eol=lf')) === '{"eol":"lf"}'
+```
+
+```solution
+function attributesFor(path, text) {
+  const result = {}
+  for (const raw of text.split('\n')) {
+    const line = raw.trim()
+    if (!line || line.startsWith('#')) continue
+    const [pattern, ...attrs] = line.split(/\s+/)
+    const regex = new RegExp('^' + pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*') + '$')
+    const subject = pattern.includes('/') ? path : path.split('/').pop()
+    if (!regex.test(subject)) continue
+    for (const attr of attrs) {
+      if (attr.startsWith('-')) result[attr.slice(1)] = false
+      else if (attr.includes('=')) result[attr.slice(0, attr.indexOf('='))] = attr.slice(attr.indexOf('=') + 1)
+      else result[attr] = true
+    }
+  }
+  return result
+}
 ```

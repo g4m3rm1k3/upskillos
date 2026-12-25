@@ -82,6 +82,20 @@ What can't be recovered:
   • Stashes you ran git stash drop on (also tracked in reflog — check first).
 ```
 
+```check
+You run `git reset --hard HEAD~3` by mistake. What happened to the three commits?
+- [x] They still exist; no branch points at them, and the reflog remembers where HEAD was :: `git reflog` lists them; `git reset --hard HEAD@{1}` goes back.
+- [ ] They are deleted :: Git only removes unreachable commits much later, during garbage collection (about 90 days for reflog entries).
+- [ ] They moved to the stash :: The stash only holds what you `git stash`.
+```
+
+```check
+You reset twice: `git reset --hard HEAD~1`, then again. Where does `ORIG_HEAD` point now?
+- [ ] At the commit from before the first reset :: Git rewrites ORIG_HEAD before every reset, merge and rebase.
+- [x] At the commit from before the second reset :: ORIG_HEAD holds only the most recent "before". For older states, read the reflog.
+- [ ] Nowhere: resets don't set it :: `reset` is one of the commands that sets ORIG_HEAD.
+```
+
 ## Recovering a deleted branch
 
 ```bash
@@ -151,31 +165,121 @@ They are your first recovery option before reaching for reflog.
 
 ## Challenge: git_reflog
 
-Answer questions about recovery with reflog.
+You deleted `feature/map` with `git branch -D` while it still had two commits that were never merged (`Add map`, `Add fog of war`). You are on `main`.
 
-```challenge javascript
-const recovery = {
-  // You ran git reset --hard HEAD~5 by mistake. What's your first command to recover?
-  firstCommand: '',
+Bring the branch back exactly as it was, and stay on `main`.
 
-  // What are the TWO conditions under which a commit becomes permanently unrecoverable?
-  unrecoverable: '',
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged. Commit hashes in this terminal are the same every time the repository is built, so a hash you read from `git log` or `git blame` can be typed into a later command.
 
-  // What does ORIG_HEAD contain after you run git rebase main?
-  origHead: '',
-
-  // A colleague deleted a branch on their machine. Can you recover it from reflog?
-  remoteRecovery: '',
-
-  // What is the maximum default age reflog keeps entries for?
-  reflogAge: '',
-};
+```hint
+`git reflog` lists every place HEAD has been, newest first.
+---
+Before you switched to `main`, HEAD was at the tip of `feature/map`: that is one entry back.
+---
+`git branch feature/map HEAD@{1}` (or use the hash from the reflog).
 ```
 
-```test
-assert recovery.firstCommand.includes('reflog') || recovery.firstCommand.includes('ORIG_HEAD') || recovery.firstCommand.includes('reset --hard')
-assert recovery.unrecoverable.toLowerCase().includes('commit') || recovery.unrecoverable.toLowerCase().includes('gc') || recovery.unrecoverable.toLowerCase().includes('90') || recovery.unrecoverable.toLowerCase().includes('working')
-assert recovery.origHead.toLowerCase().includes('before') || recovery.origHead.toLowerCase().includes('previous') || recovery.origHead.toLowerCase().includes('pre-rebase') || recovery.origHead.toLowerCase().includes('was')
-assert recovery.remoteRecovery.toLowerCase().includes('no') || recovery.remoteRecovery.toLowerCase().includes('local') || recovery.remoteRecovery.toLowerCase().includes('their machine') || recovery.remoteRecovery.toLowerCase().includes('only')
-assert recovery.reflogAge.includes('90') || recovery.reflogAge.toLowerCase().includes('ninety') || recovery.reflogAge.toLowerCase().includes('day')
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "a" > a.txt
+git add a.txt
+git commit -m "Add game"
+git switch -c feature/map
+echo "map" > map.js
+git add map.js
+git commit -m "Add map"
+echo "fog" > map.js
+git commit -am "Add fog of war"
+git switch main
+git branch -D feature/map
+compare: head branches files staged
+```
+
+```solution
+git reflog
+git branch feature/map HEAD@{1}
+```
+
+## Challenge: undo_the_rebase
+
+On `feature/map` you just ran `git rebase main`, and now you want the branch back exactly where it was before the rebase (its old commits, not copies of them).
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged. Commit hashes in this terminal are the same every time the repository is built, so a hash you read from `git log` or `git blame` can be typed into a later command.
+
+```hint
+Git saved where you were before the rebase.
+---
+That place is called `ORIG_HEAD`; the reflog has it too.
+---
+`git reset --hard ORIG_HEAD`.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "a" > a.txt
+git add a.txt
+git commit -m "Add game"
+git switch -c feature/map
+echo "map" > map.js
+git add map.js
+git commit -m "Add map"
+echo "fog" > map.js
+git commit -am "Add fog of war"
+git switch main
+echo "menu" > menu.js
+git add menu.js
+git commit -m "Add menu"
+git switch feature/map
+git rebase main
+compare: head branches files staged
+```
+
+```solution
+git reset --hard ORIG_HEAD
+```
+
+## Challenge: two_resets_back
+
+`main` had three commits, `A`, `B` and `C`. Someone ran `git reset --hard HEAD~1` **twice**, so `main` is at `A`. Put `main` back at `C`.
+
+`ORIG_HEAD` won't do it here: work out why from the reflog.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged. Commit hashes in this terminal are the same every time the repository is built, so a hash you read from `git log` or `git blame` can be typed into a later command.
+
+```hint
+Run `git reflog` and read it from the top: each reset is one entry.
+---
+`HEAD@{0}` is now (A), `HEAD@{1}` is before the second reset (B), `HEAD@{2}` is before the first (C).
+---
+`git reset --hard HEAD@{2}`.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "a" > a.txt
+git add a.txt
+git commit -m "A"
+echo "b" > b.txt
+git add b.txt
+git commit -m "B"
+echo "c" > c.txt
+git add c.txt
+git commit -m "C"
+git reset --hard HEAD~1
+git reset --hard HEAD~1
+compare: head branches files staged
+```
+
+```solution
+git reflog
+git reset --hard HEAD@{2}
 ```

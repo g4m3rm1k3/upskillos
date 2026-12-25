@@ -102,6 +102,20 @@ The SHAttered attack (2017) produced the first SHA-1 collision but requires
 a specific structure git doesn't use. In practice, SHA-1 git repos are safe.
 ```
 
+```check
+Two files in different folders hold exactly the same bytes. How many blobs does Git store for them?
+- [x] One: a blob is named by the hash of its content, so equal content is one object :: Both tree entries point at the same blob hash.
+- [ ] Two, one per file :: The file name lives in the tree, not the blob; the blob is only content.
+- [ ] Two, but compressed together :: Content addressing means there is nothing to store twice.
+```
+
+```check
+You change one line of a file and commit. Which new objects does Git write?
+- [ ] Only a new commit :: The commit points at a tree, and that tree must now list a different blob.
+- [x] A new blob for the file, new trees up to the root, and a new commit :: Every tree on the path to the changed file gets a new hash; untouched files and folders reuse their old objects.
+- [ ] A copy of every file in the project :: Unchanged files keep their existing blobs.
+```
+
 ## How branches and HEAD actually work
 
 ```bash
@@ -153,35 +167,77 @@ Why branching is free in Git:
 
 ## Challenge: git_internals
 
-Answer questions about Git's object model.
+You checked out an older commit to try something, which left HEAD **detached** (pointing at a commit, not a branch), and then committed `Try a fix` there. No branch points at that commit, so switching away would leave it to be garbage-collected.
 
-```challenge javascript
-const internals = {
-  // What are the four Git object types?
-  objectTypes: '',
+Keep the commit on a new branch named `try-fix`, then go back to `main`.
 
-  // A branch is physically stored as what in .git/?
-  branchIsA: '',
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged. Commit hashes in this terminal are the same every time the repository is built, so a hash you read from `git log` or `git blame` can be typed into a later command.
 
-  // True or false: two files with identical content are stored as two separate blobs.
-  deduplicated: '',
-
-  // What does "detached HEAD" mean exactly?
-  detachedHead: '',
-
-  // What command lets you read the raw contents of any Git object?
-  readObject: '',
-
-  // Why does creating a Git branch take the same time regardless of repo size?
-  branchCost: '',
-};
+```hint
+A branch is only a name for a commit. Make one where HEAD is now.
+---
+`git switch -c try-fix` makes the branch at HEAD and switches to it; `git branch try-fix` makes it without switching.
+---
+Then `git switch main`. Check with `git log --oneline try-fix`.
 ```
 
-```test
-assert internals.objectTypes.toLowerCase().includes('blob') && internals.objectTypes.toLowerCase().includes('tree') && internals.objectTypes.toLowerCase().includes('commit') && internals.objectTypes.toLowerCase().includes('tag')
-assert internals.branchIsA.toLowerCase().includes('file') || internals.branchIsA.toLowerCase().includes('ref') || internals.branchIsA.toLowerCase().includes('hash') || internals.branchIsA.toLowerCase().includes('pointer')
-assert internals.deduplicated.toLowerCase() === 'false' || internals.deduplicated.toLowerCase().includes('false') || internals.deduplicated.toLowerCase().includes('same hash') || internals.deduplicated.toLowerCase().includes('one blob')
-assert internals.detachedHead.toLowerCase().includes('hash') || internals.detachedHead.toLowerCase().includes('branch') || internals.detachedHead.toLowerCase().includes('direct')
-assert internals.readObject.includes('cat-file')
-assert internals.branchCost.toLowerCase().includes('file') || internals.branchCost.toLowerCase().includes('41') || internals.branchCost.toLowerCase().includes('o(1)') || internals.branchCost.toLowerCase().includes('pointer') || internals.branchCost.toLowerCase().includes('hash')
+```challenge bash
+# You are on a detached HEAD at "Try a fix".
+```
+
+```test git
+echo "v1" > game.js
+git add game.js
+git commit -m "Add game"
+echo "v2" > game.js
+git commit -am "Speed up game"
+echo "v3" > game.js
+git commit -am "Add levels"
+git checkout HEAD~1
+echo "fix" > fix.js
+git add fix.js
+git commit -m "Try a fix"
+compare: head branches files staged
+```
+
+```solution
+git switch -c try-fix
+git switch main
+```
+
+## Challenge: mark_old_commits
+
+`main` has three commits: `Add game`, `Speed up game`, `Add levels`. Without switching away from `main`:
+
+1. Create a branch `before-levels` pointing at `Speed up game`.
+2. Create an **annotated** tag `v0.9` with the message `Preview build` on `Add game`.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged. Commit hashes in this terminal are the same every time the repository is built, so a hash you read from `git log` or `git blame` can be typed into a later command.
+
+```hint
+Both `git branch` and `git tag` take a commit after the name.
+---
+`HEAD~1` is the parent of HEAD; `HEAD~2` is its parent.
+---
+`git branch before-levels HEAD~1` and `git tag -a v0.9 -m "Preview build" HEAD~2`.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "v1" > game.js
+git add game.js
+git commit -m "Add game"
+echo "v2" > game.js
+git commit -am "Speed up game"
+echo "v3" > game.js
+git commit -am "Add levels"
+compare: head branches files tags
+```
+
+```solution
+git branch before-levels HEAD~1
+git tag -a v0.9 -m "Preview build" HEAD~2
 ```

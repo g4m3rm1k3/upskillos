@@ -83,6 +83,20 @@ git bisect reset
 git bisect start
 ```
 
+```check
+There are 1,000 commits between the last good release and today. About how many commits will bisect ask you to test?
+- [ ] About 500 :: Each answer halves the range, it doesn't remove one commit.
+- [x] About 10 :: 2¹⁰ = 1,024, so ten halvings narrow 1,000 suspects to one.
+- [ ] All 1,000 in the worst case :: That is a linear search; bisect is binary search.
+```
+
+```check
+Bisect checks out a commit where the project doesn't build, for a reason unrelated to your bug. What do you tell it?
+- [ ] `git bisect bad` :: That claims the bug is there, which you couldn't test; the answer may then be wrong.
+- [ ] `git bisect good` :: Same problem the other way round.
+- [x] `git bisect skip` :: Bisect picks a nearby commit instead. If the culprit ends up next to skipped commits, it lists all of them as candidates.
+```
+
 ## Automated bisect with a test script
 
 ```bash
@@ -168,31 +182,129 @@ git log --author="Jane Smith" v2.0.0..HEAD --oneline
 
 ## Challenge: git_bisect
 
-Answer questions about binary search debugging with git bisect.
+`speed = -5` in `physics.js` makes the player run backwards; `v1.0` had `speed = 5` and worked. Find the commit that broke it with bisect, then undo that commit.
 
-```challenge javascript
-const bisect = {
-  // How many bisect steps (maximum) to find a bug in 1024 commits?
-  stepsFor1024: '',
+- A commit is **bad** if `physics.js` says `speed = -5`, **good** if it says `speed = 5`.
+- If `build.txt` says `BROKEN`, that commit can't be tested: **skip** it.
+- When bisect names the first bad commit, end the session (`git bisect reset`), then `git revert` that commit with `--no-edit`.
 
-  // What exit code should a bisect test script return to mark a commit as "skip"?
-  skipExitCode: '',
+This terminal can't run test scripts, so check each commit by hand with `cat`.
 
-  // Command to start an automated bisect session with a test script:
-  automaticBisect: '',
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged. Commit hashes in this terminal are the same every time the repository is built, so a hash you read from `git log` or `git blame` can be typed into a later command.
 
-  // What command restores HEAD to its original position after bisect?
-  endBisect: '',
-
-  // Why does bisect only work correctly if bugs don't "fix themselves"?
-  monotonic: '',
-};
+```hint
+Start with `git bisect start`, `git bisect bad` (today is broken) and `git bisect good v1.0`.
+---
+At each step run `cat build.txt` and `cat physics.js`, then answer `skip`, `bad` or `good`.
+---
+Bisect will name `Add sound`. Copy its hash from that message: `git bisect reset`, then `git revert <hash> --no-edit`.
 ```
 
-```test
-assert bisect.stepsFor1024.includes('10') || bisect.stepsFor1024.toLowerCase().includes('ten')
-assert bisect.skipExitCode.includes('125')
-assert bisect.automaticBisect.includes('bisect') && bisect.automaticBisect.includes('run')
-assert bisect.endBisect.includes('bisect') && bisect.endBisect.includes('reset')
-assert bisect.monotonic.toLowerCase().includes('binary') || bisect.monotonic.toLowerCase().includes('monoton') || bisect.monotonic.toLowerCase().includes('good before bad') || bisect.monotonic.toLowerCase().includes('search') || bisect.monotonic.toLowerCase().includes('midpoint')
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "speed = 5" > physics.js
+git add physics.js
+git commit -m "Add physics"
+git tag v1.0
+echo "jump = 2" > jump.js
+git add jump.js
+git commit -m "Add jumping"
+echo "ok" > build.txt
+git add build.txt
+git commit -m "Add build script"
+echo "score = 0" > score.js
+git add score.js
+git commit -m "Add score"
+echo "BROKEN" > build.txt
+git commit -am "Rework build script"
+echo "ok" > build.txt
+git commit -am "Finish build script"
+echo "beep" > sound.js
+echo "speed = -5" > physics.js
+git add sound.js physics.js
+git commit -m "Add sound"
+echo "menu" > menu.js
+git add menu.js
+git commit -m "Add menu"
+echo "pause" > pause.js
+git add pause.js
+git commit -m "Add pause screen"
+compare: head branches files staged
+```
+
+```solution
+git bisect start
+git bisect bad
+git bisect good v1.0
+cat build.txt
+# BROKEN: this commit can't be tested
+git bisect skip
+cat build.txt
+cat physics.js
+git bisect good
+cat physics.js
+git bisect bad
+cat physics.js
+git bisect bad
+# 5072f39 is the first bad commit: Add sound
+git bisect reset
+git revert 5072f39 --no-edit
+```
+
+## Challenge: tag_the_regression
+
+Players report that release `v2.0` starts with no lives; `v1.0` was fine. It has since been fixed on `main`, but the team wants the commit that caused it marked for the postmortem.
+
+Bisect **between the two tags** (`lives = 0` in `game.js` is bad, `lives = 3` is good), end the session, then put a lightweight tag `regression` on the first bad commit. Don't change `main`.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged. Commit hashes in this terminal are the same every time the repository is built, so a hash you read from `git log` or `git blame` can be typed into a later command.
+
+```hint
+`git bisect bad v2.0` and `git bisect good v1.0` give bisect the two ends; HEAD doesn't have to be one of them.
+---
+`cat game.js` at each step.
+---
+After `git bisect reset`, `git tag regression <hash>` with the hash bisect printed.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "lives = 3" > game.js
+git add game.js
+git commit -m "Add game"
+git tag v1.0
+echo "map" > map.js
+git add map.js
+git commit -m "Add map"
+echo "boss" > boss.js
+git add boss.js
+git commit -m "Add boss"
+echo "lives = 0" > game.js
+git commit -am "Rebalance difficulty"
+echo "fx" > fx.js
+git add fx.js
+git commit -m "Add effects"
+git tag v2.0
+echo "lives = 3" > game.js
+git commit -am "Fix lives"
+compare: head branches files tags
+```
+
+```solution
+git bisect start
+git bisect bad v2.0
+git bisect good v1.0
+cat game.js
+git bisect good
+cat game.js
+git bisect bad
+# 41651c6 is the first bad commit: Rebalance difficulty
+git bisect reset
+git tag regression 41651c6
 ```

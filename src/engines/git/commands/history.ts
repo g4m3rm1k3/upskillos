@@ -15,15 +15,34 @@ function readDate(text: string): number {
   return Number.isNaN(time) ? fail(`fatal: cannot read the date '${text}'. Try '1 week ago' or '2026-01-31'.`) : time
 }
 
+// `A..B`: the commits on B that aren't on A, oldest first, as cherry-pick reads a range.
+function expandRange(git: GitRepository, arg: string): string[] {
+  const at = arg.indexOf('..')
+  if (at < 0) return [git.resolve(arg)]
+  const known = new Set(git.reachable([git.resolve(arg.slice(0, at) || 'HEAD')]).map(c => c.hash))
+  return git.reachable([git.resolve(arg.slice(at + 2) || 'HEAD')]).filter(c => !known.has(c.hash)).reverse().map(c => c.hash)
+}
+
 function runApply(git: GitRepository, args: string[], kind: 'revert' | 'cherry-pick'): Line[] {
   const { rest, has } = readOptions(args)
-  if (has('--abort')) { git.abortOperation(kind); return [] }
-  if (has('--continue')) git.continueOperation(kind)
+  if (has('--abort')) { git.pickQueue = []; git.abortOperation(kind); return [] }
+  const done: Line[] = []
+  const report = () => done.push([{ text: `[${git.isDetached ? 'detached HEAD' : git.head} ${shortHash(git.tip!)}] `, color: 'yellow' }, { text: firstLine(git.getCommit(git.tip)!.message) }])
+  if (has('--continue')) { git.continueOperation(kind); report() }
   else {
-    const { hash, conflicts } = git.applyCommit(oneOf(rest, 'commit'), kind)
-    if (conflicts.length) return [line(`error: could not ${kind === 'revert' ? 'revert' : 'apply'} ${shortHash(hash)}`, 'red'), ...conflictLines(conflicts, `Edit the file, 'git add' it, then run 'git ${kind} --continue'.\nOr give up with 'git ${kind} --abort'.`)]
+    if (!rest.length) fail(`fatal: ${kind} needs a commit`)
+    git.pickQueue = kind === 'cherry-pick' ? rest.flatMap(arg => expandRange(git, arg)) : [git.resolve(oneOf(rest, 'commit'))]
+    if (!git.pickQueue.length) fail('error: empty commit set passed')
+    git.pickOrigin = has('-x')
   }
-  return [[{ text: `[${git.isDetached ? 'detached HEAD' : git.head} ${shortHash(git.tip!)}] `, color: 'yellow' }, { text: firstLine(git.getCommit(git.tip)!.message) }]]
+  // Several commits apply one after another; a conflict stops the run until --continue.
+  while (git.pickQueue.length) {
+    const next = git.pickQueue.shift()!
+    const { hash, conflicts } = git.applyCommit(next, kind, { recordOrigin: git.pickOrigin })
+    if (conflicts.length) return [...done, line(`error: could not ${kind === 'revert' ? 'revert' : 'apply'} ${shortHash(hash)}`, 'red'), ...conflictLines(conflicts, `Edit the file, 'git add' it, then run 'git ${kind} --continue'.\nOr give up with 'git ${kind} --abort'.`)]
+    report()
+  }
+  return done
 }
 
 export const HISTORY: Record<string, GitCommand> = {
@@ -75,7 +94,11 @@ export const HISTORY: Record<string, GitCommand> = {
   blame: {
     help: 'Show which commit last changed each line of a file',
     run: (git, args) => {
-      const file = oneOf(args.filter(arg => !arg.startsWith('-')), 'file')
+      const { options, rest } = readOptions(args, ['-L'])
+      const file = oneOf(rest, 'file')
+      // -L 10,20: only those lines (numbered from 1, both included).
+      const range = options.get('-L')?.match(/^(\d+),(\d+)$/)
+      if (options.has('-L') && !range) fail(`fatal: -L needs a range such as 10,20`)
       if (!git.tree(git.tip).has(file)) fail(`fatal: no such path '${file}' in HEAD`)
       let owners: { text: string; commit: LoggedCommit | null }[] = [], text = ''
       const versions: [LoggedCommit | null, string][] = git.getHistory().reverse().map(commit => [commit, git.filesAt(commit.hash).get(file) ?? ''])
@@ -84,11 +107,13 @@ export const HISTORY: Record<string, GitCommand> = {
         owners = diffLines(text, next).flatMap(change => (change.kind === 'added' ? [{ text: change.text, commit }] : change.kind === 'same' ? [owners[at++]] : (at++, [])))
         text = next
       }
-      return owners.map(({ text: content, commit }, i) => [
+      const [from, to] = range ? [Number(range[1]), Number(range[2])] : [1, owners.length]
+      if (range && (from < 1 || to > owners.length || from > to)) fail(`fatal: file ${file} has only ${owners.length} lines`)
+      return owners.map(({ text: content, commit }, i): Line => [
         { text: commit ? shortHash(commit.hash) : '0000000', color: 'yellow' },
         { text: ` (${commit ? authorName(commit) : 'Not Committed Yet'} ${new Date(commit?.timestamp ?? Date.now()).toISOString().slice(0, 10)} ${i + 1}) `, color: 'gray' },
         { text: content },
-      ])
+      ]).slice(from - 1, to)
     },
   },
   reflog: {
@@ -104,11 +129,13 @@ export const HISTORY: Record<string, GitCommand> = {
         return lines("status: waiting for both good and bad commits\n(mark this commit with 'git bisect bad', and an older one that worked with 'git bisect good <hash>')", 'gray')
       }
       if (action === 'reset') { git.endBisect(); return [line(`Back on ${git.head}`)] }
-      if (action !== 'good' && action !== 'bad') fail('usage: git bisect start | bad [<commit>] | good [<commit>] | reset')
-      const { found, left } = git.markBisect(action as 'good' | 'bad', name)
+      if (action === 'run') fail("This terminal can't run test scripts, so 'git bisect run' isn't available here. Mark each commit with good, bad or skip.")
+      if (action !== 'good' && action !== 'bad' && action !== 'skip') fail('usage: git bisect start | bad [<commit>] | good [<commit>] | skip | reset')
+      const { found, left, candidates } = git.markBisect(action as 'good' | 'bad' | 'skip', name)
+      if (candidates) return [line("There are only 'skip'ped commits left to test.\nThe first bad commit could be any of:"), ...candidates.map(h => line(h)), line('We cannot bisect more!', 'gray')]
       if (found) return [line(`${found} is the first bad commit`, 'green'), ...commitHeader(git, { hash: found, ...git.getCommit(found)! }), line("Run 'git bisect reset' to go back to your branch.", 'gray')]
       if (left === undefined) return [line(`status: waiting for a ${action === 'bad' ? 'good' : 'bad'} commit`, 'gray')]
-      return [line(`Bisecting: ${left} revision${left === 1 ? '' : 's'} left to test after this`), line(`[${git.tip}] ${firstLine(git.getCommit(git.tip)!.message)}`), line("Look at the files, then say 'git bisect good' or 'git bisect bad'.", 'gray')]
+      return [line(`Bisecting: ${left} revision${left === 1 ? '' : 's'} left to test after this`), line(`[${git.tip}] ${firstLine(git.getCommit(git.tip)!.message)}`), line("Look at the files, then say 'git bisect good' or 'git bisect bad' ('git bisect skip' if this commit can't be tested).", 'gray')]
     },
   },
   tag: {
