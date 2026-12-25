@@ -42,7 +42,7 @@ function EarlierResult({ rows, onGo }) {
     <h3>{broken.length ? `${rows.length - broken.length} of ${rows.length} earlier lessons still pass. A later change broke these:` : `All ${rows.length} earlier lessons still pass with your files as they are now.`}</h3>
     {broken.length > 0 && <ul className="fcu-checks">{broken.slice(0, 12).map(r => <li key={r.step.id} className="fcu-no">
       <span aria-hidden="true">○</span>
-      <div><button type="button" className="fcu-link" onClick={() => onGo(r.step)}>{r.step.num} {r.step.title}</button>
+      <div><button type="button" className="fcu-textlink" onClick={() => onGo(r.step)}>{r.step.num} {r.step.title}</button>
         <p>{r.error ? r.error : <>{r.failed.length} of {r.step.checks.length} checks fail, first <code>{r.failed[0].call}</code>: {r.failed[0].message}</>}</p></div>
     </li>)}</ul>}
     {broken.length > 12 && <p className="fcu-muted">and {broken.length - 12} more. Fix the earliest first: later lessons build on it.</p>}
@@ -117,7 +117,7 @@ export default function Workbench({ step, files, setFile, replaceFiles, checkpoi
         {f.name === home && <i aria-hidden="true" />}{f.name}{f.name === home && <span className="sr-only"> (this lesson's file)</span>}
       </button>)}</div>
       <span className="fcu-muted" title="Saved in this browser. Ctrl+Enter runs the checks; F12 on a name goes to its definition, Shift+F12 lists its uses; Esc leaves the editor.">{(files[open] ?? '').trim() ? `${(files[open] ?? '').trimEnd().split('\n').length} lines` : 'empty'} · Ctrl+Enter checks · F12 definition · Esc leaves</span>
-      {open !== home && <p className="fcu-elsewhere">This lesson's code goes in <button type="button" className="fcu-link" onClick={() => openAt(home)}>{home}</button>. You're looking at {open}.</p>}
+      {open !== home && <p className="fcu-elsewhere">This lesson's code goes in <button type="button" className="fcu-textlink" onClick={() => openAt(home)}>{home}</button>. You're looking at {open}.</p>}
     </div>
     <div className="fcu-editor">
       <FilesEditor files={files} path={open} onChange={setFile} onRun={check} onOpen={openAt} reveal={reveal} dark={dark} />

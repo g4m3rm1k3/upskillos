@@ -95,8 +95,8 @@ export default function ProjectPanel({ files, current, checkpoints, onOpen, onRe
     <input className="fcu-find" list="fcu-names" aria-label="Find a name: where it is defined and used" placeholder="nand, assemble, schedule…" value={query} onChange={e => setQuery(e.target.value)} spellCheck={false} />
     <datalist id="fcu-names">{known.map(n => <option key={n} value={n} />)}</datalist>
     {found && (found.home || found.uses.length ? <div className="fcu-found">
-      {found.home ? <p>Defined in <button type="button" className="fcu-link" onClick={() => onOpen(found.home.file, { line: found.home.line })}>{found.home.file}, line {found.home.line}</button></p> : <p className="fcu-muted">Not defined anywhere in your project (a built-in, or a lesson still to come).</p>}
-      {found.uses.length > 0 && <p>Used in {found.uses.map(u => <span key={u.file} className="fcu-use">{u.file}: {u.lines.slice(0, 8).map(line => <button key={line} type="button" className="fcu-link" onClick={() => onOpen(u.file, { line })}>{line}</button>)}{u.lines.length > 8 ? ` +${u.lines.length - 8}` : ''}</span>)}</p>}
+      {found.home ? <p>Defined in <button type="button" className="fcu-textlink" onClick={() => onOpen(found.home.file, { line: found.home.line })}>{found.home.file}, line {found.home.line}</button></p> : <p className="fcu-muted">Not defined anywhere in your project (a built-in, or a lesson still to come).</p>}
+      {found.uses.length > 0 && <p>Used in {found.uses.map(u => <span key={u.file} className="fcu-use">{u.file}: {u.lines.slice(0, 8).map(line => <button key={line} type="button" className="fcu-textlink" onClick={() => onOpen(u.file, { line })}>{line}</button>)}{u.lines.length > 8 ? ` +${u.lines.length - 8}` : ''}</span>)}</p>}
     </div> : <p className="fcu-muted">No name {query.trim()} in your project.</p>)}
 
     <h3 className="fcu-eyebrow">Checkpoints</h3>

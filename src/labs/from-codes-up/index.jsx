@@ -12,6 +12,7 @@ import { fingerprint, joinFiles, referenceFiles } from './project.js'
 import { useLabStore } from './store.js'
 import Lesson from './Lesson.jsx'
 import Workbench from './Workbench.jsx'
+import Trace from './Trace.jsx'
 import './lab.css'
 
 const pad = n => String(n).padStart(2, '0')
@@ -52,12 +53,14 @@ export default function FromCodesUp() {
   const { pushNow } = useAuth() ?? {}
   const { work, setWork, progress, markPassed } = useLabStore()
   const scroller = useRef(null)
-  const step = STEPS.find(s => s.id === work.current) ?? STEPS[0]
+  const tracing = work.current === 'trace'
+  const step = STEPS.find(s => s.id === (tracing ? work.lastStep : work.current)) ?? STEPS[0]
   const index = STEPS.indexOf(step)
   const { fns, onLearner } = useWidgetFunctions(step, index, work.files, work.passed[step.id])
   const doneCount = STEPS.filter(s => progress[s.id]).length
 
   const go = target => { setWork(w => ({ ...w, current: target.id })); scroller.current?.scrollTo?.({ top: 0 }) }
+  const openTrace = () => setWork(w => ({ ...w, current: 'trace', lastStep: w.current === 'trace' ? w.lastStep : w.current }))
   useEntryLink('from-codes-up', search => {
     const target = STEPS.find(s => s.id === new URLSearchParams(search).get('step'))
     if (target) go(target)
@@ -75,10 +78,13 @@ export default function FromCodesUp() {
     <aside className="fcu-sidebar" aria-label="Course">
       <div className="fcu-brand"><span className="fcu-brand-mark" aria-hidden="true">·−·</span><div>From Codes Up<small>Build a computer, layer by layer</small></div></div>
       <div className="fcu-progress"><strong>{doneCount} / {STEPS.length}</strong> lessons passed<div className="fcu-bar"><i style={{ width: `${(100 * doneCount) / STEPS.length}%` }} /></div></div>
+      <button type="button" className={`fcu-trace-open ${tracing ? 'fcu-on' : ''}`} aria-current={tracing ? 'page' : undefined} onClick={openTrace}>
+        <b>↓ Follow 5 + 3 down</b><small>{work.trace?.finished ? '✓ followed to the relays' : 'One line of code, through every layer you built'}</small>
+      </button>
       <nav>{STAGES.map(stage => <details key={stage.id} className="fcu-stage" open={stage.steps.includes(step) || undefined}>
         <summary><span>{stage.title}</span><span className="fcu-stage-count">{stage.steps.filter(s => progress[s.id]).length}/{stage.steps.length}</span></summary>
         <p className="fcu-stage-q">{stage.question}</p>
-        <ol>{stage.steps.map(s => <li key={s.id}><button type="button" aria-current={s.id === step.id ? 'step' : undefined} onClick={() => go(s)}>
+        <ol>{stage.steps.map(s => <li key={s.id}><button type="button" aria-current={!tracing && s.id === step.id ? 'step' : undefined} onClick={() => go(s)}>
           <span className={progress[s.id] ? 'fcu-status fcu-complete' : 'fcu-status'}>{progress[s.id] ? '✓' : s.num}</span><span>{s.title}</span>
         </button></li>)}</ol>
       </details>)}
@@ -87,9 +93,10 @@ export default function FromCodesUp() {
     </aside>
     <main className="fcu-main">
       <header className="fcu-topbar">
-        <span className="fcu-crumb">{step.stage} <b>›</b> {step.num} {step.title}</span>
-        <span className="fcu-nav"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous</button><button type="button" className="fcu-primary" disabled={!next} onClick={() => go(next)}>Next →</button></span>
+        <span className="fcu-crumb">{tracing ? <>Follow it down <b>›</b> out = {work.trace?.a ?? 5} + {work.trace?.b ?? 3}</> : <>{step.stage} <b>›</b> {step.num} {step.title}</>}</span>
+        {tracing ? <span className="fcu-nav"><button type="button" onClick={() => go(step)}>← Back to {step.num}</button></span> : <span className="fcu-nav"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous</button><button type="button" className="fcu-primary" disabled={!next} onClick={() => go(next)}>Next →</button></span>}
       </header>
+      {tracing ? <div className="fcu-scroll fcu-trace-page"><Trace files={work.files} trace={work.trace} setTrace={trace => setWork(w => ({ ...w, trace }))} onGo={go} /></div> :
       <div className="fcu-panes">
         <div className="fcu-scroll" ref={scroller}>
           <Lesson key={step.id} step={step} index={index} count={STEPS.length} passed={Boolean(progress[step.id])} file={Object.values(work.files).join('\n')} fns={fns} onLearner={onLearner}
@@ -101,7 +108,7 @@ export default function FromCodesUp() {
           replaceFiles={files => setWork(w => ({ ...w, files }))} checkpoints={work.checkpoints} onGo={go}
           dark={colors.dark} onPass={onPass} onReset={onReset}
           resetLabel={startEmpty ? 'Empty every file' : `Reset to the start of ${step.num}`} />
-      </div>
+      </div>}
     </main>
   </div>
 }
