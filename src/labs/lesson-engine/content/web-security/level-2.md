@@ -52,6 +52,8 @@ async function loginUser(email, plaintext) {
 }
 ```
 
+**What this shows:**
+
 ```text
 WHY BCRYPT:
   SALT: bcrypt automatically generates and stores a unique random salt per password.
@@ -60,7 +62,8 @@ WHY BCRYPT:
 
   COST FACTOR: bcrypt is deliberately slow. At SALT_ROUNDS=12, it takes ~250ms per hash.
     An attacker who steals your database cannot test passwords faster than this.
-    A GPU that tests 10 billion MD5 hashes/second can only test 4 bcrypt hashes/second.
+    A GPU that tests tens of billions of MD5 hashes a second manages only a few thousand
+    bcrypt hashes a second at cost 12: millions of times slower for the attacker.
     
   SECURE COMPARISON: bcrypt.compare() uses constant-time comparison.
     Prevents timing attacks: an attacker who can measure response times cannot
@@ -119,7 +122,8 @@ async function loginAndIssueToken(email, password) {
 function requireAuth(req, res, next) {
   const token = req.cookies.token   // or: req.headers.authorization?.split(' ')[1]
   try {
-    const payload = jwt.verify(token, JWT_SECRET)   // throws if invalid or expired
+    // throws if invalid or expired; pinning the algorithm blocks alg-switching attacks
+    const payload = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] })
     req.user = payload
     next()
   } catch (err) {
@@ -127,6 +131,8 @@ function requireAuth(req, res, next) {
   }
 }
 ```
+
+**What this shows:**
 
 ```text
 HOW JWT WORKS:
@@ -157,6 +163,20 @@ WHICH TO USE:
 ```
 
 **SE lens:** The session vs JWT choice is a trade-off between **consistency** and **availability** in the CAP theorem sense. Sessions give you strong consistency: a logout is effective immediately everywhere. JWTs give you availability: every server can verify independently without a central store, but at the cost of eventual consistency (a revoked token remains valid until expiry). In practice: use sessions for admin dashboards and banking; use short-lived JWTs (< 15 min) with refresh tokens for mobile and API clients.
+
+```check
+Why hash passwords with bcrypt, scrypt or PBKDF2 instead of SHA-256?
+- [x] They are deliberately slow and salted, so trying billions of guesses against a stolen database takes years instead of hours :: SHA-256 is built to be fast, which helps the attacker.
+- [ ] SHA-256 can be reversed :: It can't be reversed; it can be guessed very quickly.
+- [ ] bcrypt output is shorter :: Length isn't the point.
+```
+
+```check
+What is the main drawback of a stateless JWT compared with a server-side session?
+- [ ] JWTs can't hold a user id :: They can hold any claims.
+- [x] It stays valid until it expires: logging out or banning a user can't revoke it without extra server-side state :: Keep JWT lifetimes short, or keep a revocation list.
+- [ ] JWTs are always sent in plain text :: Over HTTPS they're encrypted in transit like anything else.
+```
 
 ## Common authentication vulnerabilities
 
@@ -222,6 +242,8 @@ const crypto = require('crypto')
 
 async function initiatePasswordResetCorrect(email) {
   const token = crypto.randomBytes(32).toString('hex')  // 256 bits of randomness
+  // (in production, store a hash of the token, as with passwords, so a leaked table
+  //  doesn't hand out working reset links)
   const expiresAt = new Date(Date.now() + 60 * 60 * 1000)  // 1 hour
 
   await db.query(
@@ -232,6 +254,8 @@ async function initiatePasswordResetCorrect(email) {
   await sendEmail(email, `Reset: /reset?token=${token}`)
 }
 ```
+
+**What this shows:**
 
 ```text
 CSRF (CROSS-SITE REQUEST FORGERY):
@@ -253,7 +277,9 @@ CSRF (CROSS-SITE REQUEST FORGERY):
   → CSRF token: include a random token in every form, verify it on the server
   → Check Origin/Referer headers
   
-  SameSite=Strict alone is sufficient for most modern applications.
+  SameSite=Lax or Strict stops most CSRF on its own, but SameSite treats sibling
+  subdomains (evil.bank.com) as the same site. For requests that change data,
+  check the Origin header or a CSRF token as well.
 ```
 
 **Common mistakes:**
@@ -265,65 +291,244 @@ CSRF (CROSS-SITE REQUEST FORGERY):
 
 ## Challenge: auth_utils
 
-Implement core authentication utilities.
+Write real password and session utilities with the **Web Crypto API** (`crypto.subtle` and `crypto.getRandomValues`), available in browsers and Node. `Math.random` is not acceptable for anything security-related: its output can be predicted.
 
-```challenge
-function hashPassword(plaintext) {
-  // Simulated bcrypt hash for the lesson engine (no bcrypt available here)
-  // Returns: { hash: string, salt: string }
-  // Use: salt = 16-char random hex, hash = sha256(plaintext + salt) as hex
-  // (Real code would use bcrypt.hash — this is a simulation)
-  
-  // You can use this simple hash simulation:
-  function sha256Sim(str) {
-    // Simple deterministic hash for testing (not cryptographically secure)
-    let h = 0x811c9dc5
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i)
-      h = (h * 0x01000193) >>> 0
-    }
-    return h.toString(16).padStart(8, '0').repeat(8)
-  }
+- `hashPassword(password)` (async): a random 16-byte salt, PBKDF2 with SHA-256 and 100,000 iterations, 256 bits of output. Return one string, `'pbkdf2$100000$<salt hex>$<hash hex>'`, so the settings travel with the hash.
+- `verifyPassword(password, stored)` (async): parse the string, recompute with **its** salt and iteration count, compare in constant time (look at every character even after a mismatch). A malformed string returns `false`; it never throws.
+- `generateSessionId()`: 32 random bytes as 64 hex characters.
+- `parseAuthHeader(header)`: `'Bearer <token>'` → the token. The scheme is case-insensitive; the token is one or more of `A-Z a-z 0-9 - . _ ~ + /` optionally followed by `=`. Anything else, including a missing header, gives `null`.
 
-  const salt = Math.random().toString(36).slice(2, 18).padEnd(16, '0')
-  const hash = sha256Sim(plaintext + salt)
-  return { hash, salt }
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Import the password as a key: `crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits'])`, then `crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256)`.
+---
+Hex: `[...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('')`; and back with `hex.match(/../g).map((pair) => parseInt(pair, 16))`.
+---
+Constant-time compare: if lengths differ return false; otherwise OR together `a.charCodeAt(i) ^ b.charCodeAt(i)` over every position and check the total is 0.
+```
+
+```challenge javascript
+async function hashPassword(password) {
+  // 'pbkdf2$100000$<salt hex>$<hash hex>'
 }
 
-function verifyPassword(plaintext, storedHash, salt) {
-  // Returns true if plaintext matches the stored hash + salt
-  // Must use the same algorithm as hashPassword
+async function verifyPassword(password, stored) {
+  // recompute and compare in constant time
 }
 
 function generateSessionId() {
-  // Returns a random session identifier (at least 32 hex characters)
-  // Must use Math.random() for the lesson engine (real code uses crypto.randomBytes)
-  // Hint: combine several Math.random().toString(36) values
+  // 64 hex characters from crypto.getRandomValues
 }
 
-function parseAuthHeader(authHeader) {
-  // Parses: 'Bearer eyJhbG...' → 'eyJhbG...'
-  // Returns null if header is missing, empty, or doesn't start with 'Bearer '
+function parseAuthHeader(header) {
+  // 'Bearer <token>' -> token, else null
 }
 ```
 
 ```test
-// hashPassword: produces a hash + salt of reasonable shape
-const pw1 = hashPassword('correcthorsebatterystaple')
-assert typeof pw1.hash === 'string' && typeof pw1.salt === 'string' && pw1.salt.length >= 16
-
-// verifyPassword: round-trips correctly both ways
-assert verifyPassword('correcthorsebatterystaple', pw1.hash, pw1.salt) === true && verifyPassword('wrongpassword', pw1.hash, pw1.salt) === false
-
-// Two hashes of the same password differ (random salt) — never compare raw hashes
-const pw2 = hashPassword('correcthorsebatterystaple')
-assert pw1.hash !== pw2.hash
-
-// generateSessionId: unpredictable and long enough to resist guessing
+const stored = await hashPassword('correct horse battery staple')
+const parts = stored.split('$')
+assert parts.length === 4 && parts[0] === 'pbkdf2' && Number(parts[1]) >= 100000 && /^[0-9a-f]{32}$/.test(parts[2]) && /^[0-9a-f]{64}$/.test(parts[3])
+assert await verifyPassword('correct horse battery staple', stored) === true && await verifyPassword('correct horse battery stapler', stored) === false
+const again = await hashPassword('correct horse battery staple')
+assert again !== stored && again.split('$')[2] !== parts[2]
+assert await verifyPassword('x', 'garbage') === false && await verifyPassword('x', 'pbkdf2$abc$zz$yy') === false && await verifyPassword('x', 'pbkdf2$1000$$') === false
 const sid = generateSessionId()
-assert typeof sid === 'string' && sid.length >= 32 && sid !== generateSessionId()
+assert /^[0-9a-f]{64}$/.test(sid) && sid !== generateSessionId() && !/Math\.random/.test(generateSessionId.toString() + hashPassword.toString())
+assert parseAuthHeader('Bearer abc.DEF-123_x') === 'abc.DEF-123_x' && parseAuthHeader('bearer tok') === 'tok' && parseAuthHeader('Bearer ') === null && parseAuthHeader('Basic dXNlcg==') === null && parseAuthHeader(undefined) === null && parseAuthHeader('Bearer a b') === null
+```
 
-// parseAuthHeader: extracts the token, or null for anything malformed
-assert parseAuthHeader('Bearer mytoken123') === 'mytoken123'
-assert parseAuthHeader(null) === null && parseAuthHeader('Basic abc') === null
+```solution
+const ITERATIONS = 100000
+const toHex = (buffer) => [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+const fromHex = (hex) => new Uint8Array(hex.match(/../g).map((pair) => parseInt(pair, 16)))
+
+async function derive(password, salt, iterations) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits'])
+  return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256)
+}
+
+async function hashPassword(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16))
+  const hash = await derive(password, salt, ITERATIONS)
+  return `pbkdf2$${ITERATIONS}$${toHex(salt)}$${toHex(hash)}`
+}
+
+function timingSafeEqual(a, b) {
+  if (a.length !== b.length) return false
+  let difference = 0
+  for (let i = 0; i < a.length; i++) difference |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return difference === 0
+}
+
+async function verifyPassword(password, stored) {
+  const parts = typeof stored === 'string' ? stored.split('$') : []
+  if (parts.length !== 4 || parts[0] !== 'pbkdf2') return false
+  const iterations = Number(parts[1])
+  if (!Number.isInteger(iterations) || iterations < 1) return false
+  if (!/^[0-9a-f]{32}$/.test(parts[2]) || !/^[0-9a-f]{64}$/.test(parts[3])) return false
+  const actual = toHex(await derive(password, fromHex(parts[2]), iterations))
+  return timingSafeEqual(actual, parts[3])
+}
+
+function generateSessionId() {
+  return toHex(crypto.getRandomValues(new Uint8Array(32)))
+}
+
+function parseAuthHeader(header) {
+  if (typeof header !== 'string') return null
+  const match = /^Bearer ([A-Za-z0-9\-._~+/]+=*)$/i.exec(header)
+  return match ? match[1] : null
+}
+```
+
+## Challenge: login_rate_limit
+
+Without a limit, an attacker can try thousands of passwords per minute against one account. Write `createLoginLimiter({ maxAttempts, windowMs, lockMs, now })`, returning:
+
+- `check(key)`: `{ allowed: true, retryAfterMs: 0 }`, or while the key is locked `{ allowed: false, retryAfterMs }` with the time left.
+- `recordFailure(key)`: records a failed attempt. When `maxAttempts` failures fall within the last `windowMs` (a failure exactly `windowMs` old no longer counts), lock the key for `lockMs` and start counting afresh.
+- `recordSuccess(key)`: forgets the key's failures.
+
+Keys are independent (in practice an account plus an IP address). `now` defaults to `Date.now`; the tests use a fake clock.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep a `Map` from key to `{ failures: [timestamps], lockedUntil }`.
+---
+In `recordFailure`, drop timestamps with `now() - at >= windowMs`, push the new one, and if the count reaches `maxAttempts`, set `lockedUntil = now() + lockMs` and empty the list.
+---
+`check`: locked while `lockedUntil > now()`; `retryAfterMs` is `lockedUntil - now()`.
+```
+
+```challenge javascript
+function createLoginLimiter({ maxAttempts = 5, windowMs = 15 * 60 * 1000, lockMs = 15 * 60 * 1000, now = () => Date.now() } = {}) {
+  // return { check, recordFailure, recordSuccess }
+}
+```
+
+```test
+let clock = 0
+const limiter = createLoginLimiter({ maxAttempts: 3, windowMs: 1000, lockMs: 5000, now: () => clock })
+limiter.recordFailure('ada'); limiter.recordFailure('ada')
+assert limiter.check('ada').allowed === true && limiter.check('bo').allowed === true && limiter.check('ada').retryAfterMs === 0
+limiter.recordFailure('ada')
+assert limiter.check('ada').allowed === false && limiter.check('ada').retryAfterMs === 5000 && limiter.check('bo').allowed === true
+clock = 4999
+assert limiter.check('ada').allowed === false && limiter.check('ada').retryAfterMs === 1
+clock = 5000; limiter.recordFailure('ada')
+clock = 6000; limiter.recordFailure('cy'); clock = 6600; limiter.recordFailure('cy'); clock = 7000; limiter.recordFailure('cy')
+assert limiter.check('ada').allowed === true && limiter.check('cy').allowed === true
+limiter.recordSuccess('cy'); limiter.recordFailure('cy'); limiter.recordFailure('cy')
+const cyAfterSuccess = limiter.check('cy').allowed
+const quick = createLoginLimiter({ maxAttempts: 2, windowMs: 10000, lockMs: 100, now: () => clock })
+clock = 20000; quick.recordFailure('di'); quick.recordFailure('di'); clock = 20200; quick.recordFailure('di')
+assert cyAfterSuccess === true && quick.check('di').allowed === true
+```
+
+```solution
+function createLoginLimiter({ maxAttempts = 5, windowMs = 15 * 60 * 1000, lockMs = 15 * 60 * 1000, now = () => Date.now() } = {}) {
+  const records = new Map()
+
+  return {
+    check(key) {
+      const record = records.get(key)
+      const time = now()
+      if (record && record.lockedUntil > time) return { allowed: false, retryAfterMs: record.lockedUntil - time }
+      return { allowed: true, retryAfterMs: 0 }
+    },
+    recordFailure(key) {
+      const time = now()
+      const record = records.get(key) ?? { failures: [], lockedUntil: 0 }
+      record.failures = record.failures.filter((at) => time - at < windowMs)
+      record.failures.push(time)
+      if (record.failures.length >= maxAttempts) {
+        record.lockedUntil = time + lockMs
+        record.failures = []
+      }
+      records.set(key, record)
+    },
+    recordSuccess(key) {
+      records.delete(key)
+    },
+  }
+}
+```
+
+## Challenge: verify_jwt
+
+Write `verifyJwt(token, secret, now)` for HS256 tokens (`header.payload.signature`, each part base64url-encoded), returning `{ valid: true, payload }` or `{ valid: false, reason }`:
+
+1. Not three parts, or a header or payload that isn't base64url JSON: `'malformed'`.
+2. A header `alg` other than `'HS256'`: `'unsupported algorithm'`. This blocks the classic `alg: 'none'` attack, where a library trusted the token's own claim that it needs no signature.
+3. The HMAC-SHA-256 of `header.payload` (the two encoded parts, joined by a dot) doesn't match the signature: `'bad signature'`. Verify with `crypto.subtle.verify`, which compares in constant time.
+4. A numeric `exp` (seconds) with `now` (milliseconds, default `Date.now()`) at or past `exp * 1000`: `'expired'`.
+
+The tests sign their own tokens, forge one by swapping the payload, and send one with `alg: 'none'`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+base64url to bytes: replace `-` with `+` and `_` with `/`, pad with `=` to a multiple of 4, `atob`, then `Uint8Array.from(binary, (c) => c.charCodeAt(0))`.
+---
+Parse inside `try`/`catch` for the `'malformed'` case. Check `alg` before doing any crypto.
+---
+`const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify'])`, then `crypto.subtle.verify('HMAC', key, signatureBytes, new TextEncoder().encode(`${header}.${payload}`))`.
+```
+
+```challenge javascript
+async function verifyJwt(token, secret, now = Date.now()) {
+  // { valid: true, payload } or { valid: false, reason }
+}
+```
+
+```test
+const enc = (obj) => btoa(JSON.stringify(obj)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+const sign = async (header, payload, secret) => { const body = `${enc(header)}.${enc(payload)}`; const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body))); return `${body}.${btoa(String.fromCharCode(...sig)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}` }
+const now = 1700000000000
+const good = await sign({ alg: 'HS256', typ: 'JWT' }, { sub: 'ada', exp: 1700000060 }, 's3cret')
+const result = await verifyJwt(good, 's3cret', now)
+assert result.valid === true && result.payload.sub === 'ada'
+assert (await verifyJwt(good, 'wrong', now)).reason === 'bad signature'
+const [h, , s] = good.split('.')
+assert (await verifyJwt(`${h}.${enc({ sub: 'admin', exp: 1700000060 })}.${s}`, 's3cret', now)).reason === 'bad signature'
+assert (await verifyJwt(`${enc({ alg: 'none' })}.${enc({ sub: 'admin' })}.`, 's3cret', now)).reason === 'unsupported algorithm'
+assert (await verifyJwt(good, 's3cret', 1700000060000)).reason === 'expired' && (await verifyJwt(good, 's3cret', 1700000059999)).valid === true
+assert (await verifyJwt('not.a.jwt', 's3cret', now)).reason === 'malformed' && (await verifyJwt('abc', 's3cret', now)).reason === 'malformed'
+```
+
+```solution
+function base64UrlToBytes(text) {
+  const base64 = text.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(text.length / 4) * 4, '=')
+  return Uint8Array.from(atob(base64), (ch) => ch.charCodeAt(0))
+}
+
+const decodeJson = (part) => JSON.parse(new TextDecoder().decode(base64UrlToBytes(part)))
+
+async function verifyJwt(token, secret, now = Date.now()) {
+  const parts = typeof token === 'string' ? token.split('.') : []
+  if (parts.length !== 3) return { valid: false, reason: 'malformed' }
+
+  let header
+  let payload
+  let signature
+  try {
+    header = decodeJson(parts[0])
+    payload = decodeJson(parts[1])
+    signature = base64UrlToBytes(parts[2])
+  } catch {
+    return { valid: false, reason: 'malformed' }
+  }
+
+  if (header.alg !== 'HS256') return { valid: false, reason: 'unsupported algorithm' }
+
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify'])
+  const signedPart = new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
+  if (!(await crypto.subtle.verify('HMAC', key, signature, signedPart))) return { valid: false, reason: 'bad signature' }
+
+  if (typeof payload.exp === 'number' && now >= payload.exp * 1000) return { valid: false, reason: 'expired' }
+  return { valid: true, payload }
+}
 ```

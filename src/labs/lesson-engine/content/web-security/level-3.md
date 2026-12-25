@@ -95,6 +95,13 @@ async function handleRegister(req, res) {
 }
 ```
 
+```check
+A request arrives with no session cookie at all. A second request has a valid session, but asks for another user's invoices. Which status codes fit?
+- [x] 401 for the first (we don't know who you are), 403 for the second (we know, and the answer is no) :: 401 means "authenticate"; 403 means "authenticated, but not allowed".
+- [ ] 403 for both :: The first request never said who it was, so there is nothing to forbid yet.
+- [ ] 400 for both, since both are bad requests :: 400 is for malformed input; these are well-formed requests with an identity problem.
+```
+
 ## Layered access control
 
 ```javascript
@@ -119,7 +126,10 @@ async function requireAuth(req, res, next) {
 // AUTHORISATION MIDDLEWARE: checks what the authenticated user can do
 function requireOwnerOrAdmin(paramName) {
   return (req, res, next) => {
-    const targetId = parseInt(req.params[paramName], 10)
+    const raw = req.params[paramName]
+    // parseInt('5abc') is 5: accept only all-digit ids
+    if (!/^\d+$/.test(raw)) return res.status(400).json({ error: 'Invalid id' })
+    const targetId = Number(raw)
     if (req.user.id === targetId || req.user.role === 'admin') {
       next()
     } else {
@@ -129,6 +139,8 @@ function requireOwnerOrAdmin(paramName) {
   }
 }
 ```
+
+**What this shows:**
 
 ```text
 AUTHENTICATION vs AUTHORISATION:
@@ -181,6 +193,13 @@ app.put('/api/users/:id/name',
 )
 ```
 
+```check
+`GET /api/users/42/invoices` returns invoices for whatever id is in the URL, as long as someone is logged in. What's the vulnerability?
+- [ ] SQL injection :: The id may be safely parameterised and still be the wrong user's.
+- [x] Broken access control (IDOR): the server must check the logged-in user may see user 42's data :: Authentication says who you are; authorisation says what you may touch.
+- [ ] Missing HTTPS :: Encryption doesn't decide who can read what.
+```
+
 ## Security headers
 
 ```javascript
@@ -208,6 +227,8 @@ app.use((req, res, next) => {
   next()
 })
 ```
+
+**What this shows:**
 
 ```text
 COMPLETE SECURITY CHECKLIST FOR THIS API:
@@ -260,58 +281,230 @@ COMPLETE SECURITY CHECKLIST FOR THIS API:
 
 **Debug tip:** To audit your API's security posture: (1) Try each endpoint without a session cookie — it should return 401. (2) Log in as User A, then try to access User B's data by changing the ID in the URL — it should return 403. (3) Try submitting `' OR '1'='1` as an email in the register/login form — it should return a validation error (not a database error or unexpected data). (4) Use the OWASP ZAP or Burp Suite scanner against your local development server to catch any remaining injection vectors.
 
+```check
+Validation, parameterised queries, output encoding **and** a Content-Security-Policy: why all of them?
+- [x] Defence in depth: when one layer has a bug, the next still stops the attack :: An XSS that slips past encoding can still be blocked by CSP.
+- [ ] Each one only works for one browser :: They're standard everywhere.
+- [ ] Auditors require exactly four :: The reason is resilience, not a checklist.
+```
+
 ## Challenge: secure_api_utils
 
-Implement the core security utilities for the user API.
+Three small functions that guard the user API.
 
-```challenge
+`validateRegistration(body)` returns `{ valid: true, email, name }` or `{ valid: false, error }`, checking in this order:
+
+- the body is a plain object, else `'body must be a JSON object'`;
+- `email` is a string that, trimmed and lower-cased, is at most 254 characters and looks like `a@b.c`, else `'email is invalid'`;
+- `password` is a string of 8 to 72 **bytes** in UTF-8, else `'password must be 8 to 72 bytes'`. bcrypt ignores everything past 72 bytes, and `'é'` is two bytes: count with `new TextEncoder().encode(password).length`;
+- `name` is a string, non-empty after trimming, at most 100 characters, else `'name is required (at most 100 characters)'`.
+
+The result carries only `email` and `name` (trimmed), never the password or extra fields like `role`.
+
+`checkOwnerOrAdmin(sessionUser, targetId)`: `targetId` comes from the URL as a string. It must be all digits (`'5abc'` and `'../1'` are not ids), else false. True for an admin, or when it equals the user's own `id`. No user: false.
+
+`sanitiseUserResponse(row)`: only `{ id, email, name, createdAt }` (from `created_at`), built by listing those fields.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Count bytes, not characters: `new TextEncoder().encode(password).length`.
+---
+`/^\d+$/.test(targetId)` before `Number(targetId)`. `parseInt('5abc')` is 5, which is exactly the bug.
+---
+Build the response by naming the four fields. Copying the row and deleting the secrets breaks the day someone adds a new secret column.
+```
+
+```challenge javascript
 function validateRegistration(body) {
-  // body: { email, password, name } — all may be missing, wrong type, or invalid
-  // Returns: { valid: true, email: string, name: string } on success
-  //   email: trimmed and lowercased
-  //   name: trimmed, max 100 chars
-  // Returns: { valid: false, error: string } on failure
-  //
-  // Validation rules:
-  //   email: required, string, must contain @ and a dot after @
-  //   password: required, string, length 8–72
-  //   name: required, string, non-empty after trimming, max 100
+  // { valid: true, email, name } or { valid: false, error }
 }
 
 function checkOwnerOrAdmin(sessionUser, targetId) {
-  // sessionUser: { id: number, role: 'user' | 'admin' }
-  // targetId: number
-  // Returns: true if sessionUser.id === targetId OR sessionUser.role === 'admin'
-  // Returns: false otherwise
+  // targetId is a string from the URL
 }
 
-function sanitiseUserResponse(userRow) {
-  // userRow: the raw database row — may include password_hash, reset_token, etc.
-  // Returns a safe object with only: { id, email, name, createdAt }
-  // (createdAt maps from userRow.created_at)
-  // All other fields are excluded
+function sanitiseUserResponse(row) {
+  // only id, email, name, createdAt
 }
 ```
 
 ```test
-// validateRegistration: happy path — trims, lowercases, accepts
-const v1 = validateRegistration({ email: '  Alice@EXAMPLE.COM  ', password: 'securepass1', name: 'Alice' })
-assert v1.valid === true && v1.email === 'alice@example.com' && v1.name === 'Alice'
+const v1 = validateRegistration({ email: '  Alice@EXAMPLE.COM  ', password: 'securepass1', name: '  Alice ', role: 'admin' })
+assert v1.valid === true && v1.email === 'alice@example.com' && v1.name === 'Alice' && !('role' in v1) && !('password' in v1)
+assert validateRegistration({ email: 'notanemail', password: 'securepass1', name: 'Dave' }).error === 'email is invalid' && validateRegistration({ email: ['a@b.co'], password: 'securepass1', name: 'Dave' }).error === 'email is invalid'
+assert validateRegistration({ email: 'd@example.com', password: 'é'.repeat(37), name: 'Dave' }).error === 'password must be 8 to 72 bytes' && validateRegistration({ email: 'd@example.com', password: 'é'.repeat(36), name: 'Dave' }).valid === true
+assert validateRegistration({ email: 'd@example.com', password: 'securepass1', name: '   ' }).error === 'name is required (at most 100 characters)' && validateRegistration(null).error === 'body must be a JSON object' && validateRegistration({ email: 'd@example.com', password: 'short', name: 'D' }).error === 'password must be 8 to 72 bytes'
+assert checkOwnerOrAdmin({ id: 5, role: 'user' }, '5') === true && checkOwnerOrAdmin({ id: 5, role: 'user' }, '99') === false && checkOwnerOrAdmin({ id: 1, role: 'admin' }, '99') === true && checkOwnerOrAdmin({ id: 5, role: 'user' }, '5abc') === false && checkOwnerOrAdmin(null, '5') === false && checkOwnerOrAdmin({ id: 1, role: 'admin' }, '../1') === false
+const safe = sanitiseUserResponse({ id: 42, email: 'frank@example.com', name: 'Frank', password_hash: '$2b$12$abc', reset_token: 'secret', created_at: '2026-01-01T00:00:00Z', is_admin: true })
+assert Object.keys(safe).join() === 'id,email,name,createdAt' && safe.createdAt === '2026-01-01T00:00:00Z' && !/secret|\$2b/.test(JSON.stringify(safe))
+```
 
-// validateRegistration: invalid input is rejected with an error
-const v2 = validateRegistration({ email: 'notanemail', password: '1234', name: 'Dave' })
-assert v2.valid === false && typeof v2.error === 'string'
+```solution
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// checkOwnerOrAdmin: users see only their own data; admins see anyone's
-assert checkOwnerOrAdmin({ id: 5, role: 'user' }, 5) === true && checkOwnerOrAdmin({ id: 5, role: 'user' }, 99) === false
-assert checkOwnerOrAdmin({ id: 1, role: 'admin' }, 99) === true
+function validateRegistration(body) {
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+    return { valid: false, error: 'body must be a JSON object' }
+  }
 
-// sanitiseUserResponse: keeps public fields, strips sensitive ones
-const rawRow = {
-  id: 42, email: 'frank@example.com', name: 'Frank',
-  password_hash: '$2b$12$abc...', reset_token: 'secret-token', created_at: '2026-01-01T00:00:00Z',
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
+  if (email.length > 254 || !EMAIL_PATTERN.test(email)) return { valid: false, error: 'email is invalid' }
+
+  const bytes = typeof body.password === 'string' ? new TextEncoder().encode(body.password).length : 0
+  if (bytes < 8 || bytes > 72) return { valid: false, error: 'password must be 8 to 72 bytes' }
+
+  const name = typeof body.name === 'string' ? body.name.trim() : ''
+  if (name === '' || name.length > 100) return { valid: false, error: 'name is required (at most 100 characters)' }
+
+  return { valid: true, email, name }
 }
-const safe = sanitiseUserResponse(rawRow)
-assert safe.id === 42 && safe.email === 'frank@example.com' && safe.createdAt === '2026-01-01T00:00:00Z'
-assert !('password_hash' in safe) && !('reset_token' in safe) && !('created_at' in safe)
+
+function checkOwnerOrAdmin(sessionUser, targetId) {
+  if (!sessionUser || typeof targetId !== 'string' || !/^\d+$/.test(targetId)) return false
+  return sessionUser.role === 'admin' || sessionUser.id === Number(targetId)
+}
+
+function sanitiseUserResponse(row) {
+  return { id: row.id, email: row.email, name: row.name, createdAt: row.created_at }
+}
+```
+
+## Challenge: csp_check
+
+A Content-Security-Policy tells the browser which scripts it may run, so an injected `<script src="https://evil.com/x.js">` is refused even when XSS gets through. Write the browser's decision for scripts: `allowsScript(csp, pageOrigin, source)`, where `source` is a script URL (absolute or relative to the page) or `'inline'`.
+
+- Directives are separated by `;`; each is a name and space-separated sources. Scripts follow `script-src`, or `default-src` if there's no `script-src`, or are unrestricted if there's neither.
+- `'inline'` is allowed only with `'unsafe-inline'`.
+- `'self'`: the page's exact origin (scheme, host and port). `'none'`: nothing.
+- A scheme like `https:`: any URL with that scheme.
+- A host like `https://cdn.example.com`: that scheme and host. A host without a scheme (`cdn.example.com`) uses the page's scheme. `*.trusted.io` matches subdomains, but not `trusted.io` itself, and certainly not `trusted.io.evil.com`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Parse into a `Map`: split on `;`, trim, split each on whitespace into a name and its sources.
+---
+Resolve the script with `new URL(source, pageOrigin)`, then test it against each source with a small `matches(value, url)` function.
+---
+For hosts: compare `url.protocol` with the scheme (or the page's), then for `*.x` use `url.hostname.endsWith('.x')`, otherwise `url.host === host` (which includes any port).
+```
+
+```challenge javascript
+function allowsScript(csp, pageOrigin, source) {
+  // may the page run this script?
+}
+```
+
+```test
+const csp = "default-src 'self'; script-src 'self' https://cdn.example.com *.trusted.io; object-src 'none'"
+const page = 'https://shop.example.com'
+assert allowsScript(csp, page, '/app.js') && allowsScript(csp, page, 'https://shop.example.com/x.js') && allowsScript(csp, page, 'https://cdn.example.com/lib.js')
+assert !allowsScript(csp, page, 'https://evil.com/x.js') && !allowsScript(csp, page, 'http://cdn.example.com/lib.js') && !allowsScript(csp, page, 'inline')
+assert allowsScript(csp, page, 'https://static.trusted.io/a.js') && !allowsScript(csp, page, 'https://trusted.io/a.js') && !allowsScript(csp, page, 'https://trusted.io.evil.com/a.js')
+assert allowsScript("default-src 'self'", page, '/a.js') && !allowsScript("default-src 'self'", page, 'https://cdn.example.com/a.js') && allowsScript('img-src *', page, 'https://anything.com/a.js')
+assert !allowsScript("script-src 'none'", page, '/a.js') && allowsScript("script-src 'unsafe-inline'", page, 'inline') && allowsScript('script-src https:', page, 'https://x.org/a.js') && !allowsScript('script-src https:', page, 'http://x.org/a.js')
+assert !allowsScript("script-src 'self'", page, 'https://shop.example.com:8443/a.js') && allowsScript('script-src cdn.example.com', page, 'https://cdn.example.com/a.js') && !allowsScript('script-src cdn.example.com', page, 'http://cdn.example.com/a.js')
+```
+
+```solution
+function parseCsp(csp) {
+  const directives = new Map()
+  for (const part of csp.split(';')) {
+    const [name, ...sources] = part.trim().split(/\s+/)
+    if (name) directives.set(name.toLowerCase(), sources)
+  }
+  return directives
+}
+
+function matches(value, url, page) {
+  if (value === "'self'") return url.origin === page.origin
+  if (value.startsWith("'")) return false
+  if (/^[a-z][a-z0-9+.-]*:$/i.test(value)) return url.protocol === value.toLowerCase()
+
+  const withScheme = /^([a-z][a-z0-9+.-]*):\/\/(.+)$/i.exec(value)
+  const scheme = withScheme ? `${withScheme[1].toLowerCase()}:` : page.protocol
+  const host = (withScheme ? withScheme[2] : value).split('/')[0].toLowerCase()
+  if (url.protocol !== scheme) return false
+  if (host.startsWith('*.')) return url.hostname.endsWith(host.slice(1))
+  return url.host === host
+}
+
+function allowsScript(csp, pageOrigin, source) {
+  const directives = parseCsp(csp)
+  const sources = directives.get('script-src') ?? directives.get('default-src')
+  if (!sources) return true
+  if (source === 'inline') return sources.includes("'unsafe-inline'")
+  const page = new URL(pageOrigin)
+  const url = new URL(source, page)
+  return sources.some((value) => matches(value, url, page))
+}
+```
+
+## Challenge: csrf_guard
+
+A logged-in user visits `evil.example`, which quietly submits a form to `bank.example/transfer`. The browser attaches the bank's cookie, so the request looks legitimate: cross-site request forgery. Write the server-side guard: `verifyCsrf(request, session, allowedOrigin)`, where `request` is `{ method, headers }` (header names lower-case). It returns `{ ok: true }` or `{ ok: false, reason }`.
+
+- `GET`, `HEAD` and `OPTIONS` change nothing, so they pass. Methods are case-insensitive.
+- For everything else, the request's origin is the `origin` header, or failing that the origin of the `referer` URL. If there's neither (or the referer isn't a URL): `'missing origin'`. If it isn't exactly `allowedOrigin`: `'cross-origin request'`.
+- Then the `x-csrf-token` header must equal `session.csrfToken`, both non-empty, compared in constant time: else `'bad csrf token'`. A page on another site can't read the token, so it can't send it.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Normalise first: `const method = request.method.toUpperCase()`, and return early for the safe methods.
+---
+For the referer: `try { origin = new URL(referer).origin } catch { origin = null }`. Comparing origins exactly is what stops `https://bank.example.evil.io`.
+---
+Constant time: check both are non-empty strings of the same length, then OR together the XOR of every character pair.
+```
+
+```challenge javascript
+function verifyCsrf(request, session, allowedOrigin) {
+  // { ok: true } or { ok: false, reason }
+}
+```
+
+```test
+const session = { csrfToken: 'a1b2c3d4e5f6' }
+const origin = 'https://bank.example'
+const post = (headers) => verifyCsrf({ method: 'POST', headers }, session, origin)
+assert verifyCsrf({ method: 'GET', headers: {} }, session, origin).ok === true && verifyCsrf({ method: 'options', headers: {} }, session, origin).ok === true
+assert post({ origin, 'x-csrf-token': 'a1b2c3d4e5f6' }).ok === true && post({ referer: 'https://bank.example/transfer?x=1', 'x-csrf-token': 'a1b2c3d4e5f6' }).ok === true
+assert post({ origin: 'https://evil.example', 'x-csrf-token': 'a1b2c3d4e5f6' }).reason === 'cross-origin request' && post({ referer: 'https://bank.example.evil.io/', 'x-csrf-token': 'a1b2c3d4e5f6' }).reason === 'cross-origin request'
+assert post({ 'x-csrf-token': 'a1b2c3d4e5f6' }).reason === 'missing origin' && post({ origin }).reason === 'bad csrf token' && post({ origin, 'x-csrf-token': 'a1b2c3d4e5f7' }).reason === 'bad csrf token'
+assert verifyCsrf({ method: 'delete', headers: { origin } }, session, origin).ok === false && verifyCsrf({ method: 'POST', headers: { origin, 'x-csrf-token': '' } }, { csrfToken: '' }, origin).reason === 'bad csrf token'
+assert post({ referer: 'not a url', 'x-csrf-token': 'a1b2c3d4e5f6' }).reason === 'missing origin'
+```
+
+```solution
+const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS']
+
+function timingSafeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length === 0 || a.length !== b.length) return false
+  let difference = 0
+  for (let i = 0; i < a.length; i++) difference |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return difference === 0
+}
+
+function requestOrigin(headers) {
+  if (headers.origin) return headers.origin
+  if (!headers.referer) return null
+  try {
+    return new URL(headers.referer).origin
+  } catch {
+    return null
+  }
+}
+
+function verifyCsrf(request, session, allowedOrigin) {
+  if (SAFE_METHODS.includes(request.method.toUpperCase())) return { ok: true }
+
+  const origin = requestOrigin(request.headers)
+  if (!origin) return { ok: false, reason: 'missing origin' }
+  if (origin !== allowedOrigin) return { ok: false, reason: 'cross-origin request' }
+
+  if (!timingSafeEqual(request.headers['x-csrf-token'], session.csrfToken)) return { ok: false, reason: 'bad csrf token' }
+  return { ok: true }
+}
 ```
