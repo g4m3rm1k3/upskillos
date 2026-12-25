@@ -81,8 +81,8 @@ const hex     = 0x2A       // hex literal
 console.log(decimal === binary && binary === hex)   // true — same value, different notation
 
 // Converting in JavaScript:
-(42).toString(2)    // '101010'  — decimal to binary string
-(42).toString(16)   // '2a'      — decimal to hex string
+const asBinary = (42).toString(2)    // '101010'  — decimal to binary string
+const asHex = (42).toString(16)   // '2a'      — decimal to hex string
 parseInt('101010', 2)  // 42     — binary string to decimal
 parseInt('2a', 16)     // 42     — hex string to decimal
 ```

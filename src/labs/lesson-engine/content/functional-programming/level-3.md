@@ -35,6 +35,8 @@ addCurried(2)      // → function(b) { return 2 + b }  — a new function with 
 addCurried(2)(3)   // → 5  — applying both arguments in sequence
 ```
 
+**What this shows:**
+
 ```text
 addCurried(2) returns: (b) => 2 + b
 
@@ -56,8 +58,8 @@ const add = a => b => a + b
 const add2  = add(2)
 const add10 = add(10)
 
-[1, 2, 3].map(add2)   // → [3, 4, 5]
-[1, 2, 3].map(add10)  // → [11, 12, 13]
+const plusTwo = [1, 2, 3].map(add2)   // → [3, 4, 5]
+const plusTen = [1, 2, 3].map(add10)  // → [11, 12, 13]
 ```
 
 **CS lens:** Currying is named after Haskell Curry (the mathematician, who popularised it — it was actually introduced by Moses Schönfinkel). In Haskell, ALL functions are curried by default: every function takes exactly one argument. Multi-argument functions in Haskell are syntactic sugar for curried functions. Haskell's type system tracks this precisely: `add :: Int -> Int -> Int` means "a function that takes an Int and returns a function from Int to Int." JavaScript requires explicit currying because it supports multi-argument functions natively.
@@ -83,16 +85,19 @@ const triple = partial(multiply, 3)    // factor=3 is fixed
 double(5)  // → 10
 triple(5)  // → 15
 
-[1, 2, 3, 4].map(double)  // → [2, 4, 6, 8]
-[1, 2, 3, 4].map(triple)  // → [3, 6, 9, 12]
+const doubled = [1, 2, 3, 4].map(double)  // → [2, 4, 6, 8]
+const tripled = [1, 2, 3, 4].map(triple)  // → [3, 6, 9, 12]
 ```
+
+**What this shows:**
 
 ```text
 Difference between currying and partial application:
 
   CURRYING: transforms a multi-argument function into nested single-argument functions.
     Every argument must be applied one at a time, in order.
-    add(2)(3) — not add(2, 3) or add(_, 3).
+    add(2)(3). (Library curry helpers, like the one you write in this level's challenge,
+    also accept several arguments at once: add(2, 3).)
 
   PARTIAL APPLICATION: pre-fills any subset of arguments, returning a new function.
     You choose which arguments to pre-fill.
@@ -114,6 +119,20 @@ const error = partial(log, 'ERROR')
 
 debug('Starting server', { port: 3000 })    // level='DEBUG' prefilled
 error('Payment failed', { orderId: 'a' })   // level='ERROR' prefilled
+```
+
+```check
+`const add = (a) => (b) => a + b`. What is `add(2)`?
+- [x] A function waiting for `b`, which adds 2 to it :: Currying returns a new function for each argument until all have arrived.
+- [ ] `2` :: Nothing is added yet; `b` hasn't been given.
+- [ ] `NaN` :: `a + b` doesn't run until the second call.
+```
+
+```check
+`const withTax = (rate) => (price) => price * (1 + rate)`. Why is `withTax(0.2)` useful in a `map`?
+- [ ] It is faster than an inline arrow :: The benefit is reuse and readability.
+- [x] It's a one-argument function with the rate already filled in, exactly what `map` calls :: `prices.map(withTax(0.2))` reads as what it does.
+- [ ] `map` only accepts curried functions :: Any function works; curried ones just fit neatly.
 ```
 
 ## Currying for composition
@@ -149,6 +168,8 @@ const doubleEvenSum = pipe(
 doubleEvenSum([1, 2, 3, 4, 5, 6])  // → 24
 ```
 
+**What this shows:**
+
 ```text
 doubleEvenSum([1,2,3,4,5,6]) trace:
 
@@ -174,6 +195,14 @@ pipe threads the array through each step.
 
 Implement a curried validator. `validate(rules)(value)` takes an array of rule functions and returns a function that applies them to a value, returning `{ valid: true }` or `{ valid: false, rule: 'name' }`.
 
+```hint
+`validate` returns a function: `return (value) => { ... }`; that is the currying.
+---
+Loop over the rules in order; the first whose `check(value)` is false decides the answer.
+---
+`for (const rule of rules) if (!rule.check(value)) return { valid: false, rule: rule.name }`, then `return { valid: true }`.
+```
+
 ```challenge
 // Rule functions have this shape: { name: string, check: value => boolean }
 // validate(rules) returns a function waiting for the value.
@@ -189,7 +218,7 @@ function validate(rules) {
 ```test
 const required = { name: 'required', check: v => v !== null && v !== undefined && v !== '' }
 const minLen5  = { name: 'minLen5',  check: v => typeof v === 'string' && v.length >= 5 }
-const noSpaces = { name: 'noSpaces', check: v => typeof v === 'string' && !v.includes(' ') }
+const noSpaces = { name: 'noSpaces', check: v => typeof v === 'string' && !/\s/.test(v) }
 
 const validateUsername = validate([required, minLen5, noSpaces])
 
@@ -198,4 +227,59 @@ assert validateUsername('').valid === false && validateUsername('').rule === 're
 assert validateUsername('ali').valid === false && validateUsername('ali').rule === 'minLen5'
 assert validateUsername('alice bob').valid === false && validateUsername('alice bob').rule === 'noSpaces'
 assert validateUsername('alicebob').valid === true
+```
+
+```solution
+function validate(rules) {
+  return (value) => {
+    for (const rule of rules) {
+      if (!rule.check(value)) return { valid: false, rule: rule.name }
+    }
+    return { valid: true }
+  }
+}
+```
+
+
+## Challenge: generic_curry
+
+Write `curry(fn)`: it returns a function that collects arguments until it has `fn.length` of them (the number of parameters `fn` declares), then calls `fn`. Arguments can arrive one at a time or several at once, so for a three-parameter `fn` all of these are the same: `c(1)(2)(3)`, `c(1, 2)(3)`, `c(1)(2, 3)`, `c(1, 2, 3)`.
+
+Each partial call returns a **new** function, so `const addTen = c(10)` can be reused without the uses interfering.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Inner function `collect(...args)`: if `args.length >= fn.length`, return `fn(...args)`.
+---
+Otherwise return `(...more) => collect(...args, ...more)`: a new closure holding everything so far.
+---
+`return (...args) => collect(...args)`; never store the arguments in one shared array, or reuse breaks.
+```
+
+```challenge javascript
+function curry(fn) {
+  const args = []
+  return function next(x) {
+    args.push(x)
+    return args.length >= fn.length ? fn(...args) : next
+  }
+}
+```
+
+```test
+const add3 = curry((a, b, c) => a + b + c)
+assert add3(1)(2)(3) === 6 && add3(1, 2)(3) === 6 && add3(1)(2, 3) === 6 && add3(1, 2, 3) === 6
+const addTen = add3(10); const addTenOne = addTen(1)
+assert addTenOne(1) === 12 && addTenOne(5) === 16 && addTen(2, 2) === 14
+assert curry((a, b) => a * b)(6)(7) === 42 && curry((s) => s.toUpperCase())('hi') === 'HI'
+assert typeof add3(1) === 'function' && typeof add3(1)(2) === 'function'
+```
+
+```solution
+function curry(fn) {
+  const collect = (...args) =>
+    args.length >= fn.length ? fn(...args) : (...more) => collect(...args, ...more)
+  return (...args) => collect(...args)
+}
 ```

@@ -20,7 +20,7 @@ Higher-order functions work because JavaScript treats functions as first-class v
 const double = n => n * 2
 
 // A function passed as an argument:
-[1, 2, 3].map(double)   // → [2, 4, 6]
+const doubled = [1, 2, 3].map(double)   // → [2, 4, 6]
 
 // A function returned from a function:
 function makeMultiplier(factor) {
@@ -30,6 +30,8 @@ const triple = makeMultiplier(3)
 triple(5)   // → 15
 triple(10)  // → 30
 ```
+
+**What this shows:**
 
 ```text
 makeMultiplier(3) returns: n => n * 3
@@ -87,6 +89,8 @@ const paidTotal = orders
 // → 150
 ```
 
+**What this shows:**
+
 ```text
 Reduce trace for .reduce((total, order) => total + order.amount, 0):
   Initial accumulator: 0
@@ -100,6 +104,20 @@ Note: reduce can produce any type.
   → { a: 100, c: 50 }   (an object, indexed by id)
 ```
 
+```check
+What does `[1, 2, 3, 4].filter((n) => n % 2 === 0).map((n) => n * 10)` return?
+- [x] `[20, 40]` :: filter keeps 2 and 4; map multiplies each by 10.
+- [ ] `[10, 20, 30, 40]` :: That skips the filter.
+- [ ] `[false, true, false, true]` :: That's what `map` with the test would give; `filter` keeps the elements themselves.
+```
+
+```check
+`[].reduce((a, b) => a + b)` throws. Why does `[].reduce((a, b) => a + b, 0)` not?
+- [ ] An empty array can never be reduced :: With a starting value it can: the result is the starting value.
+- [x] With no initial value, reduce uses the first element as the start, and an empty array has none :: Give `reduce` an initial value whenever the array might be empty.
+- [ ] The `0` turns off error checking :: It's the accumulator's starting value.
+```
+
 ## Writing your own higher-order functions
 
 The power of higher-order functions is not limited to array methods. Any function that accepts a function as a parameter is higher-order, and you can write them to express your own abstractions.
@@ -107,14 +125,14 @@ The power of higher-order functions is not limited to array methods. Any functio
 ```javascript
 // Problem: retry logic is duplicated wherever network calls can fail
 // Without higher-order function:
-async function fetchUser(id) {
+async function fetchUserByHand(id) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try { return await apiClient.get(`/users/${id}`) }
     catch (err) { if (attempt === 3) throw err }
   }
 }
 
-async function fetchOrder(id) {
+async function fetchOrderByHand(id) {
   for (let attempt = 1; attempt <= 3; attempt++) {  // same retry logic, duplicated
     try { return await apiClient.get(`/orders/${id}`) }
     catch (err) { if (attempt === 3) throw err }
@@ -135,6 +153,8 @@ const fetchUser  = withRetry(id => apiClient.get(`/users/${id}`))
 const fetchOrder = withRetry(id => apiClient.get(`/orders/${id}`))
 const fetchSlowEndpoint = withRetry(id => apiClient.get(`/slow/${id}`), 5)   // 5 retries
 ```
+
+**What this shows:**
 
 ```text
 withRetry(fn, maxAttempts) takes a function and returns a new function.
@@ -165,6 +185,14 @@ This is the separation of concerns higher-order functions enable:
 
 Use map, filter, and reduce to process a list of products. Do not use any loops.
 
+```hint
+`filter` first, with both conditions: `p.category === 'electronics' && p.inStock`.
+---
+The count is the filtered array's `length`.
+---
+The total is `reduce((sum, p) => sum + p.price, 0)`: the `0` handles an empty list.
+```
+
 ```challenge
 function summariseProducts(products) {
   // products: [{ name, price, category, inStock }]
@@ -188,4 +216,82 @@ const empty = summariseProducts([])
 assert empty.count === 0 && empty.total === 0
 const noneMatch = summariseProducts([{ name: 'A', price: 10, category: 'clothing', inStock: true }])
 assert noneMatch.count === 0 && noneMatch.total === 0
+```
+
+```solution
+function summariseProducts(products) {
+  const matching = products.filter((p) => p.category === 'electronics' && p.inStock)
+  return {
+    total: matching.reduce((sum, p) => sum + p.price, 0),
+    count: matching.length,
+  }
+}
+```
+
+
+## Challenge: write_map_filter_reduce
+
+Write the three transforms yourself, as plain functions, to see there's no magic in them:
+
+- `map(list, fn)` and `filter(list, fn)` call `fn(item, index)`.
+- `reduce(list, fn, initial)` calls `fn(acc, item, index)`. When `initial` is left out (`arguments.length < 3`), it starts from the first element and the second index; on an empty list with no initial value it throws a `TypeError`, like the built-in.
+
+Use loops inside them (that's the point: these are the loops `map` and friends hide), but no built-in `map`, `filter` or `reduce`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`map`: start with `const out = []`, loop with an index, `out.push(fn(list[i], i))`.
+---
+`filter`: push `list[i]` only when `fn(list[i], i)` is truthy.
+---
+`reduce`: `let start = 0; let acc = initial; if (arguments.length < 3) { if (!list.length) throw new TypeError('empty'); acc = list[0]; start = 1 }`.
+```
+
+```challenge javascript
+function map(list, fn) {
+  return []
+}
+
+function filter(list, fn) {
+  return []
+}
+
+function reduce(list, fn, initial) {
+  return initial
+}
+```
+
+```test
+assert map([1, 2, 3], (n) => n * 2).join() === '2,4,6' && map(['a', 'b'], (s, i) => s + i).join() === 'a0,b1'
+assert filter([1, 2, 3, 4], (n) => n > 2).join() === '3,4' && filter([5, 6, 7], (_, i) => i !== 1).join() === '5,7'
+assert reduce([1, 2, 3], (a, b) => a + b, 10) === 16 && reduce([1, 2, 3], (a, b) => a + b) === 6 && reduce(['x', 'y'], (a, s, i) => a + s + i, '') === 'x0y1'
+let error = null; try { reduce([], (a, b) => a + b) } catch (e) { error = e }
+assert error instanceof TypeError && reduce([], (a, b) => a + b, 0) === 0 && reduce([4], (a, b) => a * b) === 4
+```
+
+```solution
+function map(list, fn) {
+  const out = []
+  for (let i = 0; i < list.length; i++) out.push(fn(list[i], i))
+  return out
+}
+
+function filter(list, fn) {
+  const out = []
+  for (let i = 0; i < list.length; i++) if (fn(list[i], i)) out.push(list[i])
+  return out
+}
+
+function reduce(list, fn, initial) {
+  let acc = initial
+  let start = 0
+  if (arguments.length < 3) {
+    if (list.length === 0) throw new TypeError('reduce of an empty list with no initial value')
+    acc = list[0]
+    start = 1
+  }
+  for (let i = start; i < list.length; i++) acc = fn(acc, list[i], i)
+  return acc
+}
 ```

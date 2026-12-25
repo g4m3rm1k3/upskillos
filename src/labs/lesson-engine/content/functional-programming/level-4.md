@@ -80,6 +80,8 @@ function getUserCity(userId) {
 }
 ```
 
+**What this shows:**
+
 ```text
 getUserCity('existing-user') trace:
   Maybe.of({ name: 'Alice', address: { city: 'NYC' } })
@@ -101,6 +103,20 @@ The getOrElse at the end handles the Nothing case in one place.
 ```
 
 **CS lens:** Maybe is an example of a **monad** — a design pattern from category theory that wraps values in a context (presence/absence, success/failure, asynchrony) and defines how functions are applied within that context. `Promise` is a monad (the context is asynchrony — a value that will exist in the future). `Maybe` is a monad (the context is optionality). The defining operation of a monad is `flatMap` (also called `bind` or `chain`) — applying a function that itself returns a wrapped value without double-wrapping. Understanding monads as "containers that define their own map and flatMap" unifies Promise, Maybe, Result, and many other patterns.
+
+```check
+`Maybe.of(null).map((x) => x.toUpperCase())`. What happens?
+- [x] Nothing runs: the Maybe stays empty and no error is thrown :: map skips the function when there's no value; that is the whole point.
+- [ ] A TypeError, reading `toUpperCase` of null :: That's what a plain `null.toUpperCase()` would do.
+- [ ] It returns `'NULL'` :: The function never runs.
+```
+
+```check
+When is Result a better choice than Maybe?
+- [ ] When the value is optional :: That is Maybe's job.
+- [x] When the caller needs to know **why** it failed :: Result carries an error; Maybe only says "nothing".
+- [ ] Never: they are the same :: They differ exactly in carrying the reason.
+```
 
 ## Result: a container for operations that may fail
 
@@ -154,6 +170,8 @@ function validateAge(result) {
 }
 ```
 
+**What this shows:**
+
 ```text
 parseAge('25') → Result.Ok(25)
 validateAge(Result.Ok(25)) → Result.Ok(25)   (25 >= 18)
@@ -185,6 +203,14 @@ Every failure carries its specific reason. Callers handle it:
 ## Challenge: result_pipeline
 
 Implement a user registration pipeline using Result. Each step either succeeds (returning `Result.Ok`) or fails with a specific error (returning `Result.Err`).
+
+```hint
+Each validator returns either `Result.Ok(value)` or `Result.Err(message)`; no throwing.
+---
+`registerUser`: `const email = validateEmail(...)`; `if (!email.ok) return email`. Then the same for the password.
+---
+Both passed: `return Result.Ok({ email, password })`.
+```
 
 ```challenge
 class Result {
@@ -222,5 +248,111 @@ const shortPass = registerUser('user@example.com', 'short')
 assert shortPass.ok === false && shortPass.error === 'password too short'
 
 const both = registerUser('bad', 'pw')
-assert both.ok === false   // first failure wins — email fails first
+assert both.ok === false && both.error === 'invalid email'
+```
+
+```solution
+class Result {
+  constructor(ok, value, error) { this.ok = ok; this.value = value; this.error = error }
+  static Ok(value)  { return new Result(true,  value, null)  }
+  static Err(error) { return new Result(false, null,  error) }
+  map(fn) {
+    if (!this.ok) return this
+    try { return Result.Ok(fn(this.value)) } catch (e) { return Result.Err(e.message) }
+  }
+}
+
+function validateEmail(email) {
+  return email.includes('@') ? Result.Ok(email) : Result.Err('invalid email')
+}
+
+function validatePassword(password) {
+  return password.length >= 8 ? Result.Ok(password) : Result.Err('password too short')
+}
+
+function registerUser(email, password) {
+  const checkedEmail = validateEmail(email)
+  if (!checkedEmail.ok) return checkedEmail
+  const checkedPassword = validatePassword(password)
+  if (!checkedPassword.ok) return checkedPassword
+  return Result.Ok({ email, password })
+}
+```
+
+
+## Challenge: maybe_chain
+
+Build a small Maybe and use it to replace a chain of null checks.
+
+- `Maybe.of(x)` wraps a value; `null` and `undefined` count as **nothing**.
+- `.map(fn)` returns `Maybe.of(fn(value))`, or the same empty Maybe without calling `fn` when there's nothing.
+- `.getOrElse(fallback)` returns the value, or `fallback` when there's nothing.
+
+Then write `cityLabel(user)`: the user's `address.city` in capitals, or `'UNKNOWN'` when the user, the address or the city is missing. Use your Maybe; no `if`, no `?.`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Store the value in the instance; `isNothing()` is `this.value === null || this.value === undefined`.
+---
+`map(fn) { return this.isNothing() ? this : Maybe.of(fn(this.value)) }`.
+---
+`Maybe.of(user).map((u) => u.address).map((a) => a.city).map((c) => c.toUpperCase()).getOrElse('UNKNOWN')`.
+```
+
+```challenge javascript
+class Maybe {
+  constructor(value) {
+    this.value = value
+  }
+  static of(value) {
+    return new Maybe(value)
+  }
+  map(fn) {
+    return Maybe.of(fn(this.value))
+  }
+  getOrElse(fallback) {
+    return this.value
+  }
+}
+
+function cityLabel(user) {
+  return user.address.city.toUpperCase()
+}
+```
+
+```test
+assert Maybe.of(3).map((n) => n + 1).getOrElse(0) === 4 && Maybe.of(null).getOrElse('none') === 'none'
+let calls = 0; Maybe.of(undefined).map(() => calls++)
+assert calls === 0 && Maybe.of(0).getOrElse(9) === 0 && Maybe.of('').map((s) => s + '!').getOrElse('x') === '!'
+assert cityLabel({ address: { city: 'Leeds' } }) === 'LEEDS'
+assert cityLabel(null) === 'UNKNOWN' && cityLabel({}) === 'UNKNOWN' && cityLabel({ address: {} }) === 'UNKNOWN'
+```
+
+```solution
+class Maybe {
+  constructor(value) {
+    this.value = value
+  }
+  static of(value) {
+    return new Maybe(value)
+  }
+  isNothing() {
+    return this.value === null || this.value === undefined
+  }
+  map(fn) {
+    return this.isNothing() ? this : Maybe.of(fn(this.value))
+  }
+  getOrElse(fallback) {
+    return this.isNothing() ? fallback : this.value
+  }
+}
+
+function cityLabel(user) {
+  return Maybe.of(user)
+    .map((u) => u.address)
+    .map((a) => a.city)
+    .map((c) => c.toUpperCase())
+    .getOrElse('UNKNOWN')
+}
 ```

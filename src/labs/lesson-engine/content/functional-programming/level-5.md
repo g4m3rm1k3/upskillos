@@ -59,20 +59,16 @@ function groupByRegion(sales) {
   }), {})
 }
 
-// Compose into a pipeline:
-function processMonthly(rawSales, year = new Date().getFullYear(), month = new Date().getMonth()) {
-  return rawSales
-    .map(parseSale)
-    .filter(sale => isCurrentMonth(sale, year, month))
-    .reduce(groupByRegion, {})    // note: passing groupByRegion directly — it has wrong signature
-}
-// Correction: reduce needs (acc, item), not (items):
-function processMonthlyFixed(rawSales, year = new Date().getFullYear(), month = new Date().getMonth()) {
+// Compose into a pipeline. groupByRegion takes the whole list, so it is called
+// on the filtered result rather than passed to .reduce (which would call it per item).
+function processMonthly(rawSales, year, month) {
   const parsed   = rawSales.map(parseSale)
   const filtered = parsed.filter(sale => isCurrentMonth(sale, year, month))
   return groupByRegion(filtered)
 }
 ```
+
+**What this shows:**
 
 ```text
 What the functional version provides that the imperative does not:
@@ -88,7 +84,7 @@ What the functional version provides that the imperative does not:
   groupByRegion() is independently testable with any array of parsed sales.
 
   The composition connects these tested units.
-  If processMonthlyFixed is wrong, only the connection logic needs investigation —
+  If processMonthly is wrong, only the connection logic needs investigation —
   not the parsing, filtering, or aggregation.
 ```
 
@@ -117,13 +113,14 @@ function cartReducer(state, action) {
         items: [...state.items, action.item],
         total: state.total + action.item.price,
       }
-    case 'REMOVE_ITEM':
+    case 'REMOVE_ITEM': {
       const remaining = state.items.filter(item => item.id !== action.id)
       return {
         ...state,
         items: remaining,
         total: remaining.reduce((sum, item) => sum + item.price, 0),
       }
+    }
     default:
       return state
   }
@@ -145,6 +142,8 @@ dispatch({ type: 'ADD_ITEM', item: { id: 'b', price: 9.99  } })
 // undo: history[history.length - 2] — just go to the previous entry
 ```
 
+**What this shows:**
+
 ```text
 This is exactly how React's useState and Redux work:
   — State is never mutated — cartReducer always returns a new object.
@@ -155,6 +154,20 @@ This is exactly how React's useState and Redux work:
 The functional constraint (no mutation) makes undo/redo trivially correct.
 With mutable state, undo requires implementing an inverse operation for every action.
 With immutable state, undo is always: go back to the previous state.
+```
+
+```check
+A reducer receives `(state, action)`. Why must it return a new object instead of changing `state`?
+- [x] Code that kept the old state (undo, change detection with `===`) would see it change under it :: A new object means "something changed"; the same object means "nothing did".
+- [ ] Changing objects is slower :: Copying is usually the slower one; the reason is correctness.
+- [ ] JavaScript doesn't allow changing parameters :: It does; that's exactly the danger.
+```
+
+```check
+A reducer gets an action type it doesn't know. What should it return?
+- [ ] A new copy of the state :: That signals a change that didn't happen.
+- [x] The same `state` object, unchanged :: Returning the same reference tells everyone nothing changed.
+- [ ] `undefined` :: That would wipe out the state.
 ```
 
 ## Pattern 3: functional async with chains
@@ -195,6 +208,8 @@ async function getLifetimeValue(userId) {
 }
 ```
 
+**What this shows:**
+
 ```text
 What separating concerns gives you:
 
@@ -210,7 +225,7 @@ What separating concerns gives you:
 Promise.all: runs both fetches concurrently (not sequentially).
   Sequential: user fetch completes, then order fetch starts. Total time = t_user + t_orders.
   Concurrent: both start simultaneously. Total time = max(t_user, t_orders).
-  For independent operations, Promise.all is always faster.
+  For independent operations, starting them together is never slower, and usually faster.
 ```
 
 **SE lens:** The functional discipline of separating pure computation from I/O (pure functions for transformation, async functions only for fetching) is the closest JavaScript can get to Haskell's IO monad — the formal separation of pure computation from impure effects. The engineering benefit: pure functions (computeLifetimeValue) can be unit tested trivially. Async functions (getLifetimeValue) require integration tests (mocking fetch). Minimising the async boundary minimises the code that requires integration testing.
@@ -225,6 +240,14 @@ Promise.all: runs both fetches concurrently (not sequentially).
 ## Challenge: functional_pipeline
 
 Build a complete functional pipeline: fetch simulated data, filter, transform, and aggregate.
+
+```hint
+`parseOrder` only renames fields and converts cents to dollars (`amount_cents / 100`).
+---
+`isPaidOrder` is one comparison.
+---
+`totalByRegion`: `orders.reduce((totals, o) => ({ ...totals, [o.region]: (totals[o.region] ?? 0) + o.amountUsd }), {})`.
+```
 
 ```challenge
 // Pure transformation functions — implement these:
@@ -264,4 +287,96 @@ assert isPaidOrder({ status: 'paid' }) === true && isPaidOrder({ status: 'pendin
 const report = processSalesReport(rawOrders)
 assert Math.abs(report['US'] - 70) < 0.01 && Math.abs(report['EU'] - 75) < 0.01
 assert report['pending'] === undefined
+```
+
+```solution
+function parseOrder(raw) {
+  return {
+    id: raw.order_id,
+    customerId: raw.customer_id,
+    amountUsd: raw.amount_cents / 100,
+    status: raw.status,
+    region: raw.region,
+  }
+}
+
+function isPaidOrder(order) {
+  return order.status === 'paid'
+}
+
+function totalByRegion(orders) {
+  return orders.reduce(
+    (totals, o) => ({ ...totals, [o.region]: (totals[o.region] ?? 0) + o.amountUsd }),
+    {},
+  )
+}
+
+const rawOrders = [
+  { order_id: '1', customer_id: 'c1', amount_cents: 5000, status: 'paid',    region: 'US' },
+  { order_id: '2', customer_id: 'c2', amount_cents: 3000, status: 'pending', region: 'EU' },
+  { order_id: '3', customer_id: 'c3', amount_cents: 7500, status: 'paid',    region: 'EU' },
+  { order_id: '4', customer_id: 'c4', amount_cents: 2000, status: 'paid',    region: 'US' },
+]
+
+function processSalesReport(rawOrders) {
+  return totalByRegion(rawOrders.map(parseOrder).filter(isPaidOrder))
+}
+```
+
+
+## Challenge: immutable_reducer
+
+Write `todos(state, action)`, a reducer for a to-do list, where `state` is an array of `{ id, text, done }`:
+
+- `{ type: 'add', id, text }` appends a new to-do with `done: false`;
+- `{ type: 'toggle', id }` flips `done` for that to-do only;
+- `{ type: 'remove', id }` removes it;
+- any other action returns the **same** `state` object.
+
+Never change `state` or the to-dos in it: return new arrays and new objects for what changes, and keep the untouched to-dos as the same objects.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A `switch (action.type)` with one case per action and `default: return state`.
+---
+`add`: `[...state, { id: action.id, text: action.text, done: false }]`. `remove`: `state.filter((t) => t.id !== action.id)`.
+---
+`toggle`: `state.map((t) => (t.id === action.id ? { ...t, done: !t.done } : t))`: only the toggled one is a new object.
+```
+
+```challenge javascript
+function todos(state, action) {
+  if (action.type === 'add') state.push({ id: action.id, text: action.text, done: false })
+  if (action.type === 'toggle') {
+    const todo = state.find((t) => t.id === action.id)
+    todo.done = !todo.done
+  }
+  return state
+}
+```
+
+```test
+const s0 = []; const s1 = todos(s0, { type: 'add', id: 1, text: 'milk' }); const s2 = todos(s1, { type: 'add', id: 2, text: 'eggs' })
+assert s0.length === 0 && s1.length === 1 && s2.length === 2 && s2[1].done === false
+const s3 = todos(s2, { type: 'toggle', id: 1 })
+assert s3[0].done === true && s2[0].done === false && s3[1] === s2[1] && s3 !== s2
+const s4 = todos(s3, { type: 'remove', id: 1 })
+assert s4.length === 1 && s4[0].id === 2 && s3.length === 2
+assert todos(s4, { type: 'unknown' }) === s4 && todos(s4, { type: 'toggle', id: 2 })[0].done === true
+```
+
+```solution
+function todos(state, action) {
+  switch (action.type) {
+    case 'add':
+      return [...state, { id: action.id, text: action.text, done: false }]
+    case 'toggle':
+      return state.map((t) => (t.id === action.id ? { ...t, done: !t.done } : t))
+    case 'remove':
+      return state.filter((t) => t.id !== action.id)
+    default:
+      return state
+  }
+}
 ```
