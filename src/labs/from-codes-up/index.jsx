@@ -63,7 +63,7 @@ export default function FromCodesUp() {
           <span className={progress[s.id] ? 'fcu-status fcu-complete' : 'fcu-status'}>{progress[s.id] ? '✓' : s.num}</span><span>{s.title}</span>
         </button></li>)}</ol>
       </details>)}
-        <p className="fcu-coming">Next: <strong>Stage 12 · Learning</strong>. Programs that improve from examples: fitting, gradient descent, neurons and backpropagation, all in plain numbers.</p>
+        <p className="fcu-coming">Next: <strong>Stage 13 · Products</strong>. Events and state, screens, undo, saving and loading, and tests that throw thousands of random sessions at an app.</p>
       </nav>
     </aside>
     <main className="fcu-main">

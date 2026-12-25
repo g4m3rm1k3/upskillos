@@ -26,6 +26,7 @@ import { AcksWidget, ExactlyOnceWidget, FramesWidget, RoutingWidget, WindowWidge
 import { CommitWidget, ElectionWidget, HeartbeatWidget, QuorumWidget, ReplicasWidget, RingWidget } from './Cluster.jsx'
 import { CollideWidget, MotionWidget, RayHitWidget, SceneWidget, TransformsWidget, VectorsWidget } from './Physics.jsx'
 import { BankWidget, DeadlockWidget, LocksWidget, PipelineWidget, RaceWidget, SpeedupWidget } from './Parallel.jsx'
+import { BackpropWidget, ClassifyWidget, DescentWidget, FitWidget, NeuronWidget, OverfitWidget } from './Learning.jsx'
 import { DLatchWidget, FeedbackWidget, FlipFlopWidget, SrLatchWidget } from './Memory.jsx'
 
 export const WIDGETS = {
@@ -109,6 +110,12 @@ export const WIDGETS = {
   speedup: SpeedupWidget,
   pipeline: PipelineWidget,
   bank: BankWidget,
+  fit: FitWidget,
+  descent: DescentWidget,
+  neuron: NeuronWidget,
+  backprop: BackpropWidget,
+  overfit: OverfitWidget,
+  classify: ClassifyWidget,
 }
 
 /** Keeps a mistake in the learner's functions from taking the lesson down with the widget. */

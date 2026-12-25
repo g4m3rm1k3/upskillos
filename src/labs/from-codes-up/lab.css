@@ -793,3 +793,33 @@ table.fcu-hl { border-radius: 0; }
 .fcu-lab .fcu-seed-wrong { background: color-mix(in srgb, var(--check) 65%, var(--app-panel)); }
 .fcu-lab .fcu-seed-dead { background: color-mix(in srgb, var(--refuse) 65%, var(--app-panel)); }
 .fcu-key-ok { color: var(--done); } .fcu-key-wrong { color: var(--check); } .fcu-key-dead { color: var(--refuse); }
+
+/* Stage 12: learning widgets */
+.fcu-learn { display: grid; grid-template-columns: minmax(240px, 1.1fr) minmax(200px, 1fr); gap: 12px; align-items: start; }
+.fcu-learn-svg { width: 100%; max-width: 360px; display: block; }
+.fcu-learn-small { max-width: 260px; }
+.fcu-curve-svg { width: 100%; max-width: 320px; display: block; }
+.fcu-plot-bg { fill: var(--app-sunk); stroke: var(--app-line); }
+.fcu-curve-line { fill: none; stroke: var(--data); stroke-width: 2; }
+.fcu-curve-dot { fill: var(--check); stroke: var(--app-text); stroke-width: 1.5; }
+.fcu-fit-line { stroke: var(--check); stroke-width: 2.5; }
+.fcu-miss { stroke: var(--refuse); stroke-width: 2; stroke-dasharray: 4 3; }
+.fcu-boundary { stroke: var(--app-text); stroke-width: 2.5; }
+.fcu-dot-1 { fill: var(--data); stroke: var(--app-panel); stroke-width: 1; }
+.fcu-dot-0 { fill: var(--check); stroke: var(--app-panel); stroke-width: 1; }
+.fcu-dot-hollow { fill: var(--app-panel); stroke-width: 1.8; }
+.fcu-hollow-1 { stroke: var(--data); } .fcu-hollow-0 { stroke: var(--check); }
+.fcu-dot-wrong { stroke: var(--refuse); stroke-width: 4; }
+.fcu-dot-now { stroke: var(--app-text); stroke-width: 3; }
+.fcu-dot-label { font: 700 12px var(--mono); fill: var(--app-panel); }
+.fcu-region-1 { fill: color-mix(in srgb, var(--data) 22%, transparent); }
+.fcu-region-0 { fill: color-mix(in srgb, var(--check) 22%, transparent); }
+.fcu-near-line { stroke: var(--app-text); stroke-width: 1.2; }
+.fcu-net-svg { width: 100%; max-width: 380px; display: block; }
+.fcu-net-edge { stroke-linecap: round; opacity: .75; }
+.fcu-net-pos { stroke: var(--data); } .fcu-net-neg { stroke: var(--refuse); }
+.fcu-net-edge.fcu-net-hot { opacity: 1; }
+.fcu-net-node { fill: var(--app-panel); stroke: var(--app-line-strong); stroke-width: 2; }
+.fcu-net-node.fcu-net-hot { stroke: var(--check); stroke-width: 3; }
+.fcu-net-val { font: 700 13px var(--mono); fill: var(--app-heading); }
+.fcu-net-w { fill: var(--app-text); }

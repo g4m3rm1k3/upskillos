@@ -275,7 +275,7 @@ memory; runSchedule takes an order of thread numbers. 11.1 interleavings (18 of 
 order (moveOps, lockedTransfer, bankRun given); 200 seeds instead of thousands, to keep the checks quick.
 Map and reduce was left out. The deadlock widget lets the learner choose who steps, with Undo.
 
-### Stage 12: Learning (outline)
+### Stage 12: Learning (written, 12.1–12.6; the outline was)
 
 Question: how can a program get better from examples instead of being written step by step? Numbers and
 functions only, no libraries. 12.1 Fitting a line: points, a guessed line, the squared error measured;
@@ -287,7 +287,27 @@ number; XOR learned from a seeded start · 12.5 Overfitting: a train/test split;
 perfectly on training and badly on test · 12.6 Learning by reward: a Q-table on a small grid, updated move by
 move. Gate: points from two seeded clusters, a network trained on half, more than 95% right on the other half.
 
-Later stages get lesson outlines when stage 12 is written.
+As built: 12.1 nudge (lineAt, lineError given), 12.2 descentStep (slopeAt, descend given; rate 0.3 diverges
+because the error's steepest curvature is 8.4 and 2 / 8.4 < 0.3), 12.3 perceptronStep (fire, truth tables,
+trainPerceptron given), 12.4 backprop on a 2-2-1 sigmoid net (seededRandom, makeNet, forward, lossAt, trainNet
+given; two checks compare its changes with slopeAt; seed 1 learns XOR, seed 4 gets stuck), 12.5 knn
+(makeClusters, scoreOf given; k = 1 scores 100% train / 74% test, k = 15 81% test), 12.6 gate: trainLogistic,
+a sigmoid neuron with the log-loss update, 98% on the held-out half. The Q-table was left out: the A-Arcade
+and Q-Arcade labs teach it.
+
+### Stage 13: Products (outline)
+
+Question: how does a program become something people use, without breaking? 13.1 Events and state: an app as
+state plus events; one reducer function turns (state, event) into the next state, stepped event by event ·
+13.2 Drawing a screen: a render function from state to a grid of characters; two renders compared and only the
+changed cells redrawn · 13.3 Undo: a history of states, undo and redo as moving along it, and what a new edit
+does to the redo branch · 13.4 Saving and loading: state written as text and parsed back, with a version
+number and a migration from the old format · 13.5 Testing a product: random event sequences from a seed,
+invariants checked after every event, and a failing sequence shrunk to the shortest that still fails · 13.6
+Gate: a small to-do app (reducer, render, undo, save and load) survives a thousand seeded event sequences with
+every invariant holding and every save/load round trip identical.
+
+Later stages get lesson outlines when stage 13 is written.
 
 ## Status board
 
@@ -311,4 +331,5 @@ Later stages get lesson outlines when stage 12 is written.
 | Stage 9 · Large systems, 9.1–9.6 (log replication, heartbeats + timeouts, majority read/write, Raft-style votes, consistent hashing, gate: committed entries survive any two crashes) | done 2026-12-25; `steps/stage11.js`, `flows11.js`, `widgets/Cluster.jsx` (leader/follower logs with catch-up stepping and stale reads, heartbeat timeline with a timeout table, five-replica quorum picker, election stepper, hash ring with key dots and moved counts, commit bars with crash toggles); end-to-end pass on 9.1 and 9.6 |
 | Stage 10 · Geometry and physics, 10.1–10.6 (vectors + dot, 2 × 2 transforms composed, ray–segment hits + inside test, Euler motion with measured error, elastic collisions, gate: energy-keeping step) | done 2026-12-25; `steps/stage12.js`, `flows12.js` (a straight-chart helper), `widgets/Physics.jsx` (draggable arrows with number fields, shape under composed matrices, ray against a polygon, Euler vs exact parabola, two-ball collision with totals, side-by-side bouncing scene with a drift plot); end-to-end pass on 10.1 and 10.6 |
 | Stage 11 · Parallel computing, 11.1–11.6 (every interleaving listed, test-and-set lock, deadlock as a wait-for cycle, split sum + Amdahl, pipeline, gate: a bank keeps its total under 200 schedules) | done 2026-12-25; `steps/stage13.js`, `flows13.js`, `widgets/Parallel.jsx` (two thread columns over shared memory replaying any interleaving, 20-order outcome strip, seeded lock runs with a 200-seed tally, press-to-step deadlock with a live wait-for graph, chunk bars + speedup plot, queues and workers tick by tick, 200-seed outcome grid with replay); end-to-end pass on 11.1 and 11.6 |
-| Stage 12 · Learning | next: outline in the Stage 12 section, then build |
+| Stage 12 · Learning, 12.1–12.6 (fit by nudging, gradient descent, perceptron, backpropagation checked against small differences, knn overfitting, gate: 98% on held-out points) | done 2026-12-25; `steps/stage14.js`, `flows14.js`, `widgets/Learning.jsx` (line with misses and an error curve, descent with a log-scale error plot per rate, perceptron line on a truth table, 2-2-1 network drawn with weights and blame read from the learner's backprop, knn regions with a test-point vote, classifier shading trained pass by pass); end-to-end pass on 12.1 and 12.6 |
+| Stage 13 · Products | next: outline in the Stage 13 section, then build |
