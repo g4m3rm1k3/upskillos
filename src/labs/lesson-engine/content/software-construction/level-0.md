@@ -25,6 +25,8 @@ const data = await response.json()
 console.log(`${city}: ${data.temperature}°C, ${data.condition}`)
 ```
 
+**What this shows:**
+
 ```text
 This is a valid script. It does exactly one thing, it is clear, and it will
 never need to grow. Scripts are not bad. They are correct for tasks that
@@ -68,6 +70,8 @@ async function run() {
 }
 ```
 
+**What this shows:**
+
 ```text
 Three responsibilities have collapsed into one function:
   1. Configuration  — knows where credentials live and what city to use
@@ -82,6 +86,20 @@ Symptoms:
 
 None of these are true because the code is long. They are true because the
 responsibilities are not separated.
+```
+
+```check
+A function reads an order from the database, applies discounts, charges the card and sends an email. Which change would force you to edit it?
+- [ ] Only a change to the discount rules :: Every one of its four jobs is a reason to edit it.
+- [x] A new database, a new discount rule, a new payment provider or a new email template :: Four reasons to change means four jobs in one place; each change risks breaking the other three.
+- [ ] None, if it has tests :: Tests catch breakage; they don't remove the reasons to change.
+```
+
+```check
+Why is the discount calculation the easiest part of that function to test once it is separated out?
+- [x] It needs no database, card or email: give it an order, check the number it returns :: A pure calculation can be tested with plain values in milliseconds.
+- [ ] Because it is the shortest part :: Length isn't what makes code testable; dependencies are.
+- [ ] Because discounts never change :: They change often, which is why they deserve fast tests.
 ```
 
 ## Separating responsibilities
@@ -120,6 +138,8 @@ async function run() {
 }
 ```
 
+**What this shows:**
+
 ```text
 What changed:
 
@@ -150,48 +170,102 @@ Same behaviour. Dramatically different ability to change.
 
 ## Challenge: identify_responsibilities
 
-Read the following program and identify its distinct responsibilities.
+The order processor above mixes four responsibilities. Pull out the **pricing** one as a pure function, `orderTotal(order)`, that only calculates:
 
-```challenge
-// An e-commerce order processor
-const responsibilities = {
-  // Name the 4 distinct responsibilities collapsed in this function.
-  // Each should be a short phrase (e.g. "reading user input")
-  responsibility1: '',
-  responsibility2: '',
-  responsibility3: '',
-  responsibility4: '',
+- start from `order.subtotal`;
+- customers with **more than 2** loyalty years (`order.customer.loyaltyYears`) get 10% off;
+- then, if the total is **over 100**, take off 10 more;
+- round to cents (`Math.round(total * 100) / 100`).
+
+No database, no payment, no email: just the number.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Apply the rules in the order given: the 10% first, then the 10 off.
+---
+`if (order.customer.loyaltyYears > 2) total *= 0.9`.
+---
+`if (total > 100) total -= 10`, then round.
+```
+
+```challenge javascript
+function orderTotal(order) {
+  return order.subtotal
 }
-
-/*
-async function processOrder(orderId) {
-  // Read order from database
-  const db = await connectToDatabase(process.env.DB_URL)
-  const order = await db.query(`SELECT * FROM orders WHERE id = ${orderId}`)
-
-  // Apply discount rules
-  let total = order.subtotal
-  if (order.customer.loyaltyYears > 2) total *= 0.9
-  if (total > 100) total -= 10
-
-  // Charge the customer
-  const stripe = new Stripe(process.env.STRIPE_KEY)
-  const charge = await stripe.charges.create({ amount: total, currency: 'usd' })
-
-  // Send confirmation email
-  await sendEmail(order.customer.email, `Your order ${orderId} total: $${total}`)
-
-  return { orderId, total, chargeId: charge.id }
-}
-*/
 ```
 
 ```test
-assert responsibilities.responsibility1 !== '' && responsibilities.responsibility2 !== ''
-assert responsibilities.responsibility3 !== '' && responsibilities.responsibility4 !== ''
-const all = Object.values(responsibilities).map(r => r.toLowerCase()).join(' ')
-assert all.includes('data') || all.includes('database') || all.includes('storage') || all.includes('persist')
-assert all.includes('discount') || all.includes('pricing') || all.includes('business') || all.includes('rule') || all.includes('calculat')
-assert all.includes('payment') || all.includes('charge') || all.includes('stripe') || all.includes('billing')
-assert all.includes('email') || all.includes('notif') || all.includes('message') || all.includes('communicat')
+assert orderTotal({ subtotal: 50, customer: { loyaltyYears: 0 } }) === 50
+assert orderTotal({ subtotal: 50, customer: { loyaltyYears: 3 } }) === 45
+assert orderTotal({ subtotal: 200, customer: { loyaltyYears: 1 } }) === 190 && orderTotal({ subtotal: 100, customer: { loyaltyYears: 2 } }) === 100
+assert orderTotal({ subtotal: 112, customer: { loyaltyYears: 5 } }) === 90.8
+assert orderTotal({ subtotal: 111, customer: { loyaltyYears: 3 } }) === 99.9
+```
+
+```solution
+function orderTotal(order) {
+  let total = order.subtotal
+  if (order.customer.loyaltyYears > 2) total *= 0.9
+  if (total > 100) total -= 10
+  return Math.round(total * 100) / 100
+}
+```
+
+## Challenge: wire_the_parts
+
+With pricing separated, the processor becomes a short function that **coordinates** the other responsibilities, which it receives as parameters instead of creating them:
+
+`processOrder(order, { charge, notify })`:
+
+1. works out the total with `orderTotal(order)` (from the previous challenge: include it again here);
+2. calls `charge(total)`, which returns a charge id;
+3. calls `notify(order.customer.email, message)` with the message `Your order <id> total: $<total>`, the total written with two decimals (`total.toFixed(2)`);
+4. returns `{ orderId: order.id, total, chargeId }`.
+
+If `charge` throws, the error must reach the caller and **no** email is sent.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+The tests pass in fake `charge` and `notify` functions that record their calls: that is the payoff of taking them as parameters.
+---
+Charge first, then notify; an exception from `charge` stops the function before `notify` runs.
+---
+`` notify(order.customer.email, `Your order ${order.id} total: $${total.toFixed(2)}`) ``.
+```
+
+```challenge javascript
+function orderTotal(order) {
+  // paste your pricing function here
+}
+
+function processOrder(order, { charge, notify }) {
+}
+```
+
+```test
+const sent = [], charged = [], deps = { charge: amount => { charged.push(amount); return 'ch_1' }, notify: (to, text) => sent.push([to, text]) }
+const order = { id: 7, subtotal: 112, customer: { loyaltyYears: 5, email: 'ana@example.com' } }
+assert JSON.stringify(processOrder(order, deps)) === '{"orderId":7,"total":90.8,"chargeId":"ch_1"}'
+assert JSON.stringify(charged) === '[90.8]' && JSON.stringify(sent) === '[["ana@example.com","Your order 7 total: $90.80"]]'
+let mailed = 0, error = ''; try { processOrder(order, { charge: () => { throw new Error('card declined') }, notify: () => mailed++ }) } catch (e) { error = e.message }
+assert error === 'card declined' && mailed === 0
+assert processOrder({ id: 'x', subtotal: 20, customer: { loyaltyYears: 0, email: 'b@x' } }, { charge: () => 'ch_9', notify: () => {} }).chargeId === 'ch_9'
+```
+
+```solution
+function orderTotal(order) {
+  let total = order.subtotal
+  if (order.customer.loyaltyYears > 2) total *= 0.9
+  if (total > 100) total -= 10
+  return Math.round(total * 100) / 100
+}
+
+function processOrder(order, { charge, notify }) {
+  const total = orderTotal(order)
+  const chargeId = charge(total)
+  notify(order.customer.email, `Your order ${order.id} total: $${total.toFixed(2)}`)
+  return { orderId: order.id, total, chargeId }
+}
 ```
