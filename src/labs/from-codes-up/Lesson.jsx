@@ -37,13 +37,20 @@ function Piece({ piece, n, total, file }) {
   </div>
 }
 
+/** The options' display order: fixed for each question (from its text), so the right answer isn't always first. */
+function orderOf(item) {
+  const score = text => { let h = 7; for (const ch of item.q + text) h = (h * 31 + ch.charCodeAt(0)) % 100003; return h }
+  return item.options.map((_, i) => i).sort((x, y) => score(item.options[x]) - score(item.options[y]))
+}
+
 function Quiz({ items, saved, onPick }) {
   return <section className="fcu-card"><div className="fcu-eyebrow">Check yourself</div>
     {items.map((item, qi) => {
       const picks = saved?.[qi] ?? []
       const right = picks.includes(item.answer)
       return <fieldset key={qi} className="fcu-quiz"><legend>{item.q}</legend>
-        <div className="fcu-options">{item.options.map((option, oi) => {
+        <div className="fcu-options">{orderOf(item).map(oi => {
+          const option = item.options[oi]
           const state = right && oi === item.answer ? 'fcu-right' : picks.includes(oi) ? 'fcu-wrong' : ''
           return <button key={oi} type="button" className={`fcu-option ${state}`} aria-pressed={picks.includes(oi)} disabled={right && oi !== item.answer} onClick={() => onPick(qi, oi)}>{option}</button>
         })}</div>

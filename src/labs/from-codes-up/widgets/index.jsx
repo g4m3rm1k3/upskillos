@@ -21,6 +21,7 @@ import { Machine2CmpWidget, Machine2PtrWidget, Machine2StackWidget, Machine2Widg
 import { CompilerWidget1, CompilerWidget2, InterpWidget, ScanWidget, TreeEvalWidget, TreeParseWidget } from './Language.jsx'
 import { CostWidget, DupesWidget, GcWidget, HashWidget, SearchWidget, SortWidget } from './Speed.jsx'
 import { DiskWidget, KernelCoopWidget, KernelGateWidget, KernelProtWidget, KernelSysWidget, KernelTimerWidget } from './OS.jsx'
+import { BTreeWidget, CrashWidget, IndexWidget, TableScanWidget, WalGateWidget, WalWidget } from './Storage.jsx'
 import { DLatchWidget, FeedbackWidget, FlipFlopWidget, SrLatchWidget } from './Memory.jsx'
 
 export const WIDGETS = {
@@ -74,6 +75,12 @@ export const WIDGETS = {
   kernelProt: KernelProtWidget,
   kernelGate: KernelGateWidget,
   disk: DiskWidget,
+  tableScan: TableScanWidget,
+  indexFind: IndexWidget,
+  btree: BTreeWidget,
+  crash: CrashWidget,
+  wal: WalWidget,
+  walGate: WalGateWidget,
 }
 
 /** Keeps a mistake in the learner's functions from taking the lesson down with the widget. */

@@ -148,7 +148,7 @@ function progress(result) {
 }`,
       },
     ],
-    flow: { id: 'timeSlice', after: 0, say: 'Step through one time slice: the timer counts each instruction, and at 0 the turn ends.' },
+    flow: { id: 'timeSlice', after: 0, say: 'Step through one time slice: the timer counts each instruction, and when it reaches the slice the turn ends.' },
     turn: {
       know: 'A function can make and return another: `n => proc => ...` . The inner function can use n. It must work like runUntilTrap, with `slice` instead of 200.',
       task: 'Write the timer.',

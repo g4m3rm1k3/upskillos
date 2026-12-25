@@ -190,7 +190,7 @@ As built: 6.1 cooperative turns (TRAP 0 = yield, opcode 15), 6.2 the timer as a 
 calls as a SERVICES table, 6.4 protection by limit (each process already has its own memory, so base is
 explained, not built), 6.5 files, 6.6 gate. Waiting time and priorities were left out.
 
-### Stage 7: Storage (outline)
+### Stage 7: Storage (written, 7.1–7.6; the outline was)
 
 Question: how can data survive crashes and be found fast? Built on the stage 6 disk. 7.1 Records: rows
 of fields packed into blocks, a table scan that reads every block, counted · 7.2 An append-only log:
@@ -201,7 +201,24 @@ shown · 7.5 Recovery: a write-ahead log replayed after a crash, so the half-don
 finished · 7.6 Queries: a tiny SELECT ... WHERE over the table, using the index when it can. Gate: crash
 the machine at every possible point of a transfer between two accounts, and show the total never changes.
 
-Later stages get lesson outlines when stage 7 is written.
+As built: 7.1 rows and scanFor (reads counted by readBlock), 7.2 a first-key index found by halving, 7.3 a
+static B+ tree (buildTree, pick, treeFind), 7.4 crashTotals over plain writes, 7.5 loggedSteps, runSteps
+and recover (redo-only write-ahead log), 7.6 crashTest. The append-only store and queries were left out;
+tree inserts and node splits are not built.
+
+### Stage 8: Networks (outline)
+
+Question: how do machines talk when messages can be lost? Built on stage 0's codes and stage 7's
+crash thinking. 8.1 Frames: a message as bytes with a length and a checksum; a flipped bit caught · 8.2 A
+lossy wire: a channel object that drops, duplicates or reorders frames from a seed, so every run can be
+replayed · 8.3 Acknowledgements: stop-and-wait with sequence numbers and retries; duplicates ignored · 8.4
+Addresses and routing: a small graph of machines, routing tables, a packet hopping to its destination;
+shortest paths by breadth-first search · 8.5 A sliding window: several frames in flight, counted against
+stop-and-wait · 8.6 Requests and replies: a tiny protocol (GET key / PUT key value) over the reliable channel
+to a stage 7 store. Gate: send a file over a wire that drops 30% of frames and reorders the rest, and
+show it arrives exactly once and in order.
+
+Later stages get lesson outlines when stage 8 is written.
 
 ## Status board
 
@@ -220,4 +237,5 @@ Later stages get lesson outlines when stage 7 is written.
 | Stage 4 · Languages, 4.1–4.6 (scanner, recursive-descent parser, evaluator, statements + interpreter, compiler, while/if compiled and checked against the interpreter) | done 2026-12-24; the language is called Tally; `steps/stage6.js`, `flows6.js`, `widgets/Language.jsx` (character view, tree view, statement stepper, compiler with colour-matched assembly, machine run, interpreter-vs-machine table); end-to-end pass on 4.1 and 4.6 |
 | Stage 5 · Speed, 5.1–5.6 (instruction counts and doubling ratios, linear vs binary search, insertion vs merge sort, hash tables, mark-and-sweep GC, gate: remove an n²) | done 2026-12-24; `steps/stage7.js`, `flows7.js` (one loop-chart layout helper), `widgets/Speed.jsx` (cost plots from the learner's counters, search cells, sort bars, buckets, heap graph); end-to-end pass on 5.1 and 5.6. Lists in Tally were not built: costs are counted in JavaScript after 5.1 |
 | Stage 6 · Operating systems, 6.1–6.6 (processes + cooperative turns, timer slices, TRAP system calls, protection faults, a block file system, gate: a kernel survives a spinner and a vandal) | done 2026-12-24; `steps/stage8.js`, `flows8.js` (a small kernel copy drives the traces), `widgets/OS.jsx` (one kernel widget in five modes running the learner's kernel turn by turn, plus a disk of coloured blocks with a directory and read stepping); end-to-end pass on 6.1 and 6.6 |
-| Stage 7 · Storage | next: outline in the Stage 7 section, then build |
+| Stage 7 · Storage, 7.1–7.6 (rows in blocks + counted scan, first-key index, B+ tree lookup, crash points, write-ahead log + recovery, gate: a transfer survives every crash) | done 2026-12-25; `steps/stage9.js`, `flows9.js`, `widgets/Storage.jsx` (block grid with rows, index halving beside the table, tree drawn level by level with the lookup path, balance bars over crash points, log + recovery stepping, all-crash-points table); end-to-end pass on 7.1 and 7.6. Quiz options now show in a fixed shuffled order (`Lesson.jsx` orderOf): every answer had been the first option |
+| Stage 8 · Networks | next: outline in the Stage 8 section, then build |

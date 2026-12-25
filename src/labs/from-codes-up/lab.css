@@ -592,3 +592,33 @@ table.fcu-hl { border-radius: 0; }
 .fcu-values td.fcu-file-name { font-weight: 700; border-left: 4px solid var(--file); }
 .fcu-disk-dir { min-width: 260px; }
 .fcu-disk-acts { white-space: nowrap; }
+
+/* Stage 7: storage widgets */
+.fcu-rows { display: flex; flex-wrap: wrap; column-gap: 7px; font: 600 12.5px var(--mono); }
+.fcu-rows i { font-style: normal; font-weight: 400; color: var(--app-muted); }
+.fcu-rows .fcu-row-hit { outline: 2px solid var(--done); border-radius: 4px; padding: 0 2px; }
+.fcu-tree-levels { display: grid; gap: 8px; margin-bottom: 12px; }
+.fcu-tree-level { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.fcu-tree-level > .fcu-input-label { min-width: 58px; }
+.fcu-node { display: inline-flex; border: 1px solid var(--app-line-strong); border-radius: 5px; background: var(--app-panel); overflow: hidden; }
+.fcu-node b { font: 600 12px var(--mono); padding: 2px 5px; border-left: 1px solid var(--app-line); }
+.fcu-node b:first-child { border-left: 0; }
+.fcu-node-path { border-color: var(--data); background: color-mix(in srgb, var(--data) 14%, var(--app-panel)); }
+.fcu-node-now { outline: 2.5px solid var(--check); }
+.fcu-node b.fcu-node-pick { background: var(--check); color: var(--app-panel); }
+.fcu-balances { display: grid; gap: 6px; margin: 10px 0; max-width: 420px; }
+.fcu-balance { display: grid; grid-template-columns: 24px 1fr 44px; align-items: center; gap: 8px; }
+.fcu-balance-bar { display: block; height: 14px; border-radius: 4px; background: var(--data); max-width: 100%; }
+.fcu-balance b { font: 600 14px var(--mono); text-align: right; }
+.fcu-balance-total { font: 13px var(--mono); }
+.fcu-balance-total.fcu-ok b { color: var(--done); }
+.fcu-balance-total.fcu-bad b, .fcu-balance-total.fcu-bad { color: var(--refuse); }
+.fcu-wal-steps { font: 13px var(--mono); margin: 4px 0 10px; padding-left: 26px; }
+.fcu-wal-steps li { padding: 2px 0; }
+.fcu-step-done { color: var(--app-text); }
+.fcu-step-lost { color: var(--app-muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--app-muted) 60%, transparent); }
+.fcu-crash { color: var(--refuse); font-weight: 700; text-decoration: none; display: inline-block; }
+.fcu-wal { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.fcu-values td.fcu-td-now { background: color-mix(in srgb, var(--check) 18%, transparent); font-weight: 700; }
+.fcu-gate-table { font-size: 12.5px; }
+.fcu-cap-line caption { white-space: nowrap; }

@@ -7,7 +7,7 @@ import { StepButtons, useSteps } from '../steps.jsx'
 import { Tabs } from './Processor.jsx'
 
 /** A line chart of cost against size, one line per series, with the values labelled. */
-function CostPlot({ series, xLabel, yLabel, upTo = Infinity }) {
+export function CostPlot({ series, xLabel, yLabel, upTo = Infinity }) {
   const W = 520, H = 240, L = 58, B = 34, T = 30, R = 16
   const xs = series[0].points.map(p => p[0])
   const maxX = Math.max(...xs), maxY = Math.max(1, ...series.flatMap(s => s.points.map(p => p[1])))

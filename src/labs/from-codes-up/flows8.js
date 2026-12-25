@@ -69,7 +69,7 @@ const schedule = {
     { id: 'dead', text: 'has it halted?', diamond: true, exit: { id: 'skip', text: 'skip it', kind: 'data' } },
     { id: 'run', text: 'order gets its name\nrun(p): until it gives back', after: 'no' },
     { id: 'svc', text: 'service(p): handle a TRAP\nand step past it' },
-  ], 'next round, until\nall have halted'),
+  ], 'next round;\nall halted: end'),
   examples: [{ label: 'A and B (cooperative)', input: [['A', PA], ['B', PB]] }, { label: 'B and a spinner', input: [['B', PB], ['F', 'loop: JUMP loop']] }],
   trace(programs) {
     let list = programs.map(([n, t]) => proc(n, t))
@@ -100,7 +100,7 @@ const timeSlice = {
   ...loopChart('timeSlice(slice)(proc)', 'cpu = proc.cpu\nsteps = 0 (the timer)', 'not halted, no TRAP,\nsteps < slice?', [
     { id: 'step', text: 'cpu = cpuStep2(cpu)\none instruction' },
     { id: 'tick', text: 'steps = steps + 1\nthe timer counts it' },
-  ], 'return proc with\nthe new cpu, steps'),
+  ], 'return proc\n(cpu, steps)'),
   examples: [{ label: 'spinner, slice 3', input: ['loop: JUMP loop', 3] }, { label: '5 instructions, slice 3', input: ['LOADI 1\nLOADI 2\nLOADI 3\nLOADI 4\nHALT', 3] }, { label: 'TRAP first, slice 5', input: [PB, 5] }],
   trace([text, slice]) {
     const p = proc('P', text)
