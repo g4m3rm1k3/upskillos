@@ -1,10 +1,12 @@
 // Lesson 1.7: a ripple-carry adder. One full adder per column, right to left, each carry out wired to
 // the next column's carry in. Click a column to see inside its full adder: two half adders (XOR and
 // AND, both NAND-built) and the OR joining their carries. Step mode settles one column at a time, so
-// the carry visibly ripples, and the inside view follows the column being settled.
+// the carry visibly ripples, and the inside view follows the column being settled. "Every view at once"
+// shows one full adder six ways (schematic, truth table, algebra, JavaScript, arithmetic, timing), all
+// driven by the same three inputs; the truth table's outputs are the learner's to fill in.
 import { useMemo, useState } from 'react'
 import { StepButtons, useSteps } from '../steps.jsx'
-import { Bit, GateBox, OutLamp } from './logic.jsx'
+import { Bit, GateBox, OutLamp, WaveRow } from './logic.jsx'
 import { Wire } from './schematic.jsx'
 
 const W = 4
@@ -40,6 +42,64 @@ function Inside({ a, b, cin, fns }) {
     <GateBox x={480} y={104} w={56} name="OR" value={v(carry)} />
     <text x={566} y={126} className="fcu-input-label">carry out = {Number(v(carry))}</text>
   </svg>
+}
+
+
+const ROWS = [0, 1, 2, 3, 4, 5, 6, 7].map(n => [n >> 2 & 1, n >> 1 & 1, n & 1])
+const B = x => Number(!!x)
+
+/** One full adder, six views, one state. Any view that can set the inputs does. */
+export function LinkedFullAdder({ fns }) {
+  const [inp, setInp] = useState([1, 1, 0])
+  const [history, setHistory] = useState([[0, 0, 0], [1, 1, 0]])
+  const [filled, setFilled] = useState({}) // "abc" → [sum, carry] as the learner wrote them, '?' unset
+  const set = next => { setInp(next); setHistory(h => [...h, next].slice(-14)) }
+  const [a, b, c] = inp
+  const r = fns.fullAdder(a, b, c), sum = B(r.sum), carry = B(r.carry)
+  const out = row => { const o = fns.fullAdder(...row); return [B(o.sum), B(o.carry)] }
+  const cycle = (key, k) => setFilled(f => { const cur = f[key] ?? ['?', '?']; const next = cur.map((v, j) => j === k ? (v === '?' ? 0 : v === 0 ? 1 : '?') : v); return { ...f, [key]: next } })
+  const rightCount = ROWS.filter(row => { const f = filled[row.join('')]; const o = out(row); return f && f[0] === o[0] && f[1] === o[1] }).length
+  return <div className="fcu-panel fcu-linked">
+    <p className="fcu-muted">One full adder, six ways of writing it down. They all show the same three inputs: change them from the switches, by clicking a row of the table, or by clicking a moment in the timing diagram.</p>
+    <div className="fcu-linked-grid">
+      <section aria-label="Schematic"><h4 className="fcu-net-title">Schematic</h4>
+        <div className="fcu-adder-inputs">{['a', 'b', 'carry in'].map((n, i) => <Bit key={n} small label={n} value={!!inp[i]} onChange={() => set(inp.map((v, j) => j === i ? 1 - v : v))} />)}</div>
+        <Inside a={a} b={b} cin={c} fns={fns} />
+      </section>
+      <section aria-label="Truth table"><h4 className="fcu-net-title">Truth table · you fill in the outputs</h4>
+        <table className="fcu-values fcu-linked-table"><thead><tr><th>a</th><th>b</th><th>carry in</th><th>sum</th><th>carry out</th><th /></tr></thead>
+          <tbody>{ROWS.map(row => {
+            const key = row.join(''), f = filled[key] ?? ['?', '?'], o = out(row), now = key === inp.join('')
+            const done = f[0] !== '?' && f[1] !== '?', right = done && f[0] === o[0] && f[1] === o[1]
+            return <tr key={key} className={now ? 'fcu-row-now' : ''}>
+              {row.map((v, i) => <td key={i}><button type="button" className="fcu-cellbtn" aria-label={`set the inputs to ${row.join(', ')}`} onClick={() => set(row)}>{v}</button></td>)}
+              {[0, 1].map(k => <td key={k}><button type="button" className="fcu-cellbtn fcu-fill" aria-label={`your ${k ? 'carry out' : 'sum'} for ${row.join(', ')}: ${f[k]}`} onClick={() => cycle(key, k)}>{f[k]}</button></td>)}
+              <td>{done ? (right ? '✓' : now ? `✗ your fullAdder gives ${o.join(', ')}` : '✗') : ''}</td>
+            </tr>
+          })}</tbody></table>
+        <p className="fcu-muted">{rightCount === 8 ? '✓ Your table matches your fullAdder in every row.' : `${rightCount} of 8 rows right. Work each out by counting the 1s, then click its inputs to compare.`}</p>
+      </section>
+      <section aria-label="Boolean algebra"><h4 className="fcu-net-title">Boolean algebra</h4>
+        <p className="fcu-algebra">sum = a ⊕ b ⊕ c<br /><span>= {a} ⊕ {b} ⊕ {c} = <b>{sum}</b></span></p>
+        <p className="fcu-algebra">carry = a·b + c·(a ⊕ b)<br /><span>= {a}·{b} + {c}·({a} ⊕ {b}) = {a & b} + {c & (a ^ b)} = <b>{carry}</b></span></p>
+        <p className="fcu-muted">⊕ is XOR, · is AND, + is OR. The first half adder gives a ⊕ b and a·b; the second adds c.</p>
+      </section>
+      <section aria-label="JavaScript"><h4 className="fcu-net-title">JavaScript: your function</h4>
+        <pre className="fcu-trace-asm">fullAdder({a}, {b}, {c})<br />→ {'{'} sum: {String(!!r.sum)}, carry: {String(!!r.carry)} {'}'}<br /><br />{a} ^ {b} ^ {c}  → {a ^ b ^ c}</pre>
+        <h4 className="fcu-net-title">Arithmetic</h4>
+        <p className="fcu-algebra">{a} + {b} + {c} = {a + b + c} = <b>{carry}{sum}</b>₂<br /><span>carry is the 2s digit, sum the 1s digit</span></p>
+      </section>
+      <section aria-label="Timing diagram" className="fcu-linked-wide"><h4 className="fcu-net-title">Timing diagram · click a moment to go back to it</h4>
+        <svg viewBox={`0 0 ${110 + 14 * 30} 200`} className="fcu-schematic fcu-linked-wave" role="img" aria-label="The inputs and outputs over the last changes">
+          {[['a', 0], ['b', 1], ['carry in', 2]].map(([name, i], k) => <WaveRow key={name} label={name} y={10 + k * 36} x0={100} tick={30} h={20} values={history.map(h => !!h[i])} cursor={history.length - 1} />)}
+          <WaveRow label="sum" y={10 + 3 * 36} x0={100} tick={30} h={20} values={history.map(h => !!fns.fullAdder(...h).sum)} cursor={history.length - 1} />
+          <WaveRow label="carry out" y={10 + 4 * 36} x0={100} tick={30} h={20} values={history.map(h => !!fns.fullAdder(...h).carry)} cursor={history.length - 1} />
+          {history.map((h, t) => <rect key={t} x={100 + t * 30} y={0} width={30} height={200} className="fcu-wave-hit" role="button" tabIndex={0} aria-label={`go back to a ${h[0]}, b ${h[1]}, carry in ${h[2]}`}
+            onClick={() => set(h)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(h) } }} />)}
+        </svg>
+      </section>
+    </div>
+  </div>
 }
 
 export default function AdderWidget({ fns }) {
@@ -80,7 +140,9 @@ export default function AdderWidget({ fns }) {
     <div className="fcu-tabs" role="tablist" aria-label="Adder widget">
       <button type="button" role="tab" aria-selected={mode === 'free'} onClick={() => setMode('free')}>Set the numbers</button>
       <button type="button" role="tab" aria-selected={mode === 'step'} onClick={() => setMode('step')}>Step the carry through</button>
+      <button type="button" role="tab" aria-selected={mode === 'linked'} onClick={() => setMode('linked')}>Every view at once</button>
     </div>
+    {mode === 'linked' ? <LinkedFullAdder fns={fns} /> : <>
     <div className="fcu-panel">
       <div className="fcu-adder-inputs">
         <div><span className="fcu-input-label">A = {fns.fromBits(a)}</span>{a.map((v, i) => <Bit key={i} small label={`A${W - 1 - i}`} value={!!v} onChange={() => flip(setA, i)} />)}</div>
@@ -124,5 +186,6 @@ export default function AdderWidget({ fns }) {
       <Inside a={a[inside]} b={b[inside]} cin={cols[inside].cin} fns={fns} />
     </div>
     {mode === 'step' && <div className="fcu-panel fcu-step-panel"><p className="fcu-step-say" aria-live="polite">{steps.frame.say}</p><StepButtons steps={steps} label="Settle a column" /></div>}
+    </>}
   </div>
 }

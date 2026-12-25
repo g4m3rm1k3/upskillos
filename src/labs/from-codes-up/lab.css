@@ -1034,3 +1034,29 @@ table.fcu-hl { border-radius: 0; }
 .fcu-repair .gr-bench-actions { padding: 8px 10px; margin: 0; border-top: 1px solid var(--app-line); }
 .fcu-inline-hint { display: inline-block; margin-left: 6px; }
 .fcu-inline-hint summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+
+/* ── Linked views ── */
+.fcu-linked-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px 16px; }
+.fcu-linked-grid > section { min-width: 0; padding: 10px; border-radius: 10px; border: 1px solid var(--app-line); background: var(--app-panel); }
+.fcu-linked-grid .fcu-linked-wide { grid-column: 1 / -1; }
+.fcu-linked-table { font-size: 13px; }
+.fcu-linked-table td { padding: 1px 4px; text-align: center; }
+.fcu-lab .fcu-cellbtn { min-width: 30px; padding: 2px 6px; font: 600 13px var(--mono); border-radius: 5px; border: 1px solid transparent; background: transparent; color: var(--app-text); cursor: pointer; }
+.fcu-lab .fcu-cellbtn:hover { border-color: var(--app-line); }
+.fcu-lab .fcu-cellbtn.fcu-fill { border: 1px dashed var(--app-line-strong); background: var(--app-sunk); }
+.fcu-algebra { font: 14px/1.7 var(--mono); margin: 4px 0 10px; }
+.fcu-algebra span { color: var(--app-muted); }
+.fcu-algebra b { color: var(--app-text); font-size: 15px; }
+.fcu-linked-wave { width: 100%; max-width: 560px; }
+.fcu-wave-hit { fill: transparent; cursor: pointer; }
+.fcu-wave-hit:hover, .fcu-wave-hit:focus-visible { fill: color-mix(in srgb, var(--accent) 12%, transparent); outline: none; }
+.fcu-transfers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+.fcu-rtl { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.fcu-rtl li { padding: 5px 9px; border-radius: 7px; border: 1px solid var(--app-line); font-size: 13px; }
+.fcu-rtl li b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--app-muted); }
+.fcu-rtl li.fcu-now { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--app-panel)); }
+.fcu-rtl li.fcu-now b { color: var(--accent); }
+.fcu-signals td, .fcu-signals th { text-align: center; padding: 2px 6px; font-size: 12.5px; }
+.fcu-signals td:first-child { text-align: left; }
+.fcu-signals td.fcu-col-now { background: color-mix(in srgb, var(--accent) 10%, transparent); font-weight: 700; }
+.fcu-signals td.fcu-sig-on { color: var(--accent); font-weight: 700; }

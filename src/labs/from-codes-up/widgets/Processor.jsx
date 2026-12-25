@@ -194,6 +194,48 @@ const PHASES = ['fetch', 'decode', 'execute']
 
 /** The processor. Given `program` (16 words, e.g. from the assembler), it runs that instead of offering
  * the built-in programs. */
+
+/**
+ * The same step written two more ways, in step with the datapath: register transfers (what moves where,
+ * with this instruction's numbers) and the control signals the decoder sets to make it happen.
+ */
+function Transfers({ cpu, phase, dec, word, fns }) {
+  const m = dec.arg, v = cpu.mem[m]
+  const exec = {
+    HALT: [['halted ← 1', 'the clock stops']],
+    LOAD: [[`a ← mem[${m}]`, `= ${v}`]],
+    STORE: [[`mem[${m}] ← a`, `= ${cpu.a}`]],
+    ADD: [[`a ← a + mem[${m}]`, `= ${cpu.a} + ${v} = ${fns.add(cpu.a, v, 8)}`]],
+    SUB: [[`a ← a − mem[${m}]`, `= ${cpu.a} − ${v} = ${fns.alu('sub', cpu.a, v, 8).value}`]],
+    JUMP: [[`pc ← ${m}`, '']],
+    JZ: [[`if a = 0: pc ← ${m}`, cpu.a === 0 ? 'a is 0: jumps' : `a is ${cpu.a}: no jump`]],
+    LOADI: [[`a ← ${m}`, 'the argument itself']],
+  }[dec.op] ?? [['(no instruction)', 'nothing happens']]
+  const rows = [
+    ['fetch', [[`word ← mem[pc]`, `= mem[${cpu.pc}] = ${word}`]]],
+    ['decode', [[`op ← word bits 7–4`, `= ${dec.op ?? '?'}`], [`arg ← word bits 3–0`, `= ${m}`], ['pc ← pc + 1', `= ${fns.add(cpu.pc, 1, 4)}`]]],
+    ['execute', exec],
+  ]
+  const op = dec.op
+  const signals = [
+    ['memory read', [1, 0, ['LOAD', 'ADD', 'SUB'].includes(op) ? 1 : 0]],
+    ['memory write', [0, 0, op === 'STORE' ? 1 : 0]],
+    ['a loads', [0, 0, ['LOAD', 'ADD', 'SUB', 'LOADI'].includes(op) ? 1 : 0]],
+    ['pc counts on', [0, 1, 0]],
+    ['pc loads arg', [0, 0, op === 'JUMP' || (op === 'JZ' && cpu.a === 0) ? 1 : 0]],
+    ['ALU does', ['—', '—', op === 'ADD' ? 'add' : op === 'SUB' ? 'sub' : op === 'JZ' ? 'zero?' : '—']],
+  ]
+  return <div className="fcu-transfers">
+    <div><h4 className="fcu-net-title">Register transfers</h4>
+      <ol className="fcu-rtl">{rows.map(([name, list], k) => <li key={name} className={!cpu.halted && k === phase ? 'fcu-now' : ''}><b>{name}</b>{list.map(([t, val], i) => <div key={i}><code>{t}</code> <span className="fcu-muted">{val}</span></div>)}</li>)}</ol>
+    </div>
+    <div><h4 className="fcu-net-title">Control signals</h4>
+      <table className="fcu-values fcu-signals"><thead><tr><th>signal</th><th>fetch</th><th>decode</th><th>execute</th></tr></thead>
+        <tbody>{signals.map(([name, vals]) => <tr key={name}><td>{name}</td>{vals.map((x, k) => <td key={k} className={[!cpu.halted && k === phase ? 'fcu-col-now' : '', x === 1 ? 'fcu-sig-on' : ''].join(' ')}>{x}</td>)}</tr>)}</tbody></table>
+    </div>
+  </div>
+}
+
 export function CpuWidget({ fns, program }) {
   const programs = program ? { 'your program': program } : PROGRAMS
   const [prog, setProg] = useState(Object.keys(programs)[program ? 0 : 1])
@@ -256,6 +298,7 @@ export function CpuWidget({ fns, program }) {
           </table>
         </div>
       </div>
+      <Transfers cpu={cpu} phase={phase} dec={dec} word={word} fns={fns} />
     </div>
     <div className="fcu-panel fcu-step-panel">
       <p className="fcu-step-say" aria-live="polite">{say}</p>
