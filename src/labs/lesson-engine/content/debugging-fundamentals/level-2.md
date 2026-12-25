@@ -58,7 +58,7 @@ CONTINUE (F5 / Continue / Resume):
 ```javascript
 // Example: debugging this function with a breakpoint on line 2 of sumPositive:
 function sumPositive(numbers) {
-  let total = 0              // ← breakpoint here. Paused. total is visible: 0.
+  let total = 0              // ← breakpoint here. Paused before this line runs.
   for (const n of numbers) {
     if (n > 0) total += n   // Step Over to here, then hover n to see its value.
   }
@@ -67,6 +67,8 @@ function sumPositive(numbers) {
 
 sumPositive([-3, 5, -1, 8])
 ```
+
+**What this shows:**
 
 ```text
 Stepping through sumPositive([-3, 5, -1, 8]):
@@ -86,6 +88,20 @@ No guessing. No console.log. The program tells you exactly what it is doing.
 ```
 
 **CS lens:** A debugger works by inserting **hardware breakpoints** or **software breakpoints** into the running program. Software breakpoints replace the target instruction with a special "interrupt" instruction (INT3 on x86). When the CPU executes INT3, it transfers control to the OS, which transfers control to the debugger process. The debugger then presents the CPU registers and memory to you as "variable values." Hardware breakpoints use the CPU's debug registers (DR0–DR3 on x86) to watch specific memory addresses without modifying the code. Both mechanisms pause the CPU, not just the program — the machine itself stops at the exact instruction and waits.
+
+```check
+Paused on a line that calls `total = addTax(price)`, you want to watch what `addTax` does inside. Which button?
+- [x] Step into :: It enters the function being called and pauses on its first line.
+- [ ] Step over :: That runs `addTax` completely and pauses on the next line of the current function.
+- [ ] Step out :: That finishes the current function and returns to its caller.
+```
+
+```check
+When the debugger pauses on a line, has that line run yet?
+- [ ] Yes, it pauses after the line :: Then you could never inspect the values just before a crash.
+- [x] No: it pauses before the line executes :: That is why a variable assigned on that line still shows its old value.
+- [ ] Only for function calls :: The rule is the same for every line.
+```
 
 ## The scope panel: seeing all variables at once
 
@@ -137,40 +153,100 @@ Use this to skip to the interesting case in a loop of 10,000 iterations.
 
 ## Challenge: predict_debugger_state
 
-Without running the code, predict what the debugger shows when execution pauses at the marked line.
+A **logpoint** is a breakpoint that records instead of pausing. Build one into `filterAndDouble(numbers, threshold)`: each time execution reaches the line `result.push(doubled)`, **before** that line runs, record a snapshot `{ i, current, doubled, result }`, where `result` is a **copy** of the array at that moment.
 
-```challenge
+Return `{ output, pauses }`: `output` is the doubled numbers above the threshold, `pauses` the snapshots in order.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Make `const pauses = []` before the loop and push a snapshot just before `result.push(doubled)`.
+---
+Push `[...result]`, not `result`: the array keeps changing, and every snapshot would show its final contents.
+---
+`return { output: result, pauses }`.
+```
+
+```challenge javascript
 function filterAndDouble(numbers, threshold) {
   const result = []
   for (let i = 0; i < numbers.length; i++) {
     const current = numbers[i]
     if (current > threshold) {
       const doubled = current * 2
-      result.push(doubled)    // ← BREAKPOINT HERE (paused, not yet executed)
+      result.push(doubled)
     }
   }
-  return result
-}
-
-const output = filterAndDouble([1, 7, 3, 9, 2], 5)
-
-// Predict the debugger state the FIRST TIME the breakpoint is hit:
-const debuggerState = {
-  i:         0,   // fill in the actual value
-  current:   0,
-  doubled:   0,
-  threshold: 0,
-  result:    [],    // what is in result at this moment?
-  numbers:   [],
+  return { output: result, pauses: [] }
 }
 ```
 
 ```test
-const d = debuggerState
-assert d.i === 1
-assert d.current === 7
-assert d.doubled === 14
-assert d.threshold === 5
-assert Array.isArray(d.result) && d.result.length === 0
-assert Array.isArray(d.numbers) && d.numbers.length === 5
+const run = filterAndDouble([1, 7, 3, 9, 2], 5)
+assert run.output.join() === '14,18' && run.pauses.length === 2
+assert run.pauses[0].i === 1 && run.pauses[0].current === 7 && run.pauses[0].doubled === 14 && run.pauses[0].result.length === 0
+assert run.pauses[1].i === 3 && run.pauses[1].result.join() === '14'
+assert filterAndDouble([1, 2], 5).pauses.length === 0 && filterAndDouble([6, 6, 6], 5).pauses[2].result.join() === '12,12'
+```
+
+```solution
+function filterAndDouble(numbers, threshold) {
+  const result = []
+  const pauses = []
+  for (let i = 0; i < numbers.length; i++) {
+    const current = numbers[i]
+    if (current > threshold) {
+      const doubled = current * 2
+      pauses.push({ i, current, doubled, result: [...result] })
+      result.push(doubled)
+    }
+  }
+  return { output: result, pauses }
+}
+```
+
+## Challenge: step_through_the_bug
+
+`biggestDrop(prices)` should return the largest fall from one day to any later day (buy high, sell low: the worst loss), or `0` when prices never fall. It passes on the examples its author tried and fails on others.
+
+Step through it on `[5, 9, 4, 6]` in your head or with `console.log` in the loop: watch `peak` and `drop` on each pass. The answer should be 5 (from 9 down to 4). Find what's wrong and fix it.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Write the values down for each pass: `i`, `prices[i]`, `peak`, `drop`.
+---
+`peak` is only set once, from the first price. A later, higher price must become the new peak.
+---
+On each day: first update `drop` with `peak - price`, then `peak = Math.max(peak, price)`.
+```
+
+```challenge javascript
+function biggestDrop(prices) {
+  const peak = prices[0]
+  let drop = 0
+  for (let i = 1; i < prices.length; i++) {
+    drop = Math.max(drop, peak - prices[i])
+  }
+  return drop
+}
+```
+
+```test
+assert biggestDrop([5, 9, 4, 6]) === 5
+assert biggestDrop([10, 7, 3]) === 7
+assert biggestDrop([1, 2, 3]) === 0 && biggestDrop([]) === 0 && biggestDrop([4]) === 0
+assert biggestDrop([3, 8, 6, 12, 2, 9]) === 10
+```
+
+```solution
+function biggestDrop(prices) {
+  let peak = prices[0]
+  let drop = 0
+  for (let i = 1; i < prices.length; i++) {
+    drop = Math.max(drop, peak - prices[i])
+    peak = Math.max(peak, prices[i])
+  }
+  return drop
+}
 ```

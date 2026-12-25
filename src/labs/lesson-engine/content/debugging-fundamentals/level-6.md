@@ -40,6 +40,8 @@ Promise.resolve().then(() => console.log('3 — promise .then'))
 console.log('4 — synchronous')
 ```
 
+**What this shows:**
+
 ```text
 Execution order:
 
@@ -66,11 +68,12 @@ Microtasks always run before the next macrotask.
 
 ## Async stack traces and their limitations
 
-A synchronous stack trace shows the complete call chain. An async stack trace is split at every `await` — each continuation is a separate event loop turn with its own call stack.
+A synchronous stack trace shows the complete call chain. An async one is harder: after an `await`, the rest of the function runs in a later turn of the event loop, when its callers' frames are no longer on the stack.
 
 ```javascript
 async function fetchData(url) {
   const response = await fetch(url)   // yields here
+  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`)
   return response.json()
 }
 
@@ -81,29 +84,48 @@ async function loadUser(id) {
 
 async function main() {
   const user = await loadUser('abc')
-  console.log(user.name)   // user is null → TypeError
+  console.log(user.name)
 }
 ```
 
+**What this shows:**
+
 ```text
-Synchronous stack trace (ideal):
-  TypeError: Cannot read properties of null (reading 'name')
-      at main (app.js:12)
-      at loadUser (app.js:7)
-      at fetchData (app.js:2)
+When fetchData throws, its callers are not on the call stack: each of them is suspended
+at an await, waiting. A plain stack trace would show only:
 
-Actual async stack trace (Node.js without --async-stack-trace):
-  TypeError: Cannot read properties of null (reading 'name')
-      at main (app.js:12)
-      at processTicksAndRejections (node:internal/process/task_queues:95:5)
+  Error: HTTP 404 for /api/users/abc
+      at fetchData (app.js:3)
 
-The intermediate async frames (loadUser, fetchData) are GONE.
-Each await created a new event loop turn — the previous turn's stack was discarded.
+Modern V8 (Chrome, and Node.js since version 12) records the chain of awaits for you,
+with no flag, and adds it to the trace:
 
-Modern tooling improves this:
-  Chrome DevTools: enables "async stack traces" — reconstructs the full chain.
-  Node.js 12+: --async-stack-trace flag or --experimental-vm-modules.
-  Structured logging with requestId (from the previous lesson) traces the chain manually.
+  Error: HTTP 404 for /api/users/abc
+      at fetchData (app.js:3)
+      at async loadUser (app.js:8)
+      at async main (app.js:13)
+
+Two limits remain:
+  — The chain only follows await. A callback, .then() or setTimeout breaks it.
+  — A trace shows where an error was THROWN, not where the bad value came from.
+    If loadUser returned null and main read user.name, the trace would show only main:
+    loadUser had already finished. Find the source by checking values, not frames.
+
+Structured logging with a requestId (previous lesson) follows a request across all of these.
+```
+
+```check
+What does `console.log` print here? `setTimeout(() => console.log('A'), 0); Promise.resolve().then(() => console.log('B')); console.log('C')`
+- [ ] A B C :: A timer with 0 ms still waits for the current code and all microtasks.
+- [x] C B A :: Synchronous code first, then microtasks (promise callbacks), then the timer.
+- [ ] C A B :: Promise callbacks run before timers.
+```
+
+```check
+`const data = response.json()` without `await`. What is `data.total`?
+- [x] `undefined`: `data` is a Promise, and a Promise has no `total` property :: No error is thrown, which is why a missing `await` is so easy to miss.
+- [ ] The total, a moment later :: The property read happens immediately, on the Promise.
+- [ ] A TypeError :: Reading a missing property gives `undefined`, not an error.
 ```
 
 ## Handling promise errors: the two patterns
@@ -144,6 +166,8 @@ loadConfig()
   })
 ```
 
+**What this shows:**
+
 ```text
 The rule: every async function that can fail must have BOTH:
   1. Internal error handling (try/catch) to add context and wrap errors.
@@ -177,6 +201,8 @@ async function getUser(id) {
 // Both read cachedUser = null → both fetch → both write → one result lost
 ```
 
+**What this shows:**
+
 ```text
 TECHNIQUES FOR TIMING-DEPENDENT BUGS:
 
@@ -207,48 +233,103 @@ TECHNIQUES FOR TIMING-DEPENDENT BUGS:
 
 ## Challenge: fix_async_error_handling
 
-This async function has three error-handling problems. Fix all three.
+`fetchOrderSummary(orderId, api)` has three error-handling problems. `api` gives it `fetch(url)` and `fetchOrderItems(orderId)`, so the tests can pass in fakes.
 
-```challenge
-// BROKEN VERSION — identify and fix the three issues:
-async function fetchOrderSummary(orderId) {
-  const response = await fetch(`/api/orders/${orderId}`)
-  const data = response.json()   // Issue 1: missing await
-  
-  if (data.status === 'cancelled') {
-    return null
-  }
-  
-  const items = await fetchOrderItems(orderId)
-  // Issue 2: if fetchOrderItems throws, the error propagates with no context
-  
-  return {
-    id: orderId,
-    total: data.total,
-    itemCount: items.length,
-  }
-}
+Fix all three:
 
-// Issue 3: no error handling when called — commented out so it doesn't throw in tests
-// fetchOrderSummary('ord-42')
+1. `response.json()` returns a Promise and isn't awaited, so `data.status` is always `undefined`.
+2. A failed HTTP response (`response.ok` is `false`) is treated as success. Throw an `Error` whose message contains the order id and `response.status`.
+3. If `fetchOrderItems` fails, rethrow as `new Error(`could not load items for ${orderId}`, { cause })`, so the log says which order.
 
-// FIXED VERSION:
-async function fetchOrderSummaryFixed(orderId) {
-  // Fix all three issues here
+A cancelled order still returns `null`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`const data = await response.json()`.
+---
+Check `if (!response.ok)` before reading the body.
+---
+`try { items = await api.fetchOrderItems(orderId) } catch (cause) { throw new Error(..., { cause }) }`.
+```
+
+```challenge javascript
+async function fetchOrderSummary(orderId, api) {
+  const response = await api.fetch(`/api/orders/${orderId}`)
+  const data = response.json()
+  if (data.status === 'cancelled') return null
+  const items = await api.fetchOrderItems(orderId)
+  return { id: orderId, total: data.total, itemCount: items.length }
 }
 ```
 
 ```test
-// Test that the fixed version awaits response.json()
-// We simulate this by testing that fetchOrderSummaryFixed returns a structured object
-const fakeResponse = { ok: true, json: async () => ({ status: 'active', total: 49.99 }) }
-const fakeItems = [{ id: 1 }, { id: 2 }]
-global.fetch = async () => fakeResponse
-global.fetchOrderItems = async () => fakeItems
+const fakeApi = (body, ok = true, itemsFail = false) => ({ fetch: async () => ({ ok, status: ok ? 200 : 503, json: async () => body }), fetchOrderItems: async () => { if (itemsFail) throw new Error('db down'); return [{ id: 1 }, { id: 2 }] } })
+const summary = await fetchOrderSummary('o-9', fakeApi({ status: 'active', total: 49.99 }))
+assert summary.id === 'o-9' && summary.total === 49.99 && summary.itemCount === 2
+assert (await fetchOrderSummary('o-3', fakeApi({ status: 'cancelled', total: 5 }))) === null
+let httpError = null; try { await fetchOrderSummary('o-5', fakeApi({}, false)) } catch (e) { httpError = e }
+assert /o-5/.test(httpError?.message) && /503/.test(httpError.message)
+let itemsError = null; try { await fetchOrderSummary('o-7', fakeApi({ status: 'active', total: 1 }, true, true)) } catch (e) { itemsError = e }
+assert itemsError?.message === 'could not load items for o-7' && itemsError.cause?.message === 'db down'
+```
 
-const result = await fetchOrderSummaryFixed('ord-99')
-assert result !== null
-assert result.id === 'ord-99'
-assert Math.abs(result.total - 49.99) < 0.01
-assert result.itemCount === 2
+```solution
+async function fetchOrderSummary(orderId, api) {
+  const response = await api.fetch(`/api/orders/${orderId}`)
+  if (!response.ok) throw new Error(`order ${orderId}: HTTP ${response.status}`)
+  const data = await response.json()
+  if (data.status === 'cancelled') return null
+  let items
+  try {
+    items = await api.fetchOrderItems(orderId)
+  } catch (cause) {
+    throw new Error(`could not load items for ${orderId}`, { cause })
+  }
+  return { id: orderId, total: data.total, itemCount: items.length }
+}
+```
+
+## Challenge: stale_response_race
+
+A search box sends a request on every keystroke. Bug report: "sometimes the results are for what I typed earlier". The requests for `'a'` and `'ab'` race, and when `'a'` is slower its old results arrive last and overwrite the new ones.
+
+Write `latestOnly(fetcher)`: it returns a function that takes the same arguments as `fetcher`, calls it, and resolves with its result only if no newer call has been made since; a superseded call resolves with `null` instead.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep a counter in the closure; each call takes `const id = ++latest`.
+---
+After `await fetcher(...args)`, compare: if `id !== latest`, a newer call exists.
+---
+`return id === latest ? result : null`.
+```
+
+```challenge javascript
+function latestOnly(fetcher) {
+  return (...args) => fetcher(...args)
+}
+```
+
+```test
+const slowFetch = (q, ms) => new Promise((resolve) => setTimeout(() => resolve(`results for ${q}`), ms))
+const search = latestOnly(slowFetch); const first = search('a', 40); const second = search('ab', 5)
+assert (await second) === 'results for ab' && (await first) === null
+assert (await search('abc', 1)) === 'results for abc'
+const s2 = latestOnly(slowFetch); const x = s2('x', 5); const y = s2('y', 20); const z = s2('z', 10)
+assert (await x) === null && (await y) === null && (await z) === 'results for z'
+const add = latestOnly(async (a, b) => a + b)
+assert (await add(2, 3)) === 5
+```
+
+```solution
+function latestOnly(fetcher) {
+  let latest = 0
+  return async (...args) => {
+    const id = ++latest
+    const result = await fetcher(...args)
+    return id === latest ? result : null
+  }
+}
 ```

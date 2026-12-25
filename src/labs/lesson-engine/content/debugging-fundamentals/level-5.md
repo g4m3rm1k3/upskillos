@@ -41,6 +41,8 @@ function calculateTotal(items, hasDiscount) {
 // calculateTotal([{price: 150}], true) → 135  (correct: 10% off a $150 order)
 ```
 
+**What this shows:**
+
 ```text
 Manual trace with [{price: 50}], true:
   subtotal = 50
@@ -81,6 +83,8 @@ function filterByMaxPrice(items, maxPrice) {
 // → [{price: 50}]    (wrong: the $100 item should be included)
 // → Should be [{price: 50}, {price: 100}]
 ```
+
+**What this shows:**
 
 ```text
 Testing at the boundary:
@@ -127,6 +131,8 @@ const newCart = addItem(originalCart, 'shoes')
 // Actual:   BOTH are ['hat', 'shirt', 'shoes'] — originalCart was mutated
 ```
 
+**What this shows:**
+
 ```text
 What happened:
   `cart` inside addItem is the same array as `originalCart` in the caller.
@@ -138,6 +144,20 @@ Fix: create a new array instead of mutating:
   function addItem(cart, item) {
     return [...cart, item]   // creates a new array — originalCart is unaffected
   }
+```
+
+```check
+`for (let i = 0; i <= arr.length; i++)` reads one element too many. Which category?
+- [x] Boundary: the loop is right except at its edge :: Off-by-one errors live at the first and last values.
+- [ ] Logic: the algorithm is wrong :: The algorithm is right; only the stopping condition is off.
+- [ ] Environment :: It fails the same way on every machine.
+```
+
+```check
+`addItem(cart)` pushes to `cart.items`, and the "saved" copy of the cart changes too. Which category, and the usual fix?
+- [ ] Concurrency: add a lock :: There's only one thread of execution here.
+- [x] Reference: both variables point to the same array; copy it (`[...cart.items]`) or return a new cart :: Shared mutable state is the cause.
+- [ ] Boundary: check the length :: Nothing here depends on a size limit.
 ```
 
 ## Concurrency bugs: timing-dependent failures
@@ -161,6 +181,8 @@ async function handleRequest() {
 //   Handler B writes: requestCount = 1  (overwrites A — lost increment)
 // Expected: requestCount = 2. Actual: requestCount = 1.
 ```
+
+**What this shows:**
 
 ```text
 SIGNALS of concurrency bugs:
@@ -223,36 +245,111 @@ Common environment bug: case-sensitive file paths
 
 ## Challenge: classify_the_bug
 
-Read each symptom and classify the bug category.
+Four small functions, four bug categories. Each has one bug; fix all four:
 
-```challenge
-const bugClassifications = {
-  // Symptom 1: sum([1, 2, 3]) returns 6 (correct), but sum([]) throws "Cannot reduce empty array"
-  bug1_category: '',   // 'logic', 'boundary', 'reference', 'concurrency', or 'environment'
-  bug1_why: '',
+- `sum(numbers)` throws on an empty array (it should return 0);
+- `sortedCopy(list)` returns the list sorted, but also reorders the caller's list;
+- `discount(price)`: orders of **$100 or more** get 10 off, and the code gets the edge wrong;
+- `lastN(list, n)` returns the last `n` items, but returns one too few.
 
-  // Symptom 2: after calling sort(arr), the original `arr` variable is now sorted —
-  // the caller did not expect this and the display order is wrong
-  bug2_category: '',
-  bug2_why: '',
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-  // Symptom 3: a counter shows 98 after 100 increments when run under high concurrency,
-  // but shows 100 when run sequentially
-  bug3_category: '',
-  bug3_why: '',
+```hint
+`reduce` without a starting value throws on an empty array: give it `0`.
+---
+`[...list].sort(...)` sorts a copy.
+---
+"$100 or more" is `>= 100`; and `list.slice(-n)` gives the last `n` (with `n === 0` returning `[]`).
+```
 
-  // Symptom 4: getDiscount(price) returns 0 for price=100 when it should return 10
-  // (the spec says "discount applies to orders of $100 or more" but the code checks price > 100)
-  bug4_category: '',
-  bug4_why: '',
+```challenge javascript
+function sum(numbers) {
+  return numbers.reduce((a, b) => a + b)
+}
+
+function sortedCopy(list) {
+  return list.sort((a, b) => a - b)
+}
+
+function discount(price) {
+  return price > 100 ? 10 : 0
+}
+
+function lastN(list, n) {
+  return list.slice(list.length - n + 1)
 }
 ```
 
 ```test
-const b = bugClassifications
-assert b.bug1_category === 'boundary' && b.bug1_why.length > 10
-assert b.bug2_category === 'reference' && b.bug2_why.length > 10
-assert b.bug3_category === 'concurrency' && b.bug3_why.length > 10
-assert b.bug4_category === 'boundary' || b.bug4_category === 'logic'
-assert b.bug4_why.length > 10
+assert sum([1, 2, 3]) === 6 && sum([]) === 0
+const original = [3, 1, 2]; const sorted = sortedCopy(original)
+assert sorted.join() === '1,2,3' && original.join() === '3,1,2'
+assert discount(100) === 10 && discount(99.99) === 0 && discount(250) === 10
+assert lastN([1, 2, 3, 4], 2).join() === '3,4' && lastN([1, 2, 3], 3).join() === '1,2,3' && lastN([1, 2, 3], 0).length === 0
+```
+
+```solution
+function sum(numbers) {
+  return numbers.reduce((a, b) => a + b, 0)
+}
+
+function sortedCopy(list) {
+  return [...list].sort((a, b) => a - b)
+}
+
+function discount(price) {
+  return price >= 100 ? 10 : 0
+}
+
+function lastN(list, n) {
+  return n === 0 ? [] : list.slice(-n)
+}
+```
+
+## Challenge: shared_state_bug
+
+Bug report: "adding an item to one customer's cart adds it to every new cart". The cause is a reference bug: every cart gets the **same** default array.
+
+Fix `createCart(owner)` so each cart has its own items, and make `withItem(cart, item)` return a new cart with the item added instead of changing the one it was given (the undo history keeps old carts and expects them not to change).
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`const EMPTY = []` is one array on the heap; every cart that uses it shares it.
+---
+Create the array inside `createCart`: `items: []` runs once per call.
+---
+`withItem`: `return { ...cart, items: [...cart.items, item] }`.
+```
+
+```challenge javascript
+const EMPTY = []
+
+function createCart(owner) {
+  return { owner, items: EMPTY }
+}
+
+function withItem(cart, item) {
+  cart.items.push(item)
+  return cart
+}
+```
+
+```test
+const a = createCart('ada'); const b = createCart('bo')
+assert a.items !== b.items && a.owner === 'ada'
+const a2 = withItem(a, 'hat')
+assert a2.items.join() === 'hat' && a.items.length === 0 && b.items.length === 0
+assert withItem(withItem(b, 'pen'), 'cup').items.join() === 'pen,cup' && b.items.length === 0
+assert createCart('cy').items.length === 0 && a2.owner === 'ada'
+```
+
+```solution
+function createCart(owner) {
+  return { owner, items: [] }
+}
+
+function withItem(cart, item) {
+  return { ...cart, items: [...cart.items, item] }
+}
 ```
