@@ -9,7 +9,8 @@ The plan is [docs/plans/lesson-engine-overhaul-plan.md](../plans/lesson-engine-o
 3. **One heavy run at a time.** Never start a second vitest or build while one runs. Never run the whole suite; `courseChallenges.desktop.test.ts` only for the course just changed.
 4. Lesson text: the owner asked for every lesson to be made good, so rounds write and repair lesson text directly (the web-Claude draft workflow is for when the owner is drafting). Follow docs/standards/lesson-writing-standard.md: taught before used, facts checked by running the code, outputs proven.
 5. Commit and push Lesson Engine files after each verified round (owner, 2026-12-25: "keep building and push often"). Stage only Lesson Engine files by path, never `git add -A`. Never restore whole files: other sessions edit the repo. Don't touch files outside Lesson Engine unless an item says so.
-6. Mark the item done here with the date and one line of what was verified; add follow-ups as new items. No reports in chat; message the owner only for a real blocker.
+6. Owner, 2026-12-25: "extend lessons and add more lessons where there is a need". While doing a course, compare it with what a learner needs to master the subject. Add new levels for missing topics: new files take the next free level number, so no renumbering. Extend thin levels: more worked examples, predict blocks, checks, a third challenge where a level teaches several skills. Record new levels in the course's entry.
+7. Mark the item done here with the date and one line of what was verified; add follow-ups as new items. No reports in chat; message the owner only for a real blocker.
 
 ## Queue
 
@@ -306,6 +307,52 @@ The plan is [docs/plans/lesson-engine-overhaul-plan.md](../plans/lesson-engine-o
     - Corpus 7364.
     - Scorecard 177/458.
 - [ ] D7 Concept courses with keyword grading → quick checks and behaviour challenges (Git ×2, Contribute, Software Construction, CS Foundations, Debugging, the rest from the scorecard's "Weak grading" column)
+  - [x] D7a Git & Version Control. **Done 2026-12-25.** Every challenge was a JavaScript object of command strings checked for keywords. They are now Git tasks graded by the repository they leave.
+    New `gitGrader.ts` (```test git, 10 tests):
+    - Setup commands build the starting repository in the practice terminal's in-memory Git (`src/engines/git`). The learner's commands and the hidden answer's each run on a fresh copy.
+    - `compare:` picks what is compared: head, branches (history along first parents, merges marked), files, staged, tags (annotated or lightweight), stash, remote (server branches and which branches track them).
+    - Commits compare by message and content, since hashes include the time.
+    - Run Tests also shows a transcript: each command with Git's output, then `git log --graph --all` and `git status`. It appears under "What your commands printed" below the results (LessonView now shows a challenge's console text there).
+    Git engine changes:
+    - The command result carries `error` when Git refused (some normal output is red).
+    - Fidelity fix: `git push origin <branch>` no longer sets an upstream; only `-u` does, as in Git.
+    - Git engine and Git course tests 170/170.
+    Challenges (19, titles kept):
+    - three states; first commit
+    - two atomic commits; .gitignore
+    - branch, merge, delete; resolve a real merge conflict
+    - push with upstream; pull a teammate's commit
+    - prepare a PR branch; respond to review without rewriting
+    - reset --soft to fix a message; stash, fix on main, pop; squash WIP with `rebase -i`
+    - annotated release tags; find a bad commit with bisect, then revert it
+    - recover with the reflog; revert a pushed commit; cherry-pick one commit
+    PR-description writing and the concept questions became quick checks (12).
+    Corpus rule: a step with a grader fence (git/rows/page) is no longer refused for a language without a harness (bash).
+
+    Verified:
+    - Browser check 18/18, including a fixture of 4 alternatives: `checkout -b`, `--amend`, a full bisect session.
+    - Wrong-answer probe, each fails with a plain reason:
+      - staging both files
+      - one commit for two changes
+      - committing an ignored log
+      - committing conflict markers ("has title.txt: \"<<<<<<< HEAD…\"")
+      - push without -u
+      - fetch only
+      - a WIP commit instead of stash
+      - squash without the new name
+      - lightweight tags
+      - reverting the wrong commit
+      - reset plus force-push on a shared branch
+      - merging the whole branch instead of cherry-picking
+    - In the app: dark 1440×900 and light 1280×760, a failing conflict answer, then the fix; results and transcript readable.
+    - Corpus + parser + LessonBlocks 7425; typecheck clean.
+    - Scorecard 185/458.
+  - [ ] D7b Git Advanced (same grader; internals/hooks/submodules parts as checks where the terminal can't show them)
+  - [ ] D7c How to Contribute
+  - [ ] D7d Software Construction
+  - [ ] D7e CS Foundations
+  - [ ] D7f Debugging Fundamentals
+  - [ ] D7g The small concept courses (Functional Programming, Browser APIs, DevOps, Clean Code, OOP Design, Testing, Async, Performance, Frontend Engineering, Web Security, REST APIs, Software Architecture)
 - [ ] D8 C++ Fundamentals and C# Fundamentals to the bar (correctness done 2026-12-19)
 - [ ] D9 Java, Kotlin, Java Architecture (after the desktop JDK finding in the challenge audit)
 - [ ] D10 Rust, Go, React, Vue: rewrite in their own language or rename (audit finding 3)

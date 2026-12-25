@@ -5,6 +5,7 @@ import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 import type { LessonStep, Executor, UiTheme, TestResult } from './types'
 import type { TraceEvent } from '../../labs/codelens/codelens/types'
 import { gradeChallenge, buildTestHarness } from './testRunner'
+import { gitTranscript } from './gitGrader'
 import { learnerPart, pageDocument, stepPageParts, withPart, type PageParts, type PagePart } from './pageGrader'
 import { runPython } from '../../labs/codelens/codelens/interpreter/pythonTracer'
 import { run as runJS } from '../js/interpreter/interpreter.js'
@@ -138,6 +139,13 @@ export default function ChallengeStep({ step, executor, ui, onTrace, onSeek, onR
       const testResults = await gradeChallenge(code, tests, lang, executor, htmlStructure,
         step.testKind ? { testKind: step.testKind, solution: step.solution, page: pageParts } : undefined)
       if (onResults) onResults(testResults)
+
+      // A Git challenge shows what the commands printed and the repository they left.
+      if (step.testKind === 'git' && onOutput) {
+        const { text, failed } = gitTranscript(code, tests)
+        onOutput([{ text, kind: failed ? 'stderr' : 'stdout' }])
+        return
+      }
 
       // A page challenge previews the whole page, with the learner's part put in.
       if (isPage && onOutput) {

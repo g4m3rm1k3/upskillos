@@ -60,7 +60,7 @@ export interface LessonStep {
   examples: CodeSnippet[]     // runnable examples that live with the prose
   challenge: CodeSnippet | null
   tests: string | null        // raw test assertions
-  testKind?: 'page' | 'rows'  // ```test page: the page grader; ```test rows: SQL rows; both compare with `solution`
+  testKind?: 'page' | 'rows' | 'git'  // ```test git: the repository Git commands leave; ```test page: the page grader; ```test rows: SQL rows; both compare with `solution`
   solution?: string | null    // ```solution: a correct answer, never shown (the page grader's reference)
   project?: LessonProject | null
 }

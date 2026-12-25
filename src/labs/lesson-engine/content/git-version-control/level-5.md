@@ -105,6 +105,20 @@ When in doubt, use git revert instead of git reset.
 Revert is safe for shared branches. Reset is not.
 ```
 
+```check
+Which reset undoes the last commit but keeps its changes **staged**?
+- [x] `git reset --soft HEAD~1` :: Moves the branch back one commit; the index and files are untouched.
+- [ ] `git reset HEAD~1` :: The default, `--mixed`, also unstages the changes (they stay in the files).
+- [ ] `git reset --hard HEAD~1` :: That throws the changes away.
+```
+
+```check
+You have pushed a bad commit to `main`, which others have pulled. How do you undo it?
+- [ ] `git reset --hard HEAD~1` and force-push :: That rewrites history others already have.
+- [x] `git revert HEAD`, then push :: A new commit that undoes the bad one; nobody's history is rewritten.
+- [ ] Delete the branch :: That loses everything else on it.
+```
+
 ## Interactive rebase — rewriting history
 
 ```bash
@@ -147,24 +161,112 @@ Only use on commits not yet pushed to shared branches.
 
 ## Challenge: git_reset
 
-Choose the right reset type.
+The last commit's message has a typo: `Add logut`. It hasn't been pushed. Undo the commit **keeping its changes staged**, then commit again with the message `Add logout`. (`git commit --amend -m` would also work; this time, use reset.)
 
-```challenge javascript
-// Match the scenario to the correct git reset command:
-const scenarios = {
-  // Undo last commit but keep changes staged for a different commit message:
-  undoKeepStaged: '',
-  // Undo last commit and unstage changes (keep the code):
-  undoUnstage: '',
-  // Throw away all uncommitted changes permanently:
-  discardAll: '',
-};
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them.
+
+```hint
+`--soft` keeps the changes staged, ready to commit again.
+---
+`git reset --soft HEAD~1`
+---
+Then `git commit -m "Add logout"`.
 ```
 
-```test
-assert scenarios.undoKeepStaged !== '' && scenarios.undoUnstage !== '' && scenarios.discardAll !== ''
-assert scenarios.undoKeepStaged.includes('reset') && scenarios.undoKeepStaged.includes('--soft')
-assert !scenarios.undoKeepStaged.includes('--hard')
-assert scenarios.undoUnstage.includes('reset') && (scenarios.undoUnstage.includes('--mixed') || (!scenarios.undoUnstage.includes('--soft') && !scenarios.undoUnstage.includes('--hard')))
-assert scenarios.discardAll.includes('restore') || (scenarios.discardAll.includes('reset') && scenarios.discardAll.includes('--hard'))
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "console.log('hi')" > app.js
+git add app.js
+git commit -m "Add app"
+echo "logout()" > logout.js
+git add logout.js
+git commit -m "Add logut"
+```
+
+```solution
+git reset --soft HEAD~1
+git commit -m "Add logout"
+```
+
+## Challenge: stash_and_fix
+
+You are halfway through a change on `feature` (`app.js` is modified, not committed) when an urgent fix is needed on `main`:
+
+1. Put your unfinished change aside.
+2. On `main`, create `fix.txt` containing `fixed` and commit it as `Fix crash`.
+3. Go back to `feature` and bring your unfinished change back.
+
+Afterwards you are on `feature` with `app.js` modified exactly as before, and nothing left in the stash.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them.
+
+```hint
+`git stash` saves uncommitted changes and cleans the working folder, so you can switch branches.
+---
+`git switch main`, make the fix, `git switch feature`.
+---
+`git stash pop` puts the change back and removes it from the stash.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "console.log('hi')" > app.js
+git add app.js
+git commit -m "Add app"
+git switch -c feature
+echo "half done" >> app.js
+compare: head branches files staged stash
+```
+
+```solution
+git stash
+git switch main
+echo "fixed" > fix.txt
+git add fix.txt
+git commit -m "Fix crash"
+git switch feature
+git stash pop
+```
+
+## Challenge: squash_wip
+
+Before pushing, tidy the last two commits (`WIP` and `WIP again`) into **one** commit named `Add score counter`, with interactive rebase.
+
+Real Git opens the list of commits in your editor. This terminal has no editor, so the list is edited with short commands after `git rebase -i`: `squash 2` joins commit 2 into the one above it, `reword 1 "message"` renames commit 1, and `done` runs the list.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them.
+
+```hint
+`git rebase -i HEAD~2` lists the last two commits, oldest first.
+---
+`squash 2`, then `reword 1 "Add score counter"`.
+---
+`done` runs it; `git log --oneline` shows one commit above `Add app`.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "console.log('hi')" > app.js
+git add app.js
+git commit -m "Add app"
+echo "score = 0" >> app.js
+git commit -am "WIP"
+echo "score++" >> app.js
+git commit -am "WIP again"
+```
+
+```solution
+git rebase -i HEAD~2
+squash 2
+reword 1 "Add score counter"
+done
 ```

@@ -427,6 +427,17 @@ export default function LessonView({ lesson, executor, ui, onBack, onBackToSerie
                       </div>
                     ))}
                   </div>
+                  {/* A challenge that prints something (a Git challenge's terminal) shows it under the results. */}
+                  {(visibleOutput ?? []).some(l => l.kind !== 'preview') && (
+                    <div className={`border-t ${ui.border}`}>
+                      <div className={`px-4 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide ${ui.txt2}`}>What your commands printed</div>
+                      <div className={`mx-4 mb-4 p-3 rounded ${ui.bg0} border ${ui.border} text-xs ${styles.codeFont}`}>
+                        {(visibleOutput ?? []).filter(l => l.kind !== 'preview').map((line, i) => (
+                          <div key={i} className={`whitespace-pre-wrap break-words ${line.kind === 'error' ? 'text-red-500' : ui.txt1}`}>{line.text}</div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className={`flex-1 flex flex-col items-center justify-center text-center px-6 ${ui.txt2}`}>

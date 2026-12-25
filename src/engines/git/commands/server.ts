@@ -28,7 +28,7 @@ export const SERVER: Record<string, GitCommand> = {
       const { rest, has } = readOptions(args), name = rest[1] ?? git.head
       if (has('--tags') || git.tags.has(name)) return [...(has('--tags') ? git.tags.keys() : [name])].map(tag => line(` * [new tag]         ${tag} -> ${tag}`))
       if (git.isDetached && !rest[1]) fail('fatal: You are not currently on a branch.')
-      const setUpstream = has('-u', '--set-upstream'), { from, to } = git.push(name, { setUpstream: setUpstream || Boolean(rest[1]), force: has('-f', '--force', '--force-with-lease') })
+      const setUpstream = has('-u', '--set-upstream'), { from, to } = git.push(name, { setUpstream, named: Boolean(rest[1]), force: has('-f', '--force', '--force-with-lease') })
       if (from === to) return [line('Everything up-to-date')]
       return [
         line('To https://github.com/you/dungeon-explorer.git'),

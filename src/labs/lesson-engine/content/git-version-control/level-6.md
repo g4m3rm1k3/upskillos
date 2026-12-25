@@ -84,6 +84,13 @@ These rules make it physically impossible to merge broken code to main.
 
 **CS lens:** CI (Continuous Integration) is the practice of merging frequently and running automated tests on every merge. The goal is to detect integration failures early — before they accumulate into a multi-day debugging session. Martin Fowler (who coined CI) defines it as: "integrating and testing at least daily." The key word is continuous — not "run tests before releasing," but "run tests on every change."
 
+```check
+In trunk-based development, how long does a feature branch usually live?
+- [x] Hours to a day or two, then it is merged into main :: Small, frequent merges keep conflicts small; unfinished features hide behind flags.
+- [ ] Until the feature is completely finished, however long :: Long-lived branches drift and make big, painful merges.
+- [ ] There are no branches :: Short-lived branches are normal; long-lived ones aren't.
+```
+
 ## Tags and releases
 
 ```bash
@@ -163,23 +170,88 @@ src/database/  @bob     # Bob reviews all database changes
 
 ## Challenge: workflow_decisions
 
-Choose the right workflow action for each scenario.
+Release time. On `main`:
 
-```challenge javascript
-const decisions = {
-  // You need to interrupt your work to fix an urgent bug on another branch:
-  interruptWork: '',
-  // You've pushed 3 "WIP" commits and want to combine them into 1 clean commit:
-  cleanupHistory: '',
-  // A bug was introduced 2 weeks ago — you need to find which commit caused it:
-  findBugCommit: '',
-};
+1. Tag the current commit as release `v1.0.0`, an annotated tag with the message `First release`.
+2. Push `main` to the server.
+
+Then a bug is reported in the release. 3. Create `fix.txt` containing `patched`, commit it as `Fix save bug`, and tag that commit `v1.0.1` (annotated, message `Patch release`).
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them.
+
+```hint
+`git tag -a v1.0.0 -m "First release"` tags the commit HEAD is on.
+---
+A tag stays on its commit; new commits don't move it (branches move, tags don't).
+---
+After the fix commit, `git tag -a v1.0.1 -m "Patch release"`.
 ```
 
-```test
-assert decisions.interruptWork !== '' && decisions.cleanupHistory !== '' && decisions.findBugCommit !== ''
-assert decisions.interruptWork.includes('stash')
-assert !decisions.interruptWork.includes('commit')
-assert decisions.cleanupHistory.includes('rebase') && decisions.cleanupHistory.includes('-i')
-assert decisions.findBugCommit.includes('bisect')
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "console.log('hi')" > app.js
+git add app.js
+git commit -m "Add app"
+git push -u origin main
+compare: head branches files tags remote
+```
+
+```solution
+git tag -a v1.0.0 -m "First release"
+git push
+echo "patched" > fix.txt
+git add fix.txt
+git commit -m "Fix save bug"
+git tag -a v1.0.1 -m "Patch release"
+```
+
+## Challenge: find_the_bad_commit
+
+The game crashes on start, but it worked at `v1.0`. Six commits came after it. Use `git bisect` to find the commit that broke it, then **revert** that commit (with its default message: `git revert <hash> --no-edit`). The bisect session must be finished (`git bisect reset`) before you revert.
+
+A commit is bad when `app.js` contains `crash()`: check with `cat app.js` at each step.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them. The commit hashes in this repository change every time it is built, so find the commit by bisecting, not by remembering a hash.
+
+```hint
+`git bisect start`, `git bisect bad` (the current commit is broken), `git bisect good v1.0`.
+---
+At each step: `cat app.js`, then `git bisect good` or `git bisect bad`. Git names the first bad commit.
+---
+`git bisect reset` returns to `main`; then `git revert <that hash> --no-edit`. `git log --oneline` shows the hashes.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "console.log('hi')" > app.js
+git add app.js
+git commit -m "Add app"
+git tag v1.0
+echo "a" > a.txt
+git add a.txt
+git commit -m "Add sound"
+echo "b" > b.txt
+git add b.txt
+git commit -m "Add music"
+echo "crash()" >> app.js
+git commit -am "Speed up loading"
+echo "c" > c.txt
+git add c.txt
+git commit -m "Add credits"
+echo "d" > d.txt
+git add d.txt
+git commit -m "Add menu"
+echo "e" > e.txt
+git add e.txt
+git commit -m "Add options"
+```
+
+```solution
+git revert HEAD~3 --no-edit
 ```

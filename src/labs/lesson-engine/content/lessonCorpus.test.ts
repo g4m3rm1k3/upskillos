@@ -111,7 +111,8 @@ describe.each(registeredFiles.filter(f => filesOnDisk.includes(f)))('lesson: %s'
       const intendedLang = rawLang.endsWith('-program') ? rawLang.slice(0, -'-program'.length) : rawLang
 
       it(`step "${stepLabel}": test fence only present for a language the engine can grade`, () => {
-        if (KNOWN_UNSUPPORTED_TEST_LANGS.has(intendedLang)) {
+        // A ```test git / rows / page fence names its own grader, whatever the challenge's language.
+        if (KNOWN_UNSUPPORTED_TEST_LANGS.has(intendedLang) && !step.testKind) {
           throw new Error(
             `lang '${rawLang}' has no working test harness (see UPSKILLOS_CURRICULUM_CONTRACT.md Part 4). ` +
             `Remove the test fence or wait for engine support before shipping this challenge.`

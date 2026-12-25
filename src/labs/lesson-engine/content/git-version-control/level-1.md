@@ -83,6 +83,13 @@ test: add integration tests for POST /courses
 
 **CS lens:** The commit hash is a **cryptographic fingerprint** of the commit's content — parent hash, author, date, message, and file tree. Changing any byte in the history changes every subsequent hash. This makes Git history **tamper-evident** — you cannot silently modify a past commit without it being detectable (all subsequent hashes change).
 
+```check
+Which is the best commit message for a change that stops a crash when a user has no email?
+- [ ] `fix` :: It says nothing a reader of `git log` can use.
+- [ ] `Fixed stuff in app.js` :: The file name is already in the commit; "stuff" says nothing.
+- [x] `Fix crash when user email is missing` :: Imperative, specific, and readable in a one-line log: "this commit will fix crash when…".
+```
+
 ## log and diff
 
 ```bash
@@ -154,26 +161,71 @@ When creating a repo on GitHub, select the appropriate template.
 
 ## Challenge: commit_message
 
-Write good commit messages.
+Two unrelated changes are sitting in the working folder: `app.js` has a fix for a crash, and `config.txt` reads the port from the environment. Commit them as **two separate commits**, so either can be reverted on its own:
 
-```challenge javascript
-// For each bad commit message, write a better one:
-const messages = {
-  bad1: 'fix',
-  bad2: 'update files',
-  bad3: 'changes',
-  // Write better versions:
-  good1: '',  // context: fixed null pointer error when user email is missing
-  good2: '',  // context: changed port from hardcoded 3000 to process.env.PORT
-  good3: '',  // context: added input validation to POST /courses endpoint
-};
+1. `app.js` with the message `Fix crash when user email is missing`
+2. `config.txt` with the message `Read port from PORT environment variable`
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them.
+
+```hint
+`git add app.js` stages only that file; `config.txt` waits.
+---
+Commit, then add and commit the other file.
+---
+`git commit -am` would put both changes in one commit: that is what this task avoids.
 ```
 
-```test
-assert messages.good1.length > 10
-assert messages.good2.length > 10
-assert messages.good3.length > 10
-assert !messages.good1.includes('fix') || messages.good1.length > 5
-assert messages.good2 !== messages.bad2
-assert messages.good3 !== messages.bad3
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "console.log('hi')" > app.js
+git add app.js
+git commit -m "Add app"
+echo "port = 3000" > config.txt
+git add config.txt
+git commit -m "Add config"
+echo "if (!user.email) return" > app.js
+echo "port = process.env.PORT" > config.txt
+```
+
+```solution
+git add app.js
+git commit -m "Fix crash when user email is missing"
+git add config.txt
+git commit -m "Read port from PORT environment variable"
+```
+
+## Challenge: ignore_logs
+
+Running the game writes `debug.log`, and it keeps showing up as untracked. Create a `.gitignore` containing `*.log`, then commit only the `.gitignore` with the message `Ignore log files`. `debug.log` must stay out of the repository.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them.
+
+```hint
+`echo "*.log" > .gitignore`
+---
+After that, `git status` no longer lists `debug.log`.
+---
+`git add .gitignore` then `git commit -m "Ignore log files"`.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "console.log('hi')" > app.js
+git add app.js
+git commit -m "Add app"
+echo "started" > debug.log
+compare: head branches files staged
+```
+
+```solution
+echo "*.log" > .gitignore
+git add .gitignore
+git commit -m "Ignore log files"
 ```

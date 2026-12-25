@@ -84,7 +84,7 @@ function buildStep(raw: string, idx: number, metaLang: string): LessonStep {
   const examples: CodeSnippet[] = []
   let challenge: CodeSnippet | null = null
   let tests: string | null = null
-  let testKind: 'page' | 'rows' | undefined
+  let testKind: 'page' | 'rows' | 'git' | undefined
   let solution: string | null = null
   let project: LessonProject | null = null
   let projectIsChallenge = false
@@ -118,6 +118,7 @@ function buildStep(raw: string, idx: number, metaLang: string): LessonStep {
     } else if (f.lang === 'test') {
       if (tokens.includes('page')) testKind = 'page'
       if (tokens.includes('rows')) testKind = 'rows'
+      if (tokens.includes('git')) testKind = 'git'
       // A page or rows test may have no settings at all; it still has to count as a test.
       tests = f.code || (testKind === 'page' ? '# compared with the solution at the default widths' : testKind === 'rows' ? '-- compared with the solution on an empty database' : f.code)
     } else if (f.lang === 'solution') {

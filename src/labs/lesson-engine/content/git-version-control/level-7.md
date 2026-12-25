@@ -76,6 +76,20 @@ git rebase main
 
 **CS lens:** Git's object store is a **content-addressed persistent data structure** — the same design used in distributed hash tables, the Bitcoin blockchain, and IPFS. Content-addressing means two identical files always produce the same hash and are stored once (deduplication is free). The DAG of commits is immutable — you can only add nodes, never modify existing ones. "Rewriting history" (rebase, amend) actually creates new nodes and moves the branch pointer; the old nodes remain until garbage collected (`git gc`). This is why reflog can always recover "lost" commits.
 
+```check
+You ran `git reset --hard HEAD~2` and lost two commits you needed. What do you run first?
+- [x] `git reflog` :: It lists where HEAD has been, including the commit before the reset; `git reset --hard <that hash>` brings it back.
+- [ ] `git revert HEAD` :: That undoes the current commit; the lost ones aren't in the history any more.
+- [ ] Nothing can bring them back :: Commits stay in the repository for weeks; the reflog still points at them.
+```
+
+```check
+What does `git push --force-with-lease` check that `--force` doesn't?
+- [x] That the server's branch is still where you last saw it, so you don't overwrite a teammate's new commits :: If someone pushed meanwhile, it refuses.
+- [ ] That your tests pass :: Git doesn't run tests on push.
+- [ ] That you have permission :: Both need the same permission.
+```
+
 ## The decision framework
 
 ```text
@@ -144,35 +158,111 @@ After PR is merged:
 
 ## Challenge: git_mastery
 
-Answer the following Git scenarios with the exact command or concept.
+You just ran `git reset --hard HEAD~2` on `main` and lost the commits `Add boss fight` and `Add victory screen`. Nothing was pushed. Get `main` back to where it was before the reset, with both commits and their files.
 
-```challenge javascript
-const mastery = {
-  // You pushed a bad commit to a shared branch. How do you undo it safely?
-  undoPushedCommit: '',
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them.
 
-  // You accidentally ran git reset --hard and lost 2 commits. First step to recover:
-  recoverAfterHardReset: '',
-
-  // You want to bring your feature branch up to date with main WITHOUT a merge commit:
-  updateBranchNoMergeCommit: '',
-
-  // Command to apply commit a1b2c3d from another branch onto your current branch:
-  applySingleCommit: '',
-
-  // You need to find which commit introduced the string "delete from users" in the codebase:
-  findStringInHistory: '',
-
-  // What does git push --force-with-lease do differently from git push --force?
-  forcePushSafe: '',
-};
+```hint
+The reflog lists every place HEAD has been: `git reflog`.
+---
+The entry just before `reset: moving to HEAD~2` is where you were: `HEAD@{1}`.
+---
+`git reset --hard HEAD@{1}` moves `main` back there.
 ```
 
-```test
-assert mastery.undoPushedCommit.includes('revert')
-assert mastery.recoverAfterHardReset.toLowerCase().includes('reflog')
-assert mastery.updateBranchNoMergeCommit.includes('rebase') && mastery.updateBranchNoMergeCommit.includes('main')
-assert mastery.applySingleCommit.includes('cherry-pick') && mastery.applySingleCommit.includes('a1b2c3d')
-assert mastery.findStringInHistory.includes('log') && mastery.findStringInHistory.includes('-S') && mastery.findStringInHistory.includes('delete from users')
-assert mastery.forcePushSafe.toLowerCase().includes('lease') || mastery.forcePushSafe.toLowerCase().includes('remote') || mastery.forcePushSafe.toLowerCase().includes('overwrit')
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "console.log('hi')" > app.js
+git add app.js
+git commit -m "Add app"
+echo "boss" > boss.js
+git add boss.js
+git commit -m "Add boss fight"
+echo "win" > victory.js
+git add victory.js
+git commit -m "Add victory screen"
+git reset --hard HEAD~2
+```
+
+```solution
+git reset --hard HEAD@{1}
+```
+
+## Challenge: undo_pushed_commit
+
+`Break the save file` is on `main` **and on the server**; teammates have pulled it. Undo it safely and share the undo: no history rewriting, no force push. Use the revert's default message (`--no-edit`).
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them.
+
+```hint
+Rewriting a commit others have (reset, then force-push) breaks their history.
+---
+`git revert HEAD --no-edit` adds a commit that undoes the last one.
+---
+Then `git push`.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "console.log('hi')" > app.js
+git add app.js
+git commit -m "Add app"
+git push -u origin main
+echo "corrupt" > save.dat
+git add save.dat
+git commit -m "Break the save file"
+git push
+compare: head branches files staged remote
+```
+
+```solution
+git revert HEAD --no-edit
+git push
+```
+
+## Challenge: bring_one_commit
+
+`experiment` has three commits, but only `Fix typo in title` is ready. Bring **just that commit** onto `main`.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits, the files, and what is staged. Use the commit messages given; the grader reads them.
+
+```hint
+`git cherry-pick <commit>` copies one commit onto the current branch.
+---
+`git log --oneline experiment` shows the hashes; the hashes change every time this repository is built, so look them up.
+---
+Switch to `main` first, then cherry-pick. Inside this terminal you can also name it `experiment~1`.
+```
+
+```challenge bash
+# Your commands:
+```
+
+```test git
+echo "console.log('hi')" > app.js
+git add app.js
+git commit -m "Add app"
+echo "Dungeon" > title.txt
+git add title.txt
+git commit -m "Add title"
+git switch -c experiment
+echo "wild" > wild.js
+git add wild.js
+git commit -m "Try wild idea"
+echo "Dungeon Explorer" > title.txt
+git commit -am "Fix typo in title"
+echo "more" >> wild.js
+git commit -am "More wild idea"
+git switch main
+compare: head branches files staged
+```
+
+```solution
+git cherry-pick experiment~1
 ```

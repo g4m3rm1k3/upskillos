@@ -1,5 +1,6 @@
 import type { TestResult, Executor } from './types'
 import { runRowTests } from './rowGrader'
+import { runGitTests } from './gitGrader'
 import { runPageTests, type PageParts } from './pageGrader'
 
 export const OC_PREFIX = '__OC_TEST__'
@@ -453,11 +454,12 @@ export async function gradeChallenge(
   lang: string,
   executor: Executor,
   html = '',
-  graded?: { testKind?: 'page' | 'rows'; solution?: string | null; page?: PageParts },
+  graded?: { testKind?: 'page' | 'rows' | 'git'; solution?: string | null; page?: PageParts },
 ): Promise<TestResult[]> {
   const norm = lang.toLowerCase()
   if (graded?.testKind === 'page') return runPageTests(code, lang, graded.page ?? { html, css: '', js: '' }, graded.solution ?? '', testCode)
   if (graded?.testKind === 'rows') return runRowTests(code, testCode, graded.solution ?? '')
+  if (graded?.testKind === 'git') return runGitTests(code, testCode, graded.solution ?? '')
   if (norm === 'css') return runCSSTests(code, html, testCode)
   if (norm === 'jsx' || norm === 'react') return runJSXTests(code, testCode, 'react')
   if (norm === 'vue') return runJSXTests(code, testCode, 'vue')
