@@ -12,6 +12,7 @@ import { padded } from './chart.jsx'
 import { coverage, fillerTest, oneTest, power, sampling } from './playgrounds/inference.jsx'
 import { E, normalScores, pairedData, pairedVsIndependent, twoMeans, twoProps } from './playgrounds/twogroups.jsx'
 import { BEST_ADJ, FIT_Y, bandData, bands, fitByEye, multiModel, residualModel } from './playgrounds/regression.jsx'
+import { CHI_START, anovaModel, chiModel, familyRisk, tukeyModel } from './playgrounds/anova.jsx'
 
 const goal = (lessonId, taskId) => LESSONS.find(l => l.id === lessonId).tasks.find(t => t.id === taskId).goal
 const spreadState = values => ({ values, n: values.length, range: Math.max(...values) - Math.min(...values), iqr: quantile(values, 0.75) - quantile(values, 0.25), var0: variance(values, 0), var1: variance(values, 1) })
@@ -235,5 +236,45 @@ describe('break-it tasks are solvable', () => {
     const pb = multiModel(['price_usd', 'battery_wh'])
     expect(multiModel(['price_usd']).coef.price_usd).toBeGreaterThan(0)
     expect(goal('stat-multiple', 'multi-sign')({ key: pb.key, coef: pb.coef })).toBe(true)
+  })
+
+  it('ANOVA: equal means give F = 0, 14 parts carry gaps of 1 and 2, and C alone at 3 rejects', () => {
+    const at = o => anovaModel({ gapB: 1, gapC: 2, sd: 2, n: 6, ...o }).a
+    expect(at({}).stat).toBeCloseTo(1.5, 1)
+    expect(at({}).p).toBeGreaterThan(0.05)
+    const same = at({ gapB: 0, gapC: 0 })
+    expect(goal('stat-anova', 'anova-equal')({ F: same.stat })).toBe(true)
+    expect(at({ n: 13 }).p).toBeGreaterThan(0.05)
+    const fourteen = at({ n: 14 })
+    expect(fourteen.stat).toBeCloseTo(3.5, 1)
+    expect(goal('stat-anova', 'anova-n')({ gapB: 1, gapC: 2, sd: 2, reject: fourteen.p < 0.05 })).toBe(true)
+    expect(at({ gapB: 0, gapC: 2.5 }).p).toBeGreaterThan(0.05)
+    const three = at({ gapB: 0, gapC: 3 })
+    expect(three.stat).toBeCloseTo(4.5, 1)
+    expect(three.p).toBeCloseTo(0.029, 2)
+    expect(goal('stat-anova', 'anova-one')({ gapB: 0, n: 6, sd: 2, reject: three.p < 0.05 })).toBe(true)
+  })
+  it('Tukey: five groups make a 40% false-alarm risk, one pair alone, and all six pairs', () => {
+    expect(familyRisk(5)).toBeCloseTo(0.401, 3)
+    expect(familyRisk(4)).toBeLessThan(0.4)
+    expect(familyRisk(6)).toBeGreaterThan(0.5)
+    expect(familyRisk(7)).toBeCloseTo(0.659, 3)
+    expect(goal('stat-tukey', 'tukey-family')({ family: familyRisk(5) })).toBe(true)
+    const one = tukeyModel({ gaps: [1, 2, 3], sd: 2, n: 10 })
+    expect(goal('stat-tukey', 'tukey-one')({ anovaReject: one.a.p < 0.05, differ: one.differ })).toBe(true)
+    const all = tukeyModel({ gaps: [3, 6, 9], sd: 1, n: 6 })
+    expect(goal('stat-tukey', 'tukey-all')({ differ: all.differ })).toBe(true)
+  })
+  it('chi-square: the start rejects, proportional rows give 0, night can be brought in line, and small counts warn', () => {
+    const start = chiModel(CHI_START)
+    expect(start.stat).toBeCloseTo(8, 9)
+    expect(start.p < 0.05 && start.warnings.length === 0).toBe(true)
+    const same = chiModel([[88, 9, 3], [88, 9, 3]])
+    expect(goal('stat-chi-square', 'chi-zero')({ chi2: same.stat })).toBe(true)
+    const night = [[88, 9, 3], [80, 15, 5]], fixed = chiModel(night)
+    expect(goal('stat-chi-square', 'chi-night')({ table: night, reject: fixed.p < 0.05 })).toBe(true)
+    const small = chiModel([[8, 1, 1], [7, 2, 1]])
+    expect(goal('stat-chi-square', 'chi-small')({ warnings: small.warnings.length })).toBe(true)
+    expect(chiModel([[0, 0, 0], [1, 2, 3]])).toBeNull()
   })
 })

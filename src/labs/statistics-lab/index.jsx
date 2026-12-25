@@ -15,6 +15,7 @@ import { BayesPlay, CountPlay, DicePlay, DiscretePlay, FamilyPlay, NormalPlay } 
 import { CltPlay, CoveragePlay, OneTestPlay, PValuePlay, PowerPlay } from './playgrounds/inference.jsx'
 import { PairedPlay, TwoMeansPlay, TwoPropsPlay } from './playgrounds/twogroups.jsx'
 import { BandsPlay, FitLinePlay, MultiPlay, ResidualPlay } from './playgrounds/regression.jsx'
+import { AnovaPlay, ChiPlay, TukeyPlay } from './playgrounds/anova.jsx'
 import './lab.css'
 
 const Bench = lazy(() => import('./bench/Bench.jsx'))
@@ -25,6 +26,7 @@ const PLAYGROUNDS = {
   clt: CltPlay, coverage: CoveragePlay, pvalue: PValuePlay, power: PowerPlay, onetest: OneTestPlay,
   twomeans: TwoMeansPlay, paired: PairedPlay, twoprops: TwoPropsPlay,
   fitline: FitLinePlay, bands: BandsPlay, residuals: ResidualPlay, multi: MultiPlay,
+  anova: AnovaPlay, tukey: TukeyPlay, chisq: ChiPlay,
 }
 const TABS = [['learn', 'Learn & run'], ['play', 'Playground'], ['practice', 'Practice']]
 const pad = n => String(n).padStart(2, '0')

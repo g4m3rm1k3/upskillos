@@ -60,7 +60,13 @@ const SYMBOLS = [
   ['R^2, \\; R^2_{adj}', 'The share of the variation in y a model explains, and the same with a charge for each predictor.'],
   ['x_0, \\; \\hat y_0', '"x-nought": the value you predict at; ŷ₀ is the prediction there.'],
   ['h_i', 'Leverage: how far point i is out along x. Far points can tilt a line on their own.'],
-  ['k', 'In regression, the number of predictors.'],
+  ['k', 'In regression, the number of predictors. In ANOVA, the number of groups.'],
+  ['\\bar{\\bar x}', '"x-double-bar": the grand mean, the mean of every value from every group together.'],
+  ['SSB, \\; SSW', 'Sums of squares between groups (group means around the grand mean) and within groups (values around their own group\'s mean).'],
+  ['MSB, \\; MSW', 'Mean squares: SSB and SSW each divided by its degrees of freedom. F = MSB ÷ MSW.'],
+  ['q^*', 'The studentized range cutoff for Tukey\'s method: how big the biggest of several gaps gets by chance.'],
+  ['HSD', 'Tukey\'s honestly significant difference: two group means further apart than this differ.'],
+  ['O, \\; E', 'In a chi-square test, a cell\'s observed count and the count expected if H₀ were true.'],
   ['\\approx', '"About equal to": the number has been rounded.'],
 ]
 export function SymbolGuide() {

@@ -19,7 +19,7 @@ The lab lives in `src/labs/statistics-lab/`. Route: `#/lab/statistics-lab`.
   - `expect` checks on `byHand` and `atWork`: every number the text quotes is the number Python gets (`challenges.test.js`).
   - `yourTurn` (in `lessons/<module>Turns.js`, attached by lesson id in `curriculum.js`): the learner works a fresh small example by hand and types each step's answer, checked one step at a time, with a plain-words hint, the answer after two misses, the whole working and "New numbers". `YourTurn.test.jsx` deals 300 seeds per exercise and checks every answer and every working.
 - **No maths background assumed (owner, 2026-12-23).** The lab is open source, for everyone. Say each step in words before its symbol, explain a symbol the first time it is used, and keep numbers in exercises friendly (whole-number means). The "Read them in plain words" guide (`SymbolGuide` in `Study.jsx`) opens from every formula card; add any new symbol a module introduces to it.
-  - **Status:** all 9 module 1 lessons have them (2026-12-23); `challenges.test.js` requires them for module 1. Modules 2–6 are written in this shape from the start.
+  - **Status:** every lesson in modules 1–6 has them; `challenges.test.js` and `YourTurn.test.jsx` require them for every built lesson.
 - **Course order:** modules 1–6 follow the course's order. The course puts probability rules (1.14–1.19) in its module 1; here they open module 2. The course's modules 5–7 (regression) are module 5 here, and its module 8 is module 6.
 - **Python runtime:** the ML Lab's notebook worker (`src/labs/ml-lab/notebook/runtime.js`), shared, so matplotlib figures come back as images with alt text.
 
@@ -32,7 +32,7 @@ The lab lives in `src/labs/statistics-lab/`. Route: `#/lab/statistics-lab`.
 | 3 | Confidence intervals and hypothesis tests: one mean, one proportion, p-values, Type I and II errors | **Done** (2026-12-23) |
 | 4 | Two populations: difference of two means (Welch's, pooled, paired), two proportions | **Done** (2026-12-23) |
 | 5 | Regression: simple and multiple, residuals, r, R² and adjusted R², diagnostics, confidence vs prediction intervals | **Done** (2026-12-23) |
-| 6 | ANOVA, Tukey's HSD and chi-square tests: group variance, contingency tables | Planned |
+| 6 | ANOVA, Tukey's HSD and chi-square tests: group variance, contingency tables | **Done** (2026-12-25) |
 
 ## Module 1 lessons
 
@@ -94,6 +94,16 @@ The playgrounds are in `playgrounds/regression.jsx`. Every fit is the Data Bench
 | Is a line the right shape? Residuals and diagnostics | 6.2 | Five data shapes, residual plot, add x², a far point with its leverage | Done |
 | Multiple regression and adjusted R² | 7.1 | E-bike predictors: R² against adjusted R², a slope that flips sign | Done |
 
+## Module 6 lessons
+
+The playgrounds are in `playgrounds/anova.jsx`. The tests are the Data Bench's own (`anova`, `tukeyHSD`, `chiSquareIndependence`), drawn with its `Result`. New: three machines whose means you drag, with each part's distance to its machine's mean (within) and each machine's distance to the grand mean (between) drawn, and MSB against MSW as two bars; Tukey's interval for every pair of four fixtures beside a false-alarm counter (1 − 0.95^m for k groups); an editable 2 × 3 table (shift by outcome) with each row's mix drawn above the overall mix. The course numbers (8.1–8.3) follow the course's module 8 and have not been checked against the syllabus.
+
+| Lesson | Course sections | Playground | Status |
+|---|---|---|---|
+| One-way ANOVA: variance between and within groups | 8.1 | Drag machines B and C; spread and n; F as MSB over MSW; a moulding cooling-time example carried into Tukey | Done |
+| Tukey's HSD: which groups differ | 8.2 | Four fixtures' Tukey intervals; the HSD yardstick; false alarms of separate t tests for 2–10 groups | Done |
+| Chi-square tests: counts in categories | 8.3 | Editable shift × outcome table, expected counts, each cell's term, small-count warning; homogeneity across mould cavities | Done |
+
 ## Data Bench
 
 The lab's free playground (`src/labs/statistics-lab/bench/`), opened from the sidebar. It is built for a learner working through a statistics course with their own data: everything a course asks for is in one place.
@@ -113,4 +123,10 @@ A learning path, "Statistics with real data" (`src/paths/catalog/statistics-with
 
 Start a session by reading this file, then `src/labs/statistics-lab/curriculum.js`. Update the status columns before stopping.
 
-**Next: module 6, ANOVA and chi-square.** One-way ANOVA (variance between and within groups), Tukey's HSD, chi-square tests of independence and homogeneity (the course's module 8). Follow module 5's files: `lessons/<name>.js`, `lessons/<name>Turns.js`, `playgrounds/<name>.jsx` registered in `PLAYGROUNDS`, and the module's `lessons` in `curriculum.js` (it is still a `planned` list). Reuse before building: the Bench's `anova`, `tukeyHSD`, `chiSquareIndependence` and `chiSquareGOF` (`bench/inference.js`) and the tomato-beds and commuter-survey data sets (`bench/datasets.js`). `playgrounds.test.js` checks every task is solvable: add module 6's there. Add new symbols to `SYMBOLS` in `Study.jsx`. Fit each picture's axes to its data (module 5's bands do). Check the module in a browser in both themes; `.cache/stats-m5/check.cjs` is a Playwright pass to copy (it needs a dev server on port 5191). Work out every number a lesson quotes with the lab's own JavaScript first (`.cache/stats-m5/nums.mjs` shows how), then let `challenges.test.js` confirm it in Pyodide.
+**All six modules are built** (2026-12-25). Next, in order of use to a learner on the course:
+
+1. Check the `course` section numbers of modules 3–6 against the real syllabus once it is known, and correct them in `lessons/*.js`.
+2. A module 7, "Checking assumptions and when they fail": normal Q–Q plots and the Shapiro–Wilk test, the nonparametric tests (sign, Wilcoxon signed-rank, Mann–Whitney, Kruskal–Wallis) as the fallback for modules 3, 4 and 6, and the bootstrap. Add each test to the Bench first (`bench/inference.js`, checked in `bench/bench.test.js`), then build the lessons in the same files-per-module shape.
+3. Two-way ANOVA and logistic regression, the two tools an ML learner meets next.
+
+Work out every number a lesson quotes with scipy first, then let `challenges.test.js` confirm it in Pyodide. A browser pass over the module's three tabs in both themes is a short Playwright script: open the module's `summary` in the sidebar, click each lesson, then each tab. Labels in the pictures take `--ink` unless a class gives them a colour (`:where(svg text.st-tag)` in `lab.css`).

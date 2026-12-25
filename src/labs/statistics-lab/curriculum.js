@@ -10,6 +10,8 @@ import { twoGroupsLessons as twoGroupsOnly } from './lessons/twogroups.js'
 import { twoGroupsTurns } from './lessons/twogroupsTurns.js'
 import { regressionLessons as regressionOnly } from './lessons/regression.js'
 import { regressionTurns } from './lessons/regressionTurns.js'
+import { anovaLessons as anovaOnly } from './lessons/anova.js'
+import { anovaTurns } from './lessons/anovaTurns.js'
 
 // Each lesson's "Your turn, by hand" exercise lives beside it, keyed by lesson id.
 const withTurns = (lessons, turns) => lessons.map(l => (turns[l.id] ? { ...l, yourTurn: turns[l.id] } : l))
@@ -18,6 +20,7 @@ const probabilityLessons = withTurns(probabilityOnly, probabilityTurns)
 const inferenceLessons = withTurns(inferenceOnly, inferenceTurns)
 const twoGroupsLessons = withTurns(twoGroupsOnly, twoGroupsTurns)
 const regressionLessons = withTurns(regressionOnly, regressionTurns)
+const anovaLessons = withTurns(anovaOnly, anovaTurns)
 
 export const MODULES = [
   { name: 'Describing data', short: 'Describe', hue: 'var(--app-chart-teal)', lessons: describeLessons },
@@ -25,7 +28,7 @@ export const MODULES = [
   { name: 'Confidence intervals and tests', short: 'Inference', hue: 'var(--app-chart-purple)', lessons: inferenceLessons },
   { name: 'Two populations', short: 'Two groups', hue: 'var(--app-chart-orange)', lessons: twoGroupsLessons },
   { name: 'Regression', short: 'Regression', hue: 'var(--app-chart-green)', lessons: regressionLessons },
-  { name: 'ANOVA and chi-square', short: 'ANOVA', hue: 'var(--app-chart-red)', planned: ['One-way ANOVA: variance between and within groups', 'Tukey\'s HSD: which groups differ', 'Chi-square tests of independence and homogeneity'] },
+  { name: 'ANOVA and chi-square', short: 'ANOVA', hue: 'var(--app-chart-red)', lessons: anovaLessons },
 ]
 
 export const LESSONS = MODULES.flatMap(m => (m.lessons ?? []).map(lesson => ({ ...lesson, hue: m.hue })))
