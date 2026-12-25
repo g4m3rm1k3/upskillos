@@ -29,6 +29,8 @@ function fetchUser(id) {
 }
 ```
 
+**What this shows:**
+
 ```text
 async/await MECHANICS:
   'async' keyword: makes the function return a Promise.
@@ -96,6 +98,20 @@ const [ordersErr, orders] = await tryAsync(fetchOrders(userId))
 const safeOrders = ordersErr ? [] : orders
 ```
 
+```check
+What does an `async` function return when you call it?
+- [x] A Promise, always, even if its body returns a plain value :: `return 5` inside it means "the promise fulfils with 5".
+- [ ] The value of its `return` statement :: The caller gets a promise; `await` unwraps it.
+- [ ] `undefined` until it finishes :: The promise is returned immediately.
+```
+
+```check
+`try { await fetchUser() } catch (e) { ... }`: does the `catch` see a rejection from `fetchUser`?
+- [ ] No, `try/catch` only catches synchronous errors :: With `await`, a rejection is thrown at that line.
+- [x] Yes: `await` turns the rejection into a thrown error at that line :: That's why async/await lets you use ordinary try/catch.
+- [ ] Only if `fetchUser` is also `async` :: Any rejected promise works.
+```
+
 ## The sequential-when-parallel bug
 
 The most common async/await mistake: accidentally running things sequentially that could run in parallel.
@@ -121,6 +137,8 @@ async function loadDashboardFast(userId) {
   return { user, orders, inventory }
 }
 ```
+
+**What this shows:**
 
 ```text
 WHEN TO AWAIT SEQUENTIALLY:
@@ -174,7 +192,8 @@ async function processOrdersInSequence(orderIds) {
 ```
 
 ```javascript
-// CONTROLLED CONCURRENCY: limit to N concurrent operations
+// CONTROLLED CONCURRENCY, in batches: at most N at once, but each batch waits for its
+// slowest item. The semaphore in the next level keeps N running at all times.
 async function processWithConcurrencyLimit(items, processItem, limit = 5) {
   const results = []
   for (let i = 0; i < items.length; i += limit) {
@@ -186,7 +205,7 @@ async function processWithConcurrencyLimit(items, processItem, limit = 5) {
 }
 
 // Usage: process up to 5 orders at a time (avoid overwhelming the database)
-const results = await processWithConcurrencyLimit(1000Orders, processOrder, 5)
+const results = await processWithConcurrencyLimit(thousandOrders, processOrder, 5)
 ```
 
 ## Async iterators and generators
@@ -226,47 +245,119 @@ async function collectAllItems(url) {
 
 ## Challenge: parallel_data_loader
 
-Implement a data loader that respects data dependencies and maximises parallelism.
+Load an order page with as much in parallel as the data allows:
 
-```challenge
+- `order`: `fetcher('/orders/' + orderId)`, no dependencies;
+- `shipping`: `fetcher('/shipping/' + orderId)`, no dependencies;
+- `catalog`: `fetcher('/catalog')`, no dependencies;
+- `user`: `fetcher('/users/' + order.userId)`, needs the order first.
+
+Return `{ order, user, shipping, catalog }`; a failure in any load rejects. The tests' fetcher records when each call starts and ends. Shipping is slow (60 ms, the others 20 ms): the three independent loads must all **start before any of them finishes**, and the user must be requested as soon as the order arrives, without waiting for shipping.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Start the three independent loads without awaiting each one: `const orderP = fetcher(...)`, and so on.
+---
+You only need the order before the user: `const order = await orderP`, then start the user fetch.
+---
+Wait for the rest together at the end: `const [user, shipping, catalog] = await Promise.all([fetcher('/users/' + order.userId), shippingP, catalogP])`.
+```
+
+```challenge javascript
 async function loadOrderPage(orderId, fetcher) {
-  // fetcher: async function(url) → data
-  //
-  // Required loads and their dependencies:
-  //   order:    fetcher('/orders/' + orderId)            — no deps
-  //   user:     fetcher('/users/' + order.userId)        — needs order first
-  //   shipping: fetcher('/shipping/' + orderId)          — no deps
-  //   catalog:  fetcher('/catalog')                      — no deps
-  //
-  // Load as much in parallel as possible:
-  //   First parallel group: order + shipping + catalog (all independent)
-  //   Second parallel group: user (needs order.userId)
-  //
-  // Return: { order, user, shipping, catalog }
-  // Any single failure should propagate (do not catch — let it throw)
+  const order = await fetcher('/orders/' + orderId)
+  const user = await fetcher('/users/' + order.userId)
+  const shipping = await fetcher('/shipping/' + orderId)
+  const catalog = await fetcher('/catalog')
+  return { order, user, shipping, catalog }
 }
 ```
 
 ```test
-const callOrder = []
-const fetcher = async (url) => {
-  callOrder.push(url)
-  if (url.includes('/orders/o1')) return { id: 'o1', userId: 'u1' }
-  if (url.includes('/users/u1'))  return { id: 'u1', name: 'Alice' }
-  if (url.includes('/shipping'))  return { status: 'shipped' }
-  if (url.includes('/catalog'))   return { items: [] }
-  throw new Error('Unknown URL: ' + url)
+const events = []; const replies = { '/orders/o1': { id: 'o1', userId: 'u1' }, '/users/u1': { name: 'Alice' }, '/shipping/o1': { status: 'shipped' }, '/catalog': { items: [] }, '/shipping/o2': { status: 'packed' } }
+const fetcher = async (url) => { events.push('start ' + url); await new Promise((r) => setTimeout(r, url.startsWith('/shipping') ? 60 : 20)); events.push('end ' + url); if (!(url in replies)) throw new Error('unknown ' + url); return replies[url] }
+const data = await loadOrderPage('o1', fetcher)
+const at = (name) => events.findIndex((e) => e === name)
+assert data.order.id === 'o1' && data.user.name === 'Alice' && data.shipping.status === 'shipped' && data.catalog.items.length === 0
+const firstEnd = events.findIndex((e) => e.startsWith('end'))
+assert firstEnd === 3 && events.slice(0, 3).every((e) => e.startsWith('start')) && at('start /users/u1') > 2
+assert at('start /users/u1') > at('end /orders/o1') && at('start /users/u1') < at('end /shipping/o1')
+let failed = null; try { await loadOrderPage('o2', fetcher) } catch (e) { failed = e }
+assert failed instanceof Error
+```
+
+```solution
+async function loadOrderPage(orderId, fetcher) {
+  const orderP = fetcher('/orders/' + orderId)
+  const shippingP = fetcher('/shipping/' + orderId)
+  const catalogP = fetcher('/catalog')
+  const order = await orderP
+  const [user, shipping, catalog] = await Promise.all([
+    fetcher('/users/' + order.userId),
+    shippingP,
+    catalogP,
+  ])
+  return { order, user, shipping, catalog }
+}
+```
+
+## Challenge: async_in_loops
+
+`items.forEach(async (item) => { await save(item) })` is a classic bug: `forEach` doesn't wait for the async callbacks, so the function moves on (and returns) before any save has finished.
+
+Write the two loops you actually want:
+
+- `inSequence(items, fn)`: calls `fn(item)` for one item at a time, waiting for each to finish before starting the next; resolves with the results in order.
+- `allAtOnce(items, fn)`: starts every call immediately and resolves with the results in order once all are done.
+
+The tests' `fn` takes 10 ms and counts how many calls are running at once.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`inSequence`: a `for...of` loop with `results.push(await fn(item))`; `for...of` (unlike `forEach`) waits at each `await`.
+---
+`allAtOnce`: `items.map(fn)` starts every call and gives an array of promises.
+---
+`Promise.all(...)` of that array keeps the input order, whatever order they finish in.
+```
+
+```challenge javascript
+async function inSequence(items, fn) {
+  const results = []
+  items.forEach(async (item) => {
+    results.push(await fn(item))
+  })
+  return results
 }
 
-const data = await loadOrderPage('o1', fetcher)
-assert data.order.id === 'o1'
-assert data.user.name === 'Alice'
-assert data.shipping.status === 'shipped'
-assert data.catalog.items.length === 0
+async function allAtOnce(items, fn) {
+  const results = []
+  for (const item of items) results.push(await fn(item))
+  return results
+}
+```
 
-// Verify shipping and catalog were fetched BEFORE user
-// (they have no dependencies, so they should start with order)
-const shippingIdx = callOrder.indexOf('/shipping/o1')
-const userIdx     = callOrder.findIndex(u => u.includes('/users/'))
-assert shippingIdx < userIdx   // shipping started before user was fetched
+```test
+let running = 0; let peak = 0
+const work = async (n) => { running++; peak = Math.max(peak, running); await new Promise((r) => setTimeout(r, 10 + (n % 3))); running--; return n * 10 }
+const sequential = await inSequence([1, 2, 3, 4], work)
+assert sequential.join() === '10,20,30,40'
+assert peak === 1
+peak = 0; const parallel = await allAtOnce([5, 4, 3, 2, 1], work)
+assert parallel.join() === '50,40,30,20,10' && peak === 5
+assert (await inSequence([], work)).length === 0 && (await allAtOnce([], work)).length === 0
+```
+
+```solution
+async function inSequence(items, fn) {
+  const results = []
+  for (const item of items) results.push(await fn(item))
+  return results
+}
+
+async function allAtOnce(items, fn) {
+  return Promise.all(items.map(fn))
+}
 ```

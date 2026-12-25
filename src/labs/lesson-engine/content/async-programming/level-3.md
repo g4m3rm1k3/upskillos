@@ -57,6 +57,8 @@ const data = await withRetry(
 )
 ```
 
+**What this shows:**
+
 ```text
 EXPONENTIAL BACKOFF:
   Attempt 1: fails → wait ~200ms
@@ -130,10 +132,13 @@ async function queryUserBatch(userIds) {
 // The rest wait in the queue
 ```
 
+**What this shows:**
+
 ```text
 SEMAPHORE USE CASES:
   → Database connection pools (don't exceed 10 concurrent connections)
-  → API rate limiting (don't exceed 100 requests/minute to a third-party API)
+  → Third-party API limits on requests in flight (at most 5 at a time). A semaphore caps
+    how many run at once, not how many per minute: a rate limit needs a timer as well
   → File system operations (don't open too many files simultaneously)
   → Memory control (don't load too many large objects simultaneously)
 
@@ -145,6 +150,20 @@ WITH SEMAPHORE(10):
   10 queries run, 990 wait
   As each of the 10 completes, one from the queue starts
   The database never sees more than 10 simultaneous queries
+```
+
+```check
+Why does retry with backoff wait 100, 200, 400 ms instead of retrying immediately?
+- [x] A struggling server needs time to recover; instant retries add load just when it's weakest :: Growing waits give it room; jitter stops every client retrying at the same moment.
+- [ ] Timers are required by the Promise API :: Nothing requires a wait; it's a choice for the server's sake.
+- [ ] Because the first error is always permanent :: Retries are for temporary errors.
+```
+
+```check
+A semaphore of size 3 runs 10 tasks. At most how many run at the same moment?
+- [ ] 10 :: That's `Promise.all` with no limit.
+- [x] 3 :: The rest wait in a queue and start as running tasks finish.
+- [ ] 1 :: That's a semaphore (or mutex) of size 1.
 ```
 
 ## Cancellation with AbortController
@@ -255,6 +274,8 @@ paymentQueue.enqueue(payment3)   // waits for payment2
 // Processing order: payment1 → payment2 → payment3 (guaranteed)
 ```
 
+**What this shows:**
+
 ```text
 WORK QUEUE VS Promise.all:
   Promise.all:  all start simultaneously, complete in any order
@@ -278,6 +299,14 @@ WORK QUEUE USE CASES:
 
 Implement retry with exponential backoff and a semaphore for concurrency control.
 
+```hint
+`withRetry`: a `for` loop over attempts; `return await asyncFn()` inside `try` returns on the first success.
+---
+In `catch`, remember the error; if attempts remain, wait `baseDelayMs * 2 ** (attempt - 1)` ms. After the loop, throw the last error.
+---
+Semaphore: keep `active` and a queue of waiting starters. `run(fn)` returns a promise; start the task when `active < maxConcurrent`, otherwise queue it; when a task finishes, `active--` and start the next queued one.
+```
+
 ```challenge
 async function withRetry(asyncFn, { maxAttempts = 3, baseDelayMs = 50 } = {}) {
   // asyncFn: async function to call
@@ -293,37 +322,124 @@ function createSemaphore(maxConcurrent) {
 ```
 
 ```test
-// withRetry: succeeds on 3rd attempt
-let attempts = 0
-const result = await withRetry(async () => {
-  attempts++
-  if (attempts < 3) throw new Error('transient')
-  return 'success'
-}, { maxAttempts: 3, baseDelayMs: 10 })
-assert result === 'success'
-assert attempts === 3
+let attempts = 0; const t0 = Date.now()
+const result = await withRetry(async () => { attempts++; if (attempts < 3) throw new Error('transient'); return 'success' }, { maxAttempts: 3, baseDelayMs: 20 })
+assert result === 'success' && attempts === 3 && Date.now() - t0 >= 55
+attempts = 0; let lastError = null; try { await withRetry(async () => { attempts++; throw new Error('always fails ' + attempts) }, { maxAttempts: 2, baseDelayMs: 5 }) } catch (e) { lastError = e }
+assert lastError?.message === 'always fails 2' && attempts === 2
+const sem = createSemaphore(2); let running = 0; let peak = 0
+const tasks = Array.from({ length: 5 }, (_, i) => sem.run(async () => { running++; peak = Math.max(peak, running); await new Promise((r) => setTimeout(r, 15)); running--; return i * 2 }))
+const values = await Promise.all(tasks)
+assert peak === 2 && values.join() === '0,2,4,6,8'
+const one = createSemaphore(1); let oneError = null; try { await one.run(async () => { throw new Error('task failed') }) } catch (e) { oneError = e }
+assert oneError?.message === 'task failed' && (await Promise.race([one.run(async () => 'still works'), new Promise((r) => setTimeout(() => r('stuck: the failed task never gave its slot back'), 300))])) === 'still works'
+```
 
-// withRetry: throws after maxAttempts
-attempts = 0
-let threw = false
-try {
-  await withRetry(async () => { attempts++; throw new Error('always fails') }, { maxAttempts: 2, baseDelayMs: 10 })
-} catch (e) {
-  threw = true
-  assert e.message === 'always fails'
+```solution
+async function withRetry(asyncFn, { maxAttempts = 3, baseDelayMs = 50 } = {}) {
+  let lastError
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await asyncFn()
+    } catch (error) {
+      lastError = error
+      if (attempt < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, baseDelayMs * 2 ** (attempt - 1)))
+      }
+    }
+  }
+  throw lastError
 }
-assert threw && attempts === 2
 
-// semaphore: limits concurrency
-const sem = createSemaphore(2)
-const running = []
-let maxConcurrent = 0
-const tasks = Array.from({ length: 5 }, (_, i) => sem.run(async () => {
-  running.push(i)
-  maxConcurrent = Math.max(maxConcurrent, running.length)
-  await new Promise(r => setTimeout(r, 20))
-  running.splice(running.indexOf(i), 1)
-}))
-await Promise.all(tasks)
-assert maxConcurrent <= 2
+function createSemaphore(maxConcurrent) {
+  let active = 0
+  const waiting = []
+  const next = () => {
+    if (active >= maxConcurrent || waiting.length === 0) return
+    active++
+    const { fn, resolve, reject } = waiting.shift()
+    Promise.resolve()
+      .then(fn)
+      .then(resolve, reject)
+      .finally(() => {
+        active--
+        next()
+      })
+  }
+  return {
+    run(fn) {
+      return new Promise((resolve, reject) => {
+        waiting.push({ fn, resolve, reject })
+        next()
+      })
+    },
+  }
+}
+```
+
+
+## Challenge: abortable_sleep
+
+Cancellation in JavaScript goes through an `AbortSignal`. Write `sleep(ms, signal)`:
+
+- it resolves after `ms` milliseconds;
+- if `signal` is already aborted, it rejects at once;
+- if `signal` aborts while waiting, it rejects then and **clears its timer**;
+- the rejection is an `Error` whose `name` is `'AbortError'`;
+- `signal` is optional.
+
+Remove your abort listener when the sleep finishes normally, so a long-lived signal doesn't collect listeners.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Inside `new Promise((resolve, reject) => { ... })`: check `signal?.aborted` first and reject straight away.
+---
+Otherwise `const timer = setTimeout(done, ms)` and `signal?.addEventListener('abort', onAbort)`.
+---
+`onAbort` clears the timer and rejects; `done` removes the listener and resolves. Build the error with `new Error('aborted')` and set `error.name = 'AbortError'`.
+```
+
+```challenge javascript
+function sleep(ms, signal) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+```
+
+```test
+const t0 = Date.now(); await sleep(20)
+assert Date.now() - t0 >= 15
+const early = new AbortController(); early.abort(); let first = null; try { await sleep(1000, early.signal) } catch (e) { first = e }
+assert first?.name === 'AbortError'
+let cleared = 0; const realClear = globalThis.clearTimeout; const mid = new AbortController(); setTimeout(() => mid.abort(), 10); const t1 = Date.now(); let second = null; globalThis.clearTimeout = (id) => { cleared++; return realClear(id) }; try { await sleep(1000, mid.signal) } catch (e) { second = e } finally { globalThis.clearTimeout = realClear }
+assert second?.name === 'AbortError'
+assert Date.now() - t1 < 900
+assert cleared === 1
+const kept = new AbortController(); let removed = 0; const realRemove = kept.signal.removeEventListener.bind(kept.signal); kept.signal.removeEventListener = (...args) => { removed++; return realRemove(...args) }; await sleep(5, kept.signal)
+assert removed === 1
+```
+
+```solution
+function sleep(ms, signal) {
+  return new Promise((resolve, reject) => {
+    const abortError = () => {
+      const error = new Error('aborted')
+      error.name = 'AbortError'
+      return error
+    }
+    if (signal?.aborted) {
+      reject(abortError())
+      return
+    }
+    const onAbort = () => {
+      clearTimeout(timer)
+      reject(abortError())
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+    signal?.addEventListener('abort', onAbort)
+  })
+}
 ```

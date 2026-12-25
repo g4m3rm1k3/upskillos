@@ -83,9 +83,11 @@ Promise.resolve('data')
   })
 ```
 
+**What this shows:**
+
 ```text
 ERROR PROPAGATION RULES:
-  → An unhandled rejection in .then() creates a rejected Promise
+  → A throw inside a .then() handler makes the Promise it returns reject
   → Rejected Promises SKIP .then() handlers
   → .catch() handles the nearest upstream rejection
   → .catch() that returns a value creates a new FULFILLED Promise
@@ -100,6 +102,20 @@ ERROR PROPAGATION RULES:
 ```
 
 **CS lens:** Promise chaining is **monadic composition** — each `.then()` transforms the value inside the Promise and produces a new Promise containing the transformed value. This is the same structure as the `Maybe` monad you saw in functional programming: `.then()` on a rejected Promise does nothing (like `Maybe.map()` on Nothing), and `.catch()` recovers from rejection (like `Maybe.getOrElse()`). The Promise monad is the JavaScript runtime's native implementation of this abstract algebra applied to asynchronous values.
+
+```check
+A `.then` callback throws. What happens to the chain?
+- [x] The promise it returns rejects, later `.then`s are skipped, and the next `.catch` receives the error :: A throw inside a callback becomes a rejection.
+- [ ] The program crashes immediately :: It becomes a rejection; only an unhandled one is reported.
+- [ ] The error is ignored and the next `.then` runs :: Fulfilment handlers are skipped until a `.catch`.
+```
+
+```check
+Inside `new Promise((resolve, reject) => { ... })` you call `resolve(1)` and then `reject(new Error('x'))`. What is the promise's final state?
+- [ ] Rejected with x :: Once settled, a promise never changes state.
+- [x] Fulfilled with 1: the first settle wins and later calls are ignored :: Pending → fulfilled or rejected, exactly once.
+- [ ] It throws :: Extra calls are silently ignored.
+```
 
 ## The four combinators
 
@@ -144,6 +160,8 @@ const fastResult = await Promise.any([
 ])
 // First CDN to succeed wins. If all fail: AggregateError with all rejection reasons.
 ```
+
+**What this shows:**
 
 ```text
 COMBINATOR CHEAT SHEET:
@@ -193,6 +211,14 @@ const user = await withTimeout(fetchUser(id), 5000)
 
 Implement a data loading function that uses the right combinator for each requirement.
 
+```hint
+Start all three at once: `Promise.allSettled([profile, orders, inventory])`, or start them and await separately.
+---
+The profile is required: if its result is `'rejected'`, `throw` its `reason`.
+---
+For orders and inventory: a fulfilled result gives its `value`, a rejected one gives `null` and pushes `reason.message` into `errors`.
+```
+
 ```challenge
 async function loadDashboard(userId, fetchFn) {
   // fetchFn: async function that takes a URL and returns data (or throws)
@@ -214,13 +240,13 @@ async function loadDashboard(userId, fetchFn) {
 // All three load successfully, in parallel
 const successFetch = async (url) => ({ url, data: 'ok' })
 const result = await loadDashboard('u1', successFetch)
-assert result.profile.url.includes('u1') && result.orders.data === 'ok' && result.errors.length === 0
+assert result.profile.url === '/api/users/u1' && result.orders.data === 'ok' && result.inventory.url === '/api/inventory' && result.errors.length === 0
 
 // Profile failure: required, must throw
 let threw = false
 let message = ''
 const failProfile = async (url) => {
-  if (url.includes('/users/')) throw new Error('user not found')
+  if (url.startsWith('/api/users/')) throw new Error('user not found')
   return { url, data: 'ok' }
 }
 try { await loadDashboard('u1', failProfile) } catch(e) { threw = true; message = e.message }
@@ -228,10 +254,92 @@ assert threw && message === 'user not found'
 
 // Optional failures: return partial results, don't throw
 const failOrders = async (url) => {
-  if (url.includes('/orders')) throw new Error('orders unavailable')
+  if (url.startsWith('/api/orders')) throw new Error('orders unavailable')
   return { url, data: 'ok' }
 }
 const partial = await loadDashboard('u1', failOrders)
 assert partial.profile.data === 'ok' && partial.orders === null && partial.inventory.data === 'ok'
-assert partial.errors.length === 1 && partial.errors[0].includes('orders unavailable')
+assert partial.errors.length === 1 && partial.errors[0] === 'orders unavailable'
+```
+
+```solution
+async function loadDashboard(userId, fetchFn) {
+  const [profile, orders, inventory] = await Promise.allSettled([
+    fetchFn('/api/users/' + userId),
+    fetchFn('/api/orders?user=' + userId),
+    fetchFn('/api/inventory'),
+  ])
+  if (profile.status === 'rejected') throw profile.reason
+  const errors = []
+  const optional = (result) => {
+    if (result.status === 'fulfilled') return result.value
+    errors.push(result.reason.message)
+    return null
+  }
+  return { profile: profile.value, orders: optional(orders), inventory: optional(inventory), errors }
+}
+```
+
+
+## Challenge: timeout_and_settle
+
+Write two of the building blocks from this lesson yourself:
+
+- `withTimeout(promise, ms)` resolves or rejects like `promise`, unless `ms` milliseconds pass first; then it rejects with an `Error` whose `name` is `'TimeoutError'` and whose message contains `ms`. Clear the timer when the promise settles first.
+- `allSettled(promises)` behaves like `Promise.allSettled`, without using it: it resolves (never rejects) with `{ status: 'fulfilled', value }` or `{ status: 'rejected', reason }` for each promise, in the input order, once all have settled.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`withTimeout`: `Promise.race([promise, timeoutPromise])`, then `.finally(() => clearTimeout(timer))`.
+---
+Make the timeout error with `const error = new Error(`timed out after ${ms} ms`); error.name = 'TimeoutError'`.
+---
+`allSettled`: map every promise through `.then((value) => ({ status: 'fulfilled', value }), (reason) => ({ status: 'rejected', reason }))`, then `Promise.all` of those (they can't reject).
+```
+
+```challenge javascript
+function withTimeout(promise, ms) {
+  return promise
+}
+
+function allSettled(promises) {
+  return Promise.all(promises)
+}
+```
+
+```test
+const later = (value, ms) => new Promise((resolve) => setTimeout(() => resolve(value), ms))
+assert (await withTimeout(later('fast', 5), 100)) === 'fast'
+let timeout = null; try { await withTimeout(later('slow', 100), 10) } catch (e) { timeout = e }
+assert timeout?.name === 'TimeoutError' && /10/.test(timeout.message)
+let passedThrough = null; try { await withTimeout(Promise.reject(new Error('boom')), 50) } catch (e) { passedThrough = e }
+assert passedThrough?.message === 'boom'
+const settled = await allSettled([later(1, 10), Promise.reject(new Error('no')), Promise.resolve(3)])
+assert settled.map((r) => r.status).join() === 'fulfilled,rejected,fulfilled' && settled[0].value === 1 && settled[1].reason.message === 'no' && settled[2].value === 3
+```
+
+```solution
+function withTimeout(promise, ms) {
+  let timer
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const error = new Error(`timed out after ${ms} ms`)
+      error.name = 'TimeoutError'
+      reject(error)
+    }, ms)
+  })
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
+}
+
+function allSettled(promises) {
+  return Promise.all(
+    promises.map((p) =>
+      Promise.resolve(p).then(
+        (value) => ({ status: 'fulfilled', value }),
+        (reason) => ({ status: 'rejected', reason }),
+      ),
+    ),
+  )
+}
 ```
