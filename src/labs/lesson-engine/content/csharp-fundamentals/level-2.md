@@ -141,6 +141,20 @@ class Program
 
 **SE lens:** Both methods mutate their argument directly instead of returning a new, sorted array. This is efficient — no second array is ever allocated — but it means calling `Array.Sort(nums)` and then continuing to use an *earlier* reference to the original order is a real bug: there is no earlier order left to read, because `nums` was changed in place.
 
+```check
+`int[] slots = new int[3];` What does `slots[1]` hold before you assign anything?
+- [x] `0`: new arrays are filled with the default value of their element type :: `false` for bool, `null` for strings and objects.
+- [ ] Whatever was in memory before :: That's C and C++; C# always clears new arrays.
+- [ ] Reading it throws :: It's a valid index with a default value.
+```
+
+```check
+What does `Array.Sort(numbers)` return?
+- [ ] A new sorted array :: It returns nothing.
+- [x] Nothing (`void`): it sorts the array you pass, in place :: Copy the array first if you need the original order too.
+- [ ] The number of swaps it made :: It doesn't report that.
+```
+
 ## Two-Dimensional Arrays
 
 ```csharp
@@ -177,10 +191,23 @@ class Program
 
 ## Challenge: sum_array
 
-Write a `static int SumArray(int[] numbers)` method that returns the sum of every element in `numbers`. An empty array should return `0`.
+Write `static long SumArray(int[] numbers)`: the sum of every element; an empty array gives 0.
+
+- The return type is `long`, and the total must be a `long` too: two `int.MaxValue` elements add up to 4,294,967,294, which an `int` can't hold.
+- `null` isn't an empty array, it's a bug in the caller: throw `ArgumentNullException`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`if (numbers == null) throw new ArgumentNullException(nameof(numbers));`.
+---
+`long total = 0;` then `foreach (int n in numbers) total += n;`.
+---
+An `int` total would wrap around to a negative number without any error.
+```
 
 ```challenge
-static int SumArray(int[] numbers)
+static long SumArray(int[] numbers)
 {
     // TODO
     throw new NotImplementedException();
@@ -188,9 +215,137 @@ static int SumArray(int[] numbers)
 ```
 
 ```test
-assert SumArray(new int[] { 1, 2, 3, 4 }) == 10
-assert SumArray(new int[] { 5 }) == 5
-assert SumArray(new int[] { }) == 0
-assert SumArray(new int[] { -3, 3 }) == 0
-assert SumArray(new int[] { 10, -20, 30 }) == 20
+bool Throws<T>(Action action) where T : Exception { try { action(); return false; } catch (T) { return true; } }
+assert SumArray(new int[] { 1, 2, 3, 4 }) == 10 && SumArray(new int[] { 5 }) == 5 && SumArray(new int[] { }) == 0
+assert SumArray(new int[] { -3, 3 }) == 0 && SumArray(new int[] { 10, -20, 30 }) == 20
+assert SumArray(new int[] { int.MaxValue, int.MaxValue }) == 4294967294L
+assert SumArray(new int[] { int.MinValue, -1 }) == -2147483649L
+assert Throws<ArgumentNullException>(() => SumArray(null))
+```
+
+```solution
+static long SumArray(int[] numbers)
+{
+    if (numbers == null) throw new ArgumentNullException(nameof(numbers));
+    long total = 0;
+    foreach (int n in numbers) total += n;
+    return total;
+}
+```
+
+## Challenge: rotate_array
+
+Write `static int[] RotateRight(int[] values, int k)`: a **new** array with every element moved `k` places to the right, wrapping around the end. `RotateRight({1, 2, 3, 4, 5}, 2)` is `{4, 5, 1, 2, 3}`.
+
+- `k` can be larger than the length (rotating 5 elements by 7 is the same as by 2) and negative (rotate left).
+- The original array must not change, and an empty array gives an empty array.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Normalise first: `int shift = ((k % n) + n) % n;`. In C#, `%` keeps the sign of the left side, so `-1 % 5` is `-1`; adding `n` fixes that.
+---
+Element `i` moves to `(i + shift) % n`: `result[(i + shift) % n] = values[i];`.
+---
+Create `new int[n]` for the result, so the input is never written to.
+```
+
+```challenge
+static int[] RotateRight(int[] values, int k)
+{
+    // TODO
+    throw new NotImplementedException();
+}
+```
+
+```test
+int[] source = { 1, 2, 3, 4, 5 };
+assert RotateRight(source, 2).SequenceEqual(new[] { 4, 5, 1, 2, 3 }) && source.SequenceEqual(new[] { 1, 2, 3, 4, 5 })
+assert RotateRight(source, 7).SequenceEqual(new[] { 4, 5, 1, 2, 3 }) && RotateRight(source, 5).SequenceEqual(source)
+assert RotateRight(source, -1).SequenceEqual(new[] { 2, 3, 4, 5, 1 }) && RotateRight(source, -6).SequenceEqual(new[] { 2, 3, 4, 5, 1 })
+assert RotateRight(new int[0], 3).Length == 0 && RotateRight(new[] { 9 }, 4).SequenceEqual(new[] { 9 })
+assert !ReferenceEquals(RotateRight(source, 0), source) && RotateRight(source, 0).SequenceEqual(source)
+```
+
+```solution
+static int[] RotateRight(int[] values, int k)
+{
+    int n = values.Length;
+    int[] result = new int[n];
+    if (n == 0) return result;
+    int shift = ((k % n) + n) % n;
+    for (int i = 0; i < n; i++)
+    {
+        result[(i + shift) % n] = values[i];
+    }
+    return result;
+}
+```
+
+## Challenge: grid_tools
+
+Work with a rectangular 2D array, `int[,]`. Write:
+
+- `static int[] RowSums(int[,] grid)`: one sum per row.
+- `static int[,] Transpose(int[,] grid)`: a new grid where rows become columns: a 2×3 grid becomes 3×2, and `result[c, r] == grid[r, c]`.
+
+`grid.GetLength(0)` is the number of rows and `grid.GetLength(1)` the number of columns. (`grid.Length` is the total number of cells, which is rarely what you want.)
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Two nested loops: rows outside, columns inside.
+---
+For the transpose, create `new int[cols, rows]`, swapping the dimensions.
+---
+Then `result[c, r] = grid[r, c];` inside both loops.
+```
+
+```challenge
+static int[] RowSums(int[,] grid)
+{
+    // TODO
+    throw new NotImplementedException();
+}
+
+static int[,] Transpose(int[,] grid)
+{
+    // TODO
+    throw new NotImplementedException();
+}
+```
+
+```test
+int[,] grid = { { 1, 2, 3 }, { 4, 5, 6 } };
+assert RowSums(grid).SequenceEqual(new[] { 6, 15 }) && RowSums(new int[,] { { -1, 1 } }).SequenceEqual(new[] { 0 })
+int[,] t = Transpose(grid);
+assert t.GetLength(0) == 3 && t.GetLength(1) == 2
+assert t[0, 0] == 1 && t[0, 1] == 4 && t[2, 0] == 3 && t[2, 1] == 6 && grid[0, 2] == 3
+assert RowSums(Transpose(grid)).SequenceEqual(new[] { 5, 7, 9 }) && RowSums(new int[0, 0]).Length == 0
+```
+
+```solution
+static int[] RowSums(int[,] grid)
+{
+    int rows = grid.GetLength(0);
+    int cols = grid.GetLength(1);
+    int[] sums = new int[rows];
+    for (int r = 0; r < rows; r++)
+    {
+        for (int c = 0; c < cols; c++) sums[r] += grid[r, c];
+    }
+    return sums;
+}
+
+static int[,] Transpose(int[,] grid)
+{
+    int rows = grid.GetLength(0);
+    int cols = grid.GetLength(1);
+    int[,] result = new int[cols, rows];
+    for (int r = 0; r < rows; r++)
+    {
+        for (int c = 0; c < cols; c++) result[c, r] = grid[r, c];
+    }
+    return result;
+}
 ```
