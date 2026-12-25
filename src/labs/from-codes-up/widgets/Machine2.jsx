@@ -8,7 +8,7 @@ import { PROGRAMS2 } from '../flows5.js'
 
 const NO_ARG = ['HALT', 'PUSH', 'POP', 'RET']
 const b12 = w => w.toString(2).padStart(12, '0')
-const asText = (fns, w) => { const { op, arg } = fns.decode2(w); return op ? (NO_ARG.includes(op) ? op : `${op} ${arg}`) : '—' }
+const asText = (fns, w, labels = {}) => { const { op, arg } = fns.decode2(w); return op ? (NO_ARG.includes(op) ? op : `${op} ${arg}${op !== 'LOADI' && labels[arg] ? ` (${labels[arg]})` : ''}`) : '—' }
 
 const PROGRAMS = {
   copy: `loop:  LOAD left
@@ -82,10 +82,10 @@ function explain(fns, c, n) {
 }
 
 /** 3.6 (raw words) and 3.8–3.10 (assembly): the second machine, one instruction a step. */
-function Machine2({ fns, start }) {
+export function Machine2({ fns, start, program }) {
   const textMode = typeof fns.assembleFor === 'function'
-  const choices = START[start] ?? []
-  const [text, setText] = useState(PROGRAMS[choices[0]] ?? '')
+  const choices = program ? [] : START[start] ?? []
+  const [text, setText] = useState(program ?? PROGRAMS[choices[0]] ?? '')
   const [raw, setRaw] = useState(() => { const m = fns.memory2(RAW.words); for (const [k, v] of Object.entries(RAW.data)) m[k] = v; return m })
   const result = textMode ? fns.assembleFor(text, fns.assembleWith2) : { words: raw }
   const ok = !result.error && result.words.length <= 256
@@ -121,10 +121,10 @@ function Machine2({ fns, start }) {
   return <div className="fcu-widget">
     {textMode && choices.length > 1 && <div className="fcu-examples" aria-label="Load a program">{choices.map(p => <button key={p} type="button" className={text === PROGRAMS[p] ? 'fcu-on' : ''} onClick={() => setText(PROGRAMS[p])}>{p}</button>)}</div>}
     <div className="fcu-panel fcu-m2">
-      {textMode && <label className="fcu-text-field">Program
+      {textMode && !program && <label className="fcu-text-field">Program
         <textarea value={text} onChange={e => setText(e.target.value)} rows={Math.min(16, text.split('\n').length + 1)} spellCheck={false} className="fcu-mono-in fcu-asm-editor" />
-        {!ok && <span className="fcu-feedback fcu-fail" role="status">{result.error ? `Line ${result.line}: ${result.error}` : 'More than 256 words.'}</span>}
       </label>}
+      {!ok && <p className="fcu-feedback fcu-fail" role="status">{result.error ? `Line ${result.line}: ${result.error}` : 'More than 256 words.'}</p>}
       <div className="fcu-readouts fcu-regs">
         <div><span>pc</span><strong>{cpu.pc}</strong></div>
         <div><span>a</span><strong>{cpu.a}</strong><small className="fcu-bitstr">{b12(cpu.a)}{signed < 0 ? ` · read signed, ${signed}` : ''}</small></div>
@@ -139,7 +139,7 @@ function Machine2({ fns, start }) {
               <td>{k}</td><td className="fcu-asm">{labels[k] ?? ''}</td>
               <td>{textMode ? cpu.mem[k] : <input type="number" min={0} max={4095} value={raw[k]} onChange={e => edit(k, Number(e.target.value) || 0)} className="fcu-word-in" aria-label={`word ${k}`} />}</td>
               <td className="fcu-bitstr"><b>{b12(cpu.mem[k]).slice(0, 4)}</b> {b12(cpu.mem[k]).slice(4)}</td>
-              <td className="fcu-asm">{asText(fns, cpu.mem[k])}</td>
+              <td className="fcu-asm">{asText(fns, cpu.mem[k], labels)}</td>
             </tr>)}</tbody>
           </table>
         </div>

@@ -144,7 +144,7 @@ flag from the ALU, JNEG; the largest of a list (the stage gate) · 3.9 The stack
 one subroutine called from two places, then a recursive one, stepped through with the stack drawn. The
 assembler takes the opcode table as a parameter, so the same two-pass code assembles for either machine.
 
-### Stage 4: Languages (outline)
+### Stage 4: Languages (written as Tally, 4.1–4.6)
 
 Question: how can a language express ideas the hardware lacks? Everything compiles to the second machine,
 so the learner sees each construct become the assembly they wrote by hand in stage 3.
@@ -158,7 +158,22 @@ to CALL/RET with arguments on the stack · Gate: a program in the little languag
 a list, compiled and run. Widgets: a tree view beside the source, the compiler's output beside the tree,
 and the machine running it.
 
-Later stages get lesson outlines when stage 4 is written.
+As built: functions and lists were left out of Tally to keep each lesson one idea. They return in stage 5,
+where lists are needed to measure anything.
+
+### Stage 5: Speed (outline)
+
+Question: why are some solutions vastly faster than others? Measure on the second machine first, where an
+instruction count is exact, then in JavaScript. 5.1 Counting instructions: runCpu2's steps as the cost; the
+compiled multiply costs about 9 × y; a doubling multiply (shift-and-add with a DOUBLE via ADD a to itself)
+costs about log y. Plot steps against input · 5.2 Lists in Tally: `list[i]` compiled to LOADX through a
+pointer word · 5.3 Searching: linear search vs binary search on a sorted list, counted; the curves n and log n
+drawn from the counts · 5.4 Sorting: insertion sort counted (n²), then merge sort in JavaScript (n log n), with
+the counts plotted · 5.5 Hash tables: a table of 16 buckets, a hash function, collisions, constant-time lookup
+measured · 5.6 Memory that cleans itself: a free list, then mark-and-sweep garbage collection over a small heap,
+stepped. Gate: given a slow program, find and remove its n² part, and show the counts before and after.
+
+Later stages get lesson outlines when stage 5 is written.
 
 ## Status board
 
@@ -174,4 +189,5 @@ Later stages get lesson outlines when stage 4 is written.
 | Stage 2 · Processor, 2.5–2.8 (counter + mux, RAM, ALU + two's complement, CPU) | done 2026-12-24; `steps/stage3.js`, `flows3.js`, `widgets/Processor.jsx`; the CPU is the lab's own 8-opcode accumulator design (HALT LOAD STORE ADD SUB JUMP JZ LOADI, 16 × 8-bit words) |
 | Stage 3 · Assembly, 3.1–3.5 (tokens, one line, labels + two passes, disassembler + round trip, a program) | done 2026-12-24; `steps/stage4.js`, `flows4.js`, `widgets/Assembly.jsx` (assembler editor with listing, pass stepper, symbol table, and the CPU widget running the result); end-to-end pass on 3.2 and 3.5 |
 | Stage 3 · A bigger machine, 3.6–3.10 (12-bit machine + dispatch table, one assembler for two machines, LOADX/STOREX, JNEG + largest-of-list gate, stack + CALL/RET) | done 2026-12-24; `steps/stage5.js`, `flows5.js`, `widgets/Machine2.jsx`; programs leave answers at label `out` (outOf), the stack grows down from 255; end-to-end pass on 3.6 and 3.10 |
-| Stage 4 · Languages | next: outline in the Stage 4 section, then build |
+| Stage 4 · Languages, 4.1–4.6 (scanner, recursive-descent parser, evaluator, statements + interpreter, compiler, while/if compiled and checked against the interpreter) | done 2026-12-24; the language is called Tally; `steps/stage6.js`, `flows6.js`, `widgets/Language.jsx` (character view, tree view, statement stepper, compiler with colour-matched assembly, machine run, interpreter-vs-machine table); end-to-end pass on 4.1 and 4.6 |
+| Stage 5 · Speed | next: outline in the Stage 5 section, then build |

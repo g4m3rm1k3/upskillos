@@ -18,6 +18,7 @@ import GlitchWidget from './Glitch.jsx'
 import { AluWidget, CounterWidget, CpuWidget, RamWidget } from './Processor.jsx'
 import { AsmEditWidget, AsmLineWidget, AsmRunWidget, DisasmWidget, TokensWidget } from './Assembly.jsx'
 import { Machine2CmpWidget, Machine2PtrWidget, Machine2StackWidget, Machine2Widget, TwoAsmWidget } from './Machine2.jsx'
+import { CompilerWidget1, CompilerWidget2, InterpWidget, ScanWidget, TreeEvalWidget, TreeParseWidget } from './Language.jsx'
 import { DLatchWidget, FeedbackWidget, FlipFlopWidget, SrLatchWidget } from './Memory.jsx'
 
 export const WIDGETS = {
@@ -53,6 +54,12 @@ export const WIDGETS = {
   machine2ptr: Machine2PtrWidget,
   machine2cmp: Machine2CmpWidget,
   machine2stack: Machine2StackWidget,
+  scan: ScanWidget,
+  tree: TreeParseWidget,
+  evaltree: TreeEvalWidget,
+  interp: InterpWidget,
+  compiler: CompilerWidget1,
+  compiler2: CompilerWidget2,
 }
 
 /** Keeps a mistake in the learner's functions from taking the lesson down with the widget. */
