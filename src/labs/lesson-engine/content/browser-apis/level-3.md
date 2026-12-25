@@ -41,6 +41,8 @@ for (let i = 0; i < localStorage.length; i++) {
 }
 ```
 
+**What this shows:**
+
 ```text
 localStorage characteristics:
   SCOPE:     Per-origin (scheme + hostname + port). All tabs on the same origin share it.
@@ -63,6 +65,8 @@ const step = sessionStorage.getItem('currentStep')   // '3'
 sessionStorage.removeItem('currentStep')
 ```
 
+**What this shows:**
+
 ```text
 sessionStorage characteristics:
   SCOPE:     Per-tab AND per-origin. Two tabs on the same site have SEPARATE sessionStorage.
@@ -75,7 +79,7 @@ sessionStorage characteristics:
 localStorage vs sessionStorage:
   Same interface. Different scope and lifetime.
   Use sessionStorage when: data should not persist after closing the tab.
-  Use localStorage when: data should persist across sessions (preferences, auth token).
+  Use localStorage when: data should persist across sessions (preferences, drafts, UI state; not auth tokens, see below).
 ```
 
 **CS lens:** `localStorage` and `sessionStorage` are the browser's implementation of a **persistent key-value store** (a hash table persisted to disk) and a **session-scoped key-value store** respectively. Both are synchronous operations — reading from `localStorage` blocks the JavaScript main thread. For small data (< a few KB), the blocking time is negligible (~microseconds). For large data, the block is measurable. The asynchronous alternative is IndexedDB — a full transactional database API in the browser, async by design, with no blocking.
@@ -104,6 +108,20 @@ XSS (Cross-Site Scripting) risk:
   Storing auth tokens in localStorage is therefore a known security risk.
 ```
 
+```check
+`localStorage.setItem('count', 5)`, then `localStorage.getItem('count') + 1`. What do you get?
+- [ ] `6` :: Storage keeps strings only.
+- [x] `'51'` :: The 5 was stored as the string `'5'`; `+ 1` concatenates. Store with `JSON.stringify`, read with `JSON.parse`.
+- [ ] An error :: Storage converts the value to a string silently.
+```
+
+```check
+Why shouldn't an auth token go in `localStorage`?
+- [x] Any script running on your page can read it, so one XSS bug hands the token to an attacker :: An `HttpOnly` cookie can't be read by scripts at all.
+- [ ] It's too small to hold a token :: Around 5 MB per origin is plenty.
+- [ ] It's cleared when the tab closes :: That's `sessionStorage`; `localStorage` persists.
+```
+
 ## The storage event: reacting to changes across tabs
 
 When `localStorage` changes in one tab, other tabs on the same origin receive a `storage` event.
@@ -124,6 +142,8 @@ window.addEventListener('storage', (event) => {
   }
 })
 ```
+
+**What this shows:**
 
 ```text
 storage event rules:
@@ -147,35 +167,142 @@ Use case: real-time sync across tabs without a server.
 
 ## Challenge: preferences_store
 
-Implement a preferences store backed by localStorage.
+Write `createPreferencesStore(storage, storageKey)`, a preferences store that keeps **all** preferences as one JSON value under `storageKey`. `storage` has the `Storage` interface: `getItem`, `setItem`, `removeItem`. In the app you'd pass `localStorage`; the tests pass a fake that, like the real thing, stores strings only and throws `QuotaExceededError` when it's full.
 
-```challenge
-function createPreferencesStore(storageKey) {
-  // storageKey: the localStorage key to use for all preferences (store as JSON)
-  // Returns an object with:
-  //   get(key): returns the preference value, or undefined if not set
-  //   set(key, value): saves the preference (persists immediately)
-  //   reset(): removes all preferences for this store key
-  //   getAll(): returns all stored preferences as a plain object
+It returns:
+
+- `get(key)`: the value with its type intact (`16`, not `'16'`), or `undefined`;
+- `set(key, value)`: saves at once; returns `true`, or `false` if storage is full (never throws);
+- `getAll()`: all preferences as a plain object;
+- `reset()`: removes the stored value.
+
+Storage outlives your code: another version of the app, or a user poking in DevTools, can leave something that isn't valid JSON there. Treat that as "no preferences" instead of crashing.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+One helper does the reading: `JSON.parse(storage.getItem(storageKey))` inside `try`, returning `{}` when the value is missing (`JSON.parse(null)` is `null`) or broken.
+---
+`set` reads everything, adds one key and writes everything back: `storage.setItem(storageKey, JSON.stringify({ ...readAll(), [key]: value }))`.
+---
+Wrap the `setItem` in `try`/`catch` and return `false` from the `catch`.
+```
+
+```challenge javascript
+function createPreferencesStore(storage, storageKey) {
+  // get, set, getAll, reset: everything stored as one JSON value
 }
 ```
 
 ```test
-// Use a test key to avoid polluting real storage:
-const store = createPreferencesStore('test-prefs-key')
-store.reset()   // start clean
+function makeStorage(limit = Infinity) {
+const data = new Map()
+return {
+data,
+getItem: (key) => (data.has(key) ? data.get(key) : null),
+setItem(key, value) { if (String(value).length > limit) throw new DOMException('full', 'QuotaExceededError'); data.set(key, String(value)) },
+removeItem(key) { data.delete(key) },
+}
+}
+const storage = makeStorage()
+const store = createPreferencesStore(storage, 'prefs')
+store.set('theme', 'dark'); store.set('fontSize', 16); store.set('compact', false)
+assert store.get('theme') === 'dark' && store.get('fontSize') === 16 && store.get('compact') === false
+assert store.get('missing') === undefined && [...storage.data.keys()].join() === 'prefs'
+const again = createPreferencesStore(storage, 'prefs')
+assert again.getAll().fontSize === 16 && Object.keys(again.getAll()).length === 3
+storage.setItem('prefs', '{not json')
+assert store.get('theme') === undefined && Object.keys(store.getAll()).length === 0
+const tiny = createPreferencesStore(makeStorage(20), 'p')
+assert tiny.set('a', 1) === true && tiny.set('bio', 'x'.repeat(50)) === false && tiny.get('a') === 1
+store.set('theme', 'light'); store.reset()
+assert !storage.data.has('prefs') && store.get('theme') === undefined
+```
 
-store.set('theme', 'dark')
-store.set('fontSize', 16)
+```solution
+function createPreferencesStore(storage, storageKey) {
+  function readAll() {
+    try {
+      const parsed = JSON.parse(storage.getItem(storageKey))
+      return parsed && typeof parsed === 'object' ? parsed : {}
+    } catch {
+      return {}
+    }
+  }
 
-assert store.get('theme') === 'dark'
-assert store.get('fontSize') === 16
-assert store.get('missing') === undefined
+  return {
+    get: (key) => readAll()[key],
+    set(key, value) {
+      try {
+        storage.setItem(storageKey, JSON.stringify({ ...readAll(), [key]: value }))
+        return true
+      } catch {
+        return false
+      }
+    },
+    getAll: () => readAll(),
+    reset: () => storage.removeItem(storageKey),
+  }
+}
+```
 
-const all = store.getAll()
-assert all.theme === 'dark' && all.fontSize === 16
+## Challenge: sync_across_tabs
 
-store.reset()
-assert store.get('theme') === undefined
-assert store.getAll() !== null && Object.keys(store.getAll()).length === 0
+When one tab changes `localStorage`, every **other** tab of the same origin gets a `storage` event with `event.key` and `event.newValue` (the new string, or `null`). When a tab calls `localStorage.clear()`, the event's `key` is `null`.
+
+Write `onPreferencesChange(target, storageKey, callback)`. It listens for `storage` events on `target` (in the app, `window`) and calls `callback(preferences)` with the parsed object:
+
+- only for events about `storageKey`, or with a `null` key (everything was cleared);
+- with `{}` when the new value is `null` or isn't valid JSON.
+
+It returns a function that stops listening.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Ignore other keys first: `if (event.key !== storageKey && event.key !== null) return`.
+---
+Parse inside `try`: `JSON.parse(event.newValue) ?? {}` covers the `null` case; the `catch` covers broken JSON.
+---
+Keep the handler in a variable, so the returned function can pass the same one to `removeEventListener`.
+```
+
+```challenge javascript
+function onPreferencesChange(target, storageKey, callback) {
+  // listen for storage events about storageKey; return a function that stops
+}
+```
+
+```test
+const tab = new EventTarget()
+const seen = []
+const fire = (key, newValue) => tab.dispatchEvent(Object.assign(new Event('storage'), { key, newValue }))
+const stop = onPreferencesChange(tab, 'prefs', (prefs) => seen.push(prefs))
+fire('prefs', '{"theme":"dark"}'); fire('cart', '[1,2]')
+assert seen.length === 1 && seen[0].theme === 'dark'
+fire(null, null)
+assert seen.length === 2 && Object.keys(seen[1]).length === 0
+fire('prefs', '{broken')
+assert seen.length === 3 && Object.keys(seen[2]).length === 0
+stop()
+fire('prefs', '{"theme":"light"}')
+assert seen.length === 3 && typeof stop === 'function'
+```
+
+```solution
+function onPreferencesChange(target, storageKey, callback) {
+  function handleStorage(event) {
+    if (event.key !== storageKey && event.key !== null) return
+    let preferences = {}
+    try {
+      preferences = JSON.parse(event.newValue) ?? {}
+    } catch {
+      preferences = {}
+    }
+    callback(preferences)
+  }
+
+  target.addEventListener('storage', handleStorage)
+  return () => target.removeEventListener('storage', handleStorage)
+}
 ```

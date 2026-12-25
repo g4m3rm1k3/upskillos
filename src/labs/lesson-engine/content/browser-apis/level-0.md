@@ -63,6 +63,8 @@ let message = 'world'
 console.log(window.message)       // undefined — block-scoped, not global
 ```
 
+**What this shows:**
+
 ```text
 The window object provides:
   Timers:     setTimeout, setInterval, clearTimeout, clearInterval
@@ -136,43 +138,122 @@ Your code receives a Promise that resolves on approval or rejects on denial.
 - Using `var` in global scope and accidentally creating window properties — `var x = 10` at the top level of a script creates `window.x`, which can conflict with other scripts. Use `let`/`const` or module scope.
 - Blocking the main thread with long computations — while JavaScript runs, the browser cannot paint or respond to user events. Long loops or heavy computations should be moved to a Web Worker (a background thread).
 
+```check
+Your page is on `https://myapp.com`. Which request is same-origin?
+- [ ] `https://api.myapp.com/users` :: A different hostname is a different origin, even a subdomain.
+- [ ] `http://myapp.com/users` :: A different scheme (and port, 80 instead of 443) is a different origin.
+- [x] `https://myapp.com:443/users` :: 443 is the default port for https, so scheme, host and port all match.
+```
+
+```check
+The console shows a CORS error for `fetch('https://api.other.com/data')`. Where is the fix?
+- [x] On the server: it must send `Access-Control-Allow-Origin` naming your origin :: The browser made the request; it refuses to hand your code the response because the server didn't allow it.
+- [ ] Add `mode: 'no-cors'` to the fetch :: That gives you an opaque response you still can't read.
+- [ ] Set an `Origin` header yourself :: The browser sets `Origin`; scripts can't override it.
+```
+
+```check
+A click handler runs a loop that takes 3 seconds. What does the user see?
+- [ ] The page keeps responding; the loop runs in the background :: JavaScript on the page runs on the main thread, the same thread that paints and handles input.
+- [x] A frozen page: no painting, no scrolling response, no clicks handled, until the loop ends :: Long work belongs in a Web Worker or in chunks that yield back to the browser.
+- [ ] The browser stops the loop after one second :: Browsers eventually offer to stop a hung page, but not after one second.
+```
+
 **Debug tip:** When a fetch fails with a CORS error, open the Network tab in DevTools. Click the failed request. Check the Response Headers for `Access-Control-Allow-Origin`. If it is missing, the server has not configured CORS for this origin. Check the server configuration, not the fetch code.
 
 ## Challenge: browser_environment
 
-Reason about the browser environment and its constraints.
+Write the same-origin rule as code. `compareOrigins(pageUrl, requestUrl)` returns the parts of the origin that differ, in the order `'scheme'`, `'host'`, `'port'`. An empty array means same origin.
 
-```challenge
-const browserEnvironment = {
-  // Is fetch() a JavaScript language feature or a browser API?
-  fetchOrigin: '',        // 'javascript-language' or 'browser-api'
+The port that counts is the **effective** port: a URL with no port uses its scheme's default, 80 for `http:` and 443 for `https:`. So `https://myapp.com` and `https://myapp.com:443` are the same origin, and `https://myapp.com` against `http://myapp.com` differs in both scheme and port.
 
-  // Your JavaScript is on https://myapp.com. You fetch from https://api.myapp.com.
-  // Are these the same origin?
-  sameOrigin: false,      // true or false
+Parse with `new URL(url)`: it gives you `protocol`, `hostname` (lower-cased) and `port` (empty when it's the default).
 
-  // The server at https://api.myapp.com sends this header:
-  // Access-Control-Allow-Origin: https://myapp.com
-  // Can your JavaScript read the response?
-  corsAllowed: false,     // true or false
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-  // Why can't a website's JavaScript directly read your local filesystem?
-  sandboxReason: '',      // one sentence
+```hint
+`const url = new URL('https://MyApp.com:443/x')` gives `url.protocol === 'https:'`, `url.hostname === 'myapp.com'`, `url.port === ''`.
+---
+Turn each URL into `{ scheme, host, port }` with `port: url.port || DEFAULT_PORTS[url.protocol]`.
+---
+Then `['scheme', 'host', 'port'].filter((part) => a[part] !== b[part])`.
+```
 
-  // What is the name of the global object in a browser?
-  globalObject: '',       // e.g. 'window', 'global', etc.
-
-  // While a long JavaScript computation runs (say, 3 seconds), what happens to the browser UI?
-  longComputeEffect: '',  // one sentence
+```challenge javascript
+function compareOrigins(pageUrl, requestUrl) {
+  // return the parts that differ: 'scheme', 'host', 'port'
 }
 ```
 
 ```test
-const b = browserEnvironment
-assert b.fetchOrigin === 'browser-api'
-assert b.sameOrigin === false
-assert b.corsAllowed === true
-assert b.sandboxReason.length > 15
-assert b.globalObject === 'window'
-assert b.longComputeEffect.length > 15
+assert compareOrigins('https://myapp.com/page', 'https://api.myapp.com/data').join() === 'host'
+assert compareOrigins('https://myapp.com', 'http://myapp.com').join() === 'scheme,port'
+assert compareOrigins('https://myapp.com', 'https://myapp.com:443/x?y=1').length === 0 && compareOrigins('http://a.com:80/', 'http://a.com/').length === 0
+assert compareOrigins('http://localhost:3000', 'http://localhost:8080/api').join() === 'port'
+assert compareOrigins('https://MyApp.com/a', 'https://myapp.com/b').length === 0 && compareOrigins('http://a.com:8080', 'https://b.com').join() === 'scheme,host,port'
+```
+
+```solution
+const DEFAULT_PORTS = { 'http:': '80', 'https:': '443' }
+
+function originParts(url) {
+  const parsed = new URL(url)
+  return {
+    scheme: parsed.protocol,
+    host: parsed.hostname,
+    port: parsed.port || DEFAULT_PORTS[parsed.protocol],
+  }
+}
+
+function compareOrigins(pageUrl, requestUrl) {
+  const page = originParts(pageUrl)
+  const request = originParts(requestUrl)
+  return ['scheme', 'host', 'port'].filter((part) => page[part] !== request[part])
+}
+```
+
+## Challenge: cors_decision
+
+The browser makes the cross-origin request either way; CORS decides whether your code may **read** the response. Write the browser's decision: `canReadResponse(pageOrigin, headers, withCredentials)`, where `headers` has lower-case names.
+
+- No `access-control-allow-origin` header: `false`.
+- Without credentials: readable when the header is `'*'` or exactly `pageOrigin`.
+- With credentials (cookies sent): `'*'` is **not** enough. The header must be exactly `pageOrigin`, and `access-control-allow-credentials` must be `'true'`.
+
+"Exactly" matters: a server that allows `https://myapp.com` hasn't allowed `https://myapp.com.evil.io`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Read the header once: `const allowed = headers['access-control-allow-origin']`.
+---
+Handle the credentials case first: `return allowed === pageOrigin && headers['access-control-allow-credentials'] === 'true'`.
+---
+Otherwise: `allowed === '*' || allowed === pageOrigin`. Compare with `===`, never `includes`.
+```
+
+```challenge javascript
+function canReadResponse(pageOrigin, headers, withCredentials = false) {
+  // apply the CORS rules
+}
+```
+
+```test
+const page = 'https://myapp.com'
+assert canReadResponse(page, {}) === false && canReadResponse(page, { 'access-control-allow-origin': '*' }) === true
+assert canReadResponse(page, { 'access-control-allow-origin': page }) === true && canReadResponse(page, { 'access-control-allow-origin': 'https://other.com' }) === false
+assert canReadResponse(page, { 'access-control-allow-origin': '*', 'access-control-allow-credentials': 'true' }, true) === false && canReadResponse(page, { 'access-control-allow-origin': page }, true) === false
+assert canReadResponse(page, { 'access-control-allow-origin': page, 'access-control-allow-credentials': 'true' }, true) === true
+assert canReadResponse('https://myapp.com.evil.io', { 'access-control-allow-origin': page }) === false && canReadResponse(page, { 'access-control-allow-origin': 'https://myapp.com.evil.io' }) === false
+```
+
+```solution
+function canReadResponse(pageOrigin, headers, withCredentials = false) {
+  const allowed = headers['access-control-allow-origin']
+  if (allowed === undefined) return false
+  if (withCredentials) {
+    return allowed === pageOrigin && headers['access-control-allow-credentials'] === 'true'
+  }
+  return allowed === '*' || allowed === pageOrigin
+}
 ```
