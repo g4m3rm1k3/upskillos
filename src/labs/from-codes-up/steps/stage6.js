@@ -11,6 +11,13 @@ export const stage6 = [
     id: 'fcu-4-1-scan', stage: STAGE, num: '4.1', minutes: 35,
     title: 'Characters to tokens: a scanner',
     makes: 'A scanner that turns a line of Tally into numbers, names and symbols, each with its position',
+    walk: [
+      {"say": "Assembly is one line per instruction, and you still have to think like the machine: LOAD, ADD, STORE. A **language** lets you write what you mean, `total = total + item`, and leaves the instructions to a program. Ours is called **Tally**.", "ask": {"kind": "number", "prompt": "In assembly, how many instructions does `total = total + item` take on our machine?", "answer": 3, "hint": "Bring total into a, add item, put it back.", "why": "LOAD total, ADD item, STORE total: three. A language writes those for you, and gets them right every time."}},
+      {"say": "The first step is the assembler's: cut the text into tokens. But Tally doesn't need spaces: `x=x+1` is fine.", "ask": {"kind": "number", "prompt": "How many tokens are in `x=x+1`?", "answer": 5, "hint": "x, =, x, +, 1.", "why": "Five: a name, a symbol, a name, a symbol, a number. Cutting at spaces would find just one, so the scanner must read character by character."}},
+      {"say": "Reading character by character: a digit starts a number, which goes on while digits follow. A letter starts a name, which goes on while letters **or digits** follow. A symbol is a token on its own.", "ask": {"kind": "choice", "prompt": "How does `2x` scan?", "options": ["The number 2, then the name x", "One name, 2x", "An error"], "answer": "The number 2, then the name x", "hint": "It starts with a digit, so it starts a number. Does x continue a number?", "why": "A digit starts a number, and x isn't a digit, so the number ends. Then x starts a name. (`x2` would be one name, because digits can continue a name.)"}},
+      {"say": "Every token remembers its **position** in the text, counting from 0, so a later mistake can be reported as \"at character 14\", the way real compilers point at your error.", "ask": {"kind": "number", "prompt": "In `a * b`, at what position is the `*`?", "answer": 2, "hint": "a is at 0, the space at 1.", "why": "Position 2. Tally has no `*`, so it becomes a token of type bad; the scanner carries on, and the parser will refuse it and say where."}},
+      {"say": "Below you write the scanner: what kind each character is, how far a run of digits or letters goes, and the list of tokens with their positions."},
+    ],
     board: [
       `Assembly maps one line to one instruction. A **language** lets you write what you mean, \`total = total + item\`, and leaves the instructions to a program. The language here is called **Tally**: whole numbers, variables, + and −, brackets, and later \`while\` and \`if\`.
 
@@ -105,6 +112,13 @@ function scan(source) {
     id: 'fcu-4-2-parse', stage: STAGE, num: '4.2', minutes: 45,
     title: 'Tokens to a tree: a parser',
     makes: 'A recursive-descent parser for expressions, producing a tree',
+    walk: [
+      {"say": "Tokens are a flat list, but an expression has structure. In `a - (b + 1)` the subtraction takes two things: a, and the whole bracket.", "ask": {"kind": "choice", "prompt": "In `a - (b + 1)`, which operation is done last?", "options": ["The subtraction", "The addition"], "answer": "The subtraction", "hint": "The bracket must be worked out before anything can be taken away.", "why": "The bracket is worked out first, then subtracted from a. So the subtraction is at the top of the structure."}},
+      {"say": "Draw it as a **tree**: the operation at the top, its two parts below, each part a leaf (a number or name) or another operation. Turning tokens into the tree is **parsing**. The order matters for subtraction.", "ask": {"kind": "number", "prompt": "With a = 10, b = 4, c = 1, what is `a - b - c`?", "answer": 5, "hint": "Subtraction goes left to right: (10 − 4) − 1.", "why": "(10 − 4) − 1 = 5, grouped from the left. Grouped the other way, 10 − (4 − 1) = 7, which is wrong. The parser must build the left grouping."}},
+      {"say": "Write the language's rules down first, as a **grammar**: an **expression** is a term, then any number of `+ term` or `- term`. A **term** is a number, a name, or `( expression )`.", "ask": {"kind": "choice", "prompt": "The term rule contains a whole expression inside brackets. What does that mean for the code?", "options": ["The function for terms calls the function for expressions, which calls the function for terms, as deep as the brackets go", "Brackets can only go one level deep", "Brackets are removed by the scanner"], "answer": "The function for terms calls the function for expressions, which calls the function for terms, as deep as the brackets go", "hint": "Each rule becomes one function.", "why": "Each rule is one function, and the rules mention each other, so the functions call each other. That's **recursive descent**, how most hand-written compilers parse."}},
+      {"say": "Some token lists don't fit the grammar.", "ask": {"kind": "choice", "prompt": "What should parsing `(1 + 2` do?", "options": ["Stop with an error saying a ) was expected", "Pretend the ) is there", "Return just 1"], "answer": "Stop with an error saying a ) was expected", "hint": "The term rule says what must come after the expression.", "why": "The rule says `( expression )`, and the ) is missing. Pretending would hide a mistake; the error says what was expected and where."}},
+      {"say": "Below you write the grammar as functions, one per rule, building the tree as they read."},
+    ],
     board: [
       `An expression has structure. In \`a - (b + 1)\`, the subtraction takes two things: \`a\` and the whole bracket. Draw it as a **tree**: the operation at the top, its two parts below, each part a leaf (a number or name) or another operation. Working the tree out from the tokens is **parsing**, and the tree is the program's meaning.
 
@@ -200,6 +214,12 @@ function parseExpr(p) {
     id: 'fcu-4-3-evaluate', stage: STAGE, num: '4.3', minutes: 30,
     title: 'Walking the tree: an interpreter',
     makes: 'An evaluator that works out an expression\'s value from its tree, with variables',
+    walk: [
+      {"say": "Now get the value of a tree. A number is its own value. A name is looked up. An operation needs the values of its two parts first, then adds or subtracts them.", "ask": {"kind": "choice", "prompt": "\"Work out the two parts first\": how does the code do that?", "options": ["By calling the same evaluate function on each smaller part", "By a separate function for each depth", "By converting to assembly"], "answer": "By calling the same evaluate function on each smaller part", "hint": "Each part is itself a tree.", "why": "Each part is a smaller tree, so evaluate calls itself on it, until it reaches leaves. A function that calls itself on smaller pieces is **recursive**, and trees are what recursion is for."}},
+      {"say": "Walk `a - (b - c)` with a = 10, b = 4, c = 1.", "ask": {"kind": "number", "prompt": "What value does it give?", "answer": 7, "hint": "The right part, b − c, first.", "why": "b − c = 3, and 10 − 3 = 7."}},
+      {"say": "Tally's numbers live in 12 bits, like the second machine's words, so values wrap the same way: 4095 + 1 is 0 and 0 − 1 is 4095. That way the interpreter and the compiled program will agree exactly.", "ask": {"kind": "number", "prompt": "With a = 5 and b = 9, what does `(a + 1) - b` give?", "answer": 4093, "hint": "6 − 9 = −3, then wrap into 0 to 4095.", "why": "6 − 9 = −3, which wraps to 4096 − 3 = 4093, the machine's pattern for −3."}},
+      {"say": "Variables live in an object from name to value. A variable that was never set counts as 0, which is what a `DATA 0` word holds. A program that runs a language by walking its trees like this is an **interpreter**: Python and JavaScript began as interpreters. Below you write wrap, a tree printer, and the evaluator."},
+    ],
     board: [
       `To get the value of a tree: a number is its value; a name is looked up; an operation needs the values of its two parts first, then adds or subtracts them. "Work out the parts first" is the same function again on a smaller tree. A function that calls itself on smaller pieces until it reaches leaves is **recursive**, and trees are what recursion is for.
 
@@ -269,6 +289,12 @@ function evaluate(node, vars) {
     id: 'fcu-4-4-statements', stage: STAGE, num: '4.4', minutes: 45,
     title: 'Statements: assign, while, if',
     makes: 'A parser for whole programs and an interpreter that runs them',
+    walk: [
+      {"say": "Expressions compute a value. Programs need **statements** that do things. Tally has three: `name = expression` sets a variable; `while condition { ... }` repeats its block while the condition holds; `if condition { ... }` runs its block once if it holds. A condition is true when it isn't 0, or it can be `a < b`.", "ask": {"kind": "number", "prompt": "`n = 4 out = 0 while n { out = out + n n = n - 1 }`. What is out at the end?", "answer": 10, "hint": "n goes 4, 3, 2, 1, and each is added to out.", "why": "4 + 3 + 2 + 1 = 10. When n reaches 0 the condition is false and the loop stops."}},
+      {"say": "Statements need no separators: an expression ends where the next token can't continue it.", "ask": {"kind": "number", "prompt": "How many statements are in `x = 1 y = x + 1`?", "answer": 2, "hint": "After `x = 1`, can `y` continue the expression?", "why": "`1 y` can't be part of one expression, so the first statement ends at 1 and `y = x + 1` is the second."}},
+      {"say": "`<` works the way the machine will do it (3.9): a < b when a − b, in 12 bits, has its top bit set.", "ask": {"kind": "choice", "prompt": "`a = 30 b = 75 out = a if out < b { out = b }`. What is out?", "options": ["75", "30"], "answer": "75", "hint": "Is 30 < 75?", "why": "30 < 75, so the block runs and out becomes 75: out is the bigger of the two."}},
+      {"say": "`while` and `if` come out of the scanner as names, and the statement rule recognises them: they are **keywords**, names the language keeps for itself. Below you parse statements and whole programs, and run them."},
+    ],
     board: [
       `Three kinds of statement, and their grammar:
 - **assign**: \`name = expression\`
@@ -385,6 +411,12 @@ function execute(statements, vars) {
     id: 'fcu-4-5-compile', stage: STAGE, num: '4.5', minutes: 45,
     title: 'A compiler: trees to assembly',
     makes: 'A compiler from Tally expressions and assignments to second-machine assembly',
+    walk: [
+      {"say": "The interpreter works out values while the program runs. A **compiler** does something different: it writes instructions that will work the values out later, on the machine. Walk the same tree, but give back lines of assembly that leave the value in a.", "ask": {"kind": "choice", "prompt": "What should the compiler write for the name x?", "options": ["LOAD x", "The value of x", "STORE x"], "answer": "LOAD x", "hint": "The compiler doesn't know x's value; the running program will.", "why": "`LOAD x` brings x into a when the program runs. Every variable becomes a `DATA 0` word labelled with its name."}},
+      {"say": "An operation is the hard part, because the machine has one register. For `2 + 3`: work out the **right** part first and park it in a spare word, a **temporary**; then work out the left part into a; then ADD the parked value.", "ask": {"kind": "choice", "prompt": "Which lines does `2 + 3` compile to?", "options": ["LOADI 3, STORE _t0, LOADI 2, ADD _t0", "LOADI 2, ADD 3", "LOADI 2, LOADI 3, ADD"], "answer": "LOADI 3, STORE _t0, LOADI 2, ADD _t0", "hint": "Right part first, parked in _t0.", "why": "3 goes into _t0, then a gets 2, then ADD _t0 makes 5. ADD can only add a memory word to a, so the right part must be in memory first."}},
+      {"say": "Brackets inside brackets need care.", "ask": {"kind": "choice", "prompt": "Why does each depth of the tree get its own temporary?", "options": ["So a value parked at one depth isn't overwritten while a deeper bracket is worked out", "To make the program shorter", "Because the machine has many registers"], "answer": "So a value parked at one depth isn't overwritten while a deeper bracket is worked out", "hint": "In `a - (b - (c - d))`, how many values are waiting at once?", "why": "Each level parks a value while it works out the next one down. With one temporary, the deeper level would overwrite it."}},
+      {"say": "The compiler's own labels start with _ (`_t0`, `_L1`), which Tally names can't, so they never clash with yours. A statement `x = expression` is the expression's lines, then `STORE x`. Below you compile expressions and assignments, and run the results on your processor."},
+    ],
     board: [
       `An interpreter works out values. A **compiler** writes instructions that will work them out later. Walk the same tree, but instead of numbers, give back **lines of assembly** that leave the value in a.
 
@@ -493,6 +525,12 @@ function compile(source) {
     id: 'fcu-4-6-control', stage: STAGE, num: '4.6', minutes: 45,
     title: 'Compiling loops and decisions',
     makes: 'while and if in the compiler, checked against the interpreter, and the stage gate',
+    walk: [
+      {"say": "Loops and decisions are what make a compiler worth having. A while loop as assembly always has the same shape: a label at the top; the test, and if it's false, a jump to a label after the end; the body; a JUMP back to the top; the end label.", "ask": {"kind": "choice", "prompt": "For `while n { ... }`, which instruction leaves the loop when n is 0?", "options": ["JZ end", "JNEG end", "JUMP end"], "answer": "JZ end", "hint": "A plain condition is false when it is 0.", "why": "Compile n, then JZ end: when n is 0 the jump skips the body. Every loop in every compiled language has this shape underneath."}},
+      {"say": "For `a < b`, compile `a - b`, which is negative when the condition is true. The machine has JNEG, but no \"jump if not negative\".", "ask": {"kind": "choice", "prompt": "How can the loop jump to its end when a − b is NOT negative?", "options": ["JNEG yes, then JUMP end, then the label yes:", "JZ end", "There's no way"], "answer": "JNEG yes, then JUMP end, then the label yes:", "hint": "Use one jump to hop over another.", "why": "If negative, JNEG hops over the JUMP end into the body; otherwise the JUMP end runs. One jump over another builds the missing instruction."}},
+      {"say": "A program can have many loops, so the compiler makes up fresh label names, `_L1`, `_L2`, and so on.", "ask": {"kind": "choice", "prompt": "How is an if compiled, compared with a while?", "options": ["The same, without the jump back to the top", "With two jump backs", "Completely differently"], "answer": "The same, without the jump back to the top", "hint": "An if runs its block at most once.", "why": "Test, jump past if false, body, end label: a while without the JUMP back."}},
+      {"say": "How do you know the compiler is right? For any program, the machine running the compiled code must leave every variable exactly as the interpreter does. That's how real compilers are tested, on many programs. Below you compile while and if, and test them that way."},
+    ],
     board: [
       `A while loop as assembly has a fixed shape. A label at the top. The test: if it's false, jump to a label after the end. The body. A JUMP back to the top. The end label. Every loop in every compiled language has this shape underneath.
 
