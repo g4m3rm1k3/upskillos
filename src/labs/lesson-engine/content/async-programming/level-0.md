@@ -78,6 +78,8 @@ Promise.resolve()
 console.log('1b: still synchronous')
 ```
 
+**What this shows:**
+
 ```text
 EXECUTION TRACE:
 
@@ -107,6 +109,20 @@ OUTPUT ORDER:
 
 **CS lens:** The event loop is an implementation of the **reactor pattern** — a design for handling concurrent I/O in a single thread. The reactor (the event loop) multiplexes events (I/O completion, timers, messages) onto a single execution context. When a selector detects that an I/O operation is complete (the OS signals readiness), the reactor dispatches the associated callback. This is fundamentally different from the **proactor pattern** (used in threading models), where work is dispatched proactively to threads that block until I/O completes. The reactor model handles I/O completion; the proactor model handles I/O initiation.
 
+```check
+`console.log(1); setTimeout(() => console.log(2), 0); Promise.resolve().then(() => console.log(3)); console.log(4)`. What prints?
+- [x] 1 4 3 2 :: Synchronous code first, then every microtask, then the timer.
+- [ ] 1 2 3 4 :: That would be the order if nothing were asynchronous.
+- [ ] 1 4 2 3 :: The timer was scheduled first, but the microtask queue is drained before any timer runs.
+```
+
+```check
+A `.then` callback queues another `.then`. When does the second one run?
+- [ ] After the next timer :: Microtasks queued by microtasks run in the same drain.
+- [x] Before any timer: the microtask queue is drained completely, including microtasks added while draining :: That's why an endless chain of microtasks can starve timers and rendering.
+- [ ] Immediately, inside the first callback :: It is queued, not called; the first callback finishes first.
+```
+
 ## What "non-blocking" means
 
 ```javascript
@@ -125,6 +141,8 @@ db.query('SELECT * FROM users', (err, result) => {
 })
 console.log('This runs BEFORE the query completes!')
 ```
+
+**What this shows:**
 
 ```text
 THE NON-BLOCKING GUARANTEE:
@@ -164,6 +182,8 @@ app.get('/total', (req, res) => {
 })
 ```
 
+**What this shows:**
+
 ```text
 MAIN THREAD STARVATION CONSEQUENCES:
   → While expensiveComputation runs, the event loop is blocked
@@ -193,50 +213,130 @@ SOLUTIONS:
 
 ## Challenge: event_loop_trace
 
-Predict the output order of async code by tracing the event loop.
+Build the event loop's rules as a simulator. `createLoop()` returns an object with:
 
-```challenge
-function eventLoopTrace(scenario) {
-  // scenario: 'basic' | 'promise-chain' | 'mixed'
-  // Returns: string[] — the console.log outputs in order
+- `sync(fn)`: code in the current script; all of it runs first, in order;
+- `microtask(fn)`: like a `.then` callback;
+- `timeout(fn, ms)`: like `setTimeout`, due `ms` after the moment it was scheduled;
+- `run()`: runs everything and returns `log`, an array the callbacks push into.
 
-  if (scenario === 'basic') {
-    // console.log('A')
-    // setTimeout(() => console.log('B'), 0)
-    // Promise.resolve().then(() => console.log('C'))
-    // console.log('D')
-    return []   // fill in the correct order
-  }
+The rules: run all sync code; then drain the microtask queue completely (microtasks added while draining run too); then take the timer that is due first (ties: the one scheduled first), move the clock to its time, run it, and drain microtasks again; repeat until no timers are left.
 
-  if (scenario === 'promise-chain') {
-    // console.log('start')
-    // Promise.resolve()
-    //   .then(() => { console.log('p1'); return Promise.resolve() })
-    //   .then(() => console.log('p2'))
-    // console.log('end')
-    return []
-  }
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-  if (scenario === 'mixed') {
-    // setTimeout(() => console.log('t1'), 0)
-    // Promise.resolve().then(() => {
-    //   console.log('m1')
-    //   setTimeout(() => console.log('t2'), 0)
-    // })
-    // console.log('sync')
-    return []
+```hint
+Keep three arrays: sync code, microtasks and timers (`{ fn, at, order }`), plus a clock `now`.
+---
+"Drain" is `while (microtasks.length > 0) microtasks.shift()()`: `shift` takes from the front, and the loop sees items added meanwhile.
+---
+For timers, sort by `at`, then by `order` (a counter you increase on every `timeout`); set `now = timer.at` before running it, so timers it schedules are due relative to that time.
+```
+
+```challenge javascript
+function createLoop() {
+  const log = []
+  const tasks = []
+  return {
+    log,
+    sync(fn) { tasks.push(fn) },
+    microtask(fn) { tasks.push(fn) },
+    timeout(fn, ms) { tasks.push(fn) },
+    run() {
+      for (const task of tasks) task()
+      return log
+    },
   }
 }
 ```
 
 ```test
-const basic = eventLoopTrace('basic')
-assert basic[0] === 'A' && basic[1] === 'D' && basic[2] === 'C' && basic[3] === 'B'
+const a = createLoop(); a.sync(() => a.log.push('A')); a.timeout(() => a.log.push('B'), 0); a.microtask(() => a.log.push('C')); a.sync(() => a.log.push('D'))
+assert a.run().join() === 'A,D,C,B'
+const b = createLoop(); b.microtask(() => { b.log.push('m1'); b.microtask(() => b.log.push('m2')) }); b.timeout(() => b.log.push('t'), 0)
+assert b.run().join() === 'm1,m2,t'
+const c = createLoop(); c.timeout(() => c.log.push('slow'), 50); c.timeout(() => c.log.push('fast'), 10); c.timeout(() => c.log.push('fast2'), 10)
+assert c.run().join() === 'fast,fast2,slow'
+const d = createLoop(); d.timeout(() => { d.log.push('t1'); d.microtask(() => d.log.push('m')); d.timeout(() => d.log.push('t3'), 0) }, 10); d.timeout(() => d.log.push('t2'), 10)
+assert d.run().join() === 't1,m,t2,t3'
+const e = createLoop(); e.timeout(() => { e.log.push('x'); e.timeout(() => e.log.push('y'), 5) }, 10); e.timeout(() => e.log.push('z'), 12)
+assert e.run().join() === 'x,z,y'
+```
 
-const chain = eventLoopTrace('promise-chain')
-assert chain[0] === 'start' && chain[1] === 'end'
-assert chain[2] === 'p1' && chain[3] === 'p2'
+```solution
+function createLoop() {
+  const log = []
+  const syncQueue = []
+  const microtasks = []
+  const timers = []
+  let now = 0
+  let order = 0
+  const drainMicrotasks = () => {
+    while (microtasks.length > 0) microtasks.shift()()
+  }
+  const loop = {
+    log,
+    sync(fn) { syncQueue.push(fn) },
+    microtask(fn) { microtasks.push(fn) },
+    timeout(fn, ms) { timers.push({ fn, at: now + ms, order: order++ }) },
+    run() {
+      while (syncQueue.length > 0) syncQueue.shift()()
+      drainMicrotasks()
+      while (timers.length > 0) {
+        timers.sort((a, b) => a.at - b.at || a.order - b.order)
+        const timer = timers.shift()
+        now = timer.at
+        timer.fn()
+        drainMicrotasks()
+      }
+      return log
+    },
+  }
+  return loop
+}
+```
 
-const mixed = eventLoopTrace('mixed')
-assert mixed[0] === 'sync' && mixed[1] === 'm1' && mixed[2] === 't1' && mixed[3] === 't2'
+## Challenge: yield_to_the_loop
+
+A loop over 100,000 items blocks the main thread: no clicks, no timers, no rendering until it ends. The fix is to work in **chunks** and give the event loop a turn between them.
+
+Write `processInChunks(items, fn, chunkSize)`: it calls `fn(item)` for every item, `chunkSize` at a time, and between chunks waits for `new Promise((resolve) => setTimeout(resolve, 0))` so other tasks can run. It resolves with the array of results, in order. The tests schedule a timer at the start and check it ran **before** the processing finished.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A plain `for` loop over the items, collecting `fn(item)` into `results`.
+---
+After every `chunkSize` items (`(i + 1) % chunkSize === 0`) and if there are items left, `await` the zero-delay timeout.
+---
+The function must be `async` for the `await` to work, and returns `results` at the end.
+```
+
+```challenge javascript
+async function processInChunks(items, fn, chunkSize) {
+  return items.map(fn)
+}
+```
+
+```test
+const events = []; setTimeout(() => events.push('timer'), 0)
+const doubled = await processInChunks(Array.from({ length: 10 }, (_, i) => i), (n) => { events.push('work'); return n * 2 }, 3)
+assert doubled.join() === '0,2,4,6,8,10,12,14,16,18'
+const timerAt = events.findIndex((e) => e === 'timer')
+assert timerAt > 0 && timerAt < events.length - 1
+assert events.slice(0, timerAt).length === 3
+assert (await processInChunks([], (x) => x, 5)).length === 0 && (await processInChunks(['a'], (s) => s.toUpperCase(), 1)).join() === 'A'
+```
+
+```solution
+async function processInChunks(items, fn, chunkSize) {
+  const results = []
+  for (let i = 0; i < items.length; i++) {
+    results.push(fn(items[i]))
+    const endOfChunk = (i + 1) % chunkSize === 0
+    if (endOfChunk && i < items.length - 1) {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    }
+  }
+  return results
+}
 ```

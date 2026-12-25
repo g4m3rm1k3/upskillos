@@ -123,6 +123,20 @@ function createSemaphore(max) {
 }
 ```
 
+```check
+In a resilient client, which errors should be retried?
+- [x] Temporary ones: timeouts, network failures, 503 and 429 responses :: Retrying a 400 or 404 just repeats the same wrong request.
+- [ ] Every error, as many times as possible :: Permanent errors never succeed and retries add load.
+- [ ] None: retries hide bugs :: Without retries, every brief network blip becomes a user-facing failure.
+```
+
+```check
+Why combine a concurrency limit with retries, instead of `Promise.all` over every page?
+- [ ] `Promise.all` can't handle more than 10 promises :: It handles any number; the server is the limit.
+- [x] Firing every request at once can overload the server or hit its rate limit, causing the very errors you then retry :: A limit keeps the load steady.
+- [ ] Limits make each request faster :: Each request takes as long; the total load is what changes.
+```
+
 ## Trace: what happens during a 5-page fetch
 
 ```text
@@ -193,46 +207,126 @@ SYMPTOM: Race condition (non-deterministic results)
 
 ## Challenge: resilient_fetch_all
 
-Implement a simplified version of the fetchAllPages pattern.
+Fetch a list of URLs with bounded concurrency and retries. `fetchAll(urls, fetcher, { concurrency = 2, maxRetries = 1 })`:
 
-```challenge
+- never more than `concurrency` calls to `fetcher` running at once;
+- a failed URL is tried again, up to `maxRetries` more times (so `maxRetries + 1` attempts in all);
+- resolves with `{ results, errors }`: `results[i]` is the data for `urls[i]`, or `null` if it failed every attempt; `errors` lists `{ url, error }` (the last error's message) for each failed URL, in URL order.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep the semaphore idea: start `concurrency` workers that each take the next index from a shared counter until none are left.
+---
+Each worker fetches its URL in a retry loop: `for (let attempt = 0; attempt <= maxRetries; attempt++)`.
+---
+Write into `results[i]` (pre-filled with `null`) so the order matches `urls`; collect failures into an array indexed by URL position, then filter out the gaps.
+```
+
+```challenge javascript
 async function fetchAll(urls, fetcher, { concurrency = 2, maxRetries = 1 } = {}) {
-  // urls: array of URLs to fetch
-  // fetcher: async (url) → data
-  // concurrency: max simultaneous fetches
-  // maxRetries: number of retry attempts on failure (total attempts = maxRetries + 1)
-  //
-  // Fetch all URLs with bounded concurrency.
-  // Retry failed fetches up to maxRetries times.
-  // Return: { results: data[], errors: { url, error }[] }
-  //   results: successfully fetched data (in the SAME ORDER as urls)
-  //   errors: failed URLs with their error messages
-  //   Both are in url-order (results[i] corresponds to urls[i], or null if failed)
+  const results = []
+  const errors = []
+  for (const url of urls) {
+    try {
+      results.push(await fetcher(url))
+    } catch (error) {
+      errors.push({ url, error: error.message })
+    }
+  }
+  return { results, errors }
 }
 ```
 
 ```test
-const log = []
-const fetcher = async (url) => {
-  log.push('start:' + url)
-  await new Promise(r => setTimeout(r, 10))
-  if (url.includes('fail')) throw new Error('fetch failed')
-  return { url, data: 'ok' }
+let running = 0; let peak = 0; const starts = {}
+const fetcher = async (url) => { starts[url] = (starts[url] ?? 0) + 1; running++; peak = Math.max(peak, running); await new Promise((r) => setTimeout(r, 10)); running--; if (url.startsWith('fail') || (url === 'flaky' && starts[url] === 1)) throw new Error('fetch failed: ' + url); return { url } }
+const { results, errors } = await fetchAll(['a', 'fail1', 'b', 'flaky', 'c', 'fail2'], fetcher, { concurrency: 2, maxRetries: 1 })
+assert results.length === 6 && results[0].url === 'a' && results[1] === null && results[3].url === 'flaky' && results[5] === null
+assert errors.length === 2 && errors[0].url === 'fail1' && errors[1].url === 'fail2' && errors[0].error === 'fetch failed: fail1'
+assert peak === 2 && starts.fail1 === 2 && starts.flaky === 2 && starts.a === 1
+peak = 0; const three = await fetchAll(['x', 'y', 'z', 'w'], fetcher, { concurrency: 3, maxRetries: 0 })
+assert peak === 3 && three.errors.length === 0 && three.results.map((r) => r.url).join() === 'x,y,z,w'
+```
+
+```solution
+async function fetchAll(urls, fetcher, { concurrency = 2, maxRetries = 1 } = {}) {
+  const results = urls.map(() => null)
+  const failures = []
+  let nextIndex = 0
+
+  async function fetchWithRetries(url) {
+    let lastError
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      try {
+        return { ok: true, data: await fetcher(url) }
+      } catch (error) {
+        lastError = error
+      }
+    }
+    return { ok: false, error: lastError }
+  }
+
+  async function worker() {
+    while (nextIndex < urls.length) {
+      const i = nextIndex++
+      const outcome = await fetchWithRetries(urls[i])
+      if (outcome.ok) results[i] = outcome.data
+      else failures[i] = { url: urls[i], error: outcome.error.message }
+    }
+  }
+
+  const workers = Array.from({ length: Math.min(concurrency, urls.length) }, worker)
+  await Promise.all(workers)
+  return { results, errors: failures.filter(Boolean) }
 }
+```
 
-const urls = ['a', 'b', 'fail1', 'c', 'fail2']
-const { results, errors } = await fetchAll(urls, fetcher, { concurrency: 2, maxRetries: 1 })
+## Challenge: follow_the_cursor
 
-// All 5 URLs attempted
-assert results.length + errors.length === 5
+Many APIs return a page at a time: `{ items, next }`, where `next` is the cursor for the following page or `null` on the last one. Write `fetchAllPages(fetchPage, { maxPages = 100 })`:
 
-// Successes present
-assert results.find(r => r?.url === 'a') && results.find(r => r?.url === 'b') && results.find(r => r?.url === 'c')
+- call `fetchPage(null)` for the first page, then `fetchPage(next)` with each page's cursor, **one after another** (each request needs the previous answer);
+- resolve with all the items, in order;
+- if there would be more than `maxPages` pages, reject with an `Error` whose message contains `maxPages`, so a server bug that never sends `next: null` can't loop forever.
 
-// Failures captured with correct info
-assert errors.length === 2
-assert errors.every(e => e.url.includes('fail')) && errors.every(e => e.error === 'fetch failed')
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-// At least one retry per failure = more start events than URLs
-assert log.filter(l => l.startsWith('start:')).length >= 5
+```hint
+`let cursor = null`, then a loop that calls `await fetchPage(cursor)` and pushes the page's items.
+---
+Stop when `page.next === null`; otherwise `cursor = page.next`.
+---
+Count the pages; when the count reaches `maxPages` and `next` is still not `null`, throw.
+```
+
+```challenge javascript
+async function fetchAllPages(fetchPage, { maxPages = 100 } = {}) {
+  const page = await fetchPage(null)
+  return page.items
+}
+```
+
+```test
+const pages = { start: { items: [1, 2], next: 'p2' }, p2: { items: [3], next: 'p3' }, p3: { items: [4, 5], next: null } }; const asked = []
+const fetchPage = async (cursor) => { asked.push(cursor); return pages[cursor ?? 'start'] }
+assert (await fetchAllPages(fetchPage)).join() === '1,2,3,4,5' && asked.join() === ',p2,p3'
+assert (await fetchAllPages(async () => ({ items: [], next: null }))).length === 0
+let loop = null; try { await fetchAllPages(async (c) => ({ items: [1], next: (c ?? 0) + 1 }), { maxPages: 5 }) } catch (e) { loop = e }
+assert /maxPages/.test(loop?.message)
+assert (await fetchAllPages(async (c) => ({ items: [c ?? 0], next: c === 4 ? null : (c ?? 0) + 1 }), { maxPages: 5 })).join() === '0,1,2,3,4'
+```
+
+```solution
+async function fetchAllPages(fetchPage, { maxPages = 100 } = {}) {
+  const items = []
+  let cursor = null
+  for (let count = 1; ; count++) {
+    const page = await fetchPage(cursor)
+    items.push(...page.items)
+    if (page.next === null) return items
+    if (count >= maxPages) throw new Error(`more than maxPages (${maxPages}) pages`)
+    cursor = page.next
+  }
+}
 ```
