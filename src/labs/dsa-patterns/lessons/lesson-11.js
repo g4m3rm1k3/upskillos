@@ -292,11 +292,31 @@ const freq = createHashTable()
 
 // count each word using put and get
 // then log the count for 'the' and 'quick'`,
+      solution: `function hash(key, size) {
+  let total = 0
+  for (let i = 0; i < key.length; i++) total += key.charCodeAt(i)
+  return total % size
+}
+function createHashTable(size = 16) {
+  const buckets = []
+  for (let i = 0; i < size; i++) buckets.push([])
+  const get = (key) => { const e = buckets[hash(key,size)].find(([k])=>k===key); return e ? e[1] : undefined }
+  return {
+    put(key, value) { const idx=hash(key,size); const b=buckets[idx]; const e=b.find(([k])=>k===key); if(e) e[1]=value; else b.push([key,value]) },
+    get,
+    has(key) { return get(key) !== undefined },
+  }
+}
+
+const words = ['the','quick','brown','fox','jumps','over','the','lazy','dog','the','quick']
+const freq = createHashTable()
+
+for (const word of words) freq.put(word, (freq.get(word) ?? 0) + 1)
+console.log(freq.get('the'))
+console.log(freq.get('quick'))`,
+      why: 'get returns undefined for a word not seen yet, so ?? 0 starts it at zero; put stores the count plus one under the word.',
       hint: 'For each word: freq.put(word, (freq.get(word) ?? 0) + 1). Then console.log(freq.get("the")), console.log(freq.get("quick")).',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('3') && flat.includes('2')
-      },
+      validate: ({ logs }) => logs.map((l) => String(l).trim()).join(",") === "3,2",
     },
 
     { type: 'checkpoint', id: 'cp-hash' },
@@ -617,10 +637,35 @@ console.log(q)`,
 }
 
 // build and log all three queries`,
+      solution: `function createQueryBuilder() {
+  let table = '', fields = ['*'], conditions = [], order = null, maxRows = null
+  return {
+    from(t)          { table = t; return this },
+    select(...c)     { fields = c.length ? c : ['*']; return this },
+    where(condition) { conditions.push(condition); return this },
+    limit(n)         { maxRows = n; return this },
+    orderBy(col, dir='asc') { order = \`\${col} \${dir}\`; return this },
+    build() {
+      if (!table) throw new Error('Table required')
+      const p = [\`SELECT \${fields.join(', ')} FROM \${table}\`]
+      if (conditions.length) p.push(\`WHERE \${conditions.join(' AND ')}\`)
+      if (order)             p.push(\`ORDER BY \${order}\`)
+      if (maxRows !== null)  p.push(\`LIMIT \${maxRows}\`)
+      return p.join(' ')
+    },
+  }
+}
+
+console.log(createQueryBuilder().from('products').where('price > 50').orderBy('price').limit(5).build())
+console.log(createQueryBuilder().select('title', 'author').from('books').orderBy('author').build())
+console.log(createQueryBuilder().from('sessions').where('user_id = 42').where('active = 1').build())`,
+      why: 'Each call records one part and returns the builder, so the parts can be given in any order; build puts them into SQL in the right order.',
       hint: 'createQueryBuilder().from("products").where("price > 50").orderBy("price","asc").limit(5).build()',
       validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('products') && flat.includes('books') && flat.includes('sessions')
+        const flat = logs.join("\n");
+        return flat.includes("SELECT * FROM products WHERE price > 50 ORDER BY price asc LIMIT 5")
+          && flat.includes("SELECT title, author FROM books ORDER BY author asc")
+          && flat.includes("SELECT * FROM sessions WHERE user_id = 42 AND active = 1");
       },
     },
 
@@ -709,6 +754,39 @@ function slowFib(n) {
 const fib = memoize(slowFib)
 console.log(fib(10))   // computes
 console.log(fib(10))   // should be instant from cache`,
+      solution: `function hash(key, size) {
+  let total = 0; for (let i=0; i<key.length; i++) total += key.charCodeAt(i)
+  return total % size
+}
+function createHashTable(size = 32) {
+  const b = []; for (let i = 0; i < size; i++) b.push([])
+  const get = k => { const e = b[hash(k,size)].find(([x])=>x===k); return e ? e[1] : undefined }
+  return {
+    put(k,v){ const idx=hash(k,size); const e=b[idx].find(([x])=>x===k); if(e) e[1]=v; else b[idx].push([k,v]) },
+    get, has(k){ return get(k) !== undefined },
+  }
+}
+
+function memoize(fn) {
+  const cache = createHashTable()
+  return function (n) {
+    const key = String(n)
+    if (cache.has(key)) return cache.get(key)
+    const result = fn(n)
+    cache.put(key, result)
+    return result
+  }
+}
+
+function slowFib(n) {
+  if (n <= 1) return n
+  return slowFib(n - 1) + slowFib(n - 2)
+}
+
+const fib = memoize(slowFib)
+console.log(fib(10))   // computes
+console.log(fib(10))   // should be instant from cache`,
+      why: 'The hash table needs string keys, so the argument is turned into one; the first call stores the result and the second finds it.',
       hint: 'const cache = createHashTable(); return function(...args) { const key = JSON.stringify(args); if (cache.has(key)) return cache.get(key); const result = fn(...args); cache.put(key, result); return result }',
       validate: ({ logs }) => logs.some(l => String(l).trim() === '55'),
     },

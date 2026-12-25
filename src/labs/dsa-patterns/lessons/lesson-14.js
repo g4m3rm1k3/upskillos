@@ -127,6 +127,25 @@ root.right.left  = createTreeNode(6)
 root.right.right = createTreeNode(7)
 
 console.log(countNodes(root))   // 7`,
+      solution: `function createTreeNode(value) {
+  return { value, left: null, right: null }
+}
+
+function countNodes(node) {
+  if (node === null) return 0
+  return 1 + countNodes(node.left) + countNodes(node.right)
+}
+
+const root = createTreeNode(1)
+root.left  = createTreeNode(2)
+root.right = createTreeNode(3)
+root.left.left   = createTreeNode(4)
+root.left.right  = createTreeNode(5)
+root.right.left  = createTreeNode(6)
+root.right.right = createTreeNode(7)
+
+console.log(countNodes(root))   // 7`,
+      why: 'An empty tree has no nodes; any other tree is this node plus the nodes of its two subtrees, and each subtree is counted the same way.',
       hint: 'if (node === null) return 0. return 1 + countNodes(node.left) + countNodes(node.right).',
       validate: ({ logs }) => logs.some(l => String(l).trim() === '7'),
     },
@@ -277,11 +296,32 @@ for (const v of [5, 3, 8, 1, 4, 7, 9]) root = insert(root, v)
 
 console.log(findMin(root).value)   // 1
 console.log(findMax(root).value)   // 9`,
+      solution: `function createTreeNode(v) { return { value: v, left: null, right: null } }
+function insert(node, value) {
+  if (!node) return createTreeNode(value)
+  if (value < node.value) node.left  = insert(node.left,  value)
+  else if (value > node.value) node.right = insert(node.right, value)
+  return node
+}
+
+function findMin(node) {
+  while (node.left !== null) node = node.left
+  return node
+}
+
+function findMax(node) {
+  while (node.right !== null) node = node.right
+  return node
+}
+
+let root = null
+for (const v of [5, 3, 8, 1, 4, 7, 9]) root = insert(root, v)
+
+console.log(findMin(root).value)   // 1
+console.log(findMax(root).value)   // 9`,
+      why: 'In a BST everything smaller sits to the left, so the node with no left child at the end of the left path is the smallest; the same on the right gives the largest.',
       hint: 'findMin: if (!node.left) return node; return findMin(node.left). findMax: same but going right.',
-      validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim(), 10))
-        return nums.includes(1) && nums.includes(9)
-      },
+      validate: ({ logs }) => logs.map((l) => String(l).trim()).join(",") === "1,9",
     },
 
     { type: 'checkpoint', id: 'cp-bst' },
@@ -453,6 +493,41 @@ const root = createDirectory('root')
 
 const found = root.find('helpers.js')
 console.log(found ? found.name : 'not found')   // helpers.js`,
+      solution: `function createFile(name, size) {
+  return {
+    name, size() { return size },
+    find(target) { return name === target ? this : null },
+  }
+}
+
+function createDirectory(name) {
+  const children = []
+  return {
+    name,
+    add(c) { children.push(c); return this },
+    size() { let t=0; for(const c of children) t+=c.size(); return t },
+    find(target) {
+      for (const c of children) {
+        const found = c.find(target)
+        if (found) return found
+      }
+      return null
+    },
+  }
+}
+
+const root = createDirectory('root')
+  .add(createFile('readme.md', 1))
+  .add(createDirectory('src')
+    .add(createFile('index.js', 5))
+    .add(createDirectory('util')
+      .add(createFile('helpers.js', 3))
+    )
+  )
+
+const found = root.find('helpers.js')
+console.log(found ? found.name : 'not found')   // helpers.js`,
+      why: 'Files and directories answer find the same way, so a directory just asks each child; a child directory asks its own children, and the search reaches any depth.',
       hint: 'for (const child of children) { const result = child.find(target); if (result) return result } return null',
       validate: ({ logs }) => logs.some(l => String(l).includes('helpers.js')),
     },

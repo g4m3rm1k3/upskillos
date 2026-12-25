@@ -145,6 +145,21 @@ console.log(longestSumAtMost([1, 1, 1, 1], 3))         // 3`,
 console.log(maxAverage([1, 12, -5, -6, 50, 3], 4).toFixed(2))   // '12.75'
 console.log(maxAverage([5, 5, 5, 5, 5], 3).toFixed(2))           // '5.00'
 console.log(maxAverage([0, 1, 1, 3, 3], 2).toFixed(2))           // '3.00'`,
+      solution: `function maxAverage(arr, k) {
+  let sum = 0
+  for (let i = 0; i < k; i++) sum += arr[i]
+  let maxSum = sum
+  for (let i = k; i < arr.length; i++) {
+    sum += arr[i] - arr[i - k]
+    if (sum > maxSum) maxSum = sum
+  }
+  return maxSum / k
+}
+
+console.log(maxAverage([1, 12, -5, -6, 50, 3], 4).toFixed(2))   // '12.75'
+console.log(maxAverage([5, 5, 5, 5, 5], 3).toFixed(2))           // '5.00'
+console.log(maxAverage([0, 1, 1, 3, 3], 2).toFixed(2))           // '3.00'`,
+      why: 'Moving the window one place adds the item that enters and subtracts the one that leaves, so each new sum costs two steps instead of k.',
       hint: 'Start with sum of first k elements. Then slide: sum += arr[i]; sum -= arr[i-k]. Track maxSum = Math.max(maxSum, sum). Return maxSum/k.',
       validate: ({ logs }) => {
         const strs = logs.map(l => String(l).trim())
@@ -248,6 +263,30 @@ store.subscribe(v => console.log('B:', v))
 
 store.setState(42)
 store.setState(99)`,
+      solution: `class DataStore {
+  constructor() {
+    this.observers = []
+    this.state     = null
+  }
+
+  subscribe(fn) {
+    this.observers.push(fn)
+  }
+
+  setState(newState) {
+    this.state = newState
+    for (const fn of this.observers) fn(newState)
+  }
+}
+
+const store = new DataStore()
+
+store.subscribe(v => console.log('A:', v))
+store.subscribe(v => console.log('B:', v))
+
+store.setState(42)
+store.setState(99)`,
+      why: 'The store keeps a list of functions; every change of state calls each of them with the new value, in the order they subscribed.',
       hint: 'subscribe: this.observers.push(fn). setState: this.state = newState; for (const fn of this.observers) fn(this.state)',
       validate: ({ logs }) => {
         const strs = logs.map(l => String(l).trim())
@@ -341,6 +380,40 @@ const m = new SlidingMetric(3)
 m.subscribeToMax(max => console.log('max changed to:', max))
 
 for (const v of [5, 10, 3, 8, 15, 2]) m.push(v)`,
+      solution: `class SlidingMetric {
+  constructor(windowSize) {
+    this.windowSize  = windowSize
+    this.window      = []
+    this.observers   = []
+    this.maxObservers = []
+    this.lastMax     = null
+  }
+
+  subscribe(fn)        { this.observers.push(fn) }
+  subscribeToMax(fn)   { this.maxObservers.push(fn) }
+
+  push(value) {
+    this.window.push(value)
+    if (this.window.length > this.windowSize) this.window.shift()
+
+    const max = Math.max(...this.window)
+
+    // notify all observers
+    for (const fn of this.observers) fn({ value, window: [...this.window] })
+
+    // only notify maxObservers when max changes
+    if (max !== this.lastMax) {
+      this.lastMax = max
+      for (const fn of this.maxObservers) fn(max)
+    }
+  }
+}
+
+const m = new SlidingMetric(3)
+m.subscribeToMax(max => console.log('max changed to:', max))
+
+for (const v of [5, 10, 3, 8, 15, 2]) m.push(v)`,
+      why: 'Remembering the last maximum told to the observers lets the class compare: they hear only when the window\'s maximum is different from before.',
       hint: 'if (max !== this.lastMax) { this.lastMax = max; for (const fn of this.maxObservers) fn(max); }',
       validate: ({ logs }) => {
         const strs = logs.map(l => String(l).trim())

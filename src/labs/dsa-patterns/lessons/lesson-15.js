@@ -125,6 +125,22 @@ class BST {
 const bst = new BST()
 for (const v of [10,5,15,3,7]) bst.insert(v)
 console.log(bst.min())   // 3`,
+      solution: `class BSTNode{constructor(v){this.value=v;this.left=null;this.right=null}}
+class BST {
+  constructor(){this.root=null}
+  insert(v){const n=new BSTNode(v);if(!this.root){this.root=n;return}let c=this.root;while(true){if(v<c.value){if(!c.left){c.left=n;return}c=c.left}else{if(!c.right){c.right=n;return}c=c.right}}}
+
+  min() {
+    let node = this.root
+    while (node.left) node = node.left
+    return node.value
+  }
+}
+
+const bst = new BST()
+for (const v of [10,5,15,3,7]) bst.insert(v)
+console.log(bst.min())   // 3`,
+      why: 'Smaller values always go left on insert, so the leftmost node holds the smallest value.',
       hint: 'let cur = this.root; while (cur.left !== null) cur = cur.left; return cur.value',
       validate: ({ logs }) => logs.map(l=>parseInt(String(l).trim(),10)).includes(3),
     },
@@ -217,6 +233,26 @@ tree.insert({ name: 'Bob',   age: 25 })
 tree.insert({ name: 'Carol', age: 35 })
 
 console.log(tree.inorder().map(p => p.name).join(','))  // 'Bob,Alice,Carol'`,
+      solution: `class GenericBST {
+  constructor(){this.root=null}
+  compare(a,b){throw new Error('implement compare')}
+  insert(v){const n={value:v,left:null,right:null};if(!this.root){this.root=n;return}let c=this.root;while(true){const cmp=this.compare(v,c.value);if(cmp<0){if(!c.left){c.left=n;return}c=c.left}else{if(!c.right){c.right=n;return}c=c.right}}}
+  inorder(n=this.root,r=[]){if(!n)return r;this.inorder(n.left,r);r.push(n.value);this.inorder(n.right,r);return r}
+}
+
+class PersonBST extends GenericBST {
+  compare(a, b) {
+    return a.age - b.age
+  }
+}
+
+const tree = new PersonBST()
+tree.insert({ name: 'Alice', age: 30 })
+tree.insert({ name: 'Bob',   age: 25 })
+tree.insert({ name: 'Carol', age: 35 })
+
+console.log(tree.inorder().map(p => p.name).join(','))  // 'Bob,Alice,Carol'`,
+      why: 'The base class does all the inserting and walking and only asks compare which way to go: a negative number means left, so people go in order of age.',
       hint: 'compare(a, b) { return a.age - b.age }',
       validate: ({ logs }) => String(logs[0]).trim() === 'Bob,Alice,Carol',
     },
@@ -266,7 +302,23 @@ tree.insert(new Date('2024-01-15'))
 tree.insert(new Date('2024-06-10'))
 
 // log the month numbers in order
-console.log(tree.inorder().map(d => d.getMonth() + 1).join(','))  // '1,3,6'`,
+console.log(tree.inorder().map(d => d.getUTCMonth() + 1).join(','))  // '1,3,6'`,
+      solution: `class GenericBST{constructor(){this.root=null}compare(a,b){throw new Error('implement')}insert(v){const n={value:v,left:null,right:null};if(!this.root){this.root=n;return}let c=this.root;while(true){const cmp=this.compare(v,c.value);if(cmp<0){if(!c.left){c.left=n;return}c=c.left}else{if(!c.right){c.right=n;return}c=c.right}}}inorder(n=this.root,r=[]){if(!n)return r;this.inorder(n.left,r);r.push(n.value);this.inorder(n.right,r);return r}}
+
+class DateBST extends GenericBST {
+  compare(a, b) {
+    return a.getTime() - b.getTime()
+  }
+}
+
+const tree = new DateBST()
+tree.insert(new Date('2024-03-01'))
+tree.insert(new Date('2024-01-15'))
+tree.insert(new Date('2024-06-10'))
+
+// log the month numbers in order
+console.log(tree.inorder().map(d => d.getUTCMonth() + 1).join(','))  // '1,3,6'`,
+      why: 'getTime turns each date into milliseconds since 1970, so subtracting them is negative exactly when a is earlier. The months are read with getUTCMonth because a date written as "2024-03-01" means midnight in UTC, which is still 29 February west of London.',
       hint: 'compare(a, b) { return a.getTime() - b.getTime() }',
       validate: ({ logs }) => String(logs[0]).trim() === '1,3,6',
     },

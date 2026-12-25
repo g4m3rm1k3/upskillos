@@ -173,6 +173,31 @@ ht.set('x', 10)
 ht.set('y', 20)
 console.log(ht.has('x'))   // true
 console.log(ht.has('z'))   // false`,
+      solution: `class ChainingHashTable {
+  constructor(cap = 8) {
+    this.cap     = cap
+    this.buckets = Array.from({ length: cap }, () => [])
+    this.size    = 0
+  }
+  _hash(k) { let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % this.cap; return h }
+  set(k, v) {
+    const b = this.buckets[this._hash(k)]
+    const e = b.find(([ek]) => ek === k)
+    if (e) { e[1] = v } else { b.push([k, v]); this.size++ }
+  }
+  get(k) { const e = this.buckets[this._hash(k)].find(([ek]) => ek === k); return e?.[1] }
+
+  has(key) {
+    return this.get(key) !== undefined
+  }
+}
+
+const ht = new ChainingHashTable()
+ht.set('x', 10)
+ht.set('y', 20)
+console.log(ht.has('x'))   // true
+console.log(ht.has('z'))   // false`,
+      why: 'get already finds the right bucket and the entry in it; has only asks whether that search found anything.',
       hint: 'return this.get(key) !== undefined',
       validate: ({ logs }) => {
         const strs = logs.map(l => String(l).trim().toLowerCase())
@@ -328,6 +353,22 @@ const groups = groupByFirstLetter(words)
 
 console.log(groups.get('a').join(','))  // 'apple,ant,avocado'
 console.log(groups.get('b').join(','))  // 'banana,blueberry'`,
+      solution: `function groupByFirstLetter(words) {
+  const groups = new Map()
+  for (const word of words) {
+    const letter = word[0]
+    if (!groups.has(letter)) groups.set(letter, [])
+    groups.get(letter).push(word)
+  }
+  return groups
+}
+
+const words = ['apple','ant','banana','blueberry','cherry','avocado']
+const groups = groupByFirstLetter(words)
+
+console.log(groups.get('a').join(','))  // 'apple,ant,avocado'
+console.log(groups.get('b').join(','))  // 'banana,blueberry'`,
+      why: 'The first word with a letter creates that letter\'s list; every word then goes into its letter\'s list, keeping the order they came in.',
       hint: 'if (!groups.has(letter)) groups.set(letter, []); groups.get(letter).push(word)',
       validate: ({ logs }) => {
         const strs = logs.map(l => String(l).trim())

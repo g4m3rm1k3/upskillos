@@ -382,6 +382,35 @@ cache.fetch('item:1')          // miss after invalidation
 const s = cache.stats()
 console.log(s.hits)    // 1
 console.log(s.misses)  // 2`,
+      solution: `class ApiCache {
+  constructor(fetcher, ttlMs=10000) {
+    this.fetcher=fetcher; this.ttlMs=ttlMs; this.cache=new Map(); this.hits=0; this.misses=0
+  }
+  fetch(key) {
+    const e=this.cache.get(key)
+    if(e && e.exp>Date.now()){this.hits++;return e.val}
+    this.misses++
+    const val=this.fetcher(key)
+    this.cache.set(key,{val,exp:Date.now()+this.ttlMs})
+    return val
+  }
+  invalidate(key) {
+    this.cache.delete(key)
+  }
+  stats() { return {hits:this.hits,misses:this.misses} }
+}
+
+const cache = new ApiCache(k => 'data:'+k)
+
+cache.fetch('item:1')          // miss
+cache.fetch('item:1')          // hit
+cache.invalidate('item:1')
+cache.fetch('item:1')          // miss after invalidation
+
+const s = cache.stats()
+console.log(s.hits)    // 1
+console.log(s.misses)  // 2`,
+      why: 'Deleting the entry means the next fetch finds nothing, counts a miss and asks the fetcher again, which is how stale data is replaced.',
       hint: 'this.cache.delete(key)',
       validate: ({ logs }) => {
         const nums = logs.map(l => parseInt(String(l).trim(), 10))

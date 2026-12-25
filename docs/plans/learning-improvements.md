@@ -15,6 +15,8 @@ The owner, 2026-12-25: much of the app was built by older models and "is not gre
 
 Run every exercise the way a learner would, automatically: reveal or record the right answer and check that it passes, and check that the untouched starting code fails. On 2026-12-25 this found 4 exercises in 4 labs that could never be passed and 29 narrated-series challenges that passed with no work. Turn each such check into a unit test so it stays true.
 
+**Off limits:** the Lesson Engine (`src/labs/lesson-engine/`, `src/engines/lesson-engine/`): another agent is working on it (owner, 2026-12-25).
+
 Check every change in the browser too (light and dark, the lab window at its default size), and stop the dev server afterwards.
 
 ## Status board
