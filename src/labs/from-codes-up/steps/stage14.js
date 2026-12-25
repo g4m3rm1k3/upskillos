@@ -14,6 +14,14 @@ export const stage14 = [
     id: 'fcu-12-1-fit', stage: STAGE, num: '12.1', minutes: 35,
     title: 'Fitting a line: an error you can measure',
     makes: 'A line through points, a single number that says how bad it is, and a step that makes it better',
+    walk: [
+      {"say": "Until now a person wrote every rule. **Learning** turns that round: give the program examples (points: an input x and its answer y) and a shape of rule with open numbers, here a line y = m·x + b, and let it choose m and b.", "ask": {"kind": "number", "prompt": "The line y = 2x + 1. What does it predict at x = 3?", "answer": 7, "hint": "2 × 3 + 1.", "why": "6 + 1 = 7."}},
+      {"say": "To choose, it needs to know how wrong a line is. At each point the **miss** is prediction minus answer.", "ask": {"kind": "number", "prompt": "The line predicts 5 and the answer is 7. What is the miss?", "answer": -2, "hint": "Prediction minus answer.", "why": "5 − 7 = −2: the line is 2 too low."}},
+      {"say": "Square every miss, then take the mean: the **error**. One number for the whole line; a perfect line scores 0.", "ask": {"kind": "number", "prompt": "The misses are 2, −2, 0 and 4. What is the error?", "answer": 6, "hint": "Squares 4, 4, 0, 16; then the mean.", "why": "24 / 4 = 6."}},
+      {"say": "Squaring did two jobs there.", "ask": {"kind": "choice", "prompt": "Why square the misses instead of just adding them?", "options": ["Misses below and above both count, and big ones count more", "It makes the numbers smaller"], "answer": "Misses below and above both count, and big ones count more", "hint": "What would 2 and −2 add to?", "why": "Added, 2 and −2 cancel to 0 and the line looks perfect. Squared, both count 4, and a miss of 4 counts 16."}},
+      {"say": "Now improve the line without cleverness: try the slope a step smaller and a step bigger, and keep whichever of the three has the lowest error. Repeat.", "ask": {"kind": "choice", "prompt": "Can one of these steps make the error worse?", "options": ["Yes", "No"], "answer": "No", "hint": "Is the current slope one of the three choices?", "why": "If neither change helps, it keeps the slope it had, so the error only stays or falls. That is learning in its plainest form."}},
+      {"say": "Below you write lineError and nudge, and watch the slope walk to the best line."},
+    ],
     board: [
       `Until now a person wrote every rule. **Learning** turns that round: give the program examples (here points, each an input x and the answer y) and a shape of rule with numbers left open (here a line, y = m·x + b, with m and b open), and let it choose the numbers.
 
@@ -79,6 +87,13 @@ function nudge(m, b, pts, h) {
     id: 'fcu-12-2-descent', stage: STAGE, num: '12.2', minutes: 40,
     title: 'Gradient descent: follow the slope downhill',
     makes: 'The slope of the error from a small difference, steps taken against it, and the step size too big and too small',
+    walk: [
+      {"say": "Fix b and draw the error against m: a valley. The **slope** of that curve says which way is uphill. Measure it with a small difference: (error at m + h − error at m − h) / 2h.", "ask": {"kind": "number", "prompt": "With h = 0.1, the error is 10.2 at m + h and 9.8 at m − h. What is the slope?", "answer": 2, "hint": "0.4 / 0.2.", "why": "(10.2 − 9.8) / 0.2 = 2: uphill to the right."}},
+      {"say": "Step **against** the slope: m becomes m − rate × slope. Steep, far from the bottom, gives a big step; flat, near the bottom, a small one.", "ask": {"kind": "number", "prompt": "m = 1, rate 0.1, slope 2. What is the new m?", "answer": 0.8, "hint": "1 − 0.1 × 2.", "why": "1 − 0.2 = 0.8: downhill, to the left."}},
+      {"say": "The minus sign does the steering.", "ask": {"kind": "choice", "prompt": "The slope is negative. Which way does m move?", "options": ["Up", "Down"], "answer": "Up", "hint": "m − rate × (a negative number).", "why": "Subtracting a negative adds: downhill is to the right. Do the same for b, and the two slopes together are the **gradient**: this is **gradient descent**."}},
+      {"say": "The **rate** matters. Too small and it crawls. Too big and each step jumps over the valley to a higher point on the other side.", "ask": {"kind": "choice", "prompt": "The error grows every step. What is wrong?", "options": ["The rate is too big", "The rate is too small"], "answer": "The rate is too big", "hint": "A small rate only makes it slow.", "why": "Each overshoot lands higher than the last, so the numbers fly off."}},
+      {"say": "Below you write descentStep and descend, and find the line from the points alone."},
+    ],
     board: [
       `Fix b and draw the error against m: a valley. At any m, the **slope** of that curve says which way is uphill and how steeply. Measure it with a small difference: the error at m + h, minus the error at m − h, over 2h. With h tiny this is the curve's slope at m: its **derivative**.
 
@@ -143,6 +158,13 @@ function descentStep(m, b, pts, rate) {
     id: 'fcu-12-3-neuron', stage: STAGE, num: '12.3', minutes: 35,
     title: 'A neuron: a weighted vote, and its limit',
     makes: 'A unit that fires above a threshold, a rule that corrects it on each mistake, AND learned and XOR not',
+    walk: [
+      {"say": "A **neuron** multiplies each input by a **weight**, adds a **bias**, and fires 1 if the total is above 0, else 0. Take weights 1 and 1, bias −1.5.", "ask": {"kind": "number", "prompt": "Inputs 1 and 1: does it fire (1) or not (0)?", "answer": 1, "hint": "1 + 1 − 1.5.", "why": "0.5 is above 0, so it fires."}},
+      {"say": "Same neuron, other inputs.", "ask": {"kind": "number", "prompt": "Inputs 1 and 0?", "answer": 0, "hint": "1 + 0 − 1.5.", "why": "−0.5 is not above 0. It fires only when both are 1: this neuron is AND."}},
+      {"say": "The **perceptron rule** learns weights from examples: error = wanted − said, and each weight += rate × error × its input (the bias += rate × error). Right answers change nothing.", "ask": {"kind": "number", "prompt": "Weights 0 and 0, input [1, 1], wanted 1 but it said 0, rate 1. What is the new first weight?", "answer": 1, "hint": "Error is 1 − 0.", "why": "0 + 1 × 1 × 1 = 1: the total for this input is pushed up."}},
+      {"say": "With two inputs, \"total = 0\" is a line across the plane; the neuron says 1 on one side, 0 on the other. **XOR** is 1 for (0,1) and (1,0) and 0 for (0,0) and (1,1).", "ask": {"kind": "choice", "prompt": "Can one straight line put the two 1s on one side and the two 0s on the other?", "options": ["Yes", "No"], "answer": "No", "hint": "The 1s sit on opposite corners of a square.", "why": "No line does it, so the rule goes round for ever: one neuron can't do XOR."}},
+      {"say": "Below you write fire, perceptronStep and the training loop, then watch it learn AND and fail on XOR."},
+    ],
     board: [
       `A **neuron** takes inputs, multiplies each by a **weight**, adds a **bias**, and fires (1) if the total is above 0, else stays quiet (0). With two inputs, "total = 0" is a line across the plane: the neuron says 1 on one side and 0 on the other.
 
@@ -220,6 +242,13 @@ function perceptronStep(w, bias, x, want, rate = 1) {
     id: 'fcu-12-4-backprop', stage: STAGE, num: '12.4', minutes: 45,
     title: 'Two layers and backpropagation',
     makes: 'A 2-2-1 network, its blame passed backwards by the chain rule, and XOR learned',
+    walk: [
+      {"say": "Swap the hard threshold for a smooth one, the **sigmoid**, s(z) = 1 / (1 + e^−z), which slides from 0 to 1.", "ask": {"kind": "number", "prompt": "What is s(0)?", "answer": 0.5, "hint": "e^0 = 1.", "why": "1 / (1 + 1) = 0.5: halfway."}},
+      {"say": "Smooth means every weight has a slope, so gradient descent works. The sigmoid's own slope is s · (1 − s).", "ask": {"kind": "number", "prompt": "What is its slope where s = 0.5?", "answer": 0.25, "hint": "0.5 × 0.5.", "why": "0.25, the steepest it ever gets."}},
+      {"say": "The **chain rule**: if a changes b and b changes c, then a's effect on c is the two effects multiplied.", "ask": {"kind": "number", "prompt": "b grows 3 per unit of a, and c grows 2 per unit of b. How much does c grow per unit of a?", "answer": 6, "hint": "Multiply.", "why": "3 × 2 = 6."}},
+      {"say": "Two hidden neurons feed one output. The output's blame is dOut = (out − want) × out(1 − out); each hidden neuron's blame is dOut × its weight to the output. Blame flows backwards: **backpropagation**.", "ask": {"kind": "number", "prompt": "out = 0.8, want = 1. What is dOut?", "answer": -0.032, "within": 0.0005, "hint": "(−0.2) × 0.8 × 0.2.", "why": "−0.2 × 0.16 = −0.032. Negative: the weights into the output should grow."}},
+      {"say": "Backpropagation gives exactly the slopes 12.2 measured with small differences, but for every weight at once in one backward pass. Below you write it, and one check compares the two."},
+    ],
     board: [
       `Swap the hard threshold for a smooth one, the **sigmoid**: s(z) = 1 / (1 + e^−z), which slides from 0 to 1. Smooth means every weight has a slope, so gradient descent (12.2) works. Its own slope is neat: s · (1 − s).
 
@@ -324,6 +353,13 @@ function backprop(net, x, want, rate) {
     id: 'fcu-12-5-overfit', stage: STAGE, num: '12.5', minutes: 35,
     title: 'Overfitting: memorising is not learning',
     makes: 'Nearest-neighbour classifiers, a train/test split, and the memoriser caught out',
+    walk: [
+      {"say": "Take points from two overlapping clouds, labelled 0 or 1. Keep half to **train** on and hide half to **test** on: the test half stands for new data.", "ask": {"kind": "choice", "prompt": "Why hide the test half?", "options": ["It stands for data the model has never seen", "To make training faster"], "answer": "It stands for data the model has never seen", "hint": "What will the model meet once it's used?", "why": "A model is used on new points, so it must be measured on points it never saw."}},
+      {"say": "A **k-nearest-neighbour** model keeps the training points; for a new point it finds the k closest and takes the majority label.", "ask": {"kind": "number", "prompt": "k = 3 and the nearest labels are 1, 1, 0. What does it answer?", "answer": 1, "hint": "Majority.", "why": "Two votes to one: 1."}},
+      {"say": "With k = 1, asked about a training point, its nearest neighbour is that very point.", "ask": {"kind": "choice", "prompt": "What score does k = 1 get on its own training points?", "options": ["100%", "About 50%"], "answer": "100%", "hint": "It copies the point itself.", "why": "It copies itself, so it is always right there. But it also copies every stray point in the wrong cloud, and does worse on the test half: **overfitting**."}},
+      {"say": "A larger k averages the noise away: lower on training, higher on test.", "ask": {"kind": "choice", "prompt": "Which score says how well it learned?", "options": ["The test score", "The training score"], "answer": "The test score", "hint": "Training says how well it remembers.", "why": "Only data it never saw shows whether it learned the pattern rather than the points."}},
+      {"say": "Below you write knn and scoreOf and find the k that does best on unseen points."},
+    ],
     board: [
       `Take points from two overlapping clouds, each labelled 0 or 1. Keep half to **train** on and hide half to **test** on later: the test half stands for the new data the model will meet.
 
@@ -403,6 +439,12 @@ function knn(train, k) {
     id: 'fcu-12-6-gate', stage: STAGE, num: '12.6', minutes: 40,
     title: 'Gate: a classifier proven on unseen points',
     makes: 'A sigmoid neuron trained by gradient descent, scoring above 95% on held-out data',
+    walk: [
+      {"say": "The gate model is one sigmoid neuron: p = s(w·x + b), the chance that point x has label 1; answer 1 when p > 0.5.", "ask": {"kind": "number", "prompt": "w = [1, 1], b = 0, x = [0, 0]. What is p?", "answer": 0.5, "hint": "The total is 0.", "why": "s(0) = 0.5: undecided."}},
+      {"say": "Train by gradient descent one example at a time. With **log loss** as the error, each weight's slope is just (p − label) × its input, so w[i] = w[i] − rate × (p − label) × x[i], and b = b − rate × (p − label).", "ask": {"kind": "number", "prompt": "w[0] = 0, rate 0.1, p = 0.5, label 0, x[0] = 2. What is the new w[0]?", "answer": -0.1, "hint": "0 − 0.1 × 0.5 × 2.", "why": "0 − 0.1 = −0.1: it pushes p down for points like this."}},
+      {"say": "The size of p − label sets how far it moves.", "ask": {"kind": "choice", "prompt": "Which example moves the weights most?", "options": ["Confident and wrong (p near 1, label 0)", "Already right (p near 0, label 0)"], "answer": "Confident and wrong (p near 1, label 0)", "hint": "Look at p − label.", "why": "p − label is near 1 for confident-and-wrong and near 0 for already right, which barely moves anything."}},
+      {"say": "Below you write trainLogistic and classifier, train on 100 points, and score above 95% on the 100 it never saw."},
+    ],
     board: [
       `Put the pieces together. The model is one sigmoid neuron (12.4's output unit, without a hidden layer): p = sigmoid(w·x + b), the chance that point x has label 1; answer 1 when p > 0.5. Train it by gradient descent, one example at a time. For this neuron the slope works out short: with the right error measure (**log loss**, which punishes confident wrong answers hard), each weight's slope is just (p − label) × its input. So:
 

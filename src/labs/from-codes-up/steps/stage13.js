@@ -17,6 +17,13 @@ export const stage13 = [
     id: 'fcu-11-1-race', stage: STAGE, num: '11.1', minutes: 40,
     title: 'Two threads, one counter: the lost update',
     makes: 'Threads as step lists on shared memory, and every interleaving of two of them',
+    walk: [
+      {"say": "A **thread** is a program running with its own pc and registers but sharing memory with other threads. Two threads each add 1 to a counter that starts at 0. If they take clean turns, one finishing before the other starts, nothing can go wrong.", "ask": {"kind": "number", "prompt": "With clean turns, what is the counter at the end?", "answer": 2, "hint": "Each thread adds 1, one after the other.", "why": "0 + 1 = 1, then 1 + 1 = 2."}},
+      {"say": "But \"add 1\" is three machine steps: **read** the counter into a register, **add** 1 to the register, **write** it back. Two processors run their steps in an order nobody controls, so the steps can interleave.", "ask": {"kind": "number", "prompt": "A reads 0, B reads 0, A adds and writes 1, B adds and writes 1. What is the counter?", "answer": 1, "hint": "B's register still held the 0 it read before A wrote.", "why": "Both started from 0, so both wrote 1. One increment is **lost**: a **race**, where the result depends on the timing."}},
+      {"say": "To find every bad timing, list every order of steps. An order of a steps from A and b steps from B is a string of a A's and b B's. With one step each there are two: AB and BA.", "ask": {"kind": "number", "prompt": "A has 2 steps, B has 1. How many orders are there?", "answer": 3, "hint": "Where can the single B go: first, middle or last?", "why": "AAB, ABA, BAA: three."}},
+      {"say": "Counting them is recursion: the first step is either A (then a − 1 and b remain) or B (then a and b − 1 remain). So count(a, b) = count(a − 1, b) + count(a, b − 1), and count(a, 0) = count(0, b) = 1. That gives count(2, 2) = 3 + 3 = 6, and count(3, 2) = count(2, 3) = 10.", "ask": {"kind": "number", "prompt": "How many orders for 3 steps each, count(3, 3)?", "answer": 20, "hint": "count(2, 3) + count(3, 2).", "why": "10 + 10 = 20. Few enough to try every single one."}},
+      {"say": "Below you write interleavings, which lists all those orders, run both threads under each, and find exactly the orders that lose an update."},
+    ],
     board: [
       `A **thread** is a program running with its own pc and registers, sharing memory with other threads (stage 6's processes, without the protection). Two processors running two threads interleave their steps in an order nobody controls.
 
@@ -115,6 +122,13 @@ function interleavings(a, b) {
     id: 'fcu-11-2-locks', stage: STAGE, num: '11.2', minutes: 35,
     title: 'Locks from an atomic test-and-set',
     makes: 'A lock built on one indivisible instruction, and the counter fixed under every schedule',
+    walk: [
+      {"say": "A **lock** is a word in memory: 0 free, 1 taken. Taking it by \"look, and if it is 0, set it to 1\" is two steps, and two threads can both look before either sets.", "ask": {"kind": "number", "prompt": "Both threads look and see 0, then both set it to 1. How many threads think they hold the lock?", "answer": 2, "hint": "Each saw 0, so each went ahead.", "why": "Both do: the lock has the same race it was meant to stop."}},
+      {"say": "So processors have one **atomic** instruction, **test-and-set**: it sets the word to 1 and hands back what it was before, in one step no other processor can split. Handed back 0: you got the lock. Handed back 1: someone has it, so try again (**spin**).", "ask": {"kind": "number", "prompt": "L is 0. A does test-and-set, then B does. What does B get back?", "answer": 1, "hint": "A's test-and-set already set L to 1.", "why": "A got 0 (lock taken), B got 1 (busy): exactly one winner."}},
+      {"say": "Wrap the increment: lock, read, add, write, unlock. The steps between lock and unlock are a **critical section**.", "ask": {"kind": "choice", "prompt": "With the lock around it, can \"A reads 0, B reads 0\" still happen?", "options": ["Yes", "No"], "answer": "No", "hint": "Where is B while A is between lock and unlock?", "why": "B is spinning on the lock until A has written and unlocked, so B reads 1."}},
+      {"say": "A spinning thread can spin any number of times, so the orders can't all be listed. Instead run hundreds of random schedules, each made from a **seed** (stage 8's generator).", "ask": {"kind": "choice", "prompt": "Why make the random orders from seeds?", "options": ["So a failing order can be replayed", "So it runs faster"], "answer": "So a failing order can be replayed", "hint": "What do you need after a failure?", "why": "Same seed, same order: a failure can be rerun step by step and fixed."}},
+      {"say": "Below you write test-and-set, the locked increment, and run 200 seeded schedules that must all end at 2."},
+    ],
     board: [
       `A **lock** is a word in memory: 0 free, 1 taken. Taking it needs "look at it, and if it is 0, set it to 1" with nobody in between, or two threads can both see 0 and both take it, the same race again. So processors have an **atomic** instruction, **test-and-set**: it sets the word to 1 and hands back what it was before, in one step that no other processor can split. If it handed back 0, you have the lock. If 1, someone else has it: try again (**spin**).
 
@@ -184,6 +198,13 @@ function testAndSet(mem, name) {
     id: 'fcu-11-3-deadlock', stage: STAGE, num: '11.3', minutes: 40,
     title: 'Deadlock: a cycle of waiting',
     makes: 'A wait-for graph, and a depth-first search that finds a cycle in it',
+    walk: [
+      {"say": "Thread A takes lock X then lock Y; thread B takes Y then X. Suppose A gets X and B gets Y. Now A waits for Y and B waits for X.", "ask": {"kind": "choice", "prompt": "Will either thread ever finish?", "options": ["Yes, one will win", "No, both wait for ever"], "answer": "No, both wait for ever", "hint": "Each holds what the other needs and won't let go until done.", "why": "Neither can go on, so neither unlocks: **deadlock**."}},
+      {"say": "Draw an arrow from each waiting thread to the thread holding what it wants: the **wait-for graph**. A deadlock is exactly a **cycle**: arrows that lead back to where they started.", "ask": {"kind": "choice", "prompt": "Arrows: A → B, B → C, C → A. Is there a deadlock?", "options": ["Yes", "No"], "answer": "Yes", "hint": "Follow the arrows from A.", "why": "A → B → C → A comes back to A: a cycle, so all three wait for ever."}},
+      {"say": "To find a cycle, use **depth-first search**: follow arrows, keeping the current path. Reaching a node already on the path closes a cycle. A node fully explored without that is done for good.", "ask": {"kind": "choice", "prompt": "Arrows: A → B, B → C, and C has none. From A the path is A, B, C, then a dead end. Cycle?", "options": ["Yes", "No"], "answer": "No", "hint": "Did you ever reach a node already on the path?", "why": "C leads nowhere, so nothing loops back: C, B and A are marked done, no cycle."}},
+      {"say": "The cure: give the locks an order and make every thread take them in that order. Say both threads take X before Y.", "ask": {"kind": "choice", "prompt": "A holds X. B wants X. Can B be holding Y while it waits?", "options": ["Yes", "No"], "answer": "No", "hint": "Which lock does B take first?", "why": "B must take X before Y, so while waiting for X it holds nothing: no arrow back to A, no cycle."}},
+      {"say": "Below you write findCycle with depth-first search, build the wait-for graph of a stuck run, and show the lock order stops the cycle."},
+    ],
     board: [
       `Thread A takes lock X then lock Y; thread B takes Y then X. If A gets X and B gets Y, each waits for the other's lock, and both spin for ever: **deadlock**. Draw an arrow from each waiting thread to the thread that holds what it wants: the **wait-for graph**. A deadlock is exactly a **cycle** in it.
 
@@ -280,6 +301,14 @@ function findCycle(graph) {
     id: 'fcu-11-4-speedup', stage: STAGE, num: '11.4', minutes: 35,
     title: 'Splitting work: speedup and its limit',
     makes: 'A sum split over k workers, timed in steps, and the part that can\'t be split',
+    walk: [
+      {"say": "Summing 100 numbers takes 100 steps on one worker. Split them into k chunks: the workers add their chunks at the same time, which takes one chunk's length, 100 / k. Then the k partial sums are combined one at a time: k − 1 more steps.", "ask": {"kind": "number", "prompt": "With 4 workers, how many steps in all?", "answer": 28, "hint": "25 for the chunks, plus 3 to combine.", "why": "100 / 4 = 25, plus 4 − 1 = 3: 28."}},
+      {"say": "Same rule, with more workers: chunks of 100 / k, then k − 1 combines.", "ask": {"kind": "number", "prompt": "With 10 workers?", "answer": 19, "hint": "Chunks of 10, then 9 to combine.", "why": "10 + 9 = 19."}},
+      {"say": "Now go all the way: one worker for every number.", "ask": {"kind": "number", "prompt": "With 100 workers?", "answer": 100, "hint": "Each chunk is 1 number, then 99 combines.", "why": "1 + 99 = 100: no faster than one worker. The combining, done one step at a time, ate all the gain."}},
+      {"say": "**Speedup** = one worker's time / the new time. With 4 workers it is 100 / 28, about 3.6, not 4.", "ask": {"kind": "number", "prompt": "Speedup with 10 workers, to one decimal place?", "answer": 5.3, "within": 0.06, "hint": "100 / 19.", "why": "100 / 19 ≈ 5.3."}},
+      {"say": "**Amdahl's law**: if a fraction s of the work must be done one step at a time, k workers give at most 1 / (s + (1 − s) / k), and never more than 1 / s however many workers.", "ask": {"kind": "number", "prompt": "A tenth of the work is serial (s = 0.1). What speedup can no number of workers beat?", "answer": 10, "hint": "1 / s.", "why": "1 / 0.1 = 10: the serial tenth still takes its full time."}},
+      {"say": "Below you write splitSum, which reports the total and the time, and find the number of workers that is fastest."},
+    ],
     board: [
       `Summing 100 numbers takes 100 steps on one worker. Split the list into k chunks: the workers add their chunks at the same time, so that part takes one chunk's length, 100 / k. Then the k partial sums must be combined: k − 1 more additions, one after another. Time = chunk + (k − 1); **speedup** = one worker's time / this time.
 
@@ -339,6 +368,14 @@ function splitSum(list, k) {
     id: 'fcu-11-5-pipeline', stage: STAGE, num: '11.5', minutes: 35,
     title: 'Message passing: a pipeline',
     makes: 'Workers joined by queues, each doing one stage, all busy at once',
+    walk: [
+      {"say": "Another way to share work: no shared memory at all. Each worker has a **queue**, a list where items go in at the back and come out at the front.", "ask": {"kind": "number", "prompt": "1, then 2, then 3 go into an empty queue. Which comes out first?", "answer": 1, "hint": "First in, first out.", "why": "1 went in first, so it is at the front."}},
+      {"say": "A **pipeline**: worker 1 takes an item, does its stage, and puts the result on worker 2's queue, and so on, like an assembly line. Each tick every worker handles one item.", "ask": {"kind": "number", "prompt": "3 stages. After how many ticks does the first item come out?", "answer": 3, "hint": "It moves one stage per tick.", "why": "One tick per stage: 3."}},
+      {"say": "After the first, the next item is always one stage behind, so one comes out every tick.", "ask": {"kind": "number", "prompt": "5 items through 3 stages: how many ticks?", "answer": 7, "hint": "3 for the first, then one per tick for the other 4.", "why": "3 + 4 = 7, the rule n + s − 1."}},
+      {"say": "Compare one worker doing every stage of every item itself.", "ask": {"kind": "number", "prompt": "5 items × 3 stages, one at a time: how many ticks?", "answer": 15, "hint": "Multiply.", "why": "15, against the pipeline's 7. And no locks: an item is in exactly one queue at a time."}},
+      {"say": "One trap. In a tick, if worker 1 runs first and puts an item on worker 2's queue, and then worker 2 runs, it takes that item the same tick.", "ask": {"kind": "choice", "prompt": "So in what order should the workers run in each tick?", "options": ["Last to first", "First to last"], "answer": "Last to first", "hint": "You want an item to move only one stage per tick.", "why": "Running the last worker first means an item is never handed on and processed again in the same tick."}},
+      {"say": "Below you write pipeline, which returns the outputs and the tick count."},
+    ],
     board: [
       `Give each worker one job and no shared memory. Worker 1 takes an item from its **queue** (a list: in at the back, out at the front), does its stage, and puts the result on worker 2's queue; and so on. This is a **pipeline**, like an assembly line, and like the stages inside a processor that fetch one instruction while decoding the last.
 
@@ -392,6 +429,13 @@ function pipeline(items, stages) {
     id: 'fcu-11-6-gate', stage: STAGE, num: '11.6', minutes: 35,
     title: 'Gate: a bank that keeps its total',
     makes: 'Transfers that lock both accounts in a fixed order, tested under hundreds of random schedules',
+    walk: [
+      {"say": "Three accounts a, b, c hold 100 each. A **transfer** takes an amount from one account and gives it to another: two read-add-writes.", "ask": {"kind": "number", "prompt": "Move 5 from a to b. What is the total of all three now?", "answer": 300, "hint": "Money only moved.", "why": "a lost 5, b gained 5: still 300. Keeping 300 is the test."}},
+      {"say": "Without locks, 11.1's race loses money. Two transfers out of a both read 100, and both write 95.", "ask": {"kind": "number", "prompt": "What is a after both transfers?", "answer": 95, "hint": "The second write overwrote the first.", "why": "One take was lost, but both gives happened, so the total is now 305: wrong."}},
+      {"say": "So lock both accounts before moving money. But one thread transferring a to b locks a then b, while another transferring b to a locks b then a.", "ask": {"kind": "choice", "prompt": "What can happen?", "options": ["Deadlock", "Nothing wrong"], "answer": "Deadlock", "hint": "11.3: opposite orders.", "why": "Each can hold one lock and wait for the other's: a cycle."}},
+      {"say": "The fix is a lock order: always lock the **alphabetically first** account first, whatever the direction of the transfer.", "ask": {"kind": "choice", "prompt": "A transfer from c to a. Which lock is taken first?", "options": ["La", "Lc"], "answer": "La", "hint": "Alphabetical, not from-then-to.", "why": "a comes before c, so La first, even though money leaves c."}},
+      {"say": "Below you write safeTransfer and run four threads under 200 seeded schedules: every run must finish and keep 300."},
+    ],
     board: [
       `Three accounts, 100 each, and threads moving money between them. A transfer is two read-add-writes: take from one account, give to the other. Without locks the race of 11.1 loses money. Lock both accounts first and it can't, but if one thread locks a then b while another locks b then a, they deadlock (11.3).
 
