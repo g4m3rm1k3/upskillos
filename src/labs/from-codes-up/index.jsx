@@ -63,7 +63,7 @@ export default function FromCodesUp() {
           <span className={progress[s.id] ? 'fcu-status fcu-complete' : 'fcu-status'}>{progress[s.id] ? '✓' : s.num}</span><span>{s.title}</span>
         </button></li>)}</ol>
       </details>)}
-        <p className="fcu-coming">Next: <strong>Stage 3 · A bigger machine</strong>. Wider words, pointers into lists, and a stack so code can return to whoever called it.</p>
+        <p className="fcu-coming">Next: <strong>Stage 4 · Languages</strong>. Write <code>total = total + item</code> and a compiler you build turns it into the assembly you wrote by hand.</p>
       </nav>
     </aside>
     <main className="fcu-main">

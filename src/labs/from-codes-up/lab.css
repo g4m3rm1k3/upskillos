@@ -486,3 +486,16 @@ table.fcu-hl { border-radius: 0; }
 .fcu-rt-grid span { aspect-ratio: 1; border-radius: 2px; background: var(--app-sunk); border: 1px solid var(--app-line); }
 .fcu-rt-grid .fcu-rt-ok { background: var(--done); border-color: var(--done); }
 .fcu-rt-grid .fcu-rt-bad { background: var(--refuse); border-color: var(--refuse); }
+
+/* Stage 3: the second machine */
+.fcu-values tr.fcu-row-read td { background: color-mix(in srgb, var(--data) 16%, transparent); }
+.fcu-values tr.fcu-row-wrote td { background: color-mix(in srgb, var(--done) 20%, transparent); }
+.fcu-regs { margin: 8px 0; }
+.fcu-regs small { font-size: 11px; color: var(--app-muted); }
+.fcu-m2-mem { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(150px, 220px); gap: 12px; align-items: start; }
+@container (max-width: 680px) { .fcu-m2-mem { grid-template-columns: 1fr; } }
+.fcu-values td.fcu-bitstr { white-space: nowrap; }
+.fcu-m2 .fcu-memtable { max-height: 360px; }
+.fcu-stack { width: 100%; }
+.fcu-stack td { padding: 2px 6px; }
+.fcu-values td.fcu-err-cell { color: var(--refuse); font: 12px Inter, sans-serif; text-align: left; }

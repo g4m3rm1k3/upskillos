@@ -17,6 +17,7 @@ import AdderWidget from './Adder.jsx'
 import GlitchWidget from './Glitch.jsx'
 import { AluWidget, CounterWidget, CpuWidget, RamWidget } from './Processor.jsx'
 import { AsmEditWidget, AsmLineWidget, AsmRunWidget, DisasmWidget, TokensWidget } from './Assembly.jsx'
+import { Machine2CmpWidget, Machine2PtrWidget, Machine2StackWidget, Machine2Widget, TwoAsmWidget } from './Machine2.jsx'
 import { DLatchWidget, FeedbackWidget, FlipFlopWidget, SrLatchWidget } from './Memory.jsx'
 
 export const WIDGETS = {
@@ -47,6 +48,11 @@ export const WIDGETS = {
   asm: AsmEditWidget,
   asmrun: AsmRunWidget,
   disasm: DisasmWidget,
+  machine2: Machine2Widget,
+  twoasm: TwoAsmWidget,
+  machine2ptr: Machine2PtrWidget,
+  machine2cmp: Machine2CmpWidget,
+  machine2stack: Machine2StackWidget,
 }
 
 /** Keeps a mistake in the learner's functions from taking the lesson down with the widget. */

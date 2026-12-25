@@ -136,7 +136,7 @@ passes), DATA · 3.4 disassemble, listing, roundTrip over all 256 words · 3.5 r
 multiply gate, written in assembly; the widget's worked example is "triangle 5", not the answer). 3.5 ends on
 the two walls: an address can't come from a register, and code can't return to its caller.
 
-Next block, "Stage 3 · A bigger machine" (outline): the 16-word machine can't hold a list or a stack, so build
+Second block, "Stage 3 · A bigger machine" (written as `steps/stage5.js`, five lessons 3.6–3.10; the plan was): the 16-word machine can't hold a list or a stack, so build
 a second one and keep the first. 3.6 A wider word: 12 bits = 4-bit opcode + 8-bit address, 256 words; the
 decoder, RAM and cpuStep generalised by width (reusing 2.6–2.8) · 3.7 Pointers: LOADX / STOREX read and write
 the word whose address is in a memory word; sum a list by counting a pointer up · 3.8 Comparing: the negative
@@ -144,7 +144,21 @@ flag from the ALU, JNEG; the largest of a list (the stage gate) · 3.9 The stack
 one subroutine called from two places, then a recursive one, stepped through with the stack drawn. The
 assembler takes the opcode table as a parameter, so the same two-pass code assembles for either machine.
 
-Later stages get lesson outlines when stage 3 is written.
+### Stage 4: Languages (outline)
+
+Question: how can a language express ideas the hardware lacks? Everything compiles to the second machine,
+so the learner sees each construct become the assembly they wrote by hand in stage 3.
+4.1 Characters to tokens for expressions (numbers, names, + − ( ) =): a scanner with positions for error
+messages · 4.2 Grammar and a recursive-descent parser for `a + b - (c + 1)`: a tree, drawn; precedence
+falls out of the grammar · 4.3 An interpreter: walk the tree to a value; variables in an object · 4.4
+Statements: `x = expr`, `while expr { ... }`, `if`; a parser for blocks · 4.5 A compiler: walk the tree to
+assembly text for the second machine (each variable a DATA word, each expression through a), assemble with
+assembleFor, run with runCpu2, and check it gives what the interpreter gives · 4.6 Functions: compile calls
+to CALL/RET with arguments on the stack · Gate: a program in the little language that finds the largest of
+a list, compiled and run. Widgets: a tree view beside the source, the compiler's output beside the tree,
+and the machine running it.
+
+Later stages get lesson outlines when stage 4 is written.
 
 ## Status board
 
@@ -159,4 +173,5 @@ Later stages get lesson outlines when stage 3 is written.
 | Stage 2 · Memory, 2.1–2.4 (simulator, latch, D latch + clock, flip-flop + register) | done 2026-12-24; live gate simulator widget (`widgets/Sim.jsx`) runs the learner's `step`; flows in `flows2.js` |
 | Stage 2 · Processor, 2.5–2.8 (counter + mux, RAM, ALU + two's complement, CPU) | done 2026-12-24; `steps/stage3.js`, `flows3.js`, `widgets/Processor.jsx`; the CPU is the lab's own 8-opcode accumulator design (HALT LOAD STORE ADD SUB JUMP JZ LOADI, 16 × 8-bit words) |
 | Stage 3 · Assembly, 3.1–3.5 (tokens, one line, labels + two passes, disassembler + round trip, a program) | done 2026-12-24; `steps/stage4.js`, `flows4.js`, `widgets/Assembly.jsx` (assembler editor with listing, pass stepper, symbol table, and the CPU widget running the result); end-to-end pass on 3.2 and 3.5 |
-| Stage 3 · A bigger machine, 3.6–3.9 (wider words, pointers, JNEG, stack + CALL/RET) | next: outline in the Stage 3 section |
+| Stage 3 · A bigger machine, 3.6–3.10 (12-bit machine + dispatch table, one assembler for two machines, LOADX/STOREX, JNEG + largest-of-list gate, stack + CALL/RET) | done 2026-12-24; `steps/stage5.js`, `flows5.js`, `widgets/Machine2.jsx`; programs leave answers at label `out` (outOf), the stack grows down from 255; end-to-end pass on 3.6 and 3.10 |
+| Stage 4 · Languages | next: outline in the Stage 4 section, then build |
