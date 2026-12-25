@@ -414,3 +414,9 @@
 .fcu-two-up { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .fcu-mb { margin-bottom: 10px; }
 .fcu-muted code { background: var(--app-sunk); padding: 1px 5px; border-radius: 5px; font-size: .92em; }
+/* ---------- Stage 2: the live simulator ---------- */
+.fcu-sim { display: flex; flex-direction: column; gap: 10px; }
+.fcu-lab .fcu-hold { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; user-select: none; touch-action: none; }
+.fcu-lab .fcu-hold.fcu-on { border-color: var(--check); background: color-mix(in srgb, var(--check) 16%, var(--app-panel)); transform: translateY(1px); }
+.fcu-sim-tick { margin-left: auto; font: 600 12px var(--mono); color: var(--app-muted); }
+.fcu-gate-wire { font: 500 10.5px var(--mono) !important; fill: var(--app-muted) !important; }

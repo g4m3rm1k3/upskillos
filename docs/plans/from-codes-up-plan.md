@@ -109,7 +109,7 @@ carry, inside view of each full adder), glitch (timing diagram, the NOT relay's 
 Flows in `flows1.js`. Logic Suite (`src/labs/logic-sim/`) was not reused: the relay-level drawings needed here
 are the lab's own (`widgets/logic.jsx`).
 
-### Stage 2: Memory and a processor (outline)
+### Stage 2: Memory and a processor (2.1–2.4 written as stage 2 "Memory"; 2.5–2.8 outline)
 
 2.1 Feedback: an OR whose output feeds its own input stays on (a latch that can't be reset), stepped tick by
 tick with the wave model of 1.8 · 2.2 The SR latch from two NANDs, its forbidden input · 2.3 The clock, and the
@@ -131,4 +131,5 @@ Later stages get lesson outlines when stage 2 is written.
 | Stage 0 widgets: lamp, morse, braille, shorter, telegraph, relay | done, each with a step mode |
 | Stage 0 browser review | light and dark screenshots of every lesson; end-to-end pass on 0.1 and 0.6 (badge switches to "your code"). Keyboard pass still to do |
 | Stage 1 · Logic (8 lessons, 8 widgets, 8 flows) | done 2026-12-24; light and dark widget screenshots, end-to-end pass on 1.4 and 1.8 |
-| Stage 2 · Memory and a processor | next: start at 2.1 |
+| Stage 2 · Memory, 2.1–2.4 (simulator, latch, D latch + clock, flip-flop + register) | done 2026-12-24; live gate simulator widget (`widgets/Sim.jsx`) runs the learner's `step`; flows in `flows2.js` |
+| Stage 2 · Processor, 2.5–2.8 (counter, RAM, ALU, CPU) | next: start at 2.5 |
