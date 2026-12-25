@@ -47,6 +47,8 @@ When you add, move or remove a document, update this page. `npm run docs:check` 
 
 ## Plans
 
+- [Learning improvements across the app](plans/learning-improvements.md): the standard every lab and course is brought up to, and its status board
+
 Software engineering and languages:
 
 - [Software engineering curriculum](plans/software-engineering-curriculum.md), [software engineering with Java](plans/java-software-engineering-curriculum.md)

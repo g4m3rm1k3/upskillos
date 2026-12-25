@@ -1,0 +1,32 @@
+# Learning improvements across the app
+
+**Start every improvement session here.** Take the first item marked `todo` (or the one marked `in progress`), finish it, check it, commit it, mark it `done` with what was checked, then take the next.
+
+## Why
+
+The owner, 2026-12-25: much of the app was built by older models and "is not great for learning". The aim is not only bug fixes: each lab and course should teach. The standard is the one the From Codes Up, Dynamic Programming and ML Foundations labs meet:
+
+- **Teach before asking.** Every question or exercise is answerable from what was shown just before it. Every answer says why it is right; after a wrong try the learner can see the answer with its reasoning.
+- **The learner does the work.** They write the code or work the number out, and a real check says whether it is right. A ✓ for pressing Run on untouched code is a bug.
+- **Progress stays.** Typed code survives closing the window; solved exercises are saved to the account (`src/hooks/useLabProgress.js`, synced key `oc-lab-solved`).
+- **Nothing freezes.** Learner code runs with a loop guard (`addLoopGuards` in `src/components/notebooks/cellCode.js`).
+
+## Method that finds real faults
+
+Run every exercise the way a learner would, automatically: reveal or record the right answer and check that it passes, and check that the untouched starting code fails. On 2026-12-25 this found 4 exercises in 4 labs that could never be passed and 29 narrated-series challenges that passed with no work. Turn each such check into a unit test so it stays true.
+
+Check every change in the browser too (light and dark, the lab window at its default size), and stop the dev server afterwards.
+
+## Status board
+
+| # | Item | State |
+|---|---|---|
+| 1 | Arrays & Memory, Linked Lists, DP intro, Matrix Lab: keep typed code and solved lessons; every revealed answer passes (JS and Python) | done 2026-12-25 (8576a620e): browser run of every lesson, 31 JS + 25 Python reveals pass and save |
+| 2 | DSA Patterns and SICP: no challenge passes with its starting code; answers recorded; loop guard in the player | done 2026-12-25 (4596c6e20): `challengeChecks.test.ts` over all 183 console challenges |
+| 3 | Narrated series: after a wrong try, offer **Show the answer** with the recorded solution and a sentence on why it works; record solutions for the remaining ~155 console challenges (the test then proves each one) | todo |
+| 4 | The four exercise labs of item 1: Reveal is offered before any try. Show it only after a Run, and add a short "what you need to know" above each exercise. Move each lab's lesson data out of its component into a plain module, and make the browser reveal-and-run check a unit test | todo |
+| 5 | React Mastery and CSS Mastery challenges (page output): check in the browser that no starting code passes and the checks accept a right answer | todo |
+| 6 | Survey every lab for progress that is lost on close (state held only in `useState`); move each to `useLabProgress` | todo |
+| 7 | Python course (`src/courses/python`): the 526 demo cells are prefilled Run cells. Convert them to type-along cells (`typeIt` with expected output), as was done for guttag-python, chapter by chapter, checking each lesson in the browser | todo |
+| 8 | Courses with no checked practice: git (21 lessons), simulation (29), data-science (41), cnc (32). For each lesson add exercises the learner works out and is checked on, taught first | todo |
+| 9 | Labs with no checks at all (odds-lab, matrix-3d-lab, decomp-lab, cmm-lab, image-lab, physics, chemistry, abstraction-viz, resource-lab): open each as a learner, decide what it should teach, and add guided, checked steps | todo |
