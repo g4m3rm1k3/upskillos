@@ -118,6 +118,20 @@ KEY GITHUB ACTIONS CONCEPTS:
 //   'npm ci' guarantees the exact same dependency tree as the lock file specifies.
 ```
 
+```check
+Why does CI run `npm ci` instead of `npm install`?
+- [x] `npm ci` installs exactly what the lock file says and fails if `package.json` and the lock file disagree :: CI tests the dependency versions you'll ship, not whatever was newest today.
+- [ ] `npm ci` is the only command that works without internet :: Both download packages.
+- [ ] `npm install` can't run in a container :: It can; it just may change the lock file.
+```
+
+```check
+Why run the pipeline on pull requests, not only on pushes to `main`?
+- [ ] To deploy each pull request to production :: Pull requests are checked, not deployed.
+- [x] To catch a broken change before it's merged, while `main` stays green :: The merge button is the cheapest place to stop a bug.
+- [ ] GitHub requires it :: It's a choice you configure.
+```
+
 ## Adding secrets to the pipeline
 
 The pipeline often needs secrets (database URL for running integration tests, deployment credentials). These are set in the repository's settings and accessed via `secrets`.
@@ -157,33 +171,126 @@ SECRETS IN GITHUB ACTIONS:
 
 ## Challenge: pipeline_config
 
-Write the configuration for a minimal but complete CI pipeline.
+Write a tiny CI runner: `runPipeline(event, steps)`, where `event` is `{ name, branch }` and each step is `{ name, run, onlyOnMain }`.
 
-```challenge
-function describePipeline(projectType) {
-  // projectType: 'node-api' or 'react-app'
-  //
-  // Returns an object describing the pipeline steps in order:
-  // {
-  //   trigger: string[],        // list of git events that trigger this pipeline
-  //   steps: string[],          // ordered list of step names
-  //   secretsNeeded: string[],  // environment variables that should come from secrets
-  //   nodeVersion: string,      // which Node.js version to use
-  // }
-  //
-  // For 'node-api': needs DATABASE_URL secret, steps include lint+typecheck+test+build
-  // For 'react-app': no secrets needed, steps include lint+typecheck+test+build
-  // Both should trigger on push to main and on pull_request
-  // Both should use Node 20
+- Run the steps **in order**, one at a time. `run()` may return a value or a promise; `false`, or throwing, means the step failed.
+- After a failure, every later step is `'skipped'` and is **not** run.
+- A step with `onlyOnMain: true` (deploy) runs only for a `'push'` to `'main'`; otherwise it's `'skipped'`. A pull request **from** a branch **into** main is not a push to main.
+- Return `{ ok, steps }`, with `steps` as `{ name, status }` in order and `status` one of `'passed'`, `'failed'`, `'skipped'`. `ok` is false if any step failed.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A `for...of` loop with `await step.run()` inside runs them one at a time; `forEach` with an async callback would not wait.
+---
+Wrap the call: `try { passed = (await step.run()) !== false } catch { passed = false }`.
+---
+Keep a `failed` flag; while it's set, push `'skipped'` without calling `run`.
+```
+
+```challenge javascript
+async function runPipeline(event, steps) {
+  // run steps in order; return { ok, steps }
 }
 ```
 
 ```test
-const api = describePipeline('node-api')
-assert api.trigger.includes('push') && api.trigger.includes('pull_request')
-assert api.steps.some(s => s.includes('lint')) && api.steps.some(s => s.includes('test')) && api.steps.some(s => s.includes('build'))
-assert api.secretsNeeded.includes('DATABASE_URL') && api.nodeVersion === '20'
+const ran = []
+const step = (name, result, extra = {}) => ({ name, ...extra, run: async () => { ran.push(name); await new Promise((resolve) => setTimeout(resolve, 1)); if (result === 'throw') throw new Error('boom'); return result } })
+const steps = [step('install', true), step('lint', true), step('test', true), step('build', true), step('deploy', true, { onlyOnMain: true })]
+const pr = await runPipeline({ name: 'pull_request', branch: 'main' }, steps)
+assert pr.ok === true && pr.steps.map((s) => s.status).join() === 'passed,passed,passed,passed,skipped' && ran.join() === 'install,lint,test,build'
+const main = await runPipeline({ name: 'push', branch: 'main' }, steps)
+assert main.steps[4].status === 'passed' && ran.filter((name) => name === 'deploy').length === 1
+ran.length = 0
+const red = await runPipeline({ name: 'push', branch: 'main' }, [step('lint', true), step('test', false), step('build', true), step('deploy', true, { onlyOnMain: true })])
+assert red.ok === false && red.steps.map((s) => s.status).join() === 'passed,failed,skipped,skipped' && ran.join() === 'lint,test'
+const crash = await runPipeline({ name: 'push', branch: 'feature' }, [step('lint', 'throw'), step('test', true)])
+assert crash.ok === false && crash.steps.map((s) => s.status).join() === 'failed,skipped'
+assert (await runPipeline({ name: 'push', branch: 'feature' }, [step('deploy', true, { onlyOnMain: true })])).steps[0].status === 'skipped'
+```
 
-const app = describePipeline('react-app')
-assert app.secretsNeeded.length === 0 && app.steps.some(s => s.includes('test') || s.includes('build'))
+```solution
+async function runPipeline(event, steps) {
+  const onMain = event.name === 'push' && event.branch === 'main'
+  const results = []
+  let failed = false
+
+  for (const step of steps) {
+    if (failed || (step.onlyOnMain && !onMain)) {
+      results.push({ name: step.name, status: 'skipped' })
+      continue
+    }
+    let passed
+    try {
+      passed = (await step.run()) !== false
+    } catch {
+      passed = false
+    }
+    results.push({ name: step.name, status: passed ? 'passed' : 'failed' })
+    if (!passed) failed = true
+  }
+
+  return { ok: !failed, steps: results }
+}
+```
+
+## Challenge: semver_ranges
+
+`package.json` says `"express": "^4.18.2"`, and the lock file records the exact version installed. To know what `npm install` is allowed to pick, you need the range rules. Write `satisfies(version, range)` for versions like `'1.2.3'`:
+
+- `'1.2.3'`: exactly that version.
+- `'*'`: anything.
+- `'~1.2.3'`: at least 1.2.3, same major **and** minor (patch updates only).
+- `'^1.2.3'`: at least 1.2.3, same major. But for a 0.x version the minor is treated as breaking: `'^0.2.3'` allows 0.2.x from 0.2.3 up, and `'^0.0.3'` allows only 0.0.3.
+
+Compare versions as **numbers**: 1.10.0 is newer than 1.9.0, though as text it sorts first.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`const parse = (v) => v.split('.').map(Number)`, and a `compare(a, b)` that returns the first non-zero difference of the three parts.
+---
+For `^` and `~`, reject anything below the base version first: `if (compare(v, base) < 0) return false`.
+---
+Caret: if the major is above 0, same major; else if the minor is above 0, major 0 and same minor; else exactly the base.
+```
+
+```challenge javascript
+function satisfies(version, range) {
+  // exact, *, ~ and ^ ranges
+}
+```
+
+```test
+assert satisfies('1.2.3', '^1.2.3') && satisfies('1.9.0', '^1.2.3') && satisfies('1.10.0', '^1.9.0') && !satisfies('2.0.0', '^1.2.3') && !satisfies('1.2.2', '^1.2.3')
+assert satisfies('1.2.9', '~1.2.3') && !satisfies('1.3.0', '~1.2.3') && satisfies('1.2.10', '~1.2.9')
+assert satisfies('1.2.3', '1.2.3') && !satisfies('1.2.4', '1.2.3') && satisfies('3.0.0', '*')
+assert satisfies('0.2.9', '^0.2.3') && !satisfies('0.3.0', '^0.2.3') && !satisfies('0.2.2', '^0.2.3')
+assert satisfies('0.0.3', '^0.0.3') && !satisfies('0.0.4', '^0.0.3') && !satisfies('1.0.0', '^0.2.3')
+```
+
+```solution
+const parse = (version) => version.split('.').map(Number)
+
+function compare(a, b) {
+  for (let i = 0; i < 3; i++) {
+    if (a[i] !== b[i]) return a[i] - b[i]
+  }
+  return 0
+}
+
+function satisfies(version, range) {
+  if (range === '*') return true
+  const v = parse(version)
+  const operator = range[0]
+  if (operator !== '^' && operator !== '~') return compare(v, parse(range)) === 0
+
+  const base = parse(range.slice(1))
+  if (compare(v, base) < 0) return false
+  if (operator === '~') return v[0] === base[0] && v[1] === base[1]
+  if (base[0] > 0) return v[0] === base[0]
+  if (base[1] > 0) return v[0] === 0 && v[1] === base[1]
+  return compare(v, base) === 0
+}
 ```

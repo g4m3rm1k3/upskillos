@@ -27,6 +27,8 @@ console.log(process.env.PORT)           // port for the server to listen on
 const port = parseInt(process.env.PORT ?? '3000', 10)   // parse with a default
 ```
 
+**What this shows:**
+
 ```text
 HOW ENVIRONMENT VARIABLES ARE SET:
 
@@ -65,6 +67,8 @@ import 'dotenv/config'   // reads .env, adds variables to process.env
 const db = new Database(process.env.DATABASE_URL)
 const server = createServer({ port: parseInt(process.env.PORT ?? '3000', 10) })
 ```
+
+**What this shows:**
 
 ```text
 .env FILE RULES:
@@ -108,6 +112,20 @@ SECURITY RULES:
   Rotate secrets regularly. Never log process.env — it may print secrets to logs.
 ```
 
+```check
+Why is `.env` in `.gitignore`?
+- [x] It holds secrets; once committed, they're in the history for everyone with access to the repository, forever :: Rotating a leaked key is the only real fix. Commit a `.env.example` with names and no values.
+- [ ] Git can't store files that start with a dot :: `.gitignore` itself starts with a dot.
+- [ ] It's too large :: It's a few lines.
+```
+
+```check
+`MAX_CONNECTIONS=20` is set. What is `process.env.MAX_CONNECTIONS + 5`?
+- [ ] `25` :: Environment variables are always strings.
+- [x] `'205'` :: Convert at the boundary, in one config module, so the rest of the code gets real numbers.
+- [ ] `NaN` :: `+` with a string concatenates.
+```
+
 ## The NODE_ENV convention
 
 `NODE_ENV` is the universal convention for indicating which environment a program is running in. It affects behaviour throughout the application and its dependencies.
@@ -134,6 +152,8 @@ if (env === 'production') {
 }
 ```
 
+**What this shows:**
+
 ```text
 Standard NODE_ENV values:
   'development' — local developer machine. Verbose errors, hot reload, no optimisations.
@@ -158,36 +178,142 @@ Many libraries (React, Express, webpack, etc.) change their behaviour based on N
 
 ## Challenge: config_loader
 
-Implement a configuration loader that reads environment variables with defaults and type coercion.
+One module reads the environment, checks it, converts it, and hands the rest of the app a typed, frozen config. A server that starts with a broken config fails later and confusingly; one that refuses to start says exactly what's wrong.
 
-```challenge
+Write `loadConfig(env)`:
+
+- `DATABASE_URL` and `SESSION_SECRET` are required (missing or empty). Report **all** missing names at once: `Error('Missing required environment variables: DATABASE_URL, SESSION_SECRET')`, so a deploy doesn't fail once per variable.
+- `port` from `PORT`, default 3000. It must be an integer from 1 to 65535, else `Error('PORT must be an integer from 1 to 65535, got "abc"')`.
+- `nodeEnv` from `NODE_ENV`, default `'development'`, and only `development`, `test` or `production`, else `Error('NODE_ENV must be development, test or production')`.
+- `maxConnections` from `MAX_CONNECTIONS` as a number, default 10.
+- `debug`: true for `'true'` or `'1'`.
+- Also `databaseUrl` and `sessionSecret`. Return the object frozen.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Missing names first: `['DATABASE_URL', 'SESSION_SECRET'].filter((name) => !env[name])`. `!''` is true, so empty counts as missing.
+---
+For the port: `const port = Number(raw)`, then `Number.isInteger(port) && port >= 1 && port <= 65535`. `Number('80abc')` is `NaN`.
+---
+Return `Object.freeze({ ... })`.
+```
+
+```challenge javascript
 function loadConfig(env) {
-  // env: an object (like process.env) containing string values
-  //
-  // Returns a validated config object with:
-  //   port: number (default 3000)
-  //   nodeEnv: string (default 'development')
-  //   databaseUrl: string (required — throw Error('DATABASE_URL is required') if missing)
-  //   maxConnections: number (default 10)
-  //   debug: boolean (true if env.DEBUG === 'true', false otherwise)
+  // validate, convert and freeze
 }
 ```
 
 ```test
-// Explicit values are parsed and type-coerced
-const config = loadConfig({
-  PORT: '8080', NODE_ENV: 'production', DATABASE_URL: 'postgres://localhost/mydb',
-  MAX_CONNECTIONS: '20', DEBUG: 'true',
-})
-assert config.port === 8080 && config.maxConnections === 20 && config.debug === true
+const errorOf = (fn) => { try { fn(); return 'no error' } catch (error) { return error.message } }
+const config = loadConfig({ PORT: '8080', NODE_ENV: 'production', DATABASE_URL: 'postgres://db/app', SESSION_SECRET: 's3cret', MAX_CONNECTIONS: '20', DEBUG: '1' })
+assert config.port === 8080 && config.maxConnections === 20 && config.debug === true && config.sessionSecret === 's3cret' && Object.isFrozen(config)
+const defaults = loadConfig({ DATABASE_URL: 'postgres://db/app', SESSION_SECRET: 'x' })
+assert defaults.port === 3000 && defaults.nodeEnv === 'development' && defaults.maxConnections === 10 && defaults.debug === false
+assert errorOf(() => loadConfig({})) === 'Missing required environment variables: DATABASE_URL, SESSION_SECRET' && errorOf(() => loadConfig({ DATABASE_URL: 'x', SESSION_SECRET: '' })) === 'Missing required environment variables: SESSION_SECRET'
+assert errorOf(() => loadConfig({ DATABASE_URL: 'x', SESSION_SECRET: 'y', PORT: 'abc' })) === 'PORT must be an integer from 1 to 65535, got "abc"'
+assert errorOf(() => loadConfig({ DATABASE_URL: 'x', SESSION_SECRET: 'y', PORT: '70000' })) !== 'no error' && errorOf(() => loadConfig({ DATABASE_URL: 'x', SESSION_SECRET: 'y', PORT: '80.5' })) !== 'no error'
+assert errorOf(() => loadConfig({ DATABASE_URL: 'x', SESSION_SECRET: 'y', NODE_ENV: 'prod' })) === 'NODE_ENV must be development, test or production'
+```
 
-// Missing optional vars fall back to defaults
-const defaults = loadConfig({ DATABASE_URL: 'postgres://localhost/mydb' })
-assert defaults.port === 3000 && defaults.nodeEnv === 'development' && defaults.debug === false
+```solution
+const REQUIRED = ['DATABASE_URL', 'SESSION_SECRET']
+const NODE_ENVS = ['development', 'test', 'production']
 
-// Missing required var throws with a clear message
-let threw = false, errMsg = ''
-try { loadConfig({}) } catch (e) { threw = true; errMsg = e.message }
-assert threw
-assert errMsg === 'DATABASE_URL is required'
+function parsePort(raw) {
+  if (raw === undefined || raw === '') return 3000
+  const port = Number(raw)
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(`PORT must be an integer from 1 to 65535, got "${raw}"`)
+  }
+  return port
+}
+
+function loadConfig(env) {
+  const missing = REQUIRED.filter((name) => !env[name])
+  if (missing.length > 0) {
+    throw new Error(`Missing required environment variables: ${missing.join(', ')}`)
+  }
+
+  const nodeEnv = env.NODE_ENV || 'development'
+  if (!NODE_ENVS.includes(nodeEnv)) throw new Error('NODE_ENV must be development, test or production')
+
+  return Object.freeze({
+    port: parsePort(env.PORT),
+    nodeEnv,
+    databaseUrl: env.DATABASE_URL,
+    sessionSecret: env.SESSION_SECRET,
+    maxConnections: env.MAX_CONNECTIONS ? Number(env.MAX_CONNECTIONS) : 10,
+    debug: env.DEBUG === 'true' || env.DEBUG === '1',
+  })
+}
+```
+
+## Challenge: dotenv_parser
+
+Write what the `dotenv` package does: `loadEnv(text, env)` reads the text of a `.env` file and returns a **new** object with its variables, where anything already in `env` (the real environment) wins. That's why a platform's settings override the developer's file.
+
+The file format:
+
+- Skip blank lines and lines starting with `#`. Skip lines with no `=`.
+- An optional `export ` before the name is allowed (so the file also works with `source .env`).
+- Split at the **first** `=`; trim the name and the value.
+- A value in matching double or single quotes loses the quotes. Inside double quotes, `\n` becomes a newline.
+- In an unquoted value, a space followed by `#` starts a comment.
+- Lines may end in `\r\n` (the file was saved on Windows).
+
+Don't change `env`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Split with `text.split(/\r?\n/)` and handle one line at a time, returning `[name, value]` or `null`.
+---
+`line.trim().replace(/^export\s+/, '')`, then `indexOf('=')` to split at the first `=` only.
+---
+Quoted: check `value[0]` is `"` or `'` and the value ends with the same character. Unquoted: `value.replace(/\s+#.*$/, '')`. Then `return { ...fromFile, ...env }`.
+```
+
+```challenge javascript
+function loadEnv(text, env) {
+  // parse the .env text; real environment wins
+}
+```
+
+```test
+const file = ['# local settings', 'PORT=4000', 'export DATABASE_URL=postgres://localhost/dev', '', 'GREETING="hello world"   ', "NAME='Ada # not a comment'", 'API_URL=https://api.dev # the staging API', 'MULTI="line one\\nline two"', 'BROKEN LINE', 'EQUATION=a=b'].join('\n')
+const env = loadEnv(file, {})
+assert env.PORT === '4000' && env.DATABASE_URL === 'postgres://localhost/dev' && env.EQUATION === 'a=b'
+assert env.GREETING === 'hello world' && env.NAME === 'Ada # not a comment' && env.API_URL === 'https://api.dev'
+assert env.MULTI === 'line one\nline two' && Object.keys(env).length === 7
+const real = { PORT: '8080', HOME: '/home/ada' }
+const merged = loadEnv(file, real)
+assert merged.PORT === '8080' && merged.HOME === '/home/ada' && merged.GREETING === 'hello world' && real.GREETING === undefined
+assert loadEnv('A=1\r\nB=2\r\n', {}).A === '1' && loadEnv('A=1\r\nB=2\r\n', {}).B === '2'
+```
+
+```solution
+function parseLine(line) {
+  const trimmed = line.trim().replace(/^export\s+/, '')
+  if (trimmed === '' || trimmed.startsWith('#')) return null
+  const equals = trimmed.indexOf('=')
+  if (equals === -1) return null
+
+  const name = trimmed.slice(0, equals).trim()
+  let value = trimmed.slice(equals + 1).trim()
+  const quote = value[0]
+  if ((quote === '"' || quote === "'") && value.length >= 2 && value.endsWith(quote)) {
+    value = value.slice(1, -1)
+    if (quote === '"') value = value.replace(/\\n/g, '\n')
+  } else {
+    value = value.replace(/\s+#.*$/, '')
+  }
+  return [name, value]
+}
+
+function loadEnv(text, env) {
+  const fromFile = Object.fromEntries(text.split(/\r?\n/).map(parseLine).filter(Boolean))
+  return { ...fromFile, ...env }
+}
 ```

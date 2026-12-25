@@ -98,6 +98,20 @@ DevOps practices fix this by:
 
 **SE lens:** These four practices form a **feedback loop**. Version control captures intent. CI amplifies confidence. CD delivers value. Monitoring closes the loop — it tells you whether what you delivered actually works. A team with a fast, reliable feedback loop ships confidently and recovers from mistakes quickly. A team without one ships fearfully and discovers mistakes from customer support tickets.
 
+```check
+What separates continuous **delivery** from continuous **deployment**?
+- [x] Delivery keeps every passing change ready to release and a person decides when; deployment releases every passing change automatically :: Both need the same pipeline; deployment removes the human button.
+- [ ] Delivery is for front ends, deployment for back ends :: The terms say nothing about the kind of app.
+- [ ] They are two names for the same thing :: The difference is who presses release.
+```
+
+```check
+"It works on my machine." Which practice most directly stops that?
+- [ ] More code review :: Reviewers read code; they don't run it in production's environment.
+- [x] Building once in CI, in a defined environment (a container), with configuration from environment variables :: The same artifact runs everywhere; only the configuration changes.
+- [ ] Deploying less often :: Bigger, rarer releases make it worse.
+```
+
 ## What a typical project structure looks like
 
 ```text
@@ -131,35 +145,105 @@ Key principle: the repository contains EVERYTHING needed to reproduce the build.
 
 ## Challenge: devops_concepts
 
-Reason about the DevOps pipeline and its purpose.
+"Never deploy on red" as code. A CI run is `{ event, branch, checks }`, where each check is `{ name, status }` and status is `'passed'`, `'failed'` or `'pending'`. Write `shouldDeploy(run)`, returning `{ deploy, reason }`:
 
-```challenge
-const devopsConcepts = {
-  // What is the difference between Continuous Delivery and Continuous Deployment?
-  // Answer in one sentence.
-  cdDifference: '',
+1. Only a `'push'` to `'main'` deploys: otherwise `reason: 'only pushes to main deploy'`.
+2. Any failed check: `reason: 'failed: lint, test'` (the failed names, in order).
+3. Any check still pending: `reason: 'waiting for: build'`.
+4. No checks at all: `reason: 'no checks ran'`. A pipeline that tested nothing hasn't earned a deploy.
+5. Otherwise `{ deploy: true, reason: 'all checks passed' }`.
 
-  // You push code and CI fails because a test is broken.
-  // Should you still deploy? Why not?
-  whyNotDeployOnRedCI: '',
+The rules apply in that order, so a run with a failure and a pending check reports the failure.
 
-  // A secret API key is needed in production. Where should it be stored?
-  // Options: 'in the source code', 'in an environment variable', 'in a config file committed to git'
-  secretStorage: '',
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-  // What file ensures every developer installs the exact same package versions?
-  lockFile: '',
+```hint
+Start with the branch rule: `if (run.event !== 'push' || run.branch !== 'main')`.
+---
+`const failed = run.checks.filter((check) => check.status === 'failed').map((check) => check.name)`, then `failed.join(', ')` in the reason.
+---
+The same for pending; then the empty case; then deploy.
+```
 
-  // Name one thing that monitoring/observability provides that CI/CD does not.
-  monitoringProvides: '',
+```challenge javascript
+function shouldDeploy(run) {
+  // return { deploy, reason }
 }
 ```
 
 ```test
-const d = devopsConcepts
-assert d.cdDifference.length > 20
-assert d.whyNotDeployOnRedCI.length > 20
-assert d.secretStorage === 'in an environment variable'
-assert d.lockFile === 'package-lock.json' || d.lockFile === 'yarn.lock' || d.lockFile === 'lock file'
-assert d.monitoringProvides.length > 15
+const passed = (name) => ({ name, status: 'passed' })
+const push = (checks) => ({ event: 'push', branch: 'main', checks })
+assert shouldDeploy(push([passed('lint'), passed('test')])).deploy === true && shouldDeploy(push([passed('lint')])).reason === 'all checks passed'
+assert shouldDeploy({ event: 'pull_request', branch: 'main', checks: [passed('test')] }).reason === 'only pushes to main deploy' && shouldDeploy({ event: 'push', branch: 'feature', checks: [] }).deploy === false
+assert shouldDeploy(push([{ name: 'lint', status: 'failed' }, passed('build'), { name: 'test', status: 'failed' }])).reason === 'failed: lint, test'
+assert shouldDeploy(push([passed('lint'), { name: 'build', status: 'pending' }])).reason === 'waiting for: build' && shouldDeploy(push([{ name: 'e2e', status: 'pending' }, { name: 'unit', status: 'failed' }])).reason === 'failed: unit'
+assert shouldDeploy(push([])).deploy === false && shouldDeploy(push([])).reason === 'no checks ran'
+```
+
+```solution
+function namesWith(checks, status) {
+  return checks.filter((check) => check.status === status).map((check) => check.name)
+}
+
+function shouldDeploy(run) {
+  if (run.event !== 'push' || run.branch !== 'main') {
+    return { deploy: false, reason: 'only pushes to main deploy' }
+  }
+  const failed = namesWith(run.checks, 'failed')
+  if (failed.length > 0) return { deploy: false, reason: `failed: ${failed.join(', ')}` }
+  const pending = namesWith(run.checks, 'pending')
+  if (pending.length > 0) return { deploy: false, reason: `waiting for: ${pending.join(', ')}` }
+  if (run.checks.length === 0) return { deploy: false, reason: 'no checks ran' }
+  return { deploy: true, reason: 'all checks passed' }
+}
+```
+
+## Challenge: error_rate_alert
+
+CI/CD tells you a change passed its tests; monitoring tells you it works for real users. Write the core of an error-rate alert: `errorRateAlert(requests, now, options)`.
+
+- `requests` is a list of `{ at, status }` (`at` in milliseconds).
+- Only requests in the last `options.windowMs` count: `now - at < windowMs`, and not in the future.
+- An error is a status of 500 or more. A 404 is the client's mistake, not an outage.
+- Return `{ total, errors, rate, alert }`, where `rate` is `errors / total` (0 when there are no requests).
+- `alert` is true when `rate > options.threshold` **and** `total >= options.minRequests`: one failure out of one request at 3 a.m. shouldn't page anyone.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Filter first: `requests.filter((r) => r.at <= now && now - r.at < options.windowMs)`.
+---
+Count errors with `status >= 500`; guard the division: `total === 0 ? 0 : errors / total`.
+---
+Both conditions for the alert: `rate > options.threshold && total >= options.minRequests`.
+```
+
+```challenge javascript
+function errorRateAlert(requests, now, options) {
+  // return { total, errors, rate, alert }
+}
+```
+
+```test
+const options = { windowMs: 60000, threshold: 0.05, minRequests: 20 }
+const ok = Array.from({ length: 18 }, (_, i) => ({ at: 100000 + i * 1000, status: 200 }))
+const requests = [...ok, { at: 130000, status: 503 }, { at: 131000, status: 500 }, { at: 132000, status: 404 }, { at: 10000, status: 500 }, { at: 200000, status: 500 }]
+const result = errorRateAlert(requests, 150000, options)
+assert result.total === 21 && result.errors === 2
+assert Math.abs(result.rate - 2 / 21) < 1e-9 && result.alert === true
+assert errorRateAlert([{ at: 0, status: 500 }], 10, options).alert === false && errorRateAlert([{ at: 0, status: 500 }], 10, options).rate === 1
+assert errorRateAlert([], 0, options).rate === 0 && errorRateAlert([], 0, options).alert === false
+assert errorRateAlert(requests, 150000, { ...options, threshold: 0.1 }).alert === false && errorRateAlert(requests, 159999, options).total === 21 && errorRateAlert(requests, 160000, options).total === 20
+```
+
+```solution
+function errorRateAlert(requests, now, options) {
+  const recent = requests.filter((request) => request.at <= now && now - request.at < options.windowMs)
+  const total = recent.length
+  const errors = recent.filter((request) => request.status >= 500).length
+  const rate = total === 0 ? 0 : errors / total
+  const alert = rate > options.threshold && total >= options.minRequests
+  return { total, errors, rate, alert }
+}
 ```
