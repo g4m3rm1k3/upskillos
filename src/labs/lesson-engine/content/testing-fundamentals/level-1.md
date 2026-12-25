@@ -46,6 +46,8 @@ function test_calculateDiscount_zeroDiscount() {
 }
 ```
 
+**What this shows:**
+
 ```text
 WHY ARRANGE-ACT-ASSERT MATTERS:
   → The structure is immediately recognisable — any reader knows where to look
@@ -97,6 +99,8 @@ function parseAmount(input) {
 // throws Error for:     parseAmount('')
 ```
 
+**What this shows:**
+
 ```text
 THE TESTING CHECKLIST FOR ANY FUNCTION:
 
@@ -114,6 +118,20 @@ THE TESTING CHECKLIST FOR ANY FUNCTION:
 ```
 
 **CS lens:** Unit testing is a form of **specification testing** — you are testing whether the function's implementation matches its specification. The test cases you write define the specification. This is why "test the boundary cases" is important: boundaries are where specifications are often ambiguous or wrong. Does `parseAmount('0')` return `0` or throw? Does `calculateDiscount(100, 0.10)` return `90` or `90.00`? Tests force precision in specifications.
+
+```check
+Which inputs are most likely to expose a bug in `discount(total)`, where orders of $100 or more get 10% off?
+- [ ] 50 and 500 :: Both are far from the edge; most code gets them right.
+- [x] 99.99, 100 and 100.01 :: Bugs cluster at boundaries: `>` written for `>=` only shows at exactly 100.
+- [ ] Random totals :: Random inputs rarely land on the boundary.
+```
+
+```check
+In Arrange-Act-Assert, what belongs in "Act"?
+- [x] The one call to the code under test :: Arrange builds the inputs, Act does the single thing being tested, Assert checks the result.
+- [ ] All the setup and the call :: Setup is Arrange.
+- [ ] Several calls, to save writing more tests :: One action per test keeps a failure pointing at one cause.
+```
 
 ## Test isolation: one thing at a time
 
@@ -143,6 +161,8 @@ function test_applyTax_addsPercentageToTotal() {
   assert(applyTax(90, 0.08) === 97.20)
 }
 ```
+
+**What this shows:**
 
 ```text
 ISOLATION PRINCIPLES:
@@ -195,40 +215,118 @@ const premiumUser = makeUser({ email: 'vip@example.com', isPremium: true })
 
 ## Challenge: write_unit_tests
 
-Write unit tests for a discount function, covering all cases.
+Write the unit tests for `applyCartDiscount(cart, coupon)`, whose rules are:
 
-```challenge
+- `coupon` is `null`: no discount, `discountApplied` is 0;
+- `type: 'percentage'`: the discount is `total * value / 100`;
+- `type: 'flat'`: the discount is `value`, but never more than the total;
+- the returned `total` is `cart.total - discountApplied`; both are rounded to cents.
+
+Write `suite(applyCartDiscount, check)` with at least five checks. The function in the starting code is correct: run your suite against it as you go.
+
+**▶ Run Tests** runs your suite twice over: against the correct function, where every check must pass, and against broken versions of it you can't see, where at least one check must fail. A suite that lets a broken version through has a gap.
+
+```hint
+One check per rule first: null, a percentage coupon, a flat coupon.
+---
+Then the edges: a flat coupon bigger than the total, and a percentage that doesn't come out in whole cents (15% of 9.99 is 1.4985).
+---
+Check `total` as well as `discountApplied`: a bug can get one right and the other wrong.
+```
+
+```challenge javascript
 function applyCartDiscount(cart, coupon) {
-  // cart: { items: [{ price: number, quantity: number }], total: number }
-  // coupon: { code: string, type: 'percentage' | 'flat', value: number } | null
-  //
-  // Returns: { total: number, discountApplied: number }
-  //   If coupon is null: no discount, discountApplied = 0
-  //   If type === 'percentage': discount = total * (value / 100)
-  //   If type === 'flat': discount = Math.min(value, total) (can't discount more than total)
-  //   total (returned) = cart.total - discountApplied
-  //   All values rounded to 2 decimal places
+  const round = (n) => Math.round(n * 100) / 100
+  if (!coupon) return { total: cart.total, discountApplied: 0 }
+  const discount = coupon.type === 'percentage'
+    ? cart.total * (coupon.value / 100)
+    : Math.min(coupon.value, cart.total)
+  const discountApplied = round(discount)
+  return { total: round(cart.total - discountApplied), discountApplied }
+}
+
+function suite(applyCartDiscount, check) {
+  const cart = { items: [], total: 100 }
+  check(applyCartDiscount(cart, null).discountApplied === 0, 'no coupon, no discount')
 }
 ```
 
 ```test
-const cart1 = { items: [], total: 100 }
+const makeDiscount = (bug) => (cart, coupon) => { const r = (n) => (bug === 'notRounded' ? n : Math.round(n * 100) / 100); if (!coupon && bug !== 'nullCouponCrashes') return { total: cart.total, discountApplied: 0 }; const percent = bug === 'percentNotDivided' ? coupon.value : coupon.value / 100; const d = coupon.type === 'percentage' ? cart.total * percent : bug === 'flatNotCapped' ? coupon.value : Math.min(coupon.value, cart.total); return { total: bug === 'totalMinusValue' && coupon.type === 'percentage' ? r(cart.total - coupon.value) : r(cart.total - r(d)), discountApplied: r(d) } }
+const run = (fn) => { const fails = []; let checks = 0; try { suite(fn, (ok, name) => { checks++; if (!ok) fails.push(name) }) } catch (e) { fails.push('suite threw: ' + e.message) } return { checks, fails } }
+const good = run(makeDiscount(null))
+assert good.fails.length === 0 && good.checks >= 5
+assert run(makeDiscount('flatNotCapped')).fails.length > 0 && run(makeDiscount('nullCouponCrashes')).fails.length > 0
+assert run(makeDiscount('percentNotDivided')).fails.length > 0
+assert run(makeDiscount('notRounded')).fails.length > 0
+assert run(makeDiscount('totalMinusValue')).fails.length > 0
+```
 
-// Percentage and flat coupons
-const r1 = applyCartDiscount(cart1, { code: 'SAVE10', type: 'percentage', value: 10 })
-assert r1.discountApplied === 10 && r1.total === 90
-const r2 = applyCartDiscount(cart1, { code: 'FLAT5', type: 'flat', value: 5 })
-assert r2.discountApplied === 5 && r2.total === 95
+```solution
+function applyCartDiscount(cart, coupon) {
+  const round = (n) => Math.round(n * 100) / 100
+  if (!coupon) return { total: cart.total, discountApplied: 0 }
+  const discount = coupon.type === 'percentage'
+    ? cart.total * (coupon.value / 100)
+    : Math.min(coupon.value, cart.total)
+  const discountApplied = round(discount)
+  return { total: round(cart.total - discountApplied), discountApplied }
+}
 
-// No coupon: unchanged
-const r3 = applyCartDiscount(cart1, null)
-assert r3.discountApplied === 0 && r3.total === 100
+function suite(applyCartDiscount, check) {
+  const cart = { items: [], total: 100 }
+  check(applyCartDiscount(cart, null).discountApplied === 0, 'no coupon, no discount')
+  check(applyCartDiscount(cart, null).total === 100, 'no coupon, total unchanged')
+  const percent = applyCartDiscount(cart, { code: 'P', type: 'percentage', value: 10 })
+  check(percent.discountApplied === 10 && percent.total === 90, '10% of 100')
+  const flat = applyCartDiscount(cart, { code: 'F', type: 'flat', value: 5 })
+  check(flat.discountApplied === 5 && flat.total === 95, 'flat 5 off 100')
+  const capped = applyCartDiscount({ items: [], total: 50 }, { code: 'B', type: 'flat', value: 200 })
+  check(capped.discountApplied === 50 && capped.total === 0, 'flat discount capped at the total')
+  const odd = applyCartDiscount({ items: [], total: 9.99 }, { code: 'P', type: 'percentage', value: 15 })
+  check(odd.discountApplied === 1.5 && odd.total === 8.49, 'rounded to cents')
+}
+```
 
-// Flat coupon larger than total must not go negative
-const r4 = applyCartDiscount({ items: [], total: 50 }, { code: 'BIG', type: 'flat', value: 200 })
-assert r4.discountApplied === 50 && r4.total === 0
+## Challenge: implement_discount
 
-// Zero total
-const r5 = applyCartDiscount({ items: [], total: 0 }, { code: 'SAVE10', type: 'percentage', value: 10 })
-assert r5.discountApplied === 0 && r5.total === 0
+Now the other side: implement `applyCartDiscount(cart, coupon)` from the rules in the previous challenge. These tests are the kind of suite you just wrote.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Handle `null` first and return early.
+---
+Percentage: `cart.total * (coupon.value / 100)`; flat: `Math.min(coupon.value, cart.total)`.
+---
+Round the discount to cents first, then subtract it and round the total.
+```
+
+```challenge javascript
+function applyCartDiscount(cart, coupon) {
+  return { total: cart.total, discountApplied: 0 }
+}
+```
+
+```test
+const cart = { items: [], total: 100 }
+const p = applyCartDiscount(cart, { code: 'SAVE10', type: 'percentage', value: 10 }); const f = applyCartDiscount(cart, { code: 'FLAT5', type: 'flat', value: 5 })
+assert p.discountApplied === 10 && p.total === 90 && f.discountApplied === 5 && f.total === 95
+assert applyCartDiscount(cart, null).discountApplied === 0 && applyCartDiscount(cart, null).total === 100
+const big = applyCartDiscount({ items: [], total: 50 }, { code: 'BIG', type: 'flat', value: 200 })
+assert big.discountApplied === 50 && big.total === 0
+const odd = applyCartDiscount({ items: [], total: 9.99 }, { code: 'P', type: 'percentage', value: 15 })
+assert odd.discountApplied === 1.5 && odd.total === 8.49 && applyCartDiscount({ items: [], total: 0 }, { code: 'P', type: 'percentage', value: 10 }).total === 0
+```
+
+```solution
+function applyCartDiscount(cart, coupon) {
+  const round = (n) => Math.round(n * 100) / 100
+  if (!coupon) return { total: cart.total, discountApplied: 0 }
+  const discount = coupon.type === 'percentage'
+    ? cart.total * (coupon.value / 100)
+    : Math.min(coupon.value, cart.total)
+  const discountApplied = round(discount)
+  return { total: round(cart.total - discountApplied), discountApplied }
+}
 ```
