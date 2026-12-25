@@ -1280,3 +1280,10 @@ table.fcu-hl { border-radius: 0; }
 @media (max-width: 900px) { .fcu-t2-split { grid-template-columns: 1fr; } }
 .fcu-t2-asm li.fcu-t2-now { background: color-mix(in srgb, var(--check) 22%, transparent); outline: 1px solid var(--check); border-radius: 4px; }
 .fcu-t2-stack { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+
+/* 4.15–4.18: the memory-mapped screen */
+.fcu-dev-wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin-top: 8px; }
+.fcu-dev-screen { display: grid; grid-template-columns: repeat(12, 18px); grid-auto-rows: 18px; gap: 2px; padding: 8px; border-radius: 10px; background: var(--app-sunk); border: 1px solid var(--app-line); }
+.fcu-px { border-radius: 3px; background: color-mix(in srgb, var(--app-muted) 14%, transparent); }
+.fcu-px-on { background: var(--data); box-shadow: 0 0 6px color-mix(in srgb, var(--data) 60%, transparent); }
+.fcu-dev-side { display: grid; gap: 6px; min-width: 200px; flex: 1; }

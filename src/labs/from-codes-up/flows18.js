@@ -202,4 +202,99 @@ const digitsTally = {
   },
 }
 
-export const FLOWS18 = { parseProduct, parseAfterName, callFn, compileItem, compileCall, mulTally, digitsTally }
+
+const readScreen = {
+  ...loopChart('readScreen(mem)', 'rows = []', 'another row y?\n(0 to 15)', [
+    { id: 'bits', text: 'bits = toBits(mem[224 + y], 12)' },
+    { id: 'dots', text: 'rows gets # for each 1, . for each 0' },
+  ], 'return rows'),
+  examples: [{ label: '2048, 4095, 1', input: [2048, 4095, 1] }, { label: '2730, 1365', input: [2730, 1365] }],
+  trace(words) {
+    const frames = [{ at: 'init', via: null, vars: { rows: '[]' }, say: `Read the screen's words (here the first ${words.length}).` }]
+    let via = 'a'
+    words.forEach((w, y) => {
+      frames.push({ at: 'cond', via, vars: { y, word: 224 + y }, say: `Row ${y} is word ${224 + y}, holding ${w}.` })
+      const bits = w.toString(2).padStart(12, '0')
+      frames.push({ at: 'bits', via: 'y', vars: { bits }, say: `${w} in 12 bits: ${bits}.` })
+      frames.push({ at: 'dots', via: 'e0', vars: { row: bits.replace(/1/g, '#').replace(/0/g, '.') }, say: 'Each 1 is a lit pixel, top bit on the left.' })
+      via = 'back'
+    })
+    frames.push({ at: 'cond', via, vars: {}, say: 'Every row read.' })
+    frames.push({ at: 'done', via: 'n', vars: { rows: words.length }, say: 'The screen, as the display sees it.' })
+    return frames
+  },
+}
+
+const plotTally = {
+  ...linearChart('plot(x, y)', [
+    { id: 'bit', text: 'b = 1, doubled 11 - x times: column x\'s bit' },
+    { id: 'copy', text: 'r = screen[y], doubled x times:\npixel x moves to the top bit' },
+    { id: 'test', text: 'r < 0 ? (top bit 1: already lit, stop)', kind: 'check' },
+    { id: 'add', text: 'screen[y] = screen[y] + b' },
+  ]),
+  examples: [{ label: 'plot(9, 4) on an empty row', input: { x: 9, row: 0 } }, { label: 'plot(0, 0), row already 2048', input: { x: 0, row: 2048 } }, { label: 'plot(3, 2), row 2049', input: { x: 3, row: 2049 } }],
+  trace({ x, row }) {
+    const b = 2 ** (11 - x)
+    const r = (row * 2 ** x) % 4096
+    const litAlready = r >= 2048
+    const frames = [
+      { at: 'bit', via: null, vars: { b }, say: `Column ${x}: 1 doubled ${11 - x} times is ${b}.` },
+      { at: 'copy', via: 'e1', vars: { r: r.toString(2).padStart(12, '0') }, say: `The row ${row.toString(2).padStart(12, '0')} doubled ${x} times: pixel ${x} is now the top bit.` },
+      { at: 'test', via: 'e2', vars: { 'top bit': litAlready ? 1 : 0 }, say: litAlready ? 'The top bit is 1: the pixel is lit already. Return without adding.' : 'The top bit is 0: the pixel is dark.' },
+    ]
+    if (!litAlready) frames.push({ at: 'add', via: 'e3', vars: { row: (row + b).toString(2).padStart(12, '0') }, say: `Add ${b}: only pixel ${x} changes.` })
+    return frames
+  },
+}
+
+const readLineTally = {
+  ...loopChart('reading a line', 'out = "        ", i = 0, c = 0', 'c is not 10?\n(not Enter yet)', [
+    { id: 'rel', text: 'while key[0] { }: wait for release' },
+    { id: 'press', text: 'while key[0] < 1 { }: wait for a press' },
+    { id: 'read', text: 'c = key[0]; if not Enter:\nout[i] = c, i = i + 1' },
+  ], 'out holds\nthe line'),
+  examples: [{ label: 'H I Enter', input: 'HI\n' }, { label: 'O K Enter', input: 'OK\n' }],
+  trace(text) {
+    const frames = [{ at: 'init', via: null, vars: { out: '""' }, say: 'An empty line of 8 spaces, nothing read.' }]
+    let via = 'a', out = ''
+    for (const ch of text) {
+      const code = ch.charCodeAt(0)
+      frames.push({ at: 'cond', via, vars: { c: out.length ? out.charCodeAt(out.length - 1) : 0 }, say: 'Not Enter yet: read another key.' })
+      frames.push({ at: 'rel', via: 'y', vars: { key: 0 }, say: 'Wait until the last key is let go: word 240 back to 0.' })
+      frames.push({ at: 'press', via: 'e0', vars: { key: code }, say: `A key goes down: word 240 becomes ${code}.` })
+      if (code !== 10) out += ch
+      frames.push({ at: 'read', via: 'e1', vars: { c: code, out: `"${out}"` }, say: code === 10 ? 'c = 10: Enter. Nothing stored.' : `c = ${code}, the character ${ch}: stored at position ${out.length - 1}.` })
+      via = 'back'
+    }
+    frames.push({ at: 'cond', via, vars: { c: 10 }, say: 'c is 10: the line is finished.' })
+    frames.push({ at: 'done', via: 'n', vars: { out: `"${out}"` }, say: `The program read "${out}", one character per press.` })
+    return frames
+  },
+}
+
+const graphTally = {
+  ...loopChart('the graph loop', 'x = 0', 'x < 12 ?', [
+    { id: 'y', text: 'y = f(x)' },
+    { id: 'fit', text: 'if y < 16: plot(x, 15 - y)' },
+    { id: 'next', text: 'x = x + 1' },
+  ], 'the graph\nis drawn'),
+  examples: [{ label: 'y = x * x / 9', input: 'sq' }, { label: 'y = 15 - x', input: 'fall' }],
+  trace(kind) {
+    const f = kind === 'sq' ? x => Math.floor(x * x / 9) : x => 15 - x
+    const frames = [{ at: 'init', via: null, vars: { x: 0 }, say: 'Start at the left edge.' }]
+    let via = 'a'
+    for (let x = 0; x < 12; x++) {
+      frames.push({ at: 'cond', via, vars: { x }, say: `Column ${x}.` })
+      const y = f(x)
+      frames.push({ at: 'y', via: 'y', vars: { y }, say: `f(${x}) = ${y}.` })
+      frames.push({ at: 'fit', via: 'e0', vars: { row: y < 16 ? 15 - y : 'off the top' }, say: y < 16 ? `Height ${y} is row ${15 - y}: plot it.` : `${y} is off the top: skip it.` })
+      frames.push({ at: 'next', via: 'e1', vars: { x: x + 1 }, say: 'Next column.' })
+      via = 'back'
+    }
+    frames.push({ at: 'cond', via, vars: { x: 12 }, say: 'Past the right edge.' })
+    frames.push({ at: 'done', via: 'n', vars: {}, say: 'Twelve columns, each at most one point.' })
+    return frames
+  },
+}
+
+export const FLOWS18 = { parseProduct, parseAfterName, callFn, compileItem, compileCall, mulTally, digitsTally, readScreen, plotTally, readLineTally, graphTally }
