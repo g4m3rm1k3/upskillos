@@ -388,3 +388,31 @@ Order of work. Each item is built with the same rules as the stages: build it, s
 | 8 | Practice and mastery | Generated practice (fresh numbers, circuits, traces), blank-page rebuilds, and optimisation challenges (fewer gates, fewer cycles). | Done. A Practice page (`practice.js`, `Practice.jsx`): 12 drill generators (binary both ways, binary addition, negatives, truth tables of generated circuits, tracing generated Tally programs answered by the lab's own compiler and processor, growth rates, cache hits, page translation, Hamming, checksums, float gaps), each with a worked answer and a mastery streak (3 right in a row with no hint, synced as `practice:<skill>`); 11 rebuild-from-a-blank-page functions judged by their lesson's checks with the original taken out (`rebuild:<name>`); 7 fewest-NAND circuits from NOT to a full adder against the best known count, with each gate's value shown on a chosen row (`gates:<id>`). Fewer cycles stays with My Computer's cycle targets. |
 
 Not adopted as written: a whole new set of stage projects. Most stages already end in a gate project. The capstone "graphing calculator in your own language on your own computer" becomes part of item 3.
+
+## Phase 3: understand it, then build it all the way up (owner, 2026-12-25)
+
+The owner's verdict after Phase 2: the lab misses what it was asked to be, *Code* (Charles Petzold) meets Nand2Tetris. It has the Nand2Tetris half in outline (you build each layer) but skips the *Code* half (you understand each layer before and while you build it), and the machine stops long before anything real runs on it.
+
+What was measured (2026-12-25, not guessed):
+- A lesson explains its idea in about 160 words on average. The processor (2.8), the biggest idea in the course, gets about 200: the whole machine is described in two paragraphs and then used. *Code* builds up to the same machine over several chapters.
+- Many lessons have 5 to 20 lines of code; 6.3 has one line; 8.3, 8.5 and 11.5 have none.
+- The machine: 15 instructions, 256 words of 12 bits. Tally has whole numbers, + and -, <, while and if: no functions, lists, multiplication, text, screen or keyboard.
+- Stages 7 to 14 (storage, networks, large systems, geometry, parallel, learning, products, invention) are separate JavaScript topics; none runs on the learner's machine.
+
+### Rules for Phase 3
+- **Code meets Nand2Tetris, not Nand2Tetris.** Take *Code*'s way of making things understood (start from what the learner already knows, a real problem first, many small steps, the history that made each idea necessary) and Nand2Tetris's insistence that every layer is built and really works. Copy neither: the machine, the language, the library and the game are the lab's own designs.
+- **Understanding comes before building.** A big idea is a run of lessons, not one. Each step changes one thing, shows why the last version wasn't enough, and lets the learner predict and explain before typing.
+- **Understanding is checked, not assumed.** Questions ask why and what-if, answered from what the lesson just taught (each question answerable from what came just before it), with the reason given for every answer.
+- **One machine all the way up.** Each new layer runs on the layers the learner built, so the end is a program in the learner's own language running on their own processor.
+
+### Order of work
+
+| # | Item | What it is | Status |
+|---|---|---|---|
+| 1 | Pilot: the processor, understood | Rebuild 2.5 to 2.8 as *Code*'s road to automation: adding a column of numbers by hand with switches, then a counter stepping through memory so the switches aren't needed, then codes in memory that choose add or store, then a jump, then a jump that decides. Each step a lesson: predict, build, explain. The owner judges this before the rest is planned in detail. | next |
+| 2 | Understanding pass, stages 0 to 6 | The same treatment for every idea below the language: why binary, relays and gates, the adder, feedback and memory, the clock, the assembler, the scanner, parser and compiler, the kernel. Lessons with almost no code or explanation (6.3, 6.2, 3.9, 3.1, 3.5) are rebuilt first. | |
+| 3 | A machine that can run real programs | Wider words and more memory, shifts so multiplication is cheap, and in Tally: functions with their own variables (stack frames), lists and pointers, text (character codes), multiply and divide in a small library. | |
+| 4 | Devices | A screen and a keyboard wired to memory (writing a word lights pixels; a key press appears in a word), taught from how real devices work. The graphing calculator from Phase 2 becomes the first program to use the screen. | |
+| 5 | A small library and OS | Written by the learner in Tally: maths, memory allocation, drawing, text output, reading keys. | |
+| 6 | A game of the learner's own on their own machine | An original game written in Tally, compiled by their compiler, running on their processor, drawing on their screen. | |
+| 7 | Tie the top half back | Each of stages 7 to 14 says what on the learner's machine it builds on, and runs there where that is honest. | |
