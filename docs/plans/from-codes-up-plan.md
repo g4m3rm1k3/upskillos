@@ -206,7 +206,7 @@ static B+ tree (buildTree, pick, treeFind), 7.4 crashTotals over plain writes, 7
 and recover (redo-only write-ahead log), 7.6 crashTest. The append-only store and queries were left out;
 tree inserts and node splits are not built.
 
-### Stage 8: Networks (outline)
+### Stage 8: Networks (written, 8.1–8.6; the outline was)
 
 Question: how do machines talk when messages can be lost? Built on stage 0's codes and stage 7's
 crash thinking. 8.1 Frames: a message as bytes with a length and a checksum; a flipped bit caught · 8.2 A
@@ -218,7 +218,24 @@ stop-and-wait · 8.6 Requests and replies: a tiny protocol (GET key / PUT key va
 to a stage 7 store. Gate: send a file over a wire that drops 30% of frames and reorders the rest, and
 show it arrives exactly once and in order.
 
-Later stages get lesson outlines when stage 8 is written.
+As built: 8.1 frames + weighted checksum (frameOk), 8.2 a seeded wire (makeWire, transmit), 8.3 stop-and-wait
+(sendReliable), 8.4 bfs + nextHop, 8.5 go-back-N (windowSend), 8.6 gate: an exactly-once server (serve,
+with call and naiveServe given). The widgets record the learner's wire answers and draw UML sequence
+diagrams from them. Reordering and the GET/PUT store were left out.
+
+### Stage 9: Large systems (outline)
+
+Question: how do many machines act as one service, when some are always failing? Built on stage 8's
+seeded wire and stage 7's log. 9.1 Replicas: one leader copies every write to followers; reads from a
+follower can be stale, shown · 9.2 Failure detection: heartbeats over the lossy wire; a timeout decides a
+machine is dead, sometimes wrongly · 9.3 Majorities: a write counts when a majority has it, so any two
+majorities overlap and a later read sees it · 9.4 Leader election: terms and votes (the core of Raft),
+stepped round by round with machines failing · 9.5 Sharding: keys spread over machines by hash (5.4), and
+what moving a machine does; consistent hashing · 9.6 Caching: a cache in front of a slow store, hit rates
+measured, stale entries. Gate: a five-machine replicated log keeps every committed entry while any two
+machines crash.
+
+Later stages get lesson outlines when stage 9 is written.
 
 ## Status board
 
@@ -238,4 +255,5 @@ Later stages get lesson outlines when stage 8 is written.
 | Stage 5 · Speed, 5.1–5.6 (instruction counts and doubling ratios, linear vs binary search, insertion vs merge sort, hash tables, mark-and-sweep GC, gate: remove an n²) | done 2026-12-24; `steps/stage7.js`, `flows7.js` (one loop-chart layout helper), `widgets/Speed.jsx` (cost plots from the learner's counters, search cells, sort bars, buckets, heap graph); end-to-end pass on 5.1 and 5.6. Lists in Tally were not built: costs are counted in JavaScript after 5.1 |
 | Stage 6 · Operating systems, 6.1–6.6 (processes + cooperative turns, timer slices, TRAP system calls, protection faults, a block file system, gate: a kernel survives a spinner and a vandal) | done 2026-12-24; `steps/stage8.js`, `flows8.js` (a small kernel copy drives the traces), `widgets/OS.jsx` (one kernel widget in five modes running the learner's kernel turn by turn, plus a disk of coloured blocks with a directory and read stepping); end-to-end pass on 6.1 and 6.6 |
 | Stage 7 · Storage, 7.1–7.6 (rows in blocks + counted scan, first-key index, B+ tree lookup, crash points, write-ahead log + recovery, gate: a transfer survives every crash) | done 2026-12-25; `steps/stage9.js`, `flows9.js`, `widgets/Storage.jsx` (block grid with rows, index halving beside the table, tree drawn level by level with the lookup path, balance bars over crash points, log + recovery stepping, all-crash-points table); end-to-end pass on 7.1 and 7.6. Quiz options now show in a fixed shuffled order (`Lesson.jsx` orderOf): every answer had been the first option |
-| Stage 8 · Networks | next: outline in the Stage 8 section, then build |
+| Stage 8 · Networks, 8.1–8.6 (frames + checksum, seeded lossy wire, stop-and-wait, BFS routing, go-back-N window, gate: exactly-once requests) | done 2026-12-25; `steps/stage10.js`, `flows10.js`, `widgets/Network.jsx` (bit-flip frame editor, draw-by-draw wire, UML sequence diagrams recorded from the learner's sendReliable and call, network graph with cuttable wires and a routing table, sliding-window strip with a trips chart); end-to-end pass on 8.1 and 8.6 |
+| Stage 9 · Large systems | next: outline in the Stage 9 section, then build |

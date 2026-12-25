@@ -11,6 +11,7 @@ import { stage6 } from './steps/stage6.js'
 import { stage7 } from './steps/stage7.js'
 import { stage8 } from './steps/stage8.js'
 import { stage9 } from './steps/stage9.js'
+import { stage10 } from './steps/stage10.js'
 
 export const FILE = 'codes.js'
 
@@ -25,6 +26,7 @@ export const STAGES = [
   { id: 'stage-5', title: 'Stage 5 · Speed', question: 'Why are some solutions vastly faster than others?', steps: stage7 },
   { id: 'stage-6', title: 'Stage 6 · Operating systems', question: 'How can many programs share one machine safely?', steps: stage8 },
   { id: 'stage-7', title: 'Stage 7 · Storage', question: 'How can data survive crashes and be found fast?', steps: stage9 },
+  { id: 'stage-8', title: 'Stage 8 · Networks', question: 'How do machines talk when messages can be lost?', steps: stage10 },
 ]
 
 export const STEPS = STAGES.flatMap(stage => stage.steps)

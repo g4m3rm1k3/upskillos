@@ -622,3 +622,40 @@ table.fcu-hl { border-radius: 0; }
 .fcu-values td.fcu-td-now { background: color-mix(in srgb, var(--check) 18%, transparent); font-weight: 700; }
 .fcu-gate-table { font-size: 12.5px; }
 .fcu-cap-line caption { white-space: nowrap; }
+
+/* Stage 8: network widgets */
+.fcu-seq-wrap { max-height: 420px; overflow-y: auto; border: 1px solid var(--app-line); border-radius: 8px; background: var(--app-panel); margin-bottom: 8px; }
+.fcu-seq { width: 100%; max-width: 580px; display: block; margin: 0 auto; }
+.fcu-seq-actor { fill: color-mix(in srgb, var(--data) 14%, var(--app-panel)); stroke: var(--data); stroke-width: 1.5; }
+.fcu-seq-name { font-weight: 700; }
+.fcu-seq-life { stroke: var(--app-line-strong); stroke-dasharray: 4 4; }
+.fcu-seq-msg line { stroke: var(--app-line-strong); stroke-width: 1.6; opacity: .35; }
+.fcu-seq-msg text { opacity: .35; }
+.fcu-seq-msg.fcu-on line, .fcu-seq-msg.fcu-on text { opacity: 1; }
+.fcu-seq-msg.fcu-on line { stroke: var(--data); }
+.fcu-seq-msg.fcu-on.fcu-lost line { stroke: var(--refuse); stroke-dasharray: 5 3; }
+.fcu-seq-msg.fcu-now line { stroke-width: 3; }
+.fcu-seq-headfill { fill: var(--data); }
+.fcu-seq-x { fill: var(--refuse); font: 700 14px Inter, sans-serif; }
+.fcu-seq-note { fill: var(--app-muted); }
+.fcu-frame-bits td { padding: 2px 6px; }
+.fcu-lab button.fcu-bit { min-width: 0; width: 22px; height: 24px; padding: 0; margin: 0 1px; font: 600 12px var(--mono); border-radius: 4px; }
+.fcu-lab button.fcu-bit-flip { background: color-mix(in srgb, var(--refuse) 25%, var(--app-panel)); border-color: var(--refuse); }
+.fcu-verdict { font: 13px var(--mono); margin: 8px 0 0; }
+.fcu-verdict.fcu-ok { color: var(--done); }
+.fcu-verdict.fcu-bad { color: var(--refuse); }
+.fcu-wire-ends { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; margin-top: 8px; }
+.fcu-wire-ends code { font: 600 15px var(--mono); }
+.fcu-cell-lost { border-color: var(--refuse); background: color-mix(in srgb, var(--refuse) 15%, var(--app-panel)); opacity: 1; }
+.fcu-net { width: 100%; max-width: 520px; display: block; }
+.fcu-net-hit { stroke: transparent; stroke-width: 16; cursor: pointer; }
+.fcu-net-line { stroke: var(--app-line-strong); stroke-width: 2.5; pointer-events: none; }
+.fcu-net-edge.fcu-cut .fcu-net-line { stroke: var(--refuse); stroke-dasharray: 4 5; opacity: .6; }
+.fcu-net-edge.fcu-on .fcu-net-line { stroke: var(--done); stroke-width: 4.5; }
+.fcu-net-edge:focus-visible .fcu-net-line { stroke: var(--check); stroke-width: 4; }
+.fcu-net-node circle { fill: var(--app-sunk); stroke: var(--app-line-strong); stroke-width: 2; }
+.fcu-net-node text { font: 700 14px var(--mono); fill: var(--app-text); }
+.fcu-net-node .fcu-sym-small { font-weight: 400; fill: var(--app-muted); }
+.fcu-net-node.fcu-on circle { fill: color-mix(in srgb, var(--data) 20%, var(--app-panel)); stroke: var(--data); }
+.fcu-net-node.fcu-src circle { stroke: var(--check); stroke-width: 3; }
+.fcu-net-node.fcu-dst circle { stroke: var(--done); stroke-width: 3; }
