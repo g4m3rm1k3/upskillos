@@ -107,6 +107,20 @@ Weeks: 2
 
 `14 / DAYS_IN_WEEK` — integer division: `14 / 7` → `2`. When both operands are `int`, division produces an `int` (truncated, not rounded). `14 / 8` → `1`, not `1.75`.
 
+```check
+What does `cout << 7 / 2;` print in C++?
+- [x] `3`: both operands are `int`, so the division is integer division and the fraction is dropped :: Write `7 / 2.0` or cast one side to `double` to get `3.5`.
+- [ ] `3.5` :: That's what you'd get if either side were a `double`.
+- [ ] `4` :: Integer division truncates toward zero; it doesn't round.
+```
+
+```check
+`const double PI = 3.14159;` then `PI = 3.0;`. What happens?
+- [ ] PI becomes 3.0 :: `const` forbids exactly that.
+- [x] The program doesn't compile: assigning to a `const` is a compile-time error :: The mistake is caught before the program ever runs.
+- [ ] It compiles but crashes when run :: The compiler stops it first.
+```
+
 ## Arithmetic Operators
 
 ```cpp
@@ -146,25 +160,100 @@ int main() {
 
 ## Challenge: circle_stats
 
-Write a program that declares a `const double` named `PI` equal to `3.14159`, declares a `double` named `radius` equal to `7.0`, and prints two lines:
-- `Area: ` followed by `PI * radius * radius` (no newline formatting needed)
-- `Circumference: ` followed by `2 * PI * radius`
+Write two functions that use one shared constant, `const double PI = 3.14159;` (already in the starter):
 
-```challenge cpp-program
-#include <iostream>
-using namespace std;
+- `double circleArea(double radius)`: `PI * radius * radius`.
+- `double circleCircumference(double radius)`: `2 * PI * radius`.
 
-int main() {
-    // TODO: declare PI and radius, print area and circumference
+The tests call them with whole and fractional radii, so the parameter must be a `double`: an `int` parameter would silently turn `0.5` into `0`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Each function is one `return` statement.
+---
+Keep the `double` parameter types from the starter; changing them to `int` truncates `0.5` to `0` before your code even runs.
+---
+`return PI * radius * radius;` and `return 2 * PI * radius;`.
+```
+
+```challenge
+const double PI = 3.14159;
+
+double circleArea(double radius) {
+    // TODO
+    return 0;
+}
+
+double circleCircumference(double radius) {
+    // TODO
     return 0;
 }
 ```
 
 ```test
-assert output.includes('Area:')
-assert output.includes('Circumference:')
-var areaMatch = output.match(/Area:\s*([\d.]+)/)
-assert areaMatch && Math.abs(parseFloat(areaMatch[1]) - 153.938) < 0.1
-var circMatch = output.match(/Circumference:\s*([\d.]+)/)
-assert circMatch && Math.abs(parseFloat(circMatch[1]) - 43.982) < 0.1
+assert fabs(circleArea(7.0) - 153.93791) < 1e-6
+assert fabs(circleCircumference(7.0) - 43.98226) < 1e-6
+assert fabs(circleArea(0.5) - 0.7853975) < 1e-9 && fabs(circleArea(2.5) - 19.6349375) < 1e-9
+assert circleArea(0) == 0 && circleCircumference(0) == 0
+assert fabs(circleCircumference(1) - 6.28318) < 1e-9 && fabs(circleCircumference(0.25) - 1.570795) < 1e-9
+```
+
+```solution
+const double PI = 3.14159;
+
+double circleArea(double radius) {
+    return PI * radius * radius;
+}
+
+double circleCircumference(double radius) {
+    return 2 * PI * radius;
+}
+```
+
+## Challenge: average_and_convert
+
+Two classic traps with `int`. Write:
+
+- `double average3(int a, int b, int c)`: the exact average, fraction included. The values can be as large as 2,000,000,000 each, and three of those added together don't fit in an `int` (its maximum is 2,147,483,647). Do the sum in `double`.
+- `double toFahrenheit(int celsius)`: `celsius * 9 / 5 + 32`, exactly. In integer arithmetic `9 / 5` is `1`, so 1 °C would come out as 33 instead of 33.8.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Integer division happens whenever **both** sides are integers. Make one side a `double`: `9.0 / 5.0`, or `/ 3.0`.
+---
+`a + b + c` is computed as an `int` before the division, so it can overflow first. Convert before adding: `static_cast<double>(a) + b + c`.
+---
+`return (static_cast<double>(a) + b + c) / 3.0;` and `return celsius * 9.0 / 5.0 + 32;`.
+```
+
+```challenge
+double average3(int a, int b, int c) {
+    // TODO
+    return 0;
+}
+
+double toFahrenheit(int celsius) {
+    // TODO
+    return 0;
+}
+```
+
+```test
+assert fabs(average3(1, 2, 2) - 5.0 / 3.0) < 1e-12 && average3(3, 3, 3) == 3
+assert fabs(average3(-1, 0, 0) + 1.0 / 3.0) < 1e-12
+assert average3(2000000000, 2000000000, 2000000000) == 2000000000.0
+assert fabs(toFahrenheit(37) - 98.6) < 1e-9 && toFahrenheit(-40) == -40 && toFahrenheit(100) == 212
+assert fabs(toFahrenheit(1) - 33.8) < 1e-9 && fabs(toFahrenheit(-1) - 30.2) < 1e-9
+```
+
+```solution
+double average3(int a, int b, int c) {
+    return (static_cast<double>(a) + b + c) / 3.0;
+}
+
+double toFahrenheit(int celsius) {
+    return celsius * 9.0 / 5.0 + 32;
+}
 ```

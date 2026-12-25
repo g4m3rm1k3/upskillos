@@ -162,6 +162,20 @@ Balance: 120
 
 **CS lens:** Encapsulation is an invariant enforcer. The invariant here is "balance is never negative." Every path that modifies `balance` (the constructor, `deposit`, `withdraw`) checks this before changing the value. Code outside the class cannot bypass these checks.
 
+```check
+A class has `private: int count;`. Where can `count` be used directly?
+- [x] Only inside the class's own member functions :: Outside code has to go through the public methods, so the class can protect its rules.
+- [ ] Anywhere in the same file :: Being in the same file grants nothing.
+- [ ] Anywhere, but only for reading :: Private blocks reading too.
+```
+
+```check
+When does a constructor run?
+- [ ] When you call it by name, like `c.Counter()` :: Constructors aren't called like methods.
+- [x] Automatically, whenever an object of the class is created :: So an object can never exist in an uninitialised state.
+- [ ] Only for objects created with `new` :: Local objects get constructed too.
+```
+
 ## The `this` Pointer
 
 Inside a member function, `this` is a pointer to the current object. Use it to resolve ambiguity when parameter names shadow field names:
@@ -200,31 +214,209 @@ int main() {
 
 ## Challenge: counter
 
-Implement a `Counter` class with:
-- A private `int` field `count` initialised to `0` in the constructor
-- A `void increment()` method that adds 1
-- A `void decrement()` method that subtracts 1, but never below 0
-- An `int getCount()` method that returns the current count
-- A `void reset()` method that sets `count` to 0
+Implement a `Counter` class:
+
+- a private `int` field `count`, set to `0` by the constructor `Counter()`, plus a second constructor `Counter(int start)` that starts there (a negative start becomes 0);
+- `void increment()` adds 1;
+- `void decrement()` subtracts 1, but never below 0;
+- `int getCount() const` returns the current count;
+- `void reset()` sets it back to 0.
+
+Every object has its own `count`: two counters never affect each other.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Put the field under `private:` and the methods under `public:`.
+---
+Use initialiser lists: `Counter() : count(0) {}` and `Counter(int start) : count(start < 0 ? 0 : start) {}`.
+---
+`decrement`: `if (count > 0) count--;`.
+```
 
 ```challenge
 class Counter {
-    // TODO
+public:
+    Counter() {}
+    Counter(int start) {}
+    void increment() {}
+    void decrement() {}
+    int getCount() const { return -1; }
+    void reset() {}
+    // TODO: add the private field and fill in the methods
 };
 ```
 
 ```test
 Counter c;
 assert c.getCount() == 0
-c.increment();
-c.increment();
+c.increment(); c.increment(); c.increment(); c.decrement();
 assert c.getCount() == 2
-c.decrement();
-assert c.getCount() == 1
-c.decrement();
-c.decrement();
-assert c.getCount() == 0   // decrement never goes below 0
-c.increment();
-c.reset();
+c.decrement(); c.decrement(); c.decrement();
 assert c.getCount() == 0
+Counter other(5);
+Counter negative(-3);
+other.increment(); c.increment();
+assert other.getCount() == 6 && c.getCount() == 1 && negative.getCount() == 0
+other.reset();
+assert other.getCount() == 0 && c.getCount() == 1
+```
+
+```solution
+class Counter {
+public:
+    Counter() : count(0) {}
+    Counter(int start) : count(start < 0 ? 0 : start) {}
+
+    void increment() { count++; }
+    void decrement() {
+        if (count > 0) count--;
+    }
+    int getCount() const { return count; }
+    void reset() { count = 0; }
+
+private:
+    int count;
+};
+```
+
+## Challenge: bank_account
+
+A class earns its keep by protecting a rule: here, **the balance never goes negative**. Write `class BankAccount`:
+
+- `BankAccount(const string& owner, double initial)`: throws `invalid_argument("initial balance cannot be negative")` for a negative initial balance.
+- `bool deposit(double amount)`: adds a positive amount and returns `true`; a zero or negative amount changes nothing and returns `false`.
+- `bool withdraw(double amount)`: takes a positive amount if the balance covers it (`true`); otherwise changes nothing (`false`).
+- `double getBalance() const` and `string getOwner() const`.
+
+Keep `owner` and `balance` private, so nothing outside can break the rule.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Validate in the constructor body after the initialiser list, and `throw` before the object is ever used.
+---
+`withdraw`: `if (amount <= 0 || amount > balance) return false;`. Exactly the whole balance is allowed.
+---
+Mark the getters `const`: they don't change the object, and `const` objects can still call them.
+```
+
+```challenge
+class BankAccount {
+public:
+    BankAccount(const string& owner, double initial) {}
+    bool deposit(double amount) { return false; }
+    bool withdraw(double amount) { return false; }
+    double getBalance() const { return -1; }
+    string getOwner() const { return ""; }
+    // TODO: private fields, and the rules above
+};
+```
+
+```test
+BankAccount account("Ada", 100);
+assert account.getOwner() == "Ada" && account.getBalance() == 100
+assert account.deposit(50) && account.getBalance() == 150 && !account.deposit(0) && !account.deposit(-20) && account.getBalance() == 150
+assert !account.withdraw(200) && account.getBalance() == 150 && !account.withdraw(-5)
+assert account.withdraw(150) && account.getBalance() == 0 && !account.withdraw(0.01)
+assert [&]() { try { BankAccount("Bo", -1); return false; } catch (const invalid_argument&) { return true; } }() && BankAccount("Cy", 0).getBalance() == 0
+```
+
+```solution
+class BankAccount {
+public:
+    BankAccount(const string& owner, double initial) : owner(owner), balance(initial) {
+        if (initial < 0) throw invalid_argument("initial balance cannot be negative");
+    }
+
+    bool deposit(double amount) {
+        if (amount <= 0) return false;
+        balance += amount;
+        return true;
+    }
+
+    bool withdraw(double amount) {
+        if (amount <= 0 || amount > balance) return false;
+        balance -= amount;
+        return true;
+    }
+
+    double getBalance() const { return balance; }
+    string getOwner() const { return owner; }
+
+private:
+    string owner;
+    double balance;
+};
+```
+
+## Challenge: chainable_rectangle
+
+`this` is a pointer to the object a method was called on, so `*this` is the object itself. Returning it **by reference** lets calls chain: `r.scale(2).scale(1.5)` scales the same rectangle twice.
+
+Write `class Rectangle`:
+
+- `Rectangle(double width, double height)`: throws `invalid_argument("dimensions must be positive")` unless both are greater than 0.
+- `double area() const`, `double perimeter() const`, `double getWidth() const`, `double getHeight() const`.
+- `Rectangle& scale(double factor)`: multiplies both sides by `factor` (which must be positive, same exception otherwise) and returns `*this`.
+
+If `scale` returned `Rectangle` (a copy) instead of `Rectangle&`, the second call in a chain would scale the copy, and the original would only be scaled once.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Declare the return type `Rectangle&` and end `scale` with `return *this;`.
+---
+Inside a member function, `width` and `this->width` are the same field; `this->` makes it explicit when a parameter has a similar name.
+---
+Validate `factor > 0` before changing anything.
+```
+
+```challenge
+class Rectangle {
+public:
+    Rectangle(double width, double height) {}
+    double area() const { return 0; }
+    double perimeter() const { return 0; }
+    double getWidth() const { return 0; }
+    double getHeight() const { return 0; }
+    Rectangle& scale(double factor) { return *this; }
+    // TODO: private fields
+};
+```
+
+```test
+Rectangle r(2, 3);
+assert r.area() == 6 && r.perimeter() == 10
+r.scale(2).scale(1.5);
+assert r.getWidth() == 6 && r.getHeight() == 9 && r.area() == 54
+Rectangle& same = r.scale(1);
+assert &same == &r
+assert [&]() { try { Rectangle(0, 5); return false; } catch (const invalid_argument&) { return true; } }() && [&]() { try { Rectangle(4, -1); return false; } catch (const invalid_argument&) { return true; } }()
+assert [&]() { try { r.scale(0); return false; } catch (const invalid_argument&) { return true; } }() && r.getWidth() == 6
+```
+
+```solution
+class Rectangle {
+public:
+    Rectangle(double width, double height) : width(width), height(height) {
+        if (width <= 0 || height <= 0) throw invalid_argument("dimensions must be positive");
+    }
+
+    double area() const { return width * height; }
+    double perimeter() const { return 2 * (width + height); }
+    double getWidth() const { return width; }
+    double getHeight() const { return height; }
+
+    Rectangle& scale(double factor) {
+        if (factor <= 0) throw invalid_argument("dimensions must be positive");
+        this->width *= factor;
+        this->height *= factor;
+        return *this;
+    }
+
+private:
+    double width;
+    double height;
+};
 ```

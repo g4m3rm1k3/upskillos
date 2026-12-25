@@ -122,6 +122,20 @@ int main() {
 
 **CS lens:** This is why `scores[i]` and `*(scores + i)` are identical — the compiler generates the same machine code for both. Array indexing in C++ is just syntactic sugar for pointer arithmetic.
 
+```check
+`int a[5];` What does reading `a[5]` do?
+- [ ] Returns 0 :: Nothing guarantees that.
+- [x] It's undefined behaviour: the valid indexes are 0 to 4, and C++ doesn't check :: It may print garbage, crash, or seem to work and break something else.
+- [ ] Throws an out-of-range exception :: Raw arrays never check bounds.
+```
+
+```check
+Inside `void f(int arr[])`, why can't `sizeof(arr) / sizeof(arr[0])` tell you the length?
+- [x] The array decays to a pointer when passed, so `sizeof(arr)` is the size of a pointer, not of the array :: That's why array functions take the size as a separate parameter.
+- [ ] `sizeof` doesn't work on ints :: It works on any type.
+- [ ] It does tell you the length :: Only where the array was declared, not inside the function.
+```
+
 ## Passing Arrays to Functions
 
 Arrays are always passed by pointer. The function receives the address of the first element:
@@ -155,7 +169,19 @@ int main() {
 
 ## Challenge: array_max
 
-Write a function `int arrayMax(int arr[], int size)` that returns the largest element in the array. Assume `size >= 1`.
+Write `int arrayMax(int arr[], int size)`: the largest element. `size` is at least 1.
+
+The classic bug is starting the running maximum at 0: for an array of only negative numbers, 0 "wins" although it isn't even in the array. Start from the first element instead.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`int best = arr[0];`, then loop from index 1.
+---
+`for (int i = 1; i < size; i++) if (arr[i] > best) best = arr[i];`
+---
+Use `<` in the loop condition: `i <= size` reads past the end.
+```
 
 ```challenge
 int arrayMax(int arr[], int size) {
@@ -165,12 +191,116 @@ int arrayMax(int arr[], int size) {
 ```
 
 ```test
-int a[] = {3, 7, 1, 9, 4};
-int b[] = {-5, -1, -3};
-int c[] = {42};
-int d[] = {5, 5, 5};
-assert arrayMax(a, 5) == 9
-assert arrayMax(b, 3) == -1
-assert arrayMax(c, 1) == 42
-assert arrayMax(d, 3) == 5
+int a[] = {3, 9, 2, 7};
+int negatives[] = {-5, -2, -9};
+int single[] = {42};
+int last[] = {1, 2, 3, 100};
+assert arrayMax(a, 4) == 9 && arrayMax(single, 1) == 42
+assert arrayMax(negatives, 3) == -2
+assert arrayMax(last, 4) == 100 && arrayMax(last, 3) == 3
+int big[1000];
+for (int i = 0; i < 1000; i++) big[i] = (i * 37) % 1000 - 500;
+assert arrayMax(big, 1000) == 499
+```
+
+```solution
+int arrayMax(int arr[], int size) {
+    int best = arr[0];
+    for (int i = 1; i < size; i++) {
+        if (arr[i] > best) best = arr[i];
+    }
+    return best;
+}
+```
+
+## Challenge: reverse_in_place
+
+Write `void reverseArray(int arr[], int size)`: reverse the array **in place**, so the caller's array changes. (Arrays are passed as a pointer to their first element, so the function writes straight into the caller's memory.)
+
+Swap the first and last, then the second and second-to-last, and stop at the middle. Going all the way to the end swaps every pair twice and puts the array back as it was. Sizes 0 and 1 are fine: nothing to do.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Two indexes: `i` from the front and `j = size - 1 - i` from the back.
+---
+Loop while `i < size / 2`. For an odd size the middle element stays where it is.
+---
+Swap with a temporary: `int t = arr[i]; arr[i] = arr[j]; arr[j] = t;`.
+```
+
+```challenge
+void reverseArray(int arr[], int size) {
+    // TODO
+}
+```
+
+```test
+int even[] = {1, 2, 3, 4};
+reverseArray(even, 4);
+assert even[0] == 4 && even[1] == 3 && even[2] == 2 && even[3] == 1
+int odd[] = {1, 2, 3, 4, 5};
+reverseArray(odd, 5);
+assert odd[0] == 5 && odd[2] == 3 && odd[4] == 1
+int one[] = {7};
+reverseArray(one, 1);
+int partial[] = {1, 2, 3, 4, 5};
+reverseArray(partial, 3);
+assert one[0] == 7 && partial[0] == 3 && partial[2] == 1 && partial[3] == 4
+int none[] = {9};
+reverseArray(none, 0);
+assert none[0] == 9
+```
+
+```solution
+void reverseArray(int arr[], int size) {
+    for (int i = 0; i < size / 2; i++) {
+        int j = size - 1 - i;
+        int t = arr[i];
+        arr[i] = arr[j];
+        arr[j] = t;
+    }
+}
+```
+
+## Challenge: find_value
+
+Write `int* findValue(int* arr, int size, int target)`: return a **pointer to** the first element equal to `target`, or `nullptr` when there isn't one.
+
+Returning a pointer lets the caller do two things with the answer: work out the index by pointer subtraction (`found - arr`), and change the element through it (`*found = 0`).
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Loop over the indexes; when `arr[i] == target`, return `&arr[i]` (or `arr + i`, the same address).
+---
+After the loop, `return nullptr;`.
+---
+Return the **first** match: return as soon as you find one.
+```
+
+```challenge
+int* findValue(int* arr, int size, int target) {
+    // TODO
+    return nullptr;
+}
+```
+
+```test
+int a[] = {4, 8, 7, 1, 7};
+int* hit = findValue(a, 5, 7);
+assert hit != nullptr && hit - a == 2
+*hit = 70;
+assert a[2] == 70 && a[4] == 7
+assert findValue(a, 5, 99) == nullptr && findValue(a, 0, 4) == nullptr
+assert findValue(a, 5, 4) == a && findValue(a, 5, 1) == a + 3
+```
+
+```solution
+int* findValue(int* arr, int size, int target) {
+    for (int i = 0; i < size; i++) {
+        if (arr[i] == target) return &arr[i];
+    }
+    return nullptr;
+}
 ```
