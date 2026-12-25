@@ -1,11 +1,12 @@
 // From Codes Up: understand computers from the bottom up by building every layer in JavaScript.
 // Three panes: the course | the lesson (whiteboard, widget, code to type, flow chart, turn, quiz) | the
 // learner's codes.js with its checks and console. Plan and rules: docs/plans/from-codes-up-plan.md.
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useThemeColors } from '../../hooks/useThemeColors.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useEntryLink } from '../../utils/entryLinks.js'
-import { loadFunctions } from '../grapher-lab/runner-core.js'
+import { grade, loadFunctions } from '../grapher-lab/runner-core.js'
+import { runInSandbox } from '../grapher-lab/sandbox.js'
 import { prepare } from '../grapher-lab/modules.js'
 import { FILE, STAGES, STEPS, functionNames, referenceAfter, referenceBefore } from './curriculum.js'
 import { useLabStore } from './store.js'
@@ -15,17 +16,34 @@ import './lab.css'
 
 const pad = n => String(n).padStart(2, '0')
 
-/** The functions a lesson's widget calls: the learner's when their current code is the code that passed. */
-function useWidgetFunctions(index, code, passedSource) {
+/**
+ * The functions a lesson's widget calls: the learner's whenever their codes.js, as it is now, passes this
+ * lesson's checks. The code that passed is trusted at once; any other code is checked first in the sandbox
+ * (a worker that is stopped after three seconds), so a later edit elsewhere in the file doesn't send an
+ * earlier widget back to the lab's code, and a loop in unchecked code can't hang the page.
+ */
+function useWidgetFunctions(step, index, code, passedSource) {
+  const mine = useMemo(() => prepare({ [FILE]: code }), [code])
+  const [verified, setVerified] = useState(null)
+  const trusted = !mine.error && (mine.source === passedSource || mine.source === verified)
+  useEffect(() => {
+    if (mine.error || trusted) return undefined
+    let live = true
+    const timer = setTimeout(async () => {
+      const response = await runInSandbox({ [FILE]: code }, step.checks.map(c => c.call))
+      const ok = !response.error && step.checks.every((c, i) => grade(c, response.results?.[i]))
+      if (live && ok) setVerified(mine.source)
+    }, 500)
+    return () => { live = false; clearTimeout(timer) }
+  }, [mine, trusted, code, step])
   return useMemo(() => {
     const reference = referenceAfter(index)
     const names = functionNames(reference)
-    const mine = prepare({ [FILE]: code })
-    if (passedSource && !mine.error && mine.source === passedSource) {
+    if (trusted) {
       try { return { fns: loadFunctions(mine.source, names), onLearner: true } } catch { /* fall back to the lab's code */ }
     }
     return { fns: loadFunctions(reference, names), onLearner: false }
-  }, [index, code, passedSource])
+  }, [index, mine, trusted])
 }
 
 export default function FromCodesUp() {
@@ -35,7 +53,7 @@ export default function FromCodesUp() {
   const scroller = useRef(null)
   const step = STEPS.find(s => s.id === work.current) ?? STEPS[0]
   const index = STEPS.indexOf(step)
-  const { fns, onLearner } = useWidgetFunctions(index, work.code, work.passed[step.id])
+  const { fns, onLearner } = useWidgetFunctions(step, index, work.code, work.passed[step.id])
   const doneCount = STEPS.filter(s => progress[s.id]).length
 
   const go = target => { setWork(w => ({ ...w, current: target.id })); scroller.current?.scrollTo?.({ top: 0 }) }

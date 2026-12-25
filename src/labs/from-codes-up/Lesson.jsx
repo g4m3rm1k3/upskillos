@@ -74,7 +74,7 @@ export default function Lesson({ step, index, count, passed, file, fns, onLearne
 
     <section className="fcu-card fcu-play">
       <header className="fcu-card-head"><div><div className="fcu-eyebrow">Play first</div></div>
-        <span className={onLearner ? 'fcu-source fcu-yes' : 'fcu-source'} title={onLearner ? 'This widget is running the functions in your codes.js.' : 'This widget runs the lab\'s own code until your code passes this lesson\'s checks.'}>{onLearner ? '● Running on your code' : '○ Running on the lab\'s code: pass the checks to run it on yours'}</span>
+        <span className={onLearner ? 'fcu-source fcu-yes' : 'fcu-source'} title={onLearner ? 'This widget is running the functions in your codes.js.' : 'This widget runs the lab\'s own code until your codes.js, as it is now, passes this lesson\'s checks.'}>{onLearner ? '● Running on your code' : '○ Running on the lab\'s code: pass the checks to run it on yours'}</span>
       </header>
       <Md>{step.play.say}</Md>
       <Widget name={step.play.widget} fns={fns} />
