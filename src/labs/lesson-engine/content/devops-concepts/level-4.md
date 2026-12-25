@@ -144,6 +144,20 @@ validateEnv()   // call before doing anything else — fail fast if misconfigure
 
 **SE lens:** The "fail fast" principle applied to environment variables means that a misconfigured server crashes immediately on startup with a clear error message, rather than running for 30 minutes and then crashing when it first tries to connect to the database. Fast failures are easier to diagnose and fix than slow failures. In production, a quick restart with a clear log entry beats a prolonged degraded state with cryptic errors.
 
+```check
+A release drops a database column that the **old** version of the app still reads, and it goes out as a rolling update. What happens?
+- [x] Old instances still serving traffic start failing as soon as the migration runs :: Expand and contract: first ship code that stops reading the column, drop the column in a later release.
+- [ ] Nothing: the rolling update replaces old instances first :: During a rolling update old and new run side by side.
+- [ ] The migration waits until all old instances are gone :: Migrations don't know which app versions are running.
+```
+
+```check
+Right after a deploy, an instance's `/health` starts returning 503. What should the platform do?
+- [ ] Keep sending it traffic; it may recover :: Users would hit the failing instance meanwhile.
+- [x] Stop routing traffic to it, and stop or roll back the rollout :: Health checks exist so a bad instance never serves users.
+- [ ] Restart the load balancer :: The load balancer is fine; the instance isn't.
+```
+
 ## Production incidents: what happens when things break
 
 ```text
@@ -182,56 +196,103 @@ THE PRODUCTION INCIDENT LIFECYCLE:
 
 ## Challenge: deployment_reasoning
 
-Reason about deployment strategies and production operations.
+Simulate a rolling update with automatic rollback. `rollingUpdate(instances, newVersion, isHealthy)`:
 
-```challenge
-function deploymentDecision(scenario) {
-  // scenario: string describing a deployment situation
-  // Returns: an object with your recommendation
+- Replace instances **one at a time, in order**. After each replacement, call `isHealthy(index, newVersion)`.
+- If it returns false, put **every** replaced instance back to the version it had before, in one step, and stop.
+- Record a snapshot (a copy of the array) after every change, the rollback included.
+- Return `{ result, instances, history }`, with `result` `'complete'` or `'rolled back'`. Don't change the array you were given: it's the record of what was running before.
 
-  if (scenario === 'ecommerce-deploy') {
-    // Deploying a checkout feature to an e-commerce site.
-    // The old and new versions are API-compatible (no breaking changes).
-    // The team wants zero downtime and a fast rollback option.
-    // Options: 'recreate', 'rolling', 'blue-green', 'canary'
-    return {
-      strategy: '',        // your recommended strategy
-      reason: '',          // one sentence
-    }
-  }
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-  if (scenario === 'database-migration-deploy') {
-    // A deployment includes a database migration that drops a column.
-    // The old version of the app reads that column; the new version does not.
-    // A rolling update will run old and new app versions simultaneously.
-    // Is a rolling update safe here?
-    return {
-      isSafe: false,   // true or false
-      reason: '',      // one sentence
-    }
-  }
+```hint
+Work on a copy: `const current = [...instances]`. The original array is how you know what to restore.
+---
+After `current[i] = newVersion`, push `[...current]` to `history`, then check health.
+---
+To roll back: `for (let j = 0; j <= i; j++) current[j] = instances[j]`, then one more snapshot.
+```
 
-  if (scenario === 'health-check') {
-    // A server's /health endpoint returns 200 normally.
-    // After a deployment, it starts returning 503.
-    // The platform is routing traffic to this instance.
-    // What should the platform do?
-    return {
-      action: '',   // 'keep routing traffic', 'stop routing traffic and restart'
-    }
-  }
+```challenge javascript
+function rollingUpdate(instances, newVersion, isHealthy) {
+  // replace one at a time; roll back on the first unhealthy instance
 }
 ```
 
 ```test
-const ecommerce = deploymentDecision('ecommerce-deploy')
-assert ['blue-green', 'rolling', 'canary'].includes(ecommerce.strategy)
-assert ecommerce.reason.length > 20
+const done = rollingUpdate(['v1', 'v1', 'v1'], 'v2', () => true)
+assert done.result === 'complete' && done.instances.join() === 'v2,v2,v2' && done.history.length === 3 && done.history[0].join() === 'v2,v1,v1'
+assert done.history.every((snapshot, k) => snapshot.filter((v) => v === 'v2').length === k + 1)
+const calls = []
+const original = ['v1', 'v1', 'v1']
+const failed = rollingUpdate(original, 'v2', (index) => { calls.push(index); return index < 1 })
+assert failed.result === 'rolled back' && failed.instances.join() === 'v1,v1,v1' && failed.history.length === 3 && failed.history[1].join() === 'v2,v2,v1'
+const input = ['v1', 'v1']
+rollingUpdate(input, 'v2', () => true)
+assert calls.join() === '0,1' && original.join() === 'v1,v1,v1' && input.join() === 'v1,v1'
+assert rollingUpdate(['v1', 'v1.1', 'v1'], 'v2', (index) => index !== 2).instances.join() === 'v1,v1.1,v1'
+```
 
-const dbMigration = deploymentDecision('database-migration-deploy')
-assert dbMigration.isSafe === false
-assert dbMigration.reason.length > 20
+```solution
+function rollingUpdate(instances, newVersion, isHealthy) {
+  const current = [...instances]
+  const history = []
 
-const health = deploymentDecision('health-check')
-assert health.action === 'stop routing traffic and restart'
+  for (let i = 0; i < current.length; i++) {
+    current[i] = newVersion
+    history.push([...current])
+    if (!isHealthy(i, newVersion)) {
+      for (let j = 0; j <= i; j++) current[j] = instances[j]
+      history.push([...current])
+      return { result: 'rolled back', instances: current, history }
+    }
+  }
+
+  return { result: 'complete', instances: current, history }
+}
+```
+
+## Challenge: canary_routing
+
+A canary release sends a small share of users to the new version first. Write `routeRequest(userId, canaryPercent)`, returning `'canary'` or `'stable'`:
+
+- **Sticky**: the same user always gets the same answer for the same percentage, so nobody flips between versions on every click. No randomness.
+- Roughly `canaryPercent` percent of users get `'canary'`.
+- Raising the percentage only **adds** users: everyone on the canary at 5% is still on it at 20%.
+
+Hash the id to a bucket from 0 to 99 and compare it with the percentage. A good hash spreads similar ids (`user-1`, `user-2`, ...) across buckets: multiply as you go, `hash = (hash * 31 + charCode) % 1000003`. Just adding the character codes clusters them.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`const bucket = [...userId].reduce((hash, ch) => (hash * 31 + ch.charCodeAt(0)) % 1000003, 7) % 100`.
+---
+`return bucket < canaryPercent ? 'canary' : 'stable'`.
+---
+That comparison is also why raising the percentage only adds users: a bucket below 5 is below 20 too.
+```
+
+```challenge javascript
+function routeRequest(userId, canaryPercent) {
+  // 'canary' or 'stable', the same answer every time for a user
+}
+```
+
+```test
+const users = Array.from({ length: 1000 }, (_, i) => `user-${i}`)
+const share = (percent) => users.filter((id) => routeRequest(id, percent) === 'canary').length
+assert [1, 2, 3, 4, 5].every(() => routeRequest('user-42', 30) === routeRequest('user-42', 30))
+assert share(0) === 0 && share(100) === 1000
+assert share(10) >= 50 && share(10) <= 150 && share(50) >= 400 && share(50) <= 600
+assert users.filter((id) => routeRequest(id, 5) === 'canary').every((id) => routeRequest(id, 20) === 'canary')
+```
+
+```solution
+function bucketOf(userId) {
+  return [...userId].reduce((hash, ch) => (hash * 31 + ch.charCodeAt(0)) % 1000003, 7) % 100
+}
+
+function routeRequest(userId, canaryPercent) {
+  return bucketOf(userId) < canaryPercent ? 'canary' : 'stable'
+}
 ```

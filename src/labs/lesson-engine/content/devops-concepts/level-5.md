@@ -101,6 +101,8 @@ process.on('SIGTERM', () => {
 })
 ```
 
+**What this shows:**
+
 ```text
 WHY EACH PART EXISTS IN DEVOPS:
 
@@ -111,7 +113,7 @@ WHY EACH PART EXISTS IN DEVOPS:
                     immediately. The process manager restarts it and triggers alerts.
                     Without this, the server appears healthy until the first DB call fails.
 
-  /health endpoint: The platform polls /health every 30 seconds.
+  /health endpoint: The platform polls /health on a schedule (every few seconds to every 30, set per platform).
                     If it returns 503, the platform stops routing traffic to this instance.
                     Rolling updates wait for /health to return 200 before considering
                     the new instance healthy.
@@ -123,6 +125,20 @@ WHY EACH PART EXISTS IN DEVOPS:
 ```
 
 **CS lens:** The `SIGTERM` signal is the operating system's standard way to ask a process to shut down. It is the "please stop" signal — unlike `SIGKILL` ("stop now, no negotiation"). The graceful shutdown pattern is a well-known distributed systems technique: a process receiving `SIGTERM` should drain its work queue (finish current requests), release its resources (close database connections, flush write buffers), and then exit. This prevents data corruption and user-visible errors during rolling deployments.
+
+```check
+The platform sends your server `SIGTERM` before a deploy replaces it. What should it do?
+- [x] Stop accepting new connections, finish the requests in flight, close the database pool, then exit :: That's a graceful shutdown: no user sees a dropped request.
+- [ ] Exit immediately :: Requests in flight get cut off mid-response.
+- [ ] Ignore it :: The platform then kills it with `SIGKILL`, which can't be handled at all.
+```
+
+```check
+Why does the health endpoint start failing as soon as shutdown begins?
+- [ ] To alert the on-call engineer :: A deliberate shutdown isn't an incident.
+- [x] So the load balancer stops sending new requests to an instance that's about to go away :: The instance drains while the others take the traffic.
+- [ ] Because the database is already closed :: It's still open while the last requests finish.
+```
 
 ## The .dockerignore and security posture
 
@@ -171,62 +187,143 @@ Running the container locally with production env vars is the closest you can ge
 
 ## Challenge: production_startup
 
-Implement a production server startup sequence with validation, health check logic, and graceful shutdown.
+Write the lifecycle of a production server: `createProductionServer(env, deps)` returns `{ start, stop, getHealth }`. `deps` is the platform: `listen(port)` and `close()` return promises (`close` resolves once the requests in flight have finished), `checkDb()` resolves to true or false or rejects, and `onSignal(name, handler)` registers a signal handler.
 
-```challenge
+- `start()`: check config **before** listening (`DATABASE_URL` required: `Error('DATABASE_URL is required')`; `PORT` default 3000; `NODE_ENV` default `'production'`), `await listen(port)`, register a `'SIGTERM'` handler that calls `stop()`, and return `{ port, nodeEnv }`.
+- `getHealth()`: `{ status: 'shutting down' }` once stopping has begun; otherwise `{ status: 'ok' }` when the database answers true, and `{ status: 'error', message: 'Database unavailable' }` when it answers false **or** throws.
+- `stop()`: from its first call, health reports shutting down; it resolves when `close()` does. Calling it twice (a signal and a manual stop) closes once and returns the same promise.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep one variable, `let stopping = null`. `stop()` sets it to `deps.close()` the first time and returns it every time.
+---
+`getHealth` checks `stopping` first, then wraps `await deps.checkDb()` in `try`/`catch`.
+---
+In `start`, throw before `listen` is called; register the signal after listening: `deps.onSignal('SIGTERM', () => stop())`.
+```
+
+```challenge javascript
 function createProductionServer(env, deps) {
-  // env: object (like process.env) — contains config vars
-  // deps: { listen(port, cb), close(cb), checkDb() } — platform abstractions
-  //
-  // Returns: { start(), stop(), getHealth() }
-  //
-  // start():
-  //   Validate: PORT (default 3000), DATABASE_URL (required), NODE_ENV (default 'production')
-  //   If DATABASE_URL is missing: throw Error('DATABASE_URL is required')
-  //   Call deps.listen(port, cb) to start the server
-  //   Return { port, nodeEnv }
-  //
-  // stop():
-  //   Call deps.close(cb) to stop the server gracefully
-  //   Return: Promise that resolves when close() calls its callback
-  //
-  // getHealth():
-  //   Call deps.checkDb() — returns true if healthy, false if not
-  //   Return: { status: 'ok' } if checkDb() returns true
-  //   Return: { status: 'error', message: 'Database unavailable' } if false
+  // return { start, stop, getHealth }
 }
 ```
 
 ```test
-const startLog = []
-const deps = {
-  listen(port, cb) { startLog.push(`listen:${port}`); cb() },
-  close(cb) { startLog.push('close'); cb() },
-  checkDb: () => true,
+const errorOf = async (promise) => { try { await promise; return 'no error' } catch (error) { return error.message } }
+const log = []
+let dbUp = true
+let releaseClose = null
+const signals = {}
+const deps = { listen: async (port) => { log.push(`listen:${port}`) }, close: () => new Promise((resolve) => { log.push('close'); releaseClose = resolve }), checkDb: async () => { if (dbUp === 'throw') throw new Error('ECONNREFUSED'); return dbUp }, onSignal: (name, handler) => { signals[name] = handler } }
+assert await errorOf(createProductionServer({ PORT: '3000' }, deps).start()) === 'DATABASE_URL is required' && log.length === 0
+const server = createProductionServer({ PORT: '8080', DATABASE_URL: 'postgres://db' }, deps)
+const info = await server.start()
+assert info.port === 8080 && info.nodeEnv === 'production' && log.join() === 'listen:8080' && typeof signals.SIGTERM === 'function'
+const healthy = await server.getHealth()
+dbUp = false; const down = await server.getHealth(); dbUp = 'throw'; const crashed = await server.getHealth(); dbUp = true
+assert healthy.status === 'ok' && down.message === 'Database unavailable' && crashed.status === 'error' && crashed.message === 'Database unavailable'
+signals.SIGTERM(); const second = server.stop()
+assert (await server.getHealth()).status === 'shutting down' && log.filter((entry) => entry === 'close').length === 1
+let stopped = false; second.then(() => { stopped = true }); await new Promise((resolve) => setTimeout(resolve, 5)); const beforeRelease = stopped; releaseClose(); await second
+assert beforeRelease === false && stopped === true
+```
+
+```solution
+function createProductionServer(env, deps) {
+  let stopping = null
+
+  async function start() {
+    if (!env.DATABASE_URL) throw new Error('DATABASE_URL is required')
+    const port = Number(env.PORT || 3000)
+    const nodeEnv = env.NODE_ENV || 'production'
+    await deps.listen(port)
+    deps.onSignal('SIGTERM', () => stop())
+    return { port, nodeEnv }
+  }
+
+  function stop() {
+    if (!stopping) stopping = deps.close()
+    return stopping
+  }
+
+  async function getHealth() {
+    if (stopping) return { status: 'shutting down' }
+    try {
+      if (await deps.checkDb()) return { status: 'ok' }
+    } catch {
+      // an unreachable database counts as down
+    }
+    return { status: 'error', message: 'Database unavailable' }
+  }
+
+  return { start, stop, getHealth }
+}
+```
+
+## Challenge: structured_logger
+
+Production logs are read by machines first: one JSON object per line, filterable by level, searchable by field. And they must never contain secrets, because logs are copied to more places than any database. Write `createLogger({ level, now, write })`:
+
+- Methods `debug`, `info`, `warn`, `error`, each `(message, fields)`. Messages below `level` are dropped (order: debug, info, warn, error).
+- Each line is `write(JSON.stringify(...))` of the fields plus `time` (ISO string of `now()` milliseconds), `level` and `message`. Those three always win over a field with the same name.
+- Any field whose **name** contains `password`, `token`, `secret`, `authorization` or `apikey`/`api_key` (any case) is replaced by `'[REDACTED]'`, at any depth in nested objects.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`const SECRET = /password|token|secret|authorization|api_?key/i` tests a field's name.
+---
+A recursive `redact(value)`: for an object, `Object.fromEntries(Object.entries(value).map(([key, v]) => [key, SECRET.test(key) ? '[REDACTED]' : redact(v)]))`; arrays map; anything else is returned as it is.
+---
+Spread the redacted fields first, then `time`, `level`, `message`, so those win.
+```
+
+```challenge javascript
+function createLogger({ level = 'info', now = () => Date.now(), write = console.log } = {}) {
+  // return { debug, info, warn, error }
+}
+```
+
+```test
+const lines = []
+const logger = createLogger({ level: 'info', now: () => 0, write: (line) => lines.push(line) })
+logger.debug('cache miss', { key: 'u1' })
+logger.info('user signed in', { userId: 42, password: 'hunter2' })
+logger.error('payment failed', { order: { id: 7, cardToken: 'tok_123' }, headers: { Authorization: 'Bearer abc' }, level: 'debug', API_KEY: 'k' })
+const entries = lines.map((line) => JSON.parse(line))
+assert lines.length === 2 && typeof lines[0] === 'string'
+assert entries[0].message === 'user signed in' && entries[0].level === 'info' && entries[0].userId === 42 && entries[0].time === '1970-01-01T00:00:00.000Z'
+assert entries[0].password === '[REDACTED]' && !/hunter2|tok_123|Bearer/.test(lines.join())
+assert entries[1].order.id === 7 && entries[1].order.cardToken === '[REDACTED]' && entries[1].headers.Authorization === '[REDACTED]' && entries[1].API_KEY === '[REDACTED]'
+assert entries[1].level === 'error' && entries[1].message === 'payment failed'
+const quiet = []; const warnOnly = createLogger({ level: 'warn', now: () => 0, write: (line) => quiet.push(line) }); warnOnly.info('x'); warnOnly.warn('disk 91% full'); warnOnly.error('down')
+assert quiet.length === 2 && JSON.parse(quiet[0]).level === 'warn'
+```
+
+```solution
+const LEVELS = ['debug', 'info', 'warn', 'error']
+const SECRET_FIELD = /password|token|secret|authorization|api_?key/i
+
+function redact(value) {
+  if (Array.isArray(value)) return value.map(redact)
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, inner]) => [key, SECRET_FIELD.test(key) ? '[REDACTED]' : redact(inner)]),
+    )
+  }
+  return value
 }
 
-const server = createProductionServer(
-  { PORT: '8080', DATABASE_URL: 'postgres://localhost/db', NODE_ENV: 'production' },
-  deps
-)
-
-const result = await server.start()
-assert result.port === 8080 && result.nodeEnv === 'production' && startLog.includes('listen:8080')
-
-assert server.getHealth().status === 'ok'
-
-await server.stop()
-assert startLog.includes('close')
-
-// Missing DATABASE_URL throws
-let threw = false, errMsg = ''
-try {
-  const bad = createProductionServer({ PORT: '3000' }, deps)
-  await bad.start()
-} catch (e) {
-  threw = true
-  errMsg = e.message
+function createLogger({ level = 'info', now = () => Date.now(), write = console.log } = {}) {
+  const minimum = LEVELS.indexOf(level)
+  const logger = {}
+  for (const name of LEVELS) {
+    logger[name] = (message, fields = {}) => {
+      if (LEVELS.indexOf(name) < minimum) return
+      write(JSON.stringify({ ...redact(fields), time: new Date(now()).toISOString(), level: name, message }))
+    }
+  }
+  return logger
 }
-assert threw
-assert errMsg === 'DATABASE_URL is required'
 ```
