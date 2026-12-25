@@ -95,6 +95,20 @@ CATEGORY 6: BLOCKING THE EVENT LOOP (JavaScript-specific)
   CPU-intensive synchronous work holding up all async operations.
 ```
 
+```check
+Why measure before optimising?
+- [x] Intuition about where time goes is usually wrong; a profile shows the one place that matters :: Speeding up code that takes 1% of the time saves at most 1%.
+- [ ] Measuring makes the code faster :: It only tells you where to look.
+- [ ] Optimisation is only allowed with a ticket :: The reason is technical, not procedural.
+```
+
+```check
+An API serves 2,000 requests per second, each taking 300 ms. Which statement is right?
+- [ ] Latency is 2,000 and throughput is 300 ms :: Swapped.
+- [x] Throughput is 2,000 requests per second; latency is 300 ms per request. One can improve while the other gets worse :: Batching raises throughput and can raise latency.
+- [ ] They are the same measurement in different units :: Latency is time per request; throughput is requests per time.
+```
+
 ## The measurement toolkit
 
 ```javascript
@@ -122,17 +136,19 @@ function benchmark(name, fn, iterations = 1000) {
 }
 
 // 4. Comparing two implementations
-const data = generateTestData(1000)
+const testData = generateTestData(1000)
 
-const slowTime = benchmark('linear search', () => linearSearch(data, 'target'))
-const fastTime = benchmark('binary search', () => binarySearch(data, 'target'))
+const slowTime = benchmark('linear search', () => linearSearch(testData, 'target'))
+const fastTime = benchmark('binary search', () => binarySearch(testData, 'target'))
 console.log(`Speedup: ${(slowTime / fastTime).toFixed(1)}×`)
 ```
+
+**What this shows:**
 
 ```text
 MEASUREMENT PITFALLS:
   → Single measurement is not representative — outliers exist (GC pause, OS interruption)
-    Run many iterations and use the average or median.
+    Run many iterations and report the median: one outlier pulls the average.
   → "Warm" vs "cold" — first run may be slower (JIT compilation, cache misses)
     Discard the first few measurements.
   → Measuring the wrong thing — measuring total time when only one part changed
@@ -153,58 +169,184 @@ MEASUREMENT PITFALLS:
 
 ## Challenge: performance_diagnosis
 
-Diagnose the performance problem in each scenario.
+Two functions that are correct and far too slow when written the obvious way, with nested loops:
 
-```challenge
-function diagnosePerformance(scenario) {
-  // Returns: { category: string, bottleneck: string, fix: string }
-  //   category: 'algorithm' | 'data-structure' | 'unnecessary-work' | 'io' | 'memory'
-  //   bottleneck: one sentence describing what is slow
-  //   fix: one sentence describing the fix
+- `hasDuplicates(items)`: true if any value appears twice (compare with `===`, so `1` and `'1'` differ).
+- `findCommon(a, b)`: the values that are in both arrays, in the order of `a`, each once.
 
-  if (scenario === 'duplicate-check') {
-    // function hasDuplicates(arr) {
-    //   for (let i = 0; i < arr.length; i++) {
-    //     for (let j = 0; j < arr.length; j++) {
-    //       if (i !== j && arr[i] === arr[j]) return true
-    //     }
-    //   }
-    //   return false
-    // }
-    // Called with arrays of 100,000 items — takes 10 seconds.
-  }
+Make both **linear**: one pass over each array, with a `Set` doing each membership check in constant time. The tests time them on 50,000 items, where nested loops make over a billion comparisons.
 
-  if (scenario === 'repeated-parse') {
-    // app.get('/config', (req, res) => {
-    //   const config = JSON.parse(fs.readFileSync('./config.json', 'utf8'))
-    //   res.json(config)
-    // })
-    // Called 10,000 times per second — file is read and parsed on every request.
-  }
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-  if (scenario === 'n-plus-one') {
-    // async function loadUsersWithOrders(userIds) {
-    //   const users = await db.users.findMany(userIds)
-    //   for (const user of users) {
-    //     user.orders = await db.orders.findByUser(user.id)   // 1 query per user
-    //   }
-    //   return users
-    // }
-    // With 500 users: runs 501 database queries.
-  }
+```hint
+`hasDuplicates`: walk the array with a `Set`; if the item is already in it, return true; otherwise add it.
+---
+`findCommon`: build `new Set(b)` once, then walk `a` and keep items that are in that set and not yet in the result.
+---
+`array.includes` inside a loop is a hidden nested loop: it scans the whole array every time.
+```
+
+```challenge javascript
+function hasDuplicates(items) {
+  // true if any value appears twice
+}
+
+function findCommon(a, b) {
+  // values in both, in a's order, each once
 }
 ```
 
 ```test
-const d = diagnosePerformance('duplicate-check')
-assert d.category === 'algorithm' && d.bottleneck.length > 15
-assert d.fix.toLowerCase().includes('set') || d.fix.toLowerCase().includes('hash') || d.fix.toLowerCase().includes('o(n)')
+const big = Array.from({ length: 50000 }, (_, i) => i)
+let started = Date.now()
+const noDuplicates = hasDuplicates(big)
+const elapsedDuplicates = Date.now() - started
+assert noDuplicates === false && hasDuplicates([...big, 49999]) === true && hasDuplicates([]) === false
+assert hasDuplicates(['a', 'b', 'a']) === true && hasDuplicates([1, '1']) === false
+started = Date.now()
+const common = findCommon(big, big.map((n) => n * 2))
+const elapsedCommon = Date.now() - started
+assert common.length === 25000 && common[0] === 0 && common[1] === 2 && common[24999] === 49998
+assert findCommon(['b', 'a', 'b', 'c'], ['c', 'b']).join() === 'b,c' && findCommon([1, 2], []).length === 0
+assert elapsedDuplicates < 60 && elapsedCommon < 60
+```
 
-const p = diagnosePerformance('repeated-parse')
-assert p.category === 'unnecessary-work'
-assert p.fix.toLowerCase().includes('cach') || p.fix.toLowerCase().includes('once') || p.fix.toLowerCase().includes('startup')
+```solution
+function hasDuplicates(items) {
+  const seen = new Set()
+  for (const item of items) {
+    if (seen.has(item)) return true
+    seen.add(item)
+  }
+  return false
+}
 
-const n = diagnosePerformance('n-plus-one')
-assert n.category === 'io'
-assert n.fix.toLowerCase().includes('batch') || n.fix.toLowerCase().includes('join') || n.fix.toLowerCase().includes('single query')
+function findCommon(a, b) {
+  const inB = new Set(b)
+  const result = new Set()
+  for (const item of a) {
+    if (inB.has(item)) result.add(item)
+  }
+  return [...result]
+}
+```
+
+## Challenge: benchmark_harness
+
+A single timing tells you little: the first runs are slow while the engine compiles the code, and one garbage-collection pause can triple a run. Write `benchmark(fn, { runs, warmup, now })`:
+
+- Call `fn` `warmup` times without timing it.
+- Then call it `runs` times, timing each call with `now()` (milliseconds) before and after.
+- Return `{ runs, median, min, max, mean }`. For an even number of runs the median is the average of the two middle times.
+
+`now` defaults to `() => performance.now()`, `runs` to 10, `warmup` to 2. The tests pass a fake clock so the numbers are exact. Notice in them how one 300 ms outlier wrecks the mean and leaves the median alone: that's why benchmarks report the median.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Collect the durations in an array: `const start = now(); fn(); times.push(now() - start)`.
+---
+Sort a **copy** numerically: `[...times].sort((a, b) => a - b)`. The default sort compares as text.
+---
+Median: with `middle = Math.floor(n / 2)`, odd `n` gives `sorted[middle]`, even gives `(sorted[middle - 1] + sorted[middle]) / 2`.
+```
+
+```challenge javascript
+function benchmark(fn, { runs = 10, warmup = 2, now = () => performance.now() } = {}) {
+  // warm up, then time each run; return { runs, median, min, max, mean }
+}
+```
+
+```test
+const makeClock = (durations) => { let time = 0; let calls = 0; return { now: () => time, fn: () => { calls++; time += durations.shift() ?? 0 }, calls: () => calls } }
+const clock = makeClock([500, 400, 10, 12, 11, 300, 13])
+const result = benchmark(clock.fn, { runs: 5, warmup: 2, now: clock.now })
+assert result.median === 12 && result.min === 10 && result.max === 300
+assert result.mean === 69.2 && clock.calls() === 7 && result.runs === 5
+const even = makeClock([5, 1, 20, 3, 4])
+assert benchmark(even.fn, { runs: 4, warmup: 1, now: even.now }).median === 3.5
+const defaults = benchmark(() => {})
+assert defaults.runs === 10 && defaults.min >= 0 && defaults.median >= defaults.min
+```
+
+```solution
+function benchmark(fn, { runs = 10, warmup = 2, now = () => performance.now() } = {}) {
+  for (let i = 0; i < warmup; i++) fn()
+
+  const times = []
+  for (let i = 0; i < runs; i++) {
+    const start = now()
+    fn()
+    times.push(now() - start)
+  }
+
+  const sorted = [...times].sort((a, b) => a - b)
+  const middle = Math.floor(sorted.length / 2)
+  const median = sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
+  const mean = times.reduce((sum, time) => sum + time, 0) / runs
+  return { runs, median, min: sorted[0], max: sorted[sorted.length - 1], mean }
+}
+```
+
+## Challenge: config_reload
+
+A request handler that reads and parses `config.json` on every request does the same work thousands of times a second. Write `createConfigLoader(fileSystem, path)`, which returns `load()`:
+
+- `fileSystem.stat(path)` returns `{ mtimeMs }`, cheap; `fileSystem.read(path)` returns the text, expensive.
+- `load()` reads and parses the file only when its `mtimeMs` has changed since the last successful load, and otherwise returns the **same** parsed object.
+- If a changed file isn't valid JSON (someone is halfway through editing it), keep serving the previous config and try again on the next call. With no previous config, throw.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep `lastMtime` and `config` in the closure; compare `fileSystem.stat(path).mtimeMs` with `lastMtime` on each call.
+---
+Only update `lastMtime` after `JSON.parse` succeeds; that's what makes the next call retry a broken file.
+---
+`catch (error) { if (!hasConfig) throw error }`: rethrow only when there is nothing to fall back on.
+```
+
+```challenge javascript
+function createConfigLoader(fileSystem, path) {
+  // return load(): parse only when the file changed
+}
+```
+
+```test
+const files = { 'config.json': { mtimeMs: 1, text: '{"port":3000}' } }
+let reads = 0
+const fileSystem = { stat: (p) => ({ mtimeMs: files[p].mtimeMs }), read: (p) => { reads++; return files[p].text } }
+const load = createConfigLoader(fileSystem, 'config.json')
+assert load().port === 3000 && load().port === 3000 && reads === 1
+files['config.json'] = { mtimeMs: 2, text: '{"port":4000}' }
+assert load().port === 4000 && reads === 2 && load() === load()
+files['config.json'] = { mtimeMs: 3, text: '{"port":' }
+assert load().port === 4000 && load().port === 4000 && reads === 4
+files['config.json'] = { mtimeMs: 4, text: '{"port":5000}' }
+assert load().port === 5000 && reads === 5
+let threw = false
+try { createConfigLoader({ stat: () => ({ mtimeMs: 1 }), read: () => 'nope' }, 'x')() } catch { threw = true }
+assert threw
+```
+
+```solution
+function createConfigLoader(fileSystem, path) {
+  let lastMtime = null
+  let config
+  let hasConfig = false
+
+  return function load() {
+    const { mtimeMs } = fileSystem.stat(path)
+    if (mtimeMs !== lastMtime) {
+      try {
+        config = JSON.parse(fileSystem.read(path))
+        lastMtime = mtimeMs
+        hasConfig = true
+      } catch (error) {
+        if (!hasConfig) throw error
+      }
+    }
+    return config
+  }
+}
 ```

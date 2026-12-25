@@ -109,6 +109,8 @@ async function updateUser(id, changes) {
 }
 ```
 
+**What this shows:**
+
 ```text
 CACHE-ASIDE vs WRITE-THROUGH:
   Cache-aside (lazy population):
@@ -119,9 +121,10 @@ CACHE-ASIDE vs WRITE-THROUGH:
 
   Write-through (eager population):
     → Cache is populated when data is written
-    → Every read is fast (no cold start)
+    → Reads of data written since startup hit the cache
     → More complex: writes must update both cache AND database
-    → No staleness: cache is always up to date
+    → Little staleness: every write through the application updates the cache
+      (writes that bypass it, such as a manual SQL fix, still leave stale entries)
 
   Write-behind (async):
     → Writes go to cache first, database later (in the background)
@@ -131,6 +134,20 @@ CACHE-ASIDE vs WRITE-THROUGH:
 ```
 
 **CS lens:** The cache-aside pattern is an implementation of **memoisation** at the service layer. In functional programming, memoisation stores the result of a pure function call keyed by its inputs. In the service layer, the "function" is a database query and the "input" is the query key (user ID, query string). The TTL adds the concept of **temporal validity** — the cached value is valid for a finite time, after which the system pretends it was never computed. This models the idea that data can change and caches become stale.
+
+```check
+Why does caching work at all?
+- [x] Access is uneven: a small set of keys gets most of the requests, and recently used data tends to be used again :: Locality makes a small cache catch most requests.
+- [ ] Memory is always faster than computing :: Not always; caching pays when recomputing or refetching is expensive.
+- [ ] Caches never go stale :: Staleness is the main cost of caching.
+```
+
+```check
+In the cache-aside pattern, what happens on a miss?
+- [ ] The cache fetches from the database by itself :: That's read-through; in cache-aside the application does it.
+- [x] The application reads the database, stores the result in the cache, and returns it :: The application owns both the cache and the source of truth.
+- [ ] The request fails until the cache is warmed :: A miss is just slower.
+```
 
 ## LRU cache: eviction based on recency
 
@@ -171,6 +188,8 @@ class LRUCache {
 }
 ```
 
+**What this shows:**
+
 ```text
 LRU CACHE: HOW IT WORKS
   Capacity: 3 items
@@ -184,7 +203,7 @@ WHY LRU IS BETTER THAN FIFO:
   In practice, recently used items are more likely to be used again
   ("temporal locality of reference").
   LRU exploits this by keeping recently used items and evicting old ones.
-  Real-world hit rate improvement over FIFO: often 10–50% better.
+  How much better depends on the access pattern: measure the hit rate on real traffic.
 ```
 
 ## Caching layers in a real system
@@ -224,54 +243,167 @@ THE CACHING HIERARCHY:
 
 ## Challenge: memoise
 
-Implement a memoisation function with TTL support.
+Write `memoize(fn, options)`, a general cache wrapper:
 
-```challenge
+- The cache key is `keyFn(...args)`, by default `JSON.stringify(args)` of **all** the arguments, so `add(1, 2)` and `add(1, 3)` don't collide.
+- An entry lives for `ttlMs` milliseconds (default forever), measured with `now()` (default `Date.now`); at exactly `ttlMs` it's expired.
+- For an async `fn`, cache the **promise**, so two calls at the same time share one request. If the promise rejects, remove the entry so the next call tries again.
+- The returned function has `.cache` (a `Map` of key to `{ value, expiresAt }`), `.invalidate(key)` and `.clear()`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`const key = keyFn(...args)`; a hit is `entry && now() < entry.expiresAt`.
+---
+Store `{ value, expiresAt: now() + ttlMs }`. With `ttlMs = Infinity` that's `Infinity`, which never expires.
+---
+For a promise (`typeof value.then === 'function'`), attach `value.then(undefined, () => cache.delete(key))`, but only delete if the entry still holds that same promise.
+```
+
+```challenge javascript
 function memoize(fn, options = {}) {
-  // fn: any function (sync or async) to memoize
-  // options.ttlMs: time in milliseconds before a cached result expires (default: Infinity)
-  // options.keyFn: function that takes the args and returns a cache key string
-  //                (default: JSON.stringify of the first argument)
-  //
-  // Returns a new function with the same signature as fn.
-  // On each call: check if a valid (non-expired) cached result exists.
-  //   If yes: return the cached result.
-  //   If no: call fn, cache the result, return it.
-  //
-  // The returned function also has:
-  //   .cache: the internal Map of key → { value, expiresAt }
-  //   .invalidate(key): removes the cache entry for the given key
-  //   .clear(): clears all cache entries
+  // cache by key, with ttl, promises shared, failures not cached
 }
 ```
 
 ```test
-// Sync function: identical args hit the cache, only one real call
-let callCount = 0
-const expensiveFn = (n) => { callCount++; return n * n }
-const memoised = memoize(expensiveFn)
-assert memoised(4) === 16 && memoised(4) === 16 && callCount === 1
+let calls = 0
+const add = memoize((a, b) => { calls++; return a + b })
+assert add(1, 2) === 3 && add(1, 2) === 3 && add(1, 3) === 4 && calls === 2
+let clock = 0
+const doubled = memoize((x) => { calls++; return x * 2 }, { ttlMs: 50, now: () => clock })
+calls = 0; doubled(7); clock = 49; doubled(7); clock = 50; doubled(7)
+assert calls === 2 && doubled.cache.get('[7]').value === 14 && doubled.cache.get('[7]').expiresAt === 100
+let fetches = 0
+const fetchUser = memoize(async (id) => { fetches++; await new Promise((resolve) => setTimeout(resolve, 5)); if (id === 'bad') throw new Error('404'); return { id } })
+const [first, second] = await Promise.all([fetchUser('a'), fetchUser('a')])
+assert fetches === 1 && first === second && first.id === 'a'
+let failed = 0
+try { await fetchUser('bad') } catch { failed++ }
+try { await fetchUser('bad') } catch { failed++ }
+assert failed === 2 && fetches === 3 && !fetchUser.cache.has('["bad"]')
+const shout = memoize((user) => { calls++; return user.name.toUpperCase() }, { keyFn: (user) => user.id })
+calls = 0; shout({ id: 1, name: 'ada' }); shout({ id: 1, name: 'ignored' }); shout.invalidate(1); shout({ id: 1, name: 'ada' })
+assert calls === 2 && shout.cache.size === 1
+shout.clear()
+assert shout.cache.size === 0
+```
 
-// Different args are a cache miss
-assert memoised(5) === 25 && callCount === 2
+```solution
+function memoize(fn, { ttlMs = Infinity, keyFn = (...args) => JSON.stringify(args), now = () => Date.now() } = {}) {
+  const cache = new Map()
 
-// Async function: caches the resolved value, only fetches once
-let asyncCalls = 0
-const memoAsync = memoize(async (id) => { asyncCalls++; return { id, name: 'item' + id } })
-const r1 = await memoAsync('a')
-await memoAsync('a')
-assert r1.name === 'itema' && asyncCalls === 1
+  function memoized(...args) {
+    const key = keyFn(...args)
+    const entry = cache.get(key)
+    if (entry && now() < entry.expiresAt) return entry.value
 
-// TTL expiry: recomputes once the cached entry goes stale
-const shortCache = memoize((x) => x * 2, { ttlMs: 50 })
-shortCache(7)
-await new Promise(r => setTimeout(r, 100))
-shortCache(7)
-assert shortCache.cache.get('7').value === 14
+    const value = fn(...args)
+    cache.set(key, { value, expiresAt: now() + ttlMs })
+    if (value && typeof value.then === 'function') {
+      value.then(undefined, () => {
+        if (cache.get(key)?.value === value) cache.delete(key)
+      })
+    }
+    return value
+  }
 
-// Explicit invalidation forces a recompute
-memoised.invalidate('4')
-callCount = 0
-memoised(4)
-assert callCount === 1
+  memoized.cache = cache
+  memoized.invalidate = (key) => cache.delete(key)
+  memoized.clear = () => cache.clear()
+  return memoized
+}
+```
+
+## Challenge: lru_cache
+
+A cache without a limit is a memory leak. Write `class LRUCache`, which keeps at most `capacity` entries and evicts the **least recently used** one when full.
+
+- `new LRUCache(capacity, onEvict)`: `capacity` must be a positive integer, else `RangeError('capacity must be a positive integer')`. `onEvict(key, value)` is called for each eviction (optional).
+- `get(key)`: the value or `undefined`; a hit makes the key the most recently used.
+- `set(key, value)`: adds or updates (an update also makes it most recent), evicts if over capacity, returns the cache for chaining.
+- `has(key)` (doesn't count as a use), `size`, and `keys()` from least to most recently used.
+
+Every operation must take constant time. The tests do 100,000 operations on a cache of 5,000: a version that searches an array on every access is far too slow. A `Map` remembers insertion order: deleting a key and setting it again moves it to the end.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Store entries in one `Map`. The first key in `map.keys()` is always the least recently used.
+---
+`get`: if present, `delete` it and `set` it again to move it to the end. Careful: a stored value can be `0` or `''`, so test with `has`, not truthiness.
+---
+`set`: delete, set, then if `size > capacity`, take `map.keys().next().value`, delete it and call `onEvict`.
+```
+
+```challenge javascript
+class LRUCache {
+  // capacity, get, set, has, size, keys(), eviction
+}
+```
+
+```test
+const evicted = []
+const cache = new LRUCache(2, (key, value) => evicted.push(`${key}=${value}`))
+cache.set('a', 1).set('b', 2)
+cache.get('a'); cache.set('c', 3)
+assert evicted.join() === 'b=2' && cache.keys().join() === 'a,c' && cache.size === 2
+cache.set('a', 10); cache.set('d', 4)
+assert cache.get('a') === 10 && evicted.join() === 'b=2,c=3' && cache.keys().join() === 'd,a'
+assert cache.has('d') && cache.keys().join() === 'd,a' && cache.get('missing') === undefined
+const single = new LRUCache(1)
+single.set('x', 0)
+let threw = ''
+try { new LRUCache(0) } catch (error) { threw = error.message }
+assert single.get('x') === 0 && single.has('x') && threw === 'capacity must be a positive integer'
+const big = new LRUCache(5000)
+const started = Date.now()
+for (let i = 0; i < 100000; i++) { big.set(i % 7000, i); big.get((i * 7) % 7000) }
+assert Date.now() - started < 400 && big.size === 5000
+```
+
+```solution
+class LRUCache {
+  #capacity
+  #entries = new Map()
+  #onEvict
+
+  constructor(capacity, onEvict = () => {}) {
+    if (!Number.isInteger(capacity) || capacity < 1) throw new RangeError('capacity must be a positive integer')
+    this.#capacity = capacity
+    this.#onEvict = onEvict
+  }
+
+  get size() {
+    return this.#entries.size
+  }
+
+  has(key) {
+    return this.#entries.has(key)
+  }
+
+  get(key) {
+    if (!this.#entries.has(key)) return undefined
+    const value = this.#entries.get(key)
+    this.#entries.delete(key)
+    this.#entries.set(key, value)
+    return value
+  }
+
+  set(key, value) {
+    this.#entries.delete(key)
+    this.#entries.set(key, value)
+    if (this.#entries.size > this.#capacity) {
+      const oldestKey = this.#entries.keys().next().value
+      const oldestValue = this.#entries.get(oldestKey)
+      this.#entries.delete(oldestKey)
+      this.#onEvict(oldestKey, oldestValue)
+    }
+    return this
+  }
+
+  keys() {
+    return [...this.#entries.keys()]
+  }
+}
 ```
