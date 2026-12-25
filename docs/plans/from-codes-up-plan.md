@@ -240,7 +240,7 @@ requestVote (runElection given), 9.5 ringOwner (modOwner, makeRing, moved given;
 sequential "user" keys cluster under the ×31 hash), 9.6 commitIndex. Caching was left out. Small seeds give
 tiny first draws under the 16807 generator: checks keep them (deterministic), widgets use large seeds.
 
-### Stage 10: Geometry and physics (outline)
+### Stage 10: Geometry and physics (written, 10.1–10.6; the outline was)
 
 Question: how does a computer compute with space and motion? Built from numbers and functions only. 10.1
 Vectors: points and arrows as [x, y]; add, scale, length, dot product, stepped on a grid · 10.2 Transforms:
@@ -251,7 +251,24 @@ measured · 10.5 Collisions: a ball bouncing off walls and another ball, momentu
 Rasterising: filling a triangle pixel by pixel with edge functions. Gate: a small physics scene (balls,
 gravity, walls) stepped for 10 seconds keeps its energy within 1%.
 
-Later stages get lesson outlines when stage 10 is written.
+As built: 10.1 dot (plus, minus, scale, norm, angleOf given), 10.2 compose (apply, rotation, scaling given),
+10.3 hitSegment (cross, inside given), 10.4 eulerStep (simulate, exactAt given), 10.5 collide (bounceWalls,
+momentum, kinetic given), 10.6 gate: symplecticStep, with energy, floor and drift given; Euler drifts 18.8%
+and the velocity-first step 0.9% over 10 s at dt 0.01. Rasterising was left out.
+
+### Stage 11: Parallel computing (outline)
+
+Question: how can many processors work at once without corrupting shared data? Built on stage 6's
+scheduler: interleavings are chosen by a seeded schedule so every race can be replayed. 11.1 Two threads,
+one counter: read-add-write interleaved, lost updates counted over every interleaving · 11.2 Locks: a
+test-and-set lock built from an atomic swap; the counter fixed; the cost measured · 11.3 Deadlock: two
+locks taken in opposite orders, the wait-for graph, a cycle found; ordering locks prevents it · 11.4 Work
+splitting: a sum split over k workers; speedup and Amdahl's law from measured step counts · 11.5 Message
+passing: workers with queues and no shared memory; a pipeline · 11.6 Map and reduce: word counts over
+chunks, combined. Gate: a bank of accounts updated by four threads under every one of thousands of seeded
+schedules keeps its total.
+
+Later stages get lesson outlines when stage 11 is written.
 
 ## Status board
 
@@ -273,4 +290,5 @@ Later stages get lesson outlines when stage 10 is written.
 | Stage 7 · Storage, 7.1–7.6 (rows in blocks + counted scan, first-key index, B+ tree lookup, crash points, write-ahead log + recovery, gate: a transfer survives every crash) | done 2026-12-25; `steps/stage9.js`, `flows9.js`, `widgets/Storage.jsx` (block grid with rows, index halving beside the table, tree drawn level by level with the lookup path, balance bars over crash points, log + recovery stepping, all-crash-points table); end-to-end pass on 7.1 and 7.6. Quiz options now show in a fixed shuffled order (`Lesson.jsx` orderOf): every answer had been the first option |
 | Stage 8 · Networks, 8.1–8.6 (frames + checksum, seeded lossy wire, stop-and-wait, BFS routing, go-back-N window, gate: exactly-once requests) | done 2026-12-25; `steps/stage10.js`, `flows10.js`, `widgets/Network.jsx` (bit-flip frame editor, draw-by-draw wire, UML sequence diagrams recorded from the learner's sendReliable and call, network graph with cuttable wires and a routing table, sliding-window strip with a trips chart); end-to-end pass on 8.1 and 8.6 |
 | Stage 9 · Large systems, 9.1–9.6 (log replication, heartbeats + timeouts, majority read/write, Raft-style votes, consistent hashing, gate: committed entries survive any two crashes) | done 2026-12-25; `steps/stage11.js`, `flows11.js`, `widgets/Cluster.jsx` (leader/follower logs with catch-up stepping and stale reads, heartbeat timeline with a timeout table, five-replica quorum picker, election stepper, hash ring with key dots and moved counts, commit bars with crash toggles); end-to-end pass on 9.1 and 9.6 |
-| Stage 10 · Geometry and physics | next: outline in the Stage 10 section, then build |
+| Stage 10 · Geometry and physics, 10.1–10.6 (vectors + dot, 2 × 2 transforms composed, ray–segment hits + inside test, Euler motion with measured error, elastic collisions, gate: energy-keeping step) | done 2026-12-25; `steps/stage12.js`, `flows12.js` (a straight-chart helper), `widgets/Physics.jsx` (draggable arrows with number fields, shape under composed matrices, ray against a polygon, Euler vs exact parabola, two-ball collision with totals, side-by-side bouncing scene with a drift plot); end-to-end pass on 10.1 and 10.6 |
+| Stage 11 · Parallel computing | next: outline in the Stage 11 section, then build |

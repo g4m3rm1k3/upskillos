@@ -24,6 +24,7 @@ import { DiskWidget, KernelCoopWidget, KernelGateWidget, KernelProtWidget, Kerne
 import { BTreeWidget, CrashWidget, IndexWidget, TableScanWidget, WalGateWidget, WalWidget } from './Storage.jsx'
 import { AcksWidget, ExactlyOnceWidget, FramesWidget, RoutingWidget, WindowWidget, WireWidget } from './Network.jsx'
 import { CommitWidget, ElectionWidget, HeartbeatWidget, QuorumWidget, ReplicasWidget, RingWidget } from './Cluster.jsx'
+import { CollideWidget, MotionWidget, RayHitWidget, SceneWidget, TransformsWidget, VectorsWidget } from './Physics.jsx'
 import { DLatchWidget, FeedbackWidget, FlipFlopWidget, SrLatchWidget } from './Memory.jsx'
 
 export const WIDGETS = {
@@ -95,6 +96,12 @@ export const WIDGETS = {
   election: ElectionWidget,
   ring: RingWidget,
   commit: CommitWidget,
+  vectors: VectorsWidget,
+  transforms: TransformsWidget,
+  rayHit: RayHitWidget,
+  motion: MotionWidget,
+  collide: CollideWidget,
+  scene: SceneWidget,
 }
 
 /** Keeps a mistake in the learner's functions from taking the lesson down with the widget. */

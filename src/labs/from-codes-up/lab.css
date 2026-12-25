@@ -699,3 +699,40 @@ table.fcu-hl { border-radius: 0; }
 .fcu-commit-bar i { height: 16px; border-radius: 3px; background: var(--app-sunk); border: 1px solid var(--app-line); }
 .fcu-commit-bar i.fcu-e-has { background: color-mix(in srgb, var(--data) 40%, var(--app-panel)); }
 .fcu-commit-bar i.fcu-e-commit { background: var(--done); }
+
+/* Stage 10: geometry and physics widgets */
+.fcu-geo { display: grid; grid-template-columns: minmax(260px, 1.4fr) minmax(170px, 1fr); gap: 12px; align-items: start; }
+.fcu-geo-svg { width: 100%; max-width: 440px; display: block; touch-action: none; }
+.fcu-lab .fcu-grid { stroke: var(--app-line); stroke-width: 1; }
+.fcu-vec line { stroke-width: 3; }
+.fcu-vec text { font-weight: 700; }
+.fcu-v-a line { stroke: var(--data); } .fcu-v-a polygon { fill: var(--data); } .fcu-v-a text { fill: var(--data); }
+.fcu-v-b line { stroke: var(--check); } .fcu-v-b polygon { fill: var(--check); } .fcu-v-b text { fill: var(--check); }
+.fcu-v-sum line { stroke: var(--done); stroke-dasharray: 6 4; } .fcu-v-sum polygon { fill: var(--done); } .fcu-v-sum text { fill: var(--done); }
+.fcu-vec.fcu-faded { opacity: .3; }
+.fcu-vec-guide { stroke: var(--app-muted); stroke-dasharray: 3 4; }
+.fcu-handle { fill: transparent; stroke: var(--app-text); stroke-width: 1.5; stroke-dasharray: 3 2; cursor: grab; }
+.fcu-handle:hover { fill: color-mix(in srgb, var(--check) 25%, transparent); }
+.fcu-point-fields { display: inline-flex; align-items: center; gap: 4px; }
+.fcu-shape-before { fill: color-mix(in srgb, var(--app-muted) 15%, transparent); stroke: var(--app-muted); stroke-dasharray: 4 3; stroke-width: 1.5; }
+.fcu-shape-after { fill: color-mix(in srgb, var(--data) 18%, transparent); stroke: var(--data); stroke-width: 2.5; }
+.fcu-shape-after.fcu-inside { fill: color-mix(in srgb, var(--done) 18%, transparent); }
+.fcu-pt-before { fill: var(--app-muted); }
+.fcu-pt-after { fill: var(--data); } .fcu-pt-after.fcu-now { fill: var(--check); }
+.fcu-matrices { display: grid; gap: 4px; }
+.fcu-matrix td { min-width: 44px; }
+.fcu-edge { stroke: transparent; stroke-width: 6; }
+.fcu-edge.fcu-now { stroke: var(--check); }
+.fcu-ray { stroke: var(--refuse); stroke-width: 2; stroke-dasharray: 6 3; }
+.fcu-hit-pt { fill: var(--refuse); }
+.fcu-exact { fill: none; stroke: var(--data); stroke-width: 2.5; }
+.fcu-euler { fill: none; stroke: var(--check); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.fcu-euler-pt { fill: var(--check); } .fcu-euler-pt.fcu-now { stroke: var(--app-text); stroke-width: 2; }
+.fcu-ball { fill: color-mix(in srgb, var(--data) 25%, var(--app-panel)); stroke: var(--data); stroke-width: 2; }
+.fcu-ball-b { fill: color-mix(in srgb, var(--check) 25%, var(--app-panel)); stroke: var(--check); }
+.fcu-ball-e { fill: color-mix(in srgb, var(--data) 40%, var(--app-panel)); }
+.fcu-normal { stroke: var(--app-muted); stroke-dasharray: 5 4; stroke-width: 1.5; }
+.fcu-scene { width: 100%; max-width: 380px; display: block; margin-bottom: 6px; }
+.fcu-box { fill: var(--app-sunk); stroke: var(--app-line-strong); stroke-width: 1.5; }
+.fcu-start-height { stroke: var(--app-muted); stroke-dasharray: 3 3; }
+.fcu-key-e { color: var(--data); } .fcu-key-s { color: var(--check); }
