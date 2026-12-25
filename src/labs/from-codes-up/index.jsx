@@ -13,6 +13,8 @@ import { useLabStore } from './store.js'
 import Lesson from './Lesson.jsx'
 import Workbench from './Workbench.jsx'
 import Trace from './Trace.jsx'
+import MyComputer from './MyComputer.jsx'
+import { CHALLENGES } from './computer.js'
 import './lab.css'
 
 const pad = n => String(n).padStart(2, '0')
@@ -51,16 +53,17 @@ function useWidgetFunctions(step, index, files, passedPrint) {
 export default function FromCodesUp() {
   const colors = useThemeColors()
   const { pushNow } = useAuth() ?? {}
-  const { work, setWork, progress, markPassed } = useLabStore()
+  const { work, setWork, progress, markPassed, markDone } = useLabStore()
   const scroller = useRef(null)
-  const tracing = work.current === 'trace'
+  const page = ['trace', 'computer'].includes(work.current) ? work.current : null
+  const tracing = page !== null
   const step = STEPS.find(s => s.id === (tracing ? work.lastStep : work.current)) ?? STEPS[0]
   const index = STEPS.indexOf(step)
   const { fns, onLearner } = useWidgetFunctions(step, index, work.files, work.passed[step.id])
   const doneCount = STEPS.filter(s => progress[s.id]).length
 
   const go = target => { setWork(w => ({ ...w, current: target.id })); scroller.current?.scrollTo?.({ top: 0 }) }
-  const openTrace = () => setWork(w => ({ ...w, current: 'trace', lastStep: w.current === 'trace' ? w.lastStep : w.current }))
+  const openPage = name => setWork(w => ({ ...w, current: name, lastStep: ['trace', 'computer'].includes(w.current) ? w.lastStep : w.current }))
   useEntryLink('from-codes-up', search => {
     const target = STEPS.find(s => s.id === new URLSearchParams(search).get('step'))
     if (target) go(target)
@@ -78,8 +81,11 @@ export default function FromCodesUp() {
     <aside className="fcu-sidebar" aria-label="Course">
       <div className="fcu-brand"><span className="fcu-brand-mark" aria-hidden="true">·−·</span><div>From Codes Up<small>Build a computer, layer by layer</small></div></div>
       <div className="fcu-progress"><strong>{doneCount} / {STEPS.length}</strong> lessons passed<div className="fcu-bar"><i style={{ width: `${(100 * doneCount) / STEPS.length}%` }} /></div></div>
-      <button type="button" className={`fcu-trace-open ${tracing ? 'fcu-on' : ''}`} aria-current={tracing ? 'page' : undefined} onClick={openTrace}>
+      <button type="button" className={`fcu-trace-open ${page === 'trace' ? 'fcu-on' : ''}`} aria-current={page === 'trace' ? 'page' : undefined} onClick={() => openPage('trace')}>
         <b>↓ Follow 5 + 3 down</b><small>{work.trace?.finished ? '✓ followed to the relays' : 'One line of code, through every layer you built'}</small>
+      </button>
+      <button type="button" className={`fcu-trace-open ${page === 'computer' ? 'fcu-on' : ''}`} aria-current={page === 'computer' ? 'page' : undefined} onClick={() => openPage('computer')}>
+        <b>▣ My Computer</b><small>Run your own programs on your machine · {CHALLENGES.filter(c => progress[c.id]).length}/{CHALLENGES.length} programs solved</small>
       </button>
       <nav>{STAGES.map(stage => <details key={stage.id} className="fcu-stage" open={stage.steps.includes(step) || undefined}>
         <summary><span>{stage.title}</span><span className="fcu-stage-count">{stage.steps.filter(s => progress[s.id]).length}/{stage.steps.length}</span></summary>
@@ -93,10 +99,11 @@ export default function FromCodesUp() {
     </aside>
     <main className="fcu-main">
       <header className="fcu-topbar">
-        <span className="fcu-crumb">{tracing ? <>Follow it down <b>›</b> out = {work.trace?.a ?? 5} + {work.trace?.b ?? 3}</> : <>{step.stage} <b>›</b> {step.num} {step.title}</>}</span>
+        <span className="fcu-crumb">{page === 'computer' ? <>My Computer</> : tracing ? <>Follow it down <b>›</b> out = {work.trace?.a ?? 5} + {work.trace?.b ?? 3}</> : <>{step.stage} <b>›</b> {step.num} {step.title}</>}</span>
         {tracing ? <span className="fcu-nav"><button type="button" onClick={() => go(step)}>← Back to {step.num}</button></span> : <span className="fcu-nav"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous</button><button type="button" className="fcu-primary" disabled={!next} onClick={() => go(next)}>Next →</button></span>}
       </header>
-      {tracing ? <div className="fcu-scroll fcu-trace-page"><Trace files={work.files} trace={work.trace} setTrace={trace => setWork(w => ({ ...w, trace }))} onGo={go} /></div> :
+      {page === 'computer' ? <div className="fcu-scroll fcu-trace-page"><MyComputer files={work.files} computer={work.computer} setComputer={computer => setWork(w => ({ ...w, computer }))} progress={progress} markDone={(id, detail) => { markDone(id, detail); setTimeout(() => pushNow?.(), 300) }} /></div> :
+      tracing ? <div className="fcu-scroll fcu-trace-page"><Trace files={work.files} trace={work.trace} setTrace={trace => setWork(w => ({ ...w, trace }))} onGo={go} /></div> :
       <div className="fcu-panes">
         <div className="fcu-scroll" ref={scroller}>
           <Lesson key={step.id} step={step} index={index} count={STEPS.length} passed={Boolean(progress[step.id])} file={Object.values(work.files).join('\n')} fns={fns} onLearner={onLearner}

@@ -33,7 +33,7 @@ export function upgradeWork(work) {
   return out
 }
 
-/** { work, setWork, progress, markPassed }. `passed` keeps a fingerprint of the code that passed each lesson. */
+/** { work, setWork, progress, markPassed, markDone }. `passed` keeps a fingerprint of the code that passed each lesson. */
 export function useLabStore() {
   const [work, setWork] = useState(() => upgradeWork(read(WORK_KEY, EMPTY_WORK)))
   const [progress, setProgress] = useState(() => read(PROGRESS_KEY, {}))
@@ -50,5 +50,7 @@ export function useLabStore() {
       checkpoints: [{ id, label, at: Date.now(), files: w.files }, ...w.checkpoints.filter(c => c.id !== id)].slice(0, KEEP_CHECKPOINTS) }))
     setProgress(p => ({ ...p, [id]: { at: Date.now() } }))
   }
-  return { work, setWork, progress, markPassed }
+  // Machine challenges and other solved things beyond lessons: synced the same way, keyed like 'computer:mul'.
+  const markDone = (id, detail = {}) => setProgress(p => ({ ...p, [id]: { ...detail, at: Date.now() } }))
+  return { work, setWork, progress, markPassed, markDone }
 }

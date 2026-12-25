@@ -986,3 +986,33 @@ table.fcu-hl { border-radius: 0; }
 .fcu-trace-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
 .fcu-trace-summary { list-style: none; padding: 0; display: grid; gap: 3px; }
 .fcu-trace-relays text.fcu-muted-svg { fill: var(--app-muted); font-size: 11px; font-weight: 400; }
+
+/* ── My Computer ── */
+.fcu-computer-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.fcu-computer-head h2 { margin: 0; }
+.fcu-computer-head p { margin: 2px 0 0; }
+.fcu-parts, .fcu-computer-stages { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 12px; }
+.fcu-part { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--app-line); background: var(--app-panel); color: var(--app-muted); }
+.fcu-part.fcu-yes { color: var(--app-text); border-color: color-mix(in srgb, var(--app-ok) 50%, var(--app-line)); background: color-mix(in srgb, var(--app-ok) 10%, var(--app-panel)); }
+.fcu-computer-grid { display: grid; grid-template-columns: minmax(360px, 1fr) minmax(420px, 1.2fr); gap: 14px; align-items: start; }
+.fcu-computer-src { width: 100%; box-sizing: border-box; font: 14px/1.6 var(--mono); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--app-line); background: var(--app-panel); color: var(--app-text); resize: vertical; }
+.fcu-computer .fcu-move { margin: 8px 0; align-items: center; }
+.fcu-computer select { padding: 4px 8px; border-radius: 6px; border: 1px solid var(--app-line); background: var(--app-panel); color: var(--app-text); }
+.fcu-computer-asm { max-height: 300px; overflow: auto; font: 13px/1.55 var(--mono); padding: 8px 0; border-radius: 8px; background: var(--app-sunk); }
+.fcu-computer-asm span { display: block; padding: 0 12px; }
+.fcu-computer-asm span.now { background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.fcu-row-new td { background: color-mix(in srgb, var(--app-ok) 14%, transparent); }
+.fcu-mem256 { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; font: 10.5px var(--mono); }
+.fcu-mem256 span { padding: 2px 0; text-align: center; border-radius: 3px; background: var(--app-panel); border: 1px solid var(--app-line); overflow: hidden; }
+.fcu-mem256 span.zero { color: var(--app-muted); opacity: .55; }
+.fcu-mem256 span.var, .fcu-mem-key .var { background: color-mix(in srgb, var(--app-chart-blue) 16%, var(--app-panel)); }
+.fcu-mem256 span.new, .fcu-mem-key .new { background: color-mix(in srgb, var(--app-ok) 30%, var(--app-panel)); opacity: 1; }
+.fcu-mem256 span.pc, .fcu-mem-key .pc { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); opacity: 1; }
+.fcu-mem-key span { display: inline-block; margin-right: 8px; padding: 0 6px; border-radius: 3px; border: 1px solid var(--app-line); }
+.fcu-challenges { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.fcu-challenge { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--app-line); background: var(--app-panel); }
+.fcu-challenge.fcu-on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.fcu-challenge p { margin: 6px 0; font-size: 13.5px; }
+.fcu-challenge-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.fcu-challenges { align-items: start; }
+.fcu-computer-head h2 { font: 700 30px/1.15 var(--serif); color: var(--app-heading); }
