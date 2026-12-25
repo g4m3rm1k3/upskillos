@@ -297,4 +297,38 @@ const graphTally = {
   },
 }
 
-export const FLOWS18 = { parseProduct, parseAfterName, callFn, compileItem, compileCall, mulTally, digitsTally, readScreen, plotTally, readLineTally, graphTally }
+const gameTally = {
+  ...loopChart('the game loop', 'p = 5, c = 0, y = 0,\nscore = 0, miss = 0', 'miss < 3 ?', [
+    { id: 'key', text: 'k = key[0]: A moves p left,\nD moves p right' },
+    { id: 'fall', text: 'clear row y, y = y + 1,\ndraw the dot and the paddle' },
+    { id: 'land', text: 'if y reached 15: caught if\nc is p or p + 1; score or miss' },
+  ], 'game over:\nthe program halts'),
+  examples: [{ label: 'no keys', input: 0 }, { label: 'hold A', input: 65 }],
+  trace(code) {
+    const frames = [{ at: 'init', via: null, vars: { p: 5, c: 0, y: 0, score: 0, miss: 0 }, say: 'The paddle in the middle, the dot at the top of column 0.' }]
+    let p = 5, c = 0, y = 0, score = 0, miss = 0, via = 'a', turns = 0
+    while (miss < 3 && turns < 50) {
+      turns += 1
+      frames.push({ at: 'cond', via, vars: { miss }, say: `miss is ${miss}: keep playing.` })
+      const moved = code === 65 && p > 0
+      if (moved) p -= 1
+      frames.push({ at: 'key', via: 'y', vars: { k: code, p }, say: code === 65 ? (moved ? `A is held: the paddle moves to column ${p}.` : 'A is held, but the paddle is at the edge.') : 'No key: k = 0, the paddle stays.' })
+      y += 1
+      frames.push({ at: 'fall', via: 'e0', vars: { y, c }, say: `The dot moves down to row ${y}.` })
+      if (y > 14) {
+        const h = p - 1 < c && c < p + 2 ? 1 : 0
+        score += h; miss += 1 - h
+        frames.push({ at: 'land', via: 'e1', vars: { c, p, score, miss }, say: h ? `Column ${c} is under the paddle (${p} and ${p + 1}): caught.` : `Column ${c} is not ${p} or ${p + 1}: missed.` })
+        y = 0; c += 7; if (c > 11) c -= 12
+      } else {
+        frames.push({ at: 'land', via: 'e1', vars: { y }, say: 'Not at the bottom yet.' })
+      }
+      via = 'back'
+    }
+    frames.push({ at: 'cond', via, vars: { miss }, say: 'Three misses.' })
+    frames.push({ at: 'done', via: 'n', vars: { score }, say: `Game over with score ${score}: the loop ends, so the program halts.` })
+    return frames
+  },
+}
+
+export const FLOWS18 = { parseProduct, parseAfterName, callFn, compileItem, compileCall, mulTally, digitsTally, readScreen, plotTally, readLineTally, graphTally, gameTally }

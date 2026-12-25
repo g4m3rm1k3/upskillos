@@ -1,4 +1,4 @@
-// Lessons 4.15–4.18: the screen and keyboard. The program is compiled with the learner's compile2 and placed
+// Lessons 4.15–4.19: the screen and keyboard. The program is compiled with the learner's compile2 and placed
 // with placeDevices, then run on their cpuStep2 in small chunks so the page stays responsive. Each change
 // to the screen's words is kept, so the drawing can be replayed point by point; the keyboard writes the
 // key word (240) before every step from the typed keys, as runDevices does.
@@ -16,7 +16,85 @@ const keyEvents = text => {
 }
 const rowsOf = mem => mem.slice(SCREEN, SCREEN + SCREEN_ROWS).map(w => w.toString(2).padStart(12, '0'))
 
+// Lesson 4.19: play the learner's game live. The key word holds the code of the key held down right now
+// (arrow keys stand for A and D), and the processor runs a chunk of steps every frame until the game halts.
+const ARROWS = { ArrowLeft: 65, ArrowRight: 68 }
+const codeOfKey = e => ARROWS[e.key] ?? (e.key.length === 1 ? e.key.toUpperCase().charCodeAt(0) : 0)
+
+function GameMode({ fns }) {
+  const [wait, setWait] = useState(10)
+  const [state, setState] = useState(null) // { rows, steps, score, miss, halted, error, playing }
+  const key = useRef(0)
+  const live = useRef(null)
+  const screenRef = useRef(null)
+
+  const stop = () => { if (live.current) live.current.stop = true }
+  const play = () => {
+    stop()
+    let asm, words
+    try {
+      asm = fns.placeDevices(fns.compile2(fns.gameProgram(wait) + DEVICES, ''))
+      const r = fns.assembleFor(asm, fns.assembleWith2)
+      if (r.error) throw new Error(`line ${r.line}: ${r.error}`)
+      words = r.words
+    } catch (e) { setState({ error: String(e.message ?? e) }); return }
+    const at = fns.symbols(asm)
+    const token = { stop: false }
+    live.current = token
+    let cpu = { pc: 0, a: 0, sp: 0, mem: fns.memory2(words), halted: false }
+    let steps = 0
+    const show = playing => setState({ rows: rowsOf(cpu.mem), steps, score: cpu.mem[at.score], miss: cpu.mem[at.miss], halted: cpu.halted, playing })
+    const frame = () => {
+      if (token.stop) { show(false); return }
+      for (let n = 0; n < 120 && !cpu.halted; n++) {
+        cpu.mem[KEY] = key.current
+        cpu = fns.cpuStep2(cpu)
+        steps += 1
+      }
+      show(!cpu.halted)
+      if (!cpu.halted) requestAnimationFrame(frame)
+    }
+    screenRef.current?.focus()
+    requestAnimationFrame(frame)
+  }
+  useEffect(() => stop, [])
+  const press = code => { key.current = code }
+  const rows = state?.rows ?? Array(SCREEN_ROWS).fill('0'.repeat(12))
+
+  return <div className="fcu-widget">
+    <div className="fcu-panel">
+      <div className="fcu-toggle-row">
+        <button type="button" className="fcu-primary" onClick={play}>{state?.playing ? 'Start again' : 'Play on your machine'}</button>
+        {state?.playing && <button type="button" onClick={stop}>Stop</button>}
+        <label className="fcu-check">wait loop <input type="range" min={0} max={80} value={wait} onChange={e => setWait(Number(e.target.value))} aria-label="How long the wait loop runs each frame" /> {wait}</label>
+      </div>
+      {state?.error && <p className="fcu-error" role="alert">{state.error}</p>}
+      <div className="fcu-dev-wrap">
+        <div ref={screenRef} tabIndex={0} className="fcu-dev-screen" role="img" aria-label={`Game screen. Hold A or the left arrow to move left, D or the right arrow to move right. Score ${state?.score ?? 0}, missed ${state?.miss ?? 0}.`}
+          onKeyDown={e => { const c = codeOfKey(e); if (c) { press(c); e.preventDefault() } }}
+          onKeyUp={() => press(0)} onBlur={() => press(0)}>
+          {rows.map((row, y) => [...row].map((b, x) => <span key={`${y}-${x}`} className={b === '1' ? 'fcu-px fcu-px-on' : 'fcu-px'} />))}
+        </div>
+        <div className="fcu-dev-side">
+          <p><strong>score {state?.score ?? 0}</strong> · missed {state?.miss ?? 0} of 3</p>
+          <p className="fcu-muted">{state ? (state.halted ? `Game over: your program halted after ${state.steps} steps.` : state.playing ? `${state.steps} steps so far` : 'Stopped.') : 'Click the screen, then hold A or ← to go left and D or → to go right.'}</p>
+          <div className="fcu-toggle-row">
+            <button type="button" onPointerDown={() => press(65)} onPointerUp={() => press(0)} onPointerLeave={() => press(0)} aria-label="Hold to move left (key A)">◀ A</button>
+            <button type="button" onPointerDown={() => press(68)} onPointerUp={() => press(0)} onPointerLeave={() => press(0)} aria-label="Hold to move right (key D)">D ▶</button>
+          </div>
+          <p className="fcu-muted">The screen shows words 224 to 239 as the program changes them. The key word, 240, holds the code of the key you are holding, or 0.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
 export default function DevicesWidget({ fns }) {
+  if (fns.gameProgram) return <GameMode fns={fns} />
+  return <DevicesRun fns={fns} />
+}
+
+function DevicesRun({ fns }) {
   const start = fns.graphProgram ? null : fns.readLineTally ? fns.readLineTally().trim() : fns.plotTally ? (fns.plotTally() + PLOT_DEMO).trim() : ROWS_DEMO
   const [src, setSrc] = useState(start ?? '')
   const [f, setF] = useState('x * x / 9')

@@ -344,6 +344,95 @@ while x < 12 {
       { q: 'Why check y < 16 before plotting?', options: ['A taller value is off the screen; plotting it would write into rows that don\'t exist, past the screen', 'plot needs it', 'To make it faster', 'Because y is negative'], answer: 0, why: 'screen[15 − y] with y over 15 would be a word outside the screen: the key word or the stack.' },
       { q: 'Which of these did you build yourself?', options: ['All of them: parser, library, compiler, assembler, processor, plot, the screen\'s layout', 'Only the graph loop', 'Only plot', 'None'], answer: 0, why: 'From the adder of 1.9 to plot in 4.16, every layer the graph passes through is yours.' },
     ],
-    limit: 'Your machine computes, shows and listens, in a language you wrote. The next stages ask how to make programs fast (stage 5) and how many programs can share one machine safely (stage 6).',
+    limit: 'The graph draws, but it never responds to you while it runs. A program that reads keys and redraws at the same time is a game: the last gate of this stage.',
+  },
+  {
+    id: 'fcu-4-19-game', stage: STAGE, num: '4.19', minutes: 50,
+    title: 'Gate: a game of your own, on your own machine',
+    makes: 'A catching game in Tally: a dot falls, a paddle moves with the keys, a score is kept, and three misses end it',
+    walk: [
+      {"say": "A game is a loop that never waits for you to finish typing. Every time round it reads the key held **right now**, moves things, draws them, and goes round again. Holding no key is fine: the key word just reads 0.", "ask": {"kind": "choice", "prompt": "Why can't the game use the reading loop from 4.17, which waits for a press?", "options": ["The dot must keep falling while no key is held", "The key word can't be read twice", "Waiting is not allowed in Tally"], "answer": "The dot must keep falling while no key is held", "hint": "What should happen on the screen if you hold nothing?", "why": "Waiting for a press would freeze the dot. Reading key[0] once per turn of the loop, whatever it holds, keeps the game moving."}},
+      {"say": "Your screen draws a pixel by its bit's value, and column x is worth 2048 halved x times. Instead of working that out every frame, keep the twelve values in a list, `bits`, so `bits[x]` is column x. A table looked up is a few steps; a loop of doublings is dozens.", "ask": {"kind": "number", "prompt": "bits = [2048, 1024, 512, 256, …]. What is bits[3]?", "answer": 256, "hint": "Count from 0.", "why": "bits[0] = 2048, bits[1] = 1024, bits[2] = 512, bits[3] = 256: column 3."}},
+      {"say": "The paddle is two pixels on the bottom row, at columns p and p + 1, so row 15 is `bits[p] + bits[p + 1]`. A on the keyboard is code 65 and D is 68 (1.8), so `64 < k` and `k < 67` means A or B: move left. `67 < k` means D or later: move right. p stays from 0 to 10, so both pixels stay on the screen.", "ask": {"kind": "number", "prompt": "p = 4. Which number does row 15 hold?", "answer": 192, "hint": "bits[4] is 2048 halved 4 times; bits[5] is half of that.", "why": "bits[4] = 128 and bits[5] = 64, so row 15 holds 128 + 64 = 192: pixels 4 and 5 lit."}},
+      {"say": "The dot falls one row each time round: clear its old row with `screen[y] = 0`, add 1 to y, draw `screen[y] = bits[c]`. When y passes 14 it has reached the paddle's row. It is caught if c is p or p + 1: `p - 1 < c` and `c < p + 2`. Then the dot goes back to the top in a new column, c + 7, wrapped past 11.", "ask": {"kind": "choice", "prompt": "The paddle is at p = 6. The dot lands in column 7. Caught?", "options": ["Yes: 7 is p + 1", "No: only column 6 counts", "No: 7 is past the paddle"], "answer": "Yes: 7 is p + 1", "hint": "The paddle covers p and p + 1.", "why": "5 < 7 and 7 < 8, so both tests pass: caught."}},
+      {"say": "Tally 2 has no `and`, so two tests are written as one if inside another: the inner one only runs when the outer one passed. And score + h, miss + 1 − h with h being 0 or 1 adds to exactly one of them, with no else.", "ask": {"kind": "number", "prompt": "h = 0 (missed). miss was 1. What is miss + 1 − h?", "answer": 2, "hint": "1 + 1 − 0.", "why": "A miss adds 1 to miss and 0 to score."}},
+      {"say": "Your machine runs a few thousand steps a second in this page, so a dot that moves every turn of the loop is already about the right speed. The empty `while w < wait` loop at the end slows it down on purpose; wait 0 runs the game as fast as it can, which is how the checks play it. That is the whole game: about 25 lines and 215 words, run by a machine you built from switches."},
+    ],
+    board: [
+      `A **game loop**: read the key held now, update the state, draw, repeat. The state is five numbers: p the paddle's column, c and y the dot's column and row, score and miss. The loop ends when miss reaches 3, so the program halts and the checks can read the score from memory.
+
+Drawing is the screen's words: the dot's row gets \`bits[c]\`, the row it left gets 0, and row 15 gets the paddle's two pixels. The keyboard is word 240: A (65) moves left, D (68) moves right, and anything else, including 0, leaves the paddle still.`,
+      `Two choices keep it inside 224 words and fast: the \`bits\` table instead of computing powers of 2, and no functions, so no stack frames. The game is yours, not a copy of any other: change the paddle's width, the column step, the number of lives, and play your version.`,
+    ],
+    play: { widget: 'devices', say: 'Click the screen and play your game: hold A or ← to move left, D or → to move right. Slide the wait loop to change the speed.' },
+    predict: { q: 'Hold A from the start and never let go. What happens?', a: 'The paddle runs to the left edge, p = 0, and stays. The first dot falls in column 0 and is caught; the next ones land in columns 7, 2, 9 and get missed, so the game ends with score 1 after three misses.' },
+    pieces: [
+      {
+        note: 'readVar runs a program with a schedule of keys and reads one of its variables from memory afterwards, the way readOut read a list. The checks play your game with it.',
+        code: `// readVar(source, keys, name): run source with that key
+// schedule and read variable name from memory at the end.
+function readVar(source, keys, name) {
+  const at = symbols(placeDevices(compile2(source + DEVICES)))
+  return runDevices(source, '', keys).mem[at[name]]
+}`,
+      },
+    ],
+    flow: { id: 'gameTally', after: 0, say: 'Step through turns of the game loop: read the key, move the paddle, move the dot, and score when it reaches the bottom.' },
+    turn: {
+      know: 'Everything is from this stage: `key[0]` is the key held now (4.17), `screen[y] = n` draws row y (4.15), lists and nested ifs are Tally 2 (4.8–4.11). The program text goes into a JavaScript template string so `${wait}` puts the number in.',
+      task: 'Write the game.',
+      needs: [
+        'In **codes.js**, write `gameProgram(wait)` returning Tally text that sets `bits` to the 12 column values (2048 down to 1), p = 5, c = 0, y = 0, score = 0, miss = 0.',
+        'While miss < 3: read k = key[0]; if 64 < k and k < 67 and 0 < p, p goes down 1; if 67 < k and p < 10, p goes up 1.',
+        'Clear screen[y], add 1 to y, draw screen[y] = bits[c], and draw screen[15] = bits[p] + bits[p + 1].',
+        'If 14 < y: h = 1 when p − 1 < c < p + 2, else 0; score + h; miss + 1 − h; y = 0; c = c + 7, minus 12 if it passes 11. Last, an empty loop of `wait` turns.',
+      ],
+      hint: 'Write the setup lines first and run it in the screen widget of 4.15 to see the paddle; then add the falling dot; then the keys; then the scoring. Nested ifs: `if 64 < k { if k < 67 { if 0 < p { p = p - 1 } } }`.',
+      solution: `// gameProgram(wait): a dot falls, the paddle at columns p
+// and p + 1 moves with A and D, three misses end the game.
+function gameProgram(wait) {
+  return \`
+bits = [2048, 1024, 512, 256, 128, 64, 32, 16, 8, 4, 2, 1]
+p = 5
+c = 0
+y = 0
+score = 0
+miss = 0
+while miss < 3 {
+  k = key[0]
+  if 64 < k { if k < 67 { if 0 < p { p = p - 1 } } }
+  if 67 < k { if p < 10 { p = p + 1 } }
+  screen[y] = 0
+  y = y + 1
+  screen[y] = bits[c]
+  screen[15] = bits[p] + bits[p + 1]
+  if 14 < y {
+    h = 0
+    if p - 1 < c { if c < p + 2 { h = 1 } }
+    score = score + h
+    miss = miss + 1 - h
+    y = 0
+    c = c + 7
+    if 11 < c { c = c - 12 }
+  }
+  w = 0
+  while w < \${wait} { w = w + 1 }
+}\`
+}`,
+    },
+    checks: [
+      { call: 'runDevices(gameProgram(0), "", []).halted', expect: true, message: 'With no keys the dots are missed three times and the game halts.' },
+      { call: '[readVar(gameProgram(0), [], "score"), readVar(gameProgram(0), [], "miss"), readVar(gameProgram(0), [], "p")]', expect: [0, 3, 5], message: 'No keys: the paddle stays at 5, nothing is caught, three misses.' },
+      { call: '[readVar(gameProgram(0), [{ at: 0, code: 65 }], "p"), readVar(gameProgram(0), [{ at: 0, code: 65 }], "score")]', expect: [0, 1], message: 'Hold A: the paddle stops at the left edge and catches the first dot, in column 0.' },
+      { call: 'readVar(gameProgram(0), [{ at: 0, code: 68 }], "p")', expect: 10, message: 'Hold D: the paddle stops at column 10, so both its pixels stay on the screen.' },
+      { call: 'readScreen(runDevices(gameProgram(0), "", [{ at: 0, code: 68 }]).mem)[15]', expect: '..........##', message: 'The bottom row shows the paddle at the right edge.' },
+    ],
+    tryIt: ['readVar(gameProgram(0), [{ at: 0, code: 66 }], "p")', 'readScreen(runDevices(gameProgram(0), "", [], 300).mem)', 'runDevices(gameProgram(20), "", []).steps'],
+    quiz: [
+      { q: 'Why does the game read key[0] every turn instead of waiting for a press?', options: ['So the dot keeps falling whether or not a key is held', 'Because waiting uses the stack', 'Because the key word is cleared after one read', 'To save words'], answer: 0, why: 'A game loop must keep going without you; holding no key just reads 0.' },
+      { q: 'Why a bits table instead of computing 2048 halved c times?', options: ['A lookup is a few steps; halving in a loop is dozens every frame', 'Tally cannot divide', 'The screen needs a list', 'Tables use less memory than any loop'], answer: 0, why: 'Speed. The table costs 12 words of memory and saves work every frame: a trade you will meet again in stage 5.' },
+      { q: 'How is "caught" worked out without an and?', options: ['One if inside another: p − 1 < c, then c < p + 2', 'With multiplication', 'With a function', 'It can\'t be'], answer: 0, why: 'The inner if only runs when the outer test passed, which is what and means.' },
+    ],
+    limit: 'Your machine computes, shows, listens and plays, in a language you wrote. The next stages ask how to make programs fast (stage 5) and how many programs can share one machine safely (stage 6).',
   },
 ]
