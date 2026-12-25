@@ -3,7 +3,7 @@
 // then relies on the Python and JavaScript references agreeing, and needs at least three checked cases.
 import { STRUCTURED_ORACLES as S } from './structured-oracles.js'
 
-const upTo = (small, key) => args => (small(args) ? S[key](args) : undefined)
+const upTo = (small, key, map = v => v) => args => (small(args) ? map(S[key](args)) : undefined)
 const short = args => args.every(x => typeof x !== 'object' && typeof x !== 'string' || x.length <= 16)
 
 export const PATTERN_ORACLES = {
@@ -34,4 +34,24 @@ export const PATTERN_ORACLES = {
   "palindrome-count": upTo(([s]) => s.length <= 15, "palindrome-count"),
   "affine-gap": upTo(([a, b]) => a.length + b.length <= 11, "affine-gap"),
   "local-alignment": upTo(([a, b]) => a.length <= 5 && b.length <= 5, "local-alignment"),
+  "matrix-chain": upTo(([d]) => d.length <= 9, "matrix-chain"),
+  "burst-balloons": upTo(([a]) => a.length <= 7, "burst-balloons"),
+  "cut-stick": upTo(([, c]) => c.length <= 7, "cut-stick"),
+  "merge-stones": upTo(([p]) => p.length <= 8, "merge-stones"),
+  "polygon-triangulation": upTo(([w]) => w.length <= 10, "polygon-triangulation"),
+  "optimal-bst": upTo(([f]) => f.length <= 8, "optimal-bst"),
+  "boolean-parenthesization": upTo(([s]) => s.length <= 9, "boolean-parenthesization"),
+  "expression-extrema": upTo(([n]) => n.length <= 8, "expression-extrema"),
+  "strange-printer": upTo(([s]) => s.length <= 6, "strange-printer"),
+  "remove-boxes": upTo(([b]) => b.length <= 8, "remove-boxes"),
+  "k-partitions": upTo(short, "k-partitions"),
+  "partition-max": upTo(short, "partition-max"),
+  "weighted-intervals": upTo(short, "weighted-intervals"),
+  "deadline-scheduling": upTo(([j]) => j.length <= 6, "deadline-scheduling"),
+  "stock-states": upTo(([p]) => p.length <= 12, "stock-states"),
+  "stock-k": upTo(([p]) => p.length <= 12, "stock-k"),
+  "stock-cooldown": upTo(([p]) => p.length <= 12, "stock-cooldown"),
+  "batch-scheduling": upTo(short, "batch-scheduling"),
+  "text-justification": upTo(short, "text-justification"),
+  "segmented-regression": upTo(([y]) => y.length <= 14, "segmented-regression", v => Math.round(v * 100)),
 }

@@ -53,9 +53,9 @@ it('keeps specialist and expert lessons distinct, with explained traces and chec
   }
 })
 
-it('verifies every JavaScript reference solution passes its challenge suite: one challenge per curriculum concept but the recursion walkthrough', () => {
+it('gives every curriculum concept a coding challenge, and every JavaScript reference solution passes its suite', () => {
   const challengeIds = Object.keys(CHALLENGES)
-  expect(challengeIds.length).toBe(206 + Object.keys(PATTERN_CHALLENGES).length)
+  expect(challengeIds.sort()).toEqual(CONCEPTS.map(c => c.id).sort())
 
   for (const id of challengeIds) {
     const challenge = CHALLENGES[id]

@@ -327,4 +327,261 @@ def solve(a, b):
         prev = cur
     return best
 `, `function solve(a, b, match, mismatch, gap) { let best = 0, prev = Array(b.length + 1).fill(0); for (let i = 1; i <= a.length; i++) { const cur = [0]; for (let j = 1; j <= b.length; j++) { const v = Math.max(0, prev[j - 1] + (a[i - 1] === b[j - 1] ? match : -mismatch), prev[j] - gap, cur[j - 1] - gap); cur.push(v); best = Math.max(best, v) } prev = cur } return best }`),
+  "matrix-chain": pair(`def solve(dims):
+    n = len(dims) - 1
+    if n < 2:
+        return 0
+    c = [[0] * n for _ in range(n)]
+    for length in range(2, n + 1):
+        for l in range(n - length + 1):
+            r = l + length - 1
+            c[l][r] = min(c[l][k] + c[k + 1][r] + dims[l] * dims[k + 1] * dims[r + 1] for k in range(l, r))
+    return c[0][n - 1]
+`, `function solve(dims) { const n = dims.length - 1; if (n < 2) return 0; const c = Array.from({ length: n }, () => Array(n).fill(0)); for (let len = 2; len <= n; len++) for (let l = 0; l + len - 1 < n; l++) { const r = l + len - 1; c[l][r] = Infinity; for (let k = l; k < r; k++) c[l][r] = Math.min(c[l][r], c[l][k] + c[k + 1][r] + dims[l] * dims[k + 1] * dims[r + 1]) } return c[0][n - 1] }`),
+  "burst-balloons": pair(`def solve(nums):
+    a = [1] + nums + [1]
+    n = len(a)
+    d = [[0] * n for _ in range(n)]
+    for length in range(2, n):
+        for l in range(n - length):
+            r = l + length
+            d[l][r] = max(d[l][k] + d[k][r] + a[l] * a[k] * a[r] for k in range(l + 1, r))
+    return d[0][n - 1]
+`, `function solve(nums) { const a = [1, ...nums, 1], n = a.length; const d = Array.from({ length: n }, () => Array(n).fill(0)); for (let len = 2; len < n; len++) for (let l = 0; l + len < n; l++) { const r = l + len; for (let k = l + 1; k < r; k++) d[l][r] = Math.max(d[l][r], d[l][k] + d[k][r] + a[l] * a[k] * a[r]) } return d[0][n - 1] }`),
+  "cut-stick": pair(`def solve(n, cuts):
+    c = [0] + sorted(cuts) + [n]
+    m = len(c)
+    d = [[0] * m for _ in range(m)]
+    for length in range(2, m):
+        for i in range(m - length):
+            j = i + length
+            d[i][j] = min(d[i][k] + d[k][j] for k in range(i + 1, j)) + c[j] - c[i]
+    return d[0][m - 1]
+`, `function solve(n, cuts) { const c = [0, ...[...cuts].sort((x, y) => x - y), n], m = c.length; const d = Array.from({ length: m }, () => Array(m).fill(0)); for (let len = 2; len < m; len++) for (let i = 0; i + len < m; i++) { const j = i + len; let best = Infinity; for (let k = i + 1; k < j; k++) best = Math.min(best, d[i][k] + d[k][j]); d[i][j] = best + c[j] - c[i] } return d[0][m - 1] }`),
+  "merge-stones": pair(`def solve(piles):
+    n = len(piles)
+    if n < 2:
+        return 0
+    pre = [0]
+    for p in piles:
+        pre.append(pre[-1] + p)
+    d = [[0] * n for _ in range(n)]
+    for length in range(2, n + 1):
+        for l in range(n - length + 1):
+            r = l + length - 1
+            d[l][r] = min(d[l][k] + d[k + 1][r] for k in range(l, r)) + pre[r + 1] - pre[l]
+    return d[0][n - 1]
+`, `function solve(piles) { const n = piles.length; if (n < 2) return 0; const pre = [0]; for (const p of piles) pre.push(pre.at(-1) + p); const d = Array.from({ length: n }, () => Array(n).fill(0)); for (let len = 2; len <= n; len++) for (let l = 0; l + len - 1 < n; l++) { const r = l + len - 1; let best = Infinity; for (let k = l; k < r; k++) best = Math.min(best, d[l][k] + d[k + 1][r]); d[l][r] = best + pre[r + 1] - pre[l] } return d[0][n - 1] }`),
+  "polygon-triangulation": pair(`def solve(w):
+    n = len(w)
+    if n < 3:
+        return 0
+    d = [[0] * n for _ in range(n)]
+    for length in range(2, n):
+        for l in range(n - length):
+            r = l + length
+            d[l][r] = min(d[l][k] + d[k][r] + w[l] * w[k] * w[r] for k in range(l + 1, r))
+    return d[0][n - 1]
+`, `function solve(w) { const n = w.length; if (n < 3) return 0; const d = Array.from({ length: n }, () => Array(n).fill(0)); for (let len = 2; len < n; len++) for (let l = 0; l + len < n; l++) { const r = l + len; d[l][r] = Infinity; for (let k = l + 1; k < r; k++) d[l][r] = Math.min(d[l][r], d[l][k] + d[k][r] + w[l] * w[k] * w[r]) } return d[0][n - 1] }`),
+  "optimal-bst": pair(`def solve(freq):
+    n = len(freq)
+    pre = [0]
+    for f in freq:
+        pre.append(pre[-1] + f)
+    d = [[0] * (n + 1) for _ in range(n + 1)]   # d[l][r]: keys l..r-1
+    for length in range(1, n + 1):
+        for l in range(n - length + 1):
+            r = l + length
+            d[l][r] = min(d[l][k] + d[k + 1][r] for k in range(l, r)) + pre[r] - pre[l]
+    return d[0][n]
+`, `function solve(freq) { const n = freq.length; if (!n) return 0; const pre = [0]; for (const f of freq) pre.push(pre.at(-1) + f); const d = Array.from({ length: n + 1 }, () => Array(n + 1).fill(0)); for (let len = 1; len <= n; len++) for (let l = 0; l + len <= n; l++) { const r = l + len; let best = Infinity; for (let k = l; k < r; k++) best = Math.min(best, d[l][k] + d[k + 1][r]); d[l][r] = best + pre[r] - pre[l] } return d[0][n] }`),
+  "boolean-parenthesization": pair(`def solve(symbols, ops):
+    n = len(symbols)
+    T = [[0] * n for _ in range(n)]
+    F = [[0] * n for _ in range(n)]
+    for i, v in enumerate(symbols):
+        T[i][i], F[i][i] = (1, 0) if v else (0, 1)
+    for length in range(2, n + 1):
+        for l in range(n - length + 1):
+            r = l + length - 1
+            for k in range(l, r):
+                lt, lf, rt, rf = T[l][k], F[l][k], T[k + 1][r], F[k + 1][r]
+                total = (lt + lf) * (rt + rf)
+                if ops[k] == 'and':
+                    t = lt * rt
+                elif ops[k] == 'or':
+                    t = total - lf * rf
+                else:
+                    t = lt * rf + lf * rt
+                T[l][r] += t
+                F[l][r] += total - t
+    return T[0][n - 1]
+`, `function solve(symbols, ops) { const n = symbols.length; const T = Array.from({ length: n }, () => Array(n).fill(0)), F = Array.from({ length: n }, () => Array(n).fill(0)); for (let i = 0; i < n; i++) { T[i][i] = symbols[i] ? 1 : 0; F[i][i] = symbols[i] ? 0 : 1 } for (let len = 2; len <= n; len++) for (let l = 0; l + len - 1 < n; l++) { const r = l + len - 1; for (let k = l; k < r; k++) { const lt = T[l][k], lf = F[l][k], rt = T[k + 1][r], rf = F[k + 1][r], all = (lt + lf) * (rt + rf); let t; if (ops[k] === 'and') t = lt * rt; else if (ops[k] === 'or') t = all - lf * rf; else t = lt * rf + lf * rt; T[l][r] += t; F[l][r] += all - t } } return T[0][n - 1] }`),
+  "expression-extrema": pair(`def solve(nums, ops):
+    n = len(nums)
+    hi = [[None] * n for _ in range(n)]
+    lo = [[None] * n for _ in range(n)]
+    for i, v in enumerate(nums):
+        hi[i][i] = lo[i][i] = v
+    for length in range(2, n + 1):
+        for l in range(n - length + 1):
+            r = l + length - 1
+            values = []
+            for k in range(l, r):
+                for x in (hi[l][k], lo[l][k]):
+                    for y in (hi[k + 1][r], lo[k + 1][r]):
+                        values.append(x + y if ops[k] == '+' else x - y if ops[k] == '-' else x * y)
+            hi[l][r], lo[l][r] = max(values), min(values)
+    return hi[0][n - 1]
+`, `function solve(nums, ops) { const n = nums.length; const hi = Array.from({ length: n }, () => Array(n).fill(-Infinity)), lo = Array.from({ length: n }, () => Array(n).fill(Infinity)); for (let i = 0; i < n; i++) hi[i][i] = lo[i][i] = nums[i]; for (let len = 2; len <= n; len++) for (let l = 0; l + len - 1 < n; l++) { const r = l + len - 1; for (let k = l; k < r; k++) { const xs = [hi[l][k], lo[l][k]], ys = [hi[k + 1][r], lo[k + 1][r]]; for (const x of xs) for (const y of ys) { const v = ops[k] === '+' ? x + y : ops[k] === '-' ? x - y : x * y; hi[l][r] = Math.max(hi[l][r], v); lo[l][r] = Math.min(lo[l][r], v) } } } return hi[0][n - 1] }`),
+  "strange-printer": pair(`def solve(s):
+    n = len(s)
+    if n == 0:
+        return 0
+    d = [[0] * (n + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):
+        for j in range(i, n):
+            d[i][j] = (d[i][j - 1] if j > i else 0) + 1
+            for k in range(i, j):
+                if s[k] == s[j]:
+                    d[i][j] = min(d[i][j], d[i][k] + (d[k + 1][j - 1] if k + 1 <= j - 1 else 0))
+    return d[0][n - 1]
+`, `function solve(s) { const n = s.length; if (!n) return 0; const d = Array.from({ length: n + 1 }, () => Array(n + 1).fill(0)); for (let i = n - 1; i >= 0; i--) for (let j = i; j < n; j++) { d[i][j] = (j > i ? d[i][j - 1] : 0) + 1; for (let k = i; k < j; k++) if (s[k] === s[j]) d[i][j] = Math.min(d[i][j], d[i][k] + (k + 1 <= j - 1 ? d[k + 1][j - 1] : 0)) } return d[0][n - 1] }`),
+  "remove-boxes": pair(`from functools import lru_cache
+
+def solve(boxes):
+    @lru_cache(maxsize=None)
+    def go(l, r, k):
+        if l > r:
+            return 0
+        while l < r and boxes[r - 1] == boxes[r]:
+            r -= 1
+            k += 1
+        best = go(l, r - 1, 0) + (k + 1) ** 2
+        for i in range(l, r - 1):
+            if boxes[i] == boxes[r]:
+                best = max(best, go(l, i, k + 1) + go(i + 1, r - 1, 0))
+        return best
+
+    return go(0, len(boxes) - 1, 0)
+`, `function solve(boxes) { const n = boxes.length, memo = new Map(); const go = (l, r, k) => { if (l > r) return 0; while (l < r && boxes[r - 1] === boxes[r]) { r--; k++ } const key = (l * 64 + r) * 64 + k; if (memo.has(key)) return memo.get(key); let best = go(l, r - 1, 0) + (k + 1) ** 2; for (let i = l; i < r - 1; i++) if (boxes[i] === boxes[r]) best = Math.max(best, go(l, i, k + 1) + go(i + 1, r - 1, 0)); memo.set(key, best); return best }; return go(0, n - 1, 0) }`),
+  "k-partitions": pair(`def solve(a, k):
+    n = len(a)
+    pre = [0]
+    for x in a:
+        pre.append(pre[-1] + x)
+    INF = float('inf')
+    prev = [0] + [INF] * n
+    for j in range(1, k + 1):
+        cur = [INF] * (n + 1)
+        for i in range(j, n + 1):
+            cur[i] = min(prev[t] + (pre[i] - pre[t]) ** 2 for t in range(j - 1, i))
+        prev = cur
+    return prev[n]
+`, `function solve(a, k) { const n = a.length, pre = [0]; for (const x of a) pre.push(pre.at(-1) + x); let prev = Array(n + 1).fill(Infinity); prev[0] = 0; for (let j = 1; j <= k; j++) { const cur = Array(n + 1).fill(Infinity); for (let i = j; i <= n; i++) for (let t = j - 1; t < i; t++) cur[i] = Math.min(cur[i], prev[t] + (pre[i] - pre[t]) ** 2); prev = cur } return prev[n] }`),
+  "partition-max": pair(`def solve(a, k):
+    n = len(a)
+    pre = [0]
+    for x in a:
+        pre.append(pre[-1] + x)
+    INF = float('inf')
+    prev = [0] + [INF] * n
+    for j in range(1, k + 1):
+        cur = [INF] * (n + 1)
+        for i in range(j, n + 1):
+            cur[i] = min(max(prev[t], pre[i] - pre[t]) for t in range(j - 1, i))
+        prev = cur
+    return prev[n]
+`, `function solve(a, k) { const n = a.length, pre = [0]; for (const x of a) pre.push(pre.at(-1) + x); let prev = Array(n + 1).fill(Infinity); prev[0] = 0; for (let j = 1; j <= k; j++) { const cur = Array(n + 1).fill(Infinity); for (let i = j; i <= n; i++) for (let t = j - 1; t < i; t++) cur[i] = Math.min(cur[i], Math.max(prev[t], pre[i] - pre[t])); prev = cur } return prev[n] }`),
+  "weighted-intervals": pair(`from bisect import bisect_right
+
+def solve(jobs):
+    js = sorted(jobs, key=lambda j: j[1])
+    ends = [j[1] for j in js]
+    best = [0]
+    for i, (start, end, value) in enumerate(js):
+        k = bisect_right(ends, start, 0, i)       # jobs 0..k-1 end by start
+        best.append(max(best[i], value + best[k]))
+    return best[-1]
+`, `function solve(jobs) { const js = [...jobs].sort((x, y) => x[1] - y[1]), ends = js.map(j => j[1]), best = [0]; for (let i = 0; i < js.length; i++) { let lo = 0, hi = i; while (lo < hi) { const mid = (lo + hi) >> 1; if (ends[mid] <= js[i][0]) lo = mid + 1; else hi = mid } best.push(Math.max(best[i], js[i][2] + best[lo])) } return best[js.length] }`),
+  "deadline-scheduling": pair(`def solve(jobs):
+    js = sorted(jobs, key=lambda j: j[2])
+    T = max((j[2] for j in js), default=0)
+    best = [None] * (T + 1)
+    best[0] = 0
+    for d, r, dl in js:
+        for t in range(dl, d - 1, -1):
+            if best[t - d] is not None and (best[t] is None or best[t - d] + r > best[t]):
+                best[t] = best[t - d] + r
+    return max(b for b in best if b is not None)
+`, `function solve(jobs) { const js = [...jobs].sort((x, y) => x[2] - y[2]), T = Math.max(0, ...js.map(j => j[2])); const best = Array(T + 1).fill(-Infinity); best[0] = 0; for (const [d, r, dl] of js) for (let t = dl; t >= d; t--) if (best[t - d] > -Infinity) best[t] = Math.max(best[t], best[t - d] + r); return Math.max(...best) }`),
+  "stock-states": pair(`def solve(prices):
+    cash, hold = 0, float('-inf')
+    for p in prices:
+        cash, hold = max(cash, hold + p), max(hold, cash - p)
+    return cash
+`, `function solve(prices) { let cash = 0, hold = -Infinity; for (const p of prices) [cash, hold] = [Math.max(cash, hold + p), Math.max(hold, cash - p)]; return cash }`),
+  "stock-k": pair(`def solve(prices, k):
+    NEG = float('-inf')
+    cash = [0] + [NEG] * k
+    hold = [NEG] * (k + 1)
+    for p in prices:
+        for t in range(k, -1, -1):
+            if t > 0:
+                cash[t] = max(cash[t], hold[t - 1] + p)
+            if t < k:
+                hold[t] = max(hold[t], cash[t] - p)
+    return max(cash)
+`, `function solve(prices, k) { const cash = Array(k + 1).fill(-Infinity), hold = Array(k + 1).fill(-Infinity); cash[0] = 0; for (const p of prices) for (let t = k; t >= 0; t--) { if (t > 0) cash[t] = Math.max(cash[t], hold[t - 1] + p); if (t < k) hold[t] = Math.max(hold[t], cash[t] - p) } return Math.max(...cash) }`),
+  "stock-cooldown": pair(`def solve(prices, cooldown, fee):
+    cash, hold = [], []
+    for d, p in enumerate(prices):
+        free = cash[d - cooldown - 1] if d - cooldown - 1 >= 0 else 0
+        cash.append(max(cash[d - 1] if d else 0, hold[d - 1] + p - fee if d else float('-inf')))
+        hold.append(max(hold[d - 1] if d else float('-inf'), free - p))
+    return cash[-1] if prices else 0
+`, `function solve(prices, cooldown, fee) { const cash = [], hold = []; for (let d = 0; d < prices.length; d++) { const p = prices[d], free = d - cooldown - 1 >= 0 ? cash[d - cooldown - 1] : 0; cash.push(Math.max(d ? cash[d - 1] : 0, d ? hold[d - 1] + p - fee : -Infinity)); hold.push(Math.max(d ? hold[d - 1] : -Infinity, free - p)) } return prices.length ? cash.at(-1) : 0 }`),
+  "batch-scheduling": pair(`def solve(lengths, setup):
+    pre = [0]
+    for x in lengths:
+        pre.append(pre[-1] + x)
+    best = [0]
+    for i in range(1, len(lengths) + 1):
+        best.append(min(best[t] + setup + (pre[i] - pre[t]) ** 2 for t in range(i)))
+    return best[-1]
+`, `function solve(lengths, setup) { const n = lengths.length, pre = [0]; for (const x of lengths) pre.push(pre.at(-1) + x); const best = [0]; for (let i = 1; i <= n; i++) { let b = Infinity; for (let t = 0; t < i; t++) b = Math.min(b, best[t] + setup + (pre[i] - pre[t]) ** 2); best.push(b) } return best[n] }`),
+  "text-justification": pair(`def solve(words, width):
+    n = len(words)
+    if n == 0:
+        return 0
+
+    def line(t, i):
+        return sum(words[t:i]) + (i - t - 1)
+
+    INF = float('inf')
+    best = [0]
+    for i in range(1, n + 1):
+        best.append(min((best[t] + (width - line(t, i)) ** 2 for t in range(i) if line(t, i) <= width), default=INF))
+    return min(best[t] for t in range(n) if line(t, n) <= width)
+`, `function solve(words, width) { const n = words.length; if (!n) return 0; const best = [0]; const lineLen = (t, i) => { let s = i - t - 1; for (let k = t; k < i; k++) s += words[k]; return s }; for (let i = 1; i <= n; i++) { let b = Infinity; for (let t = i - 1; t >= 0; t--) { const len = lineLen(t, i); if (len > width) break; b = Math.min(b, best[t] + (width - len) ** 2) } best.push(b) } let ans = Infinity; for (let t = n - 1; t >= 0; t--) { if (lineLen(t, n) > width) break; ans = Math.min(ans, best[t]) } return ans }`),
+  "segmented-regression": pair(`def solve(ys, penalty):
+    n = len(ys)
+
+    def err(i, j):
+        m = j - i + 1
+        if m < 3:
+            return 0
+        xs = range(i, j + 1)
+        mx = sum(xs) / m
+        my = sum(ys[i:j + 1]) / m
+        sxx = sum((k - mx) ** 2 for k in xs)
+        sxy = sum((k - mx) * (ys[k] - my) for k in xs)
+        b = sxy / sxx
+        return sum((ys[k] - (my + b * (k - mx))) ** 2 for k in xs)
+
+    best = [0]
+    for j in range(1, n + 1):
+        best.append(min(best[i] + penalty + err(i, j - 1) for i in range(j)))
+    return int(round(best[n] * 100))
+`, `function solve(ys, penalty) { const n = ys.length; const err = (i, j) => { const m = j - i + 1; if (m < 3) return 0; let sx = 0, sy = 0; for (let k = i; k <= j; k++) { sx += k; sy += ys[k] } const mx = sx / m, my = sy / m; let sxx = 0, sxy = 0; for (let k = i; k <= j; k++) { sxx += (k - mx) ** 2; sxy += (k - mx) * (ys[k] - my) } const b = sxy / sxx; let e = 0; for (let k = i; k <= j; k++) e += (ys[k] - (my + b * (k - mx))) ** 2; return e }; const best = [0]; for (let j = 1; j <= n; j++) { let v = Infinity; for (let i = 0; i < j; i++) v = Math.min(v, best[i] + penalty + err(i, j - 1)); best.push(v) } return Math.round(best[n] * 100) }`),
 }

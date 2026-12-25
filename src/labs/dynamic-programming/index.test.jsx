@@ -25,12 +25,12 @@ it('finds specialist concepts by scope and intersects level filters', () => {
 })
 
 // Every Specialist lesson now has a challenge, so the walkthrough-and-quiz lesson is a Structured one.
-it('opens a quiz lesson from a collapsed tree and supports its walkthrough and quiz', () => {
+it('opens a lesson from a collapsed tree and supports its walkthrough and coding challenge', () => {
   render(<Lab />)
   fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }))
-  expect(screen.queryByRole('button', { name: /Last-action interval DP Walkthrough available/ })).toBeNull()
+  expect(screen.queryByRole('button', { name: /Last-action interval DP Practice ready/ })).toBeNull()
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'last-action' } })
-  fireEvent.click(screen.getByRole('button', { name: /Last-action interval DP Walkthrough available/ }))
+  fireEvent.click(screen.getByRole('button', { name: /Last-action interval DP Practice ready/ }))
   expect(screen.getByRole('heading', { name: 'Last-action interval DP' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: '01 · Understand' }))
   expect(screen.getByRole('region', { name: 'Concept walkthrough' })).toBeTruthy()
@@ -38,8 +38,9 @@ it('opens a quiz lesson from a collapsed tree and supports its walkthrough and q
   expect(screen.getAllByText(/removing 2 first gains 6/).length).toBeGreaterThan(0)
   fireEvent.click(screen.getByRole('button', { name: 'Next step' }))
   expect(screen.getAllByText(/Removing remaining 3 gains 3/).length).toBeGreaterThan(0)
-  fireEvent.click(screen.getByRole('button', { name: '03 · Check understanding' }))
-  expect(screen.getByText(/single balloon \[5\]/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: '03 · Solve a problem' }))
+  expect(screen.getByRole('region', { name: 'Coding challenge' })).toBeTruthy()
+  expect(screen.getByText(/missing neighbour counts as 1/)).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: '← Curriculum overview' }))
   expect(screen.getByRole('heading', { name: 'Coverage by level' })).toBeTruthy()
 })

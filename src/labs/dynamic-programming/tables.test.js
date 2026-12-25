@@ -37,8 +37,8 @@ const ORACLE = { lcs: lcsBrute, 'edit-distance': editBrute, lis: lisBrute, 'grid
 
 function expected(id, args) {
   if (ORACLE[id]) return ORACLE[id](...args)
-  // Structured lessons have no challenge; their answer keys try every split, order or subsequence.
-  if (!SOLUTIONS[id] && STRUCTURED_ORACLES[id]) return STRUCTURED_ORACLES[id](structuredClone(args))
+  // The segmented-regression challenge answers in hundredths; its table, like the lesson, holds the cost.
+  if (id === 'segmented-regression' || (!SOLUTIONS[id] && STRUCTURED_ORACLES[id])) return STRUCTURED_ORACLES[id](structuredClone(args))
   return new Function(`${SOLUTIONS[id].JavaScript}; return solve`)()(...structuredClone(args))
 }
 
