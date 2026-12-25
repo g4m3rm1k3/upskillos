@@ -6,7 +6,7 @@ Each course measured against the per-level bar in [the overhaul plan](../plans/l
 
 Activities are: predict the output (`output` fences), quick checks (`check`), live controls (`playground`) and challenges. Grading is sorted by a heuristic: **property** checks a CSS property was typed; **query-text** checks a SQL query's text; **keyword** looks for words in a string; **behaviour** checks what the code does.
 
-**All courses:** 283 of 458 levels at the bar; 402 predict points and 1001 outputs printed straight under the code; 384 quick checks; 801 challenges, 99% graded on behaviour.
+**All courses:** 288 of 458 levels at the bar; 402 predict points and 1006 outputs printed straight under the code; 394 quick checks; 810 challenges, 99% graded on behaviour.
 
 | Course | Levels | At bar | Predicts | Checks | Challenges per level | Graded on behaviour | Weak grading | Longest reading (words) | Answers stored |
 |---|---|---|---|---|---|---|---|---|---|
@@ -51,7 +51,7 @@ Activities are: predict the output (`output` fences), quick checks (`check`), li
 | Frontend Engineering | 4 | 4 | 0 | 8 | 2.3 | 100% | - | 448 | yes |
 | Web Security | 4 | 4 | 0 | 9 | 3.0 | 100% | - | 446 | yes |
 | Design Patterns | 5 | 0 | 0 | 0 | 1.0 | 100% | - | 534 |  |
-| REST APIs | 5 | 0 | 0 | 0 | 1.0 | 80% | 1 keyword | 541 |  |
+| REST APIs | 5 | 5 | 0 | 10 | 2.8 | 100% | - | 524 | yes |
 | React Fundamentals | 5 | 0 | 0 | 0 | 1.0 | 100% | - | 708 |  |
 | Rust Fundamentals | 5 | 0 | 18 | 0 | 1.0 | 80% | 1 keyword | 204 |  |
 | Go Fundamentals | 5 | 0 | 12 | 0 | 1.0 | 100% | - | 286 |  |

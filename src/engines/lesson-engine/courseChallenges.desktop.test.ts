@@ -19,6 +19,7 @@ import { describe, expect, it } from 'vitest'
 import { parseLesson } from './parser'
 import { gradeChallenge } from './testRunner'
 import { executeCode } from './executor'
+import { usesPage } from './frameRunner'
 
 const require = createRequire(import.meta.url)
 const FIXTURES = path.join(__dirname, '__fixtures__')
@@ -124,7 +125,10 @@ for (const course of courses) {
       }, 300_000)
 
       for (const step of lesson.steps.filter(s => s.tests && s.challenge)) {
-        it.skipIf(!runnable)(`${file} "${step.title}": the starting code fails, the stored answer passes`, async () => {
+        // A challenge that works on a page (document, window) runs in a frame on the lesson page;
+        // Node has no page, so scripts/lesson-engine-browser-check.cjs checks those instead.
+        const onPage = lesson.lang === 'javascript' && usesPage(`${solutions[file]?.[step.title] ?? ''}\n${step.tests}`)
+        it.skipIf(!runnable || onPage)(`${file} "${step.title}": the starting code fails, the stored answer passes`, async () => {
           const answer = solutions[file]?.[step.title]
           expect(answer, `no stored answer for ${file} "${step.title}"`).toBeTypeOf('string')
           const starter = await gradeChallenge(step.challenge!.code, step.tests!, step.challenge!.lang, executeCode)
