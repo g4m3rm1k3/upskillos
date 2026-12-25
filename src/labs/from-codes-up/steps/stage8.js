@@ -15,6 +15,12 @@ export const stage8 = [
     id: 'fcu-6-1-processes', stage: STAGE, num: '6.1', minutes: 40,
     title: 'Two programs, one processor: taking turns',
     makes: 'Processes with saved registers, and a kernel loop that runs them in turn',
+    walk: [
+      {"say": "Your processor runs one instruction at a time, from one pc. Yet a computer seems to run many programs at once.", "ask": {"kind": "choice", "prompt": "How can one processor run two programs \"at once\"?", "options": ["Run one for a while, then the other, switching quickly", "Run two instructions at the same time", "It can't"], "answer": "Run one for a while, then the other, switching quickly", "hint": "One pc can only point at one place.", "why": "It takes turns, fast enough that both seem to run."}},
+      {"say": "To pause a program and resume it later, you must keep everything it was in the middle of.", "ask": {"kind": "choice", "prompt": "What must be saved when a program is paused?", "options": ["Its registers: pc, a and sp", "Only its pc", "Nothing"], "answer": "Its registers: pc, a and sp", "hint": "What would be lost if the other program ran with the same registers?", "why": "pc says where it was, a what it was working on, sp where its stack is. Restore all three and the program can't tell it was paused. Saving and loading them is a **context switch**; a program plus its saved registers is a **process**."}},
+      {"say": "The program that does the switching is the **kernel**, the heart of an operating system. In this first version a program hands the processor back only when it asks, by running **TRAP**, the opcode 15 that has no instruction. `TRAP 0` means \"let someone else run\".", "ask": {"kind": "choice", "prompt": "A program loops for ever and never runs TRAP. What happens to the other programs?", "options": ["They never run again", "They run anyway"], "answer": "They never run again", "hint": "Who decides when the processor is handed back?", "why": "Only the looping program can give the processor back, and it never does. This is **cooperative** sharing, how early Windows and Macs worked, and why one stuck program could freeze them. The next lesson fixes it."}},
+      {"say": "Below you make processes, run one until it traps, and write the kernel's loop that gives each process its turn."},
+    ],
     board: [
       `One processor runs one instruction at a time, from one pc. To run two programs "at once", run one for a while, then **save its registers** (pc, a, sp) and **load the other's**. Saving and loading is a **context switch**, and a program plus its saved registers is a **process**. Neither program can tell it was paused: its registers come back exactly as they were.
 
@@ -130,6 +136,12 @@ function runUntilTrap(proc) {
     id: 'fcu-6-2-timer', stage: STAGE, num: '6.2', minutes: 30,
     title: 'The timer: taking the processor back',
     makes: 'A time-sliced run: each turn lasts at most a fixed number of instructions',
+    walk: [
+      {"say": "Cooperative sharing trusts every program to give the processor back. Real machines don't trust: they have a **timer**, a counter like yours from 2.5 that counts down one per clock tick.", "ask": {"kind": "choice", "prompt": "When the timer reaches 0 it raises an **interrupt**. What does the processor do?", "options": ["Stops the program and jumps into the kernel, whether the program likes it or not", "Waits for the program to TRAP", "Halts the machine"], "answer": "Stops the program and jumps into the kernel, whether the program likes it or not", "hint": "The point is not to depend on the program.", "why": "The kernel takes control, sets the timer again, and switches to the next process."}},
+      {"say": "Each turn is then at most one **time slice**.", "ask": {"kind": "choice", "prompt": "A program loops for ever. With a timer, what happens to the others?", "options": ["They still run: the loop only gets its slice each round", "They never run"], "answer": "They still run: the loop only gets its slice each round", "hint": "Who ends each turn now?", "why": "The timer ends every turn, so the loop wastes only its own slices. This is **preemptive** multitasking, and every modern operating system does it."}},
+      {"say": "Two processes take turns with a slice of 3 instructions. F loops for ever; C has 5 instructions and then halts.", "ask": {"kind": "number", "prompt": "How many turns does C need to finish?", "answer": 2, "hint": "3 instructions per turn.", "why": "3 in the first turn, then the last 2: 2 turns, with F's turns in between."}},
+      {"say": "Only the run function changes: instead of \"until it traps\", it is \"until it traps or its slice is used up\". `timeSlice(3)` makes such a function with 3 built in: a function that returns a function, like matchRow in 1.5. Below you write it and watch a runaway loop share the machine."},
+    ],
     board: [
       `Real machines have a **timer**: a counter, built from the same flip-flops and adder as your counter in 2.5, that counts down one per clock tick. When it reaches 0 it raises an **interrupt**: the processor stops what it is doing and jumps into the kernel, whether the program likes it or not. The kernel sets the timer again and switches to the next process.
 
@@ -191,6 +203,12 @@ function timeSlice(slice) {
     id: 'fcu-6-3-syscalls', stage: STAGE, num: '6.3', minutes: 30,
     title: 'System calls: asking the kernel',
     makes: 'Services behind TRAP: print and exit',
+    walk: [
+      {"say": "Should a program drive the screen or the disk itself?", "ask": {"kind": "choice", "prompt": "Two programs print to the screen directly, taking turns every few instructions. What happens?", "options": ["Their output gets mixed together", "Each prints cleanly"], "answer": "Their output gets mixed together", "hint": "Turns can switch in the middle of printing.", "why": "Turns can switch mid-print, so the characters interleave. And a buggy program could wreck the device for everyone."}},
+      {"say": "So only the kernel touches devices, and programs **ask** it with TRAP: `TRAP 1` means \"print the number in a\", `TRAP 2` means \"I'm finished\". These are **system calls**. The kernel looks the number up in a table, like the dispatch table of 3.6.", "ask": {"kind": "choice", "prompt": "How do you add a new system call?", "options": ["Add one entry to the kernel's table", "Change the processor", "Add a new opcode"], "answer": "Add one entry to the kernel's table", "hint": "Same idea as the processor's dispatch table.", "why": "One entry, and every program can use it with a TRAP."}},
+      {"say": "The kernel keeps each process's output in the process, so outputs never mix however the turns interleave.", "ask": {"kind": "choice", "prompt": "A program does `LOADI 9`, `TRAP 1`, `TRAP 2`, `LOADI 5`, `TRAP 1`. What does it print?", "options": ["9", "9 and 5", "Nothing"], "answer": "9", "hint": "What does TRAP 2 mean?", "why": "It prints 9, then TRAP 2 finishes it; the rest never runs."}},
+      {"say": "Every program you've used makes thousands of system calls. Below you add print and exit to the kernel."},
+    ],
     board: [
       `A process shouldn't touch the screen or the disk itself: two programs printing at once would mix their output, and a buggy one could wreck the device. So only the kernel touches them, and programs **ask**: \`TRAP 1\` means "print the number in a", \`TRAP 2\` means "I'm finished". These are **system calls**. Every program you've used makes thousands of them.
 
@@ -236,6 +254,12 @@ SERVICES[1] = proc => ({ ...proc, out: [...proc.out, proc.cpu.a] })`,
     id: 'fcu-6-4-protection', stage: STAGE, num: '6.4', minutes: 40,
     title: 'Protection: every access checked',
     makes: 'A protected time slice: an access outside the process\'s memory is a fault, not damage',
+    walk: [
+      {"say": "Several programs share one memory.", "ask": {"kind": "choice", "prompt": "One program has a bug and stores to a wrong address. What can happen?", "options": ["It overwrites another program's code or data", "Nothing: addresses are private"], "answer": "It overwrites another program's code or data", "hint": "Is anything stopping it?", "why": "Without a check, one wrong address can wreck any other program."}},
+      {"say": "So each process gets a **limit**: it may use addresses 0 up to limit − 1, and no others. Before each instruction, work out which addresses it will touch.", "ask": {"kind": "choice", "prompt": "A process has a limit of 32 words. It runs `STORE 200`. What should happen?", "options": ["The instruction doesn't run: the process is stopped with a fault", "It stores anyway", "It stores at 200 − 32"], "answer": "The instruction doesn't run: the process is stopped with a fault", "hint": "200 is outside 0 to 31.", "why": "200 is past the limit, so the store never happens. The process stops with a **fault**, and the kernel carries on with the others."}},
+      {"say": "Every kind of access must be checked: the argument for LOAD and STORE, both the pointer and its target for LOADX, the stack word for PUSH, and the target of a jump.", "ask": {"kind": "choice", "prompt": "Why check a jump's target too?", "options": ["Jumping outside would run another program's words as instructions", "Jumps are slow"], "answer": "Jumping outside would run another program's words as instructions", "hint": "What does pc do with whatever word it reaches?", "why": "pc runs any word it reaches. A jump outside would run someone else's code or data."}},
+      {"say": "In hardware this check is a comparator built from the subtractor of 2.7, on every address. \"Segmentation fault\" and \"access violation\" are exactly this: the operating system stopping a program that touched memory that wasn't its own. Below you list the addresses an instruction touches and run processes with the check."},
+    ],
     board: [
       `Put several programs in one memory and a single wrong address in one of them overwrites another. So each process gets a **limit**: it may use addresses 0 up to limit − 1 and no others. Before each instruction, work out which addresses it will read or write: its argument for LOAD and STORE, the pointer and its target for LOADX, the stack word for PUSH, the target for a jump. If any is at or past the limit, the instruction doesn't run. The process is stopped with a **fault**, and the kernel carries on with the others.
 
@@ -316,6 +340,12 @@ function protectedSlice(slice) {
     id: 'fcu-6-5-files', stage: STAGE, num: '6.5', minutes: 35,
     title: 'Files: names for blocks on a disk',
     makes: 'A small file system: blocks, a free map and a directory',
+    walk: [
+      {"say": "A disk is a long row of **blocks**, each holding a few numbers (here 4), read and written a whole block at a time.", "ask": {"kind": "number", "prompt": "How many blocks does a file of 6 numbers need?", "answer": 2, "hint": "4 per block.", "why": "4 + 2: two blocks, the second half full."}},
+      {"say": "A **directory** maps each file's name to the list of its blocks, in order. A **free map** records which blocks are unused. Writing a file takes free blocks; deleting marks them free again and removes the name.", "ask": {"kind": "choice", "prompt": "After a file is deleted, is its data gone from the disk?", "options": ["No: it stays until the blocks are reused", "Yes, immediately"], "answer": "No: it stays until the blocks are reused", "hint": "What does deleting actually change?", "why": "Only the free map and the directory change. That's why deleted files can sometimes be recovered."}},
+      {"say": "On a disk of 16 blocks: file a (6 numbers) takes blocks 0 and 1; file b (3 numbers) takes block 2. Then a is deleted, and file c, 9 numbers, is written into the first free blocks.", "ask": {"kind": "choice", "prompt": "Which blocks does c get?", "options": ["0, 1 and 3", "3, 4 and 5", "0, 1 and 2"], "answer": "0, 1 and 3", "hint": "9 numbers need 3 blocks. Which are free, lowest first?", "why": "0 and 1 were freed by deleting a; 2 is b's; 3 is next free. A file's blocks don't have to sit together: the directory's list puts them back in order."}},
+      {"say": "Below you write a disk, and functions to write, read and delete files."},
+    ],
     board: [
       `A disk is a long row of **blocks**, each holding a few numbers (here 4), read and written a whole block at a time. A **file** is data spread over blocks; a **directory** maps each file's name to the list of its blocks, in order; a **free map** records which blocks are unused.
 
@@ -397,6 +427,11 @@ function readFile(disk, name) {
     id: 'fcu-6-6-gate', stage: STAGE, num: '6.6', minutes: 35,
     title: 'Gate: a kernel that survives a hostile program',
     makes: 'A kernel that runs several programs, each protected and time-sliced, and reports what each did',
+    walk: [
+      {"say": "Now put the kernel together: processes with 32 words each, the protected time slice, and TRAPs serviced between turns. Then test it with three programs: two honest counters that print 3, 2, 1, and one hostile program.", "ask": {"kind": "choice", "prompt": "The hostile program loops for ever. Which part stops it starving the others?", "options": ["The timer", "Protection", "System calls"], "answer": "The timer", "hint": "Which part ends a turn without the program's help?", "why": "The timer ends each of its turns, so the counters still get theirs."}},
+      {"say": "Now make the hostile program write outside its memory instead.", "ask": {"kind": "choice", "prompt": "Which part stops it damaging the others?", "options": ["Protection", "The timer", "The file system"], "answer": "Protection", "hint": "Which part checks every address?", "why": "The limit check faults it before the write happens."}},
+      {"say": "The test passes only if both honest programs print exactly what they would print alone: 3, 2, 1. That property, **isolation**, is the whole point of an operating system: a program can only harm itself. Below you write runAll and prove it against a spinner and a vandal."},
+    ],
     board: [
       `Put the pieces together. Each program becomes a process with 32 words of memory. The kernel loop runs them with the protected time slice, servicing TRAPs between turns. At the end it reports, for each process, what it printed and whether it faulted.
 
