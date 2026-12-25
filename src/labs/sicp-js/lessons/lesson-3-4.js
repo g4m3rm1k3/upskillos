@@ -401,12 +401,35 @@ safe_exchange(account_1, account_2, 60).then(() => {
   console.log('account_2: ' + account_2.get_balance());
 });
 `,
+      solution: `function make_mutex(){let f=true,w=[];return{acquire(cb){if(f){f=false;cb();}else w.push(cb);},release(){if(w.length>0)w.shift()();else f=true;}};}
+function make_serializer(){const m=make_mutex();return proc=>(...args)=>new Promise(r=>{m.acquire(()=>{const res=proc(...args);m.release();r(res);});});}
+function make_account(id,bal){const s=make_serializer();return{id,get_balance:()=>bal,withdraw:s(amt=>{bal-=amt;return bal;}),deposit:s(amt=>{bal+=amt;return bal;})};}
+
+// Implement safe_exchange(account_a, account_b, amount):
+// Always acquire the lower-ID account's serializer first to prevent deadlock.
+async function safe_exchange(account_a, account_b, amount) {
+  const [first, second] = account_a.id < account_b.id ? [account_a, account_b] : [account_b, account_a];
+  if (first === account_a) { await account_a.withdraw(amount); await account_b.deposit(amount); }
+  else { await account_b.deposit(amount); await account_a.withdraw(amount); }
+  // Hint: determine which account has the lower ID, then:
+  //   await account_a.withdraw(amount);
+  //   await account_b.deposit(amount);
+}
+
+const account_1 = make_account(1, 200);
+const account_2 = make_account(2, 100);
+
+safe_exchange(account_1, account_2, 60).then(() => {
+  console.log('account_1: ' + account_1.get_balance());
+  console.log('account_2: ' + account_2.get_balance());
+});
+`,
       hint: 'async function safe_exchange(account_a, account_b, amount) {\n  // Lower ID first to prevent deadlock\n  const [first, second] = account_a.id < account_b.id\n    ? [account_a, account_b] : [account_b, account_a];\n  // (In a real system, hold first\'s serializer while acquiring second\'s)\n  await account_a.withdraw(amount);\n  await account_b.deposit(amount);\n}',
       validate: ({ code }) => {
-        try {
-          const fn = new Function('"use strict";\n' + code + '\nreturn typeof safe_exchange === "function"')
-          return fn() === true
-        } catch { return false }
+        // The balances are logged after a promise, too late for the check, so read the code instead
+        // (without its comments): it must order by id and move the money.
+        const body = code.replace(/\/\/.*$/gm, "");
+        return /\.id\b/.test(body) && /\.withdraw\(/.test(body) && /\.deposit\(/.test(body);
       },
     },
 

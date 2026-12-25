@@ -201,6 +201,17 @@ function ins(node,v){if(!node)return{value:v,left:null,right:null,h:0};if(v<node
 function inorder(n,r=[]){if(!n)return r;inorder(n.left,r);r.push(n.value);inorder(n.right,r);return r}
 
 let root = null
+// Insert 5, 3, 7, 1, 4, 6, 8, 2 one by one with ins, then log
+// inorder(root) joined with commas, and the root's height.`,
+      solution: `function h(n){return n?n.h:-1}
+function upd(n){if(n)n.h=1+Math.max(h(n.left),h(n.right))}
+function rotL(x){const y=x.right;x.right=y.left;y.left=x;upd(x);upd(y);return y}
+function rotR(y){const x=y.left;y.left=x.right;x.right=y;upd(y);upd(x);return x}
+function bal(n){upd(n);const b=h(n.right)-h(n.left);if(b<-1){if(h(n.left.right)>h(n.left.left))n.left=rotL(n.left);return rotR(n)}if(b>1){if(h(n.right.left)>h(n.right.right))n.right=rotR(n.right);return rotL(n)}return n}
+function ins(node,v){if(!node)return{value:v,left:null,right:null,h:0};if(v<node.value)node.left=ins(node.left,v);else node.right=ins(node.right,v);return bal(node)}
+function inorder(n,r=[]){if(!n)return r;inorder(n.left,r);r.push(n.value);inorder(n.right,r);return r}
+
+let root = null
 for (const v of [5,3,7,1,4,6,8,2]) root = ins(root, v)
 
 console.log(inorder(root).join(','))   // '1,2,3,4,5,6,7,8'
@@ -245,6 +256,23 @@ console.log('AVL height (sorted input):',       avlHeight(sorted))    // 3`,
       text: 'Write a function called countNodes(root) that counts the total number of nodes in a tree. Then: insert [10,5,15,3,7,12,20] into an AVL tree, count the nodes (should be 7), and verify the height is at most 3. Log the count (7) and height.',
       expectedOutput: null,
       startCode: `function h(n){return n?n.h:-1}
+function upd(n){if(n)n.h=1+Math.max(h(n.left),h(n.right))}
+function rotL(x){const y=x.right;x.right=y.left;y.left=x;upd(x);upd(y);return y}
+function rotR(y){const x=y.left;y.left=x.right;x.right=y;upd(y);upd(x);return x}
+function bal(n){upd(n);const b=h(n.right)-h(n.left);if(b<-1){if(h(n.left.right)>h(n.left.left))n.left=rotL(n.left);return rotR(n)}if(b>1){if(h(n.right.left)>h(n.right.right))n.right=rotR(n.right);return rotL(n)}return n}
+function ins(nd,v){if(!nd)return{value:v,left:null,right:null,h:0};if(v<nd.value)nd.left=ins(nd.left,v);else nd.right=ins(nd.right,v);return bal(nd)}
+
+function countNodes(root) {
+  // YOUR CODE: an empty tree has 0 nodes; otherwise count this
+  // node and the nodes on each side
+}
+
+let root = null
+for (const v of [10,5,15,3,7,12,20]) root = ins(root, v)
+
+console.log(countNodes(root))   // 7
+console.log(root.h)             // ≤ 3`,
+      solution: `function h(n){return n?n.h:-1}
 function upd(n){if(n)n.h=1+Math.max(h(n.left),h(n.right))}
 function rotL(x){const y=x.right;x.right=y.left;y.left=x;upd(x);upd(y);return y}
 function rotR(y){const x=y.left;y.left=x.right;x.right=y;upd(y);upd(x);return x}

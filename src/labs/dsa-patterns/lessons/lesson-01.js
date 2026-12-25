@@ -304,6 +304,15 @@ console.log('Next up:', queue.peek()?.title)`,
       text: 'Build a print queue using the queue pattern above. Add three print jobs using a createPrintJob(document, pages) factory. Dequeue the first job. Log the remaining queue length and the title of the next job. Expected: length 2, next job name.',
       expectedOutput: null,
       startCode: `function createPrintJob(document, pages) {
+  // validate: ({ logs }) => logs.length >= 2 && String(logs[0]).trim() === "2" && String(logs[1]).trim() !== "" && isNaN(Number(logs[1])), pages must be > 0
+  return { document, pages, status: 'queued' }
+}
+
+const printQueue = { items: [], enqueue(d,p) { this.items.push(createPrintJob(d,p)) }, dequeue() { return this.items.shift() } }
+
+// Add three print jobs, dequeue the first, then log the queue's
+// length and the document of the job that is next.`,
+      solution: `function createPrintJob(document, pages) {
   // validate: document must be a string, pages must be > 0
   return { document, pages, status: 'queued' }
 }

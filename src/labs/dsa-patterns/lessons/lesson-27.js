@@ -225,6 +225,22 @@ console.log(coinChangeWithCoins([2], 3))               // null — impossible`,
   let maxReturn = 0
 
   for (let i = 1; i < prices.length; i++) {
+    // YOUR CODE: the profit if you sold today; keep the best one,
+    // and keep the lowest price seen so far for later sales
+  }
+
+  return maxReturn
+}
+
+console.log(maxProfit([7, 1, 5, 3, 6, 4]))   // 5 (buy@1 sell@6)
+console.log(maxProfit([7, 6, 4, 3, 1]))       // 0 (prices only fall)
+console.log(maxProfit([1, 2]))                 // 1`,
+      solution: `function maxProfit(prices) {
+  if (prices.length < 2) return 0
+  let minPrice  = prices[0]
+  let maxReturn = 0
+
+  for (let i = 1; i < prices.length; i++) {
     // profit if we sold today
     const profit = prices[i] - minPrice
     // update max profit seen
@@ -240,10 +256,7 @@ console.log(maxProfit([7, 1, 5, 3, 6, 4]))   // 5 (buy@1 sell@6)
 console.log(maxProfit([7, 6, 4, 3, 1]))       // 0 (prices only fall)
 console.log(maxProfit([1, 2]))                 // 1`,
       hint: 'The solution is already written — run it and observe the DP pattern: minPrice is the "optimal subproblem" carried forward.',
-      validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim(), 10))
-        return nums.includes(5) && nums.includes(0) && nums.includes(1)
-      },
+      validate: ({ logs }) => logs.map((l) => String(l).trim()).join(",") === "5,0,1",
     },
 
     { type: 'checkpoint', id: 'cp-dp' },
@@ -329,6 +342,33 @@ console.log('DP: solve once, reuse everywhere.')`,
   for (let i = 1; i <= n; i++) {
     const { w, v } = items[i - 1]
     for (let cap = 0; cap <= capacity; cap++) {
+      // YOUR CODE: option 1 skips item i: table[i - 1][cap].
+      // Option 2 takes it, if it fits: table[i - 1][cap - w] + v.
+      // table[i][cap] is the better of the two.
+    }
+  }
+
+  return table[n][capacity]
+}
+
+const items = [
+  { w: 2, v: 3 },
+  { w: 3, v: 4 },
+  { w: 4, v: 5 },
+  { w: 5, v: 6 },
+]
+
+console.log(knapsack(items, 8))    // 10 (items[1] + items[3])
+console.log(knapsack(items, 5))    // 7  (items[0]+items[1])
+console.log(knapsack(items, 10))   // 13`,
+      solution: `function knapsack(items, capacity) {
+  const n = items.length
+  // table[i][w] = max value using first i items with weight limit w
+  const table = Array.from({ length: n + 1 }, () => new Array(capacity + 1).fill(0))
+
+  for (let i = 1; i <= n; i++) {
+    const { w, v } = items[i - 1]
+    for (let cap = 0; cap <= capacity; cap++) {
       // Option 1: don't take item i
       table[i][cap] = table[i - 1][cap]
       // Option 2: take item i (only if it fits)
@@ -353,10 +393,7 @@ console.log(knapsack(items, 8))    // 10 (items[0]+items[1]+? check it)
 console.log(knapsack(items, 5))    // 7  (items[0]+items[1])
 console.log(knapsack(items, 10))   // 13`,
       hint: 'The solution is complete — run it and trace through the table to understand how each item is considered.',
-      validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim(), 10))
-        return nums.includes(10) && nums.includes(7)
-      },
+      validate: ({ logs }) => logs.map((l) => String(l).trim()).join(",") === "10,7,13",
     },
 
     { type: 'checkpoint', id: 'cp-classic' },

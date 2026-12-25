@@ -248,6 +248,38 @@ function build_huffman(pairs) {
   // pairs = [{symbol:'a',weight:5}, ...]
   let nodes = pairs.map(({symbol,weight}) => make_leaf(symbol,weight));
   nodes.sort((a,b) => weight_of(a) - weight_of(b));
+  // YOUR CODE: while more than one node is left, sort by weight,
+  // merge the two lightest with make_code_tree, and put the new
+  // tree back with the rest.
+  return nodes[0];
+}
+
+const tree = build_huffman([
+  {symbol:'a',weight:5},{symbol:'b',weight:3},
+  {symbol:'c',weight:2},{symbol:'d',weight:1},{symbol:'e',weight:1}
+]);
+
+const message = ['a','b','c','d','e'];
+const encoded = message.flatMap(s => encode_symbol(s, tree));
+console.log('total bits: ' + encoded.length);
+console.log('3-bit fixed would need: ' + 3 * message.length + ' bits');
+`,
+      solution: `function make_leaf(s, w) { return { type:'leaf', symbol:s, weight:w }; }
+function is_leaf(n)      { return n.type==='leaf'; }
+function symbols_of(n)   { return n.type==='leaf' ? [n.symbol] : n.symbols; }
+function weight_of(n)    { return n.weight; }
+function make_code_tree(l,r){ return{type:'tree',left:l,right:r,symbols:[...symbols_of(l),...symbols_of(r)],weight:weight_of(l)+weight_of(r)}; }
+function encode_symbol(sym, tree) {
+  if (is_leaf(tree)) return [];
+  if (symbols_of(tree.left).includes(sym)) return [0,...encode_symbol(sym,tree.left)];
+  return [1,...encode_symbol(sym,tree.right)];
+}
+
+// Build tree by merging two lowest-weight nodes at each step
+function build_huffman(pairs) {
+  // pairs = [{symbol:'a',weight:5}, ...]
+  let nodes = pairs.map(({symbol,weight}) => make_leaf(symbol,weight));
+  nodes.sort((a,b) => weight_of(a) - weight_of(b));
   while (nodes.length > 1) {
     nodes.sort((a,b) => weight_of(a) - weight_of(b));
     const [first, second, ...rest] = nodes;
@@ -267,7 +299,7 @@ console.log('total bits: ' + encoded.length);
 console.log('3-bit fixed would need: ' + 3 * message.length + ' bits');
 `,
       hint: 'The tree structure already works. Just run it and observe the compression.',
-      validate: ({ logs }) => logs.some(l => l.includes('total bits:')),
+      validate: ({ logs }) => logs.some((l) => String(l).includes("total bits: 14")),
     },
   ],
 }

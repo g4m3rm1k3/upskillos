@@ -192,38 +192,50 @@ export const lesson = {
       id: 'challenge-1',
       text: 'Implement initDomains: given a 9×9 board (0=empty), return an object mapping "r,c" keys to Sets of valid digits for each empty cell. Print the domain of cell "0,2" for the example board.',
       expectedOutput: null,
-      startCode:
-        'function initDomains(board) {\n' +
-        '  const domains = {};\n' +
-        '  for (let r = 0; r < 9; r++) {\n' +
-        '    for (let c = 0; c < 9; c++) {\n' +
-        '      if (board[r][c] !== 0) continue;\n' +
-        '      const forbidden = new Set();\n' +
-        '      // TODO: add values from row, column, and 3x3 box to forbidden\n' +
-        '      domains[r + "," + c] = new Set([1,2,3,4,5,6,7,8,9].filter(v => !forbidden.has(v)));\n' +
-        '    }\n' +
-        '  }\n' +
-        '  return domains;\n' +
-        '}\n' +
-        '\n' +
-        'const board = [\n' +
-        '  [5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],\n' +
-        '  [8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],\n' +
-        '  [0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]\n' +
-        '];\n' +
-        'const domains = initDomains(board);\n' +
-        'console.log(JSON.stringify([...domains["0,2"]].sort((a,b)=>a-b)));',
+      startCode: `function initDomains(board) {
+  const domains = {};
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (board[r][c] !== 0) continue;
+      const forbidden = new Set();
+      // TODO: add values from row, column, and 3x3 box to forbidden
+      domains[r + "," + c] = new Set([1,2,3,4,5,6,7,8,9].filter(v => !forbidden.has(v)));
+    }
+  }
+  return domains;
+}
+
+const board = [
+  [5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],
+  [8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],
+  [0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]
+];
+const domains = initDomains(board);
+console.log(JSON.stringify([...domains["0,2"]].sort((a,b)=>a-b)));`,
+      solution: `function initDomains(board) {
+  const domains = {};
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (board[r][c] !== 0) continue;
+      const forbidden = new Set();
+      for (let i = 0; i < 9; i++) { forbidden.add(board[r][i]); forbidden.add(board[i][c]); }
+      const br = r - r % 3, bc = c - c % 3;
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) forbidden.add(board[br + i][bc + j]);
+      domains[r + "," + c] = new Set([1,2,3,4,5,6,7,8,9].filter(v => !forbidden.has(v)));
+    }
+  }
+  return domains;
+}
+
+const board = [
+  [5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],
+  [8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],
+  [0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]
+];
+const domains = initDomains(board);
+console.log(JSON.stringify([...domains["0,2"]].sort((a,b)=>a-b)));`,
       hint: 'For row r: for k in 0..8, add board[r][k] if nonzero. For col c: add board[k][c] if nonzero. For the box: br=floor(r/3)*3, bc=floor(c/3)*3, add board[br+i][bc+j] for i,j in 0..2.',
-      validate: ({ logs }) => {
-        try {
-          const line = logs.find(l => {
-            try { const a = JSON.parse(String(l).trim()); return Array.isArray(a); } catch { return false; }
-          });
-          if (!line) return false;
-          const arr = JSON.parse(String(line).trim());
-          return arr.includes(1) && arr.includes(2) && arr.includes(4) && arr.includes(6);
-        } catch { return false; }
-      },
+      validate: ({ logs }) => logs.some((l) => String(l).trim() === "[1,2,4]"),
     },
     { type: 'checkpoint', id: 'cp-domains' },
     {

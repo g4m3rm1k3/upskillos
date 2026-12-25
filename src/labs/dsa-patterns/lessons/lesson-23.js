@@ -491,8 +491,32 @@ const graph = {
 }
 
 const finder = new RouteFinder(graph)
-finder.addStrategy('toll',   { edgeCost: e => e.toll,            priority: (n,c) => c })
+// YOUR CODE: add a 'toll' strategy whose edge cost is edge.toll
 finder.addStrategy('scenic', { edgeCost: e => /* YOUR CODE: low toll + long km is good */0, priority: (n,c) => c })
+
+;['distance','time','toll','scenic'].forEach(strategy => {
+  const r = finder.find('A', 'D', strategy)
+  console.log(strategy + ':', r.path.join('→'), 'cost:', Math.round(r.cost * 100) / 100)
+})`,
+      solution: `function createPQ(){const i=[];return{enqueue(n,c){i.push({node:n,cost:c});i.sort((a,b)=>a.cost-b.cost)},dequeue(){return i.shift()},isEmpty(){return!i.length}}}
+function dijkstraStrategy(graph,src,tgt,st){const dist={},prev={},vis=new Set();for(const n of Object.keys(graph)){dist[n]=Infinity;prev[n]=null}dist[src]=0;const pq=createPQ();pq.enqueue(src,0);while(!pq.isEmpty()){const{node,cost}=pq.dequeue();if(vis.has(node))continue;vis.add(node);if(node===tgt)break;for(const e of(graph[node]||[])){if(vis.has(e.node))continue;const ec=st.edgeCost(e);const c=dist[node]+ec;if(c<dist[e.node]){dist[e.node]=c;prev[e.node]=node;pq.enqueue(e.node,c)}}}if(dist[tgt]===Infinity)return null;const path=[];let cur=tgt;while(cur){path.unshift(cur);cur=prev[cur]}return{path,cost:dist[tgt]}}
+
+class RouteFinder {
+  constructor(graph){this._graph=graph;this._strategies={distance:{edgeCost:e=>e.km,priority:(n,c)=>c},time:{edgeCost:e=>e.minutes,priority:(n,c)=>c}}}
+  addStrategy(name, strategy){this._strategies[name]=strategy}
+  find(from,to,name='distance'){const s=this._strategies[name];return dijkstraStrategy(this._graph,from,to,s)}
+}
+
+const graph = {
+  A:[{node:'B',km:100,minutes:60,toll:5},{node:'C',km:200,minutes:90,toll:1}],
+  B:[{node:'D',km:50, minutes:30,toll:10}],
+  C:[{node:'D',km:80, minutes:50,toll:2}],
+  D:[],
+}
+
+const finder = new RouteFinder(graph)
+finder.addStrategy('toll',   { edgeCost: e => e.toll,            priority: (n,c) => c })
+finder.addStrategy('scenic', { edgeCost: e => e.toll * -1 + e.km * 0.001, priority: (n,c) => c })
 
 ;['distance','time','toll','scenic'].forEach(strategy => {
   const r = finder.find('A', 'D', strategy)
@@ -500,8 +524,8 @@ finder.addStrategy('scenic', { edgeCost: e => /* YOUR CODE: low toll + long km i
 })`,
       hint: 'scenic edgeCost: e.toll * -1 + e.km * 0.001. This makes low-toll, long-distance roads preferred (more negative = better). But note: Dijkstra requires non-negative weights — for scenic to work correctly, shift values so all are positive, e.g. (10 - e.toll) + e.km * 0.001.',
       validate: ({ logs }) => {
-        const flat = logs.join('\n')
-        return flat.includes('distance') && flat.includes('toll') && flat.includes('scenic')
+        const line = (name) => logs.find((l) => String(l).startsWith(name + ":")) ?? "";
+        return line("toll") === "toll: A→C→D cost: 3" && /cost: -?\d/.test(line("scenic")) && !/cost: 0$/.test(line("scenic"));
       },
     },
 

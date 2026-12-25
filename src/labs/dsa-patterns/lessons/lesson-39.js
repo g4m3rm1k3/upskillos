@@ -287,10 +287,44 @@ const unsatisfiable = [[1],[-1]]
 console.log('satisfiable result:', bruteForceSAT(satisfiable, 3))
 console.log('unsatisfiable result:', bruteForceSAT(unsatisfiable, 1))
 `,
+      solution: `function verifySAT(clauses, assignment) {
+  return clauses.every(clause =>
+    clause.some(literal => {
+      const v = Math.abs(literal)
+      return literal > 0 ? assignment[v] : !assignment[v]
+    })
+  )
+}
+
+function bruteForceSAT(clauses, numVars) {
+  // Try all 2^numVars bit masks
+  for (let mask = 0; mask < (1 << numVars); mask++) {
+    const assignment = {}
+    for (let i = 1; i <= numVars; i++) {
+      assignment[i] = Boolean(mask & (1 << (i - 1)))
+    }
+    if (verifySAT(clauses, assignment)) return assignment
+  }
+  return null
+}
+
+const satisfiable   = [[1,2],[-1,3],[-2,-3]]
+const unsatisfiable = [[1],[-1]]
+
+console.log('satisfiable result:', bruteForceSAT(satisfiable, 3))
+console.log('unsatisfiable result:', bruteForceSAT(unsatisfiable, 1))
+`,
       hint: 'assignment[i] = Boolean(mask & (1 << (i-1)))',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('null') && !flat.startsWith('null')
+      validate: ({ code }) => {
+        try {
+          const check = new Function('console', code + `
+const clauses = [[1,2],[-1,3],[-2,-3]]
+const found = bruteForceSAT(clauses, 3)
+return found !== null && verifySAT(clauses, found) && bruteForceSAT([[1],[-1]], 1) === null`)
+          return check({ log() {} }) === true
+        } catch {
+          return false
+        }
       },
     },
 

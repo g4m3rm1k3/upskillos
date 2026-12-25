@@ -342,6 +342,42 @@ bfs.run()`,
     for (let i = 0; i < size; i++) {
       const v = queue.shift()
       nodes.push(v)
+      // YOUR CODE: tell the observer this node was discovered
+      for (const n of (graph[v] || [])) {
+        if (!visited.has(n)) { visited.add(n); queue.push(n) }
+      }
+    }
+    // YOUR CODE: tell the observer this level is complete
+    levelNum++
+  }
+  // YOUR CODE: tell the observer the search is done
+}
+
+const graph = {
+  A:['B','C'], B:['A','D','E'], C:['A','F'], D:['B'], E:['B'], F:['C']
+}
+
+const levels = []
+let totalVisited = 0
+
+bfsWithObserver(graph, 'A', (event, data) => {
+  if (event === 'level') levels.push(data.nodes)
+  if (event === 'done')  totalVisited = data.visited
+})
+
+console.log('levels:', JSON.stringify(levels))
+console.log('total visited:', totalVisited)`,
+      solution: `function bfsWithObserver(graph, start, observer) {
+  const visited = new Set([start])
+  const queue   = [start]
+  let   levelNum = 0
+
+  while (queue.length > 0) {
+    const size = queue.length
+    const nodes = []
+    for (let i = 0; i < size; i++) {
+      const v = queue.shift()
+      nodes.push(v)
       observer('discover', { node: v, level: levelNum })
       for (const n of (graph[v] || [])) {
         if (!visited.has(n)) { visited.add(n); queue.push(n) }
@@ -369,8 +405,8 @@ console.log('levels:', JSON.stringify(levels))
 console.log('total visited:', totalVisited)`,
       hint: 'The code is mostly done — just run it as-is and verify levels logs all nodes grouped by distance. The observer pattern is already shown: a callback receives (event, data) and branches on event name.',
       validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('6') && flat.includes('A') && flat.includes('level')
+        const flat = logs.join(" ");
+        return flat.includes('levels: [["A"],["B","C"],["D","E","F"]]') && flat.includes("total visited: 6");
       },
     },
 

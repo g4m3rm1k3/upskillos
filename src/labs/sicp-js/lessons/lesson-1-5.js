@@ -214,12 +214,28 @@ function power(b, n) {
 console.log(power(2, 64));   // 18446744073709551616
 console.log('calls: ' + calls); // should be ≤ 20
 `,
+      solution: `function square(x) { return x * x; }
+
+let calls = 0;
+
+function power(b, n) {
+  calls++;
+  if (n === 0) return 1;
+  if (n % 2 === 0) return square(power(b, n / 2));
+  return b * power(b, n - 1);
+}
+
+console.log(power(2, 64));   // 18446744073709551616
+console.log('calls: ' + calls); // should be ≤ 20
+`,
       hint: 'function power(b, n) {\n  calls++;\n  if (n === 0) return 1;\n  if (n % 2 === 0) return square(power(b, n / 2));\n  return b * power(b, n - 1);\n}',
       validate: ({ code }) => {
         try {
-          const fn = new Function(`"use strict";\n${code}\nreturn calls <= 20 && typeof power === 'function'`)
-          return fn() === true
-        } catch { return false }
+          const fn = new Function('console', `"use strict";\n${code}\nconst fewCalls = calls <= 20;\nreturn fewCalls && power(3, 5) === 243 && power(2, 0) === 1`);
+          return fn({ log() {} }) === true;
+        } catch {
+          return false;
+        }
       },
     },
     { type: 'checkpoint', id: 'cp-fast-expt' },

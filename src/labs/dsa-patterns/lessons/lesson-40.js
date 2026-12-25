@@ -167,11 +167,42 @@ console.log('length is 3:', s3.length === 3)
 const s5 = reservoirSample(stream, 5)
 console.log('length is 5:', s5.length === 5)
 `,
+      solution: `function reservoirSample(stream, k) {
+  const reservoir = stream.slice(0, k)   // fill first k items
+
+  for (let i = k; i < stream.length; i++) {
+    const j = Math.floor(Math.random() * (i + 1))
+    if (j < k) reservoir[j] = stream[i]
+  }
+
+  return reservoir
+}
+
+const stream = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+const s3 = reservoirSample(stream, 3)
+console.log('sample of 3:', s3)
+console.log('length is 3:', s3.length === 3)
+
+const s5 = reservoirSample(stream, 5)
+console.log('length is 5:', s5.length === 5)
+`,
       hint: 'const j=Math.floor(Math.random()*(i+1)); if(j<k) reservoir[j]=stream[i];',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        const trueCount = (flat.match(/true/g) || []).length
-        return trueCount >= 2
+      validate: ({ code }) => {
+        // Over many runs a fair sample must sometimes take items from past the first k.
+        try {
+          const check = new Function('console', code + `
+let late = false
+for (let run = 0; run < 200; run++) {
+  const s = reservoirSample(stream, 3)
+  if (s.length !== 3 || new Set(s).size !== 3 || !s.every(x => stream.includes(x))) return false
+  if (s.some(x => x > 30)) late = true
+}
+return late`)
+          return check({ log() {} }) === true
+        } catch {
+          return false
+        }
       },
     },
 

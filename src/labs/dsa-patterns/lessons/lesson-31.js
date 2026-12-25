@@ -209,43 +209,70 @@ export const lesson = {
       id: 'challenge-2',
       text: 'Show that greedy coin change gives 3 coins for [1,3,4] amount=6, while DP gives 2 coins. Print both results.',
       expectedOutput: null,
-      startCode:
-        'class GreedyCoinStrategy {\n' +
-        '  solve({ coins, amount }) {\n' +
-        '    const sorted = [...coins].sort((a, b) => b - a);\n' +
-        '    let count = 0, rem = amount;\n' +
-        '    for (const coin of sorted) { while (rem >= coin) { rem -= coin; count++; } }\n' +
-        '    return rem === 0 ? count : -1;\n' +
-        '  }\n' +
-        '}\n' +
-        'class DPCoinStrategy {\n' +
-        '  solve({ coins, amount }) {\n' +
-        '    const dp = new Array(amount + 1).fill(Infinity);\n' +
-        '    dp[0] = 0;\n' +
-        '    for (let a = 1; a <= amount; a++) {\n' +
-        '      for (const coin of coins) {\n' +
-        '        if (coin <= a) dp[a] = Math.min(dp[a], dp[a - coin] + 1);\n' +
-        '      }\n' +
-        '    }\n' +
-        '    return dp[amount] === Infinity ? -1 : dp[amount];\n' +
-        '  }\n' +
-        '}\n' +
-        'class Solver {\n' +
-        '  constructor(strategy) { this.strategy = strategy; }\n' +
-        '  setStrategy(s) { this.strategy = s; }\n' +
-        '  solve(input) { return this.strategy.solve(input); }\n' +
-        '}\n' +
-        '\n' +
-        'const solver = new Solver(new GreedyCoinStrategy());\n' +
-        'const input = { coins: [1,3,4], amount: 6 };\n' +
-        'console.log(solver.solve(input));\n' +
-        'solver.setStrategy(new DPCoinStrategy());\n' +
-        'console.log(solver.solve(input));',
+      startCode: `class GreedyCoinStrategy {
+  solve({ coins, amount }) {
+    const sorted = [...coins].sort((a, b) => b - a);
+    let count = 0, rem = amount;
+    // YOUR CODE: take the largest coin that still fits, again and again
+    return rem === 0 ? count : -1;
+  }
+}
+class DPCoinStrategy {
+  solve({ coins, amount }) {
+    const dp = new Array(amount + 1).fill(Infinity);
+    dp[0] = 0;
+    for (let a = 1; a <= amount; a++) {
+      for (const coin of coins) {
+        // YOUR CODE: using this coin last costs dp[a - coin] + 1
+      }
+    }
+    return dp[amount] === Infinity ? -1 : dp[amount];
+  }
+}
+class Solver {
+  constructor(strategy) { this.strategy = strategy; }
+  setStrategy(s) { this.strategy = s; }
+  solve(input) { return this.strategy.solve(input); }
+}
+
+const solver = new Solver(new GreedyCoinStrategy());
+const input = { coins: [1,3,4], amount: 6 };
+console.log(solver.solve(input));
+solver.setStrategy(new DPCoinStrategy());
+console.log(solver.solve(input));`,
+      solution: `class GreedyCoinStrategy {
+  solve({ coins, amount }) {
+    const sorted = [...coins].sort((a, b) => b - a);
+    let count = 0, rem = amount;
+    for (const coin of sorted) { while (rem >= coin) { rem -= coin; count++; } }
+    return rem === 0 ? count : -1;
+  }
+}
+class DPCoinStrategy {
+  solve({ coins, amount }) {
+    const dp = new Array(amount + 1).fill(Infinity);
+    dp[0] = 0;
+    for (let a = 1; a <= amount; a++) {
+      for (const coin of coins) {
+        if (coin <= a) dp[a] = Math.min(dp[a], dp[a - coin] + 1);
+      }
+    }
+    return dp[amount] === Infinity ? -1 : dp[amount];
+  }
+}
+class Solver {
+  constructor(strategy) { this.strategy = strategy; }
+  setStrategy(s) { this.strategy = s; }
+  solve(input) { return this.strategy.solve(input); }
+}
+
+const solver = new Solver(new GreedyCoinStrategy());
+const input = { coins: [1,3,4], amount: 6 };
+console.log(solver.solve(input));
+solver.setStrategy(new DPCoinStrategy());
+console.log(solver.solve(input));`,
       hint: 'The code is complete. Run it and verify: greedy returns 3, DP returns 2.',
-      validate: ({ logs }) => {
-        const strs = logs.map(l => String(l).trim());
-        return strs.includes('3') && strs.includes('2');
-      },
+      validate: ({ logs }) => logs.map((l) => String(l).trim()).join(",") === "3,2",
     },
     { type: 'checkpoint', id: 'cp-activity' },
     {

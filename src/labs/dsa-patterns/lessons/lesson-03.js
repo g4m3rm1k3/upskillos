@@ -290,10 +290,40 @@ console.log(bubble.sort(input).join(','))   // 1,1,3,4,5,9
 
 const native = new Sorter(nativeSort)
 console.log(native.sort(input).join(','))   // 1,1,3,4,5,9`,
+      solution: `const bubbleSort = {
+  sort(arr) {
+    const a = [...arr]   // copy so we do not mutate the original
+    for (let i = 0; i < a.length; i++)
+      for (let j = 0; j < a.length - 1 - i; j++)
+        if (a[j] > a[j + 1]) [a[j], a[j + 1]] = [a[j + 1], a[j]]
+    return a
+  }
+}
+
+const nativeSort = {
+  sort(arr) {
+    return [...arr].sort((x, y) => x - y)  // copy then sort
+  }
+}
+
+class Sorter {
+  constructor(strategy) {
+    this.strategy = strategy
+  }
+  sort(arr) {
+    return this.strategy.sort(arr)
+  }
+}
+
+const input = [3, 1, 4, 1, 5, 9]
+
+const bubble = new Sorter(bubbleSort)
+console.log(bubble.sort(input).join(','))   // 1,1,3,4,5,9
+
+const native = new Sorter(nativeSort)
+console.log(native.sort(input).join(','))   // 1,1,3,4,5,9`,
       hint: 'Bubble sort outer loop: for i 0 to n-1; inner loop: for j 0 to n-i-2; if a[j] > a[j+1] swap them. Sorter.sort: return this.strategy.sort(arr).',
-      validate: ({ logs }) => {
-        return logs.every(l => String(l).trim() === '1,1,3,4,5,9')
-      },
+      validate: ({ logs }) => logs.length === 2 && logs.every((l) => String(l).trim() === "1,1,3,4,5,9"),
     },
 
     { type: 'checkpoint', id: 'cp-strategy' },

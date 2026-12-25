@@ -267,36 +267,64 @@ export const lesson = {
       id: 'challenge-3',
       text: 'Using the Strategy pattern, create a Knapsack that solves with 0/1 and then unbounded strategies. Print both results.',
       expectedOutput: null,
-      startCode:
-        'class ZeroOneStrategy {\n' +
-        '  solve(capacity, items) {\n' +
-        '    const dp = new Array(capacity + 1).fill(0);\n' +
-        '    for (const { w, v } of items) {\n' +
-        '      for (let cap = capacity; cap >= w; cap--) dp[cap] = Math.max(dp[cap], dp[cap - w] + v);\n' +
-        '    }\n' +
-        '    return dp[capacity];\n' +
-        '  }\n' +
-        '}\n' +
-        'class UnboundedStrategy {\n' +
-        '  solve(capacity, items) {\n' +
-        '    const dp = new Array(capacity + 1).fill(0);\n' +
-        '    for (const { w, v } of items) {\n' +
-        '      for (let cap = w; cap <= capacity; cap++) dp[cap] = Math.max(dp[cap], dp[cap - w] + v);\n' +
-        '    }\n' +
-        '    return dp[capacity];\n' +
-        '  }\n' +
-        '}\n' +
-        'class Knapsack {\n' +
-        '  constructor(strategy) { this.strategy = strategy; }\n' +
-        '  setStrategy(s) { this.strategy = s; }\n' +
-        '  solve(capacity, items) { return this.strategy.solve(capacity, items); }\n' +
-        '}\n' +
-        '\n' +
-        'const items = [{w:2,v:6},{w:2,v:10},{w:3,v:12}];\n' +
-        'const k = new Knapsack(new ZeroOneStrategy());\n' +
-        'console.log(k.solve(6, items));\n' +
-        'k.setStrategy(new UnboundedStrategy());\n' +
-        'console.log(k.solve(6, items));',
+      startCode: `class ZeroOneStrategy {
+  solve(capacity, items) {
+    const dp = new Array(capacity + 1).fill(0);
+    for (const { w, v } of items) {
+      // YOUR CODE: each item at most once, so go from capacity down to w
+    }
+    return dp[capacity];
+  }
+}
+class UnboundedStrategy {
+  solve(capacity, items) {
+    const dp = new Array(capacity + 1).fill(0);
+    for (const { w, v } of items) {
+      // YOUR CODE: items can repeat, so go from w up to capacity
+    }
+    return dp[capacity];
+  }
+}
+class Knapsack {
+  constructor(strategy) { this.strategy = strategy; }
+  setStrategy(s) { this.strategy = s; }
+  solve(capacity, items) { return this.strategy.solve(capacity, items); }
+}
+
+const items = [{w:2,v:6},{w:2,v:10},{w:3,v:12}];
+const k = new Knapsack(new ZeroOneStrategy());
+console.log(k.solve(6, items));
+k.setStrategy(new UnboundedStrategy());
+console.log(k.solve(6, items));`,
+      solution: `class ZeroOneStrategy {
+  solve(capacity, items) {
+    const dp = new Array(capacity + 1).fill(0);
+    for (const { w, v } of items) {
+      for (let cap = capacity; cap >= w; cap--) dp[cap] = Math.max(dp[cap], dp[cap - w] + v);
+    }
+    return dp[capacity];
+  }
+}
+class UnboundedStrategy {
+  solve(capacity, items) {
+    const dp = new Array(capacity + 1).fill(0);
+    for (const { w, v } of items) {
+      for (let cap = w; cap <= capacity; cap++) dp[cap] = Math.max(dp[cap], dp[cap - w] + v);
+    }
+    return dp[capacity];
+  }
+}
+class Knapsack {
+  constructor(strategy) { this.strategy = strategy; }
+  setStrategy(s) { this.strategy = s; }
+  solve(capacity, items) { return this.strategy.solve(capacity, items); }
+}
+
+const items = [{w:2,v:6},{w:2,v:10},{w:3,v:12}];
+const k = new Knapsack(new ZeroOneStrategy());
+console.log(k.solve(6, items));
+k.setStrategy(new UnboundedStrategy());
+console.log(k.solve(6, items));`,
       hint: 'The code is nearly complete. Just call k.solve twice and verify the output is 22 then 30.',
       validate: ({ logs }) => {
         const strs = logs.map(l => String(l).trim());

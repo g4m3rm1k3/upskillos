@@ -175,6 +175,23 @@ console.log(acc('deposit')(20));`,
 // make_adder_factory()(5)(3) should be 8
 
 function make_adder_factory() {
+  // YOUR CODE: return a function of n, which returns a function
+  // of x that adds n to x
+}
+
+const make_adder = make_adder_factory();
+const add5 = make_adder(5);
+const add12 = make_adder(12);
+
+console.log(add5(3));    // 8
+console.log(add12(3));   // 15
+console.log(add5(-2));   // 3
+`,
+      solution: `// make_adder_factory returns a function (call it make_adder)
+// make_adder(n) returns a function that adds n
+// make_adder_factory()(5)(3) should be 8
+
+function make_adder_factory() {
   return function(n) {
     return function(x) {
       return n + x;  // n from middle frame, x from inner frame
@@ -191,7 +208,7 @@ console.log(add12(3));   // 15
 console.log(add5(-2));   // 3
 `,
       hint: 'The structure is already correct — just trace the environment chain: inner frame {x:3} → middle frame {n:5} → outer frame {} → global.',
-      validate: ({ logs }) => logs.some(l => l.includes('8')) && logs.some(l => l.includes('15')),
+      validate: ({ logs }) => logs.map((l) => String(l).trim()).join(",") === "8,15,3",
     },
   ],
 }

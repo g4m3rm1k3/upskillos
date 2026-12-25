@@ -405,8 +405,41 @@ g.addEdge('a','b'); g.addEdge('a','c'); g.addEdge('b','d')
 exploreGraph(g, 'a', dfsStrategy)
 exploreGraph(g, 'a', bfsStrategy)
 // exploreGraph(g, 'a', randomStrategy)`,
+      solution: `function createGraph() {
+  const adj = new Map()
+  return {
+    addVertex(v)    { if(!adj.has(v)) adj.set(v, []) },
+    addEdge(v1, v2) { adj.get(v1).push(v2); adj.get(v2).push(v1) },
+    getNeighbours(v){ return adj.get(v) ?? [] },
+  }
+}
+const dfsStrategy = {
+  name: 'DFS',
+  traverse(g, s) { const vi=new Set(),o=[]; function go(v){vi.add(v);o.push(v);for(const n of g.getNeighbours(v))if(!vi.has(n))go(n)} go(s); return o },
+}
+const bfsStrategy = {
+  name: 'BFS',
+  traverse(g, s) { const vi=new Set([s]),q=[s],o=[]; while(q.length){const v=q.shift();o.push(v);for(const n of g.getNeighbours(v))if(!vi.has(n)){vi.add(n);q.push(n)}} return o },
+}
+
+const randomStrategy = {
+  name: 'random',
+  traverse(g, s) { return (Math.random() < 0.5 ? dfsStrategy : bfsStrategy).traverse(g, s) },
+}
+
+function exploreGraph(g, start, strategy) {
+  console.log(strategy.name + ':', strategy.traverse(g, start).join(' → '))
+}
+
+const g = createGraph()
+;['a','b','c','d'].forEach(v => g.addVertex(v))
+g.addEdge('a','b'); g.addEdge('a','c'); g.addEdge('b','d')
+
+exploreGraph(g, 'a', dfsStrategy)
+exploreGraph(g, 'a', bfsStrategy)
+exploreGraph(g, 'a', randomStrategy)`,
       hint: 'randomStrategy = { name: "Random", traverse(g, s) { const s2 = Math.random() < 0.5 ? dfsStrategy : bfsStrategy; return s2.traverse(g, s) } }',
-      validate: ({ logs }) => logs.length >= 2 && logs.some(l => String(l).includes('→')),
+      validate: ({ logs }) => logs.filter((l) => String(l).includes("→")).length >= 3,
     },
 
     { type: 'checkpoint', id: 'cp-strategy' },

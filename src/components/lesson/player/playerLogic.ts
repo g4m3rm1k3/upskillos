@@ -1,4 +1,8 @@
 // What the narrated lesson player does with a lesson's steps: no React and no drawing here.
+import { addLoopGuards, makeLoopGuard } from '../../notebooks/cellCode.js'
+
+/** How long one loop may hold the page before it is stopped. */
+const LOOP_LIMIT_MS = 3000
 
 export type Language = 'javascript' | 'html' | 'react' | 'web'
 /** The learner's code by tab. A lesson in one language keeps it all in `main`; a web lesson has three tabs. */
@@ -10,6 +14,8 @@ export interface Segment {
   text?: string
   code?: string | null
   startCode?: string
+  /** A right answer, kept so a test can prove the check accepts it (challengeChecks.test.ts). Not shown. */
+  solution?: string
   files?: Files
   startFiles?: Files
   defaultTab?: string
@@ -88,7 +94,8 @@ export function runJavaScript(code: string): RunResult {
     warn: (...args: unknown[]) => { logs.push('[warn] ' + args.join(' ')) },
   }
   try {
-    const result = new Function('console', `"use strict";\n${addImplicitReturn(code)}`)(fakeConsole)
+    // Every loop calls __loopGuard, so one that never ends stops with a message instead of freezing the page.
+    const result = new Function('console', '__loopGuard', `"use strict";\n${addLoopGuards(addImplicitReturn(code))}`)(fakeConsole, makeLoopGuard(LOOP_LIMIT_MS))
     if (result !== undefined) logs.push(String(result))
     return { logs, result, error: null }
   } catch (error) {
@@ -138,7 +145,7 @@ export function checkChallenge(segment: Segment, files: Files, run: RunResult): 
   const detail = segment.tests.map(({ call, expected }) => {
     const wanted = `(expected ${JSON.stringify(expected)})`
     try {
-      const got = new Function('console', `"use strict";\n${code}\nreturn (${call})`)(silent)
+      const got = new Function('console', '__loopGuard', `"use strict";\n${addLoopGuards(code)}\nreturn (${call})`)(silent, makeLoopGuard(LOOP_LIMIT_MS))
       return `${call} → ${JSON.stringify(got)} ${wanted} ${got === expected ? '✓' : '✗'}`
     } catch (error) {
       return `${call} → error: ${(error as Error).message} ${wanted} ✗`

@@ -29,12 +29,25 @@ export function prepareCellCode(code) {
     const message = error.message.replace(/\s*\(\d+:\d+\)$/, '')
     return `console.error(${JSON.stringify(`Syntax error on line ${error.loc.line}: ${message}`)})`
   }
+  return withGuards(code, program)
+}
+
+function withGuards(code, program) {
   return loopBodies(program)
     .flatMap((body) => body.type === 'BlockStatement'
       ? [[body.start + 1, '__loopGuard();']]
       : [[body.start, '{__loopGuard();'], [body.end, '}']])
     .sort(([a], [b]) => b - a)
     .reduce((out, [at, text]) => out.slice(0, at) + text + out.slice(at), code)
+}
+
+/** As prepareCellCode, but code that doesn't parse comes back unchanged, so running it reports its own syntax error. */
+export function addLoopGuards(code) {
+  try {
+    return withGuards(code, parse(code, { ecmaVersion: 'latest', allowReturnOutsideFunction: true }))
+  } catch {
+    return code
+  }
 }
 
 /** Makes `__loopGuard`. It throws once a loop has held the thread for `limitMs` without a pause. */

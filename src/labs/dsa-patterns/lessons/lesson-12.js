@@ -245,6 +245,25 @@ console.log('final capacity:', ht.capacity)`,
 }
 
 function analyseTable(entries) {
+  // Build a CHT with capacity 8 and set every [key, value].
+  // loadFactor is size / capacity; maxChainLength is the
+  // length of the longest bucket in ht.b.
+  // Return { size, loadFactor, maxChainLength }.
+}
+
+const entries = [['a',1],['b',2],['c',3],['d',4],['e',5],['f',6],['g',7],['h',8],['i',9],['j',10],['k',11],['l',12]]
+const result = analyseTable(entries)
+console.log(result.size)           // 12
+console.log(result.loadFactor)     // 1.5
+console.log(result.maxChainLength) // > 1`,
+      solution: `class CHT {
+  constructor(cap = 8) { this.cap = cap; this.b = Array.from({length:cap},()=>[]); this.size=0 }
+  _h(k) { let h=0; for(const c of k) h=(h*31+c.charCodeAt(0))%this.cap; return h }
+  set(k,v) { const b=this.b[this._h(k)]; const e=b.find(([ek])=>ek===k); if(e){e[1]=v}else{b.push([k,v]);this.size++} }
+  get(k) { const e=this.b[this._h(k)].find(([ek])=>ek===k); return e?.[1] }
+}
+
+function analyseTable(entries) {
   const ht = new CHT(8)
   for (const [k, v] of entries) ht.set(k, v)
   const loadFactor = ht.size / ht.cap

@@ -97,8 +97,18 @@ console.log((3 * (2 + 4)) * (7 - (1 + 2)));  // verify your prediction
 
 // Write an expression that equals 100:
 `,
+      solution: `// Trace the tree:
+// innermost: 2+4 = ?, 1+2 = ?
+// next level: 3*? = ?, 7-? = ?
+// outermost: ? * ? = ?
+
+console.log((3 * (2 + 4)) * (7 - (1 + 2)));  // verify your prediction
+
+// Write an expression that equals 100:
+console.log((2 + 3) * (4 * 5));
+`,
       hint: '2+4=6, so 3×6=18.  1+2=3, so 7-3=4.  18×4=72.\nFor 100: try (5*4)*5  or  (10*10)  or  (25*4) — many right answers.',
-      validate: ({ logs }) => logs.some(l => l.includes('72')),
+      validate: ({ logs }) => logs.some((l) => String(l).includes("72")) && logs.some((l) => String(l).trim() === "100"),
     },
     { type: 'checkpoint', id: 'cp-expressions' },
 
@@ -360,8 +370,25 @@ function f(x)                 { return sum_of_squares(x + 1, x * 2); }
 
 console.log(f(5));   // verify your prediction
 `,
+      solution: `function square(n)            { return n * n; }
+function sum_of_squares(a, b) { return square(a) + square(b); }
+function f(x)                 { return sum_of_squares(x + 1, x * 2); }
+
+// Complete the trace:
+// f(5)
+// → sum_of_squares(5+1, 5*2)
+// → sum_of_squares(6, 10)
+// → square(6) + square(10)
+// → (6*6) + (10*10)
+// → 36 + 100
+// → 136
+
+// Operations: 5+1, 5*2, 6*6, 10*10, 36+100 = 5 arithmetic ops
+
+console.log(f(5));   // verify your prediction
+`,
       hint: 'f(5) = sum_of_squares(6, 10) = square(6) + square(10) = 36 + 100 = 136.',
-      validate: ({ logs }) => logs.some(l => l.includes('136')),
+      validate: ({ logs, code }) => logs.some((l) => String(l).includes("136")) && /→\s*136/.test(code) && !code.includes("???"),
     },
     { type: 'checkpoint', id: 'cp-substitution' },
   ],

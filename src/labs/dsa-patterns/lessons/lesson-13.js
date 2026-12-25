@@ -128,6 +128,27 @@ console.log(cachedGetUser(1))   // hit — from cache
     const key = JSON.stringify(args)
     if (cache.has(key)) return cache.get(key)
     const result = fn(...args)
+    // YOUR CODE: if the cache already holds maxSize results,
+    // delete the oldest (the first key cache.keys() gives)
+    cache.set(key, result)
+    return result
+  }
+}
+
+const double = memoizeMax(n => n * 2, 3)
+double(1); double(2); double(3)
+double(4)   // evicts oldest
+
+// Access the cache size via closure — test the return values instead
+console.log(double(1))   // recomputed (was evicted)
+console.log(double(2))   // still cached
+console.log(double(3))   // still cached`,
+      solution: `function memoizeMax(fn, maxSize) {
+  const cache = new Map()
+  return function(...args) {
+    const key = JSON.stringify(args)
+    if (cache.has(key)) return cache.get(key)
+    const result = fn(...args)
     if (cache.size >= maxSize) {
       // remove the oldest entry (first key in insertion order)
       const oldest = cache.keys().next().value
@@ -147,9 +168,21 @@ console.log(double(1))   // recomputed (was evicted)
 console.log(double(2))   // still cached
 console.log(double(3))   // still cached`,
       hint: 'The eviction logic is already in the scaffold. Call cache.keys().next().value to get the Map\'s oldest key.',
-      validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim(), 10))
-        return nums.includes(2) && nums.includes(4) && nums.includes(6)
+      validate: ({ code }) => {
+        // Eviction can't be seen in the values (a pure function gives the same answer either way),
+        // so count how often the wrapped function really runs.
+        try {
+          const check = new Function('console', code + `
+let n = 0
+const f = memoizeMax(x => { n++; return x }, 2)
+f(1); f(2); f(3); f(1)
+const evicted = n === 4
+f(3)
+return evicted && n === 4`)
+          return check({ log() {} }) === true
+        } catch {
+          return false
+        }
       },
     },
 
@@ -206,6 +239,31 @@ console.log(memoSquare(6))   // 36 — computed`,
       text: 'Build a CountingProxy that wraps any function and counts how many times it is called and how many of those were cache hits. It has the same calling interface as the wrapped function. After some calls, log proxy.stats which returns { calls: number, hits: number, misses: number }. Test with a function (n) => n * 3. Call it with 1, 1, 2, 2, 3. Expected: calls=5, hits=2, misses=3.',
       expectedOutput: null,
       startCode: `function countingProxy(fn) {
+  const cache = new Map()
+  let calls = 0, hits = 0
+
+  function proxy(...args) {
+    // YOUR CODE: count the call. If these args were seen before,
+    // count a hit and return the cached result; otherwise call
+    // fn, cache its result and return it.
+  }
+
+  proxy.stats = {
+    get calls()  { return calls },
+    get hits()   { return hits },
+    get misses() { return calls - hits },
+  }
+
+  return proxy
+}
+
+const triple = countingProxy(n => n * 3)
+triple(1); triple(1); triple(2); triple(2); triple(3)
+
+console.log(triple.stats.calls)   // 5
+console.log(triple.stats.hits)    // 2
+console.log(triple.stats.misses)  // 3`,
+      solution: `function countingProxy(fn) {
   const cache = new Map()
   let calls = 0, hits = 0
 

@@ -383,6 +383,41 @@ for (const {u,v,weight} of edges) {
   adjList[u].push({node:v,weight}); adjList[v].push({node:u,weight})
 }
 
+// YOUR CODE: run kruskal(vertices, edges) and prim(vertices, adjList),
+// then log "Kruskal total:", "Prim total:" and "Match:" with
+// whether the two totals are equal.`,
+      solution: `class UnionFind{constructor(e){this.parent=Object.fromEntries(e.map(x=>[x,x]));this.rank=Object.fromEntries(e.map(x=>[x,0]))}find(x){if(this.parent[x]!==x)this.parent[x]=this.find(this.parent[x]);return this.parent[x]}union(x,y){const rx=this.find(x),ry=this.find(y);if(rx===ry)return false;if(this.rank[rx]<this.rank[ry])this.parent[rx]=ry;else if(this.rank[rx]>this.rank[ry])this.parent[ry]=rx;else{this.parent[ry]=rx;this.rank[rx]++};return true}}
+function createPQ(){const i=[];return{enqueue(n,c,d){i.push({node:n,cost:c,data:d});i.sort((a,b)=>a.cost-b.cost)},dequeue(){return i.shift()},isEmpty(){return!i.length}}}
+
+function kruskal(vertices, edges) {
+  const sorted = [...edges].sort((a,b) => a.weight - b.weight)
+  const uf = new UnionFind(vertices)
+  const mst = []; let tw = 0
+  for (const e of sorted) { if (uf.union(e.u, e.v)) { mst.push(e); tw += e.weight; if (mst.length === vertices.length-1) break } }
+  return { mst, totalWeight: tw }
+}
+
+function prim(vertices, adjList) {
+  const inMST=new Set(),mst=[],pq=createPQ(); let tw=0
+  const start=vertices[0]; inMST.add(start)
+  for(const{node,weight}of(adjList[start]||[]))pq.enqueue(node,weight,{from:start,to:node,weight})
+  while(!pq.isEmpty()&&inMST.size<vertices.length){const{node,cost,data}=pq.dequeue();if(inMST.has(node))continue;inMST.add(node);mst.push(data);tw+=cost;for(const{node:nb,weight}of(adjList[node]||[]))if(!inMST.has(nb))pq.enqueue(nb,weight,{from:node,to:nb,weight})}
+  return { mst, totalWeight: tw }
+}
+
+const vertices = [0,1,2,3,4,5]
+const edges = [
+  {u:0,v:1,weight:2},{u:0,v:3,weight:6},{u:1,v:2,weight:3},
+  {u:1,v:3,weight:8},{u:1,v:4,weight:5},{u:2,v:4,weight:7},
+  {u:3,v:4,weight:9},{u:3,v:5,weight:4},{u:4,v:5,weight:1},
+]
+
+// Build adjacency list for Prim's
+const adjList = Object.fromEntries(vertices.map(v => [v, []]))
+for (const {u,v,weight} of edges) {
+  adjList[u].push({node:v,weight}); adjList[v].push({node:u,weight})
+}
+
 const rK = kruskal(vertices, edges)
 const rP = prim(vertices, adjList)
 
@@ -391,8 +426,8 @@ console.log("Prim total:", rP.totalWeight)
 console.log("Match:", rK.totalWeight === rP.totalWeight)`,
       hint: 'The code is complete — run it and observe that both algorithms output the same total weight. The MST for this graph has total weight 15.',
       validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('true') && flat.includes('Kruskal') && flat.includes('Prim')
+        const flat = logs.join(" ");
+        return /Kruskal total: 15/.test(flat) && /Prim total: 15/.test(flat) && /Match: true/.test(flat);
       },
     },
 

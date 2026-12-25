@@ -40,6 +40,15 @@ describe('running JavaScript', () => {
     expect(runJavaScript('nope()').error).toMatch(/nope/)
   })
 
+  it('stops a loop that never ends instead of freezing the page', () => {
+    const run = runJavaScript('let i = 0\nwhile (i < 10) {\n  // forgot i++\n}')
+    expect(run.error).toMatch(/loop ran for 3 seconds/)
+  }, 10000)
+
+  it('still reports a syntax error as one', () => {
+    expect(runJavaScript('let = ;').error).toMatch(/Unexpected|token/i)
+  })
+
   it('leaves statements alone, and keeps $& in the code', () => {
     expect(addImplicitReturn('const a = 1')).toBe('const a = 1')
     expect(addImplicitReturn("'$&'")).toBe("return ('$&')")

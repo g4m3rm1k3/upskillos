@@ -227,15 +227,40 @@ const tasks = [
   { name: 'call',    dueDate: 1 },
 ]
 
+const sorted = mergeSort(tasks /* YOUR CODE: , a compare function by dueDate */)
+sorted.forEach(t => console.log(t.name))`,
+      solution: `function mergeSort(arr, compareFn) {
+  if (arr.length <= 1) return arr
+  const mid = Math.floor(arr.length / 2)
+  const left  = mergeSort(arr.slice(0, mid), compareFn)
+  const right = mergeSort(arr.slice(mid),    compareFn)
+  return mergeFn(left, right, compareFn)
+}
+
+function mergeFn(left, right, compareFn) {
+  const result = []
+  let l = 0, r = 0
+  while (l < left.length && r < right.length) {
+    // use compareFn to decide which to take
+    if (compareFn(left[l], right[r]) <= 0) result.push(left[l++])
+    else result.push(right[r++])
+  }
+  while (l < left.length)  result.push(left[l++])
+  while (r < right.length) result.push(right[r++])
+  return result
+}
+
+const tasks = [
+  { name: 'report',  dueDate: 5 },
+  { name: 'meeting', dueDate: 2 },
+  { name: 'email',   dueDate: 8 },
+  { name: 'call',    dueDate: 1 },
+]
+
 const sorted = mergeSort(tasks, (a, b) => a.dueDate - b.dueDate)
 sorted.forEach(t => console.log(t.name))`,
       hint: 'The compareFn is already wired in — just run the code as written.',
-      validate: ({ logs }) => {
-        const names = logs.map(l => String(l).trim())
-        const callIdx  = names.indexOf('call')
-        const emailIdx = names.indexOf('email')
-        return callIdx !== -1 && emailIdx !== -1 && callIdx < emailIdx
-      },
+      validate: ({ logs }) => logs.map((l) => String(l).trim()).join(",") === "call,meeting,report,email",
     },
 
     { type: 'checkpoint', id: 'cp-fast' },
@@ -302,6 +327,27 @@ console.log('by name:', sortByName(people).map(p => p.name))`,
 }
 
 function sortByMultiple(...fields) {
+  // YOUR CODE: return a compare function (a, b) that compares
+  // field by field (strings with localeCompare, numbers by
+  // subtracting); the first difference that isn't 0 decides.
+}
+
+const people = [
+  { name: 'Bob',   age: 30 },
+  { name: 'Alice', age: 25 },
+  { name: 'Alice', age: 30 },
+  { name: 'Bob',   age: 25 },
+]
+
+const sortPeople = createSorter(sortByMultiple('name', 'age'))
+sortPeople(people).forEach(p => console.log(p.name, p.age))`,
+      solution: `function createSorter(compareFn) {
+  function merge(l, r) { const res=[]; let i=0,j=0; while(i<l.length&&j<r.length){ res.push(compareFn(l[i],r[j])<=0?l[i++]:r[j++]) } return [...res,...l.slice(i),...r.slice(j)] }
+  function sort(a) { if(a.length<=1) return a; const m=Math.floor(a.length/2); return merge(sort(a.slice(0,m)),sort(a.slice(m))) }
+  return sort
+}
+
+function sortByMultiple(...fields) {
   return (a, b) => {
     for (const field of fields) {
       const diff = typeof a[field] === 'string'
@@ -323,12 +369,7 @@ const people = [
 const sortPeople = createSorter(sortByMultiple('name', 'age'))
 sortPeople(people).forEach(p => console.log(p.name, p.age))`,
       hint: 'The sortByMultiple and createSorter are already correct — just run the code.',
-      validate: ({ logs }) => {
-        const joined = logs.map(l => String(l).toLowerCase())
-        const a25 = joined.findIndex(l => l.includes('alice') && l.includes('25'))
-        const b30 = joined.findIndex(l => l.includes('bob')   && l.includes('30'))
-        return a25 !== -1 && b30 !== -1 && a25 < b30
-      },
+      validate: ({ logs }) => logs.map((l) => String(l).trim()).join(",") === "Alice 25,Alice 30,Bob 25,Bob 30",
     },
 
     { type: 'checkpoint', id: 'cp-template' },

@@ -186,10 +186,38 @@ const dist = bellmanFord(edges, vertices, 'USD')
 console.log('dist from USD:', dist)
 console.log('USD to GBP:', dist.GBP)
 console.log('USD to AUD:', dist.AUD)`,
+      solution: `function bellmanFord(edges, vertices, source) {
+  const dist = {}
+  for (const v of vertices) dist[v] = Infinity
+  dist[source] = 0
+
+  for (let pass = 0; pass < vertices.length - 1; pass++) {
+    for (const { u, v, weight } of edges) {
+      if (dist[u] + weight < dist[v]) dist[v] = dist[u] + weight
+    }
+  }
+
+  return dist
+}
+
+// Exchange rates as edge weights (negative = profitable conversion)
+const edges = [
+  { u: 'USD', v: 'EUR', weight: -0.1 },
+  { u: 'USD', v: 'JPY', weight: 0.5  },
+  { u: 'EUR', v: 'GBP', weight: -0.2 },
+  { u: 'JPY', v: 'GBP', weight: 1.2  },
+  { u: 'GBP', v: 'AUD', weight: 0.3  },
+]
+const vertices = ['USD', 'EUR', 'JPY', 'GBP', 'AUD']
+
+const dist = bellmanFord(edges, vertices, 'USD')
+console.log('dist from USD:', dist)
+console.log('USD to GBP:', dist.GBP)
+console.log('USD to AUD:', dist.AUD)`,
       hint: 'Inside the pass loop: for (const {u, v, weight} of edges) { if (dist[u] === Infinity) continue; const c = dist[u] + weight; if (c < dist[v]) dist[v] = c; }',
       validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('GBP') && flat.includes('AUD') && flat.includes('USD')
+        const value = (name) => parseFloat(String(logs.find((l) => String(l).startsWith("USD to " + name)) ?? "").split(":")[1]);
+        return Math.abs(value("GBP") + 0.3) < 1e-9 && Math.abs(value("AUD")) < 1e-9;
       },
     },
 
@@ -432,11 +460,58 @@ for (const u of cities) {
   if (ecc < minEcc) { minEcc = ecc; mostCentral = u }
 }
 console.log('most central city:', mostCentral, 'with eccentricity:', minEcc)`,
+      solution: `function floydWarshall(vertices, edges) {
+  const n   = vertices.length
+  const idx = new Map(vertices.map((v, i) => [v, i]))
+
+  // Initialize: 0 on diagonal, Infinity elsewhere, then fill edge weights
+  const dist = Array.from({length:n}, (_, i) =>
+    Array.from({length:n}, (_, j) => i === j ? 0 : Infinity)
+  )
+
+  for (const { u, v, weight } of edges) {
+    dist[idx.get(u)][idx.get(v)] = weight
+  }
+
+  // YOUR CODE HERE: three nested loops to relax via each intermediate k
+  for (let k = 0; k < n; k++) {
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++)
+        if (dist[i][k] + dist[k][j] < dist[i][j]) dist[i][j] = dist[i][k] + dist[k][j]
+  }
+
+  // Return as nested object: result[u][v] = distance
+  const result = {}
+  for (const u of vertices) {
+    result[u] = {}
+    for (const v of vertices) result[u][v] = dist[idx.get(u)][idx.get(v)]
+  }
+  return result
+}
+
+const cities = ['A','B','C','D','E']
+const roads = [
+  {u:'A',v:'B',weight:4},{u:'A',v:'C',weight:1},
+  {u:'B',v:'D',weight:3},{u:'C',v:'B',weight:2},
+  {u:'C',v:'D',weight:8},{u:'D',v:'E',weight:2},
+  {u:'B',v:'E',weight:7},{u:'E',v:'A',weight:3},
+]
+
+const all = floydWarshall(cities, roads)
+
+let diameter = 0
+for (const u of cities) for (const v of cities) if (all[u][v] < Infinity && u!==v) diameter = Math.max(diameter, all[u][v])
+console.log('diameter:', diameter)
+
+let mostCentral = '', minEcc = Infinity
+for (const u of cities) {
+  let ecc = 0
+  for (const v of cities) if (all[u][v] < Infinity && u!==v) ecc = Math.max(ecc, all[u][v])
+  if (ecc < minEcc) { minEcc = ecc; mostCentral = u }
+}
+console.log('most central city:', mostCentral, 'with eccentricity:', minEcc)`,
       hint: 'The three nested loops: for each k, for each i, for each j: if dist[i][k] + dist[k][j] < dist[i][j], set dist[i][j] = dist[i][k] + dist[k][j].',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('diameter') && flat.includes('central')
-      },
+      validate: ({ logs }) => logs.some((l) => String(l).trim() === "diameter: 10") && logs.some((l) => String(l).trim() === "most central city: A with eccentricity: 8"),
     },
 
     { type: 'checkpoint', id: 'cp-floyd' },
