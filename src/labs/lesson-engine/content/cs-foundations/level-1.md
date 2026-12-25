@@ -89,6 +89,20 @@ parseInt('2a', 16)     // 42     — hex string to decimal
 
 **CS lens:** Hexadecimal exists purely as a convenience for humans reading binary. The machine never uses hex — it always uses binary. Hex is a notational shortcut: 0xFF is exactly as meaningful to the CPU as 0b11111111, but much less painful to write. Hex became standard in computing because the first processors (like the Intel 8008) had 8-bit words, and two hex digits per byte was natural. Every modern programming language supports hex literals for this reason.
 
+```check
+What is `0x2F` in binary?
+- [x] `0010 1111` :: Each hex digit is exactly four bits: 2 is 0010 and F is 1111.
+- [ ] `0010 0101` :: That is 0x25; F is 15, which is 1111.
+- [ ] `1111 0010` :: The digits are in the wrong order: 2 is the high nibble.
+```
+
+```check
+What does `0b1100 & 0b1010` give, and `0b1100 | 0b1010`?
+- [ ] `0b1110` and `0b1000` :: Those are swapped: AND keeps only bits set in both.
+- [x] `0b1000` and `0b1110` :: AND keeps bits set in both numbers; OR keeps bits set in either.
+- [ ] `0b0110` and `0b1110` :: `0b0110` is XOR: bits set in exactly one.
+```
+
 ## How integers are stored: two's complement
 
 Signed integers (those that can be negative) use **two's complement** representation. This is the universal standard for integer storage in CPUs.
@@ -130,6 +144,8 @@ Decimal fractions cannot all be represented exactly in binary. This is the sourc
 // 0.1 + 0.2 rounds to a value slightly above 0.3.
 ```
 
+**What this shows:**
+
 ```text
 IEEE 754 double-precision (JavaScript's number type):
   64 bits total:
@@ -157,6 +173,14 @@ For money and exact decimal arithmetic: never use floating-point.
 ## Challenge: bits_and_bytes
 
 Work with binary and hex representations directly.
+
+```hint
+Place values of 0b10110101 from the left: 128, 0, 32, 16, 0, 4, 0, 1.
+---
+For 2 to 4 write the expression itself, such as `0xFF & 0b10110101`; JavaScript works out the value.
+---
+High nibble: `(0b10110101 >> 4) & 0b00001111`. And 0.1 + 0.2 is 0.30000000000000004.
+```
 
 ```challenge
 // Convert and manipulate without using parseInt or toString — use arithmetic or bitwise ops.
@@ -186,4 +210,114 @@ assert and_result === 181
 assert low_nibble === 5
 assert high_nibble === 11
 assert floatEquality === false
+```
+
+```solution
+const binary_to_decimal = 181
+const and_result = 0xFF & 0b10110101
+const low_nibble = 0b10110101 & 0b00001111
+const high_nibble = (0b10110101 >> 4) & 0b00001111
+const floatEquality = false
+```
+
+
+## Challenge: twos_complement
+
+Write the conversion a CPU's adder relies on. `toTwos(n, bits)` returns the `bits`-bit two's complement pattern of the integer `n` as a string of `0`s and `1`s, and `fromTwos(pattern)` turns such a string back into the number.
+
+- A non-negative `n` is written in binary, padded with zeros on the left.
+- A negative `n` is stored as `2 ** bits + n` (in 8 bits, -1 is 255: `11111111`).
+- `n` outside the range `-(2 ** (bits - 1))` to `2 ** (bits - 1) - 1` throws a `RangeError`.
+- `fromTwos`: if the first bit is 1, the number is the unsigned value minus `2 ** length`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Check the range first: in 8 bits, -128 to 127.
+---
+For a negative `n`, convert `2 ** bits + n` instead; then build the string by taking `value % 2` and halving, `bits` times.
+---
+`fromTwos`: add up the place values; if `pattern[0] === '1'`, subtract `2 ** pattern.length`.
+```
+
+```challenge javascript
+function toTwos(n, bits) {
+  return ''
+}
+
+function fromTwos(pattern) {
+  return 0
+}
+```
+
+```test
+assert toTwos(42, 8) === '00101010' && toTwos(5, 4) === '0101'
+assert toTwos(-1, 8) === '11111111' && toTwos(-42, 8) === '11010110' && toTwos(-128, 8) === '10000000'
+assert fromTwos('11010110') === -42 && fromTwos('01111111') === 127 && fromTwos('1000') === -8
+assert fromTwos(toTwos(-300, 16)) === -300 && toTwos(-300, 16).length === 16
+let errors = 0; for (const n of [128, -129]) { try { toTwos(n, 8) } catch (e) { if (e instanceof RangeError) errors++ } }
+assert errors === 2
+```
+
+```solution
+function toTwos(n, bits) {
+  const limit = 2 ** (bits - 1)
+  if (n < -limit || n >= limit) throw new RangeError(`${n} does not fit in ${bits} bits`)
+  let value = n < 0 ? 2 ** bits + n : n
+  let pattern = ''
+  for (let i = 0; i < bits; i++) {
+    pattern = (value % 2) + pattern
+    value = Math.floor(value / 2)
+  }
+  return pattern
+}
+
+function fromTwos(pattern) {
+  let value = 0
+  for (const bit of pattern) value = value * 2 + Number(bit)
+  return pattern[0] === '1' ? value - 2 ** pattern.length : value
+}
+```
+
+## Challenge: money_without_floats
+
+`0.1 + 0.2 === 0.3` is false because most decimal fractions have no exact binary form. Money code avoids that by counting **whole cents**, which are integers and exact.
+
+Write `addPrices(prices)`: `prices` is an array of strings such as `'19.99'`, `'0.10'` or `'5'`. Return the total as a string with exactly two decimals, adding the prices as integer cents, never as floats. Prices have at most two decimals.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Convert each string to cents without going through a float: split on the `.`.
+---
+`'19.9'` means 19 dollars and 90 cents: pad the fraction to two digits with `padEnd(2, '0')`.
+---
+At the end, `Math.floor(total / 100)` dollars, and `total % 100` cents padded with `padStart(2, '0')`.
+```
+
+```challenge javascript
+function addPrices(prices) {
+  return '0.00'
+}
+```
+
+```test
+assert addPrices(['0.10', '0.20']) === '0.30'
+assert addPrices(['19.99', '0.01']) === '20.00' && addPrices(['5']) === '5.00'
+assert addPrices(['1.1', '2.05']) === '3.15'
+assert addPrices(Array(10).fill('0.10')) === '1.00' && addPrices([]) === '0.00'
+assert addPrices(Array(3).fill('1.15')) === '3.45'
+```
+
+```solution
+function toCents(price) {
+  const [whole, fraction = ''] = price.split('.')
+  return Number(whole) * 100 + Number(fraction.padEnd(2, '0'))
+}
+
+function addPrices(prices) {
+  let total = 0
+  for (const price of prices) total += toCents(price)
+  return `${Math.floor(total / 100)}.${String(total % 100).padStart(2, '0')}`
+}
 ```

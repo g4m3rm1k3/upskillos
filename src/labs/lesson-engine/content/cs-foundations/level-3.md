@@ -59,6 +59,8 @@ function main() {
 }
 ```
 
+**What this shows:**
+
 ```text
 Call sequence for main() → add(3, 4):
 
@@ -74,6 +76,20 @@ Call sequence for main() → add(3, 4):
 
 **CS lens:** The machine calling convention — exactly which registers hold arguments, which register holds the return value, and which registers a callee must preserve — is the **Application Binary Interface (ABI)**. It is a contract between the compiler and the CPU that makes it possible for code compiled by different compilers, in different languages, to call each other. When JavaScript calls a native C function (via Node's native addons) or a WebAssembly function, both sides follow the same ABI. The ABI is what makes "calling a function" mean something consistent across the entire ecosystem.
 
+```check
+`a()` calls `b()`, which calls `c()`. Which function's frame is popped first?
+- [x] `c`'s: it was pushed last, and returns first :: The call stack is last in, first out.
+- [ ] `a`'s: it started first :: `a` can't finish until `b` and `c` have returned.
+- [ ] All three at once :: Each frame is popped when its own function returns.
+```
+
+```check
+What goes into a new stack frame when a function is called?
+- [ ] The function's source code :: The code is elsewhere in memory; the frame refers to where to return.
+- [x] Its parameters, its local variables and the address to return to :: That's everything the call needs that belongs to this call alone.
+- [ ] Every global variable :: Globals live outside any frame.
+```
+
 ## The call stack grows with every call
 
 Each function call pushes a new frame. Nested calls produce nested frames. Deeply nested calls produce a deeply stacked set of frames.
@@ -84,6 +100,8 @@ function b() { return c() }
 function c() { return 42  }
 a()
 ```
+
+**What this shows:**
 
 ```text
 Call stack when c() is executing:
@@ -145,6 +163,8 @@ const counter = makeCounter(10)
 // Where is count?
 ```
 
+**What this shows:**
+
 ```text
 The answer: count was MOVED TO THE HEAP.
 
@@ -176,49 +196,121 @@ This is also why closures can cause memory leaks:
 
 ## Challenge: trace_call_stack
 
-Reason about what the call stack contains at a given moment, and predict closure behaviour.
+Make the call stack visible. Write `traceFactorial(n)`, which computes `n!` recursively while keeping its own `stack` array: push `'fact(k)'` when a call starts and pop it when the call returns.
 
-```challenge
-function multiply(a, b) {
-  return a * b
-}
+Return `{ value, maxDepth, atBase }`:
 
-function applyTwice(fn, value) {
-  const first  = fn(value, 2)
-  const second = fn(first, 3)
-  return second
-}
+- `value`: `n!` (`fact(0)` and `fact(1)` are 1, and are the base case);
+- `maxDepth`: the largest number of `fact` frames on the stack at once;
+- `atBase`: a copy of the stack at the moment the base case runs, **innermost first**, such as `['fact(1)', 'fact(2)', 'fact(3)']`.
 
-function makeAdder(addend) {
-  return (n) => n + addend
-}
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-const result = applyTwice(multiply, 5)
-const addFive = makeAdder(5)
-const addFiveResult = addFive(10)
+```hint
+Write an inner function `fact(k)` that pushes, computes, pops and returns; `traceFactorial` sets up `stack` and calls it.
+---
+Update `maxDepth` right after each push, with `Math.max(maxDepth, stack.length)`.
+---
+In the base case take `atBase = [...stack].reverse()`: the array's end is the top of the stack.
+```
 
-const stackQuestions = {
-  // When multiply(5, 2) is executing, what are the two frames on the call stack above main?
-  // List them as an array, innermost (top of stack) first.
-  framesWhenMultiplyRuns: [],   // e.g. ['innerFn', 'outerFn']
-
-  // What does applyTwice(multiply, 5) return?
-  applyTwiceResult: 0,
-
-  // What does addFive(10) return?
-  addFiveResult: 0,
-
-  // When addFive(10) runs, where does `addend` live — stack or heap?
-  addendLocation: '',   // 'stack' or 'heap'
+```challenge javascript
+function traceFactorial(n) {
+  const stack = []
+  let maxDepth = 0
+  let atBase = []
+  function fact(k) {
+    return k <= 1 ? 1 : k * fact(k - 1)
+  }
+  return { value: fact(n), maxDepth, atBase }
 }
 ```
 
 ```test
-const q = stackQuestions
-assert q.framesWhenMultiplyRuns.length === 2
-assert q.framesWhenMultiplyRuns[0].toLowerCase().includes('multiply')
-assert q.framesWhenMultiplyRuns[1].toLowerCase().includes('applytwice') || q.framesWhenMultiplyRuns[1].toLowerCase().includes('apply')
-assert q.applyTwiceResult === 30
-assert q.addFiveResult === 15
-assert q.addendLocation === 'heap'
+assert traceFactorial(3).value === 6 && traceFactorial(5).value === 120 && traceFactorial(0).value === 1
+assert traceFactorial(3).maxDepth === 3 && traceFactorial(6).maxDepth === 6
+assert traceFactorial(3).atBase.join() === 'fact(1),fact(2),fact(3)'
+assert traceFactorial(1).atBase.join() === 'fact(1)' && traceFactorial(1).maxDepth === 1
+assert traceFactorial(4).atBase[3] === 'fact(4)' && traceFactorial(4).atBase.length === 4
+```
+
+```solution
+function traceFactorial(n) {
+  const stack = []
+  let maxDepth = 0
+  let atBase = []
+  function fact(k) {
+    stack.push(`fact(${k})`)
+    maxDepth = Math.max(maxDepth, stack.length)
+    let result
+    if (k <= 1) {
+      atBase = [...stack].reverse()
+      result = 1
+    } else {
+      result = k * fact(k - 1)
+    }
+    stack.pop()
+    return result
+  }
+  return { value: fact(n), maxDepth, atBase }
+}
+```
+
+## Challenge: closures_keep_state
+
+A closure keeps the variables it uses alive on the heap after their function has returned. Use that for private state:
+
+- `makeCounter(start = 0)` returns `{ increment, decrement, value }`: `increment()` and `decrement()` change the count by one and return the new count; `value()` returns it. The count itself must not be reachable as a property of the returned object, and two counters must not share a count.
+- `makeMultipliers(n)` returns an array of `n` functions where the function at index `i` multiplies its argument by `i`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Declare `let count = start` inside `makeCounter`; the three functions you return all close over that one variable.
+---
+Each call to `makeCounter` runs again and makes a new `count`, which is why counters are independent.
+---
+In `makeMultipliers`, `for (let i = 0; i < n; i++)` gives every loop pass its own `i`, so each function keeps its own.
+```
+
+```challenge javascript
+function makeCounter(start = 0) {
+  return {
+    count: start,
+    increment() { return ++this.count },
+    decrement() { return --this.count },
+    value() { return this.count },
+  }
+}
+
+function makeMultipliers(n) {
+  return []
+}
+```
+
+```test
+const a = makeCounter(); const b = makeCounter(10)
+assert a.increment() === 1 && a.increment() === 2 && b.decrement() === 9 && a.value() === 2 && b.value() === 9
+assert Object.values(a).every((v) => typeof v === 'function')
+const { increment } = makeCounter(5)
+assert increment() === 6
+assert makeMultipliers(4).length === 4 && makeMultipliers(4)[3](10) === 30 && makeMultipliers(4)[0](10) === 0
+assert makeMultipliers(3).map((f) => f(2)).join() === '0,2,4'
+```
+
+```solution
+function makeCounter(start = 0) {
+  let count = start
+  return {
+    increment: () => ++count,
+    decrement: () => --count,
+    value: () => count,
+  }
+}
+
+function makeMultipliers(n) {
+  const multipliers = []
+  for (let i = 0; i < n; i++) multipliers.push((x) => x * i)
+  return multipliers
+}
 ```

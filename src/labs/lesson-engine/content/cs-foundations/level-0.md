@@ -40,6 +40,20 @@ A computer has three components that matter for running programs:
     — This is why async/await exists: while waiting for I/O, the CPU does other work.
 ```
 
+```check
+Why does reading a value from RAM cost so much more than adding two numbers already in registers?
+- [x] Registers are inside the CPU and answer in about one cycle; RAM is outside and takes around a hundred :: That gap is why caches exist and why the layout of your data matters.
+- [ ] Because addition is done by the memory chip :: Arithmetic happens in the CPU, on values in registers.
+- [ ] It doesn't: every operation takes one cycle :: The lesson's numbers: register 1, RAM ~100, SSD ~100,000 cycles.
+```
+
+```check
+A program does one database query per loop iteration, 1,000 times. Where does almost all of its time go?
+- [ ] The CPU doing the loop's arithmetic :: A few instructions per iteration is nanoseconds.
+- [x] Waiting for I/O: each query is millions of cycles of waiting :: The loop is I/O-bound; making its arithmetic faster changes nothing you could measure.
+- [ ] Allocating the loop variable :: That is a register or a stack slot: nearly free.
+```
+
 ## The fetch-decode-execute cycle
 
 ```text
@@ -109,32 +123,127 @@ Why garbage collection pauses programs:
 
 ## Challenge: machine_model
 
-Reason about the machine model to answer these questions.
+Build the machine model yourself. `run(program, memory)` is a tiny CPU with one register, the **accumulator** (`acc`, starting at 0), and a **program counter** (`pc`, starting at 0). Each instruction is a pair `[op, address]`:
 
-```challenge
-const machineModel = {
-  // An array of 1 million integers is stored in memory.
-  // Is iterating through it with a for-loop fast or slow? Why?
-  arrayIteration: '',     // 'fast' or 'slow' and one-sentence reason
+| Instruction | Effect |
+|---|---|
+| `LOAD a` | `acc = memory[a]` |
+| `ADD a` | `acc = acc + memory[a]` |
+| `SUB a` | `acc = acc - memory[a]` |
+| `STORE a` | `memory[a] = acc` |
+| `HALT` | stop |
 
-  // A recursive function calls itself 10,000 levels deep.
-  // What machine-level resource is being consumed with each call?
-  deepRecursion: '',      // name the resource
+Run the fetch-decode-execute loop: fetch `program[pc]`, advance `pc`, execute. Stop at `HALT` or when `pc` runs past the end. Return `{ acc, memory, steps }`, where `steps` counts the instructions executed (a `HALT` counts). An unknown instruction throws an error whose message contains its name.
 
-  // A program reads 1000 records from a database, one at a time, in a loop.
-  // What is the bottleneck — CPU cycles or I/O latency?
-  databaseLoop: '',       // 'cpu' or 'io'
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-  // async/await lets a program do other work while waiting for a network response.
-  // In machine terms, what is the CPU doing during the 'await'?
-  asyncAwait: '',         // one-sentence answer
+```hint
+A `while (pc < program.length)` loop is the whole CPU: inside it, read `const [op, arg] = program[pc]`, then `pc++`.
+---
+Count the step before you execute it, so a `HALT` is counted too.
+---
+One `if / else if` per instruction; the last `else` throws `new Error(`unknown instruction ${op}`)`.
+```
+
+```challenge javascript
+function run(program, memory) {
+  let acc = 0
+  let pc = 0
+  let steps = 0
+  // fetch, advance pc, execute, until HALT or the end
+  return { acc, memory, steps }
 }
 ```
 
 ```test
-const m = machineModel
-assert m.arrayIteration.toLowerCase().includes('fast')
-assert m.deepRecursion.toLowerCase().includes('stack') || m.deepRecursion.toLowerCase().includes('memory')
-assert m.databaseLoop.toLowerCase().includes('io') || m.databaseLoop.toLowerCase().includes('i/o')
-assert m.asyncAwait.length > 20
+assert run([['LOAD', 0], ['ADD', 1], ['STORE', 2], ['HALT']], [2, 3, 0]).memory[2] === 5
+assert run([['LOAD', 0], ['ADD', 1], ['STORE', 2], ['HALT']], [2, 3, 0]).steps === 4
+assert run([['LOAD', 1], ['SUB', 0], ['HALT'], ['STORE', 0]], [4, 10]).acc === 6 && run([['LOAD', 1], ['SUB', 0], ['HALT'], ['STORE', 0]], [4, 10]).memory[0] === 4
+assert run([['LOAD', 0], ['ADD', 0], ['ADD', 0]], [7]).acc === 21 && run([['LOAD', 0], ['ADD', 0], ['ADD', 0]], [7]).steps === 3
+let message = ''; try { run([['LOAD', 0], ['MUL', 0]], [1]) } catch (e) { message = e.message }
+assert /MUL/.test(message)
+```
+
+```solution
+function run(program, memory) {
+  let acc = 0
+  let pc = 0
+  let steps = 0
+  while (pc < program.length) {
+    const [op, arg] = program[pc]
+    steps++
+    pc++
+    if (op === 'LOAD') acc = memory[arg]
+    else if (op === 'ADD') acc += memory[arg]
+    else if (op === 'SUB') acc -= memory[arg]
+    else if (op === 'STORE') memory[arg] = acc
+    else if (op === 'HALT') break
+    else throw new Error(`unknown instruction ${op}`)
+  }
+  return { acc, memory, steps }
+}
+```
+
+## Challenge: jumps_and_loops
+
+Straight-line programs can't loop. Real CPUs loop with **jumps**: an instruction that sets the program counter. Copy your `run` and add:
+
+| Instruction | Effect |
+|---|---|
+| `JUMP t` | `pc = t` |
+| `JZ t` | if `acc === 0`, `pc = t`; otherwise carry on |
+
+Add a third parameter, `maxSteps` (default 1000): a program that would execute more instructions than that throws an error whose message contains `step limit`, instead of looping forever. The tests run a multiplication by repeated addition, a countdown and a loop that never ends.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A jump is only an assignment to `pc`; because you advance `pc` before executing, the jump simply overrides that.
+---
+`JZ` changes `pc` only when `acc === 0`.
+---
+Before fetching each instruction: `if (steps === maxSteps) throw new Error('step limit reached')`.
+```
+
+```challenge javascript
+function run(program, memory, maxSteps = 1000) {
+  let acc = 0
+  let pc = 0
+  let steps = 0
+  // your machine from the last challenge, plus JUMP, JZ and the step limit
+  return { acc, memory, steps }
+}
+```
+
+```test
+const multiply = [['LOAD', 1], ['JZ', 9], ['LOAD', 2], ['ADD', 0], ['STORE', 2], ['LOAD', 1], ['SUB', 3], ['STORE', 1], ['JUMP', 0], ['HALT']]
+assert run(multiply, [3, 4, 0, 1]).memory[2] === 12
+assert run(multiply, [3, 4, 0, 1]).steps === 39 && run(multiply, [6, 0, 0, 1]).memory[2] === 0
+assert run([['JUMP', 2], ['STORE', 0], ['LOAD', 1], ['HALT']], [5, 8]).memory[0] === 5 && run([['JUMP', 2], ['STORE', 0], ['LOAD', 1], ['HALT']], [5, 8]).acc === 8
+let message = ''; try { run([['JUMP', 0]], []) } catch (e) { message = e.message }
+assert /step limit/.test(message)
+assert run([['LOAD', 0], ['SUB', 1], ['STORE', 0], ['JZ', 5], ['JUMP', 0], ['HALT']], [3, 1]).steps === 15
+```
+
+```solution
+function run(program, memory, maxSteps = 1000) {
+  let acc = 0
+  let pc = 0
+  let steps = 0
+  while (pc < program.length) {
+    if (steps === maxSteps) throw new Error('step limit reached')
+    const [op, arg] = program[pc]
+    steps++
+    pc++
+    if (op === 'LOAD') acc = memory[arg]
+    else if (op === 'ADD') acc += memory[arg]
+    else if (op === 'SUB') acc -= memory[arg]
+    else if (op === 'STORE') memory[arg] = acc
+    else if (op === 'JUMP') pc = arg
+    else if (op === 'JZ') { if (acc === 0) pc = arg }
+    else if (op === 'HALT') break
+    else throw new Error(`unknown instruction ${op}`)
+  }
+  return { acc, memory, steps }
+}
 ```
