@@ -9,6 +9,7 @@ import FlowStepper from './FlowStepper.jsx'
 import { Widget } from './widgets/index.jsx'
 import { fileOf } from './project.js'
 import Maths from './Maths.jsx'
+import Walk from './Walk.jsx'
 import { mathsFor } from './maths.js'
 
 // Plain Markdown with the lab's own compact styles (the app's article renderer is sized for full pages).
@@ -70,7 +71,7 @@ function Quiz({ items, saved, onPick }) {
 // (a run of the checks that fails) and the solution for three, or for their own passing version.
 const SOLUTION_AFTER = 3
 
-export default function Lesson({ step, index, count, passed, file, fns, onLearner, saved, setSaved, maths, setMaths, onMathsFound, tries = 0, onNext, nextTitle }) {
+export default function Lesson({ step, index, count, passed, file, fns, onLearner, saved, setSaved, maths, setMaths, onMathsFound, walk, setWalk, tries = 0, onNext, nextTitle }) {
   const [solution, setSolution] = useState(false)
   const section = mathsFor(step.id)
   return <article className="fcu-lesson">
@@ -80,6 +81,8 @@ export default function Lesson({ step, index, count, passed, file, fns, onLearne
       <p className="fcu-makes"><span>You'll build</span> {step.makes}</p>
     </header>
 
+    {step.walk && <Walk steps={step.walk} saved={walk} setSaved={setWalk} />}
+    {step.walk && <div className="fcu-eyebrow fcu-insum">In short</div>}
     {step.board.map((note, i) => <div key={i} className="fcu-wb"><Md>{note}</Md></div>)}
 
     <section className="fcu-card fcu-play">

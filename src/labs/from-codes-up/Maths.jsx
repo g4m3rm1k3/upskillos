@@ -130,7 +130,7 @@ const INSTRUMENTS = { codes: Codes, places: Places, decoder: Decoder, wheel: Whe
 
 // ── One answer box ──
 
-function Answer({ q, state, onAnswer, compact }) {
+export function Answer({ q, state, onAnswer, compact }) {
   const [given, setGiven] = useState(q.kind === 'bits' ? q.answer.map(() => null) : '')
   if (state?.done) return <span className="fcu-m-done">{q.kind === 'bits' ? q.answer.join('') : String(+(+q.answer).toFixed(4) || q.answer)}{state.shown ? ' (shown)' : ' ✓'}</span>
   const ready = q.kind === 'bits' ? given.every(v => v !== null) : String(given).trim() !== ''

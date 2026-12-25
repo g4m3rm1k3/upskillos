@@ -127,6 +127,7 @@ export default function FromCodesUp() {
             maths={work.maths?.[step.id]} setMaths={value => setWork(w => ({ ...w, maths: { ...w.maths, [step.id]: value } }))}
             onMathsFound={() => { markDone(`maths:${step.id}`); setTimeout(() => pushNow?.(), 300) }}
             saved={work.quiz[step.id]} setSaved={(qi, oi) => setWork(w => ({ ...w, quiz: { ...w.quiz, [step.id]: { ...w.quiz[step.id], [qi]: [...(w.quiz[step.id]?.[qi] ?? []).filter(p => p !== oi), oi] } } }))}
+            walk={work.walk?.[step.id]} setWalk={value => setWork(w => ({ ...w, walk: { ...w.walk, [step.id]: value } }))}
             tries={work.tries?.[step.id] ?? 0} onNext={next ? () => go(next) : null} nextTitle={next?.title} />
           <footer className="fcu-footer"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous lesson</button><span>{pad(index + 1)} of {pad(STEPS.length)}</span><button type="button" className="fcu-primary" disabled={!next} onClick={() => go(next)}>Next lesson →</button></footer>
         </div>

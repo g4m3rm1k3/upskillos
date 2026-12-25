@@ -14,16 +14,38 @@ export const stage0 = [
     id: 'fcu-0-1-lamp', stage: STAGE, num: '0.1', minutes: 25,
     title: 'One lamp, a dark valley: how do you send a letter?',
     makes: 'Every on/off pattern of a given length, and a code that gives each letter one',
+    walk: [
+      { say: `It's night. Your friend lives across a dark valley, and each of you has a lamp. You want to send a message, say **HI**. The lamp can do exactly one thing: be on or be off. Nothing else crosses the valley. How can on and off carry letters?` },
+      { say: `The first idea almost everyone has is to **count**. One flash for A, two for B, three for C, and so on down the alphabet. Your friend counts the flashes and knows the letter.`,
+        ask: { kind: 'number', prompt: 'How many flashes does Z take?', answer: 26, hint: 'Z is the 26th letter.', why: 'Z is letter 26, so 26 flashes. The letters at the end of the alphabet are slow to send.' } },
+      { say: `Now a whole word. H is the 8th letter, E the 5th, L the 12th, O the 15th.`,
+        ask: { kind: 'number', prompt: 'How many flashes does HELLO take in all?', answer: 52, hint: 'H + E + L + L + O = 8 + 5 + 12 + 12 + 15.', why: '8 + 5 + 12 + 12 + 15 = 52 flashes, for five letters.' } },
+      { say: `There is a worse problem than speed. Your friend sees 8 flashes and then, straight away, 5 more.`,
+        ask: { kind: 'choice', prompt: 'What did you send?', options: ['HE', 'M (13 flashes)', 'There is no way to tell'], answer: 'There is no way to tell', hint: '8 then 5 is 13 flashes in a row. Which letters could 13 flashes in a row be?', why: '13 flashes in a row could be M, or H then E, or A then L, or many other splits. Counting only works if you leave a gap after every letter, so the gaps are part of the message too, and they cost time.' } },
+      { say: `Why is counting so slow? Because one flash only ever says one thing: "one more". The 26th letter needs 26 of them.
+
+Here is the better idea. Cut time into equal moments, called **slots**, say one second each. In every slot the lamp is either on or off. Now it isn't the number of flashes that means something, it's the **pattern**: which slots were on and which were off. On-off and off-on are different messages, though both have one flash.` },
+      { say: `Try it with two slots. Write on as 1 and off as 0. The first slot can be 0 or 1, and so can the second.`,
+        ask: { kind: 'number', prompt: 'How many different patterns do 2 slots give?', answer: 4, hint: 'List them: 00, 01, ...', why: '00, 01, 10, 11: four patterns.' } },
+      { say: `Add a third slot. Every 2-slot pattern you just listed can now be followed by a 0 or by a 1.`,
+        ask: { kind: 'number', prompt: 'How many patterns do 3 slots give?', answer: 8, hint: 'Each of the 4 patterns can end in 0 or in 1.', why: 'Each of the 4 two-slot patterns continues two ways: 4 × 2 = 8 (000, 001, 010, 011, 100, 101, 110, 111).' } },
+      { say: `Look at what one more slot did.`,
+        ask: { kind: 'choice', prompt: 'What does adding one slot do to the number of patterns?', options: ['It adds 2', 'It doubles it', 'It adds 1'], answer: 'It doubles it', hint: '1 slot: 2. 2 slots: 4. 3 slots: 8.', why: 'Every pattern you already had can be followed by 0 or by 1, so there are twice as many: 2, 4, 8, 16, 32 ...' } },
+      { say: `Keep doubling: 1 slot gives 2 patterns, 2 give 4, 3 give 8, 4 give 16, 5 give 32.`,
+        ask: { kind: 'number', prompt: 'What is the fewest slots that give each of the 26 letters its own pattern?', answer: 5, hint: 'Which is the first number in 2, 4, 8, 16, 32 ... that is at least 26?', why: '4 slots give only 16 patterns, too few for 26 letters. 5 slots give 32, enough with 6 to spare.' } },
+      { say: `So every letter is 5 slots long. That fixes the second problem too: your friend just counts off 5 slots at a time. No gaps are needed, because every letter ends exactly 5 slots after it began.`,
+        ask: { kind: 'number', prompt: 'How many slots does HELLO take now?', answer: 25, hint: '5 letters, 5 slots each.', why: '5 × 5 = 25 slots, against 52 flashes plus the gaps that counting needed, and the receiver can never confuse where a letter ends.' } },
+      { say: `One thing is still missing. Your friend sees 00111 and needs to know it means H. So before any message is sent, you both write down the same list: which pattern stands for which letter. That agreed list is called a **code**. Without it, the flashes are just light.
+
+Everything below builds this: every pattern of n slots, the fewest slots for any number of symbols, and a code that gives each symbol a pattern.` },
+    ],
     board: [
-      `You're on one hill at night, a friend is on the next, and you have **one lamp**. It can be **on** or **off**. That's the whole language.
+      `Counting flashes fails twice: it is slow (Z takes 26) and, without gaps, nobody can tell where one letter ends. Instead, cut time into equal **slots**, each on or off, so that the **pattern** carries the meaning. Each extra slot **doubles** the number of patterns: 2, 4, 8, 16, 32, so 26 letters need 5 slots. Every letter the same length means the receiver counts off 5 slots at a time, with no gaps.
 
-One flash can't tell 26 letters apart. So you agree beforehand: every letter takes the **same number of moments** (call them *slots*), and in each slot the lamp is on or off. The pattern of on and off is the letter.`,
-      `That agreement is a **code**: a list, made before any message is sent, of which pattern means what. Both ends need the same list. Without it, the flashes are just light.
-
-The question for this lesson: **how many slots do 26 letters need?**`,
+The list, agreed in advance, of which pattern means which letter is a **code**. Both ends need the same list.`,
     ],
     play: { widget: 'lamp', say: 'Change the number of slots and watch how many patterns there are. Type a word and send it: the lamp flashes each letter\'s pattern, one slot at a time.' },
-    predict: { q: 'One slot gives 2 patterns (off, on). How many do 2 slots give? 3 slots? What rule are you using?', a: '4, then 8. Each pattern you already had can be followed by off or by on, so adding a slot **doubles** the count: 2, 4, 8, 16, 32. That doubling is the whole lesson.' },
+    predict: { q: 'Your friend sees 25 slots of HELLO in a row, with no gaps. How do they know where each letter starts? And what would go wrong if one letter had 4 slots and the rest 5?', a: 'They count off 5 slots at a time: every letter is the same length, so the boundaries are fixed in advance. Mix in a 4-slot letter and every boundary after it lands one slot early, so the rest of the message is read wrong. Fixed length is what makes gaps unnecessary, and the next lesson asks what giving it up could buy.' },
     pieces: [
       {
         note: 'Write the patterns as text: `"1"` for on, `"0"` for off. So `"101"` is on, off, on. Text is easy to print and compare, and you can read it at a glance.',
