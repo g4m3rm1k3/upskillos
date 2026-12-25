@@ -123,6 +123,34 @@ for (const v of [10, 20, 30, 40, 50, 60, 70, 80]) arr.push(v)
 console.log(arr.length)    // 8
 console.log(arr.capacity)  // 8 (resized: 1→2→4→8)
 console.log(arr.get(7))    // 80`,
+      solution: `class SimpleGrowingArray {
+  constructor() {
+    this.data     = new Array(1)
+    this.capacity = 1
+    this.length   = 0
+  }
+
+  push(value) {
+    if (this.length === this.capacity) {
+      this.capacity = this.capacity * 2
+      const bigger = new Array(this.capacity)
+      for (let i = 0; i < this.length; i++) bigger[i] = this.data[i]
+      this.data = bigger
+    }
+    this.data[this.length] = value
+    this.length++
+  }
+
+  get(i) { return this.data[i] }
+}
+
+const arr = new SimpleGrowingArray()
+for (const v of [10, 20, 30, 40, 50, 60, 70, 80]) arr.push(v)
+
+console.log(arr.length)    // 8
+console.log(arr.capacity)  // 8 (resized: 1→2→4→8)
+console.log(arr.get(7))    // 80`,
+      why: 'Doubling means a copy happens only at sizes 1, 2, 4, 8…, so over n pushes the copying adds up to less than 2n moves: constant time per push on average.',
       hint: 'this.capacity *= 2; const newData = new Array(this.capacity); for (let i = 0; i < this.length; i++) newData[i] = this.data[i]; this.data = newData; then: this.data[this.length] = value; this.length++',
       validate: ({ logs }) => {
         const nums = logs.map(l => parseInt(String(l).trim(), 10))
@@ -336,6 +364,35 @@ const email = new EmailBuilder()
 
 console.log(email.to)              // 'alice@test.com'
 console.log(email.attachments[0])  // 'report.pdf'`,
+      solution: `class EmailBuilder {
+  constructor() {
+    this._to          = null
+    this._subject     = null
+    this._body        = ''
+    this._attachments = []
+  }
+
+  to(address)      { this._to = address; return this }
+  subject(text)    { this._subject = text; return this }
+  body(text)       { this._body = text; return this }
+  attach(filename) { this._attachments.push(filename); return this }
+
+  build() {
+    if (this._to === null || this._subject === null) throw new Error('to and subject are required')
+    return { to: this._to, subject: this._subject, body: this._body, attachments: [...this._attachments] }
+  }
+}
+
+const email = new EmailBuilder()
+  .to('alice@test.com')
+  .subject('Hello')
+  .body('World')
+  .attach('report.pdf')
+  .build()
+
+console.log(email.to)              // 'alice@test.com'
+console.log(email.attachments[0])  // 'report.pdf'`,
+      why: 'Every setter returns this, so the calls chain; build checks the required parts once at the end and hands back a plain object.',
       hint: 'Each method: this._field = value; return this. attach: this._attachments.push(filename); return this. build: if (!this._to) throw new Error("to is required"); return { to: this._to, ... }',
       validate: ({ logs }) => {
         const flat = logs.join(' ')
@@ -427,6 +484,35 @@ const products = [
 
 // Build a query: filter price > 50, limit 2, execute against products
 // Log results.length and results[0].name`,
+      solution: `class DataQuery {
+  constructor(src) { this._src = src; this._limit = null; this._filter = null }
+  limit(n)    { this._limit = n;  return this }
+  filter(fn)  { this._filter = fn; return this }
+  build()     { return { src: this._src, limit: this._limit, filter: this._filter } }
+}
+
+function execute(query, data) {
+  const results = []
+  for (const item of data) {
+    if (query.limit !== null && results.length >= query.limit) break
+    if (query.filter === null || query.filter(item)) results.push(item)
+  }
+  return results
+}
+
+const products = [
+  { name: 'Pen',     price: 2  },
+  { name: 'Lamp',    price: 80 },
+  { name: 'Notebook',price: 15 },
+  { name: 'Chair',   price: 200 },
+  { name: 'Mouse',   price: 60 },
+]
+
+const query = new DataQuery('products').filter(p => p.price > 50).limit(2).build()
+const results = execute(query, products)
+console.log(results.length)
+console.log(results[0].name)`,
+      why: 'The builder only records the filter and the limit; execute applies them, keeping items over 50 and stopping after two: Lamp and Chair.',
       hint: 'const q = new DataQuery("products").filter(p => p.price > 50).limit(2).build(); const r = execute(q, products); console.log(r.length); console.log(r[0].name)',
       validate: ({ logs }) => {
         const flat = logs.join(' ')

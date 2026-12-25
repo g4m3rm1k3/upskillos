@@ -141,6 +141,19 @@ for (const [k, v] of Object.entries(c1m)) console.log(' ', k, '→', v)`,
 console.log(findDuplicateFast([1, 2, 3, 2]))  // true
 console.log(findDuplicateFast([1, 2, 3, 4]))  // false
 console.log(findDuplicateFast([]))             // false`,
+      solution: `function findDuplicateFast(arr) {
+  const seen = new Set()
+  for (const item of arr) {
+    if (seen.has(item)) return true
+    seen.add(item)
+  }
+  return false
+}
+
+console.log(findDuplicateFast([1, 2, 3, 2]))  // true
+console.log(findDuplicateFast([1, 2, 3, 4]))  // false
+console.log(findDuplicateFast([]))             // false`,
+      why: 'Each item is checked against everything seen so far in one Set lookup, so the array is walked once: O(n) instead of comparing every pair.',
       hint: 'const seen = new Set(); for each item: if seen.has(item) return true; else seen.add(item). After the loop, return false.',
       validate: ({ logs }) => {
         const strs = logs.map(l => String(l).trim().toLowerCase())
@@ -417,6 +430,43 @@ console.log(engine.find(small, 7))                          // some index (linea
 
 const large = Array.from({ length: 1000 }, (_, i) => i)    // [0, 1, 2, ... 999]
 console.log(engine.find(large, 500))                        // 500 (binary)`,
+      solution: `const linearFind = {
+  search(arr, target) {
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i] === target) return i
+    }
+    return -1
+  }
+}
+
+const binaryFind = {
+  search(arr, target) {
+    let lo = 0, hi = arr.length - 1
+    while (lo <= hi) {
+      const mid = Math.floor((lo + hi) / 2)
+      if (arr[mid] === target) return mid
+      if (arr[mid] < target) lo = mid + 1
+      else hi = mid - 1
+    }
+    return -1
+  }
+}
+
+class QueryEngine {
+  find(arr, target) {
+    const strategy = arr.length > 100 ? binaryFind : linearFind
+    return strategy.search(arr, target)
+  }
+}
+
+const engine = new QueryEngine()
+
+const small = [5, 1, 9, 3, 7]
+console.log(engine.find(small, 7))                          // some index (linear)
+
+const large = Array.from({ length: 1000 }, (_, i) => i)    // [0, 1, 2, ... 999]
+console.log(engine.find(large, 500))                        // 500 (binary)`,
+      why: 'The choice is made once and kept in strategy; find then calls search without knowing which algorithm it got, which is the strategy pattern.',
       hint: 'const strategy = arr.length > 100 ? binaryFind : linearFind; return strategy.search(arr, target)',
       validate: ({ logs }) => {
         const nums = logs.map(l => parseInt(String(l).trim(), 10))

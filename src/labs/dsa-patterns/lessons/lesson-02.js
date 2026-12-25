@@ -106,6 +106,16 @@ const updated  = safeUpdate(original, { score: 99 })
 
 console.log(updated.score)   // 99
 console.log(original.score)  // 10 — unchanged`,
+      solution: `function safeUpdate(user, changes) {
+  return { ...user, ...changes }
+}
+
+const original = { name: 'Alice', score: 10, active: true }
+const updated  = safeUpdate(original, { score: 99 })
+
+console.log(updated.score)   // 99
+console.log(original.score)  // 10 — unchanged`,
+      why: 'Spreading builds a new object: first a copy of every property of user, then the changes on top. user itself is never written to.',
       hint: 'return { ...user, ...changes } — spread user first (all original properties), then spread changes (overrides any matching keys).',
       validate: ({ logs }) => {
         const nums = logs.map(l => parseInt(String(l).trim(), 10))
@@ -225,6 +235,30 @@ copy.headers['Authorization'] = 'Bearer xyz'
 
 console.log(config.headers['Authorization'])  // 'Bearer abc' — original unchanged
 console.log(copy.headers['Authorization'])    // 'Bearer xyz'`,
+      solution: `class ServerConfig {
+  constructor(host, port, secure, headers) {
+    this.host    = host
+    this.port    = port
+    this.secure  = secure
+    this.headers = headers
+  }
+
+  clone() {
+    return new ServerConfig(this.host, this.port, this.secure, structuredClone(this.headers))
+  }
+}
+
+const config = new ServerConfig('api.example.com', 443, true, {
+  'Content-Type':  'application/json',
+  'Authorization': 'Bearer abc',
+})
+
+const copy = config.clone()
+copy.headers['Authorization'] = 'Bearer xyz'
+
+console.log(config.headers['Authorization'])  // 'Bearer abc' — original unchanged
+console.log(copy.headers['Authorization'])    // 'Bearer xyz'`,
+      why: 'Numbers, strings and booleans are copied by value, but headers is an object: without structuredClone both configs would share one headers object, and changing the copy would change the original.',
       hint: 'return new ServerConfig(this.host, this.port, this.secure, structuredClone(this.headers))',
       validate: ({ logs }) => {
         const flat = logs.join(' ')
@@ -302,6 +336,32 @@ console.log(v2.title)              // 'Final'
 console.log(doc.title)             // 'Draft'
 console.log(v2.metadata.version)   // 2
 console.log(doc.metadata.version)  // 1`,
+      solution: `class Document {
+  constructor(title, content, metadata) {
+    this.title    = title
+    this.content  = content
+    this.metadata = metadata
+  }
+
+  clone() {
+    return new Document(this.title, this.content, structuredClone(this.metadata))
+  }
+
+  with(overrides) {
+    const copy = this.clone()
+    Object.assign(copy, overrides)
+    return copy
+  }
+}
+
+const doc = new Document('Draft', 'Hello world', { version: 1, author: 'Alice' })
+const v2  = doc.with({ title: 'Final', metadata: { version: 2, author: 'Bob' } })
+
+console.log(v2.title)              // 'Final'
+console.log(doc.title)             // 'Draft'
+console.log(v2.metadata.version)   // 2
+console.log(doc.metadata.version)  // 1`,
+      why: 'clone gives a separate document with its own metadata, so Object.assign can overwrite title and metadata on the copy without touching the original.',
       hint: 'const copy = this.clone(); Object.assign(copy, overrides); return copy',
       validate: ({ logs }) => {
         const flat = logs.join(' ')

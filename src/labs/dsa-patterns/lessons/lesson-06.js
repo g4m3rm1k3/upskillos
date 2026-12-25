@@ -101,6 +101,17 @@ while (current !== null) {
 // create and link three nodes
 // walk the chain and sum the values
 // console.log(sum)`,
+      solution: `function createNode(value) {
+  return { value, next: null }
+}
+
+const a = createNode(10), b = createNode(20), c = createNode(30)
+a.next = b
+b.next = c
+let sum = 0
+for (let node = a; node !== null; node = node.next) sum += node.value
+console.log(sum)`,
+      why: 'Each node\'s next points to the following node, so starting at the first and following next until null visits 10, 20 and 30.',
       hint: 'Create n1=10, n2=20, n3=30. Set n1.next=n2 and n2.next=n3. Then let sum=0; let c=n1; while(c!==null){ sum+=c.value; c=c.next } console.log(sum)',
       validate: ({ logs }) => logs.some(l => String(l).trim() === '60' || String(l).includes('60')),
     },
@@ -345,6 +356,24 @@ const queue = createLinkedList()
 // append red, green, blue
 // removeFirst twice
 console.log(queue.toArray())`,
+      solution: `function createNode(value) { return { value, next: null } }
+function createLinkedList() {
+  let head = null
+  return {
+    append(v) { const n=createNode(v); if(!head){head=n;return} let c=head; while(c.next)c=c.next; c.next=n },
+    removeFirst() { if(!head)return null; const v=head.value; head=head.next; return v },
+    toArray() { const r=[]; let n=head; while(n){r.push(n.value);n=n.next} return r },
+  }
+}
+
+const queue = createLinkedList()
+queue.append('red')
+queue.append('green')
+queue.append('blue')
+queue.removeFirst()
+queue.removeFirst()
+console.log(queue.toArray())`,
+      why: 'append adds at the tail and removeFirst takes from the head, so the list behaves as a queue: red leaves first, then green, and blue is left.',
       hint: 'queue.append("red"); queue.append("green"); queue.append("blue"); queue.removeFirst(); queue.removeFirst();',
       validate: ({ logs }) => {
         const flat = logs.join(' ')
@@ -451,6 +480,26 @@ for (const item of list) {
   if (item > 5) result.push(item)
 }
 console.log(result)`,
+      solution: `function createNode(v) { return { value: v, next: null } }
+function createLinkedList() {
+  let head = null
+  return {
+    append(v) { const n=createNode(v); if(!head){head=n;return} let c=head; while(c.next)c=c.next; c.next=n },
+    *[Symbol.iterator]() {
+      for (let node = head; node !== null; node = node.next) yield node.value
+    },
+  }
+}
+
+const list = createLinkedList()
+;[3,7,1,9,4].forEach(v => list.append(v))
+
+const result = []
+for (const item of list) {
+  if (item > 5) result.push(item)
+}
+console.log(result)`,
+      why: 'for...of asks the object for Symbol.iterator; a generator that walks the nodes and yields each value is exactly that, so the list can be looped over like an array.',
       hint: 'Add: [Symbol.iterator]() { let c = head; return { next() { if(!c) return {done:true,value:undefined}; const v=c.value; c=c.next; return {value:v,done:false} } } }',
       validate: ({ logs }) => {
         const flat = logs.join(' ')

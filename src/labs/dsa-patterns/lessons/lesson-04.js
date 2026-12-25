@@ -132,6 +132,33 @@ console.log(result.cat)    // 2
 
 fastCount(text)             // same text: returned from cache
 console.log('cached')      // this line proves the second call was instant`,
+      solution: `function memoize(fn) {
+  const cache = {}
+  return function(...args) {
+    const key = JSON.stringify(args)
+    if (cache[key] !== undefined) return cache[key]
+    const result = fn(...args)
+    cache[key] = result
+    return result
+  }
+}
+
+function countWords(text) {
+  const counts = {}
+  for (const word of text.split(' ')) counts[word] = (counts[word] || 0) + 1
+  return counts
+}
+
+const fastCount = memoize(countWords)
+
+const text = 'the cat sat on the mat the cat'
+const result = fastCount(text)
+console.log(result.the)    // 3
+console.log(result.cat)    // 2
+
+fastCount(text)             // same text: returned from cache
+console.log('cached')      // this line proves the second call was instant`,
+      why: 'Each word adds 1 to its own entry (starting from 0 the first time). memoize then keeps the result under the text, so the second call with the same text never counts again.',
       hint: 'Split text with text.toLowerCase().split(" "). Then for each word: counts[word] = (counts[word] || 0) + 1. Return counts.',
       validate: ({ logs }) => {
         const flat = logs.join(' ')
@@ -229,6 +256,27 @@ const calculator = {
 const proxy = new LoggingProxy(calculator)
 const result = proxy.execute(5)
 console.log('final result:', result)   // 10`,
+      solution: `class LoggingProxy {
+  constructor(subject) {
+    this.subject = subject   // the real object being wrapped
+  }
+
+  execute(input) {
+    console.log('calling execute with', input)
+    const result = this.subject.execute(input)
+    console.log('execute returned', result)
+    return result
+  }
+}
+
+const calculator = {
+  execute(n) { return n * 2 }
+}
+
+const proxy = new LoggingProxy(calculator)
+const result = proxy.execute(5)
+console.log('final result:', result)   // 10`,
+      why: 'The proxy has the same execute method as the real object, so callers can\'t tell the difference; it adds logging before and after and hands the call through.',
       hint: 'console.log("calling execute with:", input); const result = this.subject.execute(input); console.log("result:", result); return result',
       validate: ({ logs }) => {
         const flat = logs.join(' ')
@@ -315,6 +363,38 @@ const proxy = new CurrencyProxy(new ExchangeService())
 
 console.log(proxy.getRate('USD', 'EUR'))  // 0.92 — service called
 console.log(proxy.getRate('USD', 'EUR'))  // 0.92 — cache hit`,
+      solution: `class ExchangeService {
+  getRate(from, to) {
+    console.log('  [Service] looking up', from, '->', to)
+    if (from === 'USD' && to === 'EUR') return 0.92
+    if (from === 'USD' && to === 'GBP') return 0.79
+    return null
+  }
+}
+
+class CurrencyProxy {
+  constructor(service) {
+    this.service = service
+    this.cache   = {}
+  }
+
+  getRate(from, to) {
+    const key = from + '_' + to
+    if (key in this.cache) {
+      console.log('  [Proxy] cache hit', key)
+      return this.cache[key]
+    }
+    const rate = this.service.getRate(from, to)
+    this.cache[key] = rate
+    return rate
+  }
+}
+
+const proxy = new CurrencyProxy(new ExchangeService())
+
+console.log(proxy.getRate('USD', 'EUR'))  // 0.92 — service called
+console.log(proxy.getRate('USD', 'EUR'))  // 0.92 — cache hit`,
+      why: 'The first request goes to the service and is stored under its key; the second finds the key and returns the stored rate without asking the service again.',
       hint: 'const key = `${from}_${to}`; if (this.cache[key] !== undefined) { console.log("cache hit:", ...); return this.cache[key]; } const rate = this.service.getRate(from, to); this.cache[key] = rate; return rate',
       validate: ({ logs }) => {
         const nums = logs.map(l => parseFloat(String(l).trim()))

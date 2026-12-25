@@ -178,6 +178,41 @@ q.enqueue(10); q.enqueue(20); q.enqueue(30)
 console.log(q.toArray().join(','))  // '10,20,30'
 q.dequeue()
 console.log(q.toArray().join(','))  // '20,30'`,
+      solution: `class QueueNode { constructor(v) { this.value = v; this.next = null } }
+
+class LinkedQueue {
+  constructor() { this.head = null; this.tail = null; this.size = 0 }
+
+  enqueue(value) {
+    const n = new QueueNode(value)
+    if (!this.tail) { this.head = n; this.tail = n }
+    else { this.tail.next = n; this.tail = n }
+    this.size++
+  }
+
+  dequeue() {
+    if (!this.head) return null
+    const v = this.head.value
+    this.head = this.head.next
+    if (!this.head) this.tail = null
+    this.size--
+    return v
+  }
+
+  toArray() {
+    const values = []
+    for (let n = this.head; n !== null; n = n.next) values.push(n.value)
+    return values
+  }
+}
+
+const q = new LinkedQueue()
+q.enqueue(10); q.enqueue(20); q.enqueue(30)
+
+console.log(q.toArray().join(','))  // '10,20,30'
+q.dequeue()
+console.log(q.toArray().join(','))  // '20,30'`,
+      why: 'Following next from the head visits the queue front to back without changing any link, so the queue is left as it was.',
       hint: 'const result = []; let cur = this.head; while (cur !== null) { result.push(cur.value); cur = cur.next; } return result',
       validate: ({ logs }) => {
         const strs = logs.map(l => String(l).trim())
@@ -338,6 +373,34 @@ logger.setNext(doubler)
 
 const response = logger.handle({ id: 'req1', value: 5 })
 console.log(response.result)  // 10`,
+      solution: `class Handler {
+  constructor() { this.next = null }
+  setNext(h) { this.next = h; return h }
+  handle(req) { if (this.next) return this.next.handle(req); return null }
+}
+
+class LoggingHandler extends Handler {
+  handle(req) {
+    console.log('processing request: ' + req.id)
+    const result = super.handle(req)
+    console.log('done: ' + req.id)
+    return result
+  }
+}
+
+class DoubleHandler extends Handler {
+  handle(req) {
+    return { result: req.value * 2 }
+  }
+}
+
+const logger = new LoggingHandler()
+const doubler = new DoubleHandler()
+logger.setNext(doubler)
+
+const response = logger.handle({ id: 'req1', value: 5 })
+console.log(response.result)  // 10`,
+      why: 'super.handle passes the request to the next handler in the chain; the logger wraps that call, and the doubler ends the chain by answering instead of passing on.',
       hint: 'LoggingHandler: console.log("processing request:", req.id); const result = super.handle(req); console.log("done:", req.id); return result',
       validate: ({ logs }) => {
         const flat = logs.join(' ')
@@ -425,6 +488,35 @@ while (q.size > 0) {
   const res = auth.handle(req)
   console.log(res.ok ? res.body : res.err)
 }`,
+      solution: `class H { constructor() { this.next=null } setNext(h){this.next=h;return h} handle(r){return this.next?.handle(r)??null} }
+class AuthH extends H { handle(r) { if(!r.token) return {err:'Unauthorized'}; return super.handle(r) } }
+class ProcessH extends H { handle(r) { return { ok:true, body:r.body } } }
+
+class UpperCaseHandler extends H {
+  handle(req) {
+    return super.handle({ ...req, body: req.body.toUpperCase() })
+  }
+}
+
+class QN{constructor(v){this.v=v;this.next=null}}
+class Queue{constructor(){this.head=null;this.tail=null;this.size=0}enqueue(v){const n=new QN(v);if(!this.tail){this.head=n;this.tail=n}else{this.tail.next=n;this.tail=n}this.size++}dequeue(){if(!this.head)return null;const v=this.head.v;this.head=this.head.next;if(!this.head)this.tail=null;this.size--;return v}}
+
+const auth   = new AuthH()
+const upper  = new UpperCaseHandler()
+const proc   = new ProcessH()
+auth.setNext(upper).setNext(proc)
+
+const q = new Queue()
+q.enqueue({ token: 'a', body: 'hello' })
+q.enqueue({ token: null, body: 'fail' })
+q.enqueue({ token: 'b', body: 'world' })
+
+while (q.size > 0) {
+  const req = q.dequeue()
+  const res = auth.handle(req)
+  console.log(res.ok ? res.body : res.err)
+}`,
+      why: 'The handler passes a new request with the body changed, leaving the original alone; because it sits after AuthH, a refused request never reaches it.',
       hint: 'UpperCaseHandler.handle: const modified = { ...req, body: req.body.toUpperCase() }; return super.handle(modified)',
       validate: ({ logs }) => {
         const strs = logs.map(l => String(l).trim())

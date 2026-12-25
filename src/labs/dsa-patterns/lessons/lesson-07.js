@@ -202,6 +202,32 @@ list.prepend('c')
 console.log(list.head.value)  // 'c' — last prepended is at front
 console.log(list.tail.value)  // 'a' — first prepended is at back
 console.log(list.size)        // 3`,
+      solution: `class DoublyNode {
+  constructor(v) { this.value = v; this.next = null; this.prev = null }
+}
+
+class DoublyList {
+  constructor() { this.head = null; this.tail = null; this.size = 0 }
+
+  prepend(value) {
+    const node = new DoublyNode(value)
+    node.next = this.head
+    if (this.head) this.head.prev = node
+    else this.tail = node
+    this.head = node
+    this.size++
+  }
+}
+
+const list = new DoublyList()
+list.prepend('a')
+list.prepend('b')
+list.prepend('c')
+
+console.log(list.head.value)  // 'c' — last prepended is at front
+console.log(list.tail.value)  // 'a' — first prepended is at back
+console.log(list.size)        // 3`,
+      why: 'The new node points forward to the old head and the old head points back to it; when the list was empty the one node is both head and tail.',
       hint: 'node.next = this.head; if (this.head !== null) this.head.prev = node; this.head = node; if (this.tail === null) this.tail = node; this.size++',
       validate: ({ logs }) => {
         const strs = logs.map(l => String(l).trim())
@@ -362,6 +388,39 @@ canvas.restore(history.pop())  // undo: back to after 'circle'
 
 console.log(canvas.shapes.length)  // 1
 console.log(canvas.shapes[0])      // 'circle'`,
+      solution: `class DrawingCanvas {
+  constructor() { this.shapes = [] }
+
+  addShape(shape) {
+    this.shapes.push(shape)
+  }
+
+  save() {
+    return { shapes: [...this.shapes] }
+  }
+
+  restore(memento) {
+    this.shapes = [...memento.shapes]
+  }
+}
+
+const canvas  = new DrawingCanvas()
+const history = []
+
+canvas.addShape('circle')
+history.push(canvas.save())
+
+canvas.addShape('square')
+history.push(canvas.save())
+
+canvas.addShape('triangle')
+
+canvas.restore(history.pop())  // undo: back to after 'square'
+canvas.restore(history.pop())  // undo: back to after 'circle'
+
+console.log(canvas.shapes.length)  // 1
+console.log(canvas.shapes[0])      // 'circle'`,
+      why: 'A memento is a copy taken at that moment; copying again on restore means later changes can\'t reach into the saved snapshot.',
       hint: 'save(): return { shapes: [...this.shapes] }. restore(m): this.shapes = [...m.shapes]',
       validate: ({ logs }) => {
         const strs = logs.map(l => String(l).trim())
@@ -464,6 +523,37 @@ h.visit('contact')
 console.log(h.canGoBack())     // true
 console.log(h.back())          // 'about'
 console.log(h.canGoForward())  // true`,
+      solution: `class HistoryNode {
+  constructor(url) { this.url = url; this.next = null; this.prev = null }
+}
+
+class BrowserHistory {
+  constructor(start) { this.current = new HistoryNode(start) }
+
+  visit(url) {
+    const n = new HistoryNode(url)
+    n.prev = this.current
+    this.current.next = n
+    this.current = n
+  }
+
+  back() {
+    if (this.current.prev) this.current = this.current.prev
+    return this.current.url
+  }
+
+  canGoBack()    { return this.current.prev !== null }
+  canGoForward() { return this.current.next !== null }
+}
+
+const h = new BrowserHistory('home')
+h.visit('about')
+h.visit('contact')
+
+console.log(h.canGoBack())     // true
+console.log(h.back())          // 'about'
+console.log(h.canGoForward())  // true`,
+      why: 'In a doubly linked history the neighbours are the answer: a previous node means there is somewhere to go back to, a next node somewhere to go forward to.',
       hint: 'canGoBack(): return this.current.prev !== null. canGoForward(): return this.current.next !== null',
       validate: ({ logs }) => {
         const strs = logs.map(l => String(l).trim().toLowerCase())

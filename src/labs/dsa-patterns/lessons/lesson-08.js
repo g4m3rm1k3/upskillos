@@ -165,6 +165,38 @@ for (let i = 0; i < 4; i++) nodes[i].next = nodes[i+1]
 nodes[4].next = nodes[2]   // cycle: 5 → node at index 2 (value 3)
 
 console.log(findCycleStart(nodes[0]))  // 3`,
+      solution: `class Node { constructor(v) { this.value = v; this.next = null } }
+
+function findCycleStart(head) {
+  let slow = head, fast = head
+
+  // Phase 1: detect cycle
+  while (fast !== null && fast.next !== null) {
+    slow = slow.next
+    fast = fast.next.next
+    if (slow === fast) break
+  }
+
+  if (fast === null || fast.next === null) return null  // no cycle
+
+  // Phase 2: find start
+  // reset slow to head, advance both one step at a time
+  // when slow === fast, that is the cycle start
+  slow = head
+  while (slow !== fast) {
+    slow = slow.next
+    fast = fast.next
+  }
+  return slow.value
+}
+
+// Build 1→2→3→4→5, with 5.next = node3
+const nodes = [1,2,3,4,5].map(v => new Node(v))
+for (let i = 0; i < 4; i++) nodes[i].next = nodes[i+1]
+nodes[4].next = nodes[2]   // cycle: 5 → node at index 2 (value 3)
+
+console.log(findCycleStart(nodes[0]))  // 3`,
+      why: 'When the pointers first meet, the distance from the head to the cycle\'s start equals the distance from the meeting point onwards round the cycle, so stepping both one at a time brings them together exactly at the start.',
       hint: 'In Phase 2: slow = head; while (slow !== fast) { slow = slow.next; fast = fast.next; } then return slow.value',
       validate: ({ logs }) => {
         const nums = logs.map(l => parseInt(String(l).trim(), 10))
@@ -296,6 +328,34 @@ const ones = new RangeIterator(1, 4, 1)
 console.log(ones.next())   // 1
 console.log(ones.next())   // 2
 console.log(ones.next())   // 3`,
+      solution: `class RangeIterator {
+  constructor(start, end, step) {
+    this.current = start
+    this.end     = end
+    this.step    = step
+  }
+
+  hasNext() {
+    return this.current < this.end
+  }
+
+  next() {
+    const value = this.current
+    this.current += this.step
+    return value
+  }
+}
+
+const range = new RangeIterator(0, 10, 2)
+while (range.hasNext()) {
+  console.log(range.next())   // 0, 2, 4, 6, 8
+}
+
+const ones = new RangeIterator(1, 4, 1)
+console.log(ones.next())   // 1
+console.log(ones.next())   // 2
+console.log(ones.next())   // 3`,
+      why: 'The iterator keeps only where it is; each next hands out that value and moves on by step, so no array of values ever exists.',
       hint: 'hasNext(): return this.current < this.end. next(): const v = this.current; this.current += this.step; return v',
       validate: ({ logs }) => {
         const nums = logs.map(l => parseInt(String(l).trim(), 10))
@@ -385,6 +445,28 @@ const pairs = zip(
 
 console.log(pairs.length)       // 3
 console.log(pairs[1].join(',')) // '2,20'`,
+      solution: `class RangeIterator {
+  constructor(s, e, st) { this.c = s; this.e = e; this.st = st }
+  hasNext() { return this.c < this.e }
+  next()    { const v = this.c; this.c += this.st; return v }
+}
+
+function zip(iterA, iterB) {
+  const result = []
+  while (iterA.hasNext() && iterB.hasNext()) {
+    result.push([iterA.next(), iterB.next()])
+  }
+  return result
+}
+
+const pairs = zip(
+  new RangeIterator(1, 4, 1),
+  new RangeIterator(10, 40, 10),
+)
+
+console.log(pairs.length)       // 3
+console.log(pairs[1].join(',')) // '2,20'`,
+      why: 'The loop runs only while both iterators have a value, so it stops at the shorter one; each turn takes one value from each to make a pair.',
       hint: 'result.push([iterA.next(), iterB.next()])',
       validate: ({ logs }) => {
         const strs = logs.map(l => String(l).trim())

@@ -98,6 +98,14 @@ console.log('Length:', scores.length)`,
 // splice to remove index 1
 console.log(nums)
 console.log(nums.length)`,
+      solution: `const nums = [10, 20, 30]
+nums.push(40)
+nums.push(50)
+nums.pop()
+nums.splice(1, 1)
+console.log(nums)
+console.log(nums.length)`,
+      why: 'push adds to the end, pop takes 50 back off, and splice(1, 1) removes one item at index 1 (the 20), leaving [10, 30, 40].',
       hint: 'After push(40) and push(50) the array is [10,20,30,40,50]. pop() removes 50. splice(1,1) removes the item at index 1 (which is 20). Final: [10,30,40].',
       validate: ({ logs }) => {
         const flat = logs.join(' ')
@@ -242,6 +250,19 @@ const p2 = createProduct('Pen', 2, 'stationery')
 const p3 = createProduct('Desk', 350, 'furniture')
 
 // find and log the cheapest product's name`,
+      solution: `function createProduct(name, price, category = 'general') {
+  if (typeof name !== 'string' || name.length === 0) throw new Error('name must be a non-empty string')
+  if (typeof price !== 'number' || price <= 0) throw new Error('price must be a positive number')
+  return { name, price, category }
+}
+
+const p1 = createProduct('Laptop', 999, 'electronics')
+const p2 = createProduct('Pen', 2, 'stationery')
+const p3 = createProduct('Desk', 350, 'furniture')
+
+const cheapest = [p1, p2, p3].reduce((a, b) => (b.price < a.price ? b : a))
+console.log(cheapest.name)`,
+      why: 'The factory refuses bad input before it builds anything, and reduce keeps whichever of two products is cheaper, so after all three it holds the cheapest.',
       hint: 'Check typeof name === "string" && name.length > 0, and typeof price === "number" && price > 0. Sort or use reduce to find the minimum price.',
       validate: ({ logs }) => logs.some(l => l.toLowerCase().includes('pen')),
     },
