@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle, ChevronRight, ExternalLink, Lightbulb } from 'lucide-react'
+import { CheckCircle, ChevronRight, ExternalLink, Eye, Lightbulb } from 'lucide-react'
 
 const primary = 'flex w-fit items-center gap-1.5 rounded bg-app-accent px-4 py-1.5 text-sm font-semibold text-app-on-accent'
 
@@ -10,7 +10,31 @@ function WithCode({ text }) {
     : part))
 }
 
-function Challenge({ segment }) {
+/**
+ * After a run that didn't pass, the recorded answer can be shown with why it works. It is shown, not put in the
+ * editor: the learner types it in, which is how it is learnt.
+ */
+function Answer({ segment, failed }) {
+  const [open, setOpen] = useState(false)
+  useEffect(() => setOpen(false), [segment])
+  if (!segment.solution || (!failed && !open)) return null
+  return (
+    <div className="mt-2">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(show => !show)} className="flex items-center gap-1 text-xs font-semibold text-app-warn">
+        <Eye size={12} /> {open ? 'Hide the answer' : 'Show the answer'}
+      </button>
+      {open && (
+        <div className="mt-1 rounded bg-app-sunk p-2 text-sm">
+          <pre className="max-h-64 overflow-auto whitespace-pre font-mono text-xs text-app-text">{segment.solution}</pre>
+          {(segment.why || segment.hint) && <p className="mt-2"><strong>Why it works: </strong><WithCode text={segment.why ?? segment.hint} /></p>}
+          <p className="mt-1 text-xs text-app-muted">Type it into the editor yourself and run it: reading an answer is not the same as being able to write it.</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Challenge({ segment, failed }) {
   const [showHint, setShowHint] = useState(false)
   useEffect(() => setShowHint(false), [segment])
   return (
@@ -24,6 +48,7 @@ function Challenge({ segment }) {
           {showHint && <p className="mt-1 rounded bg-app-sunk p-2 text-sm"><WithCode text={segment.hint} /></p>}
         </>
       )}
+      <Answer segment={segment} failed={failed} />
     </div>
   )
 }
@@ -49,7 +74,7 @@ export default function Narration({ player, title, onNext, nextTitle, onOpenCode
     <div aria-live="polite" className="max-h-[32%] min-h-16 shrink-0 overflow-y-auto border-b border-app-line px-5 py-3 text-[15px] leading-relaxed text-app-text">
       {phase === 'idle' && <Intro player={player} title={title} />}
       {phase === 'narration' && <p><WithCode text={segment.text ?? ''} /></p>}
-      {phase === 'challenge' && <Challenge segment={segment} />}
+      {phase === 'challenge' && <Challenge segment={segment} failed={player.check?.passed === false} />}
       {phase === 'codelens' && (
         <div className="flex flex-col gap-3">
           <p><WithCode text={segment.text ?? ''} /></p>

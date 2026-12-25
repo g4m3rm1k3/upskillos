@@ -21,7 +21,7 @@ const lesson = {
     { type: 'narration', text: 'Here is a sum.', code: 'console.log(1 + 1)' },
     { type: 'checkpoint', id: 'cp' },
     { type: 'narration', text: 'Read it again.' },
-    { type: 'challenge', text: 'Challenge. Print 5.', startCode: '', hint: 'Use 2 + 3', validate: ({ logs }) => logs[0] === '5' },
+    { type: 'challenge', text: 'Challenge. Print 5.', startCode: '', hint: 'Use 2 + 3', solution: 'console.log(2 + 3)', why: 'console.log prints the value of 2 + 3.', validate: ({ logs }) => logs[0] === '5' },
   ],
 }
 
@@ -55,6 +55,21 @@ it('runs a step\'s code and walks to the end', () => {
   expect(screen.getByText('Lesson complete')).toBeTruthy()
   press('Next: Loops')
   expect(onNext).toHaveBeenCalled()
+})
+
+it('offers the answer, with why it works, only after a run that did not pass', () => {
+  open()
+  press('Start lesson')
+  press(/Next/)
+  press(/Next/)
+  expect(screen.queryByRole('button', { name: 'Show the answer' })).toBeNull()
+  fireEvent.change(screen.getByLabelText('editor'), { target: { value: 'console.log(4)' } })
+  press('Run')
+  press('Show the answer')
+  expect(screen.getByText('console.log(2 + 3)')).toBeTruthy()
+  expect(screen.getByText('console.log prints the value of 2 + 3.')).toBeTruthy()
+  // Shown, not typed in for the learner.
+  expect(screen.getByLabelText('editor').value).toBe('console.log(4)')
 })
 
 it('goes back over a checkpoint', () => {

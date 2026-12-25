@@ -16,6 +16,8 @@ export interface Segment {
   startCode?: string
   /** A right answer, kept so a test can prove the check accepts it (challengeChecks.test.ts). Not shown. */
   solution?: string
+  /** One or two sentences on why the solution works, shown with it. Falls back to the hint. */
+  why?: string
   files?: Files
   startFiles?: Files
   defaultTab?: string
