@@ -6,7 +6,7 @@ Each course measured against the per-level bar in [the overhaul plan](../plans/l
 
 Activities are: predict the output (`output` fences), quick checks (`check`), live controls (`playground`) and challenges. Grading is sorted by a heuristic: **property** checks a CSS property was typed; **query-text** checks a SQL query's text; **keyword** looks for words in a string; **behaviour** checks what the code does.
 
-**All courses:** 288 of 458 levels at the bar; 402 predict points and 1006 outputs printed straight under the code; 394 quick checks; 810 challenges, 99% graded on behaviour.
+**All courses:** 292 of 458 levels at the bar; 402 predict points and 1006 outputs printed straight under the code; 402 quick checks; 818 challenges, 100% graded on behaviour.
 
 | Course | Levels | At bar | Predicts | Checks | Challenges per level | Graded on behaviour | Weak grading | Longest reading (words) | Answers stored |
 |---|---|---|---|---|---|---|---|---|---|
@@ -55,6 +55,6 @@ Activities are: predict the output (`output` fences), quick checks (`check`), li
 | React Fundamentals | 5 | 0 | 0 | 0 | 1.0 | 100% | - | 708 |  |
 | Rust Fundamentals | 5 | 0 | 18 | 0 | 1.0 | 80% | 1 keyword | 204 |  |
 | Go Fundamentals | 5 | 0 | 12 | 0 | 1.0 | 100% | - | 286 |  |
-| Software Architecture | 4 | 0 | 11 | 0 | 1.0 | 50% | 2 keyword | 478 |  |
+| Software Architecture | 4 | 4 | 11 | 8 | 3.0 | 100% | - | 347 | yes |
 | Professional Engineering | 5 | 0 | 15 | 0 | 1.0 | 100% | - | 220 |  |
 | Vue Fundamentals | 4 | 0 | 0 | 0 | 1.0 | 100% | - | 620 |  |
