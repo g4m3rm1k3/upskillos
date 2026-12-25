@@ -1222,3 +1222,5 @@ table.fcu-hl { border-radius: 0; }
 .fcu-p-netlist select { font: 13px var(--mono); padding: 3px 6px; border-radius: 6px; border: 1px solid var(--app-line); background: var(--app-panel); color: var(--app-text); }
 .fcu-p-val { color: var(--accent); font-weight: 700; min-width: 3ch; }
 .fcu-p-gates .fcu-values tbody tr { cursor: pointer; }
+.fcu-m-answer.compact .fcu-ask-form { flex-wrap: nowrap; }
+.fcu-m-answer.compact .fcu-ask-form input { width: 76px; min-width: 0; }
