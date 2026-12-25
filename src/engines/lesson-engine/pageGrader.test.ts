@@ -115,6 +115,8 @@ describe('showValue', () => {
     expect(showValue('rgba(255, 255, 255, 0.5)')).toBe('#ffffff at 50% opacity')
     expect(showValue('16px')).toBe('16px')
     expect(showValue('')).toBe('not set')
+    expect(showValue('color(srgb 0.0823529 0.501961 0.239216 / 0.12)')).toBe('#15803d at 12% opacity')
+    expect(showValue('color(srgb 1 1 1)')).toBe('#ffffff')
   })
 })
 

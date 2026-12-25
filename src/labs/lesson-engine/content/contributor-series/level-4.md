@@ -63,6 +63,20 @@ const doubled = numbers.map(n => n * 2)
 
 **CS lens:** The best explanations in a lesson trace from the surface (what you type) to the mechanism (what the computer does) to the origin (where this pattern came from). A learner who only knows "map makes a new array" will be confused when they encounter `flatMap`, `reduce`, or the functor pattern in other languages. A learner who understands "map applies a function to every element of a container" will recognize the same idea in Python's `map()`, Rust's `.iter().map()`, and Haskell's `fmap`.
 
+```check
+A challenge's only test is `assert typeof answer === 'string'`. What is wrong with it?
+- [x] Almost any wrong answer passes, so it teaches nothing and tells the learner nothing :: A test should fail for the mistakes a learner is likely to make.
+- [ ] It is too strict :: It accepts every string.
+- [ ] Nothing: one test is enough :: One weak test is the same as none.
+```
+
+```check
+Why do good challenges have tests the learner can't see?
+- [ ] To make them harder :: The task is the same.
+- [x] So a solution that hard-codes the visible answers fails :: The hidden inputs check the idea, not memorised outputs.
+- [ ] Because the engine can't show more tests :: It can; hiding some is a choice.
+```
+
 ## Writing a good challenge
 
 ```text
@@ -124,23 +138,88 @@ Good opening:
 
 ## Challenge: lesson_craft
 
-Write the parts of a lesson section.
+Write the tests for a challenge. The learner's task will be `topScores(scores, n)`: return the `n` highest numbers, highest first, **without changing** the `scores` array (if there are fewer than `n`, return them all).
 
-```challenge
-const lessonSection = {
-  // One sentence: what does Array.filter() do?
-  whatItIs: '',
-  // One sentence: why does immutability matter when using filter?
-  whyItMatters: '',
-  // Write one good assert that tests whether a filter implementation works
-  // (test: answers.filterFn([1,2,3,4], x => x > 2) should return [3, 4])
-  testAssertion: '',
+Fill `checks` with functions. Each one gets an implementation of `topScores`, calls it, and returns `true` if it behaved correctly. Good tests pass a correct implementation and **catch the mistakes learners make**: the grader runs your checks on a correct version and on several buggy ones you can't see (sorted the wrong way, the input array changed, one result too many, broken when `n` is larger than the list…). Every buggy one must fail at least one of your checks.
+
+**▶ Run Tests** runs your checks against a correct `topScores` and against buggy ones you can't see.
+
+```hint
+A check looks like `f => JSON.stringify(f([5, 1, 9], 2)) === '[9,5]'`.
+---
+To catch a change to the input: `f => { const s = [3, 1, 2]; f(s, 2); return JSON.stringify(s) === '[3,1,2]' }`.
+---
+Also check an exact length, and `n` larger than the list: `f([4, 2], 5)` should give `[4, 2]`.
+```
+
+```challenge javascript
+const checks = [
+  // f => ...,
+]
+```
+
+```test
+const correct = (s, n) => [...s].sort((a, b) => b - a).slice(0, n)
+const passes = (check, f) => { try { return check(f) === true } catch (e) { return false } }
+assert Array.isArray(checks) && checks.length >= 3 && checks.every(check => passes(check, correct))
+assert checks.some(check => !passes(check, (s, n) => [...s].sort((a, b) => a - b).slice(0, n))) && checks.some(check => !passes(check, (s, n) => s.sort((a, b) => b - a).slice(0, n)))
+assert checks.some(check => !passes(check, (s, n) => [...s].sort((a, b) => b - a).slice(0, n + 1))) && checks.some(check => !passes(check, (s, n) => [...s].sort().reverse().slice(0, n)))
+assert checks.some(check => !passes(check, (s, n) => { if (n > s.length) throw new Error('too few'); return [...s].sort((a, b) => b - a).slice(0, n) }))
+assert checks.some(check => !passes(check, (s, n) => [...s].sort((a, b) => b - a).slice(1, n + 1))) && checks.some(check => !passes(check, (s, n) => [...new Set(s)].sort((a, b) => b - a).slice(0, n)))
+```
+
+```solution
+const checks = [
+  f => JSON.stringify(f([5, 1, 9, 3], 2)) === '[9,5]',
+  f => { const s = [3, 10, 2]; f(s, 2); return JSON.stringify(s) === '[3,10,2]' },
+  f => JSON.stringify(f([4, 2], 5)) === '[4,2]',
+  f => JSON.stringify(f([7, 7, 1], 2)) === '[7,7]',
+  f => JSON.stringify(f([100, 9, 20], 3)) === '[100,20,9]',
+]
+```
+
+## Challenge: clear_feedback
+
+A good challenge says **what** went wrong, not just "failed". Write `describeMismatch(expected, actual)`, which returns the message a learner sees:
+
+- equal values (compare with `JSON.stringify`) → `null`;
+- two arrays of different lengths → `expected 3 items, got 2`;
+- two arrays of the same length → `item 2: expected 9, got 5` for the **first** differing position, counting from 1, values written with `JSON.stringify`;
+- anything else → `expected 9, got "9"` (both with `JSON.stringify`).
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Handle equal values first.
+---
+`Array.isArray(expected) && Array.isArray(actual)` picks the array cases; `findIndex` finds the first difference.
+---
+Strings come out quoted from `JSON.stringify`, which shows the learner `9` versus `"9"`.
+```
+
+```challenge javascript
+function describeMismatch(expected, actual) {
+  return null
 }
 ```
 
 ```test
-assert lessonSection.whatItIs.length > 20
-assert lessonSection.whyItMatters.length > 20
-assert lessonSection.testAssertion.includes('assert')
-assert lessonSection.testAssertion.includes('filter') || lessonSection.testAssertion.includes('3') || lessonSection.testAssertion.includes('length')
+assert describeMismatch([1, 2], [1, 2]) === null && describeMismatch('a', 'a') === null
+assert describeMismatch([9, 5, 1], [9, 5]) === 'expected 3 items, got 2'
+assert describeMismatch([9, 5, 1], [9, 4, 1]) === 'item 2: expected 5, got 4'
+assert describeMismatch(9, '9') === 'expected 9, got "9"' && describeMismatch(['a'], ['b']) === 'item 1: expected "a", got "b"'
+assert describeMismatch([1], 1) === 'expected [1], got 1' && describeMismatch({ a: 1 }, { a: 2 }) === 'expected {"a":1}, got {"a":2}'
+```
+
+```solution
+function describeMismatch(expected, actual) {
+  const show = JSON.stringify
+  if (show(expected) === show(actual)) return null
+  if (Array.isArray(expected) && Array.isArray(actual)) {
+    if (expected.length !== actual.length) return `expected ${expected.length} items, got ${actual.length}`
+    const i = expected.findIndex((item, k) => show(item) !== show(actual[k]))
+    return `item ${i + 1}: expected ${show(expected[i])}, got ${show(actual[i])}`
+  }
+  return `expected ${show(expected)}, got ${show(actual)}`
+}
 ```

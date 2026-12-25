@@ -6,7 +6,7 @@ Each course measured against the per-level bar in [the overhaul plan](../plans/l
 
 Activities are: predict the output (`output` fences), quick checks (`check`), live controls (`playground`) and challenges. Grading is sorted by a heuristic: **property** checks a CSS property was typed; **query-text** checks a SQL query's text; **keyword** looks for words in a string; **behaviour** checks what the code does.
 
-**All courses:** 193 of 458 levels at the bar; 401 predict points and 992 outputs printed straight under the code; 202 quick checks; 698 challenges, 93% graded on behaviour.
+**All courses:** 201 of 458 levels at the bar; 401 predict points and 995 outputs printed straight under the code; 218 quick checks; 708 challenges, 94% graded on behaviour.
 
 | Course | Levels | At bar | Predicts | Checks | Challenges per level | Graded on behaviour | Weak grading | Longest reading (words) | Answers stored |
 |---|---|---|---|---|---|---|---|---|---|
@@ -26,7 +26,7 @@ Activities are: predict the output (`output` fences), quick checks (`check`), li
 | CSS Grid | 8 | 8 | 0 | 8 | 2.0 | 100% | - | 352 | yes |
 | JavaScript Fundamentals | 10 | 10 | 51 | 15 | 2.0 | 100% | - | 388 | yes |
 | HTML, DOM, and JavaScript | 12 | 12 | 2 | 12 | 2.0 | 100% | - | 502 | yes |
-| How to Contribute | 8 | 0 | 0 | 0 | 1.0 | 25% | 6 keyword | 523 |  |
+| How to Contribute | 8 | 8 | 0 | 16 | 2.3 | 100% | - | 433 | yes |
 | CSS Visual Design | 8 | 8 | 0 | 8 | 2.0 | 100% | - | 371 | yes |
 | CSS Professional | 8 | 8 | 0 | 8 | 2.0 | 100% | - | 333 | yes |
 | CSS Responsive Design | 8 | 8 | 0 | 8 | 2.0 | 100% | - | 372 | yes |

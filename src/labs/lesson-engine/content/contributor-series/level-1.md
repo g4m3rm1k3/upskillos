@@ -37,6 +37,20 @@ git status
 
 **CS lens:** Git stores your project as a **DAG** (Directed Acyclic Graph) of commits. Each commit is a snapshot of all tracked files at a point in time, plus a pointer to the previous commit (its parent). `git log` shows the commits as a linear list, but the underlying structure is a graph — multiple branches can share ancestors, and merges create commits with two parents. This graph structure is what makes branching and merging so powerful.
 
+```check
+You changed `hint.md` and also have a scratch file `notes.txt` you never meant to share. Which command stages only the lesson fix?
+- [ ] `git add .` :: That stages everything in the folder, `notes.txt` included.
+- [x] `git add hint.md` :: Name the files you mean; `git status` shows what is staged before you commit.
+- [ ] `git commit -am "…"` :: `-a` only adds files Git already tracks, so `notes.txt` stays out, but so would any new lesson file; naming files is clearer.
+```
+
+```check
+Which message is most useful six months from now?
+- [ ] `fix stuff` :: It doesn't say what was fixed or where.
+- [ ] `WIP` :: Nobody reading the history can tell what changed.
+- [x] `Fix typo in CSS Grid level 3 hint` :: It says what changed and where, in one line.
+```
+
 ## Adding and committing
 
 ```bash
@@ -96,24 +110,108 @@ Example: add: sql-fundamentals level-5 — Subqueries and CTEs
 
 ## Challenge: git_workflow
 
-Put the git workflow steps in the right order.
+You fixed the typo in `hint.md` (it should say `grid-template`) and you also have a scratch file, `notes.txt`, that must **not** be committed.
 
-```challenge javascript
-const workflowSteps = [
-  'git commit -m "add: my-series level-0"',
-  'edit the file in your editor',
-  'git add the-file.md',
-  'git status to verify changes',
-]
+1. Write the fixed hint: `hint.md` should contain `Level 3 hint: use grid-template`.
+2. Commit only `hint.md`, with the message `Fix typo in level 3 hint`.
 
-// What is the correct order of these steps? (use 0-based indices)
-const correctOrder = [0, 1, 2, 3]   // fill this in
+Afterwards `notes.txt` is still untracked.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged or untracked. Use the commit messages given; the grader reads them.
+
+```hint
+`echo "Level 3 hint: use grid-template" > hint.md` writes the fix.
+---
+Stage by name: `git add hint.md`. Run `git status` to see `notes.txt` still untracked.
+---
+`git commit -m "Fix typo in level 3 hint"`.
 ```
 
-```test
-// Correct order: edit → status → add → commit
-assert correctOrder[0] === 1   // edit first
-assert correctOrder[1] === 3   // then status
-assert correctOrder[2] === 2   // then add
-assert correctOrder[3] === 0   // then commit
+```challenge bash
+# Your commands, one per line:
+```
+
+```test git
+echo "# CSS Grid" > grid.md
+echo "Level 3 hint: use gird-template" > hint.md
+git add grid.md hint.md
+git commit -m "Add CSS Grid lessons"
+echo "ideas" > notes.txt
+compare: head branches files staged
+```
+
+```solution
+echo "Level 3 hint: use grid-template" > hint.md
+git add hint.md
+git commit -m "Fix typo in level 3 hint"
+```
+
+## Challenge: two_commits
+
+You made two unrelated changes, and they belong in **two commits** so either can be reviewed or undone alone. Both files are already edited:
+
+- `hint.md` has a typo fix → commit it first, as `Fix typo in level 3 hint`;
+- `grid.md` has a new heading → commit it second, as `Add heading to CSS Grid lesson`.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged or untracked. Use the commit messages given; the grader reads them.
+
+```hint
+Stage one file, commit, then the other.
+---
+`git add hint.md` then `git commit -m "Fix typo in level 3 hint"`.
+---
+Then `git add grid.md` and `git commit -m "Add heading to CSS Grid lesson"`.
+```
+
+```challenge bash
+# Your commands, one per line:
+```
+
+```test git
+echo "# CSS Grid" > grid.md
+echo "Level 3 hint: use gird-template" > hint.md
+git add grid.md hint.md
+git commit -m "Add CSS Grid lessons"
+echo "Level 3 hint: use grid-template" > hint.md
+echo "# CSS Grid layouts" > grid.md
+compare: head branches files staged
+```
+
+```solution
+git add hint.md
+git commit -m "Fix typo in level 3 hint"
+git add grid.md
+git commit -m "Add heading to CSS Grid lesson"
+```
+
+## Challenge: fix_last_message
+
+You just committed with the message `Fix tpyo in level 3 hint` (a typo in the message about a typo). You haven't pushed it. Change the last commit's message to `Fix typo in level 3 hint`, without making a new commit.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged or untracked. Use the commit messages given; the grader reads them.
+
+```hint
+Unpushed commits can be rewritten safely: nobody else has them.
+---
+`git commit --amend` replaces the last commit.
+---
+`git commit --amend -m "Fix typo in level 3 hint"`.
+```
+
+```challenge bash
+# Your commands, one per line:
+```
+
+```test git
+echo "# CSS Grid" > grid.md
+echo "Level 3 hint: use gird-template" > hint.md
+git add grid.md hint.md
+git commit -m "Add CSS Grid lessons"
+echo "Level 3 hint: use grid-template" > hint.md
+git commit -am "Fix tpyo in level 3 hint"
+compare: head branches files staged
+```
+
+```solution
+git commit --amend -m "Fix typo in level 3 hint"
 ```

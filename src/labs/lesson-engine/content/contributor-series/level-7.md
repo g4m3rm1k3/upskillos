@@ -81,6 +81,20 @@ git push -u origin fix/typo-css-responsive-level-2
 
 **CS lens:** The open-source contribution model is a **distributed peer review system**. Every change goes through: fork (copy) → branch (isolate) → commit (save) → push (share) → PR (propose) → review (verify) → merge (integrate). This pipeline catches errors, maintains quality, and preserves history. The same model is used by the Linux kernel, React, Python, and virtually every major open-source project. Learning to use it effectively is one of the most transferable software skills there is.
 
+```check
+Before you push a lesson change in this project, what proves it works?
+- [ ] It looks right in the editor :: The engine parses the file; only running it shows what learners get.
+- [x] Running the checks for what you changed (the lesson tests and checkers AGENTS.md lists) and opening the lesson in the app :: Report what you ran and what it printed in the pull request.
+- [ ] The reviewer will find any problems :: Review is a second look, not the first test.
+```
+
+```check
+Your pull request touches 40 files across three features. What is the reviewer most likely to say?
+- [x] Split it: one change per pull request is faster to review and safer to merge or revert :: Small pull requests get reviewed sooner and more carefully.
+- [ ] Thanks, merging :: Large mixed changes hide mistakes.
+- [ ] Squash it into one commit :: That makes it one commit, not one change.
+```
+
 ## What a reviewer looks for
 
 ```text
@@ -139,25 +153,90 @@ git push   # pushes to the same branch — the PR updates automatically
 
 ## Challenge: contribution_plan
 
-Plan your first contribution.
+Your pull request branch `lesson/grid-typo` is pushed with two commits (`Fix typo` and `Fix the other typo`). Since then a teammate pushed to `main`. The maintainer asks you to:
 
-```challenge javascript
-const myFirstContribution = {
-  // What type of contribution will you make? (fix/add-level/new-series/other)
-  type: '',
-  // What series or topic will it be for?
-  topic: '',
-  // What branch name will you use? (must follow naming convention)
-  branchName: '',
-  // Write the commit message you'll use for your first commit:
-  commitMessage: '',
-}
+1. bring your local `main` up to date with the server;
+2. rebase `lesson/grid-typo` onto `main` and squash the two commits into **one** named `Fix typos in CSS Grid level 3`;
+3. update the pull request. Its branch history changed, so a plain push is refused: use the push that only overwrites the server if nobody else pushed there since you last fetched.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged or untracked. Use the commit messages given; the grader reads them. In this terminal `git rebase -i` shows the list and you edit it with short commands (`squash 2`, `reword 1 "message"`, then `done`).
+
+```hint
+`git switch main`, `git pull`, `git switch lesson/grid-typo`.
+---
+`git rebase -i main`, then `squash 2`, `reword 1 "Fix typos in CSS Grid level 3"`, `done`.
+---
+`git push --force-with-lease`.
 ```
 
-```test
-assert myFirstContribution.type.length > 2
-assert myFirstContribution.topic.length > 3
-assert (myFirstContribution.branchName.includes('/') && myFirstContribution.branchName.length > 5)
-assert myFirstContribution.commitMessage.length > 10
-assert (myFirstContribution.commitMessage.startsWith('add:') || myFirstContribution.commitMessage.startsWith('fix:') || myFirstContribution.commitMessage.startsWith('update:') || myFirstContribution.commitMessage.startsWith('chore:'))
+```challenge bash
+# Your commands, one per line:
+```
+
+```test git
+echo "# CSS Grid" > grid.md
+echo "Level 3 hint: use gird-template" > hint.md
+git add grid.md hint.md
+git commit -m "Add CSS Grid lessons"
+git push -u origin main
+git switch -c lesson/grid-typo
+echo "Level 3 hint: use grid-template" > hint.md
+git commit -am "Fix typo"
+echo "# CSS Grid layout" > grid.md
+git commit -am "Fix the other typo"
+git push -u origin lesson/grid-typo
+teammate
+compare: head branches files staged remote
+```
+
+```solution
+git switch main
+git pull
+git switch lesson/grid-typo
+git rebase -i main
+squash 2
+reword 1 "Fix typos in CSS Grid level 3"
+done
+git push --force-with-lease
+```
+
+## Challenge: first_contribution
+
+The whole loop, from a clean `main`: add a new lesson file and send it for review.
+
+1. Create and switch to `lesson/grid-gap`.
+2. Create `gap.md` containing `# Grid gap`, and commit it as `Add CSS Grid gap lesson`.
+3. Push the branch with its upstream set.
+4. Switch back to `main`, ready for the next task.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged or untracked. Use the commit messages given; the grader reads them.
+
+```hint
+`git switch -c lesson/grid-gap`.
+---
+`echo "# Grid gap" > gap.md`, `git add gap.md`, `git commit -m "…"`.
+---
+`git push -u origin lesson/grid-gap`, then `git switch main`.
+```
+
+```challenge bash
+# Your commands, one per line:
+```
+
+```test git
+echo "# CSS Grid" > grid.md
+echo "Level 3 hint: use gird-template" > hint.md
+git add grid.md hint.md
+git commit -m "Add CSS Grid lessons"
+git push -u origin main
+compare: head branches files staged remote
+```
+
+```solution
+git switch -c lesson/grid-gap
+echo "# Grid gap" > gap.md
+git add gap.md
+git commit -m "Add CSS Grid gap lesson"
+git push -u origin lesson/grid-gap
+git switch main
 ```

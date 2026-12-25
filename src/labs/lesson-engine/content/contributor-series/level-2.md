@@ -75,6 +75,20 @@ git push -u origin lessons/add-react-fundamentals
 #    Click it → fill in the PR title and description → Create pull request
 ```
 
+```check
+Why make a branch for a lesson fix instead of committing to `main`?
+- [x] The branch keeps your change separate until it is reviewed, and `main` stays what everyone agreed on :: A pull request is a request to merge your branch into `main`.
+- [ ] Git can't push `main` :: It can; projects protect `main` so changes arrive by review.
+- [ ] Branches make the change smaller :: The change is the same size; the branch only gives it a name.
+```
+
+```check
+A reviewer asks for a change to your open pull request. What do you do?
+- [ ] Close it and open a new one :: The discussion would be split in two.
+- [x] Commit the change on the same branch and push: the pull request updates itself :: A pull request follows its branch.
+- [ ] Email the reviewer the new file :: The review lives on the pull request.
+```
+
 ## Writing a good pull request
 
 ```text
@@ -116,24 +130,118 @@ Bad PR description:
 
 ## Challenge: branch_workflow
 
-Answer questions about branching and PRs.
+Make the hint fix the way contributors do: on a branch, pushed for a pull request.
 
-```challenge javascript
-const answers = {
-  // What command creates a branch called 'lessons/add-vue' and switches to it?
-  createAndSwitch: '',
-  // After finishing your work, what command sends your branch to GitHub?
-  pushToRemote: '',
-  // True or false: you open a pull request on GitHub, not in the terminal
-  prOnGitHub: false,
-  // What does a PR description help the reviewer understand?
-  prDescriptionPurpose: '',
-}
+1. Create and switch to a branch `fix/level-3-hint`.
+2. Make `hint.md` contain `Level 3 hint: use grid-template` and commit it as `Fix typo in level 3 hint`.
+3. Push the branch to `origin` and set it as the branch's upstream, so later `git push` and `git pull` need no names.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged or untracked. Use the commit messages given; the grader reads them.
+
+```hint
+`git switch -c fix/level-3-hint`.
+---
+Write the file, `git add hint.md`, `git commit -m "…"`.
+---
+`git push -u origin fix/level-3-hint`.
 ```
 
-```test
-assert (answers.createAndSwitch.includes('switch -c') || answers.createAndSwitch.includes('checkout -b')) && answers.createAndSwitch.includes('lessons/add-vue')
-assert answers.pushToRemote.includes('push') && answers.pushToRemote.includes('origin')
-assert answers.prOnGitHub === true
-assert answers.prDescriptionPurpose.length > 15
+```challenge bash
+# Your commands, one per line:
+```
+
+```test git
+echo "# CSS Grid" > grid.md
+echo "Level 3 hint: use gird-template" > hint.md
+git add grid.md hint.md
+git commit -m "Add CSS Grid lessons"
+git push -u origin main
+compare: head branches files staged remote
+```
+
+```solution
+git switch -c fix/level-3-hint
+echo "Level 3 hint: use grid-template" > hint.md
+git add hint.md
+git commit -m "Fix typo in level 3 hint"
+git push -u origin fix/level-3-hint
+```
+
+## Challenge: update_branch
+
+You are on `fix/level-3-hint` with one commit that is **not pushed yet**. Meanwhile a teammate pushed to `main` on the server. Before opening your pull request:
+
+1. bring your local `main` up to date with the server;
+2. replay your branch on top of the new `main`, so the pull request has no merge commit;
+3. finish on `fix/level-3-hint`.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged or untracked. Use the commit messages given; the grader reads them.
+
+```hint
+`git switch main`, then `git pull`.
+---
+Back on your branch, `git rebase main` puts your commit after the teammate's.
+---
+Your branch isn't pushed, so rewriting it is safe.
+```
+
+```challenge bash
+# Your commands, one per line:
+```
+
+```test git
+echo "# CSS Grid" > grid.md
+echo "Level 3 hint: use gird-template" > hint.md
+git add grid.md hint.md
+git commit -m "Add CSS Grid lessons"
+git push -u origin main
+git switch -c fix/level-3-hint
+echo "Level 3 hint: use grid-template" > hint.md
+git commit -am "Fix typo in level 3 hint"
+teammate
+compare: head branches files staged remote
+```
+
+```solution
+git switch main
+git pull
+git switch fix/level-3-hint
+git rebase main
+```
+
+## Challenge: answer_review
+
+Your pull request branch `fix/level-3-hint` is pushed. The reviewer asks for the hint to be clearer. Make `hint.md` contain `Level 3 hint: use grid-template-columns`, commit it as `Make level 3 hint clearer`, and update the pull request. Don't rewrite the commit that is already pushed.
+
+Your commands run in a practice Git terminal, one per line, on the repository described above. **▶ Run Tests** shows what each command printed, then compares the repository you leave with the answer's: branches and their commits (with their messages), the files, and what is staged or untracked. Use the commit messages given; the grader reads them.
+
+```hint
+A pull request follows its branch: a new commit pushed to it shows up in the review.
+---
+Edit, `git commit -am "Make level 3 hint clearer"`.
+---
+The upstream is set, so plain `git push` works.
+```
+
+```challenge bash
+# Your commands, one per line:
+```
+
+```test git
+echo "# CSS Grid" > grid.md
+echo "Level 3 hint: use gird-template" > hint.md
+git add grid.md hint.md
+git commit -m "Add CSS Grid lessons"
+git push -u origin main
+git switch -c fix/level-3-hint
+echo "Level 3 hint: use grid-template" > hint.md
+git commit -am "Fix typo in level 3 hint"
+git push -u origin fix/level-3-hint
+compare: head branches files staged remote
+```
+
+```solution
+echo "Level 3 hint: use grid-template-columns" > hint.md
+git commit -am "Make level 3 hint clearer"
+git push
 ```

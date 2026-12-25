@@ -70,6 +70,20 @@ Line breaks:
   Lines without a blank line between them are the same paragraph.
 ```
 
+```check
+Which line makes a level-2 heading?
+- [ ] `##Introduction` :: Most Markdown renderers need a space after the `#` signs; without it the line stays plain text.
+- [x] `## Introduction` :: Two `#`, a space, then the text.
+- [ ] `<h2>Introduction` :: That is an unclosed HTML tag, not Markdown.
+```
+
+```check
+You write `**bold**` inside a code block. What does the reader see?
+- [x] The asterisks, exactly as typed :: Nothing inside a code block is formatted: that is what makes it safe for code.
+- [ ] **bold** in bold :: Formatting only applies outside code blocks and inline code.
+- [ ] Nothing: the line is hidden :: Code blocks show every character.
+```
+
 ## Code blocks are the core of every lesson
 
 ```text
@@ -81,8 +95,15 @@ The language name after the triple backtick matters:
   ```css           → CSS (renders as live preview with paired html block)
   ```html          → HTML (paired with css block for live preview)
   ```text          → Plain text (shows as output/explanation, not runnable)
+  ```output        → What the example above prints, checked by running it
   ```bash          → Shell commands (shown but not run)
-  ```test          → Test assertions (the challenge test runner reads these)
+
+A few more names, written the same way after the backticks, are for challenges:
+  challenge        → the learner's starting code
+  test             → Test assertions (the challenge test runner reads these)
+  solution         → a correct answer, never shown; some graders compare with it
+  hint             → hints shown one at a time, separated by --- lines
+  check            → a quick multiple-choice question
 
 The triple backtick must be closed with another triple backtick.
 The most common mistake: forgetting to close a code block.
@@ -100,26 +121,126 @@ The most common mistake: forgetting to close a code block.
 
 ## Challenge: markdown_syntax
 
-Complete the Markdown examples.
+This lesson step, held as an array of lines, has **four mistakes**. Fix them so it renders as intended:
 
-```challenge
-const markdown = {
-  // Write a Markdown H2 heading that says "Introduction":
-  h2Heading: '',
-  // Write inline code for the word "console.log":
-  inlineCode: '',
-  // What language name goes after the backticks for a runnable Python block?
-  pythonBlockLang: '',
-  // What language name goes after the backticks for explanatory text (not runnable)?
-  textBlockLang: '',
-}
+1. the heading doesn't render as a heading;
+2. `map` should appear as inline code;
+3. the code block's language is on the wrong line;
+4. the code block is never closed (close it straight after `console.log(doubled)`).
+
+Keep every other line as it is. `FENCE` holds three backticks. It is written as `'`'.repeat(3)` because three backticks typed at the start of a line would end this page's own code block.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A heading needs a space after the `#` signs.
+---
+Inline code is the word between single backticks: `'Use `map` to …'`.
+---
+The opening fence is one line: `FENCE + 'javascript'`. The closing fence is a line holding just `FENCE`.
+```
+
+```challenge javascript
+const FENCE = '`'.repeat(3)
+
+const lines = [
+  '##Lists',
+  '',
+  'Use map to turn every item into something new.',
+  '',
+  FENCE,
+  'javascript',
+  'const doubled = [1, 2, 3].map(n => n * 2)',
+  'console.log(doubled)',
+  '',
+  'The block above runs when the learner presses Run.',
+]
 ```
 
 ```test
-assert markdown.h2Heading.startsWith('##')
-assert markdown.h2Heading.includes('Introduction')
-assert markdown.inlineCode.startsWith('`') && markdown.inlineCode.endsWith('`')
-assert markdown.inlineCode.includes('console.log')
-assert markdown.pythonBlockLang === 'python'
-assert markdown.textBlockLang === 'text'
+const render = ls => { const out = []; let code = null; for (const l of ls) { if (l.startsWith(FENCE)) { if (code) { out.push('<pre ' + code.lang + '>' + code.body.join('\n') + '</pre>'); code = null } else code = { lang: l.slice(3) || '(no language)', body: [] } } else if (code) code.body.push(l); else if (/^#{1,6} /.test(l)) { const n = l.match(/^#+/)[0].length; out.push('<h' + n + '>' + l.slice(n + 1) + '</h' + n + '>') } else if (l.trim()) out.push('<p>' + l.replace(/`([^`]+)`/g, '<code>$1</code>') + '</p>') } if (code) out.push('<pre ' + code.lang + ' NEVER CLOSED>' + code.body.join('\n') + '</pre>'); return out }
+const page = render(lines)
+assert page[0] === '<h2>Lists</h2>'
+assert page[1] === '<p>Use <code>map</code> to turn every item into something new.</p>'
+assert page[2] === '<pre javascript>const doubled = [1, 2, 3].map(n => n * 2)\nconsole.log(doubled)</pre>'
+assert page[3] === '<p>The block above runs when the learner presses Run.</p>'
+assert page.length === 4
+```
+
+```solution
+const FENCE = '`'.repeat(3)
+
+const lines = [
+  '## Lists',
+  '',
+  'Use `map` to turn every item into something new.',
+  '',
+  FENCE + 'javascript',
+  'const doubled = [1, 2, 3].map(n => n * 2)',
+  'console.log(doubled)',
+  FENCE,
+  '',
+  'The block above runs when the learner presses Run.',
+]
+```
+
+## Challenge: write_a_step
+
+Write a lesson step about `filter`, as an array of lines:
+
+1. a level-2 heading `Filtering arrays` (the first line);
+2. a sentence that mentions `filter` as inline code;
+3. a `javascript` example that sets a variable `result` to the numbers above 2 from `[1, 2, 3, 4]`, using `filter`;
+4. after the example, an `output` block whose only line is what `console.log(result)` prints in this engine: `[ 3, 4 ]`.
+
+The tests **run your example**, so it must work. `FENCE` holds three backticks. It is written as `'`'.repeat(3)` because three backticks typed at the start of a line would end this page's own code block.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Each line of the step is one string in the array; blank lines are `''`.
+---
+The example is three lines: `FENCE + 'javascript'`, the code, `FENCE`.
+---
+`const result = [1, 2, 3, 4].filter(n => n > 2)`, then `FENCE + 'output'`, `'[ 3, 4 ]'`, `FENCE`.
+```
+
+```challenge javascript
+const FENCE = '`'.repeat(3)
+
+const lines = [
+  // your lines here
+]
+```
+
+```test
+const render = ls => { const out = []; let code = null; for (const l of ls) { if (l.startsWith(FENCE)) { if (code) { out.push('<pre ' + code.lang + '>' + code.body.join('\n') + '</pre>'); code = null } else code = { lang: l.slice(3) || '(no language)', body: [] } } else if (code) code.body.push(l); else if (/^#{1,6} /.test(l)) { const n = l.match(/^#+/)[0].length; out.push('<h' + n + '>' + l.slice(n + 1) + '</h' + n + '>') } else if (l.trim()) out.push('<p>' + l.replace(/`([^`]+)`/g, '<code>$1</code>') + '</p>') } if (code) out.push('<pre ' + code.lang + ' NEVER CLOSED>' + code.body.join('\n') + '</pre>'); return out }
+const page = render(lines), example = page.find(part => part.startsWith('<pre javascript>')) ?? ''
+assert page[0] === '<h2>Filtering arrays</h2>'
+assert page.some(part => /^<p>.*<code>filter<\/code>/.test(part))
+const code = example.slice('<pre javascript>'.length, -'</pre>'.length), filter = Array.prototype.filter
+let filterCalls = 0; Array.prototype.filter = function (...args) { filterCalls++; return filter.apply(this, args) }
+let result; try { result = new Function(code + '\nreturn result')() } catch (e) { result = 'error: ' + e.message } finally { Array.prototype.filter = filter }
+assert JSON.stringify(result) === '[3,4]' && filterCalls > 0
+const outputAt = page.findIndex(part => part === '<pre output>[ 3, 4 ]</pre>'), exampleAt = page.findIndex(part => part === example)
+assert exampleAt > 0 && outputAt > exampleAt
+```
+
+```solution
+const FENCE = '`'.repeat(3)
+
+const lines = [
+  '## Filtering arrays',
+  '',
+  '`filter` keeps the items for which a test returns true.',
+  '',
+  FENCE + 'javascript',
+  'const result = [1, 2, 3, 4].filter(n => n > 2)',
+  'console.log(result)',
+  FENCE,
+  '',
+  FENCE + 'output',
+  '[ 3, 4 ]',
+  FENCE,
+]
 ```

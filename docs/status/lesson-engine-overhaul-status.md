@@ -373,7 +373,26 @@ The plan is [docs/plans/lesson-engine-overhaul-plan.md](../plans/lesson-engine-o
     - **Follow-ups:**
       - `git tag -n` doesn't print the annotation.
       - The reflog has no entry for `branch -D`, which is correct, but nothing in this terminal lists dangling commits (`git fsck --lost-found`).
-  - [ ] D7c How to Contribute
+  - [x] D7c How to Contribute. **Done 2026-12-25.** All 8 challenges were objects of answers checked for keywords. There are now 18 challenges, every one graded by running it, plus 16 quick checks; the first challenge titles are kept.
+    - **What each level now asks:**
+      - L0: fix a broken lesson step, and write one. The tests render the Markdown and compare the HTML, and run the example: `filter` must really be called, so a hard-coded result fails.
+      - L1, L2 and L7 (Git grader): commit only the right file, two commits, fix the last message; branch, push with upstream; rebase onto an updated main; answer review with a new commit; the capstone is rebase + squash + `--force-with-lease`, then a whole first-contribution loop.
+      - L3: `importersOf`, resolving relative paths; `definedIn`.
+      - L4: write the tests for a challenge. The learner's checks must pass a correct `topScores` and catch 7 buggy ones they can't see. Also `describeMismatch`, for clear failure messages.
+      - L5: `levelRow`, a component as a function, with escaping; `nextView`, a pure view switcher.
+      - L6 (page grader): restyle a card with `--app-*` names; status badges with `color-mix` tints. Each challenge draws a light half and a dark half, and `forbid: #` / `forbid: rgb(` stops typed colours.
+    - **Facts fixed:**
+      - Import paths: `engine/lesson` → `engines/lesson-engine`.
+      - The steps to add a course now include `seriesGroups.ts`.
+      - L6 rewritten for the real theme: the `--app-*` names in theme-tokens.css, Tailwind `bg-app-*`, themeUse.test.js. It described `--bg-1`/`ui.*` before.
+      - L5: removed the "under 50 lines" claims; noted that LessonView has its own file and that there is a `placement` view.
+      - L0: the list of fence names now includes `output`, `solution`, `hint` and `check`.
+    - **Engine:** the page grader shows `color(srgb …)` values (what `color-mix` computes to) as hex with opacity.
+    - **Found on the way:** for a CSS challenge, the learner's CSS replaces the step's example CSS. Page setup that the grader needs (here the theme names) must go in the HTML's `<style>`.
+    - **Verified:**
+      - Browser check 18/18, plus level 0 and level 6 again after their changes.
+      - Wrong-answer probe: 38 cases, all fail. This includes a basename-only import match (a hidden test was added for it) and badges without the tint.
+      - pageGrader + corpus 7517; tsc clean; scorecard 201 (How to Contribute 8/8, 100% graded on behaviour).
   - [ ] D7d Software Construction
   - [ ] D7e CS Foundations
   - [ ] D7f Debugging Fundamentals
