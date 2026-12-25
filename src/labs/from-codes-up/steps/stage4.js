@@ -11,6 +11,13 @@ export const stage4 = [
     id: 'fcu-3-1-tokens', stage: STAGE, num: '3.1', minutes: 30,
     title: 'From a line of text to its words',
     makes: 'A tokenizer that splits a line and drops its comment, and a reader for decimal numbers',
+    walk: [
+      {"say": "In 2.8 you wrote programs as raw numbers: 29, 62, 47. Each one meant looking up the opcode and multiplying by 16.", "ask": {"kind": "number", "prompt": "LOAD is opcode 1. What number is the instruction LOAD 13?", "answer": 29, "hint": "opcode × 16 + address.", "why": "1 × 16 + 13 = 29. Easy to get wrong, and one slip runs a different instruction."}},
+      {"say": "Instead, write the program as text, `LOAD 13`, and let a program do the looking up. That program is an **assembler**, and the text it reads is **assembly language**. Its first job is to split a line into its words, called **tokens**. Anything after a `;` is a **comment**, a note for people, which the assembler ignores.", "ask": {"kind": "choice", "prompt": "What are the tokens of `  ADD   14 ; add y`?", "options": ["ADD and 14", "ADD, 14, ;, add and y", "The whole line as one token"], "answer": "ADD and 14", "hint": "Cut at spaces, and drop everything from the ; on.", "why": "The comment is dropped and the spaces only separate: ADD and 14."}},
+      {"say": "To the computer, the text `13` is two characters, '1' and '3', not the number 13. Read it the way you read bits in 1.6, with ten digits instead of two: start at 0, and for each digit, **multiply what you have by 10 and add the digit**. For `407`: start 0, then 0 × 10 + 4 = 4, then 4 × 10 + 0 = 40.", "ask": {"kind": "number", "prompt": "The last digit is 7. What do you get?", "answer": 407, "hint": "40 × 10 + 7.", "why": "40 × 10 + 7 = 407. Multiplying by 10 moves every digit read so far one place left."}},
+      {"say": "Sometimes the text isn't a number at all.", "ask": {"kind": "choice", "prompt": "What should reading `4x` give?", "options": ["Nothing: say it isn't a number", "4, ignoring the x", "0"], "answer": "Nothing: say it isn't a number", "hint": "Is x a digit?", "why": "x isn't a digit, so the text isn't a number. Guessing 4 would hide a typo; saying so lets the programmer fix it."}},
+      {"say": "Below you write the tokenizer and the number reader that every later stage of the assembler stands on."},
+    ],
     board: [
       `Writing 29, 62, 47 by hand worked, but you had to look up every opcode and multiply by 16 each time, and one slip runs the wrong instruction. Instead, write the program as **text**, \`LOAD 13\`, and let a program do the looking up. That program is an **assembler**, and the text it reads is **assembly language**.
 
@@ -84,6 +91,13 @@ function parseNumber(text) {
     id: 'fcu-3-2-assemble-line', stage: STAGE, num: '3.2', minutes: 35,
     title: 'One line, one word',
     makes: 'An assembler for one line, with error messages, and for a whole program',
+    walk: [
+      {"say": "Lesson 2.8's table, OPS, goes from an opcode to its name: HALT, LOAD, STORE, ADD, SUB, JUMP, JZ, LOADI. The assembler needs the other way: from a name to its opcode. A name's opcode is simply its position in that list, counting from 0.", "ask": {"kind": "number", "prompt": "What opcode is JZ?", "answer": 6, "hint": "Count from HALT at 0.", "why": "HALT 0, LOAD 1, STORE 2, ADD 3, SUB 4, JUMP 5, JZ 6."}},
+      {"say": "Then the word is the format you built by hand: **opcode × 16 + argument**.", "ask": {"kind": "number", "prompt": "What word does STORE 15 make?", "answer": 47, "hint": "STORE is opcode 2.", "why": "2 × 16 + 15 = 47."}},
+      {"say": "The 16 in that formula isn't arbitrary: it comes from how the word is split into its two halves.", "ask": {"kind": "choice", "prompt": "Why does the opcode get multiplied by 16?", "options": ["16 is 2⁴, so it moves the opcode 4 places left into the top bits, leaving the low 4 bits for the argument", "Because there are 16 words of memory", "It's an arbitrary choice"], "answer": "16 is 2⁴, so it moves the opcode 4 places left into the top bits, leaving the low 4 bits for the argument", "hint": "Multiplying by 2 moves bits one place left.", "why": "Each × 2 moves the bits one place left; × 16 moves them four, into the top half of the word."}},
+      {"say": "Two things can go wrong with a line: the name might not be an instruction (`LOD`), or the argument might not fit in 4 bits.", "ask": {"kind": "choice", "prompt": "What should the assembler do with `JUMP 16`?", "options": ["Stop and say that 16 doesn't fit in 4 bits", "Use 0 instead", "Use 16 anyway"], "answer": "Stop and say that 16 doesn't fit in 4 bits", "hint": "4 bits hold 0 to 15.", "why": "16 doesn't fit, and any guess would assemble a different program from the one written. A good assembler stops and says which line and why."}},
+      {"say": "Below you write the name lookup, assemble one line into a word or a clear error, and then assemble a whole program."},
+    ],
     board: [
       `Lesson 2.8's table, OPS, goes from an opcode to its name. The assembler needs the other direction: from a name to its position in the table. Find the name in the list, and its position **is** the opcode.
 
@@ -169,6 +183,13 @@ function assembleAll(text) {
     id: 'fcu-3-3-labels', stage: STAGE, num: '3.3', minutes: 40,
     title: 'Names for places: labels and two passes',
     makes: 'A two-pass assembler with labels, a symbol table, and DATA words',
+    walk: [
+      {"say": "Writing `JUMP 2` means counting addresses by hand, and there is a worse problem.", "ask": {"kind": "choice", "prompt": "You add one instruction at the top of a program. What happens to a `JUMP 5` further down?", "options": ["It now jumps one word too early, because every word after the new line moved down one", "Nothing changes", "The assembler fixes it"], "answer": "It now jumps one word too early, because every word after the new line moved down one", "hint": "Where does the instruction that was at address 5 live now?", "why": "Everything after the new line moved to the next address, but 5 is still 5. Every jump has to be found and fixed by hand."}},
+      {"say": "So let a line start with a name and a colon, `loop:`. That's a **label**: a name for the address of the word that line makes. `JUMP loop` uses the name, and the assembler fills in the number, wherever loop ends up.", "ask": {"kind": "choice", "prompt": "`JZ done` is near the top and `done:` is at the bottom. When the assembler first reaches the JZ line, does it know done's address?", "options": ["No, it hasn't reached done: yet", "Yes"], "answer": "No, it hasn't reached done: yet", "hint": "The assembler reads from top to bottom.", "why": "It hasn't seen done: yet, so it can't know its address."}},
+      {"say": "The fix is to read the program **twice**. The first pass only counts: every line that makes a word takes the next address, and each label is written down with its address in a **symbol table**. The second pass assembles, looking names up in the table. Comments and blank lines make no word.", "ask": {"kind": "number", "prompt": "The lines are: `start: LOADI 5`, `; note`, `loop: LOAD 15`, `JUMP loop`. What address does loop get?", "answer": 1, "hint": "Count only lines that make a word, from 0.", "why": "start: LOADI 5 is word 0, the comment makes no word, so loop: LOAD 15 is word 1."}},
+      {"say": "Programs need numbers to work with too. `one: DATA 1` puts the plain number 1 into memory at that line's address. The processor can't tell DATA from instructions, so the program must never let pc reach it.", "ask": {"kind": "number", "prompt": "A program has 3 instructions, 2 DATA lines, 2 comments and a blank line. How many words of memory does it take?", "answer": 5, "hint": "Instructions and DATA lines take a word each; the rest take none.", "why": "3 + 2 = 5 words. The machine has 16, so this fits."}},
+      {"say": "Below you write the label reader, the first pass that builds the symbol table, and the second pass that assembles with it."},
+    ],
     board: [
       `Let a line start with a name and a colon, \`loop:\`. That's a **label**: a name for the address of the word that line makes. Then \`JUMP loop\` can use the name, and the assembler fills in the number.
 
@@ -294,6 +315,13 @@ function assemble(text) {
     id: 'fcu-3-4-disassemble', stage: STAGE, num: '3.4', minutes: 30,
     title: 'Back from numbers: the disassembler',
     makes: 'A disassembler, and a round-trip test that it and the assembler agree',
+    walk: [
+      {"say": "Going the other way: given only memory, you can still read a program. Decode each word (2.8) and write out its name and argument. That's a **disassembler**, and debuggers do it all the time.", "ask": {"kind": "choice", "prompt": "What does the word 47 disassemble to?", "options": ["STORE 15", "LOAD 15", "DATA 47"], "answer": "STORE 15", "hint": "47 = 2 × 16 + 15.", "why": "Opcode 2 is STORE and the argument is 15."}},
+      {"say": "Some words aren't instructions. Opcodes 8 to 15 have no name. The word 200 is 1100 1000: opcode 12.", "ask": {"kind": "choice", "prompt": "How should the disassembler write the word 200?", "options": ["DATA 200", "An error", "HALT"], "answer": "DATA 200", "hint": "What text would assemble back to exactly the word 200?", "why": "DATA 200 assembles back to the same word, so nothing is lost."}},
+      {"say": "Some things never reach memory at all.", "ask": {"kind": "choice", "prompt": "A program said `JUMP loop`, with loop at address 2. What does the disassembler show?", "options": ["JUMP 2", "JUMP loop"], "answer": "JUMP 2", "hint": "Is the name loop stored anywhere in memory?", "why": "Only the number 2 reached memory. Labels and comments are gone, which is why programmers keep the source text."}},
+      {"say": "How do you know the assembler and disassembler agree? Disassemble some words, assemble the text again, and check you get the same words back: a **round-trip test**.", "ask": {"kind": "number", "prompt": "How many words must you round-trip to have tested every possible 8-bit word?", "answer": 256, "hint": "How many patterns do 8 bits make?", "why": "2⁸ = 256. Try them all and you have checked every case, not just a few."}},
+      {"say": "Below you write the disassembler, a numbered listing of memory, and the round-trip test."},
+    ],
     board: [
       `Given only memory, you can still read a program: decode each word (lesson 2.8) and write out its name and argument. That's a **disassembler**. Debuggers do this all the time, showing the instructions a processor is about to run.
 
@@ -362,6 +390,14 @@ function roundTrip(words) {
     id: 'fcu-3-5-program', stage: STAGE, num: '3.5', minutes: 45,
     title: 'A program in assembly, and where this machine stops',
     makes: 'A multiplication program written in assembly, run on your processor',
+    walk: [
+      {"say": "Time for a real program. The processor has no multiply instruction.", "ask": {"kind": "choice", "prompt": "How else can you get 6 × 7?", "options": ["Add 6 to a total, seven times", "You can't without a multiply instruction", "Add 6 and 7"], "answer": "Add 6 to a total, seven times", "hint": "What does multiplying mean?", "why": "6 × 7 is 6 added seven times. Repetition does what the hardware can't."}},
+      {"say": "The plan: keep a **count** that starts at 7 and a **result** that starts at 0. Then loop: if count is 0, stop; otherwise add 6 to result, take 1 from count, and go round again.", "ask": {"kind": "number", "prompt": "How many times does the loop add 6 before count reaches 0?", "answer": 7, "hint": "count goes 7, 6, 5, …", "why": "count goes from 7 down to 0, one step per round: 7 rounds, 7 sixes, 42."}},
+      {"say": "In assembly the plan needs two kinds of jump.", "ask": {"kind": "choice", "prompt": "Which instructions do the decision and the going round?", "options": ["JZ to stop when count is 0, and JUMP back to go round", "JUMP for both", "LOAD and STORE"], "answer": "JZ to stop when count is 0, and JUMP back to go round", "hint": "One jump depends on a value; the other always happens.", "why": "JZ jumps out only when a is 0; JUMP always goes back to the top of the loop."}},
+      {"say": "The machine has only one register, a, so every step goes through it.", "ask": {"kind": "choice", "prompt": "Which instructions add 6 (stored at x) to result?", "options": ["LOAD result, ADD x, STORE result", "ADD result, x", "STORE x, ADD result"], "answer": "LOAD result, ADD x, STORE result", "hint": "Bring result into a, add, then put it back.", "why": "a must hold result before ADD can add to it, and the sum must be stored back, or it is lost at the next LOAD."}},
+      {"say": "When it works, notice what this machine can't do.", "ask": {"kind": "choice", "prompt": "Adding up a list needs \"LOAD the next word\" each time round. Why can't this machine do that?", "options": ["The address is fixed inside each instruction", "It has no ADD", "Lists don't fit in memory"], "answer": "The address is fixed inside each instruction", "hint": "What does LOAD 13 load, every time it runs?", "why": "LOAD 13 always loads word 13. There's no way to say \"the next one\". The bigger machine fixes that, and also lets code return to whoever called it."}},
+      {"say": "Below you step through the plan as a flow chart, then write the multiply program in assembly and run it on your processor."},
+    ],
     board: [
       `The processor has no multiply instruction. But multiplying 6 by 7 is adding 6, seven times. So: keep a **count** that starts at 7, and a **result** that starts at 0. Loop: if count is 0, stop; otherwise add 6 to result and take 1 from count, and go round again.
 

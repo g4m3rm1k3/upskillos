@@ -11,6 +11,13 @@ export const stage5 = [
     id: 'fcu-3-6-wider', stage: STAGE, num: '3.6', minutes: 40,
     title: 'A wider word, and a table of instructions',
     makes: 'A second processor: 12-bit words, 256 addresses, and its instructions in a table',
+    walk: [
+      {"say": "The first machine's wall is the word: 4 bits of address reach only 16 words, for the program and its data together.", "ask": {"kind": "number", "prompt": "With 8 address bits instead, how many words can an instruction reach?", "answer": 256, "hint": "2⁸.", "why": "256 words: sixteen times as much memory."}},
+      {"say": "So make the word 12 bits: the top 4 are still the opcode, and the low **8** are the address. Now the opcode is shifted 8 places left instead of 4: word = opcode × 256 + address.", "ask": {"kind": "number", "prompt": "What word is LOAD (opcode 1) with address 200?", "answer": 456, "hint": "1 × 256 + 200.", "why": "256 + 200 = 456."}},
+      {"say": "Nothing new has to be invented for this. The decoder, the memory and the arithmetic unit you built all took a width, so you pass 8 and 12 where you passed 4 and 8. The new idea is in how the processor chooses what to do. It will have 15 instructions.", "ask": {"kind": "choice", "prompt": "Instead of a long chain of `if (op === ...)`, the processor keeps a table from instruction names to small functions. To add a new instruction, you…", "options": ["Add one entry to the table", "Rewrite the processor", "Add an if to every instruction"], "answer": "Add one entry to the table", "hint": "The processor looks the name up and runs what it finds.", "why": "One entry, and nothing else changes. This is a **dispatch table**, the way interpreters and emulators are built."}},
+      {"say": "Four opcode bits make 16 opcodes, and 15 is left empty.", "ask": {"kind": "choice", "prompt": "The processor fetches a word with opcode 15. What should it do?", "options": ["Stop: it's an illegal instruction", "Skip it and carry on", "Treat it as HALT and say nothing"], "answer": "Stop: it's an illegal instruction", "hint": "Should a processor guess what an unknown instruction means?", "why": "It stops, as real processors do: they refuse rather than guess. Later, the operating system uses this to catch broken programs."}},
+      {"say": "Below you build the second machine: 12-bit words, 256 words of memory, and a processor driven by a dispatch table."},
+    ],
     board: [
       `The first machine's wall is the word: 4 bits of address reach only 16 words, and a program and its data both have to fit. Make the word wider. Twelve bits: the top 4 are still the opcode, and the low **8** are the address, which reach 2⁸ = **256** words.
 
@@ -136,6 +143,13 @@ function runCpu2(mem, limit) {
     id: 'fcu-3-7-two-machines', stage: STAGE, num: '3.7', minutes: 30,
     title: 'One assembler, two machines',
     makes: 'Pass 2 for the second machine, and an assembler that takes its machine as a parameter',
+    walk: [
+      {"say": "You now have two machines and one assembler written for the first. Look at what each pass needs to know. Pass 1 reads labels and counts the lines that make words.", "ask": {"kind": "choice", "prompt": "Does pass 1 need to know what any instruction means?", "options": ["No: it only counts lines and records labels", "Yes"], "answer": "No: it only counts lines and records labels", "hint": "What does pass 1 do with the words LOAD or JUMP?", "why": "Nothing: it only counts. So pass 1 works for any machine unchanged."}},
+      {"say": "Pass 2 is where the machine shows: which names exist, whether the opcode moves × 16 or × 256, and how big an argument may be.", "ask": {"kind": "number", "prompt": "On the second machine, what is the largest argument an instruction can have?", "answer": 255, "hint": "8 bits of argument.", "why": "8 bits hold 0 to 255."}},
+      {"say": "So the assembler takes pass 2 as a **parameter**: a function handed to a function. The loop over lines is written once; each machine supplies its own pass 2.", "ask": {"kind": "choice", "prompt": "What should the second machine's pass 2 say about `JUMP 300`?", "options": ["300 doesn't fit in 8 bits", "Nothing: it's fine", "It needs a label"], "answer": "300 doesn't fit in 8 bits", "hint": "Compare 300 with 255.", "why": "300 is more than 255, so it doesn't fit in 8 bits."}},
+      {"say": "DATA can now hold a label as well as a number: `p: DATA list` stores **the address of** list.", "ask": {"kind": "number", "prompt": "list is at address 30. What number is stored in word p?", "answer": 30, "hint": "DATA with a label stores that label's address.", "why": "30. A number that is an address is called a **pointer**, and the next lesson puts pointers to work."}},
+      {"say": "Below you write pass 2 for the second machine and make the assembler take its pass 2 as a parameter."},
+    ],
     board: [
       `Look at what the two passes depend on. Pass 1, \`symbols\`, only reads labels and counts lines that make words. It never asks what a word means, so it works for **any** machine unchanged.
 
@@ -223,6 +237,13 @@ function assembleFor(text, pass2) {
     id: 'fcu-3-8-pointers', stage: STAGE, num: '3.8', minutes: 40,
     title: 'Pointers: an address that can change',
     makes: 'LOADX and STOREX, and a program that adds up a list of any length',
+    walk: [
+      {"say": "`LOAD 30` always means word 30: the address is fixed inside the instruction.", "ask": {"kind": "choice", "prompt": "A list sits at words 30, 31, 32 and so on. Using only LOAD, how would you add it up?", "options": ["Write a separate LOAD for each address", "One LOAD in a loop"], "answer": "Write a separate LOAD for each address", "hint": "Can one LOAD instruction read a different word each time round?", "why": "Each LOAD reads one fixed word, so you would need one per item, and a list whose length isn't known in advance couldn't be added at all."}},
+      {"say": "The fix: keep the address in a memory word, p, and add an instruction that uses it. **LOADX p** reads word p to get an address, then reads the word at that address: two trips to memory.", "ask": {"kind": "number", "prompt": "p holds 31, and word 31 holds 77. What does LOADX p put in a?", "answer": 77, "hint": "First read p to find the address, then read that address.", "why": "p says 31, and word 31 holds 77, so a becomes 77."}},
+      {"say": "Now the address can change while the program runs.", "ask": {"kind": "number", "prompt": "The program adds 1 to p. Which address will the next LOADX p read?", "answer": 32, "hint": "p held 31.", "why": "p now holds 32, so the next LOADX reads word 32: the next item. A loop of LOADX p, add 1 to p, walks the whole list."}},
+      {"say": "This is **indirect addressing**, and p is a **pointer**. STOREX p works the same the other way: it writes a into the word whose address is in p.", "ask": {"kind": "choice", "prompt": "What makes a number a pointer?", "options": ["How it is used: as an address", "A special bit that marks it", "Being stored at a high address"], "answer": "How it is used: as an address", "hint": "Is a pointer stored any differently from any other number?", "why": "It is an ordinary number. Only LOADX and STOREX using it as an address make it a pointer. Every list, string and array in every language runs on this."}},
+      {"say": "Below you add LOADX and STOREX to the processor and write a program that adds up a list of any length."},
+    ],
     board: [
       `\`LOAD 30\` always means word 30: the address is fixed inside the instruction. To walk along a list you need an address that **changes as the program runs**. Keep it in a memory word, \`p\`, and add an instruction that uses it: **LOADX p** reads word p to get an address, then reads the word at that address. Two trips to memory.
 
@@ -320,6 +341,13 @@ list:
     id: 'fcu-3-9-compare', stage: STAGE, num: '3.9', minutes: 40,
     title: 'Bigger or smaller: the negative flag',
     makes: 'A jump on the negative flag, and the stage gate: the largest of a list',
+    walk: [
+      {"say": "The machine can test for zero with JZ. To compare x and y, subtract: x − y is negative when x is smaller. Lesson 2.7 showed a negative result has its top bit set.", "ask": {"kind": "choice", "prompt": "Is 3 − 5 negative?", "options": ["Yes", "No"], "answer": "Yes", "hint": "3 is smaller than 5.", "why": "3 − 5 is −2, which wraps to a number with its top bit set: the arithmetic unit's negative flag is live."}},
+      {"say": "So one more instruction does it: **JNEG** jumps when a is negative, and otherwise carries on.", "ask": {"kind": "choice", "prompt": "`LOADI 9`, then `SUB five` (five holds 5), then `JNEG neg`. Does it jump?", "options": ["No", "Yes"], "answer": "No", "hint": "What is 9 − 5?", "why": "9 − 5 = 4, which isn't negative, so it carries on."}},
+      {"say": "On 12 bits there are 4096 values, and the top bit splits them in half at 2048.", "ask": {"kind": "choice", "prompt": "Why must the numbers being compared stay below 2048?", "options": ["Bigger ones can make x − y wrap past the top bit and give the wrong sign", "The memory only holds 2048 words", "JNEG only reads 11 bits"], "answer": "Bigger ones can make x − y wrap past the top bit and give the wrong sign", "hint": "Try 3000 − 10: its top bit is set, though the answer is positive.", "why": "A big difference can land on a pattern with its top bit set, so the sign is wrong. Real processors add a carry flag for this; here, keep values under 2048."}},
+      {"say": "To find the largest item of a list: start with best = the first item. For each next item, work out item − best. If it is negative, the item is smaller: skip it. Otherwise it becomes the new best.", "ask": {"kind": "number", "prompt": "The list is 3, 9, 4. What is best after looking at the second item?", "answer": 9, "hint": "9 − 3 isn't negative.", "why": "9 − 3 = 6, not negative, so best becomes 9. Then 4 − 9 is negative, so 9 stays."}},
+      {"say": "That plan uses a loop, a pointer and a decision: everything the first machine lacked. Below you add JNEG, step through the plan as a flow chart, and write the largest-of-a-list program."},
+    ],
     board: [
       `To compare x and y, subtract: x − y. If it is negative, x is smaller. And lesson 2.7 showed that a negative result has its **top bit** set: the arithmetic unit already reports that as the \`negative\` flag. So one more instruction: **JNEG** jumps when a is negative, otherwise carries on.
 
@@ -397,6 +425,14 @@ list:
     id: 'fcu-3-10-stack', stage: STAGE, num: '3.10', minutes: 45,
     title: 'The stack: calling and coming back',
     makes: 'PUSH, POP, CALL and RET, with the stack at the top of memory',
+    walk: [
+      {"say": "A piece of code used from two places is called a **subroutine**. Jumping to it is easy.", "ask": {"kind": "choice", "prompt": "When the subroutine finishes, where must it jump back to?", "options": ["Just after whichever CALL reached it", "Always to address 0", "The end of the program"], "answer": "Just after whichever CALL reached it", "hint": "It was called from two different places.", "why": "It must go back to the place that called it this time, which can differ each time. So CALL must save the return address, and RET must jump to it."}},
+      {"say": "Where to save the return address? Try one fixed memory word.", "ask": {"kind": "choice", "prompt": "Subroutine A calls subroutine B, and both CALLs save the return address in the same word. What goes wrong?", "options": ["B's CALL overwrites A's return address, so A can't get back", "Nothing", "B can't return"], "answer": "B's CALL overwrites A's return address, so A can't get back", "hint": "What is left in that word after the second CALL?", "why": "The second CALL replaces the first return address. B returns to A fine, but A has lost the address it needed."}},
+      {"say": "What works is a pile where the last thing put on is the first taken off: a **stack**. Each CALL puts its return address on top; each RET takes the top one off.", "ask": {"kind": "choice", "prompt": "Calls go main → A → B. In what order do the returns happen?", "options": ["B back to A, then A back to main", "A back to main, then B back to A", "Both at once"], "answer": "B back to A, then A back to main", "hint": "The last address put on the stack comes off first.", "why": "B's return address is on top, so B returns to A first; then A's address is on top, and A returns to main. Nested calls come back in the right order by themselves."}},
+      {"say": "The stack lives at the top of memory and grows **down**. A register, **sp** (the stack pointer), holds the address of the newest item. PUSH: take 1 from sp, then write there. POP: read there, then add 1 to sp.", "ask": {"kind": "number", "prompt": "sp starts at 0. On 8 address bits, which address does the first PUSH write to?", "answer": 255, "hint": "0 − 1 wraps round.", "why": "0 − 1 wraps to 255, the top of memory. Programs grow up from 0 and the stack grows down from 255."}},
+      {"say": "PUSH and POP can also save a while you use it for something else.", "ask": {"kind": "number", "prompt": "`LOADI 7`, `PUSH`, `LOADI 0`, `POP`. What is in a?", "answer": 7, "hint": "POP takes back the value PUSH saved.", "why": "7 was pushed, a was set to 0, then POP brought 7 back."}},
+      {"say": "Below you add PUSH, POP, CALL and RET to the processor and write a subroutine called from two places."},
+    ],
     board: [
       `A piece of code used from two places is a **subroutine**. Jumping to it is easy. Coming back is the problem: the subroutine must jump back to just after **whichever** CALL reached it. So CALL must save that address, pc (already moved on), and RET must jump to it.
 
