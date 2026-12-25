@@ -1,0 +1,26 @@
+// The course as one list of lessons, and the reference project at any point in it.
+// The learner keeps one growing file, codes.js. The reference after lesson k is every piece and every
+// turn solution of lessons 0..k, in order: exactly what a learner who typed everything would have.
+import { stage0 } from './steps/stage0.js'
+
+export const FILE = 'codes.js'
+
+export const STAGES = [
+  { id: 'stage-0', title: 'Stage 0 · Codes', question: 'How can a meaning travel as a signal?', steps: stage0 },
+]
+
+export const STEPS = STAGES.flatMap(stage => stage.steps)
+
+/** The code one lesson adds, in the order it is typed: its pieces, then its turn's solution. */
+export const codeOf = step => [...step.pieces.map(piece => piece.code), step.turn.solution]
+
+const join = parts => parts.map(part => part.trim()).join('\n\n') + '\n'
+
+/** The reference codes.js before lesson `index` starts. */
+export const referenceBefore = index => index <= 0 ? '' : join(STEPS.slice(0, index).flatMap(codeOf))
+
+/** The reference codes.js once lesson `index` is finished. */
+export const referenceAfter = index => join(STEPS.slice(0, index + 1).flatMap(codeOf))
+
+/** The function names defined by top-level `function name(` lines in some code. */
+export const functionNames = code => [...code.matchAll(/^function\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1])

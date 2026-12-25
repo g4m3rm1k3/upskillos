@@ -1,0 +1,86 @@
+// From Codes Up: understand computers from the bottom up by building every layer in JavaScript.
+// Three panes: the course | the lesson (whiteboard, widget, code to type, flow chart, turn, quiz) | the
+// learner's codes.js with its checks and console. Plan and rules: docs/plans/from-codes-up-plan.md.
+import { useMemo, useRef } from 'react'
+import { useThemeColors } from '../../hooks/useThemeColors.js'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { useEntryLink } from '../../utils/entryLinks.js'
+import { loadFunctions } from '../grapher-lab/runner-core.js'
+import { prepare } from '../grapher-lab/modules.js'
+import { FILE, STAGES, STEPS, functionNames, referenceAfter, referenceBefore } from './curriculum.js'
+import { useLabStore } from './store.js'
+import Lesson from './Lesson.jsx'
+import Workbench from './Workbench.jsx'
+import './lab.css'
+
+const pad = n => String(n).padStart(2, '0')
+
+/** The functions a lesson's widget calls: the learner's when their current code is the code that passed. */
+function useWidgetFunctions(index, code, passedSource) {
+  return useMemo(() => {
+    const reference = referenceAfter(index)
+    const names = functionNames(reference)
+    const mine = prepare({ [FILE]: code })
+    if (passedSource && !mine.error && mine.source === passedSource) {
+      try { return { fns: loadFunctions(mine.source, names), onLearner: true } } catch { /* fall back to the lab's code */ }
+    }
+    return { fns: loadFunctions(reference, names), onLearner: false }
+  }, [index, code, passedSource])
+}
+
+export default function FromCodesUp() {
+  const colors = useThemeColors()
+  const { pushNow } = useAuth() ?? {}
+  const { work, setWork, progress, markPassed } = useLabStore()
+  const scroller = useRef(null)
+  const step = STEPS.find(s => s.id === work.current) ?? STEPS[0]
+  const index = STEPS.indexOf(step)
+  const { fns, onLearner } = useWidgetFunctions(index, work.code, work.passed[step.id])
+  const doneCount = STEPS.filter(s => progress[s.id]).length
+
+  const go = target => { setWork(w => ({ ...w, current: target.id })); scroller.current?.scrollTo?.({ top: 0 }) }
+  useEntryLink('from-codes-up', search => {
+    const target = STEPS.find(s => s.id === new URLSearchParams(search).get('step'))
+    if (target) go(target)
+  })
+  const onPass = () => {
+    const mine = prepare({ [FILE]: work.code })
+    markPassed(step.id, mine.source)
+    pushNow?.()
+  }
+  const startEmpty = index === 0
+  const onReset = () => setWork(w => ({ ...w, code: referenceBefore(index) }))
+  const next = STEPS[index + 1]
+
+  return <div className={`fcu-lab ${colors.dark ? 'fcu-dark' : ''}`}>
+    <aside className="fcu-sidebar" aria-label="Course">
+      <div className="fcu-brand"><span className="fcu-brand-mark" aria-hidden="true">·−·</span><div>From Codes Up<small>Build a computer, layer by layer</small></div></div>
+      <div className="fcu-progress"><strong>{doneCount} / {STEPS.length}</strong> lessons passed<div className="fcu-bar"><i style={{ width: `${(100 * doneCount) / STEPS.length}%` }} /></div></div>
+      <nav>{STAGES.map(stage => <details key={stage.id} className="fcu-stage" open={stage.steps.includes(step) || undefined}>
+        <summary><span>{stage.title}</span><span className="fcu-stage-count">{stage.steps.filter(s => progress[s.id]).length}/{stage.steps.length}</span></summary>
+        <p className="fcu-stage-q">{stage.question}</p>
+        <ol>{stage.steps.map(s => <li key={s.id}><button type="button" aria-current={s.id === step.id ? 'step' : undefined} onClick={() => go(s)}>
+          <span className={progress[s.id] ? 'fcu-status fcu-complete' : 'fcu-status'}>{progress[s.id] ? '✓' : s.num}</span><span>{s.title}</span>
+        </button></li>)}</ol>
+      </details>)}
+        <p className="fcu-coming">Next: <strong>Stage 1 · Logic</strong>. Switches worked by electricity, built into machines that decide.</p>
+      </nav>
+    </aside>
+    <main className="fcu-main">
+      <header className="fcu-topbar">
+        <span className="fcu-crumb">{step.stage} <b>›</b> {step.num} {step.title}</span>
+        <span className="fcu-nav"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous</button><button type="button" className="fcu-primary" disabled={!next} onClick={() => go(next)}>Next →</button></span>
+      </header>
+      <div className="fcu-panes">
+        <div className="fcu-scroll" ref={scroller}>
+          <Lesson key={step.id} step={step} index={index} count={STEPS.length} passed={Boolean(progress[step.id])} file={work.code} fns={fns} onLearner={onLearner}
+            saved={work.quiz[step.id]} setSaved={(qi, oi) => setWork(w => ({ ...w, quiz: { ...w.quiz, [step.id]: { ...w.quiz[step.id], [qi]: [...(w.quiz[step.id]?.[qi] ?? []).filter(p => p !== oi), oi] } } }))}
+            onNext={next ? () => go(next) : null} nextTitle={next?.title} />
+          <footer className="fcu-footer"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous lesson</button><span>{pad(index + 1)} of {pad(STEPS.length)}</span><button type="button" className="fcu-primary" disabled={!next} onClick={() => go(next)}>Next lesson →</button></footer>
+        </div>
+        <Workbench step={step} code={work.code} setCode={code => setWork(w => ({ ...w, code }))} dark={colors.dark} onPass={onPass} onReset={onReset}
+          resetLabel={startEmpty ? 'Empty codes.js' : `Reset to the start of ${step.num}`} />
+      </div>
+    </main>
+  </div>
+}

@@ -1,0 +1,102 @@
+// One lesson, top to bottom: the whiteboard that opens it, the widget to play with, a prediction, the code
+// to type (its comments carry the reasoning), a flow chart to step through, a turn of your own, a quick
+// check whose every answer says why, and the limit that is the next lesson's question.
+import { useState } from 'react'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import Prism from '../../utils/prism.js'
+import FlowStepper from './FlowStepper.jsx'
+import { Widget } from './widgets/index.jsx'
+
+// Plain Markdown with the lab's own compact styles (the app's article renderer is sized for full pages).
+export const Md = ({ children }) => <div className="fcu-prose"><ReactMarkdown remarkPlugins={[remarkGfm]}>{children}</ReactMarkdown></div>
+
+const highlight = line => Prism.highlight(line, Prism.languages.javascript, 'javascript')
+
+/** Read-only code with line numbers. Comments are styled to be read, not skimmed past. */
+export function Code({ code, label }) {
+  const lines = code.trim().split('\n')
+  return <pre className="fcu-code" aria-label={label}>{lines.map((line, i) => <span key={i} className="fcu-line"><span className="fcu-ln" aria-hidden="true">{i + 1}</span><span dangerouslySetInnerHTML={{ __html: highlight(line) || ' ' }} /></span>)}</pre>
+}
+
+/** Names a piece of code defines: functions, and constants written in capitals. */
+const definedNames = code => [...code.matchAll(/^(?:function\s+([A-Za-z_$][\w$]*)|const\s+([A-Z_][A-Z0-9_]*)\b)/gm)].map(m => m[1] || m[2])
+const hasName = (file, name) => new RegExp(`^(?:function\\s+${name}\\s*\\(|const\\s+${name}\\b)`, 'm').test(file)
+
+function Piece({ piece, n, total, file }) {
+  const names = definedNames(piece.code)
+  const typed = names.length > 0 && names.every(name => hasName(file, name))
+  return <div className="fcu-piece">
+    <div className="fcu-piece-head">
+      <span className="fcu-piece-num">{n} of {total}</span>
+      <span>Type this at the end of <strong>codes.js</strong></span>
+      <span className={typed ? 'fcu-typed fcu-yes' : 'fcu-typed'}>{typed ? `✓ ${names.join(', ')} in your file` : `${names.join(', ')} not in your file yet`}</span>
+    </div>
+    {piece.note && <div className="fcu-note"><Md>{piece.note}</Md></div>}
+    <Code code={piece.code} label={`Code to type: ${names.join(', ')}`} />
+  </div>
+}
+
+function Quiz({ items, saved, onPick }) {
+  return <section className="fcu-card"><div className="fcu-eyebrow">Check yourself</div>
+    {items.map((item, qi) => {
+      const picks = saved?.[qi] ?? []
+      const right = picks.includes(item.answer)
+      return <fieldset key={qi} className="fcu-quiz"><legend>{item.q}</legend>
+        <div className="fcu-options">{item.options.map((option, oi) => {
+          const state = right && oi === item.answer ? 'fcu-right' : picks.includes(oi) ? 'fcu-wrong' : ''
+          return <button key={oi} type="button" className={`fcu-option ${state}`} aria-pressed={picks.includes(oi)} disabled={right && oi !== item.answer} onClick={() => onPick(qi, oi)}>{option}</button>
+        })}</div>
+        {right ? <p className="fcu-feedback fcu-pass" role="status"><strong>{picks.length === 1 ? 'Right.' : 'Right, on another try.'}</strong> {item.why}</p>
+          : picks.length > 0 && <p className="fcu-feedback" role="status"><strong>Not that one.</strong> Think it through and pick again.</p>}
+      </fieldset>
+    })}
+  </section>
+}
+
+export default function Lesson({ step, index, count, passed, file, fns, onLearner, saved, setSaved, onNext, nextTitle }) {
+  const [solution, setSolution] = useState(false)
+  return <article className="fcu-lesson">
+    <header className="fcu-lesson-head">
+      <div className="fcu-meta"><span className="fcu-chip">{step.stage}</span><span>Lesson {step.num} · {index + 1} of {count}</span><span>about {step.minutes} min</span>{passed && <span className="fcu-earned">✓ Passed</span>}</div>
+      <h1>{step.title}</h1>
+      <p className="fcu-makes"><span>You'll build</span> {step.makes}</p>
+    </header>
+
+    {step.board.map((note, i) => <div key={i} className="fcu-wb"><Md>{note}</Md></div>)}
+
+    <section className="fcu-card fcu-play">
+      <header className="fcu-card-head"><div><div className="fcu-eyebrow">Play first</div></div>
+        <span className={onLearner ? 'fcu-source fcu-yes' : 'fcu-source'} title={onLearner ? 'This widget is running the functions in your codes.js.' : 'This widget runs the lab\'s own code until your code passes this lesson\'s checks.'}>{onLearner ? '● Running on your code' : '○ Running on the lab\'s code: pass the checks to run it on yours'}</span>
+      </header>
+      <Md>{step.play.say}</Md>
+      <Widget name={step.play.widget} fns={fns} />
+    </section>
+
+    <section className="fcu-card fcu-predict"><div className="fcu-eyebrow">Predict, before you build</div><Md>{step.predict.q}</Md>
+      <details><summary>Compare your answer</summary><Md>{step.predict.a}</Md></details>
+    </section>
+
+    <section className="fcu-card fcu-build"><div className="fcu-eyebrow">Build it · type every line</div>
+      <p className="fcu-muted">Type it yourself into <strong>codes.js</strong> on the right; don't paste. Read each comment as you type its line: the comments are the explanation. Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> in the editor to run the checks.</p>
+      {step.pieces.map((piece, i) => <div key={i}>
+        <Piece piece={piece} n={i + 1} total={step.pieces.length} file={file} />
+        {step.flow.after === i && <FlowStepper flowId={step.flow.id} say={step.flow.say} />}
+      </div>)}
+    </section>
+
+    <section className="fcu-card fcu-turn"><div className="fcu-eyebrow">Your turn</div><h2>{step.turn.task}</h2>
+      {step.turn.know && <div className="fcu-know"><strong>You'll need:</strong> <Md>{step.turn.know}</Md></div>}
+      <ul className="fcu-needs">{step.turn.needs.map((need, i) => <li key={i}><Md>{need}</Md></li>)}</ul>
+      <details><summary>Hint</summary><Md>{step.turn.hint}</Md></details>
+      <details open={solution} onToggle={e => setSolution(e.currentTarget.open)}><summary>Solution: try first, then compare</summary><Code code={step.turn.solution} label="Solution" /></details>
+      <p className="fcu-muted">The checks on the right test this too. When they all pass, the lesson is done.</p>
+    </section>
+
+    <Quiz items={step.quiz} saved={saved} onPick={(qi, oi) => setSaved(qi, oi)} />
+
+    <section className="fcu-card fcu-limit"><div className="fcu-eyebrow">The limit</div><Md>{step.limit}</Md>
+      {onNext && <button type="button" className="fcu-primary" onClick={onNext}>Next: {nextTitle} →</button>}
+    </section>
+  </article>
+}

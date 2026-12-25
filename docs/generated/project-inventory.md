@@ -2,7 +2,7 @@
 
 # Project inventory
 
-44 courses · 240 chapters · 1379 lessons · 84 labs · 16 games
+44 courses · 240 chapters · 1379 lessons · 85 labs · 16 games
 
 ## How things are counted
 
@@ -94,6 +94,7 @@
 | DSA + Design Patterns | `dsa-patterns` | lesson | `/learn/dsa-patterns/01` |
 | Dynamic Programming Lab | `dynamic-programming` | lab | `/lab/dynamic-programming` |
 | 5-Axis Kinematics | `five-axis` | visualizer | `/five-axis` |
+| From Codes Up | `from-codes-up` | lab | `/lab/from-codes-up` |
 | Game Studio | `game-studio` | builder | `/lab/game-studio` |
 | Grapher Lab | `grapher-lab` | lab | `/lab/grapher-lab` |
 | HTML Lab | `html-lab` | builder | `/html-lab` |

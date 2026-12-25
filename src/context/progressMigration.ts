@@ -484,4 +484,5 @@ export const SYNC_MERGE_STRATEGIES: Record<string, MergeStrategy> = {
   'oc-blog-read': mergeArrayUnion,
   'oc-dp-lab': mergeDpLab,
   'oc-ml-foundations': mergeMlFoundations,
+  'oc-from-codes-up': mergeNewest,
 }

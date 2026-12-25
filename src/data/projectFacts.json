@@ -11,7 +11,7 @@
     "courses": 44,
     "chapters": 240,
     "lessons": 1379,
-    "labs": 84,
+    "labs": 85,
     "games": 16
   },
   "courses": [
@@ -542,6 +542,12 @@
       "label": "5-Axis Kinematics",
       "kind": "visualizer",
       "path": "/five-axis"
+    },
+    {
+      "id": "from-codes-up",
+      "label": "From Codes Up",
+      "kind": "lab",
+      "path": "/lab/from-codes-up"
     },
     {
       "id": "game-studio",

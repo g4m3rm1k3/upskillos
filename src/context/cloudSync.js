@@ -46,6 +46,7 @@ export const SYNC_KEYS = [
   'oc-blog-read',             // Blog: slugs of posts already read
   'oc-dp-lab',                // Dynamic Programming lab: drafts, passes, quizzes, designs per lesson
   'oc-ml-foundations',        // ML Foundations lab: stages, checks, drafts and passes per lesson
+  'oc-from-codes-up',         // From Codes Up lab: lessons passed (the code itself stays local)
 ]
 
 // Timestamp we write to localStorage after every successful Firestore restore,
