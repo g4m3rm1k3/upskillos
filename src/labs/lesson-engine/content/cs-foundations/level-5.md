@@ -46,6 +46,20 @@ Big O rules:
   4. n is the input size: elements in an array, characters in a string, nodes in a graph.
 ```
 
+```check
+An O(n) function takes 2 ms for 10,000 items. Roughly how long for 20,000?
+- [x] About 4 ms :: Linear: double the input, double the time.
+- [ ] About 8 ms :: That would be O(n²): doubling n quadruples the time.
+- [ ] Still 2 ms :: That would be O(1).
+```
+
+```check
+Why does Big O drop constants, so that 3n + 5 is written O(n)?
+- [ ] Constants are always small :: A constant factor of 3 is real; Big O just isn't measuring it.
+- [x] It describes how the cost grows as n grows, and for large n the constants don't change the shape of that growth :: 3n and n both double when n doubles; n² does not.
+- [ ] Because the CPU removes them :: Big O is about the algorithm, not the hardware.
+```
+
 ## Recognising complexity from code
 
 The structure of the code tells you the complexity before running it.
@@ -77,6 +91,8 @@ function hasDuplicate(arr) {
 // For each of the n elements, we check ~n others. n × n = n² comparisons.
 // O(n²): doubling the array quadruples the comparisons.
 ```
+
+**What this shows:**
 
 ```text
 hasDuplicate([1, 2, 3, 4]):
@@ -121,6 +137,8 @@ function binarySearch(sortedArr, target) {
 // Doubling n adds ONE iteration. O(log n).
 ```
 
+**What this shows:**
+
 ```text
 Binary search trace on [1, 3, 5, 7, 9, 11, 13], target = 9:
 
@@ -157,6 +175,8 @@ function doubleInPlace(arr) {
 }
 ```
 
+**What this shows:**
+
 ```text
 Space complexity matters when:
   — Memory is limited (mobile devices, edge servers, embedded systems).
@@ -179,47 +199,112 @@ The time-space tradeoff:
 
 ## Challenge: classify_complexity
 
-Classify the complexity of each function and explain why.
+Complexity is something you can measure. The tests wrap your input array in a **counter** that counts every element read (`arr[i]`, and each step of `for...of`).
 
-```challenge
-function findMax(arr) {
-  let max = arr[0]
-  for (const n of arr) if (n > max) max = n
-  return max
+Write `hasDuplicate(arr)`: `true` if any value appears twice. It must read each element **at most twice** in total, so comparing every pair (O(n²) reads) fails. Then write `countPairsSumZero(arr)`, counting pairs `i < j` with `arr[i] + arr[j] === 0`, also within 2n reads.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A `Set` remembers what you've seen: one pass, one `has` and one `add` per element.
+---
+For the pairs, a `Map` from value to how many times you've seen it so far: each element pairs with all earlier copies of `-value`.
+---
+Read `arr[i]` into a variable once per pass instead of indexing it several times.
+```
+
+```challenge javascript
+function hasDuplicate(arr) {
+  for (let i = 0; i < arr.length; i++)
+    for (let j = i + 1; j < arr.length; j++)
+      if (arr[i] === arr[j]) return true
+  return false
 }
 
-function pairSums(arr) {
-  const sums = []
-  for (let i = 0; i < arr.length; i++) {
-    for (let j = 0; j < arr.length; j++) {
-      sums.push(arr[i] + arr[j])
-    }
-  }
-  return sums
-}
-
-function countUnique(arr) {
-  return new Set(arr).size
-}
-
-const complexityAnalysis = {
-  findMax_time:       '',   // 'O(1)', 'O(log n)', 'O(n)', 'O(n log n)', or 'O(n^2)'
-  findMax_why:        '',
-  pairSums_time:      '',
-  pairSums_why:       '',
-  countUnique_time:   '',
-  countUnique_why:    '',
-  // If arr has 1000 elements, how many operations does pairSums do?
-  pairSums_ops_n1000: 0,
+function countPairsSumZero(arr) {
+  let count = 0
+  for (let i = 0; i < arr.length; i++)
+    for (let j = i + 1; j < arr.length; j++)
+      if (arr[i] + arr[j] === 0) count++
+  return count
 }
 ```
 
 ```test
-const c = complexityAnalysis
-assert c.findMax_time === 'O(n)'
-assert c.findMax_why.length > 10
-assert c.pairSums_time === 'O(n^2)' || c.pairSums_time === 'O(n²)'
-assert c.pairSums_why.toLowerCase().includes('nested') || c.pairSums_why.toLowerCase().includes('loop')
-assert c.countUnique_time === 'O(n)'
-assert c.pairSums_ops_n1000 === 1000000
+let reads = 0; const counted = (arr) => new Proxy(arr, { get(target, key) { if (typeof key === 'string' && /^\d+$/.test(key)) reads++; return target[key] } })
+assert hasDuplicate(counted([3, 1, 4, 1])) === true && hasDuplicate(counted([1, 2, 3])) === false && hasDuplicate(counted([])) === false
+reads = 0; const result = hasDuplicate(counted(Array.from({ length: 2000 }, (_, i) => i)))
+assert result === false && reads <= 4000
+assert countPairsSumZero(counted([1, -1, 2, -2, 3])) === 2 && countPairsSumZero(counted([0, 0, 0])) === 3 && countPairsSumZero(counted([-1, 1, 1])) === 2
+reads = 0; const pairs = countPairsSumZero(counted(Array.from({ length: 2000 }, (_, i) => i - 1000)))
+assert pairs === 999 && reads <= 4000
+```
+
+```solution
+function hasDuplicate(arr) {
+  const seen = new Set()
+  for (const value of arr) {
+    if (seen.has(value)) return true
+    seen.add(value)
+  }
+  return false
+}
+
+function countPairsSumZero(arr) {
+  const seen = new Map()
+  let count = 0
+  for (const value of arr) {
+    count += seen.get(-value) ?? 0
+    seen.set(value, (seen.get(value) ?? 0) + 1)
+  }
+  return count
+}
+```
+
+## Challenge: binary_search_log_n
+
+O(log n) means the work grows by one step each time the input **doubles**. Binary search gets there by halving: look at the middle of a sorted array and throw away the half that can't contain the target.
+
+Write `binarySearch(sorted, target)`, returning the index of `target` or `-1`. The tests count reads again: on a million elements you may read at most 25, so a scan from the start fails.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep two bounds, `low = 0` and `high = sorted.length - 1`, and loop while `low <= high`.
+---
+`const mid = Math.floor((low + high) / 2)`; read `sorted[mid]` once into a variable.
+---
+Too small → `low = mid + 1`; too big → `high = mid - 1`; equal → return `mid`.
+```
+
+```challenge javascript
+function binarySearch(sorted, target) {
+  return sorted.indexOf(target)
+}
+```
+
+```test
+let reads = 0; const counted = (arr) => new Proxy(arr, { get(target, key) { if (typeof key === 'string' && /^\d+$/.test(key)) reads++; return target[key] } })
+assert binarySearch(counted([1, 3, 5, 7, 9]), 7) === 3 && binarySearch(counted([1, 3, 5, 7, 9]), 1) === 0 && binarySearch(counted([1, 3, 5, 7, 9]), 9) === 4
+assert binarySearch(counted([1, 3, 5, 7, 9]), 4) === -1 && binarySearch(counted([]), 4) === -1 && binarySearch(counted([2]), 2) === 0
+const million = counted(Array.from({ length: 1000000 }, (_, i) => i * 2))
+reads = 0; const found = binarySearch(million, 1234566)
+assert found === 617283 && reads <= 25
+reads = 0; const missing = binarySearch(million, 1999999)
+assert missing === -1 && reads <= 25
+```
+
+```solution
+function binarySearch(sorted, target) {
+  let low = 0
+  let high = sorted.length - 1
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2)
+    const value = sorted[mid]
+    if (value === target) return mid
+    if (value < target) low = mid + 1
+    else high = mid - 1
+  }
+  return -1
+}
 ```

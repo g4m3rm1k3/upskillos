@@ -36,6 +36,8 @@ function factorial(n) {
 }
 ```
 
+**What this shows:**
+
 ```text
 factorial(4) trace:
 
@@ -69,6 +71,8 @@ function fib(n) {
 }
 ```
 
+**What this shows:**
+
 ```text
 Call tree for fib(5):
 
@@ -94,8 +98,23 @@ Total calls: 15 for fib(5)
   fib(1) is computed FIVE TIMES
 
 Time complexity: O(2ⁿ)
-  fib(30) → ~1 billion calls
-  fib(50) → ~1 quadrillion calls — will run for years
+  fib(30) → 2,692,537 calls
+  fib(50) → about 40 billion calls — minutes of CPU time for one number
+  (O(2ⁿ) is the simple upper bound; the exact growth is about 1.6ⁿ, still exponential)
+```
+
+```check
+What stops a recursive function from calling itself forever?
+- [x] A base case that returns without recursing, and recursive calls that move toward it :: Both are needed: a base case nothing reaches is no help.
+- [ ] The engine notices the repetition :: It doesn't; it overflows the stack.
+- [ ] A `return` statement anywhere in the function :: The return has to be on a path that doesn't recurse.
+```
+
+```check
+Why is naive `fib(n)` exponential?
+- [ ] Each call does a lot of arithmetic :: Each call does one addition.
+- [x] Each call makes two more calls and the same values are recomputed again and again :: `fib(30)` calls `fib(2)` hundreds of thousands of times.
+- [ ] Recursion is always exponential :: Factorial recursion is linear.
 ```
 
 ## Memoisation: eliminating redundant work
@@ -113,6 +132,8 @@ function fibMemo(n, memo = new Map()) {
   return result
 }
 ```
+
+**What this shows:**
 
 ```text
 fibMemo(5) call trace:
@@ -133,7 +154,7 @@ Each value computed ONCE.
   fib(3) was called 2 times → 1 time.
   Total calls: 9 (vs 15 without memo).
 
-For fib(30): naive O(2³⁰) = ~1 billion calls. Memo: 31 calls. O(n).
+For fib(30): naive, 2,692,537 calls. Memo: 59 calls (2n − 1: each value computed once, plus one cache hit per level). O(n).
 ```
 
 **CS lens:** Memoisation is the canonical example of the **time-space tradeoff**: by spending O(n) extra memory (the memo table), you reduce time from O(2ⁿ) to O(n). The same idea, applied systematically to break problems into sub-problems and store their results, is called **dynamic programming** — one of the most important algorithm design techniques. Every dynamic programming solution is either a memoised recursion (top-down) or an iterative solution that fills a table in a deliberate order (bottom-up).
@@ -157,6 +178,8 @@ function factorialTail(n, acc = 1) {
 }
 // A tail-call-optimised runtime reuses the same stack frame. O(1) stack space.
 ```
+
+**What this shows:**
 
 ```text
 factorialTail(4, 1) trace:
@@ -188,6 +211,14 @@ Use iteration when stack depth is a concern in JavaScript.
 
 Implement `power(base, exp)` first recursively, then add memoisation. The function returns `base` raised to the `exp` power. Use the fast exponentiation rule: `power(b, n) = power(b, n/2)² when n is even`, which is O(log n) without memoisation.
 
+```hint
+`power(b, 0)` is 1 and `power(b, 1)` is `b`: return those before anything else.
+---
+Even exponent: `const half = power(base, exp / 2)`, then `half * half`. Odd: `base * power(base, exp - 1)`.
+---
+Store the result with `powerMemo.set(key, result)` before you return it.
+```
+
 ```challenge
 const powerMemo = new Map()
 
@@ -209,4 +240,118 @@ assert power(2, 10) === 1024
 assert power(3, 4)  === 81
 assert power(5, 3)  === 125
 assert power(2, 20) === 1048576
+```
+
+```solution
+const powerMemo = new Map()
+
+function power(base, exp) {
+  const key = `${base},${exp}`
+  if (powerMemo.has(key)) return powerMemo.get(key)
+  let result
+  if (exp === 0) result = 1
+  else if (exp === 1) result = base
+  else if (exp % 2 === 0) {
+    const half = power(base, exp / 2)
+    result = half * half
+  } else result = base * power(base, exp - 1)
+  powerMemo.set(key, result)
+  return result
+}
+```
+
+
+## Challenge: memoised_stairs
+
+You climb a staircase taking 1 or 2 steps at a time. `ways(n)` counts the different orders: `ways(1)` is 1, `ways(2)` is 2, and from step n you arrived from n - 1 or n - 2, so `ways(n) = ways(n - 1) + ways(n - 2)`.
+
+Write it with **memoisation** in the `memo` Map provided: store `ways(k)` in `memo` under `k` the first time you compute it, and return the stored value after that. The tests look inside `memo`, and ask for n up to 70, which naive recursion could never finish.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Base cases first: `n <= 2` returns `n` (and `ways(0)` is 1: there's one way to climb nothing).
+---
+Then `if (memo.has(n)) return memo.get(n)`.
+---
+Compute `ways(n - 1) + ways(n - 2)`, `memo.set(n, result)`, return it.
+```
+
+```challenge javascript
+const memo = new Map()
+
+function ways(n) {
+  if (n <= 2) return n
+  return ways(n - 1) + ways(n - 2)
+}
+```
+
+```test
+assert ways(1) === 1 && ways(2) === 2 && ways(3) === 3 && ways(5) === 8
+assert ways(10) === 89 && memo.get(10) === 89
+assert memo.size >= 7 && memo.has(7)
+assert memo.size >= 7 && ways(70) === 308061521170129
+assert memo.get(70) === 308061521170129 && ways(0) === 1
+```
+
+```solution
+const memo = new Map()
+
+function ways(n) {
+  if (n === 0) return 1
+  if (n <= 2) return n
+  if (memo.has(n)) return memo.get(n)
+  const result = ways(n - 1) + ways(n - 2)
+  memo.set(n, result)
+  return result
+}
+```
+
+## Challenge: recursion_to_loop
+
+`sumTo(n)` adds 1 + 2 + ... + n. The recursive version makes one stack frame per number, so `sumTo(100000)` overflows the stack, and JavaScript engines don't do tail-call optimisation for you.
+
+The starting code has both functions in tail-recursive form. Rewrite `sumTo(n)` and `countDown(n)` as loops, with no recursion at all. `countDown(n)` returns an array from `n` down to 1 (`countDown(0)` is empty). Both must handle `n = 1000000`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A tail-recursive function `f(n, acc)` becomes a loop: its parameters become variables, and each "recursive call" is one pass that updates them.
+---
+`let total = 0; for (let i = 1; i <= n; i++) total += i`.
+---
+`countDown`: push `i` while `i` counts down from `n` to 1.
+```
+
+```challenge javascript
+function sumTo(n, total = 0) {
+  return n === 0 ? total : sumTo(n - 1, total + n)
+}
+
+function countDown(n, out = []) {
+  if (n === 0) return out
+  out.push(n)
+  return countDown(n - 1, out)
+}
+```
+
+```test
+assert sumTo(0) === 0 && sumTo(4) === 10 && sumTo(100) === 5050
+assert sumTo(1000000) === 500000500000
+assert countDown(3).join() === '3,2,1' && countDown(0).length === 0
+assert countDown(1000000).length === 1000000 && countDown(1000000)[999999] === 1
+```
+
+```solution
+function sumTo(n) {
+  let total = 0
+  for (let i = 1; i <= n; i++) total += i
+  return total
+}
+
+function countDown(n) {
+  const out = []
+  for (let i = n; i >= 1; i--) out.push(i)
+  return out
+}
 ```

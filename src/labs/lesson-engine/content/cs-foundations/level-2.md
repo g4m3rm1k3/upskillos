@@ -74,6 +74,20 @@ STACK OVERFLOW:
 
 **CS lens:** The stack is a classic LIFO (last-in, first-out) data structure, implemented directly in hardware. The CPU's PUSH and POP instructions (or equivalent) manage it. The reason function calls map so naturally to a stack is that they are inherently nested — the most recently called function always returns before the function that called it. LIFO matches this structure exactly. This is why the call stack and the data structure called "stack" are the same concept.
 
+```check
+`function f() { let n = 5 }`: what happens to `n` when `f` returns?
+- [x] Its stack frame is popped, so `n` is gone at once, with no garbage collector involved :: Stack memory is freed simply by moving the stack pointer back.
+- [ ] It waits on the heap until the garbage collector frees it :: A plain local that nothing captures lives in the frame.
+- [ ] It stays until the program ends :: Then every function call would leak memory.
+```
+
+```check
+Why does deep recursion end in a "Maximum call stack size exceeded" error?
+- [ ] The heap is full :: The heap is much larger; the stack is the small, fixed region.
+- [x] Every call pushes a frame and the stack has a fixed size, so too many frames overflow it :: Each unfinished call keeps its frame until it returns.
+- [ ] Recursion is not allowed in JavaScript :: It is; only its depth is limited.
+```
+
 ## The heap: flexible, manual/managed, slower
 
 The heap is the general-purpose region of memory for values that must persist beyond a function call, or whose size is not known at compile time.
@@ -92,6 +106,8 @@ const u = makeUser('Alice', 30)
 // But the { name: 'Alice', age: 30 } object is still alive on the heap.
 // `u` holds the heap address where it lives.
 ```
+
+**What this shows:**
 
 ```text
 STACK vs HEAP:
@@ -159,39 +175,92 @@ The GC cannot collect what it cannot see as unreachable.
 
 ## Challenge: stack_and_heap
 
-Reason about where values live.
+A variable holding an object is a **reference** on the stack; the object lives on the heap. Pass the variable to a function and the function gets a copy of the reference, pointing at the same heap object, so changing it there changes it for the caller.
 
-```challenge
-function outer() {
-  let x = 10                   // Q1: stack or heap?
-  const obj = { value: x }     // Q2: where does `obj` itself live? where does { value: 10 } live?
-  return inner(obj)
-}
+Write `withBonus(player, points)`: return a **new** player whose `score` is `points` higher and whose `history` array has `points` added at the end. The caller's `player`, and its `history` array, must not change.
 
-function inner(param) {
-  return param.value * 2       // Q3: after outer returns, can param still be accessed?
-}
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-const result = outer()
+```hint
+`player.score += points` changes the heap object the caller also sees: build a new object instead.
+---
+`{ ...player }` copies the top level only: the new object's `history` is the same array.
+---
+`return { ...player, score: player.score + points, history: [...player.history, points] }`.
+```
 
-const memory = {
-  // Q1: where does `x` live while outer() is executing?
-  x_location: '',         // 'stack' or 'heap'
-  // Q2a: where does the variable `obj` (the reference) live?
-  obj_reference_location: '',  // 'stack' or 'heap'
-  // Q2b: where does the object { value: 10 } live?
-  obj_object_location: '',     // 'stack' or 'heap'
-  // Q3: after outer() returns, can the `param` variable in inner() still be accessed?
-  param_after_return: '',      // 'yes' or 'no' — and why
-  // What is the value of result?
-  result_value: 0
+```challenge javascript
+function withBonus(player, points) {
+  player.score += points
+  player.history.push(points)
+  return player
 }
 ```
 
 ```test
-assert memory.x_location === 'stack'
-assert memory.obj_reference_location === 'stack'
-assert memory.obj_object_location === 'heap'
-assert memory.param_after_return.toLowerCase().startsWith('no')
-assert memory.result_value === 20
+const ada = { name: 'Ada', score: 10, history: [10] }
+const better = withBonus(ada, 5)
+assert better.score === 15 && better.name === 'Ada' && better.history.join() === '10,5'
+assert ada.score === 10 && ada.history.length === 1
+assert better !== ada && better.history !== ada.history
+assert withBonus(withBonus({ name: 'Bo', score: 0, history: [] }, 2), 3).history.join() === '2,3'
+```
+
+```solution
+function withBonus(player, points) {
+  return { ...player, score: player.score + points, history: [...player.history, points] }
+}
+```
+
+## Challenge: mark_reachable
+
+A garbage collector frees heap objects that nothing can reach. Its **mark** phase starts from the roots (stack variables and globals) and follows every reference.
+
+`heap` maps each object's id to the ids it refers to, for example `{ a: ['b'], b: [], c: ['a'] }`. Write `reachable(heap, roots)`, returning the ids reachable from `roots`, sorted, and `garbage(heap, roots)`, returning the others, sorted. Objects can refer to each other in a cycle: the mark phase must still finish.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep a `Set` of marked ids and a list of ids still to visit, starting with the roots.
+---
+Take an id from the list; if it is already marked, skip it (that is what stops cycles); otherwise mark it and add its references to the list.
+---
+`garbage` is every key of `heap` that `reachable` did not return.
+```
+
+```challenge javascript
+function reachable(heap, roots) {
+  return []
+}
+
+function garbage(heap, roots) {
+  return []
+}
+```
+
+```test
+const heap = { a: ['b'], b: ['c'], c: [], d: ['a'], e: ['f'], f: ['e'] }
+assert reachable(heap, ['a']).join() === 'a,b,c' && garbage(heap, ['a']).join() === 'd,e,f'
+assert reachable(heap, ['d']).join() === 'a,b,c,d' && reachable(heap, ['e']).join() === 'e,f'
+assert reachable(heap, []).length === 0 && garbage(heap, []).length === 6
+assert reachable({ x: ['y'], y: ['x'], z: [] }, ['y']).join() === 'x,y' && garbage({ x: ['y'], y: ['x'], z: [] }, ['y']).join() === 'z'
+```
+
+```solution
+function reachable(heap, roots) {
+  const marked = new Set()
+  const toVisit = [...roots]
+  while (toVisit.length > 0) {
+    const id = toVisit.pop()
+    if (marked.has(id)) continue
+    marked.add(id)
+    toVisit.push(...heap[id])
+  }
+  return [...marked].sort()
+}
+
+function garbage(heap, roots) {
+  const live = new Set(reachable(heap, roots))
+  return Object.keys(heap).filter((id) => !live.has(id)).sort()
+}
 ```

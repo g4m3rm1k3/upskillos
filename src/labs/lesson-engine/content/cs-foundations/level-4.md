@@ -61,6 +61,20 @@ arr.indexOf(3)  // O(n): must scan from index 0 until found
 
 **CS lens:** When an array runs out of pre-allocated space and `push` is called, the runtime allocates a new, larger array (typically 1.5× or 2× the current size), copies all elements, then discards the old array. This is O(n) for a single operation, but happens infrequently enough that the **amortised** cost of push is O(1). Amortised analysis asks: across many operations, what is the average cost per operation? Even though a single resize costs O(n), the operations between resizes are O(1), and the average across all operations is O(1). This is the formal justification for calling `push` O(1).
 
+```check
+Why is `arr[5000]` as fast as `arr[0]`?
+- [x] The address is the start plus 5000 times the element size: one calculation, no walking :: Contiguous memory makes indexing O(1).
+- [ ] The engine caches every index :: No cache is needed; the address arithmetic is the trick.
+- [ ] It isn't: it takes 5000 steps :: That is how a linked list behaves, not an array.
+```
+
+```check
+What does `arr.unshift(x)` (insert at the front) cost on an array of n elements?
+- [ ] O(1), like `push` :: `push` writes past the end; the front is occupied.
+- [x] O(n): every element moves one place to make room :: Contiguous storage means insertion at the front shifts everything.
+- [ ] O(log n) :: There is nothing to halve; every element has to move.
+```
+
 ## Linked lists: nodes with pointers
 
 A linked list stores elements in nodes scattered across the heap. Each node holds a value and a pointer (a memory address) to the next node.
@@ -155,38 +169,148 @@ Load factor: (number of entries) / (number of buckets).
 
 ## Challenge: choose_the_structure
 
-Choose the right data structure and explain why for each scenario.
+A task queue adds at the back and removes from the front. With an array, removing from the front (`shift`) moves every other element: O(n). A linked list does both in O(1), because it only rewires pointers.
 
-```challenge
-const structureChoices = {
-  // Scenario 1: You have a list of 50,000 product IDs and need to check
-  // whether a given ID is in the list. This check happens thousands of times per second.
-  scenario1_structure: '',    // 'array', 'Map', or 'Set'
-  scenario1_why: '',
+Write `createQueue()` returning an object with `enqueue(value)`, `dequeue()` (returns the front value, or `undefined` if empty), `peek()` and a `size` property. Store it as a linked list: nodes `{ value, next }`, with the queue's `head` (front node) and `tail` (back node) as properties, both `null` when empty. No arrays.
 
-  // Scenario 2: You are building a task queue where tasks are added to the end
-  // and removed from the front. You need both operations to be O(1).
-  scenario2_structure: '',    // 'array' or 'linked-list'
-  scenario2_why: '',
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-  // Scenario 3: You have user objects and need to look up a user by their string ID
-  // many times. The number of users is 100,000.
-  scenario3_structure: '',    // 'array' or 'Map'
-  scenario3_why: '',
+```hint
+`enqueue`: make a node; if the queue is empty it becomes both `head` and `tail`, otherwise `tail.next = node` and then `tail = node`.
+---
+`dequeue`: remember `head.value`, move `head` to `head.next`; if `head` became `null`, set `tail` to `null` too.
+---
+Keep `size` up to date in both methods.
+```
 
-  // Scenario 4: You need to store a list of recent items where you add to the end
-  // and read by position (first item, last item, item at index N).
-  scenario4_structure: '',    // 'array' or 'linked-list'
-  scenario4_why: '',
+```challenge javascript
+function createQueue() {
+  const items = []
+  return {
+    enqueue(value) { items.push(value) },
+    dequeue() { return items.shift() },
+    peek() { return items[0] },
+    get size() { return items.length },
+  }
 }
 ```
 
 ```test
-const s = structureChoices
-assert s.scenario1_structure === 'Set' || s.scenario1_structure === 'Map'
-assert s.scenario1_why.length > 15
-assert s.scenario2_structure === 'linked-list'
-assert s.scenario2_why.toLowerCase().includes('o(1)') || s.scenario2_why.toLowerCase().includes('prepend') || s.scenario2_why.toLowerCase().includes('front')
-assert s.scenario3_structure === 'Map' && s.scenario3_why.length > 15
-assert s.scenario4_structure === 'array' && s.scenario4_why.length > 15
+const q = createQueue(); q.enqueue('a'); q.enqueue('b'); q.enqueue('c')
+assert q.size === 3 && q.peek() === 'a' && q.head.value === 'a' && q.head.next.value === 'b' && q.tail.value === 'c'
+assert q.dequeue() === 'a' && q.dequeue() === 'b' && q.size === 1 && q.head === q.tail
+assert q.dequeue() === 'c' && q.dequeue() === undefined && q.head === null && q.tail === null && q.size === 0
+q.enqueue(1); q.enqueue(2)
+assert q.head.value === 1 && q.tail.next === null && q.dequeue() === 1 && q.peek() === 2
+```
+
+```solution
+function createQueue() {
+  return {
+    head: null,
+    tail: null,
+    size: 0,
+    enqueue(value) {
+      const node = { value, next: null }
+      if (this.tail) this.tail.next = node
+      else this.head = node
+      this.tail = node
+      this.size++
+    },
+    dequeue() {
+      if (!this.head) return undefined
+      const { value } = this.head
+      this.head = this.head.next
+      if (!this.head) this.tail = null
+      this.size--
+      return value
+    },
+    peek() {
+      return this.head ? this.head.value : undefined
+    },
+  }
+}
+```
+
+## Challenge: hash_table_chaining
+
+Build the structure behind `Map`. `createHashTable(size = 8)` keeps an array of `size` **buckets**, each an array of `[key, value]` pairs. A key goes in bucket `hash(key) % size`, using the `hash` function given. Two keys can land in the same bucket (a **collision**): keep both in that bucket's array and tell them apart by comparing keys.
+
+Return `{ buckets, set(key, value), get(key), has(key), delete(key) }`. `set` on an existing key replaces its value; `get` of a missing key returns `undefined`; `delete` returns `true` if it removed something.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Every method starts the same way: `const bucket = buckets[hash(key) % size]`.
+---
+Then search that bucket with `bucket.findIndex(([k]) => k === key)`.
+---
+`set`: found → replace `bucket[i][1]`, else `push([key, value])`. `delete`: found → `bucket.splice(i, 1)`.
+```
+
+```challenge javascript
+function hash(key) {
+  let total = 0
+  for (const ch of key) total += ch.charCodeAt(0)
+  return total
+}
+
+function createHashTable(size = 8) {
+  const buckets = Array.from({ length: size }, () => [])
+  return {
+    buckets,
+    set(key, value) {},
+    get(key) {},
+    has(key) { return false },
+    delete(key) { return false },
+  }
+}
+```
+
+```test
+const t = createHashTable(); t.set('ab', 1); t.set('ba', 2); t.set('cat', 3)
+assert t.get('ab') === 1 && t.get('ba') === 2 && t.get('cat') === 3 && t.get('dog') === undefined
+assert t.buckets[hash('ab') % 8].length === 2 && t.buckets.length === 8
+t.set('ab', 10)
+assert t.get('ab') === 10 && t.buckets[hash('ab') % 8].length === 2 && t.has('ba') && !t.has('ac')
+assert t.delete('ab') === true && t.delete('ab') === false && t.get('ba') === 2 && !t.has('ab')
+assert createHashTable(3).buckets.length === 3
+```
+
+```solution
+function hash(key) {
+  let total = 0
+  for (const ch of key) total += ch.charCodeAt(0)
+  return total
+}
+
+function createHashTable(size = 8) {
+  const buckets = Array.from({ length: size }, () => [])
+  const bucketFor = (key) => buckets[hash(key) % size]
+  const find = (bucket, key) => bucket.findIndex(([k]) => k === key)
+  return {
+    buckets,
+    set(key, value) {
+      const bucket = bucketFor(key)
+      const i = find(bucket, key)
+      if (i >= 0) bucket[i][1] = value
+      else bucket.push([key, value])
+    },
+    get(key) {
+      const bucket = bucketFor(key)
+      const i = find(bucket, key)
+      return i >= 0 ? bucket[i][1] : undefined
+    },
+    has(key) {
+      return find(bucketFor(key), key) >= 0
+    },
+    delete(key) {
+      const bucket = bucketFor(key)
+      const i = find(bucket, key)
+      if (i < 0) return false
+      bucket.splice(i, 1)
+      return true
+    },
+  }
+}
 ```

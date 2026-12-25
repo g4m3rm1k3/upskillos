@@ -55,6 +55,20 @@ Exit codes:
   In CI pipelines: a non-zero exit code fails the build.
 ```
 
+```check
+Two processes both have a variable called `config`. Can one change the other's?
+- [ ] Yes, if the names match :: Names are a language idea; processes don't share them.
+- [x] No: each process has its own address space, and must use a pipe, socket or file to share data :: Isolation is the point of a process: one crashing can't corrupt another.
+- [ ] Only if they are the same program :: Two copies of one program are still two processes with two address spaces.
+```
+
+```check
+A server receives SIGTERM during a deploy. What should it do?
+- [x] Stop taking new requests, finish the ones in progress, then exit with code 0 :: That's a graceful shutdown: no request is cut off halfway.
+- [ ] Exit immediately :: Requests in progress would fail.
+- [ ] Ignore it :: Then the system sends SIGKILL, which can't be caught, and everything is cut off anyway.
+```
+
 ## The CPU scheduler: sharing time between processes
 
 There is usually one CPU (or a small number of cores), and many processes. The OS scheduler decides which process runs on which CPU core, and for how long.
@@ -130,6 +144,8 @@ process.exit(0)   // 0 = success
 process.exit(1)   // 1 = general error
 ```
 
+**What this shows:**
+
 ```text
 Signals you will encounter:
   SIGTERM — graceful shutdown request. Catch this, clean up, then exit(0).
@@ -158,36 +174,102 @@ Exit codes you will encounter:
 
 ## Challenge: process_model
 
-Reason about the OS process model.
+Simulate a **round-robin** scheduler. Each process is `{ name, burst }`, where `burst` is how many milliseconds of CPU it still needs. Processes take turns in order; each turn lasts at most `quantum` ms; a process that still needs time after its turn goes to the back of the queue.
 
-```challenge
-const processModel = {
-  // Two Node.js processes are running on the same machine.
-  // Can process A read a variable from process B's heap?
-  crossProcessMemory: '',      // 'yes' or 'no' — and why in a sentence
+Write `roundRobin(processes, quantum)`, returning `{ slices, finished }`: `slices` is the timeline as `[name, start, end]` triples, and `finished` maps each name to the time it completed. Time starts at 0; there is no switching cost. Don't change the objects you are given.
 
-  // What is the exit code convention for "success" and "error"?
-  exitCodeSuccess: 0,
-  exitCodeError: 0,
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
 
-  // SIGTERM arrives at a running server process.
-  // Should the process: (a) exit immediately, (b) finish in-progress requests then exit, or (c) ignore it?
-  sigtermBestResponse: '',     // 'a', 'b', or 'c'
+```hint
+Copy the input into a queue of `{ name, left }` objects, and keep a clock starting at 0.
+---
+Take from the front: it runs for `Math.min(quantum, left)`. Record the slice and advance the clock.
+---
+If it still has time left, push it to the back; otherwise record `finished[name] = clock`.
+```
 
-  // A process's threads share which memory region — stack or heap?
-  threadsShareRegion: '',      // 'stack' or 'heap'
-
-  // What is a "data race"?
-  dataRaceDefinition: '',      // one sentence
+```challenge javascript
+function roundRobin(processes, quantum) {
+  return { slices: [], finished: {} }
 }
 ```
 
 ```test
-const p = processModel
-assert p.crossProcessMemory.toLowerCase().startsWith('no')
-assert p.exitCodeSuccess === 0
-assert p.exitCodeError !== 0
-assert p.sigtermBestResponse === 'b'
-assert p.threadsShareRegion === 'heap'
-assert p.dataRaceDefinition.length > 20
+const result = roundRobin([{ name: 'A', burst: 5 }, { name: 'B', burst: 2 }, { name: 'C', burst: 3 }], 2)
+assert result.slices.map((s) => s.join(':')).join(' ') === 'A:0:2 B:2:4 C:4:6 A:6:8 C:8:9 A:9:10'
+assert result.finished.A === 10 && result.finished.B === 4 && result.finished.C === 9
+const procs = [{ name: 'X', burst: 3 }]; const solo = roundRobin(procs, 10)
+assert solo.slices.length === 1 && solo.finished.X === 3 && procs[0].burst === 3
+assert roundRobin([{ name: 'P', burst: 4 }, { name: 'Q', burst: 4 }], 1).slices.length === 8 && roundRobin([], 3).slices.length === 0
+```
+
+```solution
+function roundRobin(processes, quantum) {
+  const queue = processes.map((p) => ({ name: p.name, left: p.burst }))
+  const slices = []
+  const finished = {}
+  let clock = 0
+  while (queue.length > 0) {
+    const process = queue.shift()
+    const run = Math.min(quantum, process.left)
+    slices.push([process.name, clock, clock + run])
+    clock += run
+    process.left -= run
+    if (process.left > 0) queue.push(process)
+    else finished[process.name] = clock
+  }
+  return { slices, finished }
+}
+```
+
+## Challenge: data_race
+
+`counter++` looks like one step but is two: **read** the shared counter into a register, then **write** the register plus one back. If another thread runs between the two, an update is lost.
+
+Write `simulate(schedule, increments)`. Two threads, `'A'` and `'B'`, each perform `increments` increments of a shared counter that starts at 0; each increment is a read step followed by a write step. `schedule` lists which thread takes each step, such as `['A', 'B', 'A', 'B']`. Return the final counter. A thread with no steps left ignores its turns.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Each thread needs its own state: the value it read (its "register"), whether its next step is a read or a write, and how many increments it has finished.
+---
+Read step: `thread.register = counter`. Write step: `counter = thread.register + 1` and one more increment done.
+---
+With `['A', 'B', 'A', 'B']` both threads read 0, both write 1: the final counter is 1, not 2.
+```
+
+```challenge javascript
+function simulate(schedule, increments) {
+  let counter = 0
+  return counter
+}
+```
+
+```test
+assert simulate(['A', 'A', 'B', 'B'], 1) === 2
+assert simulate(['A', 'B', 'A', 'B'], 1) === 1 && simulate(['A', 'B', 'B', 'A'], 1) === 1
+assert simulate(['A', 'A', 'A', 'A', 'B', 'B', 'B', 'B'], 2) === 4
+assert simulate(['A', 'B', 'A', 'B', 'A', 'B', 'A', 'B'], 2) === 2 && simulate(['A', 'A', 'A', 'A', 'A', 'B', 'B'], 1) === 2
+```
+
+```solution
+function simulate(schedule, increments) {
+  let counter = 0
+  const threads = {
+    A: { register: 0, reading: true, done: 0 },
+    B: { register: 0, reading: true, done: 0 },
+  }
+  for (const name of schedule) {
+    const thread = threads[name]
+    if (thread.done === increments) continue
+    if (thread.reading) {
+      thread.register = counter
+    } else {
+      counter = thread.register + 1
+      thread.done++
+    }
+    thread.reading = !thread.reading
+  }
+  return counter
+}
 ```

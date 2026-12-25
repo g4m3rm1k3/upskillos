@@ -43,6 +43,20 @@ STACK: 1 frame for sum() + 1 frame for the event loop = constant depth.
 HEAP: the Array [1, 2, 3] lives there; sum() does not allocate more.
 ```
 
+```check
+Your JavaScript calls `fs.readFile`. Which layer actually talks to the disk?
+- [ ] The JavaScript engine :: It runs your code; it has no access to hardware.
+- [x] The operating system, through a system call that the runtime makes for you :: Only the OS kernel drives devices; programs ask it.
+- [ ] The CPU's cache :: Caches hold recently used memory, not files.
+```
+
+```check
+Two O(n) loops over the same million numbers: one over an array, one over a linked list. Which is usually faster, and why?
+- [x] The array: its elements are next to each other, so the CPU cache loads them in bulk :: Same Big O, different constants: memory layout decides them.
+- [ ] They're identical: both are O(n) :: Big O hides constant factors, and cache misses are a large one.
+- [ ] The linked list: it has no fixed size :: Its nodes are scattered, so each step risks a cache miss.
+```
+
 ## Connecting complexity to the machine
 
 ```text
@@ -85,11 +99,13 @@ function fibMemo(n, memo = new Map()) {
 }
 ```
 
+**What this shows:**
+
 ```text
 The memo Map is created on first call and passed by reference on every recursive call.
   — "passed by reference" means: only the 8-byte heap address is pushed to each stack frame.
   — The Map object itself (potentially large) lives in one heap location.
-  — All 2n+1 calls share the same Map object — no copying.
+  — All 2n − 1 calls share the same Map object — no copying.
 
 Stack depth: O(n) — n frames deep on the first descent (fib(n) → fib(n-1) → ... → fib(0)).
   After the first descent, every fib(k) hits the memo. O(1) returns — no more frames pushed.
@@ -117,45 +133,120 @@ The memoisation trades O(n) heap space for O(2ⁿ) → O(n) time. This is the ti
 
 ## Challenge: analyse_algorithm
 
-Read this algorithm and answer the questions about its machine-level behaviour.
+Put the course together. Write `groupByFirstLetter(words)`, returning a `Map` from a lower-case first letter to the words that start with it, in their original order, keys in order of first appearance. Skip empty strings.
 
-```challenge
+It must be O(n): the tests count element reads on the input array and allow at most one read per word. Then write `topWords(text, k)`: the `k` most frequent words of `text` (lower-cased, split on anything that isn't a letter), most frequent first, ties in alphabetical order.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+One `for...of` pass with a `Map`: `if (!groups.has(key)) groups.set(key, [])`, then push.
+---
+`topWords`: `text.toLowerCase().match(/[a-z]+/g) ?? []` gives the words; count them in a `Map`.
+---
+Sort the entries with `(a, b) => b[1] - a[1] || a[0].localeCompare(b[0])`, take the first `k` keys.
+```
+
+```challenge javascript
+function groupByFirstLetter(words) {
+  const groups = new Map()
+  return groups
+}
+
+function topWords(text, k) {
+  return []
+}
+```
+
+```test
+let reads = 0; const counted = (arr) => new Proxy(arr, { get(target, key) { if (typeof key === 'string' && /^\d+$/.test(key)) reads++; return target[key] } })
+const groups = groupByFirstLetter(counted(['apple', 'Ant', 'banana', '', 'avocado']))
+assert [...groups.keys()].join() === 'a,b' && groups.get('a').join() === 'apple,Ant,avocado' && reads <= 5
+reads = 0; const many = groupByFirstLetter(counted(Array.from({ length: 3000 }, (_, i) => 'w' + i)))
+assert many.get('w').length === 3000 && reads <= 3000
+assert topWords('the cat and the hat and the bat', 2).join() === 'the,and' && topWords('b a c b a', 3).join() === 'a,b,c'
+assert topWords('Go, go! GO? stop.', 1).join() === 'go' && topWords('', 3).length === 0
+```
+
+```solution
 function groupByFirstLetter(words) {
   const groups = new Map()
   for (const word of words) {
-    const key = word[0].toLowerCase()   // word[0]: O(1) string character access
-    if (!groups.has(key)) {
-      groups.set(key, [])
-    }
+    if (word === '') continue
+    const key = word[0].toLowerCase()
+    if (!groups.has(key)) groups.set(key, [])
     groups.get(key).push(word)
   }
   return groups
 }
 
-const analysis = {
-  // Time complexity (in terms of n = words.length)?
-  timeComplexity: '',   // 'O(1)', 'O(log n)', 'O(n)', 'O(n log n)', or 'O(n^2)'
+function topWords(text, k) {
+  const counts = new Map()
+  for (const word of text.toLowerCase().match(/[a-z]+/g) ?? []) {
+    counts.set(word, (counts.get(word) ?? 0) + 1)
+  }
+  return [...counts]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, k)
+    .map(([word]) => word)
+}
+```
 
-  // Space complexity (extra memory used)?
-  spaceComplexity: '',  // same options
+## Challenge: cache_the_slow_call
 
-  // Does the result Map live on the stack or heap?
-  mapLocation: '',      // 'stack' or 'heap'
+A slow function behind an I/O call (millions of cycles each) is the classic place for a cache, and a cache that never forgets is a memory leak. Write `createLru(limit, load)`: a **least-recently-used** cache in front of `load(key)`.
 
-  // Is Map.has() O(1) or O(n)?
-  mapHasComplexity: '', // 'O(1)' or 'O(n)'
+`get(key)` returns the cached value if there is one; otherwise it calls `load(key)`, stores the result and returns it. Holding more than `limit` entries, it evicts the one used longest ago (reading an entry counts as using it). Expose `size()` and `keys()` (oldest first).
 
-  // What is returned if words = ['apple', 'ant', 'banana', 'avocado']?
-  // Describe the keys only (in insertion order as a comma-separated string): e.g. 'a,b'
-  returnedKeys: '',
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A `Map` remembers insertion order, so its first key is the oldest.
+---
+On a hit, mark the entry as recently used by deleting it and setting it again: it moves to the end.
+---
+After storing a new entry, `if (cache.size > limit) cache.delete(cache.keys().next().value)`.
+```
+
+```challenge javascript
+function createLru(limit, load) {
+  const cache = new Map()
+  return {
+    get(key) { return load(key) },
+    size() { return cache.size },
+    keys() { return [...cache.keys()] },
+  }
 }
 ```
 
 ```test
-const a = analysis
-assert a.timeComplexity === 'O(n)'
-assert a.spaceComplexity === 'O(n)'
-assert a.mapLocation === 'heap'
-assert a.mapHasComplexity === 'O(1)'
-assert a.returnedKeys === 'a,b'
+let loads = 0; const lru = createLru(2, (k) => { loads++; return k.toUpperCase() })
+assert lru.get('a') === 'A' && lru.get('a') === 'A' && loads === 1
+lru.get('b'); lru.get('a'); lru.get('c')
+assert lru.keys().join() === 'a,c' && lru.size() === 2 && loads === 3
+lru.get('b')
+assert loads === 4 && lru.keys().join() === 'c,b'
+assert createLru(1, (k) => k * 2).get(21) === 42
+```
+
+```solution
+function createLru(limit, load) {
+  const cache = new Map()
+  return {
+    get(key) {
+      if (cache.has(key)) {
+        const value = cache.get(key)
+        cache.delete(key)
+        cache.set(key, value)
+        return value
+      }
+      const value = load(key)
+      cache.set(key, value)
+      if (cache.size > limit) cache.delete(cache.keys().next().value)
+      return value
+    },
+    size() { return cache.size },
+    keys() { return [...cache.keys()] },
+  }
+}
 ```
