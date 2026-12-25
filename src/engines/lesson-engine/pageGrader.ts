@@ -83,6 +83,9 @@ export interface PageState { after: string; elements: Measured[]; focused?: stri
 
 /** rgb(15, 23, 42) -> #0f172a, the way designs and CSS usually write colours. Other values as they are. */
 export function showValue(v: string | undefined): string {
+  // color-mix() and other newer colours compute as color(srgb 0.08 0.5 0.24 / 0.12): show those as hex too.
+  const srgb = v?.match(/^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)$/)
+  if (srgb) v = `rgb${srgb[4] ? 'a' : ''}(${[srgb[1], srgb[2], srgb[3]].map(n => Math.round(Number(n) * 255)).join(', ')}${srgb[4] ? `, ${srgb[4]}` : ''})`
   const m = v?.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/)
   if (!m) return v || 'not set'
   if (m[4] !== undefined && Number(m[4]) === 0) return 'transparent'

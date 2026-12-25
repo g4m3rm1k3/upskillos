@@ -42,23 +42,26 @@ Start with the structure:
 // Start at the entry point: LessonEngineLab.tsx
 
 // You see:
-import { parseLesson } from '../../engine/lesson/parser'
-import { executeCode } from '../../engine/lesson/executor'
-import LessonView from '../../engine/lesson/LessonView'
+import { parseLesson } from '../../engines/lesson-engine/parser'
+import { executeCode } from '../../engines/lesson-engine/executor'
+import LessonView from '../../engines/lesson-engine/LessonView'
 
+// The file is src/labs/lesson-engine/LessonEngineLab.tsx, so '../../' climbs to src/.
 // Now you know:
 // - Lessons are parsed by: src/engines/lesson-engine/parser.ts
 // - Code is run by:        src/engines/lesson-engine/executor.ts
 // - Lessons are shown by:  src/engines/lesson-engine/LessonView.tsx
 
 // Open parser.ts. You see:
-export function parseLesson(raw: string): ParsedLesson {
-  // reads the frontmatter, splits into sections...
+export function parseLesson(rawMarkdown: string): ParsedLesson {
+  // reads the frontmatter, splits the lesson into steps at each '## ' heading...
 }
 
 // Now you understand one layer deeper. Keep following imports until
 // you've reached the level of detail you need.
 ```
+
+These examples are TypeScript from the real files, to read rather than run. Your editor follows imports for you:
 
 ```text
 VS Code navigation shortcuts:
@@ -70,6 +73,20 @@ VS Code navigation shortcuts:
 ```
 
 **CS lens:** A codebase is a **call graph** — a graph where nodes are functions and edges are calls between them. When you read code top-down, you're traversing this graph from the entry point. You don't need to understand every node — just the path from where you are to where you're going. This is the same as navigating a city: you don't need to know every street, just the route from A to B.
+
+```check
+In `src/labs/lesson-engine/LessonEngineLab.tsx`, which file does `import { SERIES } from './series'` load?
+- [x] `src/labs/lesson-engine/series.ts` :: `./` is the importing file's own folder, and the extension is left off.
+- [ ] `src/series.ts` :: That would be `'../../series'`.
+- [ ] A package called `series` from `node_modules` :: A path starting with `.` is a file in the project; a bare name is a package.
+```
+
+```check
+Which question should you answer first when you open an unfamiliar function?
+- [ ] How every helper it calls works :: That is reading bottom-up; you may never need most of them.
+- [x] What it receives and what it produces (or changes) :: Inputs and outputs tell you its job; the body tells you how, which matters only if that's where your change goes.
+- [ ] Who wrote it :: `git blame` can tell you, but it doesn't explain the code.
+```
 
 ## Reading a function without running it
 
@@ -103,15 +120,18 @@ You don't know where to start.
 Strategy:
 1. Search for something you know exists:
    → Cmd+Shift+F → search for "python-fundamentals"
-   → Results show: series.ts, LessonEngineLab.tsx, and lesson files
+   → Results show: series.ts, seriesGroups.ts, LessonEngineLab.tsx and the lesson files
    
 2. Open series.ts — you can see all existing series entries.
    Now you know: add your series here.
 
-3. Open LessonEngineLab.tsx — you can see the imports and LESSON_FILES.
+3. Open LessonEngineLab.tsx — you can see each level imported (?raw) and listed in LESSON_FILES.
    Now you know: add your imports and entries here.
 
-4. Look at one existing series as a template.
+4. Open seriesGroups.ts — every course belongs to one group on the course list,
+   and its test fails until yours does.
+
+5. Look at one existing series as a template.
    Copy the pattern. Fill in your values.
 ```
 
@@ -127,32 +147,87 @@ Strategy:
 
 ## Challenge: reading_code
 
-Practice reading the import structure.
+"Find All References" answers: which files use this one? Write the core of it.
 
-```challenge
-// Given this import block from LessonEngineLab.tsx:
-const importBlock = `
-import { parseLesson } from '../../engine/lesson/parser'
-import { executeCode } from '../../engine/lesson/executor'
-import LessonView from '../../engine/lesson/LessonView'
-import { SERIES } from './series'
-`
+`importersOf(files, target)` gets an object of `path → source code` and a path in it, and returns the paths of the files that import `target`, sorted. Read only `import … from '…'` lines. Relative paths start with `./` or `../` and are resolved from the importing file's folder; the extension may be left off (try the path as written, then with `.js`). Imports of packages (no leading `.`) never match.
 
-const answers = {
-  // What file handles parsing Markdown into a lesson object?
-  parserFile: '',
-  // What file handles running code?
-  executorFile: '',
-  // What file contains the SERIES array (all series metadata)?
-  seriesFile: '',
-  // What is the path prefix for the lesson engine's files (relative to LessonEngineLab.tsx)?
-  enginePath: '',
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+For each file, find import paths with `/from ['"](.+?)['"]/`.
+---
+Resolve: start from the importer's folder (its path without the last part), then for each part of the import, `..` removes a folder, `.` does nothing, anything else is added.
+---
+Join with `/` and compare with `target` and `target` minus `.js`.
+```
+
+```challenge javascript
+function importersOf(files, target) {
+  return []
 }
 ```
 
 ```test
-assert answers.parserFile.includes('parser')
-assert answers.executorFile.includes('executor')
-assert answers.seriesFile.includes('series')
-assert answers.enginePath.includes('engine') || answers.enginePath.includes('lesson')
+const files = {   'src/main.js': "import { start } from './app'\nstart()",   'src/app.js': "import { parse } from './lesson/parser'\nimport { run } from './lesson/run.js'\nexport function start() {}",   'src/lesson/parser.js': "import { split } from '../util/text'\nexport function parse() {}",   'src/lesson/run.js': "import { parse } from './parser'\nexport function run() {}",   'src/util/text.js': "export function split() {}", }
+assert JSON.stringify(importersOf(files, 'src/lesson/parser.js')) === '["src/app.js","src/lesson/run.js"]'
+assert JSON.stringify(importersOf(files, 'src/util/text.js')) === '["src/lesson/parser.js"]'
+assert JSON.stringify(importersOf(files, 'src/app.js')) === '["src/main.js"]' && JSON.stringify(importersOf(files, 'src/main.js')) === '[]'
+assert JSON.stringify(importersOf({ 'a/b/c.js': "import x from '../../d'", 'd.js': '', 'a/d.js': '' }, 'd.js')) === '["a/b/c.js"]'
+assert JSON.stringify(importersOf({ 'x.js': "import React from 'react'", 'react.js': '' }, 'react.js')) === '[]'
+assert JSON.stringify(importersOf({ 'a/use.js': "import t from './text'", 'a/text.js': '', 'b/text.js': '', 'b/use.js': "import t from './text.js'" }, 'b/text.js')) === '["b/use.js"]'
+```
+
+```solution
+function importersOf(files, target) {
+  const found = []
+  for (const [path, source] of Object.entries(files)) {
+    for (const match of source.matchAll(/from ['"](.+?)['"]/g)) {
+      const spec = match[1]
+      if (!spec.startsWith('.')) continue
+      const parts = path.split('/').slice(0, -1)
+      for (const part of spec.split('/')) {
+        if (part === '..') parts.pop()
+        else if (part !== '.') parts.push(part)
+      }
+      const resolved = parts.join('/')
+      if (resolved === target || resolved + '.js' === target) { found.push(path); break }
+    }
+  }
+  return found.sort()
+}
+```
+
+## Challenge: where_is_it_defined
+
+"Go to Definition" answers: where is this name made? Write `definedIn(files, name)`: the sorted paths of files that **export** a function, class or variable called `name`: `export function name`, `export async function name`, `export class name`, `export const name` (or `let`/`var`), or `export default function name`. A file that only uses or imports the name doesn't count, and `nameX` is a different name.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Build one regular expression from the name.
+---
+`new RegExp('export\\s+(default\\s+)?(async\\s+)?(function|class|const|let|var)\\s+' + name + '\\b')`.
+---
+Filter the entries of `files` whose source matches; sort the paths.
+```
+
+```challenge javascript
+function definedIn(files, name) {
+  return []
+}
+```
+
+```test
+assert JSON.stringify(definedIn({ 'p.js': 'export function parse() {}', 'r.js': "import { parse } from './p'\nparse()" }, 'parse')) === '["p.js"]'
+assert JSON.stringify(definedIn({ 'a.js': 'export const SERIES = []', 'b.js': 'export class SERIES {}', 'c.js': 'const SERIES = 1' }, 'SERIES')) === '["a.js","b.js"]'
+assert JSON.stringify(definedIn({ 'v.jsx': 'export default function LessonView() {}' }, 'LessonView')) === '["v.jsx"]'
+assert JSON.stringify(definedIn({ 'x.js': 'export function parseLesson() {}' }, 'parse')) === '[]'
+assert JSON.stringify(definedIn({ 'z.js': 'export async function load() {}', 'y.js': 'export let load = 1' }, 'load')) === '["y.js","z.js"]'
+```
+
+```solution
+function definedIn(files, name) {
+  const pattern = new RegExp('export\\s+(default\\s+)?(async\\s+)?(function|class|const|let|var)\\s+' + name + '\\b')
+  return Object.keys(files).filter(path => pattern.test(files[path])).sort()
+}
 ```

@@ -35,6 +35,8 @@ function LessonCard({ title, level, isDone }) {
 // <LessonCard title="Functions" level={1} isDone={false} />
 ```
 
+This is JSX, which Vite compiles before the browser sees it, so it is here to read, not to run.
+
 ```text
 Key ideas:
   Props:    data passed INTO the component (like arguments to a function)
@@ -72,6 +74,8 @@ if (view.kind === 'level-list')  return <LevelListView ... />
 if (view.kind === 'lesson')      return <LessonView ... />
 ```
 
+That is a sketch of the real code in `LessonEngineLab.tsx`, which also has a `placement` view for the placement test.
+
 ```text
 This pattern is called a "state machine UI" or "view switcher."
 The 'view' variable is the state. The component renders based on state.
@@ -81,6 +85,20 @@ This is why when you click "← Series" inside a lesson, the URL doesn't change:
 setView({ kind: 'series-list' }) is called, React re-renders the series list.
 ```
 
+```check
+A component receives `title = "<b>Loops</b>"` as a prop and React renders `{title}`. What does the learner see?
+- [x] The text `<b>Loops</b>`, tags and all :: React escapes text, so data can't inject HTML. Building HTML strings by hand loses that protection.
+- [ ] **Loops** in bold :: Only `dangerouslySetInnerHTML` would turn the text into markup.
+- [ ] Nothing: React refuses the prop :: Any string is a valid child.
+```
+
+```check
+In the lesson engine, clicking a course changes `view` from `{ kind: 'series-list' }` to `{ kind: 'level-list', series }`. What does React do?
+- [ ] Loads a new page from the server :: The URL doesn't change and nothing is fetched.
+- [x] Calls the component again with the new state and updates the page to match what it returns :: UI is a function of state.
+- [ ] Edits the old list in place :: The component describes the new screen; React works out the changes.
+```
+
 ## Reading component files
 
 ```javascript
@@ -88,7 +106,7 @@ setView({ kind: 'series-list' }) is called, React re-renders the series list.
 
 // 1. Imports at the top
 import { useState } from 'react'
-import { parseLesson } from '../../engine/lesson/parser'
+import { parseLesson } from '../../engines/lesson-engine/parser'
 
 // 2. Type definitions (TypeScript interfaces)
 interface Props {
@@ -114,11 +132,11 @@ function SeriesListView({ ui, onSelectSeries }) { ... }
 function LevelListView({ ui, series, ... }) { ... }
 ```
 
-**SE lens:** Components let you build UI the same way you build a program — by breaking complexity into small, named, reusable pieces. `SeriesListView`, `LevelListView`, and `LessonView` are each under 50 lines. If they were all one function, the file would be 500 lines of tangled logic. The component boundary also determines what data a piece of UI needs — the props interface is a contract: "give me this data and I'll render this UI."
+**SE lens:** Components let you build UI the same way you build a program — by breaking complexity into small, named, reusable pieces. `SeriesListView`, `LevelListView` and `LessonView` each draw one screen. If they were all one function, every change to one screen would mean reading the code of all three. The component boundary also determines what data a piece of UI needs — the props interface is a contract: "give me this data and I'll render this UI."
 
 **Common mistakes:**
 - Thinking JSX is HTML — it looks like HTML but it's JavaScript. `class` becomes `className`, `for` becomes `htmlFor`, event names are camelCase (`onClick`, not `onclick`).
-- Confusing components and files — one file can contain multiple components. `LessonEngineLab.tsx` exports the main component (`LessonEngineLab`) and also contains three sub-components (`SeriesListView`, `LevelListView`).
+- Confusing components and files — one file can contain multiple components. `LessonEngineLab.tsx` exports the main component (`LessonEngineLab`) and also contains sub-components such as `SeriesListView` and `LevelListView`; `LessonView` lives in its own file in `src/engines/lesson-engine/`.
 
 **Debug tip:** The React DevTools browser extension (free, add it to Chrome or Firefox) lets you inspect any component on the page — see its props, state, and where it is in the component tree. This is the most useful tool for understanding a React codebase while it's running.
 
@@ -126,25 +144,93 @@ function LevelListView({ ui, series, ... }) { ... }
 
 ## Challenge: component_concepts
 
-Answer questions about React components.
+A component is a function from props to UI. Write one without React: `levelRow({ level, title, done, locked })` returns the HTML for one row of the level list, exactly like this:
 
-```challenge
-const answers = {
-  // What is the name for the data passed into a React component?
-  dataPassedIn: '',
-  // What does JSX use instead of 'class' for CSS class names?
-  classAttribute: '',
-  // True or false: a React component must return exactly one HTML element
-  mustReturnOneElement: true,
-  // What pattern does the lesson engine use to switch between series list,
-  // level list, and lesson view?
-  viewPattern: '',
+```text
+<li class="level-row">3. Grid areas</li>
+<li class="level-row done">3. Grid areas ✓</li>
+<li class="level-row locked">3. Grid areas 🔒</li>
+```
+
+`done` adds the class `done` and ` ✓`; otherwise `locked` adds `locked` and ` 🔒`; neither adds nothing. The title is **text**, so escape it: `&` → `&amp;`, `<` → `&lt;`, `>` → `&gt;` (React does this for you; here you do it yourself).
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Escape first: `title.replace(/&/g, '&amp;')` before the `<` and `>` replacements, or you'd escape your own `&lt;`.
+---
+Work out the extra class and the mark: `done ? [' done', ' ✓'] : locked ? [' locked', ' 🔒'] : ['', '']`.
+---
+Then a template string: `` `<li class="level-row${cls}">${level}. ${safe}${mark}</li>` ``.
+```
+
+```challenge javascript
+function levelRow({ level, title, done, locked }) {
+  return ''
 }
 ```
 
 ```test
-assert answers.dataPassedIn.toLowerCase() === 'props'
-assert answers.classAttribute === 'className'
-assert answers.mustReturnOneElement === false
-assert answers.viewPattern.length > 5
+assert levelRow({ level: 3, title: 'Grid areas', done: false, locked: false }) === '<li class="level-row">3. Grid areas</li>'
+assert levelRow({ level: 3, title: 'Grid areas', done: true, locked: false }) === '<li class="level-row done">3. Grid areas ✓</li>'
+assert levelRow({ level: 0, title: 'Start', done: false, locked: true }) === '<li class="level-row locked">0. Start 🔒</li>'
+assert levelRow({ level: 5, title: 'Done wins', done: true, locked: true }) === '<li class="level-row done">5. Done wins ✓</li>'
+assert levelRow({ level: 7, title: '<b> & </b>', done: false, locked: false }) === '<li class="level-row">7. &lt;b&gt; &amp; &lt;/b&gt;</li>'
+```
+
+```solution
+function levelRow({ level, title, done, locked }) {
+  const safe = title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const [cls, mark] = done ? [' done', ' ✓'] : locked ? [' locked', ' 🔒'] : ['', '']
+  return `<li class="level-row${cls}">${level}. ${safe}${mark}</li>`
+}
+```
+
+## Challenge: view_switcher
+
+Write the lesson engine's view switching as a pure function: `nextView(view, action)` returns the **new** view and never changes the old one.
+
+Views: `{ kind: 'series-list' }`, `{ kind: 'level-list', series }`, `{ kind: 'lesson', series, file }`.
+
+- `{ type: 'openSeries', series }` → the level list of that series (from any view);
+- `{ type: 'openLevel', file }` → only from a level list: the lesson, keeping the series; from any other view, return the view unchanged;
+- `{ type: 'back' }` → from a lesson to its series' level list; from a level list to the series list; the series list stays;
+- any other action → the view unchanged.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A `switch (action.type)` with one case per action.
+---
+Build new objects: `{ kind: 'lesson', series: view.series, file: action.file }`; never assign to `view.kind`.
+---
+For back: `view.kind === 'lesson' ? { kind: 'level-list', series: view.series } : { kind: 'series-list' }`.
+```
+
+```challenge javascript
+function nextView(view, action) {
+  return view
+}
+```
+
+```test
+const css = { id: 'css' }, list = { kind: 'level-list', series: css }
+assert JSON.stringify(nextView({ kind: 'series-list' }, { type: 'openSeries', series: css })) === '{"kind":"level-list","series":{"id":"css"}}'
+assert JSON.stringify(nextView(list, { type: 'openLevel', file: 'level-2.md' })) === '{"kind":"lesson","series":{"id":"css"},"file":"level-2.md"}' && list.kind === 'level-list' && !('file' in list)
+assert JSON.stringify(nextView({ kind: 'lesson', series: css, file: 'x' }, { type: 'back' })) === '{"kind":"level-list","series":{"id":"css"}}' && JSON.stringify(nextView(list, { type: 'back' })) === '{"kind":"series-list"}'
+assert JSON.stringify(nextView({ kind: 'series-list' }, { type: 'back' })) === '{"kind":"series-list"}' && JSON.stringify(nextView({ kind: 'series-list' }, { type: 'openLevel', file: 'a' })) === '{"kind":"series-list"}'
+assert nextView(list, { type: 'dance' }) === list && JSON.stringify(nextView({ kind: 'lesson', series: css, file: 'x' }, { type: 'openSeries', series: { id: 'py' } })) === '{"kind":"level-list","series":{"id":"py"}}'
+```
+
+```solution
+function nextView(view, action) {
+  switch (action.type) {
+    case 'openSeries': return { kind: 'level-list', series: action.series }
+    case 'openLevel': return view.kind === 'level-list' ? { kind: 'lesson', series: view.series, file: action.file } : view
+    case 'back':
+      if (view.kind === 'lesson') return { kind: 'level-list', series: view.series }
+      return { kind: 'series-list' }
+    default: return view
+  }
+}
 ```

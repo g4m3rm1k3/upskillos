@@ -1,0 +1,21 @@
+{
+  "level-0.md": {
+    "Challenge: markdown_syntax": "const FENCE = '`'.repeat(3)\n\nconst lines = [\n  '## Lists',\n  '',\n  'Use `map` to turn every item into something new.',\n  '',\n  FENCE + 'javascript',\n  'const doubled = [1, 2, 3].map(n => n * 2)',\n  'console.log(doubled)',\n  FENCE,\n  '',\n  'The block above runs when the learner presses Run.',\n]\n",
+    "Challenge: write_a_step": "const FENCE = '`'.repeat(3)\n\nconst lines = [\n  '## Filtering arrays',\n  '',\n  '`filter` keeps the items for which a test returns true.',\n  '',\n  FENCE + 'javascript',\n  'const result = [1, 2, 3, 4].filter(n => n > 2)',\n  'console.log(result)',\n  FENCE,\n  '',\n  FENCE + 'output',\n  '[ 3, 4 ]',\n  FENCE,\n]\n"
+  },
+  "level-3.md": {
+    "Challenge: reading_code": "function importersOf(files, target) {\n  const found = []\n  for (const [path, source] of Object.entries(files)) {\n    for (const match of source.matchAll(/from ['\"](.+?)['\"]/g)) {\n      const spec = match[1]\n      if (!spec.startsWith('.')) continue\n      const parts = path.split('/').slice(0, -1)\n      for (const part of spec.split('/')) {\n        if (part === '..') parts.pop()\n        else if (part !== '.') parts.push(part)\n      }\n      const resolved = parts.join('/')\n      if (resolved === target || resolved + '.js' === target) { found.push(path); break }\n    }\n  }\n  return found.sort()\n}\n",
+    "Challenge: where_is_it_defined": "function definedIn(files, name) {\n  const pattern = new RegExp('export\\\\s+(default\\\\s+)?(async\\\\s+)?(function|class|const|let|var)\\\\s+' + name + '\\\\b')\n  return Object.keys(files).filter(path => pattern.test(files[path])).sort()\n}\n"
+  },
+  "level-4.md": {
+    "Challenge: lesson_craft": "const checks = [\n  f => JSON.stringify(f([5, 1, 9, 3], 2)) === '[9,5]',\n  f => { const s = [3, 10, 2]; f(s, 2); return JSON.stringify(s) === '[3,10,2]' },\n  f => JSON.stringify(f([4, 2], 5)) === '[4,2]',\n  f => JSON.stringify(f([7, 7, 1], 2)) === '[7,7]',\n  f => JSON.stringify(f([100, 9, 20], 3)) === '[100,20,9]',\n]\n",
+    "Challenge: clear_feedback": "function describeMismatch(expected, actual) {\n  const show = JSON.stringify\n  if (show(expected) === show(actual)) return null\n  if (Array.isArray(expected) && Array.isArray(actual)) {\n    if (expected.length !== actual.length) return `expected ${expected.length} items, got ${actual.length}`\n    const i = expected.findIndex((item, k) => show(item) !== show(actual[k]))\n    return `item ${i + 1}: expected ${show(expected[i])}, got ${show(actual[i])}`\n  }\n  return `expected ${show(expected)}, got ${show(actual)}`\n}\n"
+  },
+  "level-5.md": {
+    "Challenge: component_concepts": "function levelRow({ level, title, done, locked }) {\n  const safe = title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')\n  const [cls, mark] = done ? [' done', ' ✓'] : locked ? [' locked', ' 🔒'] : ['', '']\n  return `<li class=\"level-row${cls}\">${level}. ${safe}${mark}</li>`\n}\n",
+    "Challenge: view_switcher": "function nextView(view, action) {\n  switch (action.type) {\n    case 'openSeries': return { kind: 'level-list', series: action.series }\n    case 'openLevel': return view.kind === 'level-list' ? { kind: 'lesson', series: view.series, file: action.file } : view\n    case 'back':\n      if (view.kind === 'lesson') return { kind: 'level-list', series: view.series }\n      return { kind: 'series-list' }\n    default: return view\n  }\n}\n"
+  },
+  "level-2.md": {
+    "Challenge: update_branch": "git fetch\ngit switch main\ngit merge origin/main\ngit switch fix/level-3-hint\ngit rebase main"
+  }
+}
