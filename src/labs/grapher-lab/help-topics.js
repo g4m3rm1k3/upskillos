@@ -1,8 +1,9 @@
 // The calculator's Help menu: a short lesson per feature, each with examples that load into the
 // calculator in one click. An example's `load` sets the calculator's state: `page` (calculator,
-// graphs, graphs3d, simulation, geometry, matrix), `lines` (Calculator history; `name:=number` lines
+// graphs, graphs3d, simulation, geometry, matrix, logic, networks), `lines` (Calculator history; `name:=number` lines
 // become sliders on Graphs), `functions` (up to four Graphs entries), `surface` and `mode3d` (surface
-// or contours), `sim` (a Simulation setup), `geometry` (the Geometry page's objects) and `matrix`.
+// or contours), `sim` (a Simulation setup), `geometry` (the Geometry page's objects), `matrix`, `logic` ({ formulas, conclusion }) and `network`
+// ({ text, start, mode }).
 // help-topics.test.js runs every example on the reference engine, so a broken one fails a test.
 // This list grows with the lab: each new page or command adds its topic here.
 
@@ -171,6 +172,44 @@ export const HELP_TOPICS = [
       { label: 'Two circles meet', explain: 'Radius 5 around (0, 0) and around (6, 0): they cross at (3, ±4).', load: { page: 'geometry', geometry: 'A = (0, 0)\nB = (6, 0)\nc = circle(A, 5)\nd = circle(B, 5)' } },
       { label: 'The circle through three points', explain: 'Every triangle has one: its centre is equally far from all three corners.', load: { page: 'geometry', geometry: 'A = (-4, -1)\nB = (5, 0)\nC = (1, 4)\nk = circle(A, B, C)\nAB = line(A, B)' } },
       { label: 'A tangent line', explain: 'y = 3 just touches the circle of radius 3: one meeting point instead of two.', load: { page: 'geometry', geometry: 'O = (0, 0)\nc = circle(O, 3)\nT = line((-5, 3), (5, 3))\nS = line((-5, -1), (5, 2))' } },
+    ],
+  },
+  {
+    id: 'logic', group: 'Discrete maths', title: 'Truth tables and valid arguments',
+    body: 'The Logic page (1.7) builds the truth table of any formulas, one per line, using not, and, or, -> (if … then) and <-> (if and only if). With a conclusion it tests the argument: valid means no row makes every premise true and the conclusion false, and any row that does is marked as a counterexample. With two formulas and no conclusion it tests whether they are equivalent. On the Calculator page, logic(formula) names a formula a tautology, contradiction or contingency.',
+    examples: [
+      { label: 'A valid argument', explain: 'If p then q; p; therefore q (modus ponens). No row is a counterexample.', load: { page: 'logic', logic: { formulas: 'p -> q\np', conclusion: 'q' } } },
+      { label: 'A tempting mistake', explain: 'If p then q; q; therefore p? The row p false, q true is a counterexample.', load: { page: 'logic', logic: { formulas: 'p -> q\nq', conclusion: 'p' } } },
+      { label: 'De Morgan\'s law', explain: 'not (p and q) has the same truth table as not p or not q.', load: { page: 'logic', logic: { formulas: 'not (p and q)\nnot p or not q', conclusion: '' } } },
+      { label: 'A tautology', explain: 'logic(…) on the Calculator page: (p → q) and (q → r) together force p → r.', load: { page: 'calculator', lines: ['logic((p -> q) and (q -> r) -> (p -> r))', 'logic(p -> q)'] } },
+    ],
+  },
+  {
+    id: 'integers', group: 'Discrete maths', title: 'Whole numbers, primes and RSA',
+    body: 'gcd and lcm use Euclid\'s algorithm; mod gives a remainder from 0 to n − 1 even for negative numbers; factor lists the prime factors; isPrime tests a number; powmod(b, e, n) finds bᵉ mod n by repeated squaring, which is how RSA encrypts. With n = 61·53 = 3233, e = 17 and d = 2753, encrypting 65 gives 2790 and decrypting 2790 gives 65 back.',
+    examples: [
+      { label: 'Euclid and primes', explain: 'gcd(84, 36) = 12, lcm(4, 6) = 12, and 360 = 2·2·2·3·3·5.', load: { page: 'calculator', lines: ['gcd(84, 36)', 'lcm(4, 6)', 'factor(360)', 'isPrime(97)'] } },
+      { label: 'RSA by hand', explain: 'Encrypt 65 with the public key (3233, 17), then decrypt with the private key 2753.', load: { page: 'calculator', lines: ['powmod(65, 17, 3233)', 'powmod(2790, 2753, 3233)'] } },
+      { label: 'Clock arithmetic', explain: '−7 is 2 more than a multiple of 3, and 3²⁰⁰ leaves remainder 2 on division by 7.', load: { page: 'calculator', lines: ['mod(-7, 3)', 'powmod(3, 200, 7)'] } },
+    ],
+  },
+  {
+    id: 'counting', group: 'Discrete maths', title: 'Counting choices',
+    body: 'nPr(n, r) counts ordered arrangements of r things chosen from n: n(n − 1)…(n − r + 1). nCr(n, r) counts choices where order does not matter: divide by the r! orders of each choice. Like every command, each goes on a line of its own; divide one count by another on the next line to get a probability when every outcome is equally likely.',
+    examples: [
+      { label: 'Poker hands', explain: '2 598 960 five-card hands, and 1287 of them use only hearts. Each command goes on a line of its own.', load: { page: 'calculator', lines: ['nCr(52, 5)', 'nCr(13, 5)'] } },
+      { label: 'Podium finishes', explain: 'Gold, silver and bronze among 10 runners: 720 ways, which is 3! = 6 times the 120 unordered choices.', load: { page: 'calculator', lines: ['nPr(10, 3)', 'nCr(10, 3)'] } },
+      { label: 'A row of Pascal\'s triangle', explain: 'Row 5 is 1, 5, 10, 10, 5, 1: symmetric, and adding to 2⁵ = 32.', load: { page: 'calculator', lines: ['nCr(5, 1)', 'nCr(5, 2)', 'nCr(5, 3)', '1+5+10+10+5+1'] } },
+    ],
+  },
+  {
+    id: 'networks', group: 'Discrete maths', title: 'Networks: routes, trees and colours',
+    body: 'The Networks page (1.8) draws a network from edges typed as A-B, or A-B 4 for an edge of length 4, and shows what your graph functions find: the shortest distance from a start (Dijkstra), the fewest hops (breadth-first search), the cheapest set of edges joining everything (Kruskal), a colouring where neighbours differ, and the degrees that decide whether one walk can cross every edge once (Euler).',
+    examples: [
+      { label: 'Shortest roads', explain: 'From A, the blue roads are the shortest routes; A–C–B (3) beats the direct A–B (4).', load: { page: 'networks', network: { text: 'A-B 4\nA-C 1\nC-B 2\nB-D 5\nC-D 8\nD-E 3\nB-E 9\nE-F 2\nD-F 6', start: 'A', mode: 'dijkstra' } } },
+      { label: 'Cheapest cable', explain: 'Kruskal joins all six towns with 13 units of cable: five edges, no loops.', load: { page: 'networks', network: { text: 'A-B 4\nA-C 1\nC-B 2\nB-D 5\nC-D 8\nD-E 3\nB-E 9\nE-F 2\nD-F 6', start: 'A', mode: 'kruskal' } } },
+      { label: 'The bridges of Königsberg', explain: 'All four land masses have odd degree: no walk crosses each bridge once.', load: { page: 'networks', network: { text: 'N-I\nN-I\nS-I\nS-I\nN-E\nS-E\nI-E', start: 'N', mode: 'degree' } } },
+      { label: 'Exam timetable', explain: 'Exams sharing a student are joined; colours are time slots. Three slots are enough.', load: { page: 'networks', network: { text: 'Maths-Physics\nMaths-Chemistry\nPhysics-Chemistry\nChemistry-Biology\nBiology-History\nHistory-Maths', start: 'Maths', mode: 'colour' } } },
     ],
   },
 ]

@@ -31,7 +31,7 @@ describe('Spotlight', () => {
   })
 
   it('leads with the apps chosen for it, in order', () => {
-    expect(SPOTLIGHT.map(i => i.key)).toEqual(['lesson-engine', 'codelens', 'openmat', 'calculus', 'linear-algebra', 'linear-algebra-lab', 'html-lab', 'notebook-lab', 'ml-foundations', 'ml-lab',
+    expect(SPOTLIGHT.map(i => i.key)).toEqual(['lesson-engine', 'grapher-lab', 'codelens', 'openmat', 'calculus', 'linear-algebra', 'linear-algebra-lab', 'html-lab', 'notebook-lab', 'ml-foundations', 'ml-lab',
       'qmaze-lab', 'neural-net-lab', 'mesh-lab', 'code-typing', 'project-studio', 'dsa-patterns', 'dynamic-programming', 'game-studio', 'backend-lab', 'physics'])
   })
 

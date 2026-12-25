@@ -7,11 +7,12 @@ import { referenceSource } from './reference.js'
 import { loadFunctions, runProgram } from './runner-core.js'
 import { readGraphEntry, usageProblem } from './help.js'
 import { HELP_GROUPS, HELP_TOPICS } from './help-topics.js'
+import { logicCall, networkCall, networkPicture, readNetwork } from './discrete-pages.js'
 import { GEOMETRY_CALLS, SIM_CALLS, SIM_START, geometryPicture, matrixCalls, readGeometry, readMatrix, simulationPicture } from './workshop-pages.js'
 
 const SOURCE = referenceSource(STEPS.length)
 const { run } = loadFunctions(SOURCE, ['run'])
-const PAGES = ['calculator', 'graphs', 'graphs3d', 'simulation', 'geometry', 'matrix']
+const PAGES = ['calculator', 'graphs', 'graphs3d', 'simulation', 'geometry', 'matrix', 'logic', 'networks']
 const examples = HELP_TOPICS.flatMap(topic => topic.examples.map(ex => [`${topic.title}: ${ex.label}`, topic, ex]))
 // Lines whose point is that the answer is undefined.
 const UNDEFINED_ON_PURPOSE = new Set(['g(-5)'])
@@ -71,6 +72,18 @@ describe('Help topics', () => {
       const { matrix, error } = readMatrix(load.matrix)
       expect(error).toBeUndefined()
       expect(runProgram(SOURCE, matrixCalls(matrix)).results[0].ok).toBe(true)
+    }
+    if (load.logic) {
+      const result = runProgram(SOURCE, [logicCall(load.logic)]).results[0]
+      expect(result.ok, result.error).toBe(true)
+      expect(result.value.errors).toEqual([])
+    }
+    if (load.network) {
+      const read = readNetwork(load.network.text)
+      expect(read.errors).toEqual([])
+      const out = runProgram(SOURCE, [networkCall(read.text, load.network.start)], networkPicture(read.text, load.network.start, load.network.mode))
+      expect(out.pictureError).toBe(null)
+      expect(out.results[0].ok, out.results[0].error).toBe(true)
     }
   })
 

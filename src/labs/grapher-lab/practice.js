@@ -6,6 +6,7 @@ import { MODULES } from './curriculum.js'
 import { fmt, frac, pn, poly } from './practice-core.js'
 import { TOOLKIT_GENERATORS } from './toolkit.js'
 import { PHYSICS_GENERATORS } from './practice-physics.js'
+import { DISCRETE_GENERATORS } from './practice-discrete.js'
 
 const t = String.raw
 const M = n => MODULES[n - 1]
@@ -372,7 +373,7 @@ const CORE_GENERATORS = [
 ]
 
 /** Everything the Review tab can ask: the toolkit skills first, then the modules. */
-/** Every module generator: the core ones, then the physics, workshop and extras (practice-physics.js). */
-export const MODULE_GENERATORS = [...CORE_GENERATORS, ...PHYSICS_GENERATORS]
+/** Every module generator: the core ones, the physics, workshop and extras (practice-physics.js), then discrete maths. */
+export const MODULE_GENERATORS = [...CORE_GENERATORS, ...PHYSICS_GENERATORS, ...DISCRETE_GENERATORS]
 
 export const ALL_GENERATORS = [...TOOLKIT_GENERATORS, ...MODULE_GENERATORS]

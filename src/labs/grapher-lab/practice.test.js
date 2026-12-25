@@ -9,7 +9,7 @@ import { makeItem } from './practice-core.js'
 import { ALL_GENERATORS, MODULE_GENERATORS } from './practice.js'
 import { SKILLS } from './toolkit.js'
 
-const NAMES = ['calculate', 'run', 'toScreenX', 'derivative', 'limit', 'limitAtInfinity', 'minOn', 'simpson', 'relatedRate', 'definite', 'toInfinity', 'parametricSlope', 'geometricSum', 'taylorCoefficients', 'cross2', 'matMul', 'solveSystem', 'determinant', 'fitLine', 'eigenvalues', 'gradient', 'doubleIntegral', 'flux', 'solveODE', 'eulerStep', 'linearSolution', 'charRoots', 'cmul', 'roots', 'landing', 'simulate', 'body', 'gravity', 'peak', 'range', 'finalSpeed', 'work', 'bounceTime', 'incline', 'tensions', 'collide', 'lineMeet', 'circlesMeet', 'sumOf', 'toFraction']
+const NAMES = ['calculate', 'run', 'toScreenX', 'derivative', 'limit', 'limitAtInfinity', 'minOn', 'simpson', 'relatedRate', 'definite', 'toInfinity', 'parametricSlope', 'geometricSum', 'taylorCoefficients', 'cross2', 'matMul', 'solveSystem', 'determinant', 'fitLine', 'eigenvalues', 'gradient', 'doubleIntegral', 'flux', 'solveODE', 'eulerStep', 'linearSolution', 'charRoots', 'cmul', 'roots', 'landing', 'simulate', 'body', 'gravity', 'peak', 'range', 'finalSpeed', 'work', 'bounceTime', 'incline', 'tensions', 'collide', 'lineMeet', 'circlesMeet', 'sumOf', 'toFraction', 'truthTable', 'union', 'modInverse', 'powMod', 'hanoi', 'nCr', 'divisibleByAny', 'chance', 'allChoices', 'bayes', 'linearRecurrence', 'coinWays', 'dijkstra', 'graphFrom']
 const E = loadFunctions(referenceSource(STEPS.length), NAMES)
 const SEEDS = Array.from({ length: 150 }, (_, i) => i * 7919 + 13)
 

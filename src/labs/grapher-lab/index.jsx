@@ -21,6 +21,9 @@ import ProblemsTab from './Problems.jsx'
 import ReviewTab, { pool } from './Review.jsx'
 import ToolkitTab from './Toolkit.jsx'
 import { useEntryLink } from '../../utils/entryLinks.js'
+import { useDesktop } from '../../components/desktop/DesktopProvider.jsx'
+import { commented, lensCall, lensIsLong, lensProgram, openStepInCodeLens } from './lens.js'
+import { codeLinks, ideasFor, stepIndexById } from './connections.js'
 import { PROBLEMS } from './problems.js'
 import MarkdownProse from '../../components/math/MarkdownProse.jsx'
 import { useThemeColors } from '../../hooks/useThemeColors.js'
@@ -99,7 +102,13 @@ const SIGN = { same: ' ', removed: '−', added: '+' }
 const CodeLine = ({ kind, text }) => <div className={`gr-diff-line gr-diff-${kind}`}><span className="gr-diff-sign" aria-label={kind === 'same' ? 'unchanged' : kind}>{SIGN[kind]}</span><CodeView code={text || ' '} inline /></div>
 
 /** Where each piece of code goes, and the code: new files, additions, changes and imports. */
-function CodePiece({ step, index }) {
+function CodePiece({ step, index, comments }) {
+  // With comments on, each line's note sits above it as // comments; highlights follow their lines.
+  const show = (code, marked) => {
+    if (!comments) return { code, marked }
+    const { text, origin } = commented(code, step.explain)
+    return { code: text, marked: marked && new Set(origin.flatMap((o, k) => (marked.has(o) ? [k] : []))) }
+  }
   let before = referenceFiles(index)
   return expandedOps(index).map((op, i) => {
     const files = before
@@ -113,17 +122,17 @@ function CodePiece({ step, index }) {
       const code = op.append.trim()
       return <div key={i} className="gr-piece"><Where badge={op.newFile ? 'New file' : 'Add'}>{op.newFile
         ? <>Make a new file called <strong>{op.file}</strong> (the <strong>＋ New file</strong> button above the editor) and type this into it. {PURPOSE[op.file]}</>
-        : <>Add this to the <strong>end</strong> of <strong>{op.file}</strong>.</>}</Where><CodeView code={code} label="Code to type" copy /></div>
+        : <>Add this to the <strong>end</strong> of <strong>{op.file}</strong>.</>}</Where><CodeView code={show(code).code} label="Code to type" copy /></div>
     }
     const code = op.code.trim(), range = findFunction(files[op.file] ?? '', op.replace)
     const old = range ? files[op.file].slice(range[0], range[1]) : ''
     const hunks = diffLines(old, code), lines = code.split('\n')
     const what = /^[A-Z_]+$/.test(op.replace) ? 'table' : 'function'
     const changed = hunks.reduce((n, h) => n + h.added.length, 0)
-    if (!old || changed > MOSTLY * lines.length) return <div key={i} className="gr-piece"><Where badge="Rewrite">Most of <C>{op.replace}</C> in <strong>{op.file}</strong> changes, so here is the whole new {what}. Replace yours with it; the highlighted lines are new.</Where><CodeView code={code} label="Code to type" copy marked={newLines(old, code)} /></div>
+    if (!old || changed > MOSTLY * lines.length) return <div key={i} className="gr-piece"><Where badge="Rewrite">Most of <C>{op.replace}</C> in <strong>{op.file}</strong> changes, so here is the whole new {what}. Replace yours with it; the highlighted lines are new.</Where><CodeView {...show(code, newLines(old, code))} label="Code to type" copy /></div>
     return <div key={i} className="gr-piece"><Where badge="Change">In <strong>{op.file}</strong>, change the {what} <C>{op.replace}</C> in {hunks.length === 1 ? 'one place' : `${hunks.length} places`}. Leave the other lines as they are.</Where>
       {hunks.map((hunk, k) => <Hunk key={k} hunk={hunk} lines={lines} />)}
-      <details className="gr-whole"><summary>Show the whole {what} after the change</summary><CodeView code={code} label="The whole new version" copy marked={newLines(old, code)} /></details>
+      <details className="gr-whole"><summary>Show the whole {what} after the change</summary><CodeView {...show(code, newLines(old, code))} label="The whole new version" copy /></details>
     </div>
   })
 }
@@ -165,6 +174,49 @@ function ExplainBack({ step, store, setStore }) {
   </section>
 }
 
+/** "See this code run in CodeLens": first what CodeLens will show and what will run, then the button. */
+function LensPanel({ step, index }) {
+  const [open, setOpen] = useState(false)
+  const desktop = useDesktop()
+  const program = useMemo(() => (open ? lensProgram(index) : ''), [open, index])
+  const call = lensCall(step)
+  if (!call) return null
+  const earlier = [...new Set(codeLinks(index).buildsOn.map(b => b.name))]
+  const launch = () => { openStepInCodeLens(index); desktop?.minimizeWindow?.('grapher-lab'); window.location.hash = '#/codelens' }
+  return <div className="gr-lens">
+    <button type="button" className="gr-lens-toggle" aria-expanded={open} onClick={() => setOpen(!open)}><span aria-hidden="true">◎</span> See this code run in CodeLens</button>
+    {open && <div className="gr-lens-read">
+      <h3>Before you open it</h3>
+      <p>CodeLens runs the code one line at a time. You will see a flowchart of each function, every variable as it changes, the call stack (which function called which, and what each one returned) and what is printed at the end.</p>
+      <dl className="gr-lens-facts">
+        <div><dt>It runs</dt><dd><CodeView code={`console.log(${call})`} inline />, one of this step's examples. Work out what it should print before you press Run.</dd></div>
+        <div><dt>The program</dt><dd>This step's code, with each line's note as a comment above it{earlier.length ? <>, plus the earlier functions it calls ({earlier.map((n, k) => <span key={n}>{k ? ', ' : ''}<C>{n}</C></span>)}) and the ones those call, without comments</> : null}.</dd></div>
+        <div><dt>Watch for</dt><dd>{step.objective}</dd></div>
+      </dl>
+      {lensIsLong(step) && <p className="gr-lens-long">This example does a lot of work, so CodeLens steps through its first 25,000 steps and then stops. That is plenty to watch the pattern repeat.</p>}
+      <details><summary>Read the whole program first</summary><CodeView code={program} label="The program CodeLens will run" copy /></details>
+      <div className="gr-lens-go"><button type="button" className="gr-primary" onClick={launch}>Open in CodeLens →</button><span className="gr-muted">CodeLens's back button returns you to this step.</span></div>
+    </div>}
+  </div>
+}
+
+/** How this step connects: ideas it shares with other steps, the steps it builds on, and where its code is used again. */
+function Connections({ step, index, go }) {
+  const { buildsOn, usedIn } = codeLinks(index)
+  const ideas = ideasFor(step)
+  if (!buildsOn.length && !usedIn.length && !ideas.length) return null
+  const jump = at => <button type="button" className="gr-jump" onClick={() => go(STEPS[at])}>Step {at + 1}: {STEPS[at].title}</button>
+  const groups = [...new Set(buildsOn.map(b => b.at))].map(at => ({ at, names: buildsOn.filter(b => b.at === at).map(b => b.name) }))
+  const MAX = 8
+  return <section className="gr-card gr-connect"><div className="gr-eyebrow">How this connects</div>
+    {ideas.length > 0 && <><h3>The same idea elsewhere</h3><ul className="gr-connect-ideas">{ideas.map(c => <li key={c.to}><Md>{c.idea}</Md>{jump(stepIndexById[c.to])}</li>)}</ul></>}
+    {groups.length > 0 && <><h3>Builds on</h3><ul className="gr-connect-list">{groups.slice(-MAX).map(g => <li key={g.at}>{g.names.map((n, k) => <span key={n}>{k ? ', ' : ''}<C>{n}</C></span>)} <span className="gr-muted">from</span> {jump(g.at)}</li>)}</ul>
+      {groups.length > MAX && <p className="gr-muted">and {groups.length - MAX} earlier steps.</p>}</>}
+    {usedIn.length > 0 && <><h3>Used again in</h3><ul className="gr-connect-list">{usedIn.slice(0, MAX).map(u => <li key={u.module}><strong>{u.module}</strong> <span className="gr-muted">calls</span> {u.names.slice(0, 4).map((n, k) => <span key={n}>{k ? ', ' : ''}<C>{n}</C></span>)}{u.names.length > 4 ? ' …' : ''} · {jump(u.at)}</li>)}</ul>
+      {usedIn.length > MAX && <p className="gr-muted">and {usedIn.length - MAX} more modules.</p>}</>}
+  </section>
+}
+
 /** Copies a link that opens the lab at this step: #/lab/grapher-lab?step=<id>. */
 function CopyLink({ step }) {
   const [copied, setCopied] = useState(false)
@@ -175,7 +227,34 @@ function CopyLink({ step }) {
   return <button type="button" className="gr-copy-link" onClick={copy} title="A link that opens the lab at this step">{copied ? 'Link copied' : 'Copy link'}</button>
 }
 
-function Lesson({ step, index, done, dark, store, setStore }) {
+/** The picture this step draws, drawn by the lab's own finished code for the step. A learner sees
+ *  what they are building before typing, and has something to compare their own picture with. */
+function ExpectedPicture({ step, index, colors }) {
+  const canvas = useRef(null)
+  const [frames, setFrames] = useState(null)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    if (!step.picture || !colors) return
+    let live = true
+    setFrames(null); setFailed(false)
+    runInSandbox(referenceFiles(index + 1), [], { picture: step.picture, colors }).then(response => {
+      if (!live) { response.bitmap?.close?.(); return }
+      if (response.error || response.pictureError) { setFailed(true); return }
+      if (response.frames) { setFrames(response.frames); return }
+      const bitmap = response.bitmap, target = canvas.current
+      if (bitmap && target) { target.width = bitmap.width; target.height = bitmap.height; target.getContext('2d').drawImage(bitmap, 0, 0); bitmap.close?.() }
+    })
+    return () => { live = false }
+  }, [step.id, colors]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!step.picture || failed) return null
+  return <figure className="gr-expected">
+    {frames ? <FramePlayer frames={frames} colors={colors} label={`What this step draws: ${step.title}`} /> : <canvas ref={canvas} width={1280} height={800} role="img" aria-label={`What this step draws: ${step.title}`} />}
+    <figcaption><strong>What this step draws.</strong> The lab drew this with its own finished code for this step. When your code is in, <em>Your picture</em> on the right should match it.</figcaption>
+  </figure>
+}
+
+function Lesson({ step, index, done, dark, pictureColors, store, setStore, go }) {
+  const comments = store.codeComments !== false
   return <article className="gr-lesson">
     <header className="gr-lesson-header">
       <div className="gr-meta"><span className="gr-chip">{step.module}</span><span>Step {pad(index + 1)} of {STEPS.length}</span><span>about {step.minutes} min</span>{done && <span className="gr-earned">✓ {done.assisted ? 'Checked, with help' : 'Checked'}</span>}<CopyLink step={step} /></div>
@@ -192,12 +271,16 @@ function Lesson({ step, index, done, dark, store, setStore }) {
     <section className="gr-card gr-type"><div className="gr-eyebrow">Type it into your project →</div><h2>The code</h2>
       <p className="gr-muted">Typing it yourself, rather than pasting, is how the shape of the code sticks. Read each line note as you go. <span className="gr-legend"><span className="gr-diff-sign gr-diff-added">+</span> add · <span className="gr-diff-sign gr-diff-removed">−</span> remove</span></p>
       {step.project && <div className="gr-project-note"><h3>{step.project.title}</h3><Md>{step.project.text}</Md></div>}
-      <CodePiece step={step} index={index} />
+      <ExpectedPicture step={step} index={index} colors={pictureColors} />
+      <label className="gr-comments-toggle"><input type="checkbox" checked={comments} onChange={e => { const on = e.target.checked; setStore(s => ({ ...s, codeComments: on })) }} /> Write each line's note into the code as a comment (Copy copies them too)</label>
+      <CodePiece step={step} index={index} comments={comments} />
+      <LensPanel step={step} index={index} />
       <h3>Line by line</h3>
       <dl className="gr-explain">{[...moduleNotes(index), ...step.explain].map((line, i) => <div key={i}><dt><CodeView code={line.code.trim()} inline /></dt><dd><Md>{line.meaning}</Md></dd></div>)}</dl>
       {step.picture && <details className="gr-picture-code"><summary>The picture code: the lab runs this after your code to draw the picture</summary><CodeView code={step.picture.trim()} label="Picture code" /><p className="gr-muted">It uses <code>view</code>, which the lab provides: x from −10 to 10 and y from −6.25 to 6.25, on a canvas 640 pixels wide and 400 tall.</p></details>}
       {step.trace && <><h3>Trace it</h3><div className="gr-table-wrap"><table className="gr-trace"><caption>{step.trace.title}</caption><thead><tr>{step.trace.columns.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{step.trace.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>)}</tbody></table></div></>}
     </section>
+    <Connections step={step} index={index} go={go} />
     <Quiz key={step.id} items={step.quiz} />
     {step.explainBack && <ExplainBack step={step} store={store} setStore={setStore} />}
   </article>
@@ -342,6 +425,14 @@ export default function GrapherLab() {
   const missing = store.done[step.id] || store.loaded === step.id ? 0 : STEPS.slice(0, index).filter(s => !store.done[s.id]).length
 
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(store)) } catch { /* storage full or blocked: work lasts until the lab closes */ } }, [store])
+  // The lab open in a second tab or window writes the whole store on every change. Adopt its saves here,
+  // or this copy's older store overwrites them on its next change: a reload then lands on a stale step
+  // with calculator history lost or repeated.
+  useEffect(() => {
+    const adopt = e => { if (e.key === KEY && e.newValue) setStore(readStore()) }
+    window.addEventListener('storage', adopt)
+    return () => window.removeEventListener('storage', adopt)
+  }, [])
   const go = s => { setStore(prev => ({ ...prev, current: s.id, tab: 'build' })); scroller.current?.scrollTo?.({ top: 0 }) }
   const tab = store.tab || 'build'
   const [request, setRequest] = useState(null)
@@ -369,7 +460,7 @@ export default function GrapherLab() {
           <ol>{items.map(s => <li key={s.id}><button type="button" aria-current={s.id === step.id ? 'step' : undefined} onClick={() => go(s)}><span className={store.done[s.id] ? 'gr-status gr-complete' : 'gr-status'}>{store.done[s.id] ? '✓' : pad(STEPS.indexOf(s) + 1)}</span>{s.title}</button></li>)}</ol>
         </details>
       })}
-        <div className="gr-coming"><div className="gr-module-num">✓</div><p>That is the whole course: all {MODULES.length} modules. Test yourself on the Problems tab, and explore with the Calculator tab: every page runs your own code.</p></div>
+        <div className="gr-coming"><div className="gr-module-num">✓</div><p>That is the whole course: all {MODULES.length} modules. Test yourself on the Problems tab, and explore with the Calculator tab: every page runs your own code.</p><p className="gr-muted">Planned next, after Module 45: your own statistics engine (lists, distributions, tests, regression), then numerical and engineering maths, the maths behind machine learning, and links to the Spreadsheet Lab and outside apps. Until then, the Statistics Lab picks up from here.</p></div>
       </nav>
     </aside>
     <main className="gr-main">
@@ -388,7 +479,7 @@ export default function GrapherLab() {
       {tab === 'build' && <div className="gr-panes">
         <div className="gr-scroll" ref={scroller}>
           {missing > 0 && <p className="gr-notice gr-notice-warn" role="status">{missing} earlier step{missing > 1 ? 's are' : ' is'} not checked yet, so your project may be missing pieces this step needs. Go back, or use <strong>Reset to the start of this step</strong> to load the reference project.</p>}
-          <Lesson step={step} index={index} done={store.done[step.id]} dark={colors.dark} store={store} setStore={setStore} />
+          <Lesson step={step} index={index} done={store.done[step.id]} dark={colors.dark} pictureColors={pictureColors} store={store} setStore={setStore} go={go} />
           <footer className="gr-footer"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous step</button><span>{index + 1} of {STEPS.length}</span><button type="button" className="gr-primary" disabled={index === STEPS.length - 1} onClick={() => go(STEPS[index + 1])}>Next step →</button></footer>
         </div>
         <Workbench step={step} index={index} store={store} setStore={setStore} dark={colors.dark} pictureColors={pictureColors} />

@@ -512,6 +512,28 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .gr-ws-say { font-weight: 600; font-size: 13px; color: var(--app-text); }
 .gr-ws-matrix { border-collapse: collapse; font: 13px var(--mono); border-left: 2px solid var(--app-text); border-right: 2px solid var(--app-text); }
 .gr-ws-matrix td { padding: 2px 10px; text-align: right; color: var(--app-text); }
+/* Logic (1.7) and Networks (1.8) pages */
+.gr-ws-text input { min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--app-line-strong); background: var(--app-bg); color: var(--app-text); font: 13px var(--mono); }
+.gr-ws-note { font-family: inherit; font-size: 12.5px; color: var(--app-text); line-height: 1.45; margin-top: 4px; }
+.gr-lg-verdict { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--app-line); border-left-width: 4px; background: var(--app-panel); font-size: 13px; color: var(--app-text); }
+.gr-lg-verdict strong { font-size: 15px; }
+.gr-lg-verdict-good { border-left-color: var(--app-ok); }
+.gr-lg-verdict-good strong { color: var(--app-ok); }
+.gr-lg-verdict-bad { border-left-color: var(--app-error); }
+.gr-lg-verdict-bad strong { color: var(--app-error); }
+.gr-lg-scroll { max-width: 100%; max-height: 62vh; overflow: auto; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-panel); }
+.gr-lg-table { border-collapse: collapse; font: 13px var(--mono); }
+.gr-lg-table th { position: sticky; top: 0; background: var(--app-sunk); color: var(--app-heading); font-weight: 600; padding: 7px 14px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--app-line-strong); }
+.gr-lg-table td { padding: 4px 14px; text-align: center; border-bottom: 1px solid var(--app-line); }
+.gr-lg-table .gr-lg-letter { background: color-mix(in srgb, var(--app-sunk) 60%, transparent); }
+.gr-lg-table th.gr-lg-letter { background: var(--app-sunk); }
+.gr-lg-table .gr-lg-goal { border-left: 2px solid var(--app-line-strong); }
+.gr-lg-table .gr-lg-first { border-left: 2px solid var(--app-line-strong); }
+.gr-lg-t { color: var(--app-ok); font-weight: 700; }
+.gr-lg-f { color: var(--app-muted); }
+.gr-lg-table tr.gr-lg-ok td { background: color-mix(in srgb, var(--app-ok) 12%, transparent); }
+.gr-lg-table tr.gr-lg-bad td { background: color-mix(in srgb, var(--app-error) 16%, transparent); }
+.gr-lg-empty { min-height: 160px; }
 .gr-calc-bar .gr-help-toggle, .gr-calc-bar .gr-engine { flex: none; }
 .gr-lab .gr-calc-bar .gr-help-toggle, .gr-lab .gr-calc-bar .gr-engine button { white-space: nowrap; }
 /* When the work area is narrow (help open on a small window), stack a page's panel above its picture. */
@@ -520,3 +542,36 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
   .gr-graphs-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); overflow-y: auto; }
   .gr-graphs-page > .gr-fn-list { border-right: 0; border-bottom: 1px solid var(--app-line); max-height: 42vh; }
 }
+.gr-ws-steps-area .gr-lg-verdict { margin-bottom: 12px; max-width: 720px; }
+
+/* Comments in the code, CodeLens, and how a step connects */
+.gr-comments-toggle { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; color: var(--app-muted); cursor: pointer; }
+.gr-comments-toggle input { accent-color: var(--app-accent); width: 15px; height: 15px; }
+.gr-lens { margin: 14px 0 4px; }
+.gr-lab .gr-lens-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--app-line-strong); background: var(--app-panel); color: var(--app-text); font-weight: 600; font-size: 13px; }
+.gr-lab .gr-lens-toggle[aria-expanded=true] { border-color: var(--app-accent); color: var(--app-accent); }
+.gr-lens-read { margin-top: 10px; padding: 14px 16px; border: 1px solid var(--app-line); border-left: 4px solid var(--app-accent); border-radius: 10px; background: var(--app-sunk); font-size: 13.5px; color: var(--app-text); }
+.gr-lens-read h3 { margin: 0 0 6px; font-size: 15px; }
+.gr-lens-read p { margin: 0 0 10px; line-height: 1.5; }
+.gr-lens-facts { display: grid; gap: 8px; margin: 0 0 10px; }
+.gr-lens-facts > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; }
+.gr-lens-facts dt { font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--app-muted); padding-top: 2px; }
+.gr-lens-facts dd { margin: 0; line-height: 1.5; }
+.gr-lens-long { padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--app-warn) 12%, var(--app-panel)); border: 1px solid color-mix(in srgb, var(--app-warn) 40%, transparent); }
+.gr-lens-read details { margin: 0 0 12px; }
+.gr-lens-read summary { cursor: pointer; font-weight: 600; margin-bottom: 6px; }
+.gr-lens-go { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.gr-connect h3 { font-size: 14px; margin: 12px 0 6px; }
+.gr-connect-ideas, .gr-connect-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gr-connect-ideas li { padding: 10px 12px; border-radius: 10px; background: var(--app-sunk); border: 1px solid var(--app-line); }
+.gr-connect-ideas .gr-prose p { margin: 0 0 6px; }
+.gr-connect-ideas .gr-prose, .gr-connect-ideas .gr-prose * { font-size: 14px; line-height: 1.55; }
+.gr-connect-list li { font-size: 13.5px; color: var(--app-text); line-height: 1.6; }
+.gr-lab .gr-jump { padding: 0; border: 0; background: none; color: var(--app-accent); font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left; }
+.gr-lab .gr-jump:hover { text-decoration-thickness: 2px; }
+/* The picture a step draws, from the lab's own code, shown in the lesson before the code to type. */
+.gr-expected { margin: 14px 0 16px; padding: 10px; border: 1px solid var(--app-line); border-radius: 12px; background: var(--app-bg); }
+.gr-expected canvas { display: block; width: 100%; max-width: 640px; height: auto; aspect-ratio: 8 / 5; margin: 0 auto; border-radius: 8px; border: 1px solid var(--app-line); }
+.gr-expected .gr-player-bar { max-width: 640px; margin: 0 auto; width: 100%; }
+.gr-expected figcaption { max-width: 640px; margin: 8px auto 0; font-size: 13px; line-height: 1.5; color: var(--app-muted); }
+.gr-expected figcaption strong { color: var(--app-text); }

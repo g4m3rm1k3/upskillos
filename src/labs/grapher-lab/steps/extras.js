@@ -13,6 +13,9 @@ const FRAC = `  frac: (args, memory) => toFraction(calculate(args[0], memory)).j
 const BASE = `  base: (args, memory) => toBase(calculate(args[0], memory), calculate(args[1], memory)),`
 const CROOTS = `  croots: (args, memory) => polyRoots(taylorCoefficients(args[0], args[1], 0, calculate(args[2], memory)).reverse()).map(z => ctext(z.map(v => Math.round(v * 1e9) / 1e9))),`
 
+/** Every command once Module 37 is done: later modules add theirs after these. */
+export const COMMANDS_37 = () => [...BEFORE, SUM, FRAC, BASE, CROOTS]
+
 export const extras = [
   {
     id: 'gr-x-sum', module: M, title: 'sum: adding a formula over a range', minutes: 12,

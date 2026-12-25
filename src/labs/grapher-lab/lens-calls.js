@@ -1,0 +1,46 @@
+// Which example call "Open in CodeLens" runs, where the first one is too long for CodeLens to step
+// through (it stops after 25,000 steps). CALLS picks a shorter example of the same step; LONG lists the
+// steps whose every example is longer, which CodeLens shows in part. lens.test.js keeps this honest:
+// each chosen call must fit, and each LONG step must really be too long.
+export const CALLS = {
+  "gr-asymptotes": "calculate(\"tan(1.57)\")",
+  "gr-draw-graph": "drawGraph(ctx, view, [])",
+  "gr-intersections": "intersections(x => x * x / 4, Math.cos, view).map(p => p[0])",
+  "gr-min-on": "Math.cbrt(500 / Math.PI)",
+  "gr-ph-peak": "20 * 20 / (2 * 9.8)",
+  "gr-ph-best-angle": "20 * 20 / 9.8",
+  "gr-draw-riemann": "record(ctx => drawRiemann(ctx, view, x => 2, 0, 4, 2, 0, \"red\")).filter(op => op[0] === \"fillRect\").map(op => op.slice(1))",
+  "gr-implicit-curves": "makeEquation(\"y = x^2\")(2, 4)",
+  "gr-implicit-tangent": "implicitSlopeAt(\"x y = 6\", 2, 3)",
+  "gr-antiderivative": "isAntiderivative(\"x^3\", \"x^2\", \"x\")",
+  "gr-to-infinity": "Math.PI / 2",
+  "gr-arc-length": "3 * Math.sqrt(5)",
+  "gr-centroid": "4 / (3 * Math.PI)",
+  "gr-enclosed-area": "6 * Math.PI",
+  "gr-taylor-polynomial": "Math.sin(1)",
+  "gr-taylor-table": "Math.log(1.5)",
+  "gr-ph-period": "2 * Math.PI * Math.sqrt(1 / 9.8)",
+  "gr-characteristic": "characteristic([[4, 1], [2, 3]])(0)",
+  "gr-ph-modes": "eigenvectorsFor([[8, -4], [-4, 8]], 4)",
+  "gr-wireframe": "record(ctx => drawWireframe(ctx, { width: 640, height: 400, scale: 40 }, { turn: 0, tilt: 0 }, surfaceGrid((x, y) => 0, 1, 2), \"red\")).filter(op => op[0] === \"moveTo\").length",
+  "gr-double-integral": "Math.PI",
+  "gr-region-integral": "1 / 6",
+  "gr-swap-order": "(Math.E - 1) / 2",
+  "gr-polar-integral": "2 * Math.PI / 3",
+  "gr-change-variables": "det2(jacobian(([r, t]) => [r * Math.cos(t), r * Math.sin(t)], [2, 0.7]))",
+  "gr-spherical": "4 * Math.PI / 3",
+  "gr-vector-field": "drawField(ctx, view, (x, y) => [0, 0], colors.curves[1])",
+  "gr-green": "4 * Math.PI",
+  "gr-flux": "divergence2((x, y) => [x * x, x * y], 1, 2)",
+  "gr-ph-cromer": "cromer(s => [4, 0], 2)(body(0, 0, 0, 0), 1)",
+  "gr-linear-ode": "2 / Math.E",
+  "gr-rk4-system": "solveODE(rk4System, (t, [y]) => [y], 0, [1], 1, 10).at(-1)",
+  "gr-spring": "spring(2, 3, 4)(0, [1, 1])",
+  "gr-phase-portrait": "trajectory((x, y) => [x, y], [1, 1], 1, 50).length",
+  "gr-ph-orbit": "2 * Math.PI * Math.pow(1 / (2 - 1.44), 1.5)",
+  "gr-fourier-coefficients": "4 / Math.PI",
+  "gr-fourier-sum": "fourierSum([[2, 0], [0, 1]])(Math.PI / 2)",
+  "gr-fourier-spring": "harmonicResponse([[0, 0], [0, 1], [0, 0.5]], 1, 0, 9)",
+}
+
+export const LONG = new Set(["gr-plot","gr-gaps","gr-extrema","gr-inflections","gr-mvt","gr-max-on","gr-sketch","gr-area-between","gr-parametric","gr-polar","gr-related-rates","gr-normal-line","gr-improper","gr-singular","gr-surface-area","gr-ph-escape","gr-parametric-length","gr-polar-length","gr-integral-test","gr-diagonalize","gr-contours","gr-graph3d","gr-triple-integral","gr-ph-inertia","gr-slope-field","gr-draw-solution","gr-equilibria","gr-cmd-zeros","gr-cmd-solve","gr-cmd-taylor","gr-cmd-ode","gr-ws-run-setup","gr-x-poly-roots","gr-x-croots","gr-pr-monte","gr-rc-roots","gr-rc-closed"])

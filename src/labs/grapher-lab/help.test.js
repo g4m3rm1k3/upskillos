@@ -33,6 +33,21 @@ describe('Calculator command help', () => {
     expect(valueNote('1/0', run('1/0', {}))).toMatch(/asymptote/)
     expect(valueNote('tan(pi/2)', run('tan(pi/2)', {}))).toMatch(/rounded/)
     expect(valueNote('2+3', 5)).toBe(null)
+    // ln(0) is −∞ for a logarithm reason, not a division one.
+    expect(valueNote('ln(0)', run('ln(0)', {}))).toMatch(/ln 0 has no value/)
+    expect(valueNote('1/0', run('1/0', {}))).toMatch(/dividing/)
+    // A project function typed on the Calculator page names the calculator's command instead of a bare symbol error.
+    let error = ''
+    try { run('eigenvalues([[5, 2], [2, 2]])', {}) } catch (e) { error = e.message }
+    expect(errorNote('eigenvalues([[5, 2], [2, 2]])', error)).toMatch(/eigVl/)
+    expect(errorNote('sqrt([1])', error)).toBe(null)
+  })
+  it('every Check command in a prompt that names the Calculator page runs on the Calculator', () => {
+    for (const p of PROBLEMS) {
+      const check = splitCheck(p.prompt)
+      if (!check.calculator) continue
+      expect(() => run(check.call, {}), `${p.id}: ${check.call}`).not.toThrow()
+    }
   })
 })
 

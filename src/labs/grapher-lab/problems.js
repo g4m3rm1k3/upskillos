@@ -3,6 +3,7 @@
 // `open` says which page to open and what to put there.
 
 import { PHYSICS_PROBLEMS } from './problems-physics.js'
+import { DISCRETE_PROBLEMS } from './problems-discrete.js'
 
 const CORE_PROBLEMS = [
   // Module 1
@@ -136,7 +137,7 @@ const CORE_PROBLEMS = [
   { id: 'p-ls-normal', module: 'Orthogonality and least squares', prompt: 'Solve the normal equations for x = 2, x = 4 (one unknown, two equations) by hand: AᵀA x = Aᵀb. Check: `leastSquares([[1], [1]], [2, 4])[0]`.', answer: 3, tolerance: 1e-12, console: 'leastSquares([[1], [1]], [2, 4])[0]' },
   { id: 'p-ls-parabola', module: 'Orthogonality and least squares', prompt: 'A ball\'s heights at t = 0, 1, 2, 3 s are 1, 5.9, 1.2, −13.4 m (with noise). Fit h = a + bt + ct² and read off c (about −g/2). Check: `fitPolynomial([[0, 1], [1, 5.9], [2, 1.2], [3, -13.4]], 2)[2]`.', answer: -4.9, tolerance: 0.2, console: 'fitPolynomial([[0, 1], [1, 5.9], [2, 1.2], [3, -13.4]], 2)[2]' },
   // Eigenvalues and eigenvectors: by hand first, then check
-  { id: 'p-eig-2x2', module: 'Eigenvalues and eigenvectors', prompt: 'Find the eigenvalues of [[5, 2], [2, 2]] from λ² − (trace)λ + det = 0, by hand. Give the larger one. Check: `eigenvalues([[5, 2], [2, 2]])`.', answer: 6, tolerance: 1e-9, console: 'eigenvalues([[5, 2], [2, 2]])[1]' },
+  { id: 'p-eig-2x2', module: 'Eigenvalues and eigenvectors', prompt: 'Find the eigenvalues of [[5, 2], [2, 2]] from λ² − (trace)λ + det = 0, by hand. Give the larger one. Check on the Calculator page: `eigVl([[5, 2], [2, 2]])`.', answer: 6, tolerance: 1e-9, console: 'eigenvalues([[5, 2], [2, 2]])[1]' },
   { id: 'p-eigvec', module: 'Eigenvalues and eigenvectors', prompt: 'For λ = 6, solve (A − 6I)v = 0 with A = [[5, 2], [2, 2]] by hand. Scale v so its second entry is 1: what is the first? Check: `eigenvectorsFor([[5, 2], [2, 2]], 6)`.', answer: 2, tolerance: 1e-9, console: 'eigenvectorsFor([[5, 2], [2, 2]], 6)[0][0]' },
   { id: 'p-fib-power', module: 'Eigenvalues and eigenvectors', prompt: 'The top-right entry of [[1, 1], [1, 0]]ᵏ is the k-th Fibonacci number. Using φᵏ/√5 (rounded), estimate F₂₀ by hand or calculator. Check: `matPower([[1, 1], [1, 0]], 20)[0][1]`.', answer: 6765, tolerance: 1e-4, console: 'matPower([[1, 1], [1, 0]], 20)[0][1]' },
   { id: 'p-sv', module: 'Eigenvalues and eigenvectors', prompt: 'Find the largest singular value of [[2, 2], [−1, 1]]: form AᵀA by hand, find its eigenvalues, take the square root of the larger. Check: `singularValues([[2, 2], [-1, 1]])`.', answer: 2.8284271247461903, tolerance: 1e-9, console: 'singularValues([[2, 2], [-1, 1]])[0]' },
@@ -204,5 +205,5 @@ const CORE_PROBLEMS = [
   { id: 'p-cmd-d', module: 'The finished calculator', prompt: 'Use `d(x^3 sin(x), x)` to get the derivative formula, then evaluate it at x = 0. (By hand: the product rule.)', answer: 0, tolerance: 1e-9, open: { page: 'calculator', line: 'd(x^3 sin(x), x)' } },
 ]
 
-/** Every problem: the core sets, then the physics woven into the modules (problems-physics.js). */
-export const PROBLEMS = [...CORE_PROBLEMS, ...PHYSICS_PROBLEMS]
+/** Every problem: the core sets, the physics woven into the modules (problems-physics.js), then discrete maths. */
+export const PROBLEMS = [...CORE_PROBLEMS, ...PHYSICS_PROBLEMS, ...DISCRETE_PROBLEMS]
