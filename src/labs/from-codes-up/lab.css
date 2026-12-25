@@ -1016,3 +1016,21 @@ table.fcu-hl { border-radius: 0; }
 .fcu-challenge-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .fcu-challenges { align-items: start; }
 .fcu-computer-head h2 { font: 700 30px/1.15 var(--serif); color: var(--app-heading); }
+
+/* ── Break it, fix it ── */
+.fcu-breakit-grid { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 14px; align-items: start; }
+.fcu-faults { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; position: sticky; top: 0; }
+.fcu-lab .fcu-faults button { width: 100%; display: grid; gap: 1px; text-align: left; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--app-line); background: var(--app-panel); color: var(--app-text); cursor: pointer; }
+.fcu-faults small { font-size: 11px; color: var(--app-muted); text-transform: uppercase; letter-spacing: .04em; }
+.fcu-faults span { font-size: 13px; font-weight: 600; }
+.fcu-lab .fcu-faults button[aria-current="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--app-panel)); }
+.fcu-fault h2 { margin: 2px 0 6px; }
+.fcu-fault h3.fcu-eyebrow { margin: 18px 0 6px; }
+.fcu-row-bad td { background: color-mix(in srgb, var(--refuse) 10%, transparent); }
+.fcu-probes { display: grid; gap: 4px; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--app-bg); max-height: 260px; overflow: auto; }
+.fcu-lab .fcu-ask-choices button[aria-pressed="true"] { background: var(--app-ok); color: var(--app-on-accent); border-color: var(--app-ok); }
+.fcu-repair { border: 1px solid var(--app-line); border-radius: 8px; overflow: hidden; margin-top: 8px; }
+.fcu-repair-editor { height: 260px; }
+.fcu-repair .gr-bench-actions { padding: 8px 10px; margin: 0; border-top: 1px solid var(--app-line); }
+.fcu-inline-hint { display: inline-block; margin-left: 6px; }
+.fcu-inline-hint summary { cursor: pointer; color: var(--accent); font-weight: 600; }
