@@ -6,7 +6,7 @@ Each course measured against the per-level bar in [the overhaul plan](../plans/l
 
 Activities are: predict the output (`output` fences), quick checks (`check`), live controls (`playground`) and challenges. Grading is sorted by a heuristic: **property** checks a CSS property was typed; **query-text** checks a SQL query's text; **keyword** looks for words in a string; **behaviour** checks what the code does.
 
-**All courses:** 171 of 458 levels at the bar; 401 predict points and 993 outputs printed straight under the code; 161 quick checks; 668 challenges, 90% graded on behaviour.
+**All courses:** 177 of 458 levels at the bar; 401 predict points and 988 outputs printed straight under the code; 173 quick checks; 675 challenges, 90% graded on behaviour.
 
 | Course | Levels | At bar | Predicts | Checks | Challenges per level | Graded on behaviour | Weak grading | Longest reading (words) | Answers stored |
 |---|---|---|---|---|---|---|---|---|---|
@@ -40,7 +40,7 @@ Activities are: predict the output (`output` fences), quick checks (`check`), li
 | CS Foundations | 9 | 0 | 0 | 0 | 1.0 | 56% | 4 keyword | 680 |  |
 | Debugging Fundamentals | 8 | 0 | 0 | 0 | 1.0 | 50% | 4 keyword | 646 |  |
 | Functional Programming | 6 | 0 | 0 | 0 | 1.0 | 67% | 2 keyword | 701 |  |
-| Database Design | 6 | 0 | 0 | 0 | 1.0 | 33% | 4 keyword | 675 |  |
+| Database Design | 6 | 6 | 0 | 12 | 2.2 | 100% | - | 464 | yes |
 | Browser APIs | 5 | 0 | 0 | 0 | 1.0 | 60% | 2 keyword | 611 |  |
 | DevOps Concepts | 6 | 0 | 0 | 0 | 1.0 | 67% | 2 keyword | 609 |  |
 | Clean Code | 6 | 0 | 0 | 0 | 1.0 | 67% | 2 keyword | 645 |  |

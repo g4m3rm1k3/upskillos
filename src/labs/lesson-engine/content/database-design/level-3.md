@@ -110,6 +110,22 @@ THE RULE: create indexes that serve real, measured queries. Do not index "just i
   Every unused index is write overhead with no read benefit.
 ```
 
+```check
+```check
+`audit_logs` gets 10,000 inserts a second and is rarely read. Why not index every column?
+- [x] Every insert must also update every index, so writes slow down and storage grows :: Indexes speed up reads and cost on every write.
+- [ ] SQLite allows only one index per table :: A table can have many.
+- [ ] Indexes only work on text columns :: They work on any column type.
+```
+
+```check
+Which query can't use an index on `users(email)`?
+- [ ] `WHERE email = 'a@b.c'` :: An exact match is what the index is for.
+- [x] `WHERE lower(email) = 'a@b.c'` :: The index stores `email`, not `lower(email)`; it would need an index on the expression.
+- [ ] `WHERE email > 'm'` :: A sorted index serves ranges too.
+```
+```
+
 ## EXPLAIN: verifying an index is used
 
 `EXPLAIN` (or `EXPLAIN QUERY PLAN` in SQLite) shows the query execution plan — what the database actually does to execute a query.
@@ -152,42 +168,64 @@ When EXPLAIN shows SCAN on a large table for a frequently-run query:
 
 ## Challenge: index_decisions
 
-For each scenario, decide whether to add an index and on which column(s).
+Two slow queries run all day:
 
-```challenge javascript
-const indexDecisions = {
-  // Table: products (id, name, category, price_cents, in_stock, created_at)
-  // 2 million rows.
-  // Frequently run query: SELECT * FROM products WHERE category = 'electronics' AND in_stock = true
+1. `SELECT * FROM products WHERE category = ? AND in_stock = 1` (2 million products)
+2. `SELECT * FROM users WHERE email = ?` (the login query)
 
-  scenario1_addIndex: false,   // true or false
-  scenario1_columns:  [],      // column name(s) to index
-  scenario1_why:      '',
+Create one index for each: a single index on `products` covering both filtered columns, and one on `users.email`. Names are up to you.
 
-  // Table: audit_logs (id, action, user_id, resource_type, resource_id, created_at)
-  // 500 million rows, written 10,000 times per second, rarely queried.
-  // You are tempted to add an index on every column "just in case."
-  
-  scenario2_addIndex: false,   // true or false — for the "index every column" plan
-  scenario2_why: '',
+Your statements run on the two tables. The grader then reads which columns each index you created covers, and compares them with the answer's.
 
-  // Table: users (id, email, name, created_at)
-  // 100,000 rows. The login query: SELECT * FROM users WHERE email = 'user@example.com'
-  // Currently does a full scan.
-  
-  scenario3_addIndex: false,
-  scenario3_columns:  [],
-  scenario3_why:      '',
-}
+```hint
+An index can cover several columns: `CREATE INDEX name ON products(category, in_stock);`
+---
+Put the column with the most distinct values first when queries always filter on both; here, `category`.
+---
+`CREATE INDEX idx_users_email ON users(email);`
 ```
 
-```test
-const i = indexDecisions
-assert i.scenario1_addIndex === true && i.scenario1_columns.some(c => c.toLowerCase().includes('category'))
-assert i.scenario1_why.length > 15
+```challenge sql
+-- Your CREATE INDEX statements:
+```
 
-assert i.scenario2_addIndex === false && i.scenario2_why.length > 15
+```test rows
+CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price_cents INTEGER, in_stock INTEGER, created_at TEXT);
+CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT, name TEXT, created_at TEXT);
+then: SELECT il.tbl, (SELECT group_concat(name, ',') FROM (SELECT name FROM pragma_index_info(il.name) ORDER BY name)) AS cols FROM (SELECT 'products' AS tbl, name, origin FROM pragma_index_list('products') UNION ALL SELECT 'users', name, origin FROM pragma_index_list('users')) il WHERE il.origin = 'c' ORDER BY il.tbl, cols
+```
 
-assert i.scenario3_addIndex === true && i.scenario3_columns.some(c => c.toLowerCase().includes('email'))
-assert i.scenario3_why.length > 15
+```solution
+CREATE INDEX idx_products_category_stock ON products(category, in_stock);
+CREATE INDEX idx_users_email ON users(email);
+```
+
+## Challenge: unique_email
+
+Two accounts were created with the same email, and logins went to the wrong one. Make the database refuse duplicate emails on the existing `users` table, using an index (the table already has rows, so you can't change its CREATE TABLE).
+
+Your statement runs on the `users` table. The grader then adds a new user and a duplicate email, and compares what the table accepts with the answer's.
+
+```hint
+A unique index both speeds up lookups and rejects duplicates.
+---
+`CREATE UNIQUE INDEX …`
+---
+`CREATE UNIQUE INDEX idx_users_email ON users(email);`
+```
+
+```challenge sql
+-- Your statement:
+```
+
+```test rows
+CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT, name TEXT);
+INSERT INTO users (email, name) VALUES ('ada@example.com', 'Ada'), ('grace@example.com', 'Grace');
+then: INSERT INTO users (email, name) VALUES ('linus@example.com', 'Linus')
+then: INSERT INTO users (email, name) VALUES ('ada@example.com', 'Ada Two')
+then: SELECT email FROM users ORDER BY id
+```
+
+```solution
+CREATE UNIQUE INDEX idx_users_email ON users(email);
 ```

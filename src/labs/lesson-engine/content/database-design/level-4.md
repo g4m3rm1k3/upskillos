@@ -128,6 +128,13 @@ Reading multi-table joins:
 The result contains columns from all four tables for every matching combination.
 ```
 
+```check
+A book's `author_id` matches no author. Which query still lists the book?
+- [ ] `books JOIN authors` :: An inner join drops rows with no match.
+- [x] `books LEFT JOIN authors` :: Books is the left table, so every book stays; the author columns are NULL.
+- [ ] `authors LEFT JOIN books` :: That keeps every author, not every book.
+```
+
 ## Aggregation with joins: GROUP BY
 
 GROUP BY collapses multiple rows with the same value in a column into one summary row, applying aggregate functions (COUNT, SUM, AVG, MAX, MIN) to each group.
@@ -189,41 +196,129 @@ HAVING SUM(orders.total_cents) > 10000;
 
 ## Challenge: write_join_queries
 
-Write queries that combine data from multiple tables.
+Tables: `authors(id, name, country)`, `books(id, author_id, title, published_year, genre)`, `reviews(id, book_id, rating, review_text)`.
 
-```text
-Tables:
-  authors(id, name, country)
-  books(id, author_id, title, published_year, genre)
-  reviews(id, book_id, rating, review_text)
+List every book that has an author, as `book_title` and `author_name`, sorted by `book_title`.
 
-Write each query as a SQL string assigned to the matching field below.
+Your query runs on the lesson's table, then on a second table you can't see, and what it returns is compared with the answer's: the same columns, the same rows, in the same order when the task asks for one.
+
+```hint
+`FROM books JOIN authors ON authors.id = books.author_id`
+---
+Rename with `AS`: `books.title AS book_title`.
+---
+`SELECT b.title AS book_title, a.name AS author_name FROM books b JOIN authors a ON a.id = b.author_id ORDER BY book_title;`
 ```
 
-```challenge javascript
-const queries = {
-  // Query 1: Get all books with their author's name.
-  // Columns: book_title, author_name
-  query1: '',
-
-  // Query 2: Get all authors and the number of books they have written.
-  // Columns: author_name, book_count
-  // Include authors with zero books (LEFT JOIN + COUNT).
-  query2: '',
-
-  // Query 3: Get the average rating per genre for genres with an average rating above 4.0.
-  // Columns: genre, avg_rating (rounded to 2 decimal places)
-  // Hint: JOIN books and reviews, GROUP BY genre, HAVING avg_rating > 4.0
-  query3: '',
-}
+```challenge sql
+-- Your query:
 ```
 
-```test
-const q = queries
-assert q.query1.toUpperCase().includes('JOIN') && q.query1.toUpperCase().includes('AUTHOR') && q.query1.toUpperCase().includes('BOOK')
-assert q.query2.toUpperCase().includes('LEFT') || q.query2.toUpperCase().includes('COUNT')
-assert q.query2.toUpperCase().includes('GROUP BY')
-assert q.query3.toUpperCase().includes('HAVING')
-assert q.query3.toUpperCase().includes('AVG') || q.query3.toUpperCase().includes('ROUND')
-assert q.query3.toUpperCase().includes('GENRE')
+```test rows
+CREATE TABLE authors (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT);
+CREATE TABLE books (id INTEGER PRIMARY KEY, author_id INTEGER, title TEXT NOT NULL, published_year INTEGER, genre TEXT);
+CREATE TABLE reviews (id INTEGER PRIMARY KEY, book_id INTEGER, rating INTEGER, review_text TEXT);
+INSERT INTO authors (id, name, country) VALUES (1, 'Le Guin', 'US'), (2, 'Pratchett', 'UK'), (3, 'Lem', 'PL'), (4, 'Okorafor', 'US');
+INSERT INTO books (id, author_id, title, published_year, genre) VALUES
+  (1, 1, 'The Dispossessed', 1974, 'scifi'), (2, 1, 'A Wizard of Earthsea', 1968, 'fantasy'),
+  (3, 2, 'Guards! Guards!', 1989, 'fantasy'), (4, 3, 'Solaris', 1961, 'scifi'), (5, 2, 'Mort', 1987, 'fantasy');
+INSERT INTO reviews (book_id, rating) VALUES (1, 5), (1, 4), (2, 5), (3, 4), (4, 3), (4, 4), (5, 5);
+---
+CREATE TABLE authors (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT);
+CREATE TABLE books (id INTEGER PRIMARY KEY, author_id INTEGER, title TEXT NOT NULL, published_year INTEGER, genre TEXT);
+CREATE TABLE reviews (id INTEGER PRIMARY KEY, book_id INTEGER, rating INTEGER, review_text TEXT);
+INSERT INTO authors (id, name, country) VALUES (1, 'Butler', 'US'), (2, 'Banks', 'UK');
+INSERT INTO books (id, author_id, title, published_year, genre) VALUES
+  (1, 1, 'Kindred', 1979, 'scifi'), (2, 1, 'Wild Seed', 1980, 'fantasy'), (3, 9, 'Unsigned', 2000, 'horror');
+INSERT INTO reviews (book_id, rating) VALUES (1, 5), (1, 5), (2, 3), (3, 5), (3, 4);
+```
+
+```solution
+SELECT b.title AS book_title, a.name AS author_name FROM books b JOIN authors a ON a.id = b.author_id ORDER BY book_title;
+```
+
+## Challenge: books_per_author
+
+Tables: `authors(id, name, country)`, `books(id, author_id, title, published_year, genre)`, `reviews(id, book_id, rating, review_text)`.
+
+Return every author's `author_name` and how many books they wrote as `book_count`, **including authors with none**. Sort by `author_name`.
+
+Your query runs on the lesson's table, then on a second table you can't see, and what it returns is compared with the answer's: the same columns, the same rows, in the same order when the task asks for one.
+
+```hint
+Start from the table whose rows must all appear: `FROM authors LEFT JOIN books …`.
+---
+`COUNT(books.id)` counts only matched books, so an author with none gets 0.
+---
+`GROUP BY authors.id`, then `ORDER BY author_name`.
+```
+
+```challenge sql
+-- Your query:
+```
+
+```test rows
+CREATE TABLE authors (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT);
+CREATE TABLE books (id INTEGER PRIMARY KEY, author_id INTEGER, title TEXT NOT NULL, published_year INTEGER, genre TEXT);
+CREATE TABLE reviews (id INTEGER PRIMARY KEY, book_id INTEGER, rating INTEGER, review_text TEXT);
+INSERT INTO authors (id, name, country) VALUES (1, 'Le Guin', 'US'), (2, 'Pratchett', 'UK'), (3, 'Lem', 'PL'), (4, 'Okorafor', 'US');
+INSERT INTO books (id, author_id, title, published_year, genre) VALUES
+  (1, 1, 'The Dispossessed', 1974, 'scifi'), (2, 1, 'A Wizard of Earthsea', 1968, 'fantasy'),
+  (3, 2, 'Guards! Guards!', 1989, 'fantasy'), (4, 3, 'Solaris', 1961, 'scifi'), (5, 2, 'Mort', 1987, 'fantasy');
+INSERT INTO reviews (book_id, rating) VALUES (1, 5), (1, 4), (2, 5), (3, 4), (4, 3), (4, 4), (5, 5);
+---
+CREATE TABLE authors (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT);
+CREATE TABLE books (id INTEGER PRIMARY KEY, author_id INTEGER, title TEXT NOT NULL, published_year INTEGER, genre TEXT);
+CREATE TABLE reviews (id INTEGER PRIMARY KEY, book_id INTEGER, rating INTEGER, review_text TEXT);
+INSERT INTO authors (id, name, country) VALUES (1, 'Butler', 'US'), (2, 'Banks', 'UK');
+INSERT INTO books (id, author_id, title, published_year, genre) VALUES
+  (1, 1, 'Kindred', 1979, 'scifi'), (2, 1, 'Wild Seed', 1980, 'fantasy'), (3, 9, 'Unsigned', 2000, 'horror');
+INSERT INTO reviews (book_id, rating) VALUES (1, 5), (1, 5), (2, 3), (3, 5), (3, 4);
+```
+
+```solution
+SELECT a.name AS author_name, COUNT(b.id) AS book_count FROM authors a LEFT JOIN books b ON b.author_id = a.id GROUP BY a.id ORDER BY author_name;
+```
+
+## Challenge: top_genres
+
+Tables: `authors(id, name, country)`, `books(id, author_id, title, published_year, genre)`, `reviews(id, book_id, rating, review_text)`.
+
+Return each `genre` with its average review rating as `avg_rating`, rounded to 2 decimal places, keeping only genres averaging **above 4.0**. Highest first.
+
+Your query runs on the lesson's table, then on a second table you can't see, and what it returns is compared with the answer's: the same columns, the same rows, in the same order when the task asks for one.
+
+```hint
+Ratings live in `reviews`, genres in `books`: join them on `reviews.book_id = books.id`.
+---
+`GROUP BY genre`, then `HAVING AVG(rating) > 4.0` filters the groups.
+---
+`SELECT b.genre, ROUND(AVG(r.rating), 2) AS avg_rating FROM reviews r JOIN books b ON b.id = r.book_id GROUP BY b.genre HAVING AVG(r.rating) > 4.0 ORDER BY avg_rating DESC;`
+```
+
+```challenge sql
+-- Your query:
+```
+
+```test rows
+CREATE TABLE authors (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT);
+CREATE TABLE books (id INTEGER PRIMARY KEY, author_id INTEGER, title TEXT NOT NULL, published_year INTEGER, genre TEXT);
+CREATE TABLE reviews (id INTEGER PRIMARY KEY, book_id INTEGER, rating INTEGER, review_text TEXT);
+INSERT INTO authors (id, name, country) VALUES (1, 'Le Guin', 'US'), (2, 'Pratchett', 'UK'), (3, 'Lem', 'PL'), (4, 'Okorafor', 'US');
+INSERT INTO books (id, author_id, title, published_year, genre) VALUES
+  (1, 1, 'The Dispossessed', 1974, 'scifi'), (2, 1, 'A Wizard of Earthsea', 1968, 'fantasy'),
+  (3, 2, 'Guards! Guards!', 1989, 'fantasy'), (4, 3, 'Solaris', 1961, 'scifi'), (5, 2, 'Mort', 1987, 'fantasy');
+INSERT INTO reviews (book_id, rating) VALUES (1, 5), (1, 4), (2, 5), (3, 4), (4, 3), (4, 4), (5, 5);
+---
+CREATE TABLE authors (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT);
+CREATE TABLE books (id INTEGER PRIMARY KEY, author_id INTEGER, title TEXT NOT NULL, published_year INTEGER, genre TEXT);
+CREATE TABLE reviews (id INTEGER PRIMARY KEY, book_id INTEGER, rating INTEGER, review_text TEXT);
+INSERT INTO authors (id, name, country) VALUES (1, 'Butler', 'US'), (2, 'Banks', 'UK');
+INSERT INTO books (id, author_id, title, published_year, genre) VALUES
+  (1, 1, 'Kindred', 1979, 'scifi'), (2, 1, 'Wild Seed', 1980, 'fantasy'), (3, 9, 'Unsigned', 2000, 'horror');
+INSERT INTO reviews (book_id, rating) VALUES (1, 5), (1, 5), (2, 3), (3, 5), (3, 4);
+```
+
+```solution
+SELECT b.genre, ROUND(AVG(r.rating), 2) AS avg_rating FROM reviews r JOIN books b ON b.id = r.book_id GROUP BY b.genre HAVING AVG(r.rating) > 4.0 ORDER BY avg_rating DESC;
 ```

@@ -124,6 +124,22 @@ EXPAND-CONTRACT APPROACH (no downtime):
 
 **CS lens:** The expand-contract pattern is an application of the **blue-green deployment** principle to schema changes: rather than making a breaking change at one point in time, make additive changes that are backward-compatible, migrate traffic to the new approach, then remove the old approach. The key invariant: at every moment during the migration, at least one version of the application and schema is fully operational. This is the same principle used for online algorithm updates in distributed systems — never take the system into an invalid state, only move between valid states.
 
+```check
+```check
+Why not just change `amount`'s type in place on a 50-million-row table?
+- [x] It rewrites every row while holding a lock, so the table is blocked for the whole rewrite, and running code still expects dollars :: Expand-contract keeps both columns while the app moves over.
+- [ ] SQL can't change a column's type :: Most databases can; the problem is the cost and the running app.
+- [ ] It loses the data :: The rewrite converts it; the danger is the lock and the app.
+```
+
+```check
+Between the expand and the contract steps, what must the application do?
+- [ ] Nothing :: New orders would then have no `amount_cents`.
+- [x] Write both columns on every insert and update :: So the new column stays complete until every reader has moved to it.
+- [ ] Write only the new column :: Old code still reading `amount` would see gaps.
+```
+```
+
 ## Adding NOT NULL columns safely
 
 Adding a NOT NULL column is one of the most commonly mishandled migrations. The correct approach in production depends on the database and the table size.
@@ -159,44 +175,69 @@ ALTER TABLE users ALTER COLUMN verified SET DEFAULT false;
 
 ## Challenge: design_migration
 
-Design a safe migration for a schema change.
+`orders.amount` stores dollars as a floating-point `REAL`, and sums are coming out a cent off. Run the first two steps of an expand-contract migration to whole cents:
 
-```challenge javascript
-// SCENARIO:
-// The current schema has:
-//   orders(id, customer_id, amount, placed_at)
-// where `amount` is a REAL (floating-point) number storing dollars.
-//
-// The new requirement: rename `amount` to `amount_cents` and store as INTEGER cents.
-// The table has 50 million rows. Downtime is not acceptable.
+1. **Expand:** add a column `amount_cents INTEGER` (the old column stays, so the running app keeps working)
+2. **Backfill:** fill `amount_cents` from `amount` for every row
 
-const migrationPlan = {
-  // How many phases does the expand-contract pattern require for this change?
-  phases: 0,
+Check your backfill on `19.99`: `19.99 * 100` is not exactly `1999` in floating point.
 
-  // What SQL runs in Phase 1 (the "expand" phase)?
-  phase1_sql: '',
+Your statements run on the lesson's table, then on a second one you can't see. Afterwards the grader reads the tables and compares them with the answer's.
 
-  // During Phase 1, what must the application write to keep data consistent?
-  phase1_app_behavior: '',    // describe in one sentence
-
-  // What SQL runs in the backfill step?
-  backfill_sql: '',
-
-  // What SQL runs in Phase 3 (the "contract" phase)?
-  phase3_sql: '',
-
-  // Why is ALTER TABLE orders ALTER COLUMN amount TYPE INTEGER dangerous on 50M rows?
-  whyDangerous: '',
-}
+```hint
+`ALTER TABLE orders ADD COLUMN amount_cents INTEGER;`
+---
+`CAST(19.99 * 100 AS INTEGER)` is `1998`: the product is `1998.9999…` and CAST cuts it off. Round first.
+---
+`UPDATE orders SET amount_cents = CAST(ROUND(amount * 100) AS INTEGER);`
 ```
 
-```test
-const m = migrationPlan
-assert m.phases === 3
-assert m.phase1_sql.toUpperCase().includes('ADD COLUMN') || m.phase1_sql.toUpperCase().includes('ALTER TABLE')
-assert m.phase1_app_behavior.length > 15
-assert m.backfill_sql.toUpperCase().includes('UPDATE') && m.backfill_sql.toLowerCase().includes('amount_cents')
-assert m.phase3_sql.toUpperCase().includes('DROP COLUMN') || m.phase3_sql.toUpperCase().includes('DROP')
-assert m.whyDangerous.toLowerCase().includes('lock') || m.whyDangerous.toLowerCase().includes('rewrite') || m.whyDangerous.toLowerCase().includes('50 million')
+```challenge sql
+-- Phase 1, expand:
+
+-- Backfill:
+```
+
+```test rows
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount REAL, placed_at TEXT);
+INSERT INTO orders (customer_id, amount, placed_at) VALUES (1, 19.99, '2026-01-02'), (2, 5.10, '2026-01-03'), (1, 100, '2026-01-04'), (3, 0.29, '2026-01-05');
+then: SELECT id, amount, amount_cents FROM orders ORDER BY id
+then: SELECT upper(name), upper(type) FROM pragma_table_info('orders') ORDER BY cid
+---
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount REAL, placed_at TEXT);
+INSERT INTO orders (customer_id, amount, placed_at) VALUES (4, 0.57, '2026-02-01'), (5, 1234.56, '2026-02-02'), (6, 9.95, '2026-02-03');
+```
+
+```solution
+ALTER TABLE orders ADD COLUMN amount_cents INTEGER;
+UPDATE orders SET amount_cents = CAST(ROUND(amount * 100) AS INTEGER);
+```
+
+## Challenge: contract_step
+
+Every reader now uses `amount_cents`, and every row has it. Finish the migration: the **contract** step removes the old `amount` column.
+
+Your statements run on the lesson's table, then on a second one you can't see. Afterwards the grader reads the tables and compares them with the answer's.
+
+```hint
+SQLite (3.35 and later), PostgreSQL and MySQL all support `ALTER TABLE … DROP COLUMN …`.
+---
+Only drop once nothing reads the column: this step can't be undone without a backup.
+---
+`ALTER TABLE orders DROP COLUMN amount;`
+```
+
+```challenge sql
+-- Phase 3, contract:
+```
+
+```test rows
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount REAL, placed_at TEXT, amount_cents INTEGER);
+INSERT INTO orders (customer_id, amount, placed_at, amount_cents) VALUES (1, 19.99, '2026-01-02', 1999), (2, 5.10, '2026-01-03', 510);
+then: SELECT upper(name) FROM pragma_table_info('orders') ORDER BY cid
+then: SELECT id, amount_cents FROM orders ORDER BY id
+```
+
+```solution
+ALTER TABLE orders DROP COLUMN amount;
 ```

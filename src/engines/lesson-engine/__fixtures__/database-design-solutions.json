@@ -1,0 +1,11 @@
+{
+  "level-1.md": {
+    "Challenge: enrollments_junction": "create table enrollments (student_id integer not null, course_id integer not null, enrolled_at text, primary key (student_id, course_id), foreign key (student_id) references students(id), foreign key (course_id) references courses(id));"
+  },
+  "level-4.md": {
+    "Challenge: books_per_author": "SELECT name AS author_name, (SELECT count(*) FROM books WHERE author_id = authors.id) AS book_count FROM authors ORDER BY 1;"
+  },
+  "level-5.md": {
+    "Challenge: design_migration": "alter table orders add amount_cents integer;\nupdate orders set amount_cents = round(amount * 100);"
+  }
+}

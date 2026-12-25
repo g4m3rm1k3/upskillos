@@ -114,6 +114,22 @@ What foreign keys enforce (the C in ACID — Consistency):
               Data integrity is enforced by the database, not the application.
 ```
 
+```check
+```check
+Over the library's whole history, what is the relationship between books and members?
+- [ ] One-to-many :: One book is borrowed by many members over time, and one member borrows many books.
+- [x] Many-to-many, through `loans` :: Each loan row joins one member to one book; `loans` is the junction table, with its own facts (dates).
+- [ ] One-to-one :: Only true of a single loan at a single moment.
+```
+
+```check
+In a one-to-many relationship (one member, many loans), which table holds the foreign key?
+- [x] The "many" side: `loans.member_id` :: Each loan points at its one member. A member can't hold a list of loan ids in one column.
+- [ ] The "one" side: `members.loan_id` :: That would allow only one loan per member.
+- [ ] A separate junction table :: Junction tables are for many-to-many.
+```
+```
+
 ## The three relationship types
 
 ```text
@@ -180,46 +196,106 @@ Why many-to-many requires a junction table:
 
 ## Challenge: design_schema
 
-A library system has:
+Build the library's three tables. Work out the relationships first: one member has many loans over time, one book has many loans over time, so `loans` holds the two foreign keys.
 
-```text
-Books:   each book has a title, author, ISBN (unique), and publication year.
-Members: each member has a name and email (unique).
-Loans:   a member can borrow a book; the loan records when it was borrowed and
-         when returned. A book can only be on loan to one member at a time
-         (when on loan). A member can have multiple loans over time.
+1. `members`: `id` (primary key), `name` (required), `email` (required, unique)
+2. `books`: `id` (primary key), `title`, `author`, `isbn` (all required; isbn unique), `published_year INTEGER`
+3. `loans`: `id` (primary key), `member_id` and `book_id` (required, each referencing its table), `borrowed_at TEXT` (required), `returned_at TEXT` (empty until the book comes back)
+
+Use `INTEGER` for ids and the year, `TEXT` for the rest.
+
+Your statements run on an empty database. The grader then reads back the columns of each table, and tries inserts your tables should accept and ones they should reject.
+
+```hint
+Create the tables that are referred to (`members`, `books`) before the one that refers to them (`loans`).
+---
+`member_id INTEGER NOT NULL REFERENCES members(id)`
+---
+The grader tries: a second member with the same email, a second book with the same ISBN, a loan for a member or a book that doesn't exist, a loan with no date (all rejected), and two loans of the same book by the same member at different times (both accepted).
 ```
 
-Work out the relationship types before answering — Members-to-Loans, Books-to-Loans, and
-Books-to-Members (considering the full history of loans, not just current ones) are not
-all the same type. Then decide which table holds the foreign key, and whether a junction
-table is needed anywhere.
-
-```challenge javascript
-// Answer the relationship questions:
-const libraryDesign = {
-  // What is the relationship type between Members and Loans?
-  member_loan_type: '',      // 'one-to-one', 'one-to-many', or 'many-to-many'
-
-  // What is the relationship type between Books and Loans?
-  book_loan_type: '',
-
-  // What is the relationship type between Books and Members (historically — over all loans)?
-  book_member_type: '',
-
-  // Which table holds the foreign key in the Member → Loan relationship?
-  fk_table: '',              // 'members' or 'loans'
-
-  // Does loans need a junction table?
-  needsJunction: false,      // true or false
-}
+```challenge sql
+-- Your CREATE TABLE statements:
 ```
 
-```test
-const l = libraryDesign
-assert l.member_loan_type === 'one-to-many'
-assert l.book_loan_type   === 'one-to-many'
-assert l.book_member_type === 'many-to-many'
-assert l.fk_table === 'loans'
-assert l.needsJunction === false
+```test rows
+then: SELECT m.name, upper(p.name), upper(p.type), p.pk FROM (SELECT 'members' AS name UNION ALL SELECT 'books' UNION ALL SELECT 'loans') m, pragma_table_info(m.name) p ORDER BY m.name, p.cid
+then: INSERT INTO members (name, email) VALUES ('Ada', 'ada@example.com')
+then: INSERT INTO members (name, email) VALUES ('Ann', 'ada@example.com')
+then: INSERT INTO books (title, author, isbn, published_year) VALUES ('SICP', 'Abelson', '978-0262510875', 1985)
+then: INSERT INTO books (title, author, isbn, published_year) VALUES ('Copy', 'Someone', '978-0262510875', 2000)
+then: INSERT INTO loans (member_id, book_id, borrowed_at) VALUES (1, 1, '2026-01-05')
+then: INSERT INTO loans (member_id, book_id, borrowed_at, returned_at) VALUES (1, 1, '2025-03-01', '2025-03-20')
+then: INSERT INTO loans (member_id, book_id, borrowed_at) VALUES (7, 1, '2026-01-06')
+then: INSERT INTO loans (member_id, book_id, borrowed_at) VALUES (1, 9, '2026-01-06')
+then: INSERT INTO loans (member_id, book_id) VALUES (1, 1)
+```
+
+```solution
+CREATE TABLE members (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE books (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  author TEXT NOT NULL,
+  isbn TEXT NOT NULL UNIQUE,
+  published_year INTEGER
+);
+
+CREATE TABLE loans (
+  id INTEGER PRIMARY KEY,
+  member_id INTEGER NOT NULL REFERENCES members(id),
+  book_id INTEGER NOT NULL REFERENCES books(id),
+  borrowed_at TEXT NOT NULL,
+  returned_at TEXT
+);
+```
+
+## Challenge: enrollments_junction
+
+Students take many courses and courses have many students. The `students` and `courses` tables exist; create the junction table `enrollments`:
+
+- `student_id` and `course_id`, both `INTEGER NOT NULL`, each referencing its table
+- the pair is the primary key, so a student can't enrol in the same course twice
+- `enrolled_at TEXT`
+
+Your statement runs on a database with `students` and `courses`. The grader reads the new table's columns back and tries inserts it should accept and ones it should reject.
+
+```hint
+A primary key over two columns is written after the columns: `PRIMARY KEY (student_id, course_id)`.
+---
+`student_id INTEGER NOT NULL REFERENCES students(id)`
+---
+The grader enrols a student in two courses and two students in one course (accepted), the same pair twice and a missing student (rejected).
+```
+
+```challenge sql
+-- Your CREATE TABLE:
+```
+
+```test rows
+CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL);
+INSERT INTO students (id, name) VALUES (1, 'Ada'), (2, 'Grace');
+INSERT INTO courses (id, title) VALUES (1, 'SQL'), (2, 'Python');
+then: SELECT upper(name), pk FROM pragma_table_info('enrollments') ORDER BY cid
+then: INSERT INTO enrollments (student_id, course_id, enrolled_at) VALUES (1, 1, '2026-01-01')
+then: INSERT INTO enrollments (student_id, course_id) VALUES (1, 2)
+then: INSERT INTO enrollments (student_id, course_id) VALUES (2, 1)
+then: INSERT INTO enrollments (student_id, course_id) VALUES (1, 1)
+then: INSERT INTO enrollments (student_id, course_id) VALUES (5, 1)
+then: INSERT INTO enrollments (student_id) VALUES (2)
+```
+
+```solution
+CREATE TABLE enrollments (
+  student_id INTEGER NOT NULL REFERENCES students(id),
+  course_id INTEGER NOT NULL REFERENCES courses(id),
+  enrolled_at TEXT,
+  PRIMARY KEY (student_id, course_id)
+);
 ```

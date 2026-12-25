@@ -142,6 +142,22 @@ No inconsistency is possible because there is no redundancy.
 
 **CS lens:** Normalisation was formalised by Edgar F. Codd (the inventor of the relational model) in 1972. Codd's insight was that database schemas should model the **functional dependencies** between attributes: if attribute B is determined by attribute A (knowing A tells you B), then A and B should be in a table where A (or a superset containing A) is the key. Violations of this rule produce the update anomalies. The normal forms are checkpoints in the process of eliminating each class of functional dependency violation, from most obvious (1NF) to most subtle (BCNF and beyond, which handle more exotic dependency patterns).
 
+```check
+```check
+In `employees_flat`, `dept_name` depends on `dept_id`, which depends on `emp_id`. Which normal form does that break?
+- [ ] 1NF :: Every value is already a single value.
+- [ ] 2NF :: 2NF is about part of a composite key; this table's key is one column.
+- [x] 3NF :: A non-key column depends on another non-key column: a transitive dependency.
+```
+
+```check
+Engineering's manager changes. How many rows change in each design?
+- [x] One row in `departments`, against one row per engineer in the flat table :: Normalised, each fact is stored once, so it can't be updated in one place and missed in another.
+- [ ] The same number either way :: The flat table repeats the manager on every engineer's row.
+- [ ] None: managers can't change :: They can, which is the point.
+```
+```
+
 ## When to denormalise
 
 Normalisation is the correct baseline. Denormalisation — deliberately introducing redundancy — is a performance optimisation applied after the schema is proven correct.
@@ -178,40 +194,129 @@ but may never see the performance benefit if the query is rare.
 
 ## Challenge: normalise_schema
 
-Identify the normal form violations in this schema and describe the fix.
+`employees_flat` repeats each department's name and manager on every employee's row: they depend on `dept_id`, not on the employee (a transitive dependency, so the table breaks 3NF). Split it:
 
-```challenge javascript
-// This flat table stores employee salary information:
-// employees: (emp_id, emp_name, dept_id, dept_name, dept_manager_name, salary, bonus_pct)
-// 
-// dept_name and dept_manager_name depend only on dept_id, not on emp_id.
-// bonus_pct is always 0.10 for dept_id=1, 0.15 for dept_id=2, 0.12 for dept_id=3.
+1. `departments (dept_id INTEGER PRIMARY KEY, dept_name TEXT NOT NULL, dept_manager TEXT)`
+2. `employees (emp_id INTEGER PRIMARY KEY, emp_name TEXT NOT NULL, dept_id INTEGER REFERENCES departments(dept_id), salary INTEGER)`
+3. Copy the data across from `employees_flat`, each department once. Leave `employees_flat` as it is.
 
-const normalisationAnalysis = {
-  // Which normal form is violated?
-  normalFormViolated: '',    // '1NF', '2NF', or '3NF'
+Your statements run on a database holding `employees_flat`, then on a second one with other employees. The grader then reads `departments` and `employees` and compares them with the answer's.
 
-  // What type of dependency causes the violation?
-  dependencyType: '',        // 'partial dependency' or 'transitive dependency'
-
-  // Which columns should move to their own table?
-  columnsToExtract: [],      // array of column name strings
-
-  // What should the new extracted table be called?
-  newTableName: '',
-
-  // After the fix, what is the primary key of the new table?
-  newTablePK: '',
-}
+```hint
+`INSERT INTO departments (…) SELECT DISTINCT dept_id, dept_name, dept_manager FROM employees_flat;` copies each department once.
+---
+Fill `departments` before `employees`: the foreign key needs the department to exist.
+---
+`INSERT INTO employees (emp_id, emp_name, dept_id, salary) SELECT emp_id, emp_name, dept_id, salary FROM employees_flat;`
 ```
 
-```test
-const n = normalisationAnalysis
-assert n.normalFormViolated === '3NF'
-assert n.dependencyType === 'transitive dependency'
-const cols = n.columnsToExtract.map(c => c.toLowerCase())
-assert cols.includes('dept_name') || cols.includes('dept_name'.toLowerCase())
-assert cols.some(c => c.includes('manager') || c.includes('bonus'))
-assert n.newTableName.toLowerCase().includes('dept')
-assert n.newTablePK.toLowerCase().includes('dept_id') || n.newTablePK.toLowerCase() === 'id'
+```challenge sql
+-- Your CREATE TABLE and INSERT … SELECT statements:
+```
+
+```test rows
+CREATE TABLE employees_flat (emp_id INTEGER PRIMARY KEY, emp_name TEXT, dept_id INTEGER, dept_name TEXT, dept_manager TEXT, salary INTEGER);
+INSERT INTO employees_flat VALUES
+  (1, 'Ada', 1, 'Engineering', 'Grace', 9000), (2, 'Linus', 1, 'Engineering', 'Grace', 8500),
+  (3, 'Margaret', 2, 'Research', 'Edsger', 9500), (4, 'Dennis', 1, 'Engineering', 'Grace', 8000),
+  (5, 'Ken', 3, 'Support', 'Barbara', 6000);
+then: SELECT dept_id, dept_name, dept_manager FROM departments ORDER BY dept_id
+then: SELECT emp_id, emp_name, dept_id, salary FROM employees ORDER BY emp_id
+then: INSERT INTO employees (emp_id, emp_name, dept_id) VALUES (99, 'Nobody', 42)
+then: SELECT upper(name) FROM pragma_table_info('employees') ORDER BY cid
+---
+CREATE TABLE employees_flat (emp_id INTEGER PRIMARY KEY, emp_name TEXT, dept_id INTEGER, dept_name TEXT, dept_manager TEXT, salary INTEGER);
+INSERT INTO employees_flat VALUES
+  (10, 'Alan', 7, 'Theory', 'Alonzo', 7000), (11, 'Tony', 8, 'Languages', 'Niklaus', 7200), (12, 'John', 7, 'Theory', 'Alonzo', 7100);
+```
+
+```solution
+CREATE TABLE departments (
+  dept_id INTEGER PRIMARY KEY,
+  dept_name TEXT NOT NULL,
+  dept_manager TEXT
+);
+
+CREATE TABLE employees (
+  emp_id INTEGER PRIMARY KEY,
+  emp_name TEXT NOT NULL,
+  dept_id INTEGER REFERENCES departments(dept_id),
+  salary INTEGER
+);
+
+INSERT INTO departments (dept_id, dept_name, dept_manager)
+SELECT DISTINCT dept_id, dept_name, dept_manager FROM employees_flat;
+
+INSERT INTO employees (emp_id, emp_name, dept_id, salary)
+SELECT emp_id, emp_name, dept_id, salary FROM employees_flat;
+```
+
+## Challenge: rebuild_the_report
+
+The payroll report still needs the old flat shape. On the normalised tables, return each employee's `emp_name`, `dept_name` and `dept_manager`, sorted by `emp_name`.
+
+Your query runs on the lesson's table, then on a second table you can't see, and what it returns is compared with the answer's: the same columns, the same rows, in the same order when the task asks for one.
+
+```hint
+`FROM employees JOIN departments ON …`
+---
+Both tables have `dept_id`: join on `employees.dept_id = departments.dept_id`.
+---
+`SELECT e.emp_name, d.dept_name, d.dept_manager FROM employees e JOIN departments d ON d.dept_id = e.dept_id ORDER BY e.emp_name;`
+```
+
+```challenge sql
+-- Your query:
+```
+
+```test rows
+CREATE TABLE employees_flat (emp_id INTEGER PRIMARY KEY, emp_name TEXT, dept_id INTEGER, dept_name TEXT, dept_manager TEXT, salary INTEGER);
+INSERT INTO employees_flat VALUES
+  (1, 'Ada', 1, 'Engineering', 'Grace', 9000), (2, 'Linus', 1, 'Engineering', 'Grace', 8500),
+  (3, 'Margaret', 2, 'Research', 'Edsger', 9500), (4, 'Dennis', 1, 'Engineering', 'Grace', 8000),
+  (5, 'Ken', 3, 'Support', 'Barbara', 6000);
+CREATE TABLE departments (
+  dept_id INTEGER PRIMARY KEY,
+  dept_name TEXT NOT NULL,
+  dept_manager TEXT
+);
+
+CREATE TABLE employees (
+  emp_id INTEGER PRIMARY KEY,
+  emp_name TEXT NOT NULL,
+  dept_id INTEGER REFERENCES departments(dept_id),
+  salary INTEGER
+);
+
+INSERT INTO departments (dept_id, dept_name, dept_manager)
+SELECT DISTINCT dept_id, dept_name, dept_manager FROM employees_flat;
+
+INSERT INTO employees (emp_id, emp_name, dept_id, salary)
+SELECT emp_id, emp_name, dept_id, salary FROM employees_flat;
+---
+CREATE TABLE employees_flat (emp_id INTEGER PRIMARY KEY, emp_name TEXT, dept_id INTEGER, dept_name TEXT, dept_manager TEXT, salary INTEGER);
+INSERT INTO employees_flat VALUES
+  (10, 'Alan', 7, 'Theory', 'Alonzo', 7000), (11, 'Tony', 8, 'Languages', 'Niklaus', 7200), (12, 'John', 7, 'Theory', 'Alonzo', 7100);
+CREATE TABLE departments (
+  dept_id INTEGER PRIMARY KEY,
+  dept_name TEXT NOT NULL,
+  dept_manager TEXT
+);
+
+CREATE TABLE employees (
+  emp_id INTEGER PRIMARY KEY,
+  emp_name TEXT NOT NULL,
+  dept_id INTEGER REFERENCES departments(dept_id),
+  salary INTEGER
+);
+
+INSERT INTO departments (dept_id, dept_name, dept_manager)
+SELECT DISTINCT dept_id, dept_name, dept_manager FROM employees_flat;
+
+INSERT INTO employees (emp_id, emp_name, dept_id, salary)
+SELECT emp_id, emp_name, dept_id, salary FROM employees_flat;
+```
+
+```solution
+SELECT e.emp_name, d.dept_name, d.dept_manager FROM employees e JOIN departments d ON d.dept_id = e.dept_id ORDER BY e.emp_name;
 ```

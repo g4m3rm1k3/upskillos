@@ -241,7 +241,7 @@ The plan is [docs/plans/lesson-engine-overhaul-plan.md](../plans/lesson-engine-o
     - The bare `(prefers-reduced-motion)` form with a fade passes.
     - Corpus + pageGrader 7323; typecheck clean.
     - Scorecard 163/458.
-- [ ] D6 SQL Fundamentals and Database Design onto row grading (C4)
+- [x] D6 SQL Fundamentals and Database Design onto row grading (C4)
   - [x] D6a SQL Fundamentals. **Done 2026-12-25.** The old tests checked the text of the query (`q.includes('group by role')`), so a query that didn't run could pass and a correct one written differently could fail. All 8 levels are now graded by rows, with a hidden second table on every challenge. The row grader gained `then: <sql>` lines (`rowGrader.ts`, 3 new tests): they run after the learner's statements and after the answer's, and their results are compared, including whether they fail. With them, INSERT, UPDATE, DELETE, CREATE TABLE and CREATE INDEX are graded by the tables they leave. Foreign keys are now enforced in graded databases.
     Second challenges:
     - inactive_emails
@@ -272,7 +272,39 @@ The plan is [docs/plans/lesson-engine-overhaul-plan.md](../plans/lesson-engine-o
     - Fixed a tie in a hidden group count that made "biggest first" ambiguous.
     - Corpus + rowGrader 7349; typecheck clean.
     - Scorecard 171/458.
-  - [ ] D6b Database Design onto row grading
+  - [x] D6b Database Design. **Done 2026-12-25.** Every challenge was a JavaScript object of keyword answers (`blogModel_why.length > 15`). All are now SQL graded by the rows or tables they produce, and the concept questions became quick checks (11 across the 6 levels).
+    Challenges:
+    - transfer as one transaction (the hidden table has other balances)
+    - no_negative_balance (`CHECK`)
+    - the library schema (10 checks: columns, unique email and ISBN, foreign keys both ways, required date, repeat loans allowed)
+    - enrollments_junction (composite primary key)
+    - 3NF split with `INSERT … SELECT DISTINCT`
+    - rebuild_the_report (join back to the flat shape)
+    - a composite index plus an email index (read back through pragma_index_info)
+    - unique_email (`CREATE UNIQUE INDEX` on a table that has rows)
+    - three join queries split into three challenges: inner join, a LEFT JOIN count, HAVING on an average
+    - expand plus backfill (`CAST(19.99*100)` is 1998, so the data catches a missing `ROUND`)
+    - contract_step (`DROP COLUMN`)
+    Titles kept.
+    Lesson fix: level 0 said a failed UPDATE triggers an "automatic" ROLLBACK. It now says the program runs ROLLBACK, and that PostgreSQL refuses further statements until it does.
+    New fixture with 3 alternative answers.
+
+    Verified:
+    - Browser check 13/13.
+    - Wrong-answer probe, each fails with its reason:
+      - hard-coded balances
+      - no CHECK
+      - no foreign keys and a non-unique ISBN
+      - a surrogate id instead of the composite key
+      - no DISTINCT
+      - two single-column indexes
+      - a plain index
+      - WHERE instead of HAVING
+      - CAST without ROUND ("(1, 19.99, 1998)")
+      - dropping the wrong column
+    - Fixed a tie in a hidden genre average.
+    - Corpus 7364.
+    - Scorecard 177/458.
 - [ ] D7 Concept courses with keyword grading → quick checks and behaviour challenges (Git ×2, Contribute, Software Construction, CS Foundations, Debugging, the rest from the scorecard's "Weak grading" column)
 - [ ] D8 C++ Fundamentals and C# Fundamentals to the bar (correctness done 2026-12-19)
 - [ ] D9 Java, Kotlin, Java Architecture (after the desktop JDK finding in the challenge audit)
