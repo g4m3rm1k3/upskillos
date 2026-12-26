@@ -1,0 +1,49 @@
+/* A runnable example in a lesson (TraceBlock.jsx). Colours come from the theme: orange marks the
+   line being decided on, green a value that just changed, red a failure. */
+.ps-trace { --trace-line: 20px; margin: 14px 0; border: 1px solid var(--app-line-strong); border-radius: 8px; overflow: hidden; background: var(--app-panel); color: var(--app-text); font-size: 12.5px; }
+.ps-trace > header { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--app-sunk); border-bottom: 1px solid var(--app-line); }
+.ps-trace > header strong { flex: 1; min-width: 0; font-size: 12.5px; }
+.ps-trace > header span { font-size: 11px; color: var(--app-muted); }
+.ps-trace button { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 5px; border: 1px solid var(--app-line-strong); background: var(--app-panel); color: var(--app-text); cursor: pointer; white-space: nowrap; }
+.ps-trace button:hover:not(:disabled) { background: var(--app-sunk); }
+.ps-trace button:disabled { opacity: .5; cursor: default; }
+.ps-trace button.ps-trace-main { background: var(--app-accent); border-color: var(--app-accent); color: var(--app-on-accent); font-weight: 600; }
+.ps-trace button.ps-trace-main:hover:not(:disabled) { background: color-mix(in srgb, var(--app-accent) 85%, var(--app-text)); }
+.ps-trace :focus-visible { outline: 2px solid var(--app-accent); outline-offset: 1px; }
+.ps-trace h4 { margin: 0 0 4px; font-size: 11px; font-weight: 600; color: var(--app-muted); }
+
+.ps-trace-code { display: flex; font-family: 'Cascadia Mono', Consolas, Menlo, monospace; font-size: 13px; line-height: var(--trace-line); }
+.ps-trace-gutter { padding: 8px 0; width: 34px; flex-shrink: 0; text-align: right; color: var(--app-muted); user-select: none; border-right: 1px solid var(--app-line); }
+.ps-trace-gutter span { display: block; height: var(--trace-line); padding-right: 8px; }
+.ps-trace-gutter span[data-at="true"] { color: var(--app-chart-orange); }
+.ps-trace-gutter span[data-error="true"] { color: var(--app-error); font-weight: 700; }
+.ps-trace-scroll { position: relative; flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; }
+.ps-trace-layers { position: relative; width: max-content; min-width: 100%; height: 100%; }
+.ps-trace-colours, .ps-trace-layers textarea { padding: 8px 10px; margin: 0; font: inherit; line-height: var(--trace-line); white-space: pre; tab-size: 4; letter-spacing: 0; }
+.ps-trace-colours { min-width: 100%; box-sizing: border-box; }
+.ps-trace-layers textarea { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; border: 0; resize: none; overflow: hidden; background: transparent; color: transparent; caret-color: var(--app-text); }
+.ps-trace-layers textarea:focus-visible { outline: 2px solid var(--app-accent); outline-offset: -2px; }
+.ps-trace-layers textarea::selection { background: var(--app-accent-soft); color: transparent; }
+.ps-trace-mark { position: absolute; left: 0; right: 0; height: var(--trace-line); background: color-mix(in srgb, var(--app-chart-orange) 20%, transparent); box-shadow: inset 3px 0 var(--app-chart-orange); }
+.ps-trace-mark[data-error="true"] { background: color-mix(in srgb, var(--app-error) 18%, transparent); box-shadow: inset 3px 0 var(--app-error); }
+
+.ps-trace-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 7px 10px; border-top: 1px solid var(--app-line); background: var(--app-sunk); }
+.ps-trace-bar input { flex: 1; min-width: 60px; accent-color: var(--app-accent); }
+.ps-trace-count { font-size: 11px; color: var(--app-muted); font-variant-numeric: tabular-nums; }
+.ps-trace-state, .ps-trace-output, .ps-trace-try { padding: 8px 10px; border-top: 1px solid var(--app-line); }
+.ps-trace-state p { margin: 0 0 6px; }
+.ps-trace-state code { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 12px; }
+.ps-trace-frame { margin-top: 6px; }
+.ps-trace-frame dl { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.ps-trace-frame dl > div { display: flex; border: 1px solid var(--app-line-strong); border-radius: 5px; overflow: hidden; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 12px; max-width: 100%; }
+.ps-trace-frame dt { padding: 2px 7px; background: var(--app-sunk); color: var(--app-muted); }
+.ps-trace-frame dd { margin: 0; padding: 2px 7px; color: var(--app-chart-blue); overflow-wrap: anywhere; }
+.ps-trace-frame dl > div[data-changed="true"] { border-color: var(--app-ok); box-shadow: 0 0 0 1px var(--app-ok); }
+.ps-trace-frame dl > div[data-changed="true"] dd { color: var(--app-ok); font-weight: 700; }
+.ps-trace-none { color: var(--app-muted); }
+.ps-trace-output pre { margin: 0 !important; padding: 0 !important; border: 0; background: none !important; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 12px; line-height: 1.5; color: var(--app-text); }
+.ps-trace-output em { font-family: system-ui, sans-serif; font-style: normal; color: var(--app-muted); }
+.ps-trace-error { margin: 6px 0 0; color: var(--app-error); overflow-wrap: anywhere; }
+.ps-trace > .ps-trace-error { padding: 0 10px 8px; }
+.ps-trace-try ul { margin: 0; padding-left: 18px; list-style: disc; }
+.ps-trace-try li > * , .ps-trace-try li p { margin: 0 0 2px !important; }

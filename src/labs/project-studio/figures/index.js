@@ -3,12 +3,16 @@
 //
 //   aml/<Export>                     this folder's aml.jsx (Applied Machine Learning series)
 //   frontier/<Export>                this folder's frontier.jsx (Frontier series)
+//   shell/<Export>                   this folder's shell.jsx (terminal, folders, PATH, environment)
+//   swe/<Export>                     this folder's swe.jsx (Software Engineering series)
 //   ml-lab/<lab folder>/<Export>     a Machine Learning Lab figure, e.g. ml-lab/l01-foundations/WeightedSum
 const OWN = {
   aml: () => import('./aml.jsx'),
   dice: () => import('./dice.jsx'),
   'dice-start': () => import('./dicePreview.jsx'),
   frontier: () => import('./frontier.jsx'),
+  shell: () => import('./shell.jsx'),
+  swe: () => import('./swe.jsx'),
 };
 const ML_LAB = import.meta.glob('../../ml-lab/labs/*/figures.jsx');
 

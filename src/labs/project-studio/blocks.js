@@ -21,9 +21,10 @@
 // A card's body is ordinary Markdown. Code inside it uses ~~~ fences, because a ``` line would
 // end the card.
 //
-// Other blocks: quiz (quiz.js), order and match (arrange.js).
+// Other blocks: quiz (quiz.js), order and match (arrange.js), trace (trace/trace.js).
 import { parseQuiz } from './quiz.js';
 import { parseMatch, parseOrder } from './arrange.js';
+import { parseTrace } from './trace/trace.js';
 
 export const CARD_KINDS = {
   why: { label: 'Why now' },
@@ -48,6 +49,8 @@ const PARSERS = {
   // arrange.js: drag into order, and drag to match
   order: parseOrder,
   match: parseMatch,
+  // trace/trace.js: a small example to run, change and step through
+  trace: parseTrace,
 };
 for (const kind of Object.keys(CARD_KINDS)) PARSERS[kind] = (title, raw) => parseCard(kind, title, raw);
 

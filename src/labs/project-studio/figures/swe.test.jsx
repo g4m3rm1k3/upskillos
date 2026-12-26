@@ -1,0 +1,128 @@
+// @vitest-environment happy-dom
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { WORDS, encode, readSteps, runMachine } from './sweModel.js';
+import { runCommand, searchPath, walkPath } from './shellModel.js';
+import { Bytes, StateMachine } from './swe.jsx';
+import { EnvironmentCopies, Folders, PathSearch } from './shell.jsx';
+
+const bytesOf = (text, encoding) => encode(text, encoding).flatMap(c => c.bytes);
+describe('bytes', () => {
+  it('stores the same word as different bytes, and reads them back', () => {
+    expect(bytesOf('hé', 'utf-8')).toEqual([104, 195, 169]);
+    expect(bytesOf('hé', 'latin-1')).toEqual([104, 233]);
+    expect(encode('—', 'latin-1')[0].bytes).toBe(null);
+    expect(readSteps([104, 195, 169], 'utf-8').map(s => s.shows)).toEqual(['h', 'é']);
+    expect(readSteps([104, 195, 169], 'latin-1').map(s => s.shows).join('')).toBe('hÃ©');
+    expect(readSteps([104, 105], 'number')[0].shows).toBe('26729');
+  });
+  it('agrees with the real UTF-8 decoder about every pair of bytes and a sample of triples', () => {
+    const strict = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+    const real = bytes => { try { return strict.decode(new Uint8Array(bytes)); } catch { return null; } };
+    const ours = bytes => { const steps = readSteps(bytes, 'utf-8'); return steps.some(s => s.bad) ? null : steps.map(s => s.shows).join(''); };
+    const wrong = [];
+    for (let a = 0; a < 256; a++) for (let b = 0; b < 256; b++) if (real([a, b]) !== ours([a, b])) wrong.push([a, b]);
+    for (let a = 224; a < 248; a++) for (let b = 112; b < 208; b += 3) for (const c of [65, 127, 128, 191, 192]) {
+      if (real([a, b, c]) !== ours([a, b, c])) wrong.push([a, b, c]);
+      if (real([a, b, c, 128]) !== ours([a, b, c, 128])) wrong.push([a, b, c, 128]);
+    }
+    expect(wrong).toEqual([]);
+  });
+});
+
+describe('state machine', () => {
+  it('counts the same at every piece size, unless it forgets', () => {
+    for (const text of ['', 'hello', '  two   spaces  ', 'a - b']) {
+      const words = text.split(/\s+/).filter(Boolean).length;
+      for (let size = 1; size < 8; size++) expect(runMachine(WORDS, text, size).at(-1).count).toBe(words);
+    }
+    expect(runMachine(WORDS, 'hello', 2, true).at(-1).count).toBe(3);
+    expect(runMachine(WORDS, 'hello', 1, true).at(-1).count).toBe(5);
+  });
+});
+
+describe('practice shell', () => {
+  const start = { tree: { docs: { app: { a: { b: {} }, 'x.py': '' } } }, cwd: ['docs', 'app'] };
+  it('follows a path one name at a time', () => {
+    expect(walkPath(start.tree, start.cwd, '..\\app\\a/b').place).toEqual(['docs', 'app', 'a', 'b']);
+    expect(walkPath(start.tree, start.cwd, '..\\app\\a').steps.map(s => s.place.at(-1))).toEqual(['app', 'docs', 'app', 'a']);
+    expect(walkPath(start.tree, start.cwd, 'a/zz/b')).toMatchObject({ failed: 'zz' });
+    expect(walkPath(start.tree, start.cwd, 'x.py')).toMatchObject({ failed: 'x.py', isFile: true });
+    expect(walkPath(start.tree, start.cwd, 'C:\\docs').place).toEqual(['docs']);
+  });
+  it('makes, enters, lists and removes folders without changing the tree it was given', () => {
+    const before = JSON.stringify(start);
+    const made = runCommand(start, 'mkdir p\\q\\r');
+    expect(made.tree.docs.app.p).toEqual({ q: { r: {} } });
+    expect(runCommand(made, 'cd p/q/r').cwd).toEqual(['docs', 'app', 'p', 'q', 'r']);
+    expect(runCommand(start, 'mkdir a').out).toMatch(/already exists/);
+    expect(runCommand(start, 'mkdir p/q', 'mac').out).toMatch(/No such file/);
+    expect(runCommand(start, 'mkdir -p p/q', 'mac').tree.docs.app.p).toEqual({ q: {} });
+    expect(runCommand(start, 'ls').out).toBe('a\\\nx.py');
+    expect(runCommand(start, 'Remove-Item a').out).toMatch(/has children/);
+    expect(runCommand(start, 'Remove-Item a -Recurse').tree.docs.app).toEqual({ 'x.py': '' });
+    expect(runCommand(start, 'Remove-Item ../app -Recurse').out).toMatch(/Move out/);
+    expect(runCommand(start, 'pyhton').out).toMatch(/'pyhton' is not recognized/);
+    expect(JSON.stringify(start)).toBe(before);
+  });
+  it('searches PATH in order and stops at the first match', () => {
+    const folders = [{ path: 'a', has: ['git'] }, { path: 'b', has: ['node'], off: true }, { path: 'c', has: ['python'] }, { path: 'd', has: ['python'] }];
+    expect(searchPath(folders, 'Python')).toEqual([{ index: 0, found: false }, { index: 2, found: true }]);
+    expect(searchPath(folders, 'node').some(e => e.found)).toBe(false);
+  });
+});
+
+describe('the figures', () => {
+  let host, root;
+  const show = async element => act(async () => root.render(element));
+  const click = async text => act(async () => [...host.querySelectorAll('button')].find(b => b.textContent.startsWith(text)).click());
+  const type = async (input, value) => act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  beforeEach(() => { globalThis.IS_REACT_ACT_ENVIRONMENT = true; host = document.body.appendChild(document.createElement('div')); root = createRoot(host); });
+  afterEach(async () => { await act(async () => root.unmount()); host.remove(); delete globalThis.IS_REACT_ACT_ENVIRONMENT; });
+
+  it('Bytes stops where the reader’s rule fails', async () => {
+    await show(<Bytes text="hé" written="latin-1" read="utf-8" />);
+    await click('Read them all');
+    expect(host.textContent).toContain('the data ends first');
+    expect(host.querySelector('[data-bad="true"]')).not.toBeNull();
+  });
+  it('StateMachine says what is carried, and what forgetting costs', async () => {
+    await show(<StateMachine input="hello" size={2} />);
+    await click('Feed'); await click('Feed');
+    expect(host.textContent).toContain('Carried to the next piece: "in a word"');
+    await act(async () => host.querySelector('[type="checkbox"]').click());
+    await click('To the end');
+    expect(host.textContent).toContain('3, but the right answer is 1');
+  });
+  it('Folders runs typed and offered commands, and notices the goal', async () => {
+    await show(<Folders commands={['mkdir scratch']} goal={{ say: 'Go into scratch.', at: ['Users', 'you', 'Documents', 'spreadsheet', 'scratch'], done: 'You moved.' }} />);
+    await click('Run');
+    const input = host.querySelector('.swe-terminal input');
+    await type(input, 'cd scratch');
+    await act(async () => input.closest('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+    expect(host.querySelector('[data-here="true"]').textContent).toContain('scratch');
+    expect(host.textContent).toContain('Done. You moved.');
+  });
+  it('PathSearch explains a program that exists but is not on PATH', async () => {
+    await show(<PathSearch />);
+    await click('Search to the end');
+    expect(host.textContent).toContain('Found in C:\\Users\\you\\Python313');
+    await click('node'); await click('Search to the end');
+    expect(host.textContent).toContain('that folder isn’t on PATH');
+  });
+  it('EnvironmentCopies loses a variable set only in the old terminal', async () => {
+    await show(<EnvironmentCopies saved />);
+    await click('Set it'); await click('Run greet.py');
+    expect(host.textContent).toContain('Hello, Ada');
+    await click('Restart'); await click('Run greet.py');
+    expect(host.textContent).toContain('Hello, stranger');
+    await click('Save it'); await click('Run greet.py');
+    expect(host.textContent).toContain('Hello, stranger');
+    await click('Restart'); await click('Run greet.py');
+    expect(host.textContent).toContain('Hello, Ada');
+  });
+});

@@ -21,13 +21,13 @@ Everything is under `src/labs/project-studio/`.
 
 ## Try a lesson first, in your drafts folder
 
-In the desktop app, Project Studio has an **Open drafts folder** button. It opens `Documents\UpSkillOS Drafts` on your computer. Any `.md` lesson you save there appears under the **Drafts** series as soon as you switch back to the app: no registration, no tests, no rebuild, and nothing in the repository changes. A folder inside it is a chapter of its own, and its `support/` folder holds the files its lessons' `support:` front matter names. A draft that can't be read shows up as a lesson saying what's wrong with it.
+In the desktop app, Project Studio has an **Open drafts folder** button, under the ⓘ (**About this course**) button in its header. It opens `Documents\UpSkillOS Drafts` on your computer. Any `.md` lesson you save there appears under the **Drafts** series as soon as you switch back to the app: no registration, no tests, no rebuild, and nothing in the repository changes. A folder inside it is a chapter of its own, and its `support/` folder holds the files its lessons' `support:` front matter names. A draft that can't be read shows up as a lesson saying what's wrong with it.
 
 Drafts are for trying a lesson out. When it works, move it into the repository with the steps below.
 
 ## Private lessons, for apps that aren't open source
 
-Lessons about a closed-source app must never enter this repository. In the desktop app, Project Studio's **Open private lessons…** button asks for a folder on your computer, such as a private git repository of your own. That folder then shows in the **Series** list as a course marked 🔒, named after the folder, and opens like any other course. It uses the same layout and lesson format as Drafts: loose `.md` lessons make the first chapter, each subfolder is a chapter, and a chapter's `support/` folder holds its supplied files. Lessons are read from the folder every time you switch back to the app.
+Lessons about a closed-source app must never enter this repository. In the desktop app, the **Open private lessons…** button, also under ⓘ, asks for a folder on your computer, such as a private git repository of your own. That folder then shows in the **Series** list as a course marked 🔒, named after the folder, and opens like any other course. It uses the same layout and lesson format as Drafts: loose `.md` lessons make the first chapter, each subfolder is a chapter, and a chapter's `support/` folder holds its supplied files. Lessons are read from the folder every time you switch back to the app.
 
 The app remembers only the list of folders, in `%APPDATA%\UpSkillOS\private-lessons.json`, never their lessons. It refuses a folder inside the UpSkillOS repository, because anything there could be committed and published. With a private course open, **Show folder** opens it in Explorer, and **Remove from list** takes it out of the Series list and leaves its files alone. The code is `desktop/app/private-lessons.cjs` and `src/labs/project-studio/privateLessons.js`.
 
@@ -174,7 +174,33 @@ Every lesson ends with at least one step whose title starts **Your turn**. It as
 
 ### Figures
 
-A ```` ```figure ```` fence puts an interactive component in the lesson: `name: <module>/<Export>`, `caption:` and one line of JSON `props:`. Components live in `figures/*.jsx` and are registered in `figures/index.js`.
+A ```` ```figure ```` fence puts an interactive component in the lesson: `name: <module>/<Export>`, `caption:` and one line of JSON `props:`. Components live in `figures/*.jsx` and are registered in `figures/index.js`. A figure shows a mechanism the learner can drive; if a sentence or a table says it as well, use that instead.
+
+These work in any series. Leave a prop out to get its default:
+
+| Name | Shows | Props |
+|---|---|---|
+| `swe/Bytes` | Text, the bytes in the file, and what a reader makes of them | `text`, `written`, `read`, `readers` (`utf-8`, `latin-1`, `number`), `editable` |
+| `swe/StateMachine` | Input arriving in pieces, the state carried between them, the rule being used | `input`, `size`, `machine`, `counting`, `editable`, `forgetful` |
+| `shell/Folders` | A practice terminal beside its folder tree | `tree`, `start`, `root`, `commands`, `goal` |
+| `shell/PathSearch` | How the shell finds a program: folder by folder along PATH | `folders`, `command`, `tries` |
+| `shell/EnvironmentCopies` | Settings, terminal and program each holding their own copy of a variable | `variable`, `value`, `program`, `fallback`, `saved` |
+
+### Traces
+
+A ```` ```trace ```` fence is a small example the learner can edit, run and step through line by line, watching the variables change. The first line gives the language (`python` or `javascript`) and a title; lines starting `> ` at the end are things to try:
+
+````markdown
+```trace python Two bytes, one number
+total = 0
+for byte in b"hi":
+    total = total * 256 + byte
+print(total)
+> Change `b"hi"` to `b"ih"`. Is the total the same?
+```
+````
+
+The example must stand alone: no files, no input, no installed packages. Keep it under about 15 lines, and use it for the idea, not for the project's own file. An endless loop is stopped after 2,000 steps. The **CodeLens** button opens the learner's version in the full debugger, and Back returns to the same step.
 
 ### Cards
 

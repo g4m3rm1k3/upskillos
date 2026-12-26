@@ -5,6 +5,7 @@ import { CARD_KINDS } from './blocks.js';
 import { expandKeyHints } from './keyHints.jsx';
 import QuizBlock from './QuizBlock.jsx';
 import { MatchBlock, OrderBlock } from './ArrangeBlocks.jsx';
+import TraceBlock from './trace/TraceBlock.jsx';
 
 // Each card kind keeps one colour, so the learner finds "your turn" or "expected" at a glance.
 function cardColor(kind, C) {
@@ -57,5 +58,6 @@ export default function LessonBlock({ id, block, C, proseClass, components }) {
   if (block.type === 'quiz') return <QuizBlock id={id} block={block} C={C} proseClass={proseClass} />;
   if (block.type === 'order') return <OrderBlock id={id} block={block} C={C} proseClass={proseClass} />;
   if (block.type === 'match') return <MatchBlock id={id} block={block} C={C} proseClass={proseClass} />;
+  if (block.type === 'trace') return <TraceBlock key={id} id={id} block={block} proseClass={proseClass} />;
   return null;
 }

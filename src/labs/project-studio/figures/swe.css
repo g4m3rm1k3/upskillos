@@ -1,0 +1,86 @@
+/* The software engineering and terminal figures (swe.jsx, shell.jsx). Theme colours; blue is data,
+   orange the decision being made, red a failure, green a finished result. */
+.swe-fig { display: grid; gap: 10px; font-size: 12.5px; color: var(--app-text); min-width: 0; }
+.swe-fig p { margin: 0; }
+.swe-fig code { font-family: 'Cascadia Mono', Consolas, Menlo, monospace; font-size: 12px; }
+.swe-fig :focus-visible { outline: 2px solid var(--app-accent); outline-offset: 1px; }
+.swe-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.swe-controls label { display: inline-flex; align-items: center; gap: 6px; }
+.swe-controls input:not([type]), .swe-controls select { font: inherit; padding: 3px 6px; border: 1px solid var(--app-line-strong); border-radius: 5px; background: var(--app-bg); color: var(--app-text); max-width: 190px; }
+.swe-controls input[type="range"] { width: 90px; accent-color: var(--app-accent); }
+.ps-figure .swe-fig button { border: 1px solid var(--app-line-strong); background: var(--app-panel); color: var(--app-text); }
+.ps-figure .swe-fig button[aria-pressed="true"] { border-color: var(--app-accent); background: var(--app-accent-soft); }
+.ps-figure .swe-fig button.swe-main { background: var(--app-accent); border-color: var(--app-accent); color: var(--app-on-accent); font-weight: 600; }
+.ps-figure .swe-fig button.swe-main code { color: inherit; background: none; }
+.swe-say { padding: 7px 10px; border-left: 3px solid var(--app-chart-orange); background: var(--app-sunk); line-height: 1.5; min-height: 2.6em; }
+.swe-say[data-bad="true"] { border-color: var(--app-error); }
+.swe-say[data-done="true"] { border-color: var(--app-ok); }
+.swe-bad { color: var(--app-error); }
+.swe-scroll { overflow-x: auto; }
+
+.swe-bytes { border-collapse: separate; border-spacing: 3px; width: auto; }
+.swe-bytes th { text-align: left; font-weight: 400; color: var(--app-muted); padding-right: 8px; white-space: nowrap; }
+.swe-bytes td { text-align: center; min-width: 42px; padding: 4px 3px; border-radius: 5px; border: 1px solid var(--app-line-strong); font-family: 'Cascadia Mono', Consolas, monospace; font-size: 14px; }
+.swe-bytes td small { display: block; font-size: 10px; color: var(--app-muted); }
+.swe-byte { color: var(--app-chart-blue); background: var(--app-sunk); }
+.swe-char { background: var(--app-panel); }
+.swe-char[data-done="true"] { border-color: var(--app-ok); }
+.swe-wait { color: var(--app-muted); border-style: dashed !important; }
+.swe-bytes td[data-active="true"] { box-shadow: 0 0 0 2px var(--app-chart-orange); }
+.swe-bytes td[data-bad="true"] { box-shadow: 0 0 0 2px var(--app-error); color: var(--app-error); }
+
+.swe-stream { display: flex; flex-wrap: wrap; gap: 8px; }
+.swe-piece { display: inline-flex; border: 1px solid var(--app-line-strong); border-radius: 6px; overflow: hidden; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 14px; }
+.swe-piece > span { min-width: 22px; padding: 4px 2px; text-align: center; color: var(--app-chart-blue); }
+.swe-piece > span[data-taken="true"] { background: var(--app-sunk); color: var(--app-muted); }
+.swe-piece > span[data-active="true"] { background: var(--app-chart-orange); color: var(--app-panel); font-weight: 700; }
+.swe-states { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.swe-states > span { padding: 5px 14px; border: 2px solid var(--app-line-strong); border-radius: 999px; color: var(--app-muted); }
+.swe-states > span[data-active="true"] { border-color: var(--app-chart-orange); color: var(--app-text); font-weight: 600; }
+.swe-states strong { margin-left: auto; }
+.swe-rules { width: 100%; border-collapse: collapse; }
+.swe-rules th { text-align: left; font-weight: 600; color: var(--app-muted); }
+.swe-rules th, .swe-rules td { padding: 4px 8px; border-bottom: 1px solid var(--app-line); }
+.swe-rules tr[data-active="true"] { background: color-mix(in srgb, var(--app-chart-orange) 18%, transparent); }
+
+.swe-shell { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px; }
+@container ps-lesson (max-width: 520px) { .swe-shell { grid-template-columns: minmax(0, 1fr); } }
+/* A terminal is black in every theme, like the real one below the editor. */
+.swe-terminal { background: #0c0c0c; color: #cccccc; border-radius: 6px; padding: 8px 10px; height: 190px; overflow: auto; font-family: 'Cascadia Mono', Consolas, Menlo, monospace; font-size: 12px; line-height: 1.5; }
+.swe-terminal pre { margin: 0 !important; padding: 0 !important; background: none !important; border: 0; color: inherit; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.swe-terminal b { font-weight: 400; color: #8fbcff; }
+.swe-terminal label { display: flex; flex-wrap: wrap; }
+.swe-terminal b { overflow-wrap: anywhere; white-space: pre-wrap; }
+.swe-terminal input { flex: 1; min-width: 120px; border: 0; padding: 0; background: transparent; color: #ffffff; font: inherit; caret-color: #ffffff; }
+.swe-terminal:focus-within { outline: 2px solid var(--app-accent); }
+.swe-terminal input:focus-visible { outline: none; }
+.swe-tree { margin: 0; padding: 8px 10px; list-style: none; border: 1px solid var(--app-line-strong); border-radius: 6px; background: var(--app-panel); height: 190px; overflow: auto; line-height: 1.7; }
+.swe-tree li { white-space: nowrap; }
+.swe-tree li span { padding: 1px 6px; border-radius: 4px; }
+.swe-tree li[data-passed="true"] span { background: color-mix(in srgb, var(--app-chart-orange) 22%, transparent); }
+.swe-tree li[data-here="true"] span { background: var(--app-accent); color: var(--app-on-accent); font-weight: 600; }
+.swe-tree em { margin-left: 6px; font-style: normal; font-size: 11px; color: var(--app-muted); }
+.swe-file { color: var(--app-muted); }
+.swe-walk { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.swe-walk li { padding: 3px 8px; border: 1px solid var(--app-chart-orange); border-radius: 5px; }
+.swe-walk li[data-bad="true"] { border-color: var(--app-error); color: var(--app-error); }
+.swe-walk li + li::before { content: '→ '; color: var(--app-muted); }
+
+.swe-path { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.swe-path li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border: 1px solid var(--app-line-strong); border-radius: 6px; background: var(--app-panel); }
+.swe-path li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.swe-path small { display: block; color: var(--app-muted); }
+.swe-path em { font-style: normal; font-size: 11.5px; color: var(--app-muted); }
+.swe-path li[data-off="true"] { border-style: dashed; }
+.swe-path li[data-off="true"] > span { opacity: .65; }
+.swe-path li[data-active="true"] { box-shadow: 0 0 0 2px var(--app-chart-orange); }
+.swe-path li[data-done="true"] { box-shadow: 0 0 0 2px var(--app-ok); }
+.swe-path li[data-done="true"] em { color: var(--app-ok); font-weight: 600; }
+
+.swe-copies { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 8px; }
+.swe-copies > div { padding: 8px 10px; border: 1px solid var(--app-line-strong); border-radius: 6px; background: var(--app-panel); align-self: stretch; overflow-wrap: anywhere; }
+.swe-copies h5 { margin: 0 0 4px; font-size: 12px; font-weight: 600; }
+.swe-copies > span { font-size: 11px; color: var(--app-muted); max-width: 84px; text-align: center; }
+.swe-copies i { font-style: normal; color: var(--app-muted); }
+.swe-copies code { color: var(--app-chart-blue); }
+@container ps-lesson (max-width: 520px) { .swe-copies { grid-template-columns: 1fr; } .swe-copies > span { max-width: none; } }
