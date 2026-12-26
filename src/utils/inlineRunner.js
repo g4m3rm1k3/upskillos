@@ -3,6 +3,9 @@ import { getPyodide } from './pyodideRuntime.js'
 import { executeScript } from '../engines/openmat/openmatEngine.js'
 import { createEnv, evalSchemeSource } from '../engines/scheme/schemeEngine.js'
 import { inspectValue } from './inspectValue.js'
+import { createExpress, createHttp, dispatch, supertest } from './miniExpress.js'
+import { jsonwebtoken, nodeCrypto } from './miniCrypto.js'
+import { createSqliteModule } from './miniSqlite.js'
 
 // console.log arguments print the way Node and browser consoles show them (undefined, NaN,
 // [ 1, 2, 3 ], Map(1) { 'a' => 1 }), not as JSON, which turned undefined into a blank line.
@@ -30,34 +33,13 @@ function transformESM(src) {
   return src
 }
 
-function makeInlineRequire() {
-  const expressApps = []
+// `sqlite` is the node:sqlite module, loaded beforehand when the code asks for it.
+function makeInlineRequire(sqlite) {
+  const listening = []
+  const express = createExpress(server => listening.push(server))
+  const http = createHttp(server => listening.push(server))
 
-  function createApp() {
-    const routes = []
-    const app = { _routes: routes, set() {}, engine() {}, use() { return app } }
-    ;['get', 'post', 'put', 'patch', 'delete', 'all'].forEach(m => {
-      app[m] = (path, ...handlers) => {
-        if (typeof path === 'function') return app
-        routes.push({ method: m.toUpperCase(), path, handlers })
-        return app
-      }
-    })
-    app.listen = (port, cb) => {
-      expressApps.push({ port, routes })
-      if (typeof cb === 'function') cb()
-      return { close() {}, address() { return { port } } }
-    }
-    return app
-  }
-
-  const express = () => createApp()
-  express.Router = createApp
-  express.json = () => (req, res, next) => next?.()
-  express.urlencoded = () => (req, res, next) => next?.()
-  express.static = () => (req, res, next) => next?.()
-
-  const noop = () => () => {}
+  const noop = () => (req, res, next) => next?.()
   const pathShim = {
     join: (...p) => p.join('/').replace(/\/+/g, '/'),
     resolve: (...p) => ('/' + p.join('/')).replace(/\/+/g, '/'),
@@ -65,25 +47,6 @@ function makeInlineRequire() {
     basename: (p, ext) => { const b = p.split('/').pop(); return ext ? b.replace(ext, '') : b },
     extname: p => (p.match(/\.[^.]+$/) || [''])[0],
     sep: '/',
-  }
-
-  // ── http shim ─────────────────────────────────────────────────────────────
-  // Enough for lesson examples: createServer registers handlers the same way
-  // express.listen does so runExpressOutput can display registered routes.
-  const httpShim = {
-    createServer(handler) {
-      const app = createApp()
-      // Wrap the raw (req,res) handler as a catch-all route so runExpressOutput
-      // picks it up and can show it was registered.
-      app._rawHandler = handler
-      app.listen = (port, cb) => {
-        expressApps.push({ port, routes: app._routes, rawHandler: handler })
-        if (typeof cb === 'function') cb()
-        return { close() {}, address() { return { port } } }
-      }
-      return app
-    },
-    STATUS_CODES: { 200: 'OK', 201: 'Created', 400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden', 404: 'Not Found', 500: 'Internal Server Error' },
   }
 
   // ── bcrypt shim ───────────────────────────────────────────────────────────
@@ -95,23 +58,6 @@ function makeInlineRequire() {
     compareSync: (pw, hash) => hash.endsWith(btoa(pw).slice(0, 22)),
     genSalt: async (rounds = 10) => `$2b$${rounds}$SIMULATEDSALT`,
     genSaltSync: (rounds = 10) => `$2b$${rounds}$SIMULATEDSALT`,
-  }
-
-  // ── jsonwebtoken shim ─────────────────────────────────────────────────────
-  const jwtShim = {
-    sign(payload, _secret, opts = {}) {
-      const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
-      const body   = btoa(JSON.stringify({ ...payload, iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + (opts.expiresIn || 3600) }))
-      return `${header}.${body}.SIMULATED_SIGNATURE`
-    },
-    verify(token, _secret) {
-      try { return JSON.parse(atob(token.split('.')[1])) }
-      catch { throw new Error('invalid token') }
-    },
-    decode(token) {
-      try { return JSON.parse(atob(token.split('.')[1])) }
-      catch { return null }
-    },
   }
 
   // ── pg shim ───────────────────────────────────────────────────────────────
@@ -138,69 +84,47 @@ function makeInlineRequire() {
     return { Pool }
   })()
 
-  // ── crypto shim ───────────────────────────────────────────────────────────
-  const cryptoShim = {
-    randomBytes: (n) => ({ toString: () => Array.from({ length: n }, () => Math.floor(Math.random() * 256).toString(16).padStart(2, '0')).join('') }),
-    createHash: (alg) => ({ update(d) { this._d = d; return this }, digest: () => btoa(this._d ?? alg).replace(/[^a-z0-9]/gi, '').slice(0, 64) }),
-    randomUUID: () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16) }),
-  }
-
-  // ── supertest shim ────────────────────────────────────────────────────────
-  const supertestShim = (app) => {
-    const make = (method) => (path) => ({
-      set() { return this }, send() { return this }, expect() { return this },
-      then(resolve) {
-        const route = app?._routes?.find(r => r.method === method && r.path === path)
-        const res = { status: 200, body: {}, text: '' }
-        const resMock = { json(d) { res.body = d; res.status = 200 }, send(d) { res.text = String(d) }, status(c) { res.status = c; return this } }
-        if (route) try { route.handlers[route.handlers.length - 1]({}, resMock) } catch {}
-        resolve(res)
-      }
-    })
-    return { get: make('GET'), post: make('POST'), put: make('PUT'), delete: make('DELETE'), patch: make('PATCH') }
-  }
-
   const MODS = {
     express, path: pathShim,
-    http: httpShim,
+    http,
     bcrypt: bcryptShim,
-    jsonwebtoken: jwtShim,
+    jsonwebtoken,
     pg: pgShim,
-    crypto: cryptoShim,
-    supertest: supertestShim,
+    crypto: nodeCrypto,
+    supertest,
+    util: { promisify: fn => (...args) => new Promise((resolve, reject) => fn(...args, (e, value) => (e ? reject(e) : resolve(value)))), inspect: inspectValue },
     'body-parser': { json: noop, urlencoded: noop, text: noop, raw: noop },
     cors: noop, morgan: noop, helmet: noop, compression: noop,
     dotenv: { config: () => ({}) },
     jest: { fn: () => { const f = (...a) => f._result; f.mockReturnValue = v => { f._result = v; return f }; f.mockResolvedValue = v => { f._result = Promise.resolve(v); return f }; return f } },
   }
 
-  function requireFn(mod) {
-    if (mod in MODS) return MODS[mod]
+  function requireFn(name) {
+    const mod = name.replace(/^node:/, '')
+    if (name === 'node:sqlite' && sqlite) return sqlite
+    if (Object.hasOwn(MODS, mod)) return MODS[mod]
     // Relative requires (./app, ./config, etc.) return an empty object stub
     // so destructuring patterns like const { pool } = require('./db') don't throw.
     if (mod.startsWith('./') || mod.startsWith('../')) return {}
-    throw new Error(`Module '${mod}' is not available in the browser sandbox.`)
+    throw new Error(`Module '${name}' is not available in the browser sandbox.`)
   }
-  requireFn._apps = expressApps
+  requireFn.listening = listening
   return requireFn
 }
 
-function runExpressOutput(apps) {
+// Code that starts a server can't be visited from outside the page, so its GET routes are called once
+// and shown with what they answer.
+async function showServers(servers) {
   const lines = []
-  for (const { port, routes } of apps) {
+  for (const { port, app } of servers) {
     lines.push(`── Server :${port} ${'─'.repeat(34)}`)
-    for (const { method, path, handlers } of routes) {
-      if (method !== 'GET') { lines.push(`${method.padEnd(7)} ${path}  [registered]`); continue }
-      const resp = []
-      const res = {
-        json: d => resp.push(JSON.stringify(d)),
-        send: d => resp.push(String(d)),
-        status() { return this },
-      }
-      try { handlers[handlers.length - 1]({}, res) } catch (e) { resp.push(`Error: ${e.message}`) }
-      lines.push(`GET     ${path.padEnd(28)} → ${resp.join(' ')}`)
+    const routes = (app.router?.stack ?? []).filter(layer => layer.isRoute)
+    for (const { method, path } of routes) {
+      if (method !== 'GET' || typeof path !== 'string' || /[:*{]/.test(path)) { lines.push(`${(method ?? 'ALL').padEnd(7)} ${path}  [registered]`); continue }
+      const answer = await dispatch(app, { url: path }).then(res => res.text, e => `Error: ${e.message}`)
+      lines.push(`GET     ${path.padEnd(28)} → ${answer}`)
     }
-    lines.push(`${'─'.repeat(46)}`)
+    lines.push('─'.repeat(46))
   }
   return lines
 }
@@ -244,7 +168,8 @@ export async function runJSInline(code) {
     groupEnd: () => {},
     time: () => {}, timeEnd: () => {},
   }
-  const req = makeInlineRequire()
+  const sqlite = /['"]node:sqlite['"]/.test(src) ? createSqliteModule(await getSqlJs()) : null
+  const req = makeInlineRequire(sqlite)
   const mod = { exports: {} }
   // Code that calls an async function without awaiting it (`main()`), or uses timers, logs after
   // the top level returns. Timers are counted, and the run waits for them (and for promises in
@@ -276,7 +201,8 @@ export async function runJSInline(code) {
   do { await new Promise(res => setTimeout(res, timers.size ? 10 : 0)) }
   while (timers.size && Date.now() - started < ASYNC_WAIT_MS)
   for (const id of timers) { clearTimeout(id); clearInterval(id) }
-  if (req._apps.length) lines.push(...runExpressOutput(req._apps))
+  if (req.listening.length) lines.push(...await showServers(req.listening))
+  sqlite?.closeAll()
   return { output: lines.join('\n') || '(no output)', error: null }
 }
 
