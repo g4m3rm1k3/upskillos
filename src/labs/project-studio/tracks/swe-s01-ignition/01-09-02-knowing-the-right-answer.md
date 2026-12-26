@@ -23,7 +23,7 @@ pass check_filter.py
 
 ## A check that can't fail
 
-Make the opening experiment yourself. In `filter.py`'s `matches`, change the first line of the expression from `all(term in line for term in all_terms)` to
+**Break it.** Make the opening experiment yourself. In `filter.py`'s `matches`, change the first line of the expression from `all(term in line for term in all_terms)` to
 
 ```
         any(term in line for term in all_terms)
@@ -42,16 +42,88 @@ Save, then run the check by itself, and then all of them:
 4096 cases, 424 differences
 ```
 
-Yet `run_checks.py` says `pass check_filter.py` and `8 of 8 passed`. The script reports the problem in words and exits with status 0, and `run_checks.py` reads only the status (01-06-06). A person who reads the output would see the problem. Nothing else can. `check_pack.py` and `check_bases.py` are the same. A check is only automatic evidence if its *status* says whether it passed. Tests fix this by design, since `pytest` exits with 1 when any `assert` fails. Put `filter.py` back (`git restore filter.py`).
+Yet `run_checks.py` says `pass check_filter.py` and `8 of 8 passed`. The script reports the problem in words and exits with status 0, and `run_checks.py` reads only the status (01-06-06). A person who reads the output would see the problem. Nothing else can.
+
+```predict
+question: You commit with filter.py still broken. The pre-commit hook (01-08-04) runs run_checks.py. What happens?
+choice: The commit is refused: 424 differences were found
+choice: The commit is made
+answer: The commit is made
+explain: Each link of the chain passes on one number. check_filter.py ended with 0, so run_checks.py counted a pass and ended with 0, so the hook ended with 0, so Git went ahead. The 424 was on the screen the whole time.
+```
+ `check_pack.py` and `check_bases.py` are the same. A check is only automatic evidence if its *status* says whether it passed. Tests fix this by design, since `pytest` exits with 1 when any `assert` fails. Put `filter.py` back (`git restore filter.py`).
 
 ```check
 contains kit/filter.py "all(term in line for term in all_terms)" -- Put matches back (git restore filter.py).
 run "cd kit; .venv/Scripts/python check_filter.py" stdout="4096 cases, 0 differences" -- With matches restored, check_filter.py finds no differences.
 ```
 
+## The plain version {#the-plain-version}
+
+`check_filter.py` already knows where its expected values come from: `matches_loops`, the version of `matches` that 01-02-01 wrote with loops and early returns. It's slower and longer than the one-expression `matches`, and that's the point. It's written in a different way, plainly enough to check by reading, so it's unlikely to share the same mistake. An **oracle** is any way of knowing the right answer that doesn't come from the code under test. Here it's a second, simpler implementation. Start the test file with it:
+
+```python file=kit/tests/test_filter.py
+# matches as 01-02-01 first wrote it: loops and early returns, slow but plain.
+# It's the oracle: these tests trust it to give the right answer.
+def matches_loops(line, all_terms, any_terms, none_terms):
+    for term in all_terms:
+        if term not in line:
+            return False
+    for term in none_terms:
+        if term in line:
+            return False
+    if any_terms:
+        for term in any_terms:
+            if term in line:
+                return True
+        return False
+    return True
+```
+
+Everything will rest on this function, so check it the way nothing else in this lesson can be checked: by reading. Say each loop aloud. "If any wanted term is missing, no. If any forbidden term is there, no. If there's a list to choose from, one of it must be there. Otherwise yes." That's the rule from 01-02-01, word for word. Then try it on a line you can answer yourself:
+
+```
+.venv/bin/python -c "import sys; sys.path.append('tests'); from test_filter import matches_loops as m; print(m('a b', ['a'], ['b', 'c'], []), m('a b', ['a'], [], ['b']))"
+```
+
+It prints `True False`: `a` is there and one of `b` and `c` is; then `a` is there, and so is the forbidden `b`.
+
+```check
+run "cd kit; .venv/Scripts/python -c \"import sys; sys.path.append('tests'); from test_filter import matches_loops as m; print(m('a b', ['a'], ['b', 'c'], []), m('a b', ['a'], [], ['b']))\"" stdout="True False" -- tests/test_filter.py should define matches_loops, the plain version.
+```
+
+## How many questions are there? {#how-many-questions}
+
+With an oracle, a computer can ask the questions. Which ones? `matches` cares about one thing only for each term: is it in the line or not? So the words themselves don't matter, and three short terms, `a`, `b` and `c`, can stand for all of them. Now count. A group of terms is a *choice* from the three, and each term is either in or out: 2 × 2 × 2 = 8 choices, from none of them to all of them. A query has three groups, `all`, `any` and `none`, each chosen freely:
+
+```trace python Counting the questions
+def choices(terms):
+    if not terms:
+        return [[]]
+    rest = choices(terms[1:])
+    return rest + [[terms[0]] + choice for choice in rest]
+
+groups = choices(["a", "b", "c"])
+print(groups)
+queries = len(groups) ** 3
+print(len(groups), "groups,", queries, "queries for one line,", queries * len(groups), "in all")
+> Each term doubles the list. Which line of `choices` does the doubling?
+> Add `"d"`. By how much does the last number grow, and why so much?
+```
+
+8 × 8 × 8 = 512 queries for one line. The lines are choices from the same three terms, so there are 8 of those: 4096 questions, and *every* question that can be asked with three terms is among them.
+
+**Why are three enough?** One term can't tell `all` from `any`: with a single term they mean the same. Two can. The third lets a term be in none of the lists while the others disagree. A mistake in a rule about "every" or "some" nearly always shows itself with two or three things. It's rare for one to need seven.
+
+```predict
+question: With four terms instead of three, how many questions would there be in all?
+answer: 65536
+explain: 16 groups, so 16 × 16 × 16 queries for each of 16 lines, which is 16 to the power 4. One more term makes sixteen times the work. Trying everything is only possible while things are small, and so the art is to find the smallest size at which the mistakes already show.
+```
+
 ## An oracle
 
-`check_filter.py` already knows where its expected values come from: `matches_loops`, the version of `matches` that 01-02-01 wrote with loops and early returns. It's slower and longer than the one-expression `matches`, and that's the point. It's written in a different way, plainly enough to check by reading, so it's unlikely to share the same mistake. An **oracle** is any way of knowing the right answer that doesn't come from the code under test. Here it's a second, simpler implementation. Move it into a test:
+Now put the two together. The oracle answers all 4096, and `matches` has to agree:
 
 ```python file=kit/tests/test_filter.py
 import itertools
@@ -131,9 +203,119 @@ run "cd kit; .venv/Scripts/python -m pytest -q tests/test_filter.py" stdout="8 p
 contains kit/filter.py "all(term in line for term in all_terms)" -- Put matches back after the experiment (git restore filter.py).
 ```
 
+## When two agree and both are wrong {#when-both-are-wrong}
+
+An oracle compares two programs. If they give the same answer, either both are right or both are wrong *in the same way*. How likely is the second? Here are two ways of finding leap years. They don't share a line of code:
+
+```trace python Two programs, one misunderstanding
+def leap_fast(year):
+    return year % 4 == 0
+
+def leap_by_digits(year):
+    return int(str(year)[-2:]) % 4 == 0
+
+def leap_by_the_rule(year):
+    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+
+years = range(1896, 1912)
+print("they disagree in:", [y for y in years if leap_fast(y) != leap_by_digits(y)])
+print("both are wrong in:", [y for y in years if leap_fast(y) != leap_by_the_rule(y)])
+> Both were written by somebody who believes "every fourth year". Would testing more years make them disagree?
+> Is 2000 a leap year by the rule? What do the other two say about it?
+```
+
+The code is independent. The **belief** isn't. That's the thing to ask about an oracle: not "is it written differently?" but "where did its writer learn what's right?" If the answer is "from the same place, or the same person", then you need at least a few expected values from the source itself, worked out by hand. Here one line of the calendar's rule is enough: 1900 was not a leap year.
+
+```predict
+question: You ask an assistant for a function, and then ask the same assistant for tests of it. All of them pass. What is the main reason to be careful?
+choice: The tests may run too few cases
+choice: Code and tests come from the same understanding, so a misunderstanding would be in both
+answer: Code and tests come from the same understanding, so a misunderstanding would be in both
+explain: It's the leap years again. The tests show that the function does what the assistant took you to mean. Whether that's what you meant can only be checked against you: read the expected values, and add one or two you worked out yourself.
+```
+
+## Why bugs live at edges {#why-bugs-live-at-edges}
+
+People say "test the edges". Why there? Take the rule "256 and above doesn't fit in a byte", and two ways to get it slightly wrong. A test can only tell two programs apart where they answer differently (01-09-01), so look for exactly those places:
+
+```trace python Where a slip shows
+def right(value):
+    return value >= 256
+def slip_one(value):
+    return value > 256
+def slip_two(value):
+    return value >= 255
+
+for wrong in (slip_one, slip_two):
+    tells = [v for v in range(245, 265) if wrong(v) != right(v)]
+    print(wrong.__name__, "answers differently for", tells)
+> Widen the range to 0 to 400. Do more values tell them apart?
+> Write a slip that 0 would catch. Would anybody make it?
+```
+
+Out of all the numbers there are, *one* gives each slip away. That isn't bad luck. Changing `>=` to `>` moves the edge by one, and moving an edge by one changes the answer for one value: the one on it. Everywhere else, both programs are far from the edge and agree.
+
+So the rule needs no memorising. For every edge, test **the value on it and the value just before it**. The first catches an edge that has moved up, and the second one that has moved down.
+
+```predict
+question: You test the first slip with 100 values picked at random from the 65,536 that fit in two bytes. How likely are you to find it?
+choice: Nearly certain: 100 tests is a lot
+choice: About one time in 7
+choice: About one time in 655
+answer: About one time in 655
+explain: Only one value in 65,536 shows it, and you drew 100: 100 / 65,536 is about 1 / 655. One value picked by thinking about the edge finds it every time. Random tests are good at finding mistakes that show on many inputs, and poor at finding edges.
+```
+
 ## Boundaries and edge cases
 
-Bugs cluster where behaviour changes: at the **boundary** between "fits" and "doesn't fit", between one digit and two, between empty and not empty. 01-03-03's planted bug was a `>` that should have been `>=`, right at a boundary. `pack.to_bytes(value, size, order)` (01-03-03's task) has two boundaries per size: the smallest value that fits (−128 in one byte) and the largest (255). So test the values on both sides of each:
+Bugs cluster where behaviour changes: at the **boundary** between "fits" and "doesn't fit", between one digit and two, between empty and not empty. 01-03-03's planted bug was a `>` that should have been `>=`, right at a boundary. `pack.to_bytes(value, size, order)` (01-03-03's task) has two boundaries per size: the smallest value that fits (−128 in one byte) and the largest (255). So test the values on both sides of each. First by hand:
+
+```python file=kit/tests/test_pack.py
+import pytest
+
+from pack import to_bytes
+
+# The edges of one byte: the smallest and largest values that fit, signed
+# and unsigned, and the first value past each end, which doesn't.
+FITS = [
+    (-128, b"\x80"),
+    (-1, b"\xff"),
+    (0, b"\x00"),
+    (127, b"\x7f"),
+    (128, b"\x80"),
+    (255, b"\xff"),
+]
+DOES_NOT_FIT = [-129, 256]
+
+
+@pytest.mark.parametrize(("value", "expected"), FITS)
+def test_one_byte(value, expected):
+    assert to_bytes(value, 1, "little") == expected
+
+
+@pytest.mark.parametrize("value", DOES_NOT_FIT)
+def test_one_byte_does_not_fit(value):
+    with pytest.raises(ValueError, match="does not fit"):
+        to_bytes(value, 1, "little")
+```
+
+**`pytest.raises(ValueError, match="does not fit")`** is a test that an error *is* raised: the `with` block must raise `ValueError` with a message containing the text, or the test fails. An error the program should raise is behaviour too, and an edge case often has one.
+
+```predict
+question: Why does the list have both 127 and 128, when both of them fit?
+choice: To have more tests
+choice: 127 is the largest signed value in a byte, so it's an edge of a rule somebody might confuse with this one
+answer: 127 is the largest signed value in a byte, so it's an edge of a rule somebody might confuse with this one
+explain: A version that allowed only signed values would refuse 128, and one that allowed only unsigned ones would refuse -1. Each row is there for a wrong program that somebody could easily write (01-09-01).
+```
+
+```check
+run "cd kit; .venv/Scripts/python -m pytest -q tests/test_pack.py" stdout="8 passed" -- tests/test_pack.py should test the six values that fit and the two that don't.
+```
+
+## A sweep over everything {#a-sweep}
+
+Hand-picked values test the edges you thought of. When the whole range is small, try all of it as well, with an oracle to say what's right. Here that's Python's own `int.to_bytes`:
 
 ```python file=kit/tests/test_pack.py
 import pytest
@@ -182,7 +364,7 @@ def test_agrees_with_int_to_bytes(size, order):
         assert got == expected, value
 ```
 
-Three new things here. **`pytest.raises(ValueError, match="does not fit")`** is a test that an error *is* raised: the `with` block must raise `ValueError` with a message containing the text, or the test fails. An error the program should raise is behaviour too, and an edge case often has one. Two `parametrize` lines on one test make every combination: 2 sizes × 2 orders, 4 tests. And the last test checks every value in the range, both boundaries and everything between, against `int.to_bytes` as the oracle, which is how `check_pack.py` did it. The six hand-picked cases say *which* edges matter. The sweep catches the edges you didn't think of.
+Two `parametrize` lines on one test make every combination: 2 sizes × 2 orders, 4 tests. The new test checks every value in the range, both boundaries and everything between, against `int.to_bytes` as the oracle, which is how `check_pack.py` did it. The six hand-picked cases say *which* edges matter. The sweep catches the edges you didn't think of.
 
 Save and run `.venv/bin/python -m pytest -q tests/test_pack.py`: `12 passed`. Then judge it: in `pack.py`, change `value >= 1 << bits` to `value > 1 << bits` (the boundary bug), and run again:
 
@@ -225,6 +407,14 @@ def test_json_flag_anywhere(args):
 ```
 
 It runs the program as a user would, through its command line, not by calling a function, because that's where the bug was. The first `assert`'s message is the program's error output, so a failure shows the traceback. Save it and run `.venv/bin/python -m pytest -q tests/test_cli.py`: `2 passed`.
+
+```predict
+question: You write a regression test after the bug is fixed. It passes. What don't you know yet?
+choice: Whether the bug is really fixed
+choice: Whether the test would have noticed the bug
+answer: Whether the test would have noticed the bug
+explain: It may be testing something next to the bug: the wrong argument order, or a file where it doesn't show. A test that has only ever passed hasn't shown that it can fail. The old code is the one thing you can be sure is broken, so try it there.
+```
 
 A regression test must fail on the code that had the bug, or it's just a test that passes. Check that this one does. `git restore` can take a file from any commit (`--source`), so bring back Sam's broken `kitargs.py` from 01-08-04:
 
@@ -326,6 +516,8 @@ run "cd kit; .venv/Scripts/python run_checks.py" stdout="4 of 4 passed" -- run_c
 
 - A check must **fail by its exit status**, not only in its printed words, or nothing automatic can tell.
 - An **oracle** is a source of right answers that doesn't come from the code under test: the specification by hand, a simpler implementation, a trusted one, an inverse, or a property. It's only as good as its independence.
+- Two programs that share a misunderstanding agree and are both wrong. Ask where the oracle's writer learned what's right.
+- An edge moved by one changes the answer for one value, the one on the edge. That's why it must be tested on purpose.
 - Bugs cluster at **boundaries**: test both sides of every edge (smallest, largest, one past each, zero, empty, one), and that errors are raised where they should be (`pytest.raises(…, match=…)`).
 - A bug report becomes a **reproduction**, then a **regression test** that runs the program the way the user did, and must fail on the old code (`git restore --source OLD FILE` lets you check).
 

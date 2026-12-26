@@ -40,15 +40,269 @@ Uncaught TypeError: Cannot read properties of null (reading 'getContext')
 
 Read the evidence. `game.js` runs from top to bottom as it loads. It makes a `Game`, then looks for the canvas (`document.getElementById("board")`), which this page doesn't have, and stops there. On `index.html` it would carry on, start the timer and listen for keys. Loading `game.js` *is* starting a game. Its rules (`canMove`, `isRowFull`, `dropped`) are mixed into the same file as its screen, its keyboard and its clock, and they can't be loaded without them.
 
+```predict
+question: Which of these can a test call and judge without a page, a player or a clock?
+choice: draw(), which paints the board on the canvas
+choice: isRowFull(board, row), which returns true or false
+choice: The timer that moves the piece down
+answer: isRowFull(board, row), which returns true or false
+explain: Everything it needs comes in through its arguments, and everything it does goes out through its return value. The other two reach for things outside themselves: a canvas, a clock. A test would have to supply those things and then inspect them.
+```
+
 The fix is a **boundary**: a line between code that only computes (given a board and a piece, it returns answers) and code that deals with the outside world (the canvas, the keys, the timer). The computing side is easy to test, because a test can call it, give it inputs and look at the result. The other side is thin, and tested by playing, or by tests that drive a real page. The rest of this lesson builds that boundary.
 
 ```check
 file blockfall/tests.html -- Create tests.html.
 ```
 
+## The rules about the board {#rules-about-the-board}
+
+Everything in `game.js` above `class Game` is pure. Its constants, the board and the piece functions, and `invariantProblems` work only on what they're given. Move them, unchanged, into a new file `rules.js`. You're copying from your own `game.js`, so do it in four parts and read each part as you go, with one question: *does this need anything that isn't an argument?* First the board, under a comment saying what belongs in the file:
+
+```js file=blockfall/rules.js
+// Blockfall's rules: the board, the pieces and what may happen to them.
+// Nothing here draws, listens for keys or keeps time, so a test page can
+// load this file and try the rules without a game starting.
+
+// The board: 20 rows of 10 squares. Each row is one number: bit c is
+// column c, 1 for a filled square and 0 for an empty one.
+const ROWS = 20;
+const COLS = 10;
+const SIZE = 30; // pixels per square
+
+// A new board: 20 rows, with some filled squares at the bottom.
+// Column 0 is the rightmost bit.
+function newBoard() {
+  const board = new Array(ROWS).fill(0);
+  board[19] = 0b1111001111;
+  board[18] = 0b1100000001;
+  return board;
+}
+
+// A row with every square filled: ten 1 bits. 1 << COLS is a 1 followed by
+// ten 0s, and subtracting 1 turns it into ten 1s, as 1000 - 1 is 999.
+const FULL = (1 << COLS) - 1;
+
+// Is every square in the row filled? One comparison, not ten.
+function isRowFull(board, row) {
+  return board[row] === FULL;
+}
+```
+
+**Find the fault.** The comment at the top says that nothing here draws. One line in this part is about drawing.
+
+```predict
+question: Which line doesn't belong, by the file's own rule?
+choice: const COLS = 10
+choice: const SIZE = 30, the pixels per square
+choice: const FULL = (1 << COLS) - 1
+answer: const SIZE = 30, the pixels per square
+explain: No rule of the game asks how many pixels a square has. It came along because the constants stood together. Leave it for now, all the same. This move promises to change nothing, and it's easy to check only while it does one thing. Moving SIZE is another change, for another commit.
+```
+
+```check
+contains blockfall/rules.js "function isRowFull(board, row)" -- rules.js should begin with the constants and the board functions from game.js.
+```
+
+## Counting bits, and the piece {#bits-and-the-piece}
+
+Next the two questions about bits, and the piece itself:
+
+```js file=blockfall/rules.js
+// Blockfall's rules: the board, the pieces and what may happen to them.
+// Nothing here draws, listens for keys or keeps time, so a test page can
+// load this file and try the rules without a game starting.
+
+// The board: 20 rows of 10 squares. Each row is one number: bit c is
+// column c, 1 for a filled square and 0 for an empty one.
+const ROWS = 20;
+const COLS = 10;
+const SIZE = 30; // pixels per square
+
+// A new board: 20 rows, with some filled squares at the bottom.
+// Column 0 is the rightmost bit.
+function newBoard() {
+  const board = new Array(ROWS).fill(0);
+  board[19] = 0b1111001111;
+  board[18] = 0b1100000001;
+  return board;
+}
+
+// A row with every square filled: ten 1 bits. 1 << COLS is a 1 followed by
+// ten 0s, and subtracting 1 turns it into ten 1s, as 1000 - 1 is 999.
+const FULL = (1 << COLS) - 1;
+
+// Is every square in the row filled? One comparison, not ten.
+function isRowFull(board, row) {
+  return board[row] === FULL;
+}
+
+// How many 1 bits n has: add the lowest bit, then shift n right so the
+// next bit becomes the lowest, until no 1 bits are left.
+function countBits(n) {
+  let count = 0;
+  while (n !== 0) {
+    count += n & 1;
+    n = n >> 1;
+  }
+  return count;
+}
+
+// The parity of n: 1 if it has an odd number of 1 bits, 0 if even.
+function parity(n) {
+  return countBits(n) % 2;
+}
+
+// A new piece at the top of the board: the squares it covers. This one is a T.
+// The piece and its squares are frozen: values that nobody can change.
+function newPiece() {
+  return Object.freeze([
+    Object.freeze({ row: 0, col: 3 }),
+    Object.freeze({ row: 0, col: 4 }),
+    Object.freeze({ row: 0, col: 5 }),
+    Object.freeze({ row: 1, col: 4 }),
+  ]);
+}
+
+// Copy a piece into a board: set the bit of each square it covers.
+function lock(board, cells) {
+  for (const cell of cells) {
+    board[cell.row] = board[cell.row] | (1 << cell.col);
+  }
+}
+```
+
+`lock` is the odd one here. It returns nothing and changes the board it's given, so it isn't pure like the rest. It still touches nothing *outside* its arguments, so a test can judge it: hand it a board, call it, and look at the board.
+
+```check
+contains blockfall/rules.js "function lock(board, cells)" -- rules.js should have countBits, parity, newPiece and lock.
+```
+
+## The rules about the piece {#rules-about-the-piece}
+
+Now what a piece may do, and how far it would fall:
+
+```js file=blockfall/rules.js
+// Blockfall's rules: the board, the pieces and what may happen to them.
+// Nothing here draws, listens for keys or keeps time, so a test page can
+// load this file and try the rules without a game starting.
+
+// The board: 20 rows of 10 squares. Each row is one number: bit c is
+// column c, 1 for a filled square and 0 for an empty one.
+const ROWS = 20;
+const COLS = 10;
+const SIZE = 30; // pixels per square
+
+// A new board: 20 rows, with some filled squares at the bottom.
+// Column 0 is the rightmost bit.
+function newBoard() {
+  const board = new Array(ROWS).fill(0);
+  board[19] = 0b1111001111;
+  board[18] = 0b1100000001;
+  return board;
+}
+
+// A row with every square filled: ten 1 bits. 1 << COLS is a 1 followed by
+// ten 0s, and subtracting 1 turns it into ten 1s, as 1000 - 1 is 999.
+const FULL = (1 << COLS) - 1;
+
+// Is every square in the row filled? One comparison, not ten.
+function isRowFull(board, row) {
+  return board[row] === FULL;
+}
+
+// How many 1 bits n has: add the lowest bit, then shift n right so the
+// next bit becomes the lowest, until no 1 bits are left.
+function countBits(n) {
+  let count = 0;
+  while (n !== 0) {
+    count += n & 1;
+    n = n >> 1;
+  }
+  return count;
+}
+
+// The parity of n: 1 if it has an odd number of 1 bits, 0 if even.
+function parity(n) {
+  return countBits(n) % 2;
+}
+
+// A new piece at the top of the board: the squares it covers. This one is a T.
+// The piece and its squares are frozen: values that nobody can change.
+function newPiece() {
+  return Object.freeze([
+    Object.freeze({ row: 0, col: 3 }),
+    Object.freeze({ row: 0, col: 4 }),
+    Object.freeze({ row: 0, col: 5 }),
+    Object.freeze({ row: 1, col: 4 }),
+  ]);
+}
+
+// Copy a piece into a board: set the bit of each square it covers.
+function lock(board, cells) {
+  for (const cell of cells) {
+    board[cell.row] = board[cell.row] | (1 << cell.col);
+  }
+}
+
+// Is the square at (row, col) on the board and empty?
+function isFree(board, row, col) {
+  return row >= 0 && row < ROWS && col >= 0 && col < COLS && (board[row] & (1 << col)) === 0;
+}
+
+// The piece's squares after a move of dRow rows down and dCol columns right.
+// A pure function: it builds new squares and leaves the ones it's given alone,
+// so asking "where would it go?" never moves anything. The new squares are
+// frozen, like newPiece's.
+function moved(cells, dRow, dCol) {
+  return Object.freeze(cells.map((cell) => Object.freeze({ row: cell.row + dRow, col: cell.col + dCol })));
+}
+
+// A piece is blocked when some one of its moved squares isn't free.
+function isBlocked(board, cells, dRow, dCol) {
+  return moved(cells, dRow, dCol).some((cell) => !isFree(board, cell.row, cell.col));
+}
+
+// Not blocked means every moved square is free.
+function canMove(board, cells, dRow, dCol) {
+  return !isBlocked(board, cells, dRow, dCol);
+}
+
+// A piece has landed when some square right below one of its squares isn't free.
+function isLanded(board, cells) {
+  return cells.some((cell) => !isFree(board, cell.row + 1, cell.col));
+}
+
+// Where a piece would come to rest if it fell straight down: keep moving it
+// down a row while it can. Pure: the piece it's given doesn't move.
+function dropped(board, cells) {
+  let result = cells;
+  while (canMove(board, result, 1, 0)) {
+    result = moved(result, 1, 0);
+  }
+  return result;
+}
+
+// How many rows a piece could fall from where it is: the furthest move
+// straight down that still fits. Just a number, for drawing the ghost.
+function fallDistance(board, cells) {
+  let rows = 0;
+  while (canMove(board, cells, rows + 1, 0)) {
+    rows = rows + 1;
+  }
+  return rows;
+}
+```
+
+Follow `canMove` down: it asks `isBlocked`, which asks `moved` for the new squares and `isFree` about each. Not one of them has changed anything when the answer comes back. That's what lets a test ask "could the piece go there?" a thousand times without a thousand games.
+
+```check
+contains blockfall/rules.js "function fallDistance(board, cells)" -- rules.js should have the piece functions up to fallDistance.
+```
+
 ## The rules, in a file of their own
 
-Everything in `game.js` above `class Game` is pure. Its constants, the board and the piece functions, and `invariantProblems` take values and return values, and touch nothing else. Move them, unchanged, into a new file `rules.js`, with a comment saying what belongs there:
+Last, the invariants from 01-04-03, the list of things that must always be true:
 
 ```js file=blockfall/rules.js
 // Blockfall's rules: the board, the pieces and what may happen to them.
@@ -423,16 +677,95 @@ Classic scripts share one global scope, in the order the page loads them (01-02-
 </html>
 ```
 
-Save it and reload `index.html`. The game is exactly as it was: Up drops the T, Space locks it, and rows 18 and 19 hold 825 and 991, as in 01-04-02. Moving code without changing what it does is a **refactoring**. This one was checked by playing, and by the check below, which presses the keys on the real page. That check is the kind of test the next section names: end to end.
+Save it and reload `index.html`. The game is exactly as it was: Up drops the T, Space locks it, and rows 18 and 19 hold 825 and 991, as in 01-04-02. Moving code without changing what it does is a **refactoring**.
+
+```predict
+question: What would happen with the two script lines the other way round, game.js before rules.js?
+choice: Nothing different: both are loaded in the end
+choice: game.js would stop with a ReferenceError
+answer: game.js would stop with a ReferenceError
+explain: A classic script runs as soon as it's loaded. game.js makes a Game straight away, and that calls newBoard, which wouldn't exist yet. If game.js only defined functions, the order wouldn't matter: a name is looked up when the call runs, not when the function is written (01-05-01).
+```
+
+This one was checked by playing, and by the check below, which presses the keys on the real page. That check is the kind of test the next section names: end to end.
 
 ```check
 matches blockfall/index.html "rules\.js[\s\S]*game\.js" -- index.html should load rules.js before game.js.
 page blockfall/index.html "(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' })); document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' })); return [game.board()[18], game.board()[19], game.pieceCount()]; })()" [825,991,1] errors=none -- The game should play as before: Up then Space locks the T, giving rows 825 and 991.
 ```
 
+## Recording tests, and comparing {#recording-and-comparing}
+
+`pytest` found tests, ran each one, caught failures and counted them. Blockfall runs in a browser with no Node and no install, so write the smallest runner that does those four things. It's the loop with a net from 01-09-01, in JavaScript. Begin with how a test is written down, and how two values are compared. Replace `tests.html`:
+
+```html file=blockfall/tests.html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blockfall tests</title>
+  <style>
+    body { background: #222; color: #eee; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <h1>Blockfall tests</h1>
+  <pre id="results"></pre>
+  <script>
+    // A tiny test runner. test() records a test, to be run later.
+    const TESTS = [];
+
+    function test(name, fn) {
+      TESTS.push({ name: name, fn: fn });
+    }
+
+    // Compare as JSON text, so that arrays and objects compare by contents.
+    function assertEqual(actual, expected) {
+      const got = JSON.stringify(actual);
+      const want = JSON.stringify(expected);
+      if (got !== want) {
+        throw new Error("expected " + want + ", got " + got);
+      }
+    }
+  </script>
+  <script src="rules.js"></script>
+</body>
+</html>
+```
+
+`test(name, fn)` only *records* a test, the way `pytest` collects them first. It's given a function, not a result, so that the runner can decide when to call it and catch what it throws.
+
+**Why compare as JSON text?** Because `===` on two arrays asks whether they're the *same array*, not whether they hold the same things (01-04-01). A rule that returns a new board would never equal the board you expected:
+
+```trace javascript Same contents, or the same thing?
+const expected = [0, 0, 5];
+const actual = [0, 0, 5];
+
+console.log("===   ", actual === expected);
+console.log("as text", JSON.stringify(actual) === JSON.stringify(expected));
+
+const a = { row: 1, col: 2 };
+const b = { col: 2, row: 1 };
+console.log("same squares?", JSON.stringify(a) === JSON.stringify(b));
+> The last line says false for two equal squares. Look at the two texts. Why does it matter little here?
+> What text does `JSON.stringify(NaN)` give? What else gives that text?
+```
+
+```predict
+question: A rule has a bug and returns NaN. A test says assertEqual(rule(), null). Does the test fail?
+choice: Yes: NaN isn't null
+choice: No: both turn into the text null
+answer: No: both turn into the text null
+explain: JSON has no way of writing NaN, so it writes null. Every shortcut in a test tool is a place where a mistake can hide. This one is good enough for boards and squares, which are whole numbers in arrays. It's worth knowing where it stops being good enough.
+```
+
+```check
+page blockfall/tests.html "(() => { assertEqual([1, 2], [1, 2]); try { assertEqual([1], [2]); } catch (error) { return error.message; } })()" "expected [2], got [1]" -- assertEqual should accept equal arrays, and say what it expected when they differ.
+```
+
 ## A test runner of your own
 
-`pytest` found tests, ran each one, caught failures and counted them. Blockfall runs in a browser with no Node and no install, so write the smallest runner that does those four things. It's about 30 lines, and writing it shows what a test runner is. Replace `tests.html`:
+Now the loop that runs them, and a last script that shows the result:
 
 ```html file=blockfall/tests.html
 <!doctype html>
@@ -492,7 +825,7 @@ page blockfall/index.html "(() => { document.dispatchEvent(new KeyboardEvent('ke
 </html>
 ```
 
-Three scripts, in order. The first is the runner. `test(name, fn)` only *records* a test, the way `pytest` collects them first. `assertEqual` compares as JSON text, so that two arrays with the same contents count as equal (`===` would compare identity, 01-04-01), and throws an `Error` saying what was expected if they differ. `runTests` runs every recorded test inside `try`/`catch`, so one failure can't stop the rest. Then come `rules.js` and `tests.js`, which hold the tests. The last script runs them, shows a report on the page, and keeps the results in `window.testResults`, where the checks (and you, in the console) can read them.
+Three scripts, in order. The first is the runner. `runTests` runs every recorded test inside `try`/`catch`, so one failure can't stop the rest. Then come `rules.js` and `tests.js`, which hold the tests. The last script runs them, shows a report on the page, and keeps the results in `window.testResults`, where the checks (and you, in the console) can read them.
 
 `tests.js` doesn't exist yet, so the page reports `0 passed, 0 failed`. A runner with no tests reports success, which is one more reason to look at the counts.
 
@@ -536,9 +869,9 @@ Each test builds a small input (`newBoard()`, with one row changed), calls one r
 page blockfall/tests.html "[testResults.passed, testResults.failed]" [3,0] errors=none -- tests.html should run the three tests in tests.js, all passing.
 ```
 
-## Red: a test for code that doesn't exist
+## What should it do? {#what-should-it-do}
 
-Now the new feature. When a row fills up, it should disappear, and the rows above it should move down. Before writing any of it, write down what it must do, as tests. Add these to the end of `tests.js`:
+Now the new feature. When a row fills up, it should disappear, and the rows above it should move down. Before writing any of it, write down what it must do, as tests. That means deciding things you could otherwise have left vague. What goes in? A board. What comes out? The new board, and also how many rows went, because a score will want that. So the function will be `clearFullRows(board)`, and it returns both. Start with the three plainest cases, at the end of `tests.js`:
 
 ```js edit=blockfall/tests.js mode=append
 // Clearing full rows. These were written before clearFullRows existed.
@@ -553,18 +886,41 @@ test("a full bottom row goes, and an empty row comes in at the top", () => {
   assertEqual(clearFullRows(board), { board: expected, cleared: 1 });
 });
 
-test("two full rows go, and the row between them moves down", () => {
-  const board = newBoard();
-  board[17] = FULL;
-  board[19] = FULL;
-  const expected = [0, 0].concat(board.slice(0, 17), [board[18]]);
-  assertEqual(clearFullRows(board), { board: expected, cleared: 2 });
-});
-
 test("a full top row goes too", () => {
   const board = newBoard();
   board[0] = FULL;
   assertEqual(clearFullRows(board), { board: newBoard(), cleared: 1 });
+});
+```
+
+`[0].concat(board.slice(0, 19))` is the definition written out: an empty row, then rows 0 to 18, which is what's left above the cleared row 19, moved down. It doesn't come from running anything, because there's nothing to run. The full row at the very top is there because nothing is above it, and an edge like that is easy to get wrong.
+
+```predict
+question: You reload tests.html now, with clearFullRows not written. What do you expect?
+choice: The page stops with an error and shows nothing
+choice: 3 passed, 3 failed
+choice: 6 passed
+answer: 3 passed, 3 failed
+explain: Calling a name that doesn't exist throws a ReferenceError inside the test, and runTests catches it like any other failure. The three old tests aren't touched by it.
+```
+
+```check
+page blockfall/tests.html "[testResults.passed, testResults.failed]" [3,3] -- The three new tests should fail, and the three old ones pass.
+```
+
+## Red: a test for code that doesn't exist
+
+Now the cases that somebody would get wrong. Think of the mistakes first (01-09-01), and write a test for each:
+
+```js edit=blockfall/tests.js mode=append
+
+test("three full rows go, two of them together, and the row between moves down", () => {
+  const board = newBoard();
+  for (const row of [16, 18, 19]) {
+    board[row] = FULL;
+  }
+  const expected = [0, 0, 0].concat(board.slice(0, 16), [board[17]]);
+  assertEqual(clearFullRows(board), { board: expected, cleared: 3 });
 });
 
 test("the board it's given isn't changed", () => {
@@ -576,15 +932,15 @@ test("the board it's given isn't changed", () => {
 });
 ```
 
-They describe a function that doesn't exist yet. `clearFullRows(board)` returns a new board and how many rows were cleared. Each test pins down one behaviour, edge cases included: no full rows, one at the bottom, two apart with a row between them, one at the very top, and that the board passed in stays as it was (a pure function, 01-04-02). The expected boards are built from the definition: drop the full rows, put empty ones on top. `[0].concat(board.slice(0, 19))` is "an empty row, then rows 0 to 18", which is what's left above the cleared row 19, moved down.
+Each test pins down one behaviour. Three full rows, two of them side by side, with a row between that must move by the right amount. And the board passed in stays as it was (a pure function, 01-04-02). The expected boards are built from the definition: drop the full rows, put empty ones on top.
 
 Save and reload `tests.html`:
 
 ```
 FAIL with no full rows, nothing is cleared: clearFullRows is not defined
 FAIL a full bottom row goes, and an empty row comes in at the top: clearFullRows is not defined
-FAIL two full rows go, and the row between them moves down: clearFullRows is not defined
 FAIL a full top row goes too: clearFullRows is not defined
+FAIL three full rows go, two of them together, and the row between moves down: clearFullRows is not defined
 FAIL the board it's given isn't changed: clearFullRows is not defined
 3 passed, 5 failed
 ```
@@ -595,6 +951,44 @@ This is **red**: the tests fail, for the reason you expect. Red is worth seeing,
 page blockfall/tests.html "[testResults.passed, testResults.failed]" [3,5] -- The five new tests should fail: clearFullRows doesn't exist yet (red).
 contains blockfall/tests.js "clearFullRows(board)" -- tests.js should describe clearFullRows.
 ```
+
+## The obvious way, and its trap {#the-obvious-way}
+
+How would you clear rows? The first idea most people have is to do what the eye sees. Go up from the bottom, and whenever a row is full, take it out and push an empty one in at the top:
+
+```trace javascript Clearing rows one at a time
+const FULL = 15;
+
+function clearOneByOne(board) {
+  const rows = board.slice();
+  for (let row = rows.length - 1; row >= 0; row--) {
+    if (rows[row] === FULL) {
+      rows.splice(row, 1);
+      rows.unshift(0);
+    }
+  }
+  return rows;
+}
+
+console.log("one full row:     ", clearOneByOne([1, 2, 15]));
+console.log("two, with a gap:  ", clearOneByOne([1, 15, 2, 15]));
+console.log("two, side by side:", clearOneByOne([1, 2, 15, 15]));
+> The last answer still has a 15 in it. Step through that call and find the moment it's missed.
+> Why does the version with a gap work?
+```
+
+Taking a row out moves everything above it down by one. The next full row is now in the *same* place, and the loop has already gone past it. This is a very common mistake, in every language: changing a list while walking along it.
+
+```predict
+question: Which of your five tests would catch it?
+choice: The one with a full bottom row
+choice: The one with rows 16, 18 and 19 full
+choice: The one with a full top row
+answer: The one with rows 16, 18 and 19 full
+explain: Only that one has two full rows side by side. With two full rows and a gap between them, all five tests would have passed with the bug in. Each example is there for a mistake it would catch (01-09-01), and this is the mistake that people make here.
+```
+
+There's a way of thinking that has no such trap. Don't ask which rows to take *out*. Ask which rows to **keep**, and make a new board from those. Nothing is changed while you walk along it.
 
 ## Green: just enough code
 
@@ -648,6 +1042,14 @@ page blockfall/tests.html "[testResults.passed, testResults.failed]" [8,0] error
 
 The tests in `tests.js` call one function at a time, on values made for the test. They're **unit tests**: fast, exact about which rule broke, and blind to how the pieces fit together. A test of `Game` with the real rules underneath, `lockPiece` really calling `clearFullRows`, would be an **integration test**: it checks that the parts work *together*. The check that pressed Up and Space on `index.html` and read the board is an **end-to-end test**. It goes through the real page, keys and all, like a player, and it's the slowest, and the vaguest about *where* a failure is. A healthy project has many unit tests, fewer integration tests, and a few end-to-end tests over the paths that matter most. Module 8.6 goes further.
 
+**Why many small ones and few big ones?** Count. Say rotation has 5 cases worth testing, moving has 5 and clearing has 5.
+
+```predict
+question: Tested one part at a time, that's 5 + 5 + 5 = 15 tests. If you tested only whole games, how many would you need to try every case of each part together with every case of the others?
+answer: 125
+explain: 5 × 5 × 5. Testing parts by themselves adds; testing them together multiplies. So let the small tests carry the cases, and keep a few big ones for what the small ones can't see: that the parts are connected at all.
+```
+
 To test one part alone, tests sometimes replace the parts it uses with **stand-ins** (also called fakes, stubs or **mocks**). That's useful for a part that's slow, random or outside your control, such as a clock, a network or a payment service. It's easy to overdo. Add this test to the end of `tests.js`:
 
 ```js edit=blockfall/tests.js mode=append
@@ -664,16 +1066,18 @@ test("clears the row that isRowFull calls full (with a stand-in)", () => {
 });
 ```
 
-Reload: `9 passed, 0 failed`. Now break the real rule. In `rules.js`, change `isRowFull`'s line to `return board[row] !== 0;`, which calls any row with a square in it full, and reload:
+Reload: `9 passed, 0 failed`.
+
+**Break it.** Now break the real rule. In `rules.js`, change `isRowFull`'s line to `return board[row] !== 0;`, which calls any row with a square in it full, and reload:
 
 ```
 FAIL the starting board's bottom row is not full: expected false, got true
 FAIL with no full rows, nothing is cleared: expected {"board":[0,0,…,769,975],"cleared":0}, got {"board":[0,0,…,0,0],"cleared":2}
 …
-4 passed, 5 failed
+5 passed, 4 failed
 ```
 
-The tests that use the real `isRowFull` fail, and say how. The stand-in test passes, with the game's notion of "full" broken. It tests that `clearFullRows` agrees with a fake, and the fake can't be wrong. That's **over-mocking**: replacing so much of the real code that the test no longer touches what users run. It's common, because a test full of stand-ins is easy to write and always green. Use stand-ins only for what you can't use for real, and keep at least one test where the real parts meet.
+Four tests that use the real `isRowFull` fail, and say how. The stand-in test passes, with the game's notion of "full" broken. It tests that `clearFullRows` agrees with a fake, and the fake can't be wrong. That's **over-mocking**: replacing so much of the real code that the test no longer touches what users run. It's common, because a test full of stand-ins is easy to write and always green. Use stand-ins only for what you can't use for real, and keep at least one test where the real parts meet.
 
 Put `isRowFull` back (`return board[row] === FULL;`), delete the stand-in test from `tests.js`, reload (`8 passed, 0 failed`), and commit, in `blockfall`:
 
@@ -698,6 +1102,46 @@ lacks blockfall/tests.js "with a stand-in" -- Delete the stand-in test.
 page blockfall/tests.html "[testResults.passed, testResults.failed]" [8,0] errors=none -- The eight real tests should pass.
 run "cd kit; .venv/Scripts/python -c \"import os, subprocess; os.chdir('../blockfall'); r = subprocess.run(['git', 'status', '--porcelain'], capture_output=True, text=True); n = subprocess.run(['git', 'cat-file', '-e', 'HEAD:rules.js']).returncode; print('clean' if r.returncode == 0 and not r.stdout.strip() else r.stdout, n == 0)\"" stdout="clean True" -- Commit the new files in blockfall.
 ```
+
+## How things turn {#how-things-turn}
+
+Your task is to turn a piece, so first see where the rule for turning comes from. Many people look it up, copy it, and try signs until it works. You can work it out from two facts.
+
+Take the square the piece turns about, the *middle*. Any other square is some steps **down** from it and some steps **right** of it. On the screen rows count downwards, so "up" is −1 row. Now make a quarter turn **anticlockwise**, with your hand if it helps:
+
+- one step *right* of the middle goes to one step *above* it;
+- one step *down* goes to one step *right*.
+
+That's all you need. A square that is 2 down and 1 right goes to 2 right and 1 up. So `down` becomes the new `right`, and `right` becomes the new `down` with its sign changed:
+
+```trace javascript A quarter turn anticlockwise
+function turnLeft(cell, middle) {
+  const down = cell.row - middle.row;
+  const right = cell.col - middle.col;
+  return { row: middle.row - right, col: middle.col + down };
+}
+
+const middle = { row: 5, col: 5 };
+let cell = { row: 7, col: 6 };
+for (let turn = 1; turn <= 4; turn++) {
+  cell = turnLeft(cell, middle);
+  console.log("after", turn, "turns:", cell.row, cell.col);
+}
+> Draw the four places on squared paper. Where is the square after two turns, seen from the middle?
+> What does `turnLeft(middle, middle)` give? What should it give?
+```
+
+Four quarter turns bring it home, as they must. But be careful with that as a test.
+
+```predict
+question: A turning function has its signs wrong, so that it turns the other way. Does "four turns bring it back" notice?
+choice: Yes
+choice: No: four quarter turns the other way also bring it back
+answer: No: four quarter turns the other way also bring it back
+explain: So does a function that doesn't turn at all. A property that every right answer has can also be true of wrong ones (01-09-02). To fix the direction you need at least one square worked out by hand.
+```
+
+Your task is the turn **clockwise**. Write down the two facts for that one, before any code.
 
 ## Your turn: rotation, test first
 
@@ -773,6 +1217,7 @@ run "cd kit; .venv/Scripts/python -c \"import os, subprocess; os.chdir('../block
 - A **boundary** separates pure rules from the screen, the keys and the clock. Pure code can be loaded and tested alone; the rest stays thin.
 - A **test runner** collects tests, runs each inside `try`/`catch`, compares (`assertEqual` by contents), and reports counts. `pytest` does this, and more.
 - **Red, green, refactor:** a failing test first (and see it fail), the least code that passes, then a cleanup the tests confirm.
+- Decide what to **keep** and build a new list, and you can't trip over changing a list while walking along it.
 - **Unit** tests check one part on made-up inputs; **integration** tests check parts together; **end-to-end** tests drive the real program as a user would.
 - **Stand-ins** (mocks) replace parts a test can't use for real. **Over-mocking** replaces so much that the test no longer touches the real code, and stays green when it's broken.
 

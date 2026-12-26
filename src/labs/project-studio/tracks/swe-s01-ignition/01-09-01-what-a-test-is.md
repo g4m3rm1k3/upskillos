@@ -28,7 +28,17 @@ A test has three parts: an input, the result a correct program gives for it (the
 AssertionError: arithmetic
 ```
 
-The text after the comma is the message to show when it fails. `check_counts.py` is made of comparisons like this, with its own loop, its own `FAIL:` lines and its own count of passes. Every one of Kit's `check_*.py` scripts reinvents that reporting slightly differently. A **test runner** does it once: it finds the tests, runs each one separately, catches every failure, reports what was compared, and exits with status 1 if anything failed. Install `pytest`, pinned to one version so that everyone sees the same output (01-06-04 did the same for Ruff):
+The text after the comma is the message to show when it fails. `check_counts.py` is made of comparisons like this, with its own loop, its own `FAIL:` lines and its own count of passes. Every one of Kit's `check_*.py` scripts reinvents that reporting slightly differently. A **test runner** does it once: it finds the tests, runs each one separately, catches every failure, reports what was compared, and exits with status 1 if anything failed.
+
+```predict
+question: You run a file full of asserts. It prints nothing and ends. What do you know?
+choice: Every assert was true
+choice: Every assert that was reached was true, and you can't tell how many that was
+answer: Every assert that was reached was true, and you can't tell how many that was
+explain: A true assert is silent, and so is one that was never run. Silence can mean "all fine" or "nothing happened". That's why a runner always prints a count, and why the count is the first thing to read.
+```
+
+Install `pytest`, pinned to one version so that everyone sees the same output (01-06-04 did the same for Ruff):
 
 ```
 .venv/bin/python -m pip install pytest==9.2.0
@@ -42,6 +52,40 @@ pytest 9.2.0
 ```check
 run "cd kit; .venv/Scripts/python -m pytest --version" stdout="pytest 9.2.0" -- Install pytest 9.2.0 into kit's .venv.
 ```
+
+## What a runner does {#what-a-runner-does}
+
+A runner sounds like a big tool. The heart of it is a loop with a net under it. Work out what it must do: run every test, even after one has failed; remember which failed; and say how many ran. A failed `assert` raises an exception, and an exception ends whatever is running unless something catches it (01-05-02). So each test needs a `try` of its own:
+
+```trace python A test runner in a few lines
+def test_sum():
+    assert 1 + 1 == 2
+
+def test_upper():
+    assert "kit".upper() == "Kit"
+
+def test_length():
+    assert len("kit") == 3
+
+passed, failed = 0, []
+for test in (test_sum, test_upper, test_length):
+    try:
+        test()
+        passed += 1
+    except AssertionError:
+        failed.append(test.__name__)
+print(passed, "passed,", len(failed), "failed:", failed)
+> One test fails. Is the code wrong, or the test? How would you decide?
+> The loop holds the functions themselves, without calling them. What would go wrong with `(test_sum(), test_upper(), test_length())`?
+```
+
+```predict
+question: Take out try and except, so that the loop only calls test(). How many of the three tests get to run?
+answer: 2
+explain: The second raises, nothing catches it, and the program ends there. test_length is never tried, and nobody is told. One broken thing has hidden everything after it, which is what check_counts.py's authors had to work round by hand.
+```
+
+`pytest` adds one more idea: it doesn't need the list. It looks through the file for functions whose names start with `test_`, so a test can't be forgotten by leaving it out of a loop. The price is that the name matters. A function called `upper_test` is silently never run.
 
 ## A first test file
 
@@ -88,9 +132,196 @@ Each `.` is a test that passed. `-v` gives a line per test instead (`tests/test_
 run "cd kit; .venv/Scripts/python -m pytest -q" stdout="3 passed" -- tests/test_count.py should hold three passing tests.
 ```
 
+## One test for each row {#one-test-for-each-row}
+
+Three examples is a start. `check_counts.py` has 26, in four tables, each checked whole and in pieces of 1, 2, 3 and 4096 bytes. Writing 26 functions by hand would be silly. **`@pytest.mark.parametrize`** runs one test function once per row of a table, passing the row's values as arguments. Start with the table of words, which you can copy from `check_counts.py`. Replace `tests/test_count.py` with:
+
+```python file=kit/tests/test_count.py
+import pytest
+
+from count import measure
+
+# A word is a run of bytes that are not ASCII whitespace,
+# as long as it can go: whitespace or the edge of the data on both sides.
+WORD_EXAMPLES = [
+    (b"", 0),
+    (b"hello", 1),
+    (b"hello world\n", 2),
+    (b"  two   spaces  ", 2),
+    (b"tab\tand\r\nwindows", 3),
+    (b"\n\n\n", 0),
+    (b"one\xe2\x80\x94two three", 2),
+    (b"a - b", 3),
+]
+
+
+# One test for each row: pytest passes the row's two values as arguments.
+@pytest.mark.parametrize(("data", "expected"), WORD_EXAMPLES)
+def test_words(data, expected):
+    assert measure(data, "utf-8")["words"] == expected
+```
+
+Read the line that starts with `@` from left to right: the names of the arguments, then the table. For the row `(b"hello", 1)`, `pytest` calls `test_words(data=b"hello", expected=1)`. Save it and run `.venv/bin/python -m pytest -v`. There are eight lines, one for each row.
+
+**Why not a loop inside one test?** It would be shorter to explain: `for data, expected in WORD_EXAMPLES: assert …`. Think about what happens at the first row that's wrong.
+
+```predict
+question: Rows 2 and 7 of the table give a wrong answer. With one test that loops over the rows, how many wrong rows does the report show you?
+answer: 1
+explain: The assert for row 2 ends the test, and row 7 is never tried. With one test for each row, both are reported, and which rows fail is often the best clue there is: "every row with a non-ASCII byte" is half the diagnosis.
+```
+
+```check
+run "cd kit; .venv/Scripts/python -m pytest -q" stdout="8 passed" -- tests/test_count.py should run one test for each of the 8 word examples.
+```
+
+## In pieces of every size {#in-pieces-of-every-size}
+
+`count` reads a file in chunks, so the same data can arrive cut anywhere. Every example should give the same answer however it's cut. That takes two helpers, and `stream_counts` is already in `check_counts.py`:
+
+```python file=kit/tests/test_count.py
+import pytest
+
+from count import feed, finish, measure, start
+
+# A word is a run of bytes that are not ASCII whitespace,
+# as long as it can go: whitespace or the edge of the data on both sides.
+WORD_EXAMPLES = [
+    (b"", 0),
+    (b"hello", 1),
+    (b"hello world\n", 2),
+    (b"  two   spaces  ", 2),
+    (b"tab\tand\r\nwindows", 3),
+    (b"\n\n\n", 0),
+    (b"one\xe2\x80\x94two three", 2),
+    (b"a - b", 3),
+]
+
+SIZES = [1, 2, 3, 4096]
+
+
+# Feed data to the state machine in pieces of the given size.
+def stream_counts(data, size):
+    state = start("utf-8")
+    for i in range(0, len(data), size):
+        state = feed(state, data[i : i + size])
+    return finish(state)
+
+
+# The whole data at once, then in pieces of every size, must give expected.
+def assert_counts(name, data, expected):
+    assert measure(data, "utf-8")[name] == expected
+    for size in SIZES:
+        assert stream_counts(data, size)[name] == expected, f"in pieces of {size}"
+
+
+@pytest.mark.parametrize(("data", "expected"), WORD_EXAMPLES)
+def test_words(data, expected):
+    assert_counts("words", data, expected)
+```
+
+`assert_counts` is a helper, not a test, because its name doesn't start with `test_`. The message `f"in pieces of {size}"` says which size failed. Run it: still `8 passed`, but each of the eight now makes five comparisons.
+
+**Why these sizes?** The bug to fear is at a cut: something begun in one chunk and finished in the next. Size 1 cuts between *every* two bytes, so no place is missed. But then every chunk is a single byte, and code that's wrong only when a chunk holds the end of one word *and* the start of another would slip through. Sizes 2 and 3 make such chunks. And 4096 is longer than every example, which is the case with no cut at all.
+
+```predict
+question: "é" is two bytes in UTF-8, c3 a9. In b"h\xc3\xa9llo" fed in pieces of 2, is the "é" cut in two?
+choice: Yes: the pieces are h c3, a9 l, l o
+choice: No: two bytes fit in a piece of 2
+answer: Yes: the pieces are h c3, a9 l, l o
+explain: What matters is where the pieces start, not only how long they are. The h pushes everything along by one. In pieces of 3 the same é stays whole. That's the reason for trying several sizes and not one clever one.
+```
+
+```check
+run "cd kit; .venv/Scripts/python -m pytest -q" stdout="8 passed" -- The 8 word tests should pass.
+contains kit/tests/test_count.py "in pieces of" -- assert_counts should try every size, and say which one failed.
+```
+
+## Lines and characters {#lines-and-characters}
+
+The helpers don't know about words: they take the name of the count. So another table costs only its rows and three lines of test. Add the tables for lines and for characters, and a test for each:
+
+```python file=kit/tests/test_count.py
+import pytest
+
+from count import feed, finish, measure, start
+
+# A word is a run of bytes that are not ASCII whitespace,
+# as long as it can go: whitespace or the edge of the data on both sides.
+WORD_EXAMPLES = [
+    (b"", 0),
+    (b"hello", 1),
+    (b"hello world\n", 2),
+    (b"  two   spaces  ", 2),
+    (b"tab\tand\r\nwindows", 3),
+    (b"\n\n\n", 0),
+    (b"one\xe2\x80\x94two three", 2),
+    (b"a - b", 3),
+]
+
+# A line is a run of bytes ending in a newline, or a final run of
+# bytes after the last newline, if there is one.
+LINE_EXAMPLES = [
+    (b"", 0),
+    (b"a", 1),
+    (b"a\n", 1),
+    (b"a\nb", 2),
+    (b"\n\n", 2),
+    (b"a\r\nb\r\n", 2),
+    (b"a\rb", 1),
+]
+
+# Characters in UTF-8; None when the bytes aren't UTF-8 text.
+CHARACTER_EXAMPLES = [
+    (b"", 0),
+    (b"h\xc3\xa9llo\n", 6),
+    (b"\xe2\x80\x94", 1),
+    (b"h\xe9llo", None),
+    (b"h\xc3", None),
+]
+
+SIZES = [1, 2, 3, 4096]
+
+
+# Feed data to the state machine in pieces of the given size.
+def stream_counts(data, size):
+    state = start("utf-8")
+    for i in range(0, len(data), size):
+        state = feed(state, data[i : i + size])
+    return finish(state)
+
+
+# The whole data at once, then in pieces of every size, must give expected.
+def assert_counts(name, data, expected):
+    assert measure(data, "utf-8")[name] == expected
+    for size in SIZES:
+        assert stream_counts(data, size)[name] == expected, f"in pieces of {size}"
+
+
+@pytest.mark.parametrize(("data", "expected"), WORD_EXAMPLES)
+def test_words(data, expected):
+    assert_counts("words", data, expected)
+
+
+@pytest.mark.parametrize(("data", "expected"), LINE_EXAMPLES)
+def test_lines(data, expected):
+    assert_counts("lines", data, expected)
+
+
+@pytest.mark.parametrize(("data", "expected"), CHARACTER_EXAMPLES)
+def test_characters(data, expected):
+    assert_counts("characters", data, expected)
+```
+
+Before you run it, work out one row of each by hand from the definition in its comment. `b"\n\n"` is 2 lines, because a line *ends in* a newline, so each newline ends one. `b"a\rb"` is 1, because a carriage return alone ends nothing. These numbers come from the definitions, not from running `count` and copying what it said.
+
+```check
+run "cd kit; .venv/Scripts/python -m pytest -q" stdout="20 passed" -- 8 word tests, 7 line tests and 5 character tests should pass.
+```
+
 ## Every example, every size
 
-Three examples is a start. `check_counts.py` has 26, in four tables, each checked whole and in pieces of 1, 2, 3 and 4096 bytes. Writing 26 functions by hand would be silly. **`@pytest.mark.parametrize`** runs one test function once per row of a table, passing the row's values as arguments. Replace `tests/test_count.py` with the whole of `check_counts.py`, as tests:
+One table is left, the longest line. With it, the file has everything that `check_counts.py` had:
 
 ```python file=kit/tests/test_count.py
 import pytest
@@ -179,7 +410,7 @@ def test_longest(data, expected):
     assert_counts("longest", data, expected)
 ```
 
-The tables and `stream_counts` are `check_counts.py`'s. What's gone is the bookkeeping: the loop over examples, `passed += 1`, the `FAIL:` lines, `sys.exit(1)`. `assert_counts` is a helper, not a test (its name doesn't start with `test_`). The message `f"in pieces of {size}"` says which size failed. Save it and run `.venv/bin/python -m pytest`:
+The tables and `stream_counts` are `check_counts.py`'s. What's gone is the bookkeeping: the loop over examples, `passed += 1`, the `FAIL:` lines, `sys.exit(1)`. Save it and run `.venv/bin/python -m pytest`:
 
 ```
 tests\test_count.py ..........................                           [100%]
@@ -197,7 +428,9 @@ run "cd kit; .venv/Scripts/ruff check tests" stdout="All checks passed!" -- The 
 
 ## Would it fail if the code were wrong?
 
-Twenty-six passing tests show that `count` agrees with 26 examples. They show it's *correct* only as far as they'd fail if it weren't. The direct way to find out is to make the code wrong on purpose and watch. In `count.py`'s `feed`, the line `words -= 1` takes off the word that crosses from one chunk into the next (01-08-02). Change it to
+Twenty-six passing tests show that `count` agrees with 26 examples. They show it's *correct* only as far as they'd fail if it weren't. The direct way to find out is to make the code wrong on purpose and watch.
+
+**Break it.** In `count.py`'s `feed`, the line `words -= 1` takes off the word that crosses from one chunk into the next (01-08-02). Change it to
 
 ```
         words -= 0
@@ -245,6 +478,46 @@ contains kit/count.py "words -= 1" -- Put the boundary fix back (git restore cou
 run "cd kit; .venv/Scripts/python -m pytest -q" stdout="26 passed" -- With the fix back, all 26 tests should pass.
 ```
 
+## What passing tests rule out {#what-tests-rule-out}
+
+What have you learned when a test passes? Not "the code is right". There are 16,777,216 different inputs of just three bytes, and you tried a handful of inputs in all. Look at it the other way round. For every example, some wrong programs give the wrong answer and are **ruled out**, and others happen to get it right and are still possible. Here are three wrong ways to count words, and one right one:
+
+```trace python Which mistakes does each example catch?
+def right(data):
+    return len(data.split())
+def spaces(data):
+    return data.count(b" ") + 1
+def one_space(data):
+    return len(data.split(b" "))
+def at_least_one(data):
+    return max(1, len(data.split()))
+
+examples = [(b"hello", 1), (b"hello world", 2), (b"a  b", 2), (b"", 0)]
+for count in (right, spaces, one_space, at_least_one):
+    print(count.__name__)
+    for data, expected in examples:
+        verdict = "ok" if count(data) == expected else "CAUGHT"
+        print("   ", data, verdict)
+> The first two examples are the ones everybody thinks of. Which mistakes do they catch?
+> Which example would you keep if you could have only one?
+> Write a wrong program that all four examples let through.
+```
+
+Two rules come out of that grid, and the rest of this module uses them.
+
+- **A test can tell two programs apart only on an input where they answer differently.** A third ordinary sentence adds nothing: all four programs get it right.
+- **So choose examples by the mistake they'd catch.** For each row of a table you should be able to say which wrong program it's there for. `b"a - b"` is there for the program that counts only words with letters in them.
+
+You can never rule out every wrong program. (Edsger Dijkstra put it this way: testing can show the presence of bugs, never their absence.) What you can do is rule out the ones people really write.
+
+```predict
+question: A colleague doubles the number of tests by adding 26 more ordinary sentences, and all 52 pass. How much stronger is the evidence?
+choice: Twice as strong
+choice: Hardly stronger: the new ones catch the same mistakes as the old ones
+answer: Hardly stronger: the new ones catch the same mistakes as the old ones
+explain: Count the wrong programs that are ruled out, not the tests. One row with two spaces in a row did more in the grid than any number of ordinary sentences could.
+```
+
 ## A test that can't fail
 
 Here's a test that looks reasonable. Add it as `tests/test_same.py`:
@@ -275,6 +548,14 @@ Tautologies are rarely this visible. The usual forms:
 - **An assertion that's always true:** `assert counts` (a non-empty dictionary is truthy, 01-02-01), `assert result is not None` when the function always returns something.
 - **A copy of the implementation in the test,** which repeats the code's mistakes.
 - **A test that never reaches its `assert`,** for example because it loops over an empty list.
+
+```predict
+question: A test reads its cases from a file and loops over them, with an assert inside the loop. Somebody empties the file by accident. What does pytest say?
+choice: The test fails: there are no cases
+choice: The test passes
+answer: The test passes
+explain: The loop runs no times, no assert is reached, and the function returns. It's the last of the four forms. A line such as assert cases before the loop makes an empty list a failure.
+```
 
 All four pass whatever the code does, and all four are caught the same way: break the code and see whether the test notices. Delete `tests/test_same.py`, and put `count.py` back with `git restore count.py`.
 
@@ -406,6 +687,7 @@ run "cd kit; .venv/Scripts/python run_checks.py" stdout="8 of 8 passed" -- run_c
 - A **test** is an input, an **expected** result from outside the code, and a comparison that fails loudly. `assert` is the comparison; `pytest` finds `test_*` functions in `test_*.py` files, runs each, and reports both sides of every failed `assert`.
 - `@pytest.mark.parametrize` turns a table of examples into one test per row.
 - **Judge a test by breaking the code:** a deliberate small change (a mutation) that no test notices means the tests don't cover it.
+- A passing test rules out the wrong programs that would have failed it, and no others. Choose each example for the mistake it would catch.
 - A **tautological** test compares the code with itself (or with nothing) and can't fail; its passing is not evidence.
 - "All checks pass" is a **claim**; a test that would have failed on the wrong code is **evidence**.
 
