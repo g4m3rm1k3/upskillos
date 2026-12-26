@@ -1,4 +1,4 @@
-# Variance
+# Variance and standard deviation
 
 Two investments can have the same expected return and be utterly different: one pays 5% every year, the other doubles or halves your money. Two machines can fill bottles with the same average volume, but one overfills and underfills wildly. Expectation says where a distribution is centred; **variance** says how spread out it is. Variance is the average squared distance from the mean, Var(X) = E[(X − μ)²], and its square root, the **standard deviation**, measures spread in the original units. It governs risk, measurement error, quality control and how much data an experiment needs.
 
@@ -208,7 +208,8 @@ def area_sd(w, sw, h, sh):
 ```python test
 assert abs(area_sd(3.0, 0.1, 4.0, 0.1) - 0.5) < 1e-12, "sqrt(16 x 0.01 + 9 x 0.01) = 0.5."
 assert abs(area_sd(10.0, 0.0, 2.0, 0.2) - 2.0) < 1e-12, "Only the height is uncertain."
-_ws = rng.normal(3, 0.1, 400_000); _hs = rng.normal(4, 0.1, 400_000)
+_rng = np.random.default_rng(99)
+_ws = _rng.normal(3, 0.1, 400_000); _hs = _rng.normal(4, 0.1, 400_000)
 assert abs(area_sd(3.0, 0.1, 4.0, 0.1) - (_ws * _hs).std()) < 0.01, "Matches a simulation."
 "SUCCESS: You propagated uncertainty."
 ```
