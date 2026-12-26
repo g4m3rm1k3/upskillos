@@ -465,7 +465,9 @@ Some measured details. `Select-String … -Pattern 'error'` finds both `ERROR` l
 
 Write `ips.py FILE`, which prints every IPv4 address in a text file, one per line, each address once, in the order they first appear. An IPv4 address is exactly four whole numbers from 0 to 255 joined by dots, standing alone. So in `samples/server.log`, `999.1.2.3` isn't one (999 is too big), `1.4.2` isn't (three parts), and `2.0.1.7.3` isn't, and doesn't contain one, since it has five parts.
 
-Use a regular expression to find the candidates, and code to decide which of them are addresses. ```predict
+Use a regular expression to find the candidates, and code to decide which of them are addresses.
+
+```predict
 question: A first idea: use the four-number pattern, \d+\.\d+\.\d+\.\d+, and then check each part. On the version 2.0.1.7.3, what does it give?
 choice: Nothing: five parts can't match
 choice: 2.0.1.7, which passes the check

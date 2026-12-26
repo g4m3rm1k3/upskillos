@@ -53,6 +53,42 @@ explain: A person reading the screen might notice the bracketed complaint; run_c
 run "cd kit; .venv/Scripts/python count.py nothere.txt" exit=1 stderr="FileNotFoundError: [Errno 2] No such file or directory: 'nothere.txt'" -- count.py should still show the traceback, for now.
 ```
 
+## How a traceback comes to be {#how-a-traceback-comes-to-be}
+
+A traceback isn't written by somebody who looked at your program. It writes itself, on the way out. When an exception is raised, the function that's running stops, and the exception goes to its caller, which stops too, and so on (01-05-02). At each one it notes where it was. Catch it at the top, and you can read those notes yourself:
+
+```trace python Reading an exception's own notes
+def open_input(name):
+    raise FileNotFoundError("no such file: " + name)
+
+def count(name):
+    return len(open_input(name))
+
+def main():
+    count("nothere.txt")
+
+try:
+    main()
+except FileNotFoundError as error:
+    note = error.__traceback__
+    while note:
+        print("line", note.tb_lineno, "in", note.tb_frame.f_code.co_name)
+        note = note.tb_next
+    print(type(error).__name__ + ":", error)
+> Which line number belongs to the call, and which to the `raise`?
+> Put a `try`/`except` inside `count` that catches the error and returns 0. What's left of the notes?
+```
+
+The notes come out with the outermost call first, so the place where it happened is at the bottom, next to the message. That's all there is to "read it from the bottom": you start where it happened, and go up only as far as you need to find out *why it was asked*.
+
+```predict
+question: A traceback ends with three lines inside Python's own json module, and above them a line of yours. Where do you look first?
+choice: At the last line, in the json module, since it raised the error
+choice: At the lowest line that is your own code
+answer: At the lowest line that is your own code
+explain: The library noticed the problem. It rarely made it. The lowest line of your own is where your program handed over something the library couldn't use, and that's the call whose arguments you can check.
+```
+
 ## Kinds of error
 
 Not every error deserves the same treatment. Sort them by whose fault they are, and the right handling follows:
@@ -62,6 +98,14 @@ Not every error deserves the same treatment. Sort them by whose fault they are, 
 | A **mistake by the user**: bad arguments or input | A file that isn't there; an unknown encoding; a folder where a file goes | The user | Stop at once, with a message in the user's terms, on standard error, exit status 1 |
 | A problem in the **environment** | A file it may not read; a full disk; a network that's down | The user or an administrator | The same: say what failed and on what, using the system's reason (`strerror`) |
 | A **bug** in the program | `TypeError`, `IndexError`, `KeyError` inside Kit's own code | The developer | Crash with the traceback: it's exactly what the developer needs, and a friendly message would hide it |
+
+```predict
+question: count.py stops with KeyError: 'longest', raised in its own finish function. The user gave it an ordinary text file. What should the user see?
+choice: count.py: hello.txt: something went wrong
+choice: The traceback
+answer: The traceback
+explain: No file and no argument the user could change would help, so there's nothing useful to tell them. It's a bug, and the traceback is what they can send to somebody who can mend it. A polite sentence would leave everybody with nothing.
+```
 
 Two rules come out of this. **Fail fast**: when something is wrong, stop as soon as you can tell, before doing work that will be wasted, and certainly before reporting success. **Fail loudly**: an error goes to standard error with a non-zero exit status, never only into the normal output. Programs that read the status (scripts, hooks, `run_checks.py`) depend on it.
 
@@ -73,6 +117,16 @@ Command-line tools share a format for these messages, `program: subject: problem
 ```
 
 `grep` exits with status 2 here. Many tools use 2 for "you ran me wrongly" and 1 for "it didn't work" (`grep` uses 1 for "no line matched"). Kit has used 1 for every failure since 01-01-04 and keeps that. What matters is that the status isn't 0, and that it's documented.
+
+## Why is 0 success? {#why-is-zero-success}
+
+In Python and JavaScript 0 counts as false. In an exit status it means "all went well". That looks like a mistake until you ask what the number is *for*. There's one way to succeed. There are many ways to fail, and somebody may want to know which one it was. A number has one value that stands apart, 0, and plenty of others. So the one goes to the single good outcome, and all the rest are left to tell failures apart.
+
+```predict
+question: On Linux and macOS the status that reaches the caller is one byte. A program counts its errors and ends with that count: sys.exit(errors). It finds 256 errors. What status does the caller see there?
+answer: 0
+explain: 256 doesn't fit in a byte, and only the lowest 8 bits are kept (01-03-03): 0, success. (Windows keeps more bits.) End with 1 if there was any error at all, and print the count as text, where it has room.
+```
 
 ## The tests first
 
@@ -298,7 +352,7 @@ if __name__ == "__main__":
 
 Look at `main`. `codecs.lookup(encoding)` asks Python whether it knows the encoding, and raises `LookupError` if it doesn't. Asked up front, it fails before a byte is read, where before it failed only once reading began. `os.path.isdir` names the folder problem in Kit's own words, the same on every system. Opening and reading are wrapped in `try`/`except OSError`, the parent of `FileNotFoundError`, `PermissionError`, `IsADirectoryError` and every other error the operating system reports. `error.strerror` is the system's reason in plain words, `No such file or directory`. Everything else is left alone: a `TypeError` inside `count_stream` is a bug, and still crashes with its traceback.
 
-This is also *where* to catch errors: at the edge, in `main`, where the program meets its user and knows what the user asked for. `count_stream` and `open_input` don't catch anything. They don't know whether they were called by a person at a terminal, by a test, or by another program, so they let the exception travel up the stack (01-05-02) to the code that does know. Catching it deep inside would mean deciding there what to tell a user who might not exist.
+This is also *where* to catch errors: at the edge, in `main`, where the program meets its user and knows what the user asked for. `count_stream` and `open_input` don't catch anything. They don't know whether they were called by a person at a terminal, by a test, or by another program, so they let the exception travel up the stack (01-05-02) to the code that does know.
 
 Save it and run the tests: `.venv/bin/python -m pytest -q tests/test_errors.py` now says `2 failed, 3 passed`. The three `count.py` tests pass, and the two `tree.py` tests are still red. Try them by hand:
 
@@ -311,6 +365,55 @@ count.py: samples: is a folder, not a file
 ```check
 run "cd kit; .venv/Scripts/python -m pytest -q tests/test_errors.py -k \"not tree\"" stdout="3 passed" -- count.py's three mistakes should get their messages.
 run "cd kit; .venv/Scripts/python count.py samples/hello.txt" stdout="bytes: 7" -- count.py should still count a real file.
+```
+
+## What goes wrong deep inside {#what-goes-wrong-deep-inside}
+
+It's tempting to catch an error where it happens: "deal with it at once". See what that does to everybody above:
+
+```trace python The same error, caught low and caught high
+files = {"a.txt": "hello"}
+
+def read_and_hide(name):
+    try:
+        return files[name]
+    except KeyError:
+        print("(can't read " + name + ")")
+        return ""
+
+def read(name):
+    return files[name]
+
+def total(reader, names):
+    return sum(len(reader(name)) for name in names)
+
+print("caught low: ", total(read_and_hide, ["a.txt", "b.txt"]), "characters")
+try:
+    print("caught high:", total(read, ["a.txt", "b.txt"]), "characters")
+except KeyError as error:
+    print("caught high: can't add them up,", error, "isn't there")
+> `total` got an empty text from `read_and_hide`. What would an empty file have given it?
+> Imagine 200 files and a screen full of output. Who notices the bracketed line?
+```
+
+The low version had to return *something*, and whatever it returns looks like an answer. `total` can't tell "an empty file" from "no file", so it reports 5 with a straight face. An exception is the only return value that nobody can mistake for data. Let it rise until it reaches code that knows what the whole job was, and so knows whether 5 is worth reporting.
+
+## Why check and also catch? {#why-check-and-catch}
+
+`main` checks for a folder first, and then opens the file inside a `try` anyway. Isn't one of them enough? Look at the moments one after another:
+
+1. The program asks: is there a file? Yes.
+2. Another program deletes it.
+3. The program opens it.
+
+A check tells you how things *were*. Between the question and the use there's always a gap, and anything may happen in it. So a check can't replace the `try`. What it can do is give a better message for a mistake that people often make, before any work has been done.
+
+```predict
+question: You must create a file, but only if there isn't one already, and two copies of your program may run at once. Which is safe?
+choice: Ask whether it exists, and create it if not
+choice: Ask the system to create it and fail if it's already there, in one step
+answer: Ask the system to create it and fail if it's already there, in one step
+explain: With two steps, both copies can ask, both hear no, and both create. The system can do the asking and the creating as one act that nothing gets in between: open(name, "x") in Python. When it matters, don't ask first. Try, and handle the refusal.
 ```
 
 ## Fail fast, not silently
@@ -380,13 +483,23 @@ run "cd kit; .venv/Scripts/python -c \"import subprocess; git = lambda *a: subpr
 
 ## Catching too much
 
-There's a tempting shortcut: catch *every* exception in `main`, so that no user ever sees a traceback. Try it, and watch what it does to a bug. In `count.py`, change `except OSError as error:` to `except Exception as error:`, and the `fail` line below it to `fail(name + ": " + str(error))`. Then plant a bug: in `feed`, change `chunk.count(b"\n")` to `chunk.count("\n")`, text where bytes belong. Run `.venv/bin/python count.py samples/hello.txt`:
+**Break it.** There's a tempting shortcut: catch *every* exception in `main`, so that no user ever sees a traceback. Try it, and watch what it does to a bug. In `count.py`, change `except OSError as error:` to `except Exception as error:`, and the `fail` line below it to `fail(name + ": " + str(error))`. Then plant a bug: in `feed`, change `chunk.count(b"\n")` to `chunk.count("\n")`, text where bytes belong. Run `.venv/bin/python count.py samples/hello.txt`:
 
 ```
 count.py: samples/hello.txt: argument should be integer or bytes-like object, not 'str'
 ```
 
-Read it as a user would. It names their file and gives a reason, so the file must be wrong somehow. The file is fine. The program is broken, and the message blames the wrong party and has thrown away the traceback that would have pointed at `feed`. That's the cost of catching too much: bugs turn into misleading user errors, and nobody can find them. Put the `OSError` version back (`git restore count.py` undoes all three changes), plant the same bug alone, and run it again. Now it crashes with `TypeError: argument should be integer or bytes-like object, not 'str'` and a traceback ending in `feed`, which is right for a bug. Restore `count.py` again.
+Read it as a user would. It names their file and gives a reason, so the file must be wrong somehow. The file is fine. The program is broken, and the message blames the wrong party and has thrown away the traceback that would have pointed at `feed`.
+
+```predict
+question: What was lost that the developer needed?
+choice: The type of the error
+choice: The line in feed where it happened, and the type
+answer: The line in feed where it happened, and the type
+explain: The exception had both when it arrived. str(error) kept only the words. An exception that's caught and turned into text has had its notes thrown away.
+```
+
+That's the cost of catching too much: bugs turn into misleading user errors, and nobody can find them. Put the `OSError` version back (`git restore count.py` undoes all three changes), plant the same bug alone, and run it again. Now it crashes with `TypeError: argument should be integer or bytes-like object, not 'str'` and a traceback ending in `feed`, which is right for a bug. Restore `count.py` again.
 
 Catch only the exceptions you can explain to the user (`OSError`, `LookupError`), as close to the edge as you can, and let everything else crash.
 
@@ -466,6 +579,8 @@ run "cd kit; .venv/Scripts/python -c \"import subprocess; git = lambda *a: subpr
 
 - A **traceback** is read bottom up: the exception and its message, then the calls in progress, outermost first. It's for developers.
 - Errors come in three kinds: the **user's mistakes**, problems in the **environment**, and **bugs**. The first two get a message and exit status 1. Bugs crash with their traceback.
+- An error caught too low must return something, and what it returns looks like an answer. Let it rise to code that knows the whole job.
+- A check says how things were. Only trying says how they are, so catch as well as check.
 - **Fail fast** (check what you can before doing work) and **fail loudly** (standard error, non-zero status). Never report a failure with status 0.
 - Catch errors **at the edge** (`main`), and only the kinds you can explain (`OSError`, `LookupError`). `except Exception` turns bugs into misleading messages.
 - A message for a person names the **program**, the **thing** and the **problem**: `count.py: nothere.txt: No such file or directory`.

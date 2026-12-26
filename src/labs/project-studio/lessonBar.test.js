@@ -38,6 +38,7 @@ const DONE = [
   'swe-s01-ignition/01-07-03',
   'swe-s01-ignition/01-08-01', 'swe-s01-ignition/01-08-02', 'swe-s01-ignition/01-08-03', 'swe-s01-ignition/01-08-04',
   'swe-s01-ignition/01-09-01', 'swe-s01-ignition/01-09-02', 'swe-s01-ignition/01-09-03', 'swe-s01-ignition/01-09-04',
+  'swe-s01-ignition/01-10-01', 'swe-s01-ignition/01-10-02', 'swe-s01-ignition/01-10-03',
   'spreadsheet-build/00-01',
   'spreadsheet-build/00-02',
   'spreadsheet-build/00-03',
@@ -54,6 +55,14 @@ const lesson = (body, front = '') => parseLesson(`---\ntitle: T\n${front}---\n${
 const good = `Intro.\n## One\n${trace}${trace}${predict}${predict}${predict}${predict}\n**Break it.** Change it.\n## Your turn: more\nDo it.\n${hints}`;
 
 describe('lesson bar', () => {
+  // A block's opening fence must start its line; after a sentence it can show as raw text.
+  it('has no question, trace or check glued to the end of a sentence', () => {
+    const files = import.meta.glob('./tracks/{swe-s*,spreadsheet-*}/*.md', { query: '?raw', import: 'default', eager: true });
+    expect(Object.keys(files).length).toBeGreaterThan(50);
+    const glued = Object.entries(files).flatMap(([name, text]) => (text.match(/^.*\S.*```(?:predict|trace|figure|check|hints|quiz|order|match)\b.*$/gm) ?? []).map((line) => `${name}: ${line.slice(-60)}`));
+    expect(glued).toEqual([]);
+  });
+
   it('passes a lesson that has everything', () => {
     expect(measureLesson(lesson(good)).problems).toEqual([]);
   });

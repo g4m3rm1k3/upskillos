@@ -160,7 +160,7 @@ Broken rules: square 20,4 is off the board
 
 That's a **reproduction**: steps that make the failure happen every time. The invariant check from 01-04-04 has just paid for itself: it says exactly what's wrong with the state, in words, the moment it happens. Without it you'd be looking at a picture.
 
-Now make the reproduction **minimal**. Remove a step and see whether the failure survives. Pressing Down 25 times instead of Up still sinks the piece, so it isn't the hard drop. Dropping a T without turning it doesn't, and neither does turning it once. Every part that survives removal was irrelevant, and every part that doesn't is a clue. The smallest version here is five keys: Down, `x`, `x`, `x`, Up. This shrinking is itself a search, and halving makes it fast: with a long list of steps, remove half; if it still fails, the cause is in the other half.
+Now make the reproduction **minimal**. Remove a step and see whether the failure survives. Pressing Down 25 times instead of Up still sinks the piece, so it isn't the hard drop. Dropping a T without turning it doesn't, and neither does turning it once. Every part that survives removal was irrelevant, and every part that doesn't is a clue. The smallest version here is five keys: Down, `x`, `x`, `x`, Up. This shrinking is itself a search, and the next step does it by machine.
 
 ```predict
 question: The T as it arrives, and turned once, land normally; turned three times over the gap, it sinks. What does the sinking shape have that the others don't?
@@ -173,6 +173,44 @@ explain: The T as it arrives rests its arms on row 19's filled squares; turned o
 
 ```check
 page blockfall/index.html "(() => { for (const key of ['ArrowDown', 'x', 'x', 'x', 'ArrowUp']) document.dispatchEvent(new KeyboardEvent('keydown', { key: key })); return game.piece().map((cell) => [cell.row, cell.col]); })()" [[20,4],[19,4],[18,4],[19,5]] -- The reproduction: Down, x, x, x, Up sinks the stem's bottom square to row 20, below the board.
+```
+
+## Shrinking by machine {#shrinking-by-machine}
+
+Leave something out, try again, and keep the shorter version if it still fails. That's a rule a program can follow, as long as it can ask "does it still fail?". Here the game is replaced by a stand-in that sinks the piece when Down and then three turns have been pressed, with anything in between. The player's report was eleven keys long (`L` and `R` move left and right):
+
+```trace python Leave one out, and see whether it still fails
+def fails(keys):
+    needed = list("Dxxx")
+    for key in keys:
+        if needed and key == needed[0]:
+            needed.pop(0)
+    return needed == []
+
+keys = list("LDRRxLxRxUL")
+at = 0
+tries = 0
+while at < len(keys):
+    fewer = keys[:at] + keys[at + 1:]
+    tries += 1
+    if fails(fewer):
+        keys = fewer
+    else:
+        at += 1
+    print("".join(keys))
+print("smallest:", "".join(keys), "after", tries, "tries")
+> When a key can be left out, `at` stays where it is. Why?
+> What can you say about every key that's still there at the end?
+```
+
+At the end, every key has been tried: leave any one of them out and the failure goes away. That's what **minimal** means, and it means that each remaining step is a clue.
+
+Leaving out one step at a time needs a try for every step. With a long report, start by leaving out *half*. If it still fails, half the work is gone with one try.
+
+```predict
+question: A recording has 64 steps, and just one of them causes the failure. By halving, how many tries does it take to find it?
+answer: 6
+explain: 64, 32, 16, 8, 4, 2, 1. Each try halves what's left, as bisect did with commits (01-08-04). When several steps are needed together, halving gets stuck sooner, and then you go on by leaving out smaller pieces.
 ```
 
 ## Hypotheses, and experiments that could refute them
@@ -214,6 +252,68 @@ Notice the order. The code was read *last*, after the experiments had narrowed t
 page blockfall/index.html "[isFree(game.board(), 19, 4), isFree(game.board(), 20, 4), isFree(game.board(), 21, 4)]" [true,true,false] -- The experiment that survives: isFree calls row 20, below the board, free.
 ```
 
+## What an experiment is worth {#what-an-experiment-is-worth}
+
+Why did those experiments work so well? Because the hypotheses *disagree* about them. Before you do an experiment, write down what each explanation says you'll see. If they all say the same, don't bother: whatever happens, you'll know no more than before.
+
+```trace python What each experiment leaves standing
+says = {
+    "turning":   {"look before Up": "off", "Down instead of Up": "sinks", "read the state": "off"},
+    "the drop":  {"look before Up": "on", "Down instead of Up": "lands", "read the state": "off"},
+    "drawing":   {"look before Up": "on", "Down instead of Up": "sinks", "read the state": "on"},
+    "the check": {"look before Up": "on", "Down instead of Up": "sinks", "read the state": "off"},
+}
+seen = {"look before Up": "on", "Down instead of Up": "sinks", "read the state": "off"}
+
+left = list(says)
+for experiment, result in seen.items():
+    left = [idea for idea in left if says[idea][experiment] == result]
+    print(experiment, "->", result, "| still possible:", left)
+> Suppose only "turning" and "the check" were left. Which experiments would tell you nothing, and which one everything?
+> What would it mean if the list came out empty?
+```
+
+A result never *proves* the last one standing. It only removes the others. If the list comes out empty, the true cause wasn't on it, and that's useful too: go back and think of more. That's why the list is made before the code is read. It's much harder to think of a fifth explanation once you've fallen in love with the first.
+
+```predict
+question: You think the bug is in the timer. You slow the timer down, play three games, and nothing sinks. What have you learned?
+choice: It was the timer
+choice: Very little: with one bad game in five, three good ones in a row happen about half the time anyway
+answer: Very little: with one bad game in five, three good ones in a row happen about half the time anyway
+explain: 4/5 × 4/5 × 4/5 is about 0.51 (01-09-03). An experiment on a failure that only happens sometimes has to be run many times, or better, on a reproduction that fails every time. That's why reproducing comes first.
+```
+
+## Why row 20 looked empty {#why-row-20-looked-empty}
+
+One question is left. There's no row 20. Why did the program get an answer at all, and why that one? Follow it a piece at a time:
+
+```trace javascript Asking for a row that isn't there
+const board = [0, 0, 975];
+
+console.log("the last row:", board[2]);
+console.log("one past it: ", board[3]);
+console.log("as a number: ", Number(undefined));
+console.log("in bits:     ", undefined & 16);
+console.log("so 'empty'?  ", (board[3] & 16) === 0);
+console.log("rows:", board.length, "last row:", board.length - 1);
+> What would `(board[3] & 16) !== 16` say? Is any question about bits safe to ask here?
+> In Python, `[0, 0, 975][3]` raises IndexError. Which would you rather have had?
+```
+
+JavaScript hands out `undefined` for a place that isn't there. The `&` needs whole numbers, `undefined` becomes "not a number", and the bits of that are taken to be all 0. Three polite steps, with no complaint from any of them, and out comes "empty". It's failing silently (01-10-01), built into the language.
+
+And why is the limit `row < ROWS`, not `row <= ROWS`? With 20 rows numbered from 0, the last is 19. A count and a last number always differ by one when you start at 0. `<` with the count says exactly "one of the first 20", and the count is what you have. Whenever you see `<=` beside a length, stop and say the last number aloud.
+
+**Find the fault.** A colleague proposes a different repair: leave `isFree` alone, and make `draw` skip squares below row 19.
+
+```predict
+question: What would a player see, and what would be true?
+choice: The bug would be mended
+choice: The piece would look cut off at the floor, and its state would still have a square at row 20
+answer: The piece would look cut off at the floor, and its state would still have a square at row 20
+explain: It hides the symptom at the last place it shows. The wrong state is still there, and gets locked into the board or saved. Mend the first place where something is untrue: here, where a question about row 20 gets the answer "free".
+```
+
 ## The reproduction, as a test
 
 A reproduction you have to perform by hand will be forgotten. Make it a test, as 01-09-02 did with Kit's bug report, and make it as small as the cause: not five keys on a game, but one question to `isFree`. Add these to the end of `tests.js`:
@@ -250,7 +350,17 @@ You know *what* is wrong. Knowing *which change* did it tells you why, and wheth
 git bisect start HEAD HEAD~3
 ```
 
-`HEAD~3` is your last commit before the patch (good), and `HEAD` is the newest (bad). Bisect checks out a commit in between. Reload `tests.html`. If "nothing below the bottom row is free" fails, type `git bisect bad`, otherwise `git bisect good`. Two answers name it:
+`HEAD~3` is your last commit before the patch (good), and `HEAD` is the newest (bad). Bisect checks out a commit in between. Reload `tests.html`. If "nothing below the bottom row is free" fails, type `git bisect bad`, otherwise `git bisect good`. 
+
+```predict
+question: You know already that isFree is wrong, and could simply edit the line. What does finding the commit add?
+choice: Nothing: it's a formality
+choice: The reason it was changed, and whatever else changed with it
+answer: The reason it was changed, and whatever else changed with it
+explain: The commit may have changed the same thing in three more places, or have had a purpose that your repair would undo. Here the message tells you that nobody meant to change anything, so taking the whole commit back is safe.
+```
+
+Two answers name it:
 
 ```
 … is the first bad commit
@@ -333,6 +443,8 @@ run "cd kit; .venv/Scripts/python -c \"import os, subprocess; os.chdir('../block
 
 - A **reproduction** makes a failure happen every time; a **minimal** one keeps only what's needed. Shrink by removing steps, half at a time.
 - List **hypotheses** before reading code, and for each an **experiment that could refute it**; the one that survives tells you where to look.
+- An experiment is worth doing only if the hypotheses expect different results. Results remove explanations; they never prove the last one.
+- Mend the first place where something is untrue, not the last place where it shows.
 - **Narrow by halving**, in steps (delta debugging), in code, and in history (`git bisect`, by hand when the test is a page you reload).
 - **Invariant checks** turn "it looks wrong" into "this rule broke, here": they're debugging tools you write in advance.
 - Capture the cause as the **smallest test** that shows it, red before the fix and green after, and keep it.

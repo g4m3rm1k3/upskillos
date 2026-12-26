@@ -50,9 +50,57 @@ contains kit/filter.py "    for line in stream:" -- filter.py should be back as 
 lacks kit/filter.py "print(\"DEBUG\"" -- Take the debugging print out.
 ```
 
+## Two buffers, one screen {#two-buffers}
+
+Why did the results arrive before the debug lines that came first? Writing to a screen or a file is slow, so a program collects its output in a **buffer** and passes it on in larger lots (01-06-02). `filter` uses two roads to the same screen, and each has a buffer of its own:
+
+```trace python Two roads to one screen
+screen = []
+waiting = {"text": [], "bytes": []}
+
+def write(road, item):
+    waiting[road].append(item)
+
+def empty(road):
+    screen.extend(waiting[road])
+    waiting[road].clear()
+
+for line in ("info: start", "error: disk full"):
+    write("text", "DEBUG " + line)
+    if line.startswith("error"):
+        write("bytes", line)
+
+empty("bytes")
+empty("text")
+print(*screen, sep=chr(10))
+> In which order were the three things written? In which order did they arrive?
+> Empty both roads at the end of each turn of the loop. What changes?
+```
+
+Each road keeps its own order. Nothing keeps the order *between* them. So never work out what happened first from how the output of two streams is mixed. If the order matters, put it in the message: a number or a time.
+
+```predict
+question: Standard output and standard error are also two streams. A program writes "a" to output, then "b" to error, then "c" to output, all into the same file. What can you rely on?
+choice: a, b, c, in that order
+choice: a comes before c; b can be anywhere
+answer: a comes before c; b can be anywhere
+explain: Order holds within a stream. Between streams it depends on when each is passed on. Standard error is usually sent on at once, so b often comes out first, but "often" isn't a promise (01-07-03).
+```
+
 ## A logger
 
 Python's **`logging`** module separates the two jobs a debugging print does badly. Code says *what happened* with `log.debug(...)`, `log.info(...)`, `log.warning(...)` or `log.error(...)`. Separately, one setting says *which of those to show, and where*. Each message has a **level**, from `DEBUG` (detail for whoever is investigating) through `INFO`, `WARNING` and `ERROR`. Messages below the chosen level cost almost nothing and print nothing, so they can stay in the code for good, ready for the next investigation.
+
+**Why levels and not a switch for each message?** Because "how serious is this?" has an order. Python gives the levels numbers (`DEBUG` 10, `INFO` 20, `WARNING` 30, `ERROR` 40), and then one comparison decides: show it if its number is at least the chosen one. One setting, and you never have to list what you want.
+
+```predict
+question: The level is set to INFO (20). Which messages are shown?
+choice: Only INFO
+choice: INFO, WARNING and ERROR
+choice: DEBUG and INFO
+answer: INFO, WARNING and ERROR
+explain: 20, 30 and 40 are at least 20, and DEBUG's 10 isn't. The gaps of ten are there so that somebody can put a level of their own in between.
+```
 
 Kit will choose the level with an environment variable, `KIT_LOG` (01-06-02), so that no tool's arguments change. Replace `kitargs.py`:
 
@@ -263,7 +311,7 @@ if __name__ == "__main__":
     main()
 ```
 
-`logging.getLogger("filter")` makes (or finds) a logger called `filter`, and the name appears in each message, so when several modules log, you can tell them apart. In `filter_lines`, the decision gets a name, `keep`, so it can be both logged and used. `log.debug("%s %r", …)` passes the values separately rather than building the text first: if `DEBUG` is off, the text is never built. `%r` shows the line as Python writes it, `b'…\n'`, newline and all. `main` calls `setup_logging()` first.
+`logging.getLogger("filter")` makes (or finds) a logger called `filter`, and the name appears in each message, so when several modules log, you can tell them apart. In `filter_lines`, the decision gets a name, `keep`, so it can be both logged and used. `log.debug("%s %r", …)` passes the values separately rather than building the text first (the next step shows why). `%r` shows the line as Python writes it, `b'…\n'`, newline and all. `main` calls `setup_logging()` first.
 
 Save it. Run the query as before, and it prints only `error: disk full`: logging is off. Now switch it on for one run:
 
@@ -288,6 +336,40 @@ run "cd kit; .venv/Scripts/python filter.py samples/app.log --all error --none d
 run "cd kit; .venv/Scripts/python -c \"import os, subprocess, sys; env = {**os.environ, 'KIT_LOG': 'DEBUG'}; r = subprocess.run([sys.executable, 'filter.py', 'samples/app.log', '--all', 'error', '--none', 'debug'], env=env, capture_output=True, text=True); print(r.stdout.strip() == 'error: disk full', 'filter: DEBUG: skip' in r.stderr)\"" stdout="True True" -- With KIT_LOG=DEBUG, filter logs each decision on standard error, and its output is unchanged.
 run "cd kit; .venv/Scripts/python -m pytest -q" stdout="95 passed" -- Kit's tests should still pass.
 ```
+
+## Why hand over the pieces? {#why-hand-over-the-pieces}
+
+You could write `log.debug("keep " + repr(line))`. It gives the same log. But arguments are worked out *before* a call (01-05-01), so the text is built every time, even when nobody will see it. Compare the two:
+
+```trace python Built for nothing
+shown = 30      # WARNING
+built = []
+
+def describe(number):
+    built.append(number)
+    return "line " + str(number)
+
+def log_text(level, text):
+    if level >= shown:
+        print(text)
+
+def log_pieces(level, make, number):
+    if level >= shown:
+        print(make(number))
+
+for number in range(3):
+    log_text(10, describe(number))
+print("text first:  ", len(built), "built, 0 shown")
+
+built.clear()
+for number in range(3):
+    log_pieces(10, describe, number)
+print("pieces first:", len(built), "built, 0 shown")
+> Set `shown` to 10. Which version builds fewer now?
+> In a filter over ten million lines, which of the two would you want in the loop?
+```
+
+`log.debug("%s %r", word, line)` is the second kind. It hands over a pattern and the pieces, and the logger puts them together only if the message is going to be shown. That's what makes it cheap enough to leave in a loop for good.
 
 ## A debugger: breakpoints and watches
 
@@ -335,13 +417,23 @@ display keep: True  [old: False]
 (Pdb) q
 ```
 
+```predict
+question: You set a breakpoint on the line keep = matches(…), and the program stops there. You type p keep. What do you see on the second line of the file?
+choice: The answer for the second line
+choice: The answer for the first line, left from last time round
+answer: The answer for the first line, left from last time round
+explain: A breakpoint stops before its line runs. The name still refers to what the line gave it last time (01-04-01). To see what a line did, stop on the one after it, or press n once.
+```
+
 At each stop, the program is frozen with every variable as it is. `display` is a watch: `pdb` reports `keep` each time it changes, with its old value, so you see the second line's `True` without asking. (On Windows, `pdb` shows the path in lower case.) It's the same idea as 01-05-04's browser debugger. There you clicked to set a breakpoint, and here you type its line.
 
 To stop at a place in your own code without typing breakpoints, write `breakpoint()` on a line. Running normally, the program stops there in `pdb`. Never commit one: like the print, it would stop every user's program.
 
 ## After a crash
 
-A crash leaves a traceback, the stack at the moment of failure, but not the values. **Post-mortem debugging** stops the program *at* the crash, with all its variables still there. Plant 01-10-01's bug again: in `count.py`'s `feed`, change `chunk.count(b"\n")` to `chunk.count("\n")`. Then run it under `pdb`, telling it to continue straight away (`-c continue`):
+A crash leaves a traceback, the stack at the moment of failure, but not the values. **Post-mortem debugging** stops the program *at* the crash, with all its variables still there.
+
+**Break it.** Plant 01-10-01's bug again: in `count.py`'s `feed`, change `chunk.count(b"\n")` to `chunk.count("\n")`. Then run it under `pdb`, telling it to continue straight away (`-c continue`):
 
 ```
 .venv/bin/python -m pdb -c continue count.py samples/hello.txt
@@ -373,9 +465,39 @@ contains kit/count.py "chunk.count(b\"\\n\")" -- Take the planted bug out of cou
 run "cd kit; .venv/Scripts/python -c \"import subprocess, sys; r = subprocess.run([sys.executable, '-m', 'pdb', '-c', 'continue', 'filter.py', 'samples/app.log', '--all', 'error'], input='q\\n', capture_output=True, text=True); print('error: disk full' in r.stdout)\"" stdout="True" -- filter.py should run to the end under pdb.
 ```
 
+## What a retry can do {#what-a-retry-can-do}
+
+Some failures go away on their own: a network that drops for a second, a file another program has locked for a moment, a server that's busy. Suppose such a call fails one time in ten, for reasons that have nothing to do with each other. Try up to four times, and all four must fail before you've lost. A *bug* fails every time, and so does a user's mistake:
+
+```trace python Trying again
+for name, fails in (("a shaky network", 0.1), ("a bug", 1.0)):
+    all_failed = 1
+    waited = 0
+    pause = 1
+    for attempt in range(1, 5):
+        all_failed = all_failed * fails
+        print(name, "| after try", attempt, "| still failing:", round(all_failed, 5), "| waited", waited, "s")
+        waited += pause
+        pause = pause * 2
+> By the fourth try the network has cost 7 seconds of waiting at most. What has the bug cost, and what has it gained?
+> Make every pause 1 second. What's the longest wait now, and what might be the trouble with that?
+```
+
+A retry multiplies by the chance of failing. If that's small, it soon becomes tiny. If it's 1, it stays 1.
+
+**Why wait longer each time?** Because you don't know how long the trouble will last. A pause that doubles finds out quickly if it was short, and doesn't pester if it's long. There's a second reason. If a server falls over and a thousand programs all ask again every second, it can never get up.
+
+```predict
+question: You send a payment, and the connection breaks before the answer comes. Is it right to send it again?
+choice: Yes: the first one failed
+choice: Only if the other side can tell that it's the same payment
+answer: Only if the other side can tell that it's the same payment
+explain: You don't know that it failed. Perhaps the payment went through and only the answer was lost. Sending it again could charge twice. "Safe to repeat" means that doing it twice has the same effect as doing it once. Reading a page is. Adding a payment isn't, unless each one carries an id that the server checks.
+```
+
 ## Retry or crash? And bugs that won't reproduce
 
-Some failures go away on their own: a network that drops for a second, a file another program has locked for a moment, a server that's busy. For those, the right response may be to **retry**: try again a few times, waiting a little longer each time, then give up with an error. Retrying is right only when the failure is **transient** (an environment problem, in 01-10-01's terms) and the operation is safe to repeat. A bug never goes away on a retry. It only costs time and hides the bug. And a user's mistake won't be fixed by asking again. So:
+So **retry** when it can help: a few times, with growing waits, and then give up with an error. Retrying is right only when the failure is **transient** (an environment problem, in 01-10-01's terms) and the operation is safe to repeat. A bug never goes away on a retry. It only costs time and hides the bug. And a user's mistake won't be fixed by asking again. So:
 
 | The failure | Do |
 |---|---|
@@ -449,6 +571,7 @@ run "cd kit; .venv/Scripts/python -c \"import subprocess; git = lambda *a: subpr
 - A debugging **`print`** shares the program's output: it corrupts pipes, can arrive out of order, and gets committed. Use it for throwaway questions only.
 - A **logger** (`logging.getLogger(name)`, `log.debug(…)`) reports on standard error at a **level**; one setting (`KIT_LOG`, `basicConfig`) chooses what's shown. Log lines can stay in the code for good.
 - A **debugger** (`python -m pdb`) stops a running program: **breakpoints** (`b`), stepping (`n`, `s`), values (`p`), **watches** (`display`), the stack (`w`). **Post-mortem** (`-c continue`, `pytest --pdb`) stops at a crash with its values intact.
+- Order holds within one stream, never between two. Hand a logger the pieces, not a finished text, so that nothing is built that nobody sees.
 - **Retry** only transient, repeatable failures in the environment, with a limit and growing waits; crash on bugs, and give users a message.
 - For a bug that **won't reproduce**, gather evidence: logs from before the failure, exact inputs and environment, seeds and times made explicit.
 
