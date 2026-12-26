@@ -4,7 +4,7 @@ A single integral adds up a quantity spread along a line: the area under a curve
 
 **Fubini's theorem** says that, for well-behaved functions, integrating first in y and then in x gives the same answer as the reverse order, and either equals the double integral. That freedom is a practical tool: an integral that is impossible in one order can be easy in the other. Over regions that are not rectangles, the limits of the inner integral depend on the outer variable. With densities, double integrals give mass, centres of mass and moments of inertia; with probability densities, they give probabilities and expectations. And when the region is complicated, Monte Carlo methods add up the integrand at random points.
 
-Prerequisites: [multi-objective optimisation](#/notebook-lab?lesson=math-multi-objective-optimisation) (for the series order), [functions of two variables](#/notebook-lab?lesson=math-functions-of-two-variables) and [Monte Carlo methods](#/notebook-lab?lesson=math-monte-carlo). Run the demos in order: the first one imports the libraries the rest use.
+Prerequisites: [Jacobians in depth](#/notebook-lab?lesson=math-jacobians), [functions of two variables](#/notebook-lab?lesson=math-functions-of-two-variables) and [Monte Carlo methods](#/notebook-lab?lesson=math-monte-carlo). Run the demos in order: the first one imports the libraries the rest use.
 
 ## 1. Sums over rectangles and iterated integrals
 
