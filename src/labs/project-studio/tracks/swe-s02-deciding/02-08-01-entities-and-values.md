@@ -27,6 +27,41 @@ explain: A transaction is an entity: it has an identity (its id) that stays the 
 
 An **entity** has an identity that lasts while its attributes change: a transaction, an account, a person. Equality means "the same one": compare ids. A **value object** is defined entirely by its contents: an amount, a date, a colour. Equality means "the same contents", and it never changes: you don't change 4.50, you replace it with 5.00. Value objects are where much of a domain's behaviour belongs, because they can be small, exact and tested to death.
 
+## Compared by contents, compared by id {#compared-by-contents-compared-by-id}
+
+What goes wrong if you mix them up? Here are the two coffees, compared both ways, and then one of them is corrected:
+
+```trace python Two coffees, and a correction
+coffee = {"id": 7, "date": "2026-11-07", "cents": -450}
+again = {"id": 8, "date": "2026-11-07", "cents": -450}
+
+def contents(t):
+    return (t["date"], t["cents"])
+
+print("same contents:", contents(coffee) == contents(again), "| same id:", coffee["id"] == again["id"])
+
+before = dict(coffee)
+coffee["cents"] = -480
+print("after a correction")
+print("same contents:", contents(coffee) == contents(before), "| same id:", coffee["id"] == before["id"])
+
+print("in a set of contents:", len({contents(before), contents(again)}))
+print("in a set of ids:", len({before["id"], again["id"]}))
+> Which comparison says that a corrected transaction is another transaction?
+> Which set has lost a coffee?
+```
+
+Comparing an entity by contents is wrong in both directions. Two different coffees become one, and one corrected coffee becomes two. An amount is the other way round: give each 4.50 an id, and 4.50 isn't equal to 4.50. So the first question about a thing in your domain is: **if everything about it changed, would it still be the same one?** If yes, it needs an id. If the question sounds silly, it's a value.
+
+```predict
+question: A person moves house. In Ledger, is an address an entity or a value?
+choice: An entity: it changes when somebody moves
+choice: A value: the person changes from one address to another
+choice: It depends on what the program does with addresses
+answer: It depends on what the program does with addresses
+explain: For Ledger, an address is only something written on a letter: a value, replaced when somebody moves. For the post office, the house at that address is a thing with a history of its own: new owners, new doorbell, the same house. Entity or value isn't a property of the world. It's a decision about what your program has to tell apart.
+```
+
 ## Money, scattered
 
 Where does Ledger's money behaviour live now? Search for the arithmetic that turns cents into money and back:
@@ -40,7 +75,7 @@ bank.py:62:    cents = int(whole) * 100 + int(part)
 total.py:6:    return f"{cents // 100}.{cents % 100:02d}"
 ```
 
-Two places, written in two lessons, each with its own idea of how money works. Look closely at the first, `total.py`'s `money`, from 02-01-01, and try it on a negative amount, which Ledger will meet as soon as a refund arrives:
+Two places, written in two lessons, each with its own idea of how money works. **Find the fault** in the second, `total.py`'s `money`, from 02-01-01. Try it on a negative amount, which Ledger will meet as soon as a refund arrives:
 
 ```
 .venv/bin/python -c "money = lambda cents: f'{cents // 100}.{cents % 100:02d}'; print(money(136689), money(-450), money(-5))"
@@ -61,11 +96,119 @@ explain: Python's // rounds down, towards minus infinity, not towards zero: -450
 1366.89 -5.50 -1.95
 ```
 
-Read the evidence: a refund of 4.50 would be written as 5.50 going the other way, and five cents back as almost two. The bug isn't carelessness so much as a missing concept: as long as money is a bare `int` with helper functions here and there, every helper must get every rule right on its own, and nothing ties them together or tests them as one.
+A refund of 4.50 would be written as 5.50 going the other way, and five cents back as almost two. The bug isn't carelessness so much as a missing concept: as long as money is a bare `int` with helper functions here and there, every helper must get every rule right on its own, and nothing ties them together or tests them as one.
+
+## Where the minus goes {#where-the-minus-goes}
+
+Is `//` broken, then? Look at what it promises. For every whole number, `whole * 100 + part` gives the number back, and `part` is always from 0 to 99:
+
+```trace python Take it apart, put it together
+for cents in [450, 5, -5, -450, -95000]:
+    whole, part = cents // 100, cents % 100
+    print(cents, "=", whole, "* 100 +", part, "| written:", f"{whole}.{part:02d}")
+> Check each sum. Is any of them wrong?
+> One negative amount is written correctly. Which, and why that one?
+```
+
+Every sum is right. -450 is -5 whole units **plus** 50 cents. But when people read `-5.50`, the minus counts for both halves: minus five and minus fifty cents. The arithmetic and the writing mean different things by the same digits. `-950.00` comes out right only because its cents are zero, so there's nothing to misread. Test the function with the rent, and it passes.
+
+That tells you the repair. The minus belongs to the whole amount, so write it once, in front, and take only the **size** apart, which is never negative.
+
+```predict
+question: In Python, what is -5 // 100?
+answer: -1
+explain: -0.05 rounded down is -1, since down means towards minus infinity. The rest is then -5 - (-1 × 100) = 95, which is where -1.95 came from. JavaScript's Math.trunc and the / of C and C# on whole numbers go towards zero instead and give 0 with a rest of -5. That's another wrong text, "0.-5", from the same idea. Taking the size first is right in all of them.
+```
+
+## A type for money {#a-type-for-money}
+
+Give money a type of its own. First what it holds, and how it's read. Create `money.py`:
+
+```python file=ledger/money.py
+import dataclasses
+import re
+
+AMOUNT = re.compile(r"(-?)(\d+)\.(\d\d)")
+
+
+# An amount of money, as a value object: two Moneys with the same cents are
+# the same amount, a Money can't be changed once made, and it does the
+# reading, adding and writing that money needs, so no other code has to
+# handle bare cents. One currency (SPEC.md's A2).
+@dataclasses.dataclass(frozen=True, order=True)
+class Money:
+    cents: int
+
+    def __post_init__(self):
+        if type(self.cents) is not int:
+            raise TypeError(f"Money needs a whole number of cents, not {self.cents!r}")
+
+    # "-4.50" is Money(-450): an optional minus, digits, a point, two digits.
+    @classmethod
+    def parse(cls, text):
+        match = AMOUNT.fullmatch(text)
+        if match is None:
+            raise ValueError(f"{text!r} isn't an amount written like -12.34")
+        sign, whole, part = match.groups()
+        cents = int(whole) * 100 + int(part)
+        return cls(-cents if sign else cents)
+```
+
+`frozen=True` makes a `Money` unchangeable, and with it hashable, so it can be a dictionary key or a set member. (A key that changed afterwards would be looked for in the wrong place.) `order=True` lets amounts be compared and sorted. Two `Money`s are equal when their cents are: a value object's equality, for nothing. `__post_init__` (02-06-02) refuses anything but whole cents, and `parse` is the one place an amount is read from text.
+
+## Written once, correctly {#written-once-correctly}
+
+Now the writing. `str(amount)` and `print(amount)` call a method named `__str__`. Add it to the end of `money.py`. It's inside the class, so it's indented:
+
+```python edit=ledger/money.py mode=append
+
+    # 1366.89, and -4.50 for a negative amount: the sign first, then the
+    # size's whole part and cents, so that -450 isn't written -5.50.
+    def __str__(self):
+        size = abs(self.cents)
+        return f"{'-' if self.cents < 0 else ''}{size // 100}.{size % 100:02d}"
+```
+
+Try the amount that went wrong:
+
+```
+.venv/bin/python -c "from money import Money; print(Money(-450), Money(-5), Money.parse('-4.50') == Money(-450))"
+```
+
+It prints `-4.50 -0.05 True`.
+
+## Who answers the plus? {#who-answers-the-plus}
+
+Can two `Money`s be added? Not yet: Python doesn't know what that means. When it meets `a + b`, it asks `a` first, by calling `a.__add__(b)`. If `a` can't, it asks `b`. If neither can, that's a `TypeError`:
+
+```trace python Python asks around
+class Money:
+    def __init__(self, cents):
+        self.cents = cents
+
+    def __add__(self, other):
+        print("Money is asked to add a", type(other).__name__)
+        if not isinstance(other, Money):
+            return NotImplemented
+        return Money(self.cents + other.cents)
+
+print((Money(450) + Money(50)).cents)
+
+for attempt in [lambda: Money(450) + 0.5, lambda: sum([Money(450), Money(50)])]:
+    try:
+        attempt()
+    except TypeError as error:
+        print("TypeError:", error)
+> In the last attempt, Money is never asked. Who is, and why?
+```
+
+`NotImplemented` means "not me, ask the other one". It isn't an error, so a type that does know how to add itself to a `Money` still gets its turn. A `float` doesn't, and Python reports it in its own words. "Money is never a float" now holds for arithmetic too.
+
+The last attempt is worth remembering: `sum` starts from the number 0, and 0 plus a `Money` is refused like any other number. So `Money` needs its own `total`, which starts from `Money(0)`.
 
 ## A value object
 
-Give money a type of its own. Create `money.py`:
+With adding, taking away, turning round and a total, the type is complete. The whole of `money.py`:
 
 ```python file=ledger/money.py
 import dataclasses
@@ -125,7 +268,7 @@ class Money:
         return f"{'-' if self.cents < 0 else ''}{size // 100}.{size % 100:02d}"
 ```
 
-`frozen=True` makes a `Money` unchangeable and hashable, so it can be a dictionary key or a set member; `order=True` lets amounts be compared and sorted. Equality comes from the dataclass: two `Money`s are equal when their cents are, which is exactly a value object's equality. `__post_init__` (02-06-02) refuses anything but whole cents. `parse` is the one place an amount is read from text. `__add__` and `__sub__` accept only `Money`; returning `NotImplemented` for anything else makes Python raise its usual `TypeError` (`unsupported operand type(s) for +: 'Money' and 'float'`), so "money is never a float" now holds for arithmetic too. `total` adds up any number of amounts, starting from `Money(0)`. And `__str__` writes the sign first, then the size's whole part and cents, which is the fix. Save it, and try the amount that went wrong:
+Save it, and try the amount that went wrong:
 
 ```
 .venv/bin/python -c "from money import Money; print(Money(-450), Money(-5), Money.parse('-4.50') == Money(-450))"
@@ -134,13 +277,57 @@ class Money:
 It prints `-4.50 -0.05 True`.
 
 ```check
-run "cd ledger; .venv/Scripts/python -c \"from money import Money; print(Money(-450), Money(-5), Money(136689), Money.parse('-4.50') == Money(-450))\"" stdout="-4.50 -0.05 1366.89 True" -- Money should write negative amounts correctly, and parse back to equal values.
+run "cd ledger; .venv/Scripts/python -c \"from money import Money; print(Money(-450), Money(-5), Money(136689), Money.parse('-4.50') == Money(-450), Money.total([Money(450), -Money(50)]))\"" stdout="-4.50 -0.05 1366.89 True 4.00" -- Money should write negative amounts correctly, parse back to equal values, and add up.
 run "cd ledger; .venv/Scripts/python -c \"from money import Money; Money(450) + 0.5\"" exit=1 stderr="unsupported operand type(s) for +: 'Money' and 'float'" -- Money shouldn't add to a float.
+```
+
+## A round trip first {#a-round-trip-first}
+
+A value object is the easiest thing in a program to test thoroughly: no files, no state, just values in and values out. Start with reading, writing and equality. Create `tests/test_money.py`:
+
+```python file=ledger/tests/test_money.py
+import pytest
+
+from money import Money
+
+
+@pytest.mark.parametrize("text", ["1366.89", "0.00", "0.05", "-0.05", "-4.50", "-950.00"])
+def test_an_amount_is_written_as_it_was_read(text):
+    assert str(Money.parse(text)) == text
+
+
+def test_a_negative_amount_is_written_with_its_sign_first():
+    assert [str(Money(-450)), str(Money(-5))] == ["-4.50", "-0.05"]
+
+
+def test_amounts_with_the_same_cents_are_the_same_amount():
+    assert Money.parse("4.50") == Money(450)
+    assert len({Money(450), Money.parse("4.50")}) == 1
+```
+
+The first test is a round trip (02-04-01) through six amounts. Run it:
+
+```
+.venv/bin/python -m pytest -q tests/test_money.py
+```
+
+`8 passed`. **Break it:** put the old fault back. In `__str__`, replace the two lines with `return f"{self.cents // 100}.{self.cents % 100:02d}"`.
+
+```predict
+question: Three of the six round trips are negative: -0.05, -4.50 and -950.00. How many of those three fail?
+answer: 2
+explain: -950.00 passes, because its cents are zero and nothing is carried. Had it been the only negative example, the fault would have got through with a green test. That's why the small ones are there: an example is worth the wrong programs it rules out (02-05-02), and -0.05 rules out more than -950.00.
+```
+
+Run them: `3 failed, 5 passed`, the two round trips and the test of the sign. Put `__str__` back.
+
+```check
+run "cd ledger; .venv/Scripts/python -m pytest -q tests/test_money.py -k amount" stdout="passed" without="failed" -- With __str__ put back, amounts should be written as they were read.
 ```
 
 ## Tests for money
 
-A value object is the easiest thing in a program to test thoroughly: no files, no state, just values in and values out. Create `tests/test_money.py`:
+Now what makes it a value object: it can't be changed, it holds only whole cents, it adds only to money. The whole file:
 
 ```python file=ledger/tests/test_money.py
 import dataclasses
@@ -186,7 +373,7 @@ def test_the_total_of_nothing_is_zero():
     assert Money.total([Money(100), Money(-30)]) == Money(70)
 ```
 
-The first test is a round trip (02-04-01) through six amounts, including the two small negatives that broke `money`. The others pin down what makes it a value object: equal cents are equal amounts (and one member of a set), it can't be changed, it holds only whole cents (`True` included), it adds only to money, and the total of nothing is zero. Save it and run it:
+The total of nothing is `Money(0)`, not an error: a month without spending is a month like any other. Save it and run it:
 
 ```
 .venv/bin/python -m pytest -q tests/test_money.py
@@ -257,6 +444,25 @@ explain: It will see Money in total.py and reports, and most likely write budget
 ```
 
 **What else, and why not.** You could fix `money()` and leave money as an `int`: the bug goes, and the next helper someone writes can bring it back. You could use Python's `decimal.Decimal` for amounts: exact decimal arithmetic, a fine choice for money in general, but it still allows fractions of a cent, and it's a number, not money: it would still need a type around it to refuse floats and know its own format. You could carry a currency in `Money`: Ledger has one, by assumption A2; the day that changes, `Money` is the one place that does.
+
+## The cent that's left over {#the-cent-thats-left-over}
+
+One thing money can't do like other numbers: be divided. Share 1.00 among a few people, and round each share to a whole cent:
+
+```trace python Where does the cent go?
+for people in [2, 3, 6, 7]:
+    share = round(100 / people)
+    print(people, "people:", share, "each, together", share * people, "| off by", share * people - 100)
+> When are cents lost, and when does the household pay too much?
+```
+
+Rounding each share by itself can't work, because no share knows about the others. Start from division with a rest: 100 = 3 × 33 + 1. Three shares of 33, and 1 cent over. **The rest is always smaller than the number of people**, or there'd be enough for another cent each. So it's enough to give the leftover cents out, one to a person, until they're gone. The sum is exact, and no two shares differ by more than a cent.
+
+```predict
+question: 1.00 is split among 7 people like this. How many of them pay 15 cents?
+answer: 2
+explain: 100 = 7 × 14 + 2. Everybody pays 14, and the 2 cents left over go to two of them. Check: 2 × 15 + 5 × 14 = 30 + 70 = 100.
+```
 
 ## Your turn: splitting a shared cost
 

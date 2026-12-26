@@ -3,7 +3,9 @@ title: "Time, History and Rules: What Changed, and When"
 runtime: python
 ---
 
-Sam corrects a transaction: the coffee was 19.80, not 18.80. A month later the bank's statement says 18.80 after all, and nobody can remember what the transaction said before, or who changed it, or why. Most programs simply overwrite: the old value is gone, and with it the ability to answer "what did we think on the 20th?", "who changed this?", or "how did the total for October change after we'd already reported it?". SPEC.md's F6 has asked for better since 02-05-01: "correct a transaction, keeping the value it had before". This lesson meets it with an **audit history**, a log of changes that's only ever added to, and a way to see a transaction as it was on any day. Along the way it looks at the other ways time and rules enter a domain model: dates that aren't moments, history that has two kinds of time, rules that belong in data rather than code, and, in the task, a recurring transaction that has to decide what "the 31st" means in April.
+Sam corrects a transaction: the coffee was 19.80, not 18.80. A month later nobody can remember what it said before, or who changed it, or why. Most programs simply overwrite. The old value is gone, and with it the answer to "why did October's total change after we'd reported it?". SPEC.md's F6 has asked for better since 02-05-01: "correct a transaction, keeping the value it had before".
+
+This lesson keeps an **audit history**: a log of changes that's only ever added to, and a way to see a transaction as it was on any day. Along the way it looks at dates that aren't moments, at the two kinds of time in a history, and at rules that belong in data.
 
 **By the end you can:**
 
@@ -28,9 +30,206 @@ answer: The instant: when something was recorded is a moment, not a calendar day
 explain: Two corrections on the same day need an order, and "what was recorded at 3 pm" is a fair question; that needs the moment, with its time zone. A transaction's date is a fact about the household's calendar; a change's time is a fact about the system's clock. This lesson stores the day, for simplicity and to keep the examples readable, and says so: it's a decision with a known cost (two same-day corrections are ordered only by their place in the log).
 ```
 
+## The same moment, two dates {#the-same-moment-two-dates}
+
+"What day is it?" has no answer until you say where. Here's one moment, looked at from two places:
+
+```trace python One moment, two calendars
+import datetime
+
+utc = datetime.timezone.utc
+here = datetime.timezone(datetime.timedelta(hours=-5))
+there = datetime.timezone(datetime.timedelta(hours=1))
+
+moment = datetime.datetime(2026, 12, 1, 0, 30, tzinfo=there)
+print(moment.isoformat(), "| month", moment.astimezone(there).month)
+print(moment.astimezone(here).isoformat(), "| month", moment.astimezone(here).month)
+print("the same moment?", moment == moment.astimezone(here))
+print("the same date?", moment.date() == moment.astimezone(here).date())
+> In which month does a payment at this moment belong?
+```
+
+The moments are equal and the dates aren't. So an instant can always be turned into a date, but only with a place, and different places give different answers. The other way round you can't go at all: "the 1st of December" is a stretch of 24 hours, and which 24 depends on the place. Store the one your question is about. "Spending in November" asks about days, "which correction came first" asks about moments.
+
+## A log you only add to {#a-log-you-only-add-to}
+
+To keep what a transaction used to say, you could copy it before each change. It's enough to write down **what changed**: which field of which transaction, the old value, the new one, when, and why. One line per change, in `data/changes.csv`, always added at the end. A line that has been written is never touched again: a history that can be edited proves nothing.
+
+Create `history.py`, with the part that writes a line:
+
+```python file=ledger/history.py
+import csv
+import os
+
+import store
+
+# Every correction to a transaction, in data/changes.csv: appended, never
+# rewritten, so what a transaction used to say is never lost (SPEC.md's F6).
+CHANGE_FIELDS = ["changed_on", "transaction_id", "field", "old", "new", "reason"]
+
+
+# Add one change to the end of the log, starting the log if there is none.
+def record(change, folder):
+    log = f"{folder}/changes.csv"
+    is_new = not os.path.exists(log)
+    with open(log, "a", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        if is_new:
+            writer.writerow(CHANGE_FIELDS)
+        writer.writerow(change)
+```
+
+`"a"` opens the file for appending: whatever is written goes to the end, and nothing before it can be lost by it. The very first change also writes the header.
+
+## Undo, newest first {#undo-newest-first}
+
+The transactions hold today's values. How do you find what one said last week? Take today's value and undo the changes made since. In which order? The coffee was changed twice:
+
+```trace python Two changes, undone in both orders
+changes = [
+    {"day": 21, "old": "1880", "new": "1980"},
+    {"day": 23, "old": "1980", "new": "1990"},
+]
+
+def undone(order, day):
+    value = "1990"
+    for change in order:
+        if change["day"] > day:
+            value = change["old"]
+    return value
+
+for day in [20, 21, 22, 23]:
+    newest_first = undone(list(reversed(changes)), day)
+    oldest_first = undone(changes, day)
+    print("on the", day, "newest first:", newest_first, "| oldest first:", oldest_first)
+> On which day do the two orders disagree? Why only there?
+```
+
+A change goes from old to new. The next one starts where it ended: 1880 → 1980, 1980 → 1990. It's a chain, and to walk back along a chain you begin at the end. It's what `z` does in Blockfall: the last piece locked is the first one taken back.
+
+Add `as_of` to `history.py`:
+
+```python edit=ledger/history.py mode=append
+
+
+# A transaction as Ledger recorded it at the end of a day: its values now,
+# with every later change undone, newest first.
+def as_of(transaction_id, day, folder=store.FOLDER):
+    row = next(row for row in store.read("transactions", folder) if row["id"] == transaction_id)
+    log = f"{folder}/changes.csv"
+    changes = store.read("changes", folder) if os.path.exists(log) else []
+    for change in reversed(changes):
+        if change["transaction_id"] == transaction_id and change["changed_on"] > day.isoformat():
+            row[change["field"]] = change["old"]
+    return row
+```
+
+`changed_on > day` compares two texts, and that's right for dates written `2026-11-21`. Year, month and day come largest part first and always with the same number of digits, so the order of the letters is the order of the days (02-04-01). Written `21/11/2026` it would be nonsense.
+
+```predict
+question: The log can also be read forwards. If you have the transactions as they were on the first day, and every change since, what can you work out?
+choice: Only today's values
+choice: The values on any day
+choice: Nothing without today's values
+answer: The values on any day
+explain: Start at the beginning and apply the changes up to the day you want. The first state and the log determine everything after it, so today's values are, strictly, a copy: derived data (02-02-03) that's kept because it's quick to read. Taking that seriously, and storing only the changes, is called event sourcing.
+```
+
+## The log, or the change first? {#the-log-or-the-change-first}
+
+A correction writes two files: a line in the log, and the transaction. The program can be stopped between them, by a crash or a flat battery. Which should come first? Stop it after 0, 1 and 2 writes, in both orders:
+
+```trace python Stopped in the middle
+def after(order, stopped_after):
+    disk = {"value": "1880", "log": []}
+    for write in order[:stopped_after]:
+        if write == "log":
+            disk["log"].append("1880 -> 1980")
+        else:
+            disk["value"] = "1980"
+    return disk
+
+for order in [["log", "value"], ["value", "log"]]:
+    print(" then ".join(order))
+    for stopped in [0, 1, 2]:
+        disk = after(order, stopped)
+        print("  stopped after", stopped, "|", disk["value"], disk["log"])
+> In which line has something been lost that nobody can bring back?
+> In the other line that's half done, how could a program finish the job?
+```
+
+With the value first, a stop in the middle leaves 1980 and no trace of 1880. Nothing on the disk even says that something is missing. With the log first, the log says `1880 -> 1980` and the transaction still says 1880. That's visible, and everything needed to finish is there. The rule is general: **write down what you're going to do, then do it.** Databases call it a write-ahead log, and that's how they survive a power cut (stage 7).
+
+## The lock before the reading {#the-lock-before-the-reading}
+
+`DATA.md` asks every writer to hold the lock while it writes. Is that enough? A correction reads all the transactions, changes one, and writes them all back. Let Sam and Alex correct two different ones at the same time, each taking the lock only to write:
+
+```trace python Each writes all the rows
+disk = {"7": "450", "8": "1880"}
+
+sams = dict(disk)
+alexs = dict(disk)
+
+sams["7"] = "480"
+disk = sams
+print("Sam has written: ", disk)
+
+alexs["8"] = "1980"
+disk = alexs
+print("Alex has written:", disk)
+> They never wrote at the same moment. What happened to Sam's 480?
+```
+
+The lock did its work, and Sam's correction is gone. Alex wrote back rows that were read before Sam's change. This is the **lost update** of 02-02-03: the danger isn't in the writing, it's in deciding from something old. So the lock has to be taken **before the first read**, and held until the last write.
+
+Add the lock to `history.py`, for any data folder:
+
+```python edit=ledger/history.py mode=append
+
+
+# The lock DATA.md asks every writer to hold (as importer.py does), here for
+# any data folder.
+def take_lock(folder):
+    try:
+        return os.open(f"{folder}/.lock", os.O_CREAT | os.O_EXCL)
+    except FileExistsError:
+        raise RuntimeError(f"{folder}/.lock exists: another program is writing Ledger's data") from None
+
+
+def release_lock(folder, lock):
+    os.close(lock)
+    os.remove(f"{folder}/.lock")
+```
+
+## A correction is outside data {#a-correction-is-outside-data}
+
+What Sam types is outside data, like a statement from the bank (02-04-02): 19.80 instead of 1980, a category that doesn't exist, the 31st of November. Check it before anything is written. Add this too:
+
+```python edit=ledger/history.py mode=append
+
+
+EDITABLE = {"date", "account_id", "category_id", "cents", "note"}
+
+
+# A new value is checked like any outside data before anything is written.
+def check_value(field, value, folder):
+    if field not in EDITABLE:
+        raise ValueError(f"{field} can't be corrected; only {', '.join(sorted(EDITABLE))}")
+    if field == "cents" and not re.fullmatch(r"-?[0-9]+", value):
+        raise ValueError(f"cents {value!r} isn't a whole number of cents")
+    if field == "date":
+        datetime.date.fromisoformat(value)
+    if field in ("account_id", "category_id"):
+        table = "accounts" if field == "account_id" else "categories"
+        if value not in {row["id"] for row in store.read(table, folder)}:
+            raise ValueError(f"{field} {value} is not an id in {table}.csv")
+```
+
+`EDITABLE` lists what may be corrected, and everything else is refused (02-07-02). `id` isn't there, because a transaction with another id is another transaction. `status` isn't there either: it changes through the lifecycle, not by hand.
+
 ## Remembering what it was
 
-Create `history.py`:
+All the parts are there. `edit` puts them in order, and the order is the design. The whole file:
 
 ```python file=ledger/history.py
 import csv
@@ -45,6 +244,17 @@ from lifecycle import Status, next_status
 # rewritten, so what a transaction used to say is never lost (SPEC.md's F6).
 CHANGE_FIELDS = ["changed_on", "transaction_id", "field", "old", "new", "reason"]
 EDITABLE = {"date", "account_id", "category_id", "cents", "note"}
+
+
+# Add one change to the end of the log, starting the log if there is none.
+def record(change, folder):
+    log = f"{folder}/changes.csv"
+    is_new = not os.path.exists(log)
+    with open(log, "a", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        if is_new:
+            writer.writerow(CHANGE_FIELDS)
+        writer.writerow(change)
 
 
 # The lock DATA.md asks every writer to hold (as importer.py does), here for
@@ -75,28 +285,22 @@ def check_value(field, value, folder):
             raise ValueError(f"{field} {value} is not an id in {table}.csv")
 
 
-# Correct one field of a transaction, with a reason, on a day. The lifecycle
-# decides whether it may be edited at all (a reconciled one may not); the
+# Correct one field of a transaction, with a reason, on a day. Everything the
+# decision depends on is read while the lock is held. The lifecycle decides
+# whether the transaction may be edited at all (a reconciled one may not); the
 # change is recorded first, and only then is the transaction changed.
 def edit(transaction_id, field, value, reason, changed_on, folder=store.FOLDER):
     if not reason.strip():
         raise ValueError("a correction needs a reason")
-    check_value(field, value, folder)
-    rows = store.read("transactions", folder)
-    found = [row for row in rows if row["id"] == transaction_id]
-    if not found:
-        raise ValueError(f"there's no transaction {transaction_id}")
-    row = found[0]
-    next_status(Status(row["status"]), "edit")
     lock = take_lock(folder)
     try:
-        log = f"{folder}/changes.csv"
-        is_new = not os.path.exists(log)
-        with open(log, "a", newline="", encoding="utf-8") as file:
-            writer = csv.writer(file)
-            if is_new:
-                writer.writerow(CHANGE_FIELDS)
-            writer.writerow([changed_on.isoformat(), transaction_id, field, row[field], value, reason])
+        check_value(field, value, folder)
+        rows = store.read("transactions", folder)
+        row = next((row for row in rows if row["id"] == transaction_id), None)
+        if row is None:
+            raise ValueError(f"there's no transaction {transaction_id}")
+        next_status(Status(row["status"]), "edit")
+        record([changed_on.isoformat(), transaction_id, field, row[field], value, reason], folder)
         row[field] = value
         with open(f"{folder}/transactions.csv", "w", newline="", encoding="utf-8") as file:
             writer = csv.DictWriter(file, fieldnames=list(rows[0]))
@@ -118,7 +322,13 @@ def as_of(transaction_id, day, folder=store.FOLDER):
     return row
 ```
 
-Read `edit` in order, because the order is the design. It refuses an empty reason (a correction without a why is the commonest gap in real audit logs). It checks the new value as outside data (02-04-02): whole cents, a real date, an id that exists. It asks the lifecycle (02-07-02) whether the transaction may be edited at all, so a reconciled transaction refuses. It takes the lock `DATA.md` requires. Then it **appends** the change, with the old value, to `data/changes.csv`, and only after that rewrites the transaction: if the program stopped between the two, the log would say a change was made that the data doesn't show yet, which can be detected and finished; the other order could lose the old value for good. `as_of` reads history backwards: the values now, with every later change undone, newest first.
+Read `edit` from the top:
+
+1. No reason, no correction. A change without a why is the commonest gap in real audit logs.
+2. Take the lock, before anything is read.
+3. Check the new value, find the transaction, and ask the lifecycle (02-07-02) whether it may be edited at all. Any of these can refuse, and nothing has been written yet.
+4. Record the change, with the old value. Then change the transaction.
+5. `finally` gives the lock back, whether it went well or not.
 
 Try it on Ledger's own data, with a correction that doesn't change any total: transaction 8, a meal out, gets a note.
 
@@ -150,7 +360,51 @@ run "cd ledger; .venv/Scripts/python total.py" stdout="total          1366.89" -
 
 ## Tests for the history
 
-Create `tests/test_history.py`:
+First the correction itself. Create `tests/test_history.py`:
+
+```python file=ledger/tests/test_history.py
+import datetime
+import shutil
+from pathlib import Path
+
+import pytest
+
+import history
+import store
+
+LEDGER = Path(__file__).resolve().parent.parent
+DAY = datetime.date(2026, 11, 21)
+
+
+# A copy of Ledger's data to correct: transactions 1 to 6 are reconciled,
+# 7 to 10 cleared.
+@pytest.fixture
+def data(tmp_path):
+    shutil.copytree(LEDGER / "data", tmp_path, dirs_exist_ok=True)
+    (tmp_path / "changes.csv").unlink(missing_ok=True)
+    return tmp_path
+
+
+def transaction(folder, transaction_id):
+    return next(row for row in store.read("transactions", folder) if row["id"] == transaction_id)
+
+
+def test_a_correction_changes_the_transaction_and_keeps_what_it_was(data):
+    history.edit("8", "cents", "1980", "the receipt says 19.80", DAY, data)
+    assert transaction(data, "8")["cents"] == "1980"
+    assert store.read("changes", data) == [{"changed_on": "2026-11-21", "transaction_id": "8", "field": "cents",
+                                            "old": "1880", "new": "1980", "reason": "the receipt says 19.80"}]
+```
+
+Each test works on a copy of the data in `tmp_path` (01-09-03), so the real data is never touched. This one checks both halves of a correction: the new value, and the line in the log with the old one. Run it, and it should say `1 passed`:
+
+```
+.venv/bin/python -m pytest -q tests/test_history.py
+```
+
+## What it refuses, and what it remembers {#what-it-refuses-and-what-it-remembers}
+
+Now two changes on two days, and the refusals. The whole file:
 
 ```python file=ledger/tests/test_history.py
 import datetime
@@ -212,7 +466,11 @@ def test_a_bad_correction_is_refused_before_anything_is_written(data, field, val
     assert not (data / "changes.csv").exists()
 ```
 
-Each test works on a copy of the data in `tmp_path` (01-09-03), so the real data is never touched. The first checks both halves of a correction: the new value, and the log row with the old one. The second makes two corrections on two days and asks `as_of` about three. The third checks that a reconciled transaction refuses *and* that nothing was logged. The last is five bad corrections at once (fractional cents, an unknown category, a date that doesn't exist, a field that can't be corrected, a blank reason), each refused with the files unchanged, byte for byte: a refusal that leaves a half-written change behind is barely better than none. Save it and run every test:
+The third test checks that a reconciled transaction is refused *and* that nothing was logged. The last one is five bad corrections, each refused with the files unchanged, byte for byte. A refusal that leaves half a change behind is hardly better than none.
+
+**Break it.** In `as_of`, take `reversed` away: `for change in changes:`. Which test notices, and what does it get for the day before the first change? Run the history tests: `1 failed, 7 passed`, with `1980` where `1880` should be, as in the trace. Put `reversed` back.
+
+Save it and run every test:
 
 ```
 .venv/bin/python -m pytest -q tests
@@ -233,11 +491,27 @@ run "cd ledger; .venv/Scripts/python -c \"import subprocess; git = lambda *a: su
 
 ## Two kinds of time
 
-`as_of` answers "what did Ledger *record*, as of a day?". That's one kind of time, often called **recorded time** (or transaction time): when the system learned something. There's another, **effective time** (or valid time): when the thing was true in the world. If Sam discovers on the 21st that a price changed on the 1st, the change is recorded on the 21st and effective from the 1st. A system that keeps both is **bitemporal**, and can answer "what did we think on the 15th that October's spending was?" as well as "what was October's spending really?". Rent rising from next month is effective dating; a correction of last month's typo is recorded time. Ledger keeps recorded time only, which is enough for an audit history; a salary, a price list or an insurance policy usually needs both. The decision is worth stating, because "as of" is ambiguous until it is.
+There are two questions about the past, and they sound alike. "What did we **think** on the 15th?" is about **recorded time**: when the system learned something. "What **was** it on the 15th?" is about **effective time**: when it was true in the world. The rent goes up on the 1st of November, and nobody tells Ledger until the 21st:
+
+```trace python What was it, and what did we think?
+# (true from, recorded on, rent)
+facts = [("2026-01-01", "2026-01-01", 950), ("2026-11-01", "2026-11-21", 990)]
+
+def rent(day, as_known_on):
+    known = [f for f in facts if f[1] <= as_known_on]
+    true_then = [f for f in known if f[0] <= day]
+    return max(true_then)[2]
+
+for day, known in [("2026-11-15", "2026-11-15"), ("2026-11-15", "2026-11-30"), ("2026-10-15", "2026-11-30")]:
+    print("rent on", day, "as we knew it on", known, "is", rent(day, known))
+> The first two lines ask about the same day. Why are the answers different, and is one of them wrong?
+```
+
+Neither is wrong. A letter sent on the 15th rightly said 950, and the household rightly owes 990 for that day. To answer both, each fact needs two dates. A system with both is **bitemporal**: salaries, price lists and insurance need that. Ledger keeps recorded time only, enough to know what was corrected and when. It's worth saying which one you keep, because "as of the 15th" can mean either.
 
 ## Rules as data, and what varies
 
-Every domain mixes what's **universal**, the same for every household, with what **varies**. Money is always whole cents; a lifecycle is the same for every transaction; a date is a date. But which categories exist, which description belongs to which category (Kit's `categories.csv`, 02-03-02), which costs recur, and the bank's format vary from household to household, and over time. A good model keeps the universal in code, where it's typed and tested, and the varying in **data**, where it can change without a programmer: Ledger's categories are a table, not a Python list; a rule that sends `MARKET` to groceries belongs in a file the household edits. The test is who changes it and how often. A rule that changes when the domain changes (the lifecycle, the money rules) is code; a rule that changes when one household's habits change is data.
+Every domain mixes what's **universal** with what **varies**. Money is always whole cents; a lifecycle is the same for every transaction; a date is a date. But which categories exist, which description belongs to which category (Kit's `categories.csv`, 02-03-02), which costs recur, and the bank's format vary from household to household, and over time. A good model keeps the universal in code, where it's typed and tested, and the varying in **data**, where it can change without a programmer: Ledger's categories are a table, not a Python list; a rule that sends `MARKET` to groceries belongs in a file the household edits. The test is who changes it and how often. A rule that changes when the domain changes (the lifecycle, the money rules) is code; a rule that changes when one household's habits change is data.
 
 A picture of the model helps decide such things. An **entity-relationship diagram** shows entities, and the relationships between them with their cardinality (02-02-02). Ledger's, in text:
 
@@ -263,6 +537,35 @@ explain: The amount, the day and even whether it exists are particular to one ho
 ```
 
 **What else, and why not.** You could keep history by copying the whole data folder on every change: simple, and enormous, and it can't say *why*. You could store an `updated_at` column on each transaction: it says when, but not what it was or why, which is most of what an audit is for. You could make every record immutable and store each change as a new version of the row (**event sourcing** keeps only the changes, and derives the current state from them): powerful, and the natural next step when history matters more than the current state; Ledger's log is a small version of the same idea.
+
+## A month isn't a number of days {#a-month-isnt-a-number-of-days}
+
+Rent is due on the 31st, every month. How do you get from one due date to the next? Two ideas that look reasonable:
+
+```trace python Two ways to lose the 31st
+import calendar
+import datetime
+
+by_days = datetime.date(2026, 1, 31)
+by_steps = datetime.date(2026, 1, 31)
+for _ in range(4):
+    by_days = by_days + datetime.timedelta(days=30)
+
+    month = by_steps.month + 1
+    last = calendar.monthrange(2026, month)[1]
+    by_steps = by_steps.replace(month=month, day=min(by_steps.day, last))
+    print("30 days on:", by_days, "| next month, shortened:", by_steps)
+> The second way handles February well. Why does it never get back to the 31st?
+> How far has the first way drifted after a year of 12 steps?
+```
+
+```predict
+question: The first way takes 12 steps of 30 days, starting on the 31st of January 2026. How many days before the 31st of January 2027 does it end?
+answer: 5
+explain: 12 × 30 = 360, and that year has 365 days. Five days don't sound like much, but after six years the rent is due a month early, and each step looked right.
+```
+
+Adding 30 days drifts, because months have 28 to 31. Going from month to month and shortening the day looks better, but February turns 31 into 28, and from then on 28 is all it knows. **It has overwritten the rule with one result of the rule.** Keep the rule ("the 31st") and work out each month from it afresh, and nothing can be forgotten. It's the thought behind this whole lesson: keep the original, derive the rest.
 
 ## Your turn: rent on the 31st
 
