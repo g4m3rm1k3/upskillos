@@ -261,11 +261,47 @@ const trie = new Trie()
 
 console.log(trie.wordsWithPrefix('app'))   // should include app, apple, application, apply
 console.log(trie.wordsWithPrefix('ban'))   // should include banana, band`,
+      solution: `class TrieNode {
+  constructor() { this.children = new Map(); this.isEnd = false }
+}
+
+class Trie {
+  constructor() { this.root = new TrieNode() }
+
+  insert(word) {
+    let node = this.root
+    for (const char of word) {
+      if (!node.children.has(char)) node.children.set(char, new TrieNode())
+      node = node.children.get(char)
+    }
+    node.isEnd = true
+  }
+
+  wordsWithPrefix(prefix) {
+    let node = this.root
+    for (const char of prefix) {
+      if (!node.children.has(char)) return []
+      node = node.children.get(char)
+    }
+    const results = []
+    this._dfs(node, prefix, results)
+    return results.sort()
+  }
+
+  _dfs(node, current, results) {
+    if (node.isEnd) results.push(current)
+    for (const [char, child] of node.children) this._dfs(child, current + char, results)
+  }
+}
+
+const trie = new Trie()
+;['apple','app','application','apply','apt','banana','band'].forEach(w => trie.insert(w))
+
+console.log(trie.wordsWithPrefix('app'))   // should include app, apple, application, apply
+console.log(trie.wordsWithPrefix('ban'))   // should include banana, band`,
+      why: 'Every word starting with the prefix lies below the prefix\'s node, so walking there once and collecting each node marked isEnd finds exactly those words, without looking at any other word.',
       hint: 'Walk to the prefix node first. Then _dfs: if node.isEnd push current; for each [char, child] call _dfs(child, current+char, results). Sort before returning.',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('apple') && flat.includes('application') && flat.includes('band')
-      },
+      validate: ({ logs }) => String(logs[0]).includes('["app","apple","application","apply"]') && String(logs[1]).includes('["banana","band"]'),
     },
 
     { type: 'checkpoint', id: 'cp-trie' },
@@ -447,11 +483,47 @@ const trie = new Trie()
 console.log('words with prefix "pre":', trie.countWordsWithPrefix('pre'))   // 7
 console.log('words with prefix "pres":', trie.countWordsWithPrefix('pres')) // 2 (press, present)
 console.log('words with prefix "xyz":', trie.countWordsWithPrefix('xyz'))   // 0`,
+      solution: `class TrieNode {
+  constructor() { this.children = new Map(); this.isEnd = false }
+}
+
+class Trie {
+  constructor() { this.root = new TrieNode() }
+
+  insert(word) {
+    let node = this.root
+    for (const char of word) {
+      if (!node.children.has(char)) node.children.set(char, new TrieNode())
+      node = node.children.get(char)
+    }
+    node.isEnd = true
+  }
+
+  wordCount(node) {
+    let count = node.isEnd ? 1 : 0
+    for (const child of node.children.values()) count += this.wordCount(child)
+    return count
+  }
+
+  countWordsWithPrefix(prefix) {
+    let node = this.root
+    for (const char of prefix) {
+      if (!node.children.has(char)) return 0
+      node = node.children.get(char)
+    }
+    return this.wordCount(node)
+  }
+}
+
+const trie = new Trie()
+;['pre','prefix','prepare','press','present','predict','precise'].forEach(w => trie.insert(w))
+
+console.log('words with prefix "pre":', trie.countWordsWithPrefix('pre'))   // 7
+console.log('words with prefix "pres":', trie.countWordsWithPrefix('pres')) // 2 (press, present)
+console.log('words with prefix "xyz":', trie.countWordsWithPrefix('xyz'))   // 0`,
+      why: 'A subtree holds one complete word for every node marked isEnd inside it, so adding 1 at each such node and summing over the children counts the words that share the prefix; a missing letter means no word has it, so the count is 0.',
       hint: 'wordCount: let c = node.isEnd ? 1 : 0; for each child c += wordCount(child); return c. countWordsWithPrefix: walk the prefix; if any char missing return 0; return wordCount(node).',
-      validate: ({ logs }) => {
-        const nums = logs.map(l => String(l).match(/\d+/)).filter(Boolean).map(m => parseInt(m[0]))
-        return nums.includes(7)
-      },
+      validate: ({ logs }) => logs.map(l => (String(l).match(/(\d+)\s*$/) || [])[1]).join(',') === '7,2,0',
     },
 
     { type: 'checkpoint', id: 'cp-flyweight' },
@@ -558,11 +630,58 @@ class Autocomplete {
 
 const ac = new Autocomplete()
 // insert the words, simulate searches, then log suggestions and node count`,
+      solution: `class TrieNode {
+  constructor() { this.children = new Map(); this.isEnd = false; this.frequency = 0 }
+}
+
+class Autocomplete {
+  constructor() { this.root = new TrieNode() }
+
+  insert(word) {
+    let node = this.root
+    for (const char of word) {
+      if (!node.children.has(char)) node.children.set(char, new TrieNode())
+      node = node.children.get(char)
+    }
+    node.isEnd = true
+  }
+
+  search(prefix) {
+    let node = this.root
+    for (const char of prefix) {
+      if (!node.children.has(char)) return []
+      node = node.children.get(char)
+      node.frequency++
+    }
+    const results = []
+    this._dfs(node, prefix, results)
+    return results.sort((a,b) => b.freq - a.freq).map(r => r.word)
+  }
+
+  _dfs(node, current, results) {
+    if (node.isEnd) results.push({ word: current, freq: node.frequency })
+    for (const [char, child] of node.children) this._dfs(child, current + char, results)
+  }
+
+  nodeCount(node = this.root) {
+    let c = 1
+    for (const child of node.children.values()) c += this.nodeCount(child)
+    return c
+  }
+}
+
+const ac = new Autocomplete()
+;['apple','app','application','apply','apt','apricot','banana','band','bandana','ban'].forEach(w => ac.insert(w))
+
+ac.search('app'); ac.search('app'); ac.search('app')
+ac.search('ap'); ac.search('ap')
+ac.search('apri')
+
+console.log('suggestions for "ap":', ac.search('ap'))
+console.log('nodes in the trie:', ac.nodeCount())`,
+      why: 'Each search adds 1 to every node along the typed prefix, so the node at the end of "app" has been passed most often and "app" sorts first; words share their common prefixes, so the trie needs far fewer nodes than the total number of letters.',
       hint: 'Call ac.search("app") three times, ac.search("ap") twice, ac.search("apri") once, then log ac.search("ap") and ac.nodeCount().',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ').toLowerCase()
-        return flat.includes('app') && flat.includes('apri')
-      },
+      validate: ({ logs }) => logs.some(l => String(l).includes('["app",')) && logs.some(l => /node/i.test(String(l)) && /\d/.test(String(l))),
     },
 
     { type: 'checkpoint', id: 'cp-together' },

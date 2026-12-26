@@ -175,11 +175,41 @@ g.addEdge('C', 'D', true)
 console.log('A neighbours:', g.getNeighbours('A'))
 console.log('D neighbours:', g.getNeighbours('D'))
 console.log('all vertices:', g.vertices())`,
+      solution: `class AdjacencyList {
+  constructor() {
+    this.graph = new Map()
+  }
+
+  addVertex(v) {
+    if (!this.graph.has(v)) this.graph.set(v, [])
+  }
+
+  addEdge(u, v, directed = false) {
+    this.addVertex(u)
+    this.addVertex(v)
+    this.graph.get(u).push(v)
+    if (!directed) this.graph.get(v).push(u)
+  }
+
+  getNeighbours(v) {
+    return this.graph.get(v) || []
+  }
+
+  vertices() { return [...this.graph.keys()] }
+}
+
+const g = new AdjacencyList()
+g.addEdge('A', 'B', true)
+g.addEdge('A', 'C', true)
+g.addEdge('B', 'D', true)
+g.addEdge('C', 'D', true)
+
+console.log('A neighbours:', g.getNeighbours('A'))
+console.log('D neighbours:', g.getNeighbours('D'))
+console.log('all vertices:', g.vertices())`,
+      why: 'An adjacency list stores, for each vertex, the list of vertices its edges point to; a directed edge is added to one list only, so D, which depends on nothing, keeps an empty list.',
       hint: 'addEdge: call addVertex(u) and addVertex(v), then graph.get(u).push(v). If not directed, also graph.get(v).push(u). getNeighbours: return graph.get(v) || [].',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('B') && flat.includes('C') && flat.includes('D')
-      },
+      validate: ({ logs }) => logs.includes('A neighbours: ["B","C"]') && logs.includes('D neighbours: []') && logs.includes('all vertices: ["A","B","C","D"]'),
     },
 
     { type: 'checkpoint', id: 'cp-graph' },
@@ -357,11 +387,54 @@ const adapter = new MatrixToListAdapter(matrix)
 console.log('neighbours of 0:', adapter.getNeighbours(0))
 console.log('neighbours of 3:', adapter.getNeighbours(3))
 console.log('edge 0->4:', adapter.hasEdge(0, 4))`,
+      solution: `class AdjacencyMatrix {
+  constructor(n) {
+    this.n      = n
+    this.matrix = Array.from({length:n}, () => new Array(n).fill(0))
+  }
+  addEdge(u, v, directed = false) {
+    this.matrix[u][v] = 1
+    if (!directed) this.matrix[v][u] = 1
+  }
+  hasEdge(u, v) { return this.matrix[u][v] !== 0 }
+}
+
+class MatrixToListAdapter {
+  constructor(matrix) {
+    this._matrix = matrix
+    // Build a neighbour map from the matrix for O(degree) getNeighbours
+    this._neighbours = new Map()
+    for (let i = 0; i < matrix.n; i++) {
+      this._neighbours.set(i, [])
+      for (let j = 0; j < matrix.n; j++) {
+        if (matrix.matrix[i][j] !== 0) this._neighbours.get(i).push(j)
+      }
+    }
+  }
+
+  getNeighbours(v) {
+    return this._neighbours.get(v) || []
+  }
+
+  hasEdge(u, v) {
+    return this._matrix.hasEdge(u, v)
+  }
+}
+
+const matrix = new AdjacencyMatrix(5)
+matrix.addEdge(0, 1, true)
+matrix.addEdge(0, 2, true)
+matrix.addEdge(1, 3, true)
+matrix.addEdge(2, 3, true)
+matrix.addEdge(3, 4, true)
+
+const adapter = new MatrixToListAdapter(matrix)
+console.log('neighbours of 0:', adapter.getNeighbours(0))
+console.log('neighbours of 3:', adapter.getNeighbours(3))
+console.log('edge 0->4:', adapter.hasEdge(0, 4))`,
+      why: 'Scanning each row of the matrix once turns the 1s into a list of neighbours, so later calls return the list directly instead of scanning all n columns: the adapter gives the matrix the interface of an adjacency list.',
       hint: 'In the constructor, loop i from 0 to n; for each i, set _neighbours.get(i) = []; loop j from 0 to n; if matrix.matrix[i][j] !== 0, push j. getNeighbours returns _neighbours.get(v) || [].',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('false') && (flat.includes('1') || flat.includes('2'))
-      },
+      validate: ({ logs }) => logs.includes('neighbours of 0: [1,2]') && logs.includes('neighbours of 3: [4]') && logs.includes('edge 0->4: false'),
     },
 
     { type: 'checkpoint', id: 'cp-adapter' },
@@ -446,11 +519,49 @@ console.log('mutual friends:', mutualFriends(network, 'Alice', 'Dave'))
 const adapter = network.getMatrixAdapter()
 console.log('Alice-Eve edge:', adapter.hasEdge('Alice','Eve'))
 console.log('Bob-Dave edge:', adapter.hasEdge('Bob','Dave'))`,
+      solution: `class AdjacencyList {
+  constructor(){ this.graph=new Map() }
+  addVertex(v){ if(!this.graph.has(v))this.graph.set(v,[]) }
+  addEdge(u,v,directed=false){ this.addVertex(u);this.addVertex(v);this.graph.get(u).push(v);if(!directed)this.graph.get(v).push(u) }
+  getNeighbours(v){ return this.graph.get(v)||[] }
+  vertices(){ return[...this.graph.keys()] }
+}
+
+function mutualFriends(graph, a, b) {
+  const fa = new Set(graph.getNeighbours(a))
+  return graph.getNeighbours(b).filter(f => fa.has(f))
+}
+
+class SocialNetwork {
+  constructor() {
+    this._list = new AdjacencyList()
+  }
+
+  addFriendship(a, b) {
+    this._list.addEdge(a, b)
+  }
+
+  getNeighbours(v) { return this._list.getNeighbours(v) }
+
+  getMatrixAdapter() {
+    const edges = new Set()
+    for (const u of this._list.vertices()) {
+      for (const v of this._list.getNeighbours(u)) edges.add(u + '->' + v)
+    }
+    return { hasEdge: (u, v) => edges.has(u + '->' + v) }
+  }
+}
+
+const network = new SocialNetwork()
+;[['Alice','Bob'],['Alice','Carol'],['Bob','Dave'],['Carol','Dave'],['Dave','Eve']].forEach(([a,b])=>network.addFriendship(a,b))
+
+console.log('mutual friends:', mutualFriends(network, 'Alice', 'Dave'))
+const adapter = network.getMatrixAdapter()
+console.log('Alice-Eve edge:', adapter.hasEdge('Alice','Eve'))
+console.log('Bob-Dave edge:', adapter.hasEdge('Bob','Dave'))`,
+      why: 'Every edge is stored once as the text "u->v" in a Set, and looking a string up in a Set takes constant time, so hasEdge answers without walking any neighbour list.',
       hint: 'In getMatrixAdapter, build a Set of "u->v" strings by iterating all vertices and their neighbours. Return { hasEdge(u,v){ return set.has(u+"->"+v) } }.',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ').toLowerCase()
-        return flat.includes('false') && flat.includes('true')
-      },
+      validate: ({ logs }) => logs.includes('mutual friends: ["Bob","Carol"]') && logs.includes('Alice-Eve edge: false') && logs.includes('Bob-Dave edge: true'),
     },
 
     { type: 'checkpoint', id: 'cp-together' },

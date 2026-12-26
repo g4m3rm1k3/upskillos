@@ -226,11 +226,41 @@ const cities = {
 console.log(shortestPath(cities, 'London', 'Paris'))
 console.log(shortestPath(cities, 'London', 'Berlin'))
 console.log(shortestPath(cities, 'London', 'Warsaw'))`,
+      solution: `function shortestPath(graph, start, end) {
+  const prev = new Map([[start, null]])
+  const queue = [start]
+  while (queue.length) {
+    const node = queue.shift()
+    if (node === end) {
+      const path = []
+      for (let at = end; at !== null; at = prev.get(at)) path.unshift(at)
+      return path
+    }
+    for (const next of graph[node] || []) {
+      if (!prev.has(next)) {
+        prev.set(next, node)
+        queue.push(next)
+      }
+    }
+  }
+  return []
+}
+
+const cities = {
+  London:    ['Amsterdam', 'Brussels'],
+  Amsterdam: ['London', 'Berlin', 'Brussels'],
+  Brussels:  ['London', 'Amsterdam', 'Paris'],
+  Berlin:    ['Amsterdam', 'Warsaw'],
+  Paris:     ['Brussels'],
+  Warsaw:    ['Berlin'],
+}
+
+console.log(shortestPath(cities, 'London', 'Paris'))
+console.log(shortestPath(cities, 'London', 'Berlin'))
+console.log(shortestPath(cities, 'London', 'Warsaw'))`,
+      why: 'Breadth-first search reaches every city in order of its number of hops from the start, so the first time it reaches the destination it has done so by a shortest route; prev records where each city was reached from, and following it back rebuilds that route.',
       hint: 'Use a visited Set, dist Map, prev Map, and queue. When queue.shift() === end, reconstruct by following prev back from end. unshift each node into the path array as you go back.',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('London') && flat.includes('Paris') && flat.includes('Berlin')
-      },
+      validate: ({ logs }) => logs[0] === '["London","Brussels","Paris"]' && logs[1] === '["London","Amsterdam","Berlin"]' && logs[2] === '["London","Amsterdam","Berlin","Warsaw"]',
     },
 
     { type: 'checkpoint', id: 'cp-bfs' },
@@ -519,11 +549,51 @@ crawler.subscribe((ev, d) => {
 
 crawler.crawl('home', 3)
 console.log('collected:', collected)`,
+      solution: `const linkGraph = {
+  'home':  ['about','blog'],
+  'about': ['home','team'],
+  'blog':  ['home','post1'],
+  'team':  ['about'],
+  'post1': ['blog'],
+}
+
+class Crawler {
+  constructor(g){ this._g=g; this._obs=[] }
+  subscribe(fn){ this._obs.push(fn) }
+  _emit(ev,d){ this._obs.forEach(fn=>fn(ev,d)) }
+  crawl(seed, maxLevel=3){
+    const visited=new Set([seed]),queue=[seed]
+    let level=0
+    while(queue.length&&level<=maxLevel){
+      const size=queue.length,pages=[]
+      for(let i=0;i<size;i++){
+        const page=queue.shift(); pages.push(page)
+        this._emit('page',{url:page,level})
+        for(const link of(this._g[page]||[]))if(!visited.has(link)){visited.add(link);queue.push(link)}
+      }
+      this._emit('levelDone',{level,pages})
+      level++
+    }
+    this._emit('done',{total:visited.size})
+  }
+}
+
+const crawler = new Crawler(linkGraph)
+const collected = []
+
+// Observer 1: collect all crawled URLs
+crawler.subscribe((ev, d) => { if (ev === 'page') collected.push(d.url) })
+
+// Observer 2: warn when depth >= 2
+crawler.subscribe((ev, d) => {
+  if (ev === 'levelDone' && d.level >= 2) console.log('depth warning: level', d.level, 'reached with', d.pages)
+})
+
+crawler.crawl('home', 3)
+console.log('collected:', collected)`,
+      why: 'The crawler announces each finished level to every subscriber, so a second subscriber can watch the level numbers and react without the crawler knowing about it.',
       hint: 'if (ev === "levelDone" && d.level >= 2) console.log("depth warning: level", d.level)',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ').toLowerCase()
-        return flat.includes('depth') && flat.includes('home')
-      },
+      validate: ({ logs }) => logs.some(l => /depth/i.test(String(l)) && /\b2\b/.test(String(l))) && logs.some(l => /collected/.test(String(l)) && ['home', 'about', 'blog', 'team', 'post1'].every(u => String(l).includes(u))),
     },
 
     { type: 'checkpoint', id: 'cp-together' },
