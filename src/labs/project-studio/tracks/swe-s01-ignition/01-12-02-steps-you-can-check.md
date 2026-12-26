@@ -14,6 +14,29 @@ runtime: none
 
 **You need:** 01-12-01 (`PLAN.md`), 01-09-04 (red-green-refactor, `tests.html`), 01-08-03 (going back to a commit). Work inside `blockfall`.
 
+## The order of work {#the-order-of-work}
+
+Two slices, and after each a check, a review and a commit. Isn't that a lot of ceremony for a small game? Work out what it buys. Suppose slice 2 of five contains a mistake that shows as soon as somebody looks:
+
+```trace python A mistake in the second of five
+slices = 5
+wrong = 2
+
+for name, looks_after in (("look after each", 1), ("look at the end", slices)):
+    built = 0
+    for number in range(1, slices + 1):
+        built += 1
+        looking = number % looks_after == 0
+        if looking and number >= wrong:
+            print(name, "| found after slice", number)
+            print("   to search:", looks_after, "slices | to do again:", number - wrong + 1)
+            break
+> Look after every second slice. What do you get?
+> What does "to do again" count, apart from slice 2 itself?
+```
+
+Looking at the end costs twice. There's more to search, and more was built on the mistake. Looking each time costs a few minutes, always. You're paying a small sure price to avoid a large unsure one, and the larger the feature, the better the bargain.
+
 ## Slice 1, test first
 
 Slice 1 in `PLAN.md`: "A second shape: the I, and pieces alternating." Criterion 1 says what that means: "Pieces alternate: the first is a T, the second an I, then T, I, and so on." The part of it that's pure rules (what an I looks like, which shape comes after which) can be tested on `tests.html`, so write those tests first. Add them to the end of `tests.js`:
@@ -237,6 +260,37 @@ function rotated(cells) {
 
 ```check
 page blockfall/tests.html "[testResults.passed, testResults.failed]" [16,0] errors=none -- With SHAPES, newPiece(shape) and nextShape, all 16 tests pass (green).
+```
+
+## A table, and a turn {#a-table-and-a-turn}
+
+Why a table, `SHAPES`, and not an `if` for each shape? Because the shapes differ only in numbers. What's done with the numbers is the same for all of them. Put the numbers in a table, and a new shape is a new line, with no new way to go wrong.
+
+The table hides one decision: *which square comes second*. That's the one a piece turns about (01-09-04). See what it means for the I:
+
+```trace javascript Four turns of the I
+const I = [[0, 3], [0, 4], [0, 5], [0, 6]];
+
+function turned(cells) {
+  const [row, col] = cells[1];
+  return cells.map(([r, c]) => [row + (c - col), col - (r - row)]);
+}
+
+let cells = I;
+for (let turn = 1; turn <= 4; turn++) {
+  cells = turned(cells);
+  console.log("turn", turn, "| rows", cells.map(([r]) => r).join(" "), "| columns", cells.map(([, c]) => c).join(" "));
+}
+> After two turns it lies flat again. Is it where it was?
+> Make the third square the second in the list. What changes?
+```
+
+After one turn it stands in rows -1 to 2, and row -1 is above the board. So a new I can't turn at once: `rotate` sees a square that isn't free and leaves the piece alone (01-09-04). It isn't a bug. It's what the rules say, and a player will ask about it.
+
+```predict
+question: How many times must a new I move down before its first turn fits?
+answer: 1
+explain: The highest square would be in row -1, so one row lower is enough. The third turn reaches two rows up, so after two rows down it can turn as often as it likes.
 ```
 
 ## All the tests pass. Is it done?
@@ -518,7 +572,49 @@ git show --stat HEAD
 git show HEAD
 ```
 
-Go down 01-08-02's checklist against the diff. No test was weakened or deleted: three were added. No signature changed in a way that breaks callers: `newPiece()` with no argument behaves as before. No new dependency, no generated files, no secrets. Nothing unrelated: the undo bug from 01-12-01 is still untouched, as planned. Then go down the plan. Criterion 1 holds, criterion 6 holds, and the other criteria belong to slice 2. Only then start the next slice.
+Go down 01-08-02's checklist against the diff. No test was weakened or deleted: three were added. No signature changed in a way that breaks callers: `newPiece()` with no argument behaves as before. No new dependency, no generated files, no secrets. Nothing unrelated: the undo bug from 01-12-01 is still untouched, as planned. Then go down the plan. Criterion 1 holds, criterion 6 holds, and the other criteria belong to slice 2. Nearly there.
+
+**Find the fault.** The slice adds a new thing to remember, `#shape`. So ask of it: who changes the piece, and does each of them keep the shape in step? The constructor does, and `lockPiece` does. There's a third. Lock the first T, take it back with `z`, and ask in the console on `index.html`:
+
+```
+[game.shape(), game.piece().map((cell) => [cell.row, cell.col])]
+```
+
+```predict
+question: The T is falling again, after undo. What does game.shape() say?
+choice: "T"
+choice: "I"
+answer: "I"
+explain: undo puts back what the history saved: the board and the piece. The shape wasn't there when that was written, so nobody saved it. Lock this T again, and nextShape("I") deals another T. Criterion 1 is broken, with every test passing and both of its checks as well.
+```
+
+Neither the tests nor the diff show it, because the line that's wrong is one that *didn't* change. Look for that whenever a class gets a new field: every place that copies or puts back the old ones has to know about it.
+
+Mend it in `game.js`, with two small changes. In `lockPiece`, save the shape too:
+
+```
+      this.#history.push({ board: this.#board.slice(), piece: this.#piece, shape: this.#shape });
+```
+
+and in `undo`, below `this.#piece = saved.piece;`, put it back:
+
+```
+      this.#shape = saved.shape;
+```
+
+Try it again, and commit it as its own change:
+
+```
+git commit -am "Undo brings back the shape as well as the piece"
+```
+
+Only then start the next slice.
+
+```check
+page blockfall/index.html "(() => { for (const key of ['ArrowUp', ' ', 'z']) document.dispatchEvent(new KeyboardEvent('keydown', { key: key })); return game.shape(); })()" "T" errors=none -- After undoing the lock of the T, the falling shape is a T again.
+page blockfall/index.html "(() => { for (const key of ['ArrowUp', ' ', 'z', 'ArrowUp', ' ']) document.dispatchEvent(new KeyboardEvent('keydown', { key: key })); return game.shape(); })()" "I" errors=none -- And locking it again brings an I, as criterion 1 says.
+run "cd kit; .venv/Scripts/python -c \"import os, subprocess; os.chdir('../blockfall'); git = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True).stdout; print(git('show', '--name-only', '--format=', 'HEAD').split() == ['game.js'], git('status', '--porcelain').strip() == '')\"" stdout="True True" -- Commit the repair on its own: only game.js changes.
+```
 
 This **review loop** (a small slice, a check against the criteria, a review of the diff, a commit) is how work with a collaborator stays steerable. Each review is small enough to actually read. A mistake costs one slice, not the feature. And the plan stays true, because each slice is checked against it while it's fresh. When the collaborator is an agent, insist on the same rhythm: one slice per request, its diff shown, its evidence shown, and a stop before the next.
 
@@ -530,6 +626,49 @@ This **review loop** (a small slice, a check against the criteria, a review of t
 | Horizontal layers (all the data, then all the logic, then the drawing) | Nothing visible to check until the last layer |
 | Vertical slices, each checked and committed | More, smaller reviews; every commit works, and any can be returned to |
 | Slices with no review between them | Fast; mistakes from slice 1 are built on by slice 2 |
+
+## Everything that can happen to the slot {#everything-that-can-happen}
+
+Before you write slice 2, find out how large it is. What does the game have to remember about holding? The shape that's falling, the shape in the slot or none, and whether c may still be used for this piece. Two, three and two possibilities: 12 combinations. Here is what the criteria say c does in each one that allows it. The program follows them wherever they lead:
+
+```trace python Every state you can reach
+# falling, held, may hold
+press_c = {
+    ("T", "-", True): ("I", "T", False),
+    ("I", "-", True): ("T", "I", False),
+    ("T", "I", True): ("I", "T", False),
+    ("I", "T", True): ("T", "I", False),
+    ("T", "T", True): ("T", "T", False),
+    ("I", "I", True): ("I", "I", False),
+}
+
+def lock(state):
+    falling, held, may = state
+    return ("I" if falling == "T" else "T", held, True)
+
+seen = [("T", "-", True)]
+for state in seen:
+    for after in (press_c.get(state, state), lock(state)):
+        if after not in seen:
+            seen.append(after)
+for state in seen:
+    print(state)
+print(len(seen), "of 12")
+> Which two of the twelve never appear, and why can't they?
+> In two states c swaps a shape for the same shape. What would a player see then?
+```
+
+There are ten, and two keys that matter. So twenty short cases are *everything*: no history, however long, can bring the game anywhere else. That's what it means to know a feature. It also shows what the third thing to remember is for.
+
+```predict
+question: Leave out "may hold", so that c always works. A T falls, and the slot is empty. A player presses c again and again. What happens?
+choice: Nothing after the first time
+choice: T and I change places for ever, each time back at the top, and no piece ever has to land
+answer: T and I change places for ever, each time back at the top, and no piece ever has to land
+explain: Each swap brings the piece in new at the top, so a player who keeps pressing never comes down. That's the reason for criterion 4. A rule that looks like fuss usually closes a door that somebody once walked through.
+```
+
+(Listing states and what leads from one to the next is a tool of its own. Module 2.7 is about it.)
 
 ## Your turn: slice 2, holding
 
@@ -566,7 +705,8 @@ run "cd kit; .venv/Scripts/python -c \"import os, subprocess; os.chdir('../block
 - Build from the plan **one slice at a time**: one task, one diff, one **checkpoint commit** that works.
 - **Test first** where the rules are pure; check the rest **end to end**, against the criterion it serves.
 - "All tests pass" is evidence about the tests. **"Done" is a claim about the acceptance criteria**: ask for each criterion's evidence.
-- **Review every slice** before the next: the diff against 01-08-02's checklist, the result against the plan.
+- **Review every slice** before the next: the diff against 01-08-02's checklist, the result against the plan. For every new field, ask who copies or puts back the old ones.
+- List the states a feature can be in. If they're few, you can know *everything* it does.
 - With an agent, keep the same rhythm: one slice per request, the diff and the evidence shown, a stop before the next.
 
 ```predict

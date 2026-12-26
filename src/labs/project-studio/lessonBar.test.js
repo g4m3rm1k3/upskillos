@@ -40,6 +40,7 @@ const DONE = [
   'swe-s01-ignition/01-09-01', 'swe-s01-ignition/01-09-02', 'swe-s01-ignition/01-09-03', 'swe-s01-ignition/01-09-04',
   'swe-s01-ignition/01-10-01', 'swe-s01-ignition/01-10-02', 'swe-s01-ignition/01-10-03',
   'swe-s01-ignition/01-11-01', 'swe-s01-ignition/01-11-02', 'swe-s01-ignition/01-11-03',
+  'swe-s01-ignition/01-12-01', 'swe-s01-ignition/01-12-02', 'swe-s01-ignition/01-12-03',
   'spreadsheet-build/00-01',
   'spreadsheet-build/00-02',
   'spreadsheet-build/00-03',

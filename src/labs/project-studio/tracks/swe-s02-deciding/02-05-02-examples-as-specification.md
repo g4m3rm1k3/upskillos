@@ -362,14 +362,14 @@ Make Blockfall score, by `SCORING.md`'s examples:
 
 - In `rules.js`, `scoreFor(cleared)`: the points for one lock that clears that many rows. The three scoring tests should pass.
 - In `game.js`, the `Game` keeps a score: it starts at 0, each lock adds `scoreFor` of the rows it cleared, and `game.score()` returns it. The board shows `Score: ` and the score.
-- `SCORING.md`'s first edge case: undo (`z`) takes back the points and the rows the undone lock cleared. (Undo's history entries will need to remember the score and the row count as well as the board and piece.)
+- `SCORING.md`'s first edge case: undo (`z`) takes back the points and the rows the undone lock cleared. (Undo's history entries will need to remember the score and the row count as well as the board, the piece and its shape.)
 
 Then commit `SCORING.md`, `rules.js`, `game.js` and `tests.js` in `blockfall`.
 
 ```hints
 nudge: Check the examples against your formula before writing code: 1 row 100, 2 rows 250, 3 rows 450. What does the second row add? The third? Then look at what undo restores today, and what it forgets.
 concept: The nth row in a lock is worth 100 + 50 × (n − 1), so a loop adding that for each row gives the table. The score is game state, like the board: a private field, changed only in lockPiece, read through a method. Undo restores what the history entry saved, so the entry pushed in lockPiece must save cleared and score too, and undo must put them back.
-shape: rules.js: function scoreFor(cleared) { let points = 0; for (let row = 0; row < cleared; row++) points += 100 + 50 * row; return points; }. game.js: a #score field set to 0 in the constructor; in lockPiece, push { board, piece, cleared, score } and add scoreFor(result.cleared); score() returns it; undo sets #cleared and #score from the entry; draw adds a Score line.
+shape: rules.js: function scoreFor(cleared) { let points = 0; for (let row = 0; row < cleared; row++) points += 100 + 50 * row; return points; }. game.js: a #score field set to 0 in the constructor; in lockPiece, push { board, piece, shape, cleared, score } and add scoreFor(result.cleared); score() returns it; undo sets #cleared and #score from the entry; draw adds a Score line.
 answer: Add to the end of rules.js:
 ~~~javascript
 // The points for one lock that clears this many rows (SCORING.md): the
@@ -383,7 +383,7 @@ function scoreFor(cleared) {
   return points;
 }
 ~~~
-In game.js: declare `#score;` with the other fields, and set `this.#score = 0;` in the constructor; in lockPiece push `{ board: this.#board.slice(), piece: this.#piece, cleared: this.#cleared, score: this.#score }` and, after `this.#cleared += result.cleared;`, add `this.#score += scoreFor(result.cleared);`; add a method `score() { return this.#score; }`; in undo, after restoring the board and piece, add `this.#cleared = saved.cleared;` and `this.#score = saved.score;`; in draw, add `context.fillText("Score: " + game.score(), 8, 96);`. Then, in blockfall, git add SCORING.md rules.js game.js tests.js and git commit -m "Score cleared rows, by the examples in SCORING.md". The tempting slip is scoring without touching undo: every scoring test passes, and z leaves the points (and, as before, the Rows count) behind.
+In game.js: declare `#score;` with the other fields, and set `this.#score = 0;` in the constructor; in lockPiece push `{ board: this.#board.slice(), piece: this.#piece, shape: this.#shape, cleared: this.#cleared, score: this.#score }` and, after `this.#cleared += result.cleared;`, add `this.#score += scoreFor(result.cleared);`; add a method `score() { return this.#score; }`; in undo, after restoring the board and piece, add `this.#cleared = saved.cleared;` and `this.#score = saved.score;`; in draw, add `context.fillText("Score: " + game.score(), 8, 96);`. Then, in blockfall, git add SCORING.md rules.js game.js tests.js and git commit -m "Score cleared rows, by the examples in SCORING.md". The tempting slip is scoring without touching undo: every scoring test passes, and z leaves the points (and, as before, the Rows count) behind.
 ```
 
 ```check

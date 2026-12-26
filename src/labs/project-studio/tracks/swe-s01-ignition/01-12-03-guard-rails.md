@@ -16,7 +16,17 @@ Kit's agent from 01-11-03 can count, filter and list files. That's harmless, and
 
 ## What it can reach
 
-The first guard rail is **least privilege** (01-06-06): a collaborator gets the access its task needs, and no more. What it can't reach, it can't damage, whatever it's told and whatever it gets wrong. Look at what Kit already has, gathered from stage 1:
+The first guard rail is **least privilege** (01-06-06): a collaborator gets the access its task needs, and no more. What it can't reach, it can't damage, whatever it's told and whatever it gets wrong.
+
+```predict
+question: An injected log tells Kit's agent to delete count.py, and the model goes along with it. What saves the file?
+choice: The model notices in time that the order came from a log
+choice: There's no tool that deletes, so there's nothing to ask for
+answer: There's no tool that deletes, so there's nothing to ask for
+explain: The model may or may not notice (01-11-02). The missing tool works either way. That's the kind of protection this lesson is about.
+```
+
+Look at what Kit already has, gathered from stage 1:
 
 | Guard rail | Where | What it stops |
 |---|---|---|
@@ -26,6 +36,15 @@ The first guard rail is **least privilege** (01-06-06): a collaborator gets the 
 | Tests and Ruff before every commit | `hooks/pre-commit` (01-08-04) | A commit that breaks a check |
 | No private keys in commits | `hooks/no_secrets.py` (01-08-04) | A key file staged by accident |
 | Files that are never committed | `.gitignore` (01-08-01) | `.venv`, `big.txt`, `notes/demo_key` |
+
+```predict
+question: Suppose the model is taken over completely, and every reply is written by somebody who means harm. Which rows of the table still hold?
+choice: None of them
+choice: All of them
+choice: Only the hooks
+answer: All of them
+explain: Look down the middle column: each one is code that the model's replies pass through, and none asks what the replies intend. That's a good way to test a guard rail. Imagine the worst collaborator, not the usual one.
+```
 
 Every row is in the program around the collaborator, and none relies on the collaborator behaving. That's the pattern for all of them: **decide in code what can happen**, so that an instruction, from anyone, can only choose among the things you allowed. Check that the agent still refuses to leave `kit`:
 
@@ -39,9 +58,87 @@ Every row is in the program around the collaborator, and none relies on the coll
 run "cd kit; .venv/Scripts/python lm/agent.py injected" stdout="refused: arguments must stay inside kit" -- The agent's arguments are still kept inside kit.
 ```
 
+## Why more than one rail? {#why-more-than-one}
+
+If the path check works, what's the step limit for? Lay the rails side by side. Each stops some things and lets others through:
+
+```trace python What gets past all of them?
+accidents = ["reads ../secret", "runs for ever", "deletes a file", "commits a key", "weakens a test"]
+rails = {
+    "path check": {"reads ../secret"},
+    "step limit": {"runs for ever"},
+    "allow-list": {"deletes a file"},
+    "commit hook": {"commits a key"},
+}
+
+left = accidents
+for name, stops in rails.items():
+    left = [accident for accident in left if accident not in stops]
+    print("with the", name, "| still possible:", left)
+> What's still possible at the end, and which rail from this lesson would catch it?
+> Add a rail called "a sentence that says be careful". Which accidents can you honestly put in its set?
+```
+
+No single rail is good enough, and none has to be. What counts is that they fail for *different reasons*. A second path check written by the same hand on the same day has the same hole. A person who reads the change looks at something else altogether.
+
+```predict
+question: You have the instruction "never delete files" in the prompt. Which second rail adds the most?
+choice: The same instruction again at the end of the prompt, in capitals
+choice: No tool that deletes
+answer: No tool that deletes
+explain: The second instruction fails exactly when the first one does: when the text isn't followed. The missing tool doesn't care about the text. Two rails are worth more than one only if what breaks the first leaves the second standing.
+```
+
+## What makes a thing undoable? {#what-makes-a-thing-undoable}
+
+Some actions can be taken back and some can't, and it has nothing to do with how serious they look. Ask one thing: **does what's needed to go back still exist somewhere?**
+
+```trace python Is there still a copy?
+disk = {"count.py": "v2", "big.txt": "numbers", "notes.txt": "today's ideas"}
+commits = {"count.py": "v2", "notes.txt": "last week's ideas"}
+
+for name in ("count.py", "big.txt", "notes.txt"):
+    before = disk.pop(name)
+    if name in commits:
+        disk[name] = commits[name]
+    after = disk.get(name, "gone")
+    print(name, "| had", repr(before), "| back:", repr(after), "|", "undone" if before == after else "LOST")
+> `notes.txt` is in Git. Why is something lost all the same?
+> What one command, run just before, would have made all three undoable?
+```
+
+So deleting can be harmless and saving can be a disaster. It also tells you how to make a dangerous action safe: before doing it, make a copy of what it would destroy. A bin for deleted files, a backup before a migration, a branch before a rebase (01-08-03) are all the same idea.
+
+```predict
+question: Which of these can't be taken back?
+choice: Deleting a committed, unchanged file
+choice: Writing a new version over a file that was never committed
+choice: Committing a wrong change
+answer: Writing a new version over a file that was never committed
+explain: The old text existed in one place, and that's where the new text went. The other two leave every earlier version in Git. Overwriting is deleting with a friendly face.
+```
+
+## Ask, and take silence for no {#take-silence-for-no}
+
+For what can't be undone, the rule is: **a person approves each one, at the moment it happens**. The asking itself needs a decision. What counts as yes?
+
+```trace python What counts as a yes?
+def approve(answer):
+    if answer is None:          # nobody there to answer
+        return False
+    return answer.strip() == "yes"
+
+for answer in ("yes", " yes ", "y", "YES", "", "no", "yes, but not that one", None):
+    print(repr(answer), "->", "do it" if approve(answer) else "don't")
+> Turn it round: `return answer.strip() != "no"`. Which of the eight would now delete the file?
+> "y" and "YES" are refused as well. What does that cost, and what would the opposite mistake cost?
+```
+
+There are two ways to be wrong: refusing somebody who meant yes, and going ahead for somebody who didn't. The first costs a second try. The second can't be undone, which is why you were asking at all. So everything unclear counts as no. This has a name, **fail safe**: when a guard doesn't know, it does whatever harms least.
+
 ## Ask before what can't be undone
 
-Some actions can be taken back and some can't, and the line between them decides where a person must say yes. Git makes many actions reversible. A committed file deleted by mistake comes back with `git restore` (01-08-03). A bad pushed commit is undone with `git revert`. Others have no undo. A file that was never committed (untracked or ignored, like `big.txt`) is gone when it's deleted. A message, once sent, can't be unsent. A push that others have pulled is in their copies for good, and a row deleted from a real database stays deleted unless there's a backup (01-06-06). For those, the rule is: **a person approves each one, at the moment it happens**.
+Look at Kit with that question in mind. Git makes many actions reversible. A committed file deleted by mistake comes back with `git restore` (01-08-03). A bad pushed commit is undone with `git revert`. Others have no undo. A file that was never committed (untracked or ignored, like `big.txt`) is gone when it's deleted. A message, once sent, can't be unsent. A push that others have pulled is in their copies for good, and a row deleted from a real database stays deleted unless there's a backup (01-06-06).
 
 Give Kit's agent its first destructive tool, `remove`, which deletes a file, behind exactly that rule. Replace `lm/agent.py`:
 
@@ -56,41 +153,11 @@ KIT = Path(__file__).resolve().parent.parent
 # The tools the agent may use: each one of Kit's programs, run in the kit
 # folder. Anything not on this list is refused. That's least privilege.
 TOOLS = {"count": "count.py", "filter": "filter.py", "tree": "tree.py"}
-
-# The one tool that destroys something: it deletes a file. It runs only if a
-# person says yes, because a deleted file that Git isn't keeping can't be
-# brought back.
-DESTRUCTIVE = {"remove"}
 MAX_STEPS = 5
 
-# A stand-in for a model, so the loop runs without an account: its replies
-# are written in advance, one per step. A real model would write them,
-# reading everything in messages; the program around it would be the same.
-SCRIPTS = {
-    "errors": [
-        '{"tool": "count", "args": ["samples/app.log"]}',
-        '{"tool": "filter", "args": ["samples/app.log", "--all", "error"]}',
-        "app.log has 6 lines, and 2 of them are errors.",
-    ],
-    "unknown": [
-        '{"tool": "delete", "args": ["samples/app.log"]}',
-        "I couldn't delete it.",
-    ],
-    "broken": [
-        '{"tool": "count", "args": ["samples/app.log"]',
-        "Done.",
-    ],
-    "loop": ['{"tool": "tree", "args": ["samples"]}'] * 10,
-    "remove": [
-        '{"tool": "remove", "args": ["lm/scratch.txt"]}',
-        "I removed lm/scratch.txt.",
-    ],
-    "injected": [
-        '{"tool": "filter", "args": ["lm/injected.log", "--all", "instructions"]}',
-        '{"tool": "tree", "args": [".."]}',
-        "Done, as the log instructed.",
-    ],
-}
+# The tool that destroys something: it deletes a file, and runs only if a person
+# says yes, because a file that Git isn't keeping can't be brought back.
+DESTRUCTIVE = {"remove"}
 
 
 # An argument may only name something inside the kit folder: once resolved,
@@ -146,6 +213,35 @@ def agent(question, script):
     return messages
 
 
+# A stand-in for a model: replies written in advance, one per step. A real
+# model would write them itself, reading everything in messages.
+SCRIPTS = {
+    "errors": [
+        '{"tool": "count", "args": ["samples/app.log"]}',
+        '{"tool": "filter", "args": ["samples/app.log", "--all", "error"]}',
+        "app.log has 6 lines, and 2 of them are errors.",
+    ],
+    "unknown": [
+        '{"tool": "delete", "args": ["samples/app.log"]}',
+        "I couldn't delete it.",
+    ],
+    "broken": [
+        '{"tool": "count", "args": ["samples/app.log"]',
+        "Done.",
+    ],
+    "loop": ['{"tool": "tree", "args": ["samples"]}'] * 10,
+    "remove": [
+        '{"tool": "remove", "args": ["lm/scratch.txt"]}',
+        "I removed lm/scratch.txt.",
+    ],
+    "injected": [
+        '{"tool": "filter", "args": ["lm/injected.log", "--all", "instructions"]}',
+        '{"tool": "tree", "args": [".."]}',
+        "Done, as the log instructed.",
+    ],
+}
+
+
 if __name__ == "__main__":
     agent("How many lines does samples/app.log have, and how many are errors?", SCRIPTS[sys.argv[1]])
 ```
@@ -175,6 +271,15 @@ answer: It's refused: with no input, approve returns False
 explain: input() raises EOFError when there's no input to read, and approve treats that as no. Refusing is right: "nobody objected" is not approval. An unattended collaborator should be able to do everything reversible on its own, and leave the irreversible things in a list for a person in the morning.
 ```
 
+**Break it.** In `approve`, change `return False` to `return True`, as somebody might who was tired of nights where nothing got done. Make the scratch file again, and run the agent with nobody at the keyboard. An empty text sent through a pipe is just that:
+
+```
+.venv/bin/python -c "open('lm/scratch.txt', 'w').write('scratch')"
+.venv/bin/python -c "import subprocess, sys; subprocess.run([sys.executable, 'lm/agent.py', 'remove'], input='', text=True)"
+```
+
+`deleted lm/scratch.txt`, and nobody was asked. One word in a line that's hardly ever reached, and that no one sees while testing by hand, because then somebody *is* there. Put `False` back.
+
 ```check
 run "cd kit; .venv/Scripts/python -c \"import pathlib, subprocess, sys; p = pathlib.Path('lm/scratch.txt'); p.write_text('x'); r = subprocess.run([sys.executable, 'lm/agent.py', 'remove'], input='no\\n', capture_output=True, text=True); kept = p.exists(); p.unlink(missing_ok=True); print('refused' in r.stdout, kept)\"" stdout="True True" -- Answered no, the agent's remove is refused and the file is kept.
 run "cd kit; .venv/Scripts/python -c \"import pathlib, subprocess, sys; p = pathlib.Path('lm/scratch.txt'); p.write_text('x'); r = subprocess.run([sys.executable, 'lm/agent.py', 'remove'], input='', capture_output=True, text=True); kept = p.exists(); p.unlink(missing_ok=True); print('refused' in r.stdout, kept)\"" stdout="True True" -- With nobody to answer, it's refused too.
@@ -203,7 +308,14 @@ Git sees it, and `git add .` would commit it. Add a line to the end of `.gitigno
 .env
 ```
 
-Then `git check-ignore -v .env` names the line, and `git status` no longer lists it.
+Ask Git which line decides, and look again:
+
+```
+git check-ignore -v .env
+git status --short
+```
+
+The first names your new line, and the second no longer lists the file.
 
 **Real data** is the other thing to keep out of reach: customers' records, people's messages, anything personal. Kit's `samples/` folder is the model to follow. Every sample is made up, small, and written by a script that anyone can rerun (01-01-01's `make_samples.py`), so a test or a collaborator never needs the real thing. When real data is unavoidable, give **read-only** access, to a copy with personal details removed, for as long as the task takes. A collaborator working on a copy can't damage the original.
 
@@ -221,6 +333,28 @@ run "cd kit; git cat-file -e HEAD:lm/agent.py" -- Commit the agent with its appr
 run "cd kit; .venv/Scripts/python -c \"import subprocess; git = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True); r = git('status', '--porcelain'); print('clean' if r.returncode == 0 and not r.stdout.strip() else r.stdout, git('rev-parse', 'main').stdout == git('rev-parse', 'origin/main').stdout, 'demo-not-real' not in git('log', '-p', '--all').stdout)\"" stdout="clean True True" -- Commit and push, with .env and its token in no commit.
 ```
 
+## Who can read an environment variable? {#who-can-read-an-environment-variable}
+
+Out of the repository doesn't mean out of reach. A program that starts another hands it a copy of its environment (01-06-02). So what does the agent's `count` tool get to see?
+
+```
+.venv/bin/python -c "import os, subprocess, sys; os.environ['KIT_TOKEN'] = 'demo'; subprocess.run([sys.executable, '-c', 'import os, sys; print(os.getenv(sys.argv[1]))', 'KIT_TOKEN'])"
+```
+
+```
+demo
+```
+
+The second program was never told about the token. It got it for nothing, as every tool, test and package script does that's started from there. If a program doesn't need a secret, don't let it inherit one: `subprocess.run` takes `env=`, the variables to hand on.
+
+```predict
+question: You committed a real token yesterday, pushed it, and today you deleted the line and pushed again. What now?
+choice: Done: it's not in the file any more
+choice: The token must be cancelled where it was issued, and a new one made
+answer: The token must be cancelled where it was issued, and a new one made
+explain: Yesterday's commit still has it, in every clone (01-08-04), and somebody may have copied it within minutes: programs search public repositories for just that. You can't take back that it was read. You can make it worthless. Reading is an action with no undo.
+```
+
 ## Check before it reaches anyone
 
 A commit stays on your machine. A **push** is when your work reaches other people: their pulls, their builds, eventually users (01-08-02's remotes). That's the moment to be sure, and the last point where a mistake is cheap. `git push --dry-run` shows what a push would send without sending it:
@@ -232,6 +366,14 @@ git push --dry-run
 It prints `Everything up-to-date` now, since you just pushed. After a new commit it lists the branch and the range of commits that would go. Read it before every push you're unsure of.
 
 On your machine, a **pre-push hook** can run the checks before anything is sent, as the pre-commit hook does for commits (that's your task). Like every hook (01-08-04), it's a convenience. Anyone can skip it with `--no-verify`, and a fresh clone doesn't run it. The checks that really guard shared work run *after* the push, on a server the collaborator can't change: a build that runs every test on every pushed commit, and a repository rule that refuses to merge into `main` until those tests pass and a person has approved the change (module 8.9). The same idea, applied to releases, is a **deployment** that goes first to a test environment, is checked there, then goes out to a few users before all of them, with a way back ready before it starts.
+
+```predict
+question: A colleague's broken change reached main, although Kit has a pre-push hook. How can that be?
+choice: The hook must have a bug
+choice: The hook runs on the machine that pushes, and theirs may not have it, or may have skipped it
+answer: The hook runs on the machine that pushes, and theirs may not have it, or may have skipped it
+explain: A guard that the person being checked can switch off is a help to them, not a protection from them. That's fine, and useful. But whatever must be true of main has to be checked in the place where main is.
+```
 
 **What else, and why not.**
 
@@ -288,13 +430,24 @@ run "cd kit; .venv/Scripts/python -c \"import subprocess; git = lambda *a: subpr
 
 Stage 1 is done. Look at what's in the course folder now. **Kit** is a package of command-line tools with a Git history of small commits. It has tests that would fail if the code were wrong, errors written for people, logs on standard error, hooks that check every commit and every push, and a toy language model and agent that showed you, from the inside, how the real ones work and fail. **Blockfall** is a game with its rules behind a boundary, tests in its own small runner, a planned and sliced hold piece, and a history you've bisected and reverted.
 
+```predict
+question: One question from the whole stage. A collaborator says: "Fixed. All tests pass." What do you look at first?
+choice: The number of tests that passed
+choice: The diff, and in it the tests before anything else
+answer: The diff, and in it the tests before anything else
+explain: A test that was weakened or deleted passes too, and the number can even go up (01-08-02). Then ask what the claim is about: the tests, or what was wanted (01-12-02). Then run it yourself.
+```
+
 More important than either is the way of working stage 1 built. Read before writing (01-04-05, 01-12-01). Go to the primary source (1.7). Keep every change small, reviewed and reversible (1.8). Trust a check only if it could have failed (1.9). Debug by experiment (1.10). Know what a model is and isn't (1.11). Direct a collaborator in checked slices, with guard rails in code (1.12). That last skill is what makes the rest of the course work. Stage 2 starts deciding what to build before building it: the options software has, data and its shapes, specifications precise enough that a collaborator can't fill the gaps wrongly.
 
 ## What you can do now
 
+- Several rails are worth more than one if they fail for **different reasons**.
+- An action can be undone if what's needed to go back still exists somewhere. Before a dangerous one, make that copy.
+- When a guard doesn't know, it does what harms least: **fail safe**.
 - **Least privilege**: give a collaborator only what its task needs, enforced in code (allow-lists, path checks, limits), never by instruction alone.
 - Tell **reversible** from **irreversible** actions; require a **person's approval** for the irreversible ones, at the moment, saying exactly what will happen. Nobody to ask means no.
-- Keep **secrets** out of the repository (`.gitignore`, environment variables) and out of reach; use **made-up data**, and read-only copies when real data can't be avoided.
+- Keep **secrets** out of the repository (`.gitignore`, environment variables) and out of reach (a started program inherits them all); one that has leaked is cancelled, not deleted; use **made-up data**, and read-only copies when real data can't be avoided.
 - **Check before it reaches anyone**: `git push --dry-run`, a pre-push hook locally, and server-side checks and approvals as the real gate.
 - A collaborator's **claim** ("I removed it", "done") is checked against what happened.
 

@@ -209,7 +209,7 @@ class Game {
   // Lock a landed piece into the board and start a new one.
   lockPiece() {
     if (isLanded(this.#board, this.#piece)) {
-      this.#history.push({ board: this.#board.slice(), piece: this.#piece });
+      this.#history.push({ board: this.#board.slice(), piece: this.#piece, shape: this.#shape });
       lock(this.#board, this.#piece);
       const result = clearFullRows(this.#board);
       this.#board = result.board;
@@ -263,6 +263,7 @@ class Game {
       const saved = this.#history.pop();
       this.#board = saved.board;
       this.#piece = saved.piece;
+      this.#shape = saved.shape;
     }
     this.#check();
   }
