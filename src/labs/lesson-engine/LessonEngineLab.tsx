@@ -508,6 +508,8 @@ import dpLevel1 from './content/design-patterns/level-1.md?raw'
 import dpLevel2 from './content/design-patterns/level-2.md?raw'
 import dpLevel3 from './content/design-patterns/level-3.md?raw'
 import dpLevel4 from './content/design-patterns/level-4.md?raw'
+import dpLevel5 from './content/design-patterns/level-5.md?raw'
+import dpLevel6 from './content/design-patterns/level-6.md?raw'
 
 import restLevel0 from './content/rest-apis/level-0.md?raw'
 import restLevel1 from './content/rest-apis/level-1.md?raw'
@@ -990,6 +992,8 @@ const LESSON_FILES: Record<string, string> = {
   'design-patterns/level-2.md': dpLevel2,
   'design-patterns/level-3.md': dpLevel3,
   'design-patterns/level-4.md': dpLevel4,
+  'design-patterns/level-5.md': dpLevel5,
+  'design-patterns/level-6.md': dpLevel6,
   'rest-apis/level-0.md': restLevel0,
   'rest-apis/level-1.md': restLevel1,
   'rest-apis/level-2.md': restLevel2,
