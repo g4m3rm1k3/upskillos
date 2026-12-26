@@ -76,6 +76,13 @@ node scripts/make_type_along.mjs py-running-code --write   # rewrite the file
 
 It leaves out the expected output of a cell whose output changes from run to run (unseeded randomness, times), since no learner could match it. Seed the randomness if the output matters.
 
+Pyodide traps found while writing the maths series:
+
+- A cell that raises an error loses its ```` ```output ```` block, and `--write` does not put it back. Fix the cell, add an empty ```` ```output ```` / ```` ``` ```` pair after it again, and rerun.
+- Timings (`time.perf_counter`, `timeit`) and some SciPy routines with random internal ordering (`BarycentricInterpolator`) give no expected output. Count operations instead of timing, and write such routines out.
+- Pyodide is 32-bit. `np.prod` over Python integers works in 32-bit integers and overflows (use `math.prod`). No array may exceed 2 GB, not even a virtual view: `scipy.signal.welch` builds one of `len(x) × nperseg × 8` bytes, so long records with long segments fail; write the segment loop out.
+- `scipy.optimize.brentq` rejects `rtol` below about 8.9e-16.
+
 A challenge test runs after the learner's code, in the same namespace. It can also read `_stdout` (what the code printed) and `_source` (the code itself). Name any helper variables in a test with a leading underscore, so they cannot clash with the learner's names. Prose after the last cell is shown as text only.
 
 Check a lesson with:
