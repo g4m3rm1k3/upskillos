@@ -320,7 +320,9 @@ function buildKotlinHarness(userCode: string, testCode: string): string {
     body.push(`    try {`)
     body.push(`        val __ok: Boolean = (${expr})`)
     body.push(`        println("${OC_PREFIX}" + (if (__ok) "PASS" else "FAIL") + "|${escaped}")`)
-    body.push(`    } catch (__e: Exception) {`)
+    // Throwable, not Exception: Kotlin's TODO() throws NotImplementedError, which is an Error, and a
+    // starter that still says TODO() must fail its assertions one by one, not end the whole run.
+    body.push(`    } catch (__e: Throwable) {`)
     body.push(`        println("${OC_PREFIX}ERROR|${escaped}|" + __e.message)`)
     body.push(`    }`)
   }
