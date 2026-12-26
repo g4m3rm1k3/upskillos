@@ -84,9 +84,48 @@ export const lesson = {
       text: 'Add a "real" type (a tagged wrapper around a JavaScript number) to the tower. Install add and to_str for "real". Then register a coercion from "rational" to "real" (use n/d to convert). Verify that generic_add(make_rational(1,2), make_real(1.5)) produces a real number equal to 2.',
       expectedOutput: '2',
       startCode: 'const table = {}, coerce_table = {};\nfunction put(op,t,fn){if(!table[op])table[op]={};table[op][t]=fn;}\nfunction get(op,t){return table[op]&&table[op][t];}\nfunction put_coerce(t1,t2,fn){if(!coerce_table[t1])coerce_table[t1]={};coerce_table[t1][t2]=fn;}\nfunction get_coerce(t1,t2){return coerce_table[t1]&&coerce_table[t1][t2];}\nfunction tag(t,d){return{tag:t,data:d};}\nfunction type_tag(x){return x.tag;}\nfunction contents(x){return x.data;}\nfunction gcd(a,b){return b===0?a:gcd(b,a%b);}\n\nput(\'add\',\'rational\',(x,y)=>{const yc=contents(y);const n=x.n*yc.d+yc.n*x.d,d=x.d*yc.d,g=gcd(Math.abs(n),Math.abs(d));return tag(\'rational\',{n:n/g,d:d/g});});\nput(\'to_str\',\'rational\',x=>`${x.n}/${x.d}`);\nfunction make_rational(n,d){const g=gcd(Math.abs(n),Math.abs(d));return tag(\'rational\',{n:n/g,d:d/g});}\n\n// Add "real" type and its coercion from rational here\nfunction make_real(n) { return tag(\'real\', n); }\n\nfunction generic_add(x,y){\n  if(type_tag(x)===type_tag(y))return get(\'add\',type_tag(x))(contents(x),y);\n  const c=get_coerce(type_tag(x),type_tag(y));\n  if(c)return generic_add(c(contents(x)),y);\n  const c2=get_coerce(type_tag(y),type_tag(x));\n  if(c2)return generic_add(x,c2(contents(y)));\n  throw new Error(`Cannot add ${type_tag(x)} and ${type_tag(y)}`);\n}\nfunction to_str(x){return get(\'to_str\',type_tag(x))(contents(x));}\n\n// After adding the real type:\nconsole.log(to_str(generic_add(make_rational(1,2), make_real(1.5)))); // 2\n',
+      solution: `const table = {}, coerce_table = {};
+function put(op,t,fn){if(!table[op])table[op]={};table[op][t]=fn;}
+function get(op,t){return table[op]&&table[op][t];}
+function put_coerce(t1,t2,fn){if(!coerce_table[t1])coerce_table[t1]={};coerce_table[t1][t2]=fn;}
+function get_coerce(t1,t2){return coerce_table[t1]&&coerce_table[t1][t2];}
+function tag(t,d){return{tag:t,data:d};}
+function type_tag(x){return x.tag;}
+function contents(x){return x.data;}
+function gcd(a,b){return b===0?a:gcd(b,a%b);}
+
+put('add','rational',(x,y)=>{const yc=contents(y);const n=x.n*yc.d+yc.n*x.d,d=x.d*yc.d,g=gcd(Math.abs(n),Math.abs(d));return tag('rational',{n:n/g,d:d/g});});
+put('to_str','rational',x=>\`\${x.n}/\${x.d}\`);
+function make_rational(n,d){const g=gcd(Math.abs(n),Math.abs(d));return tag('rational',{n:n/g,d:d/g});}
+
+// Add "real" type and its coercion from rational here
+put('add', 'real', (x, y) => tag('real', x + contents(y)));
+put('to_str', 'real', x => String(x));
+put_coerce('rational', 'real', x => make_real(x.n / x.d));
+function make_real(n) { return tag('real', n); }
+
+function generic_add(x,y){
+  if(type_tag(x)===type_tag(y))return get('add',type_tag(x))(contents(x),y);
+  const c=get_coerce(type_tag(x),type_tag(y));
+  if(c)return generic_add(c(contents(x)),y);
+  const c2=get_coerce(type_tag(y),type_tag(x));
+  if(c2)return generic_add(x,c2(contents(y)));
+  throw new Error(\`Cannot add \${type_tag(x)} and \${type_tag(y)}\`);
+}
+function to_str(x){return get('to_str',type_tag(x))(contents(x));}
+
+// After adding the real type:
+console.log(to_str(generic_add(make_rational(1,2), make_real(1.5)))); // 2
+`,
+      why: 'generic_add first looks for an add for two equal types. When the types differ it looks in the coercion table for a way to turn one into the other, converts it, and tries again. With a rational-to-real coercion installed, 1/2 becomes the real 0.5, the real add gives 0.5 + 1.5 = 2, and the same works with the arguments the other way round.',
       hint: 'put(\'add\', \'real\', (x, y) => tag(\'real\', x + contents(y)));\nput(\'to_str\', \'real\', x => String(x));\nput_coerce(\'rational\', \'real\', x => make_real(x.n / x.d));',
       tests: [],
-      validate: ({ logs }) => logs.some(l => l.trim() === '2'),
+      validate: ({ code }) => {
+        try {
+          const fn = new Function(`"use strict";\n${code}\nreturn (() => { const r1 = generic_add(make_rational(1,2), make_real(1.5)); const r2 = generic_add(make_real(1.5), make_rational(1,2)); return type_tag(r1) === 'real' && contents(r1) === 2 && type_tag(r2) === 'real' && contents(r2) === 2 && to_str(r1) === '2' })()`)
+          return fn() === true
+        } catch { return false }
+      },
     },
     {
       type: 'checkpoint',

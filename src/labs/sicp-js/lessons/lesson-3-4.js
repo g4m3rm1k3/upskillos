@@ -230,8 +230,8 @@ Promise.all([p1, p2]).then(() => console.log('final count: ' + count));`,
     {
       type: 'challenge',
       id: 'challenge-serializer',
-      text: 'Implement make_serializer(mutex) that wraps a procedure so only one executes at a time. The make_mutex function is provided — your serializer must use it. Create two serialized functions that each increment a shared counter. Call them in sequence and verify count === 2. The unserialized version of this problem gives count === 1 (race condition); yours must give count === 2.',
-      expectedOutput: 'count: 2',
+      text: 'Implement make_serializer(). It creates one mutex with make_mutex and returns a function that takes a procedure and returns a protected version of it: acquire the mutex, run the procedure, release the mutex. Two procedures protected by the same serializer never run at the same time: if one is started while the other is running, it waits in the mutex queue until the first releases it. The test starts b from inside a; with a working serializer, b must wait until a has finished.',
+      expectedOutput: 'a starts -> a ends -> b runs',
       startCode: `function make_mutex() {
   let free = true;
   const waiters = [];
@@ -248,22 +248,54 @@ function make_serializer() {
   // your code here
 }
 
-let count = 0;
+const order = [];
 const s = make_serializer();
-const inc_a = s(() => { count = count + 1; });
-const inc_b = s(() => { count = count + 1; });
-
-// Call both in sequence through promises:
-inc_a().then(() => inc_b()).then(() => console.log('count: ' + count));
+let b;
+const a = s(() => { order.push('a starts'); b(); order.push('a ends'); });
+b = s(() => { order.push('b runs'); });
+a();
+console.log(order.join(' -> '));   // a starts -> a ends -> b runs
 `,
+      solution: `function make_mutex() {
+  let free = true;
+  const waiters = [];
+  return {
+    acquire(cb) { if (free) { free = false; cb(); } else waiters.push(cb); },
+    release()   { if (waiters.length > 0) waiters.shift()(); else free = true; }
+  };
+}
+
+// Implement make_serializer:
+// It should return a function that takes a proc and returns a protected version.
+// The protected version: acquire the mutex, run proc, release the mutex.
+function make_serializer() {
+  const mutex = make_mutex();
+  return function(proc) {
+    return function(...args) {
+      return new Promise(resolve => {
+        mutex.acquire(() => {
+          const result = proc(...args);
+          mutex.release();
+          resolve(result);
+        });
+      });
+    };
+  };
+}
+
+const order = [];
+const s = make_serializer();
+let b;
+const a = s(() => { order.push('a starts'); b(); order.push('a ends'); });
+b = s(() => { order.push('b runs'); });
+a();
+console.log(order.join(' -> '));   // a starts -> a ends -> b runs
+`,
+      why: 'Every procedure the serializer protects shares one mutex. a takes it and starts; when it calls b, the mutex is taken, so b’s work is put in the waiting queue instead of running. When a finishes it releases the mutex, and release hands it straight to the first waiter, b. So b runs after a ends, never in the middle of it.',
       hint: 'function make_serializer() {\n  const mutex = make_mutex();\n  return function(proc) {\n    return function(...args) {\n      return new Promise(resolve => {\n        mutex.acquire(() => {\n          const result = proc(...args);\n          mutex.release();\n          resolve(result);\n        });\n      });\n    };\n  };\n}',
-      validate: ({ code }) => {
-        try {
-          // We verify the structure: make_serializer is defined and the test
-          // logic produces count === 2 synchronously when mutex is synchronous.
-          const fn = new Function('"use strict";\n' + code + '\nreturn typeof make_serializer === "function"')
-          return fn() === true
-        } catch { return false }
+      validate: ({ logs }) => {
+        // Without the mutex, b would run in the middle of a: a starts -> b runs -> a ends
+        return logs.some(l => String(l).trim() === 'a starts -> a ends -> b runs')
       },
     },
 

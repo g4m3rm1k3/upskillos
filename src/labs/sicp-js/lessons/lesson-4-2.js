@@ -389,10 +389,45 @@ function stream_filter(pred, s) {
 const squares = stream_map(x => x * x, integers_from(1));
 console.log(stream_take(5, squares).join(','));
 `,
+      solution: `const stream_cons = (h, t) => ({ head: h, tail: t });
+const stream_car  = s => s.head;
+const stream_cdr  = s => s.tail();
+const is_null     = s => s === null;
+function stream_take(n, s) {
+  if (n === 0 || is_null(s)) return [];
+  return [stream_car(s), ...stream_take(n - 1, stream_cdr(s))];
+}
+function integers_from(n) {
+  return stream_cons(n, () => integers_from(n + 1));
+}
+
+// Implement stream_map(f, s):
+// — if s is null, return null
+// — otherwise: head = f(stream_car(s)), tail thunk = () => stream_map(f, stream_cdr(s))
+function stream_map(f, s) {
+  if (is_null(s)) return null;
+  return stream_cons(f(stream_car(s)), () => stream_map(f, stream_cdr(s)));
+}
+
+// Implement stream_filter(pred, s):
+// — if s is null, return null
+// — if pred(stream_car(s)) is true: keep head, defer filter of tail
+// — else: skip head, recurse immediately on tail
+function stream_filter(pred, s) {
+  if (is_null(s)) return null;
+  if (pred(stream_car(s)))
+    return stream_cons(stream_car(s), () => stream_filter(pred, stream_cdr(s)));
+  return stream_filter(pred, stream_cdr(s));
+}
+
+const squares = stream_map(x => x * x, integers_from(1));
+console.log(stream_take(5, squares).join(','));
+`,
+      why: 'A stream’s tail is a function that has not been called yet, so stream_map only computes the first value and wraps the rest in a new function; the rest is computed only when stream_take asks for it. That is how an infinite stream can be mapped. stream_filter must skip rejected values at once, since it has to find a value to put at the head.',
       hint: 'function stream_map(f, s) {\n  if (is_null(s)) return null;\n  return stream_cons(f(stream_car(s)), () => stream_map(f, stream_cdr(s)));\n}\nfunction stream_filter(pred, s) {\n  if (is_null(s)) return null;\n  if (pred(stream_car(s)))\n    return stream_cons(stream_car(s), () => stream_filter(pred, stream_cdr(s)));\n  return stream_filter(pred, stream_cdr(s));\n}',
       validate: ({ code }) => {
         try {
-          const fn = new Function('"use strict";\n' + code + '\nreturn typeof stream_map === "function" && typeof stream_filter === "function" && stream_take(5, stream_map(x => x * x, integers_from(1))).join(",") === "1,4,9,16,25"')
+          const fn = new Function(`"use strict";\n${code}\nreturn typeof stream_map === 'function' && typeof stream_filter === 'function' && stream_take(5, stream_map(x => x * x, integers_from(1))).join(',') === '1,4,9,16,25' && stream_take(3, stream_filter(x => x % 2 === 0, integers_from(1))).join(',') === '2,4,6' && stream_take(2, stream_map(x => x + 1, stream_filter(x => x % 5 === 0, integers_from(1)))).join(',') === '6,11'`)
           return fn() === true
         } catch { return false }
       },

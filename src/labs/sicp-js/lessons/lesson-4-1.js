@@ -181,9 +181,37 @@ export const lesson = {
       text: 'Extend the evaluator with a sequence form: { type: "seq", exprs: [...] }. It evaluates each expression in order and returns the last value. This is the evaluator equivalent of JavaScript\'s comma operator or a sequence of statements. Add the seq case to evaluate. seq([lit(1), lit(2), lit(99)]) should return 99.',
       expectedOutput: '99\n7',
       startCode: 'function make_env(f,e){return{frame:f,enclosing:e};}\nfunction extend_env(ps,as,base){const f=new Map();ps.forEach((p,i)=>f.set(p,as[i]));return make_env(f,base);}\nfunction lookup(n,env){if(!env)throw new Error(`Unbound: ${n}`);return env.frame.has(n)?env.frame.get(n):lookup(n,env.enclosing);}\nfunction apply(fn,args){if(fn.type===\'prim\')return fn.impl(...args);if(fn.type===\'closure\')return evaluate(fn.body,extend_env(fn.params,args,fn.env));throw new Error("Not a fn");}\n\nfunction evaluate(exp,env){\n  if(exp.type===\'lit\') return exp.val;\n  if(exp.type===\'var\') return lookup(exp.name,env);\n  if(exp.type===\'if\')  return evaluate(evaluate(exp.pred,env)?exp.cons:exp.alt,env);\n  if(exp.type===\'lam\') return{type:\'closure\',params:exp.params,body:exp.body,env};\n  if(exp.type===\'call\'){const fn=evaluate(exp.fn,env);const args=exp.args.map(a=>evaluate(a,env));return apply(fn,args);}\n  // ADD seq case: evaluate each, return last\n  throw new Error(`Unknown: ${exp.type}`);\n}\n\nconst prim=impl=>({type:\'prim\',impl}),lit=v=>({type:\'lit\',val:v}),vari=n=>({type:\'var\',name:n});\nconst call=(fn,...a)=>({type:\'call\',fn,args:a});\nconst seq=(...exprs)=>({type:\'seq\',exprs});\nconst global=make_env(new Map([[\'add\',prim((a,b)=>a+b)]]),null);\n\nconsole.log(evaluate(seq(lit(1),lit(2),lit(99)), global));  // 99\nconsole.log(evaluate(seq(call(vari(\'add\'),lit(3),lit(4))), global)); // 7\n',
+      solution: `function make_env(f,e){return{frame:f,enclosing:e};}
+function extend_env(ps,as,base){const f=new Map();ps.forEach((p,i)=>f.set(p,as[i]));return make_env(f,base);}
+function lookup(n,env){if(!env)throw new Error(\`Unbound: \${n}\`);return env.frame.has(n)?env.frame.get(n):lookup(n,env.enclosing);}
+function apply(fn,args){if(fn.type==='prim')return fn.impl(...args);if(fn.type==='closure')return evaluate(fn.body,extend_env(fn.params,args,fn.env));throw new Error("Not a fn");}
+
+function evaluate(exp,env){
+  if(exp.type==='lit') return exp.val;
+  if(exp.type==='var') return lookup(exp.name,env);
+  if(exp.type==='if')  return evaluate(evaluate(exp.pred,env)?exp.cons:exp.alt,env);
+  if(exp.type==='lam') return{type:'closure',params:exp.params,body:exp.body,env};
+  if(exp.type==='call'){const fn=evaluate(exp.fn,env);const args=exp.args.map(a=>evaluate(a,env));return apply(fn,args);}
+  if (exp.type === 'seq') {
+    let result;
+    for (const e of exp.exprs) result = evaluate(e, env);
+    return result;
+  }
+  throw new Error(\`Unknown: \${exp.type}\`);
+}
+
+const prim=impl=>({type:'prim',impl}),lit=v=>({type:'lit',val:v}),vari=n=>({type:'var',name:n});
+const call=(fn,...a)=>({type:'call',fn,args:a});
+const seq=(...exprs)=>({type:'seq',exprs});
+const global=make_env(new Map([['add',prim((a,b)=>a+b)]]),null);
+
+console.log(evaluate(seq(lit(1),lit(2),lit(99)), global));  // 99
+console.log(evaluate(seq(call(vari('add'),lit(3),lit(4))), global)); // 7
+`,
+      why: 'A sequence evaluates its expressions in order, all in the same environment, and its value is the value of the last one; earlier values are thrown away, so they only matter for their effects. lit(1) and lit(2) are evaluated and dropped, giving 99, and a one-element sequence is just that expression: add(3, 4) = 7.',
       hint: 'if (exp.type === \'seq\') {\n  let result;\n  for (const e of exp.exprs) result = evaluate(e, env);\n  return result;\n}',
       tests: [],
-      validate: ({ logs }) => logs.some(l => l.includes('99')) && logs.some(l => l.includes('7')),
+      validate: ({ logs }) => logs.map(l => String(l).trim()).join('|') === '99|7',
     },
     {
       type: 'challenge',
@@ -191,6 +219,33 @@ export const lesson = {
       text: 'Add a let form: { type: "let", name, val, body }. It evaluates val, binds name to the result in a new frame, then evaluates body in that frame. This is syntactic sugar for: call a lambda that takes name as a parameter, with val as the argument. let({ name: "x", val: lit(5), body: call(vari("mul"), vari("x"), vari("x")) }) should return 25.',
       expectedOutput: '25',
       startCode: 'function make_env(f,e){return{frame:f,enclosing:e};}\nfunction extend_env(ps,as,base){const f=new Map();ps.forEach((p,i)=>f.set(p,as[i]));return make_env(f,base);}\nfunction lookup(n,env){if(!env)throw new Error(`Unbound: ${n}`);return env.frame.has(n)?env.frame.get(n):lookup(n,env.enclosing);}\nfunction apply(fn,args){if(fn.type===\'prim\')return fn.impl(...args);if(fn.type===\'closure\')return evaluate(fn.body,extend_env(fn.params,args,fn.env));throw new Error("Not a fn");}\n\nfunction evaluate(exp,env){\n  if(exp.type===\'lit\') return exp.val;\n  if(exp.type===\'var\') return lookup(exp.name,env);\n  if(exp.type===\'if\')  return evaluate(evaluate(exp.pred,env)?exp.cons:exp.alt,env);\n  if(exp.type===\'lam\') return{type:\'closure\',params:exp.params,body:exp.body,env};\n  if(exp.type===\'call\'){const fn=evaluate(exp.fn,env);const args=exp.args.map(a=>evaluate(a,env));return apply(fn,args);}\n  // ADD let case: create a new frame with one binding\n  throw new Error(`Unknown: ${exp.type}`);\n}\n\nconst prim=impl=>({type:\'prim\',impl}),lit=v=>({type:\'lit\',val:v}),vari=n=>({type:\'var\',name:n});\nconst call=(fn,...a)=>({type:\'call\',fn,args:a});\nconst letf=(name,val,body)=>({type:\'let\',name,val,body});\nconst global=make_env(new Map([[\'mul\',prim((a,b)=>a*b)]]),null);\n\nconsole.log(evaluate(letf(\'x\',lit(5),call(vari(\'mul\'),vari(\'x\'),vari(\'x\'))),global)); // 25\n',
+      solution: `function make_env(f,e){return{frame:f,enclosing:e};}
+function extend_env(ps,as,base){const f=new Map();ps.forEach((p,i)=>f.set(p,as[i]));return make_env(f,base);}
+function lookup(n,env){if(!env)throw new Error(\`Unbound: \${n}\`);return env.frame.has(n)?env.frame.get(n):lookup(n,env.enclosing);}
+function apply(fn,args){if(fn.type==='prim')return fn.impl(...args);if(fn.type==='closure')return evaluate(fn.body,extend_env(fn.params,args,fn.env));throw new Error("Not a fn");}
+
+function evaluate(exp,env){
+  if(exp.type==='lit') return exp.val;
+  if(exp.type==='var') return lookup(exp.name,env);
+  if(exp.type==='if')  return evaluate(evaluate(exp.pred,env)?exp.cons:exp.alt,env);
+  if(exp.type==='lam') return{type:'closure',params:exp.params,body:exp.body,env};
+  if(exp.type==='call'){const fn=evaluate(exp.fn,env);const args=exp.args.map(a=>evaluate(a,env));return apply(fn,args);}
+  if (exp.type === 'let') {
+    const val = evaluate(exp.val, env);
+    const new_env = extend_env([exp.name], [val], env);
+    return evaluate(exp.body, new_env);
+  }
+  throw new Error(\`Unknown: \${exp.type}\`);
+}
+
+const prim=impl=>({type:'prim',impl}),lit=v=>({type:'lit',val:v}),vari=n=>({type:'var',name:n});
+const call=(fn,...a)=>({type:'call',fn,args:a});
+const letf=(name,val,body)=>({type:'let',name,val,body});
+const global=make_env(new Map([['mul',prim((a,b)=>a*b)]]),null);
+
+console.log(evaluate(letf('x',lit(5),call(vari('mul'),vari('x'),vari('x'))),global)); // 25
+`,
+      why: 'let does exactly what calling a one-parameter function does: evaluate the argument in the current environment, make a new frame binding the name to it on top of that environment, and evaluate the body there. Inside the body x is found in the new frame and mul in the global one: 5 × 5 = 25.',
       hint: 'if (exp.type === \'let\') {\n  const val = evaluate(exp.val, env);\n  const new_env = extend_env([exp.name], [val], env);\n  return evaluate(exp.body, new_env);\n}',
       tests: [],
       validate: ({ logs }) => logs.some(l => l.trim() === '25'),

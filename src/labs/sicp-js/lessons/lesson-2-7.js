@@ -242,8 +242,47 @@ console.log(real_part(zc));  // 3
 console.log(imag_part(zc));  // -4
 console.log(Math.round(magnitude(zc)));  // 5
 `,
+      solution: `const table = new Map();
+function put(op, type, fn)  { if (!table.has(op)) table.set(op, new Map()); table.get(op).set(type, fn); }
+function get_fn(op, type)   { const m=table.get(op); return m&&m.has(type)?m.get(type):null; }
+
+function install_rectangular() {
+  put('real_part','rect',z=>z.real); put('imag_part','rect',z=>z.imag);
+  put('magnitude','rect',z=>Math.sqrt(z.real**2+z.imag**2));
+  put('make','rect',(r,i)=>({tag:'rect',real:r,imag:i}));
+  put('conjugate','rect',z=>({tag:'rect',real:z.real,imag:-z.imag}));
+}
+
+function install_polar() {
+  put('real_part','polar',z=>z.mag*Math.cos(z.ang)); put('imag_part','polar',z=>z.mag*Math.sin(z.ang));
+  put('magnitude','polar',z=>z.mag);
+  put('make','polar',(m,a)=>({tag:'polar',mag:m,ang:a}));
+  put('conjugate','polar',z=>({tag:'polar',mag:z.mag,ang:-z.ang}));
+}
+
+install_rectangular(); install_polar();
+
+function real_part(z)  { return get_fn('real_part',z.tag)(z); }
+function imag_part(z)  { return get_fn('imag_part',z.tag)(z); }
+function magnitude(z)  { return get_fn('magnitude',z.tag)(z); }
+
+// Generic conjugate
+function conjugate(z) { return get_fn('conjugate', z.tag)(z); }
+
+const z = get_fn('make','rect')(3, 4);
+const zc = conjugate(z);
+console.log(real_part(zc));  // 3
+console.log(imag_part(zc));  // -4
+console.log(Math.round(magnitude(zc)));  // 5
+`,
+      why: 'The generic conjugate never checks which form it has: it looks up the operation under the number’s tag, so each package only has to install its own version. Rectangular form flips the sign of the imaginary part; polar form flips the angle, which reflects the point across the real axis just the same. 3 + 4i becomes 3 − 4i, and the magnitude stays 5.',
       hint: '// In install_rectangular:\nput(\'conjugate\',\'rect\',z=>({tag:\'rect\',real:z.real,imag:-z.imag}));\n// In install_polar:\nput(\'conjugate\',\'polar\',z=>({tag:\'polar\',mag:z.mag,ang:-z.ang}));',
-      validate: ({ logs }) => logs.some(l => l.trim() === '-4') && logs.some(l => l.trim() === '3'),
+      validate: ({ code }) => {
+        try {
+          const fn = new Function(`"use strict";\n${code}\nreturn (() => { const zc = conjugate(get_fn('make','rect')(3, 4)); const pc = conjugate(get_fn('make','polar')(2, 0.5)); return real_part(zc) === 3 && imag_part(zc) === -4 && pc.tag === 'polar' && pc.mag === 2 && pc.ang === -0.5 })()`)
+          return fn() === true
+        } catch { return false }
+      },
     },
   ],
 }

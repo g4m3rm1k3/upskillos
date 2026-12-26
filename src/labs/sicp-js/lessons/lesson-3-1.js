@@ -237,6 +237,20 @@ console.log(acc(10));  // 15
 console.log(acc(10));  // 25
 console.log(acc(5));   // 30
 `,
+      solution: `function make_accumulator(n) {
+  let total = n;
+  return function(amount) {
+    total = total + amount;
+    return total;
+  };
+}
+
+const acc = make_accumulator(5);
+console.log(acc(10));  // 15
+console.log(acc(10));  // 25
+console.log(acc(5));   // 30
+`,
+      why: 'total lives in the environment created when make_accumulator ran, and the returned function keeps that environment, so assigning to total changes it for every later call. That is why the same call acc(10) returns 15 and then 25: the function now has state.',
       hint: 'function make_accumulator(n) {\n  let total = n;\n  return function(amount) {\n    total = total + amount;\n    return total;\n  };\n}',
       validate: ({ code }) => {
         try {
@@ -330,10 +344,28 @@ console.log(mon_sqrt(81));              // 9
 console.log(mon_sqrt('how many calls?')); // 2
 console.log(mon_sqrt('reset count'));   // 0
 `,
+      solution: `function make_monitored(f) {
+  let call_count = 0;
+  return function(x) {
+    if (x === 'how many calls?') return call_count;
+    if (x === 'reset count') { call_count = 0; return 0; }
+    call_count++;
+    return f(x);
+  };
+}
+
+const mon_sqrt = make_monitored(Math.sqrt);
+
+console.log(mon_sqrt(625));             // 25
+console.log(mon_sqrt(81));              // 9
+console.log(mon_sqrt('how many calls?')); // 2
+console.log(mon_sqrt('reset count'));   // 0
+`,
+      why: 'call_count belongs to this one monitored function and survives between calls, so each normal call adds one before passing the argument to f. The special strings are checked first so they are answered without counting or calling f. Two square roots, then the count 2, then reset sets it back to 0.',
       hint: 'call_count++;\nreturn f(x);',
       validate: ({ code }) => {
         try {
-          const fn = new Function(`"use strict";\n${code}\nconst m=make_monitored(Math.sqrt);m(625);m(81);return m('how many calls?')===2`)
+          const fn = new Function(`"use strict";\n${code}\nreturn (() => { const m = make_monitored(Math.sqrt); m(625); m(81); if (m('how many calls?') !== 2) return false; m('reset count'); m(4); return m('how many calls?') === 1 && m(16) === 4 })()`)
           return fn() === true
         } catch { return false }
       },

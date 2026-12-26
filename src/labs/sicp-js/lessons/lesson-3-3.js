@@ -290,10 +290,35 @@ console.log(mem_sqrt(625));  // 25 — calls tracked_sqrt
 console.log(mem_sqrt(625));  // 25 — from cache
 console.log('calls to sqrt: ' + sqrt_calls);  // 1
 `,
+      solution: `function make_table() { return { head: '*table*', tail: null }; }
+function lookup(key, t) { let r=t.tail; while(r){if(r.head.key===key)return r.head.value;r=r.tail;} return null; }
+function insert(key, val, t) { t.tail = { head:{key,value:val}, tail:t.tail }; }
+
+function memoize(f) {
+  const cache = make_table();
+  return function(x) {
+    const cached = lookup(x, cache);
+    if (cached !== null) return cached;
+    const result = f(x);
+    insert(x, result, cache);
+    return result;
+  };
+}
+
+let sqrt_calls = 0;
+function tracked_sqrt(x) { sqrt_calls++; return Math.sqrt(x); }
+
+const mem_sqrt = memoize(tracked_sqrt);
+
+console.log(mem_sqrt(625));  // 25 — calls tracked_sqrt
+console.log(mem_sqrt(625));  // 25 — from cache
+console.log('calls to sqrt: ' + sqrt_calls);  // 1
+`,
+      why: 'The table is created once, when memoize runs, and the returned function keeps it. The first call with 625 finds nothing, calls f, and stores 25 under 625; the second finds 25 and never calls f. The counter shows tracked_sqrt ran once.',
       hint: 'const result = f(x);\ninsert(x, result, cache);\nreturn result;',
       validate: ({ code }) => {
         try {
-          const fn = new Function(`"use strict";\n${code}\nreturn sqrt_calls === 1`)
+          const fn = new Function(`"use strict";\n${code}\nreturn sqrt_calls === 1 && mem_sqrt(625) === 25 && sqrt_calls === 1 && mem_sqrt(16) === 4 && sqrt_calls === 2`)
           return fn() === true
         } catch { return false }
       },
