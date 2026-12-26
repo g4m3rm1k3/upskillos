@@ -76,6 +76,11 @@ export const SERIES: SeriesMeta[] = [
       { level: 8,  title: 'Sorting',                file: 'dsa-python/level-8.md'  },
       { level: 9,  title: 'Trees',                  file: 'dsa-python/level-9.md'  },
       { level: 10, title: 'Graphs',                 file: 'dsa-python/level-10.md' },
+      { level: 11, title: 'Sliding Windows & Prefix Sums', file: 'dsa-python/level-11.md' },
+      { level: 12, title: 'Inside a Hash Table', file: 'dsa-python/level-12.md' },
+      { level: 13, title: 'Heaps & Priority Queues', file: 'dsa-python/level-13.md' },
+      { level: 14, title: 'Binary Search Trees', file: 'dsa-python/level-14.md' },
+      { level: 15, title: 'Quicksort, Quickselect & Stability', file: 'dsa-python/level-15.md' },
     ],
   },
   {

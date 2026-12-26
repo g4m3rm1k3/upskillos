@@ -93,6 +93,11 @@ import dsaLevel7  from './content/dsa-python/level-7.md?raw'
 import dsaLevel8  from './content/dsa-python/level-8.md?raw'
 import dsaLevel9  from './content/dsa-python/level-9.md?raw'
 import dsaLevel10 from './content/dsa-python/level-10.md?raw'
+import dsaLevel11 from './content/dsa-python/level-11.md?raw'
+import dsaLevel12 from './content/dsa-python/level-12.md?raw'
+import dsaLevel13 from './content/dsa-python/level-13.md?raw'
+import dsaLevel14 from './content/dsa-python/level-14.md?raw'
+import dsaLevel15 from './content/dsa-python/level-15.md?raw'
 
 import jsLevel0 from './content/javascript-fundamentals/level-0.md?raw'
 import jsLevel1 from './content/javascript-fundamentals/level-1.md?raw'
@@ -620,6 +625,11 @@ const LESSON_FILES: Record<string, string> = {
   'dsa-python/level-8.md':  dsaLevel8,
   'dsa-python/level-9.md':  dsaLevel9,
   'dsa-python/level-10.md': dsaLevel10,
+  'dsa-python/level-11.md': dsaLevel11,
+  'dsa-python/level-12.md': dsaLevel12,
+  'dsa-python/level-13.md': dsaLevel13,
+  'dsa-python/level-14.md': dsaLevel14,
+  'dsa-python/level-15.md': dsaLevel15,
   'javascript-fundamentals/level-0.md': jsLevel0,
   'javascript-fundamentals/level-1.md': jsLevel1,
   'javascript-fundamentals/level-2.md': jsLevel2,
