@@ -3,7 +3,9 @@ title: "Time and Locale: Instants, Zones and Places"
 runtime: python
 ---
 
-A card transaction at 23:30 on the 30th of November, in New York, happened at 04:30 on the 1st of December in UTC. Which month's spending is it? The answer isn't in the clock; it's a decision about what Ledger's dates *mean*. Time is the other part of every domain that looks simple and isn't: days that are 23 hours long, times that happen twice, times that never happen, clocks that jump backwards, and a calendar that every country writes differently. Money has the same problem in a smaller way: 1,366.89 in New York is 1.366,89 in Berlin, and 13,66.89 would be a mistake anywhere except as part of Indian grouping, where 12,34,567.89 is right. This last lesson of the stage measures time's traps with Python's own time-zone support (and finds that on Windows it doesn't work out of the box), decides what Ledger's dates are, and teaches `Money` to be written as each place writes it.
+A card transaction at 23:30 on the 30th of November, in New York, happened at 04:30 on the 1st of December in UTC. Which month's spending is it? The answer isn't in the clock. It's a decision about what Ledger's dates *mean*. There are days that are 23 hours long, times that happen twice, times that never happen, and clocks that jump backwards. Money has the same trouble in a smaller way: 1,366.89 in New York is 1.366,89 in Berlin.
+
+This last lesson of the stage works out where time's traps come from, measures them (and finds that on Windows Python doesn't know the time zones out of the box), decides what Ledger's dates are, and teaches `Money` to be written as each place writes it.
 
 **By the end you can:**
 
@@ -14,7 +16,7 @@ A card transaction at 23:30 on the 30th of November, in New York, happened at 04
 
 **You need:** 02-08-02 (dates versus instants, Ledger's history), 02-08-01 (`Money`), 02-09-01 (`MODULES.md`), 01-06-05 (installing a pinned package). Commands run inside `ledger`.
 
-## One moment, two dates
+## A zone is a set of rules {#a-zone-is-a-set-of-rules}
 
 An **instant** is a point in time, the same everywhere: the moment the payment was made. A **local time** is what a clock on a wall says, somewhere: 23:30 in New York. A **time zone** (`America/New_York`) is the set of rules that turns one into the other, including when the clocks change, which governments decide and occasionally change. **UTC** is the reference everyone converts through, with no daylight saving. Python's `zoneinfo` module knows the world's time zones, from the IANA time zone database. Try it, in `ledger`:
 
@@ -36,7 +38,94 @@ Windows doesn't ship the IANA database in a form Python reads, so Python looks f
 
 and the same command prints `Europe/London`. (Pinning matters more than usual here: governments change their time-zone rules a few times a year, and each `tzdata` release carries the latest. A program that converts future times needs the release that was current when it was built, and an update when the rules change.)
 
-Now measure the traps. Create `time_facts.py`:
+```check
+run "cd ledger; .venv/Scripts/python -c \"import zoneinfo; print(zoneinfo.ZoneInfo('Europe/London'))\"" stdout="Europe/London" -- Python should find the Europe/London time zone (on Windows, after pip install tzdata==2026.6).
+```
+
+## Times with no answer, or two {#times-with-no-answer-or-two}
+
+Each zone is a table: from this instant on, the clocks there are so many hours ahead of UTC. London in 2026 needs three lines. Going from UTC to London is easy: find the line, add the hours. Going back is a puzzle, because the table is written in UTC, and that's what you're looking for. So try both offsets, and keep those that agree with the table:
+
+```trace python From the wall clock back to UTC
+# Hours in UTC since 1 January 2026. The clocks change at
+# 01:00 UTC on day 87 (29 March) and day 297 (25 October).
+SPRING, AUTUMN = 87 * 24 + 1, 297 * 24 + 1
+
+def offset_at(utc):
+    return 1 if SPRING <= utc < AUTUMN else 0
+
+def possible(local):
+    tries = [(local - offset, offset) for offset in (0, 1)]
+    return [utc for utc, offset in tries if offset_at(utc) == offset]
+
+for name, local in [
+    ("12:00 on 16 November", 319 * 24 + 12),
+    ("01:30 on 29 March", 87 * 24 + 1.5),
+    ("01:30 on 25 October", 297 * 24 + 1.5),
+]:
+    answers = possible(local)
+    print(name, "in UTC:", [f"{a % 24:.1f}" for a in answers])
+> For 01:30 on 29 March, what does the table say about each of the two tries?
+> Can it happen in the other direction, from UTC to London?
+```
+
+From UTC to local there's always exactly one answer. The other way round there's usually one, but in spring there's an hour with **none** and in autumn an hour with **two**. The function isn't one-to-one (02-03-02), so it has no inverse. No library can hide that. It can only choose for you, and you'd better know what it chose.
+
+So: turn local times into instants **as early as you can**, while somebody still knows what was meant. Compute with instants, and turn them into local times only for people to read.
+
+```predict
+question: A dentist's appointment is on 3 June next year at 9:00 in London. Before then, the government abolishes summer time. What should the program have stored?
+choice: The instant, in UTC: it never changes
+choice: The local time and the zone: 9:00, Europe/London
+answer: The local time and the zone: 9:00, Europe/London
+explain: The appointment is when the wall clock at the dentist's says nine. An instant worked out today uses today's rules, and would now be an hour off. For what has happened, store the instant. For what's planned by the clock on a wall, store what the clock should say, and where.
+```
+
+## Measure the days {#measure-the-days}
+
+Now ask Python's own time zones. Create `time_facts.py`, with the first two facts:
+
+```python file=ledger/time_facts.py
+import datetime
+from zoneinfo import ZoneInfo
+
+UTC = datetime.timezone.utc
+LONDON = ZoneInfo("Europe/London")
+NEW_YORK = ZoneInfo("America/New_York")
+HOUR = datetime.timedelta(hours=1)
+
+# One instant, two calendar dates: 23:30 on 30 November in New York is
+# already 1 December in UTC.
+late = datetime.datetime(2026, 11, 30, 23, 30, tzinfo=NEW_YORK)
+print("New York", late.isoformat(), "is", late.astimezone(UTC).isoformat())
+
+# Days that aren't 24 hours: London's clocks change on 29 March and on
+# 25 October 2026. Subtracting two times in the same zone gives wall-clock
+# time; converting both to UTC first gives the time that really passed.
+for day in (datetime.date(2026, 3, 29), datetime.date(2026, 10, 25), datetime.date(2026, 11, 16)):
+    start = datetime.datetime.combine(day, datetime.time(), LONDON)
+    end = datetime.datetime.combine(day + datetime.timedelta(days=1), datetime.time(), LONDON)
+    real = (end.astimezone(UTC) - start.astimezone(UTC)) / HOUR
+    print(day, "in London: wall clock", (end - start) / HOUR, "hours, really", real)
+```
+
+A `datetime` with a `tzinfo` is **aware**: it knows its zone, so it's an instant. `astimezone(UTC)` converts it. The loop measures three days from midnight to midnight, in two ways. Two of them are the days in the table above.
+
+```predict
+question: On 25 October 2026, London's clocks go back from 02:00 to 01:00. How many hours does that day really last?
+answer: 25
+explain: The hour from 01:00 to 02:00 happens twice, so there's one more than usual. In spring an hour is skipped, and the day has 23. Anything that divides a day's total by 24, or runs "every 24 hours" and expects the same time of day, is wrong on both.
+```
+
+Run it, and compare:
+
+```
+.venv/bin/python time_facts.py
+```
+
+## One moment, two dates
+
+Two more facts belong in the file: a time that happens twice, one that never does, and the difference between two of the computer's clocks. The whole of it:
 
 ```python file=ledger/time_facts.py
 import datetime
@@ -74,7 +163,9 @@ print("time.time adjustable:", time.get_clock_info("time").adjustable,
       "| time.monotonic monotonic:", time.get_clock_info("monotonic").monotonic)
 ```
 
-Each block is one fact. A `datetime` with a `tzinfo` is **aware**: it knows its zone, so it's an instant. `astimezone(UTC)` converts it. `isoformat()` writes **ISO 8601**: date, `T`, time, and the offset from UTC (`-05:00`), the one format that sorts correctly as text and means one thing everywhere. `time.get_clock_info` describes Python's clocks. `time_facts.py` is a new module, so add it to `MODULES.md`'s Layers table:
+`isoformat()` writes **ISO 8601**: date, `T`, time, and the offset from UTC (`-05:00`). It means the same everywhere. Written with the same offset, such times also sort correctly as text. With different offsets they don't: `2026-11-30T23:30:00-05:00` comes before `2026-12-01T04:00:00+00:00` in a list of texts, and is half an hour later in the world. `time.get_clock_info` describes the computer's clocks.
+
+`time_facts.py` is a new module, so add it to `MODULES.md`'s Layers table:
 
 ```
 | time_facts.py | tool | Showing how time zones and clocks behave |
@@ -97,16 +188,11 @@ time.time adjustable: True | time.monotonic monotonic: True
 ```
 
 ```check
-run "cd ledger; .venv/Scripts/python -c \"import zoneinfo; print(zoneinfo.ZoneInfo('Europe/London'))\"" stdout="Europe/London" -- Python should find the Europe/London time zone (on Windows, after pip install tzdata==2026.6).
 run "cd ledger; .venv/Scripts/python time_facts.py" stdout="New York 2026-11-30T23:30:00-05:00 is 2026-12-01T04:30:00+00:00" -- 23:30 on 30 November in New York should be 1 December in UTC.
 run "cd ledger; .venv/Scripts/python layers.py" stdout="0 problems in 23 modules" -- time_facts.py should be placed in MODULES.md.
 ```
 
 ## Days that aren't a day
-
-Read the output line by line.
-
-The first: one instant, two calendar dates. Which month the payment belongs to depends on whose calendar you use.
 
 ```predict
 question: On 29 March 2026, London's clocks jump from 01:00 to 02:00. time_facts.py subtracts midnight from the next midnight, both in London. What does the plain subtraction give, and how long did the day really last?
@@ -117,11 +203,35 @@ answer: 24 hours by the subtraction, and really 23
 explain: Python subtracts two times in the same zone as wall-clock times: midnight to midnight is 24 hours on the clock. Converted to UTC first, the difference is what really passed: 23 hours, because an hour was skipped. Code that adds 24 hours to get "the same time tomorrow", or divides a day's total by 24, is wrong twice a year in most of the world.
 ```
 
-The next three lines show exactly that: the spring day *really* lasts 23 hours and the autumn day 25, while the plain subtraction says 24 every time. The rule: to measure how much time passed, subtract **instants** (in UTC); to say "the same wall-clock time tomorrow", add a day to the **date** and attach the zone again.
+Lines two to four of the output show it. The rule: to measure how much time passed, subtract **instants** (in UTC); to say "the same wall-clock time tomorrow", add a day to the **date** and attach the zone again.
 
-Then a local time that happens twice: when the clocks go back at 02:00, 01:30 comes round again, first at `+01:00` and then at `+00:00`, and Python tells them apart with `fold`. And one that never happens: 01:30 on 29 March doesn't exist in London, and converting it through UTC moves it to 02:30. A program that schedules something "at 01:30 every night" has to decide what happens on both of those nights, or it runs twice, or not at all.
+Then the two puzzles from the trace. 01:30 on 25 October has two answers, and Python takes the first (`+01:00`) unless you say `fold=1`. 01:30 on 29 March has none, and Python doesn't complain: sent through UTC and back, it comes out as 02:30. A program that does something "at 01:30 every night" has to decide what happens on those two nights, or it runs twice, or not at all.
 
-The last line is about clocks. `time.time()`, the **wall clock**, can be adjusted: the system sets it from the network, a person changes it, and it can jump backwards. `time.monotonic()` only goes forward, so it's the one for measuring **durations**, which is why `timing.py` uses `time.perf_counter()` (a monotonic clock with high resolution, 01-02-04). A duration measured with the wall clock can come out negative.
+## A clock that only goes forward {#a-clock-that-only-goes-forward}
+
+The last line of the output is about measuring how long something takes. The wall clock can be set: by a person, or by the system when it compares itself with others on the network. Suppose that happens while you're measuring:
+
+```trace python The clock is corrected while you measure
+class Clocks:
+    def __init__(self):
+        self.wall = 1000.0
+        self.since_start = 50.0
+
+    def pass_time(self, seconds):
+        self.wall += seconds
+        self.since_start += seconds
+
+clocks = Clocks()
+wall, steady = clocks.wall, clocks.since_start
+clocks.pass_time(2.0)
+clocks.wall -= 5.0                   # the network says: you're 5 s fast
+clocks.pass_time(1.0)
+print("by the wall clock:", clocks.wall - wall, "s")
+print("by the steady one:", clocks.since_start - steady, "s")
+> Which of the two could tell you what time it is? Which could tell you how long it took?
+```
+
+A program that took minus two seconds. `time.time()` is the **wall clock**. `time.monotonic()` counts from some point in the past that means nothing, and only ever goes forward, so it's right for **durations** and useless for dates. `timing.py` uses `time.perf_counter()`, a monotonic clock with a fine resolution (01-02-04).
 
 Three more facts that programs meet:
 
@@ -146,6 +256,31 @@ Record the decision where builders will look. In `SPEC.md`, under `### Assumptio
 
 ```check
 contains ledger/SPEC.md "A6. A transaction's date is the calendar date the statement gives" -- SPEC.md should record what a transaction's date means, as assumption A6.
+```
+
+## Two swaps in a row {#two-swaps-in-a-row}
+
+German writes 1,366.89 as 1.366,89: point and comma change places. That sounds like two replacements. **Find the fault:**
+
+```trace python Swap the comma and the point
+text = "1,366.89"
+swapped = text.replace(",", ".").replace(".", ",")
+print(swapped)
+> Write down the text after the first replace. What can the second one no longer know?
+```
+
+```hints
+nudge: After the first replacement, how many points are in the text?
+concept: Both separators are points then, and the second replacement turns both into commas. The first step destroyed the difference that the second one needed. It's the same with swapping two variables: a = b, b = a leaves you with two copies of b.
+answer: Don't swap in finished text. Write each part with the right separator from the start: the whole part grouped with the place's own separator, then the place's decimal separator, then the cents. The result is never taken apart again.
+```
+
+And why groups of three? Only to help the eye: people see up to about four things at a glance, and count the rest. The groups are counted **from the right**, since a digit's worth is its distance from the units: in 1,234,567 the last group is always the units, the one before it the thousands. Counted from the left, 12345 would start as 123,45, and the reader would take it for something else.
+
+```predict
+question: A German colleague's file says 1.234. Read with English rules, that's a bit more than one. How much is it in the file?
+answer: 1234
+explain: In German writing the point groups thousands. No program can tell from the text alone, and both readings look sensible, which makes this fault so quiet. So data is written in one plain form, without groups, and each place's own form is only for people.
 ```
 
 ## Money for different places

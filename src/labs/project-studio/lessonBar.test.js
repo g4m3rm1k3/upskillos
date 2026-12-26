@@ -51,6 +51,7 @@ const DONE = [
   'swe-s02-deciding/02-08-01', 'swe-s02-deciding/02-08-02',
   'swe-s02-deciding/02-09-01',
   'swe-s02-deciding/02-10-01',
+  'swe-s02-deciding/02-11-01', 'swe-s02-deciding/02-11-02',
   'spreadsheet-build/00-01',
   'spreadsheet-build/00-02',
   'spreadsheet-build/00-03',
