@@ -457,6 +457,8 @@ export function mergeStatisticsLab(local: StatisticsProgress | null | undefined,
     hand: union(local.hand, remote.hand),
     maths: union(local.maths, remote.maths),
     drills: union(local.drills, remote.drills),
+    mixed: union(local.mixed, remote.mixed),
+    best: Object.fromEntries([...new Set([...Object.keys(remote.best ?? {}), ...Object.keys(local.best ?? {})])].map(game => [game, Math.max(Number(local.best?.[game]) || 0, Number(remote.best?.[game]) || 0)])),
   }
 }
 

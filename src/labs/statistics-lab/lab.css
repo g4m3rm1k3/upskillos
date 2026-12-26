@@ -96,6 +96,18 @@
 .st-lesson-header > h1 { margin: 12px 0 10px; }
 .st-lesson-header > p { color: var(--muted); max-width: 760px; font-size: 16.5px; line-height: 1.6; }
 .st-earned { display: inline-block; margin-top: 4px; font-size: 12.5px; font-weight: 650; color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); padding: 4px 10px; border-radius: 8px; }
+.st-game-score { display: flex; gap: 16px; margin: 0; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.st-game-score b { color: var(--ink); font-size: 17px; } .st-game-score span:last-child { color: var(--bad); font-size: 17px; letter-spacing: 2px; } .st-game-score i { font-style: normal; opacity: .4; }
+.st-game-plot { display: block; width: 100%; max-width: 560px; margin: 12px 0; }
+.st-game-frame { fill: var(--sunk); stroke: var(--line); }
+.st-game-guess { max-width: 560px; margin-bottom: 14px; }
+.st-game-over { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.st-game-chart { max-width: 560px; margin: 14px 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--sunk); }
+.st-game-chart figcaption { font-weight: 700; font-size: 16px; } .st-game-chart svg { display: block; width: 100%; } .st-game-chart small { color: var(--muted); }
+.st-game-chart text { fill: var(--muted); font: 12px var(--mono); }
+.st-game-slice { stroke: var(--sunk); stroke-width: 2; } .st-slice-0 { fill: var(--c-data); } .st-slice-1 { fill: var(--c-mean); } .st-slice-2 { fill: var(--c-median); }
+.st-game-story { margin: 14px 0; padding: 14px 18px; border-left: 4px solid var(--accent); background: var(--sunk); border-radius: 0 12px 12px 0; font: 18px/1.6 var(--serif); }
+.st-drill-list small { color: var(--muted); margin-left: 6px; }
 .st-status.st-ring { border-color: transparent; background: radial-gradient(closest-side, var(--paper) 82%, transparent 84%), conic-gradient(var(--accent) calc(var(--part) * 360deg), var(--line-strong) 0); }
 .st-mastery { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
 .st-mastery strong { font-size: 13px; color: var(--accent); margin-right: 6px; font-variant-numeric: tabular-nums; }

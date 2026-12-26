@@ -24,6 +24,8 @@ import { BandsPlay, FitLinePlay, MultiPlay, ResidualPlay } from './playgrounds/r
 import { AnovaPlay, ChiPlay, TukeyPlay } from './playgrounds/anova.jsx'
 import './lab.css'
 
+const Games = lazy(() => import('./games/Games.jsx'))
+const Mixed = lazy(() => import('./games/Mixed.jsx'))
 const Bench = lazy(() => import('./bench/Bench.jsx'))
 
 const PLAYGROUNDS = {
@@ -87,7 +89,8 @@ export default function StatisticsLab() {
   const demo = store.demos?.[lesson.id] ?? lesson.demo.code
   const draft = store.drafts?.[lesson.id] ?? lesson.challenge.starter
   const Playground = PLAYGROUNDS[lesson.playground]
-  const onBench = store.view === 'bench'
+  const onBench = store.view === 'bench', onGames = store.view === 'games'
+  const mixed = store.view === 'mixed' ? MODULES.find(m => m.name === store.mixedModule) ?? null : null
 
   useEffect(() => { setSaved(saveProgress(store)) }, [store])
   // Signing in brings work from another device: show it, rather than saving over it.
@@ -98,7 +101,7 @@ export default function StatisticsLab() {
   }, [])
   // Send finished work to the account straight away. Declared after the save, so it sends the new copy.
   const { pushNow } = useAuth() ?? {}
-  const finished = doneCount + (store.tasks?.length ?? 0) + (store.hand?.length ?? 0) + (store.maths?.length ?? 0) + (store.drills?.length ?? 0) + Object.values(store.quiz ?? {}).flat().length
+  const finished = doneCount + (store.tasks?.length ?? 0) + (store.hand?.length ?? 0) + (store.maths?.length ?? 0) + (store.drills?.length ?? 0) + (store.mixed?.length ?? 0) + Object.values(store.best ?? {}).reduce((a, b) => a + b, 0) + Object.values(store.quiz ?? {}).flat().length
   const sent = useRef(finished)
   useEffect(() => { if (finished > sent.current) pushNow?.(); sent.current = finished }, [finished, pushNow])
 
@@ -109,6 +112,7 @@ export default function StatisticsLab() {
     setResult(null); setRunning(false); setHints(0); setTab('learn')
     main.current?.scrollTo?.({ top: 0 })
   }
+  function show(view, extra) { runToken.current++; setRunning(false); setResult(null); update(s => ({ ...s, view, ...extra })); setMenu(false); main.current?.scrollTo?.({ top: 0 }) }
   function switchTab(next) { runToken.current++; setRunning(false); setResult(null); setTab(next); main.current?.scrollTo?.({ top: 0 }) }
   function edit(field, code) { setResult(null); update(s => ({ ...s, [field]: { ...s[field], [lesson.id]: code } })) }
   // Put a block's code into the worked-example editor and bring it into view; "Restore the example" undoes it.
@@ -131,7 +135,7 @@ export default function StatisticsLab() {
     <button type="button" className="st-ghost" onClick={() => (practice ? edit('drafts', lesson.challenge.starter) : edit('demos', lesson.demo.code))}>{practice ? 'Restore the starter' : 'Restore the example'}</button>
   </div>
 
-  return <div className="st-lab" style={hueOf(lesson)}>
+  return <div className="st-lab" style={mixed ? { '--mod': mixed.hue } : hueOf(lesson)}>
     <aside className={`st-sidebar ${menu ? 'st-open' : ''}`} aria-label="Curriculum">
       <div className="st-brand"><svg className="st-brand-icon" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="16" width="5" height="10" rx="1" /><rect x="8" y="8" width="5" height="18" rx="1" /><rect x="14" y="4" width="5" height="22" rx="1" /><rect x="20" y="12" width="5" height="14" rx="1" /></svg><div>Statistics Lab<small>Python · pandas · matplotlib</small></div></div>
       <div className="st-progress"><div><strong>{mastered} / {LESSONS.length}</strong><span>lessons mastered</span></div><div className="st-bar-track"><i style={{ width: `${100 * LESSONS.reduce((a, l) => a + masteryOf(l, store), 0) / LESSONS.length}%` }} /></div><progress className="st-sr" aria-label="Lessons mastered" max={LESSONS.length} value={mastered} /><small>{doneCount} challenges · {(store.drills ?? []).length} drills · {(store.tasks ?? []).length} break-it tasks</small></div>
@@ -139,19 +143,27 @@ export default function StatisticsLab() {
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /></svg>
         <span><strong>Data Bench</strong><small>Your data, every tool: describe, graph, test, model</small></span>
       </button>
+      <button type="button" className="st-bench-link st-games-link" aria-current={onGames ? 'page' : undefined} onClick={() => show('games')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.5" /><path d="M7 10.5v4M5 12.5h4M15.5 11.5h.01M18 14h.01" strokeLinecap="round" /></svg>
+        <span><strong>Games</strong><small>Guess the correlation, spot the trick, pick the test</small></span>
+      </button>
       <nav aria-label="Modules and lessons">{MODULES.map((m, mi) => {
         const items = LESSONS.filter(l => l.module === m.name), finished = items.filter(l => isMastered(l, store)).length
         return <details key={m.name} className="st-module" style={{ '--mod': m.hue }} open={lesson.module === m.name || undefined}>
           <summary><span className="st-module-num">{pad(mi + 1)}</span><span className="st-module-name">{m.name}</span>{items.length ? <span className="st-module-count">{finished}/{items.length}</span> : <span className="st-soon">next</span>}</summary>
-          <ol>{items.length ? items.map(l => <li key={l.id}><button type="button" aria-current={l.id === lesson.id ? 'step' : undefined} onClick={() => go(l)}><span className={isMastered(l, store) ? 'st-status st-complete' : 'st-status st-ring'} style={{ '--part': masteryOf(l, store) }} title={`${Math.round(100 * masteryOf(l, store))}% mastered`}>{isMastered(l, store) ? '✓' : pad(LESSONS.indexOf(l) + 1)}</span>{l.title}</button></li>)
-            : m.planned.map(t => <li key={t} className="st-planned">{t}</li>)}</ol>
+          <ol>{items.length ? items.map(l => <li key={l.id}><button type="button" aria-current={l.id === lesson.id && !onBench && !onGames && !mixed ? 'step' : undefined} onClick={() => go(l)}><span className={isMastered(l, store) ? 'st-status st-complete' : 'st-status st-ring'} style={{ '--part': masteryOf(l, store) }} title={`${Math.round(100 * masteryOf(l, store))}% mastered`}>{isMastered(l, store) ? '✓' : pad(LESSONS.indexOf(l) + 1)}</span>{l.title}</button></li>)
+            : m.planned.map(t => <li key={t} className="st-planned">{t}</li>)}
+            {items.length > 0 && <li><button type="button" className="st-mixed-link" aria-current={mixed === m ? 'step' : undefined} onClick={() => show('mixed', { mixedModule: m.name })}><span className={store.mixed?.includes(m.name) ? 'st-status st-complete' : 'st-status'}>{store.mixed?.includes(m.name) ? '✓' : '★'}</span>Mixed challenge</button></li>}</ol>
         </details>
       })}</nav>
       <div className="st-sidebar-note">Runs Python in your browser: the first run downloads pandas and matplotlib. The data is a made-up fleet of 32 electric bikes.</div>
     </aside>
     <main className="st-main" ref={main}>
-      <header className="st-topbar"><button type="button" className="st-menu-button" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? 'Close' : 'Curriculum'}</button><span className="st-crumb"><i />{onBench ? 'Data Bench' : <>{lesson.module}<b>›</b>{lesson.title}</>}</span></header>
-      {onBench ? <div className="st-content st-content-wide"><Suspense fallback={<p className="st-muted">Opening the Data Bench…</p>}><Bench /></Suspense></div> : <div className="st-content">
+      <header className="st-topbar"><button type="button" className="st-menu-button" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? 'Close' : 'Curriculum'}</button><span className="st-crumb"><i />{onBench ? 'Data Bench' : onGames ? 'Games' : mixed ? <>{mixed.name}<b>›</b>Mixed challenge</> : <>{lesson.module}<b>›</b>{lesson.title}</>}</span></header>
+      {onBench ? <div className="st-content st-content-wide"><Suspense fallback={<p className="st-muted">Opening the Data Bench…</p>}><Bench /></Suspense></div> : onGames || mixed ? <div className="st-content"><Suspense fallback={<p className="st-muted">Opening…</p>}>
+        {onGames ? <Games best={store.best} onBest={(game, score) => update(s => ({ ...s, best: { ...s.best, [game]: Math.max(score, s.best?.[game] ?? 0) } }))} />
+          : <Mixed key={mixed.name} module={mixed.name} passed={store.mixed?.includes(mixed.name)} onPass={() => finish('mixed', mixed.name)} onOpen={go} />}
+      </Suspense></div> : <div className="st-content">
         {index === 0 && <Hero />}
         {!saved && <p role="status" className="st-feedback st-bad">Browser storage is unavailable: your work lasts until this lab closes.</p>}
         <section className="st-lesson-header">
