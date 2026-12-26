@@ -853,6 +853,7 @@ export const SERIES: SeriesMeta[] = [
       { level: 2, title: 'Structs, Enums, and Pattern Matching', file: 'rust-fundamentals/level-2.md' },
       { level: 3, title: 'Error Handling with Result',        file: 'rust-fundamentals/level-3.md' },
       { level: 4, title: 'Traits and Generics',               file: 'rust-fundamentals/level-4.md' },
+      { level: 5, title: 'Collections and Strings',           file: 'rust-fundamentals/level-5.md' },
     ],
   },
   {
