@@ -6,6 +6,8 @@
 // answers recorded from them): routing, routers, middleware order, errors, JSON bodies, cookies.
 // Left out: streams, files, views, automatic ETags, and trust proxy.
 
+import { inspectValue } from './inspectValue.js'
+
 export const STATUS_CODES = {
   200: 'OK', 201: 'Created', 202: 'Accepted', 204: 'No Content', 206: 'Partial Content',
   301: 'Moved Permanently', 302: 'Found', 303: 'See Other', 304: 'Not Modified', 307: 'Temporary Redirect', 308: 'Permanent Redirect',
@@ -393,11 +395,13 @@ const toBytes = (limit) => {
 }
 const httpError = (error, status, type) => Object.assign(error, { status, statusCode: status, expose: status < 500, type })
 
+// `type` is what the `type` option of the real parsers takes: a type, several of them, or a function.
 function bodyParser(type, limit, parse) {
+  const fits = (req) => (typeof type === 'function' ? type(req) : [].concat(type).some((one) => req.is(one)))
   return (req, res, next) => {
     if (req.body !== undefined) return next()
     if (!('body' in req)) req.body = undefined
-    if (req.rawText === undefined || !req.is(type)) return next()
+    if (req.rawText === undefined || !fits(req)) return next()
     if (byteLength(req.rawText) > toBytes(limit)) return next(httpError(Object.assign(new Error('request entity too large'), { name: 'PayloadTooLargeError' }), 413, 'entity.too.large'))
     try { req.body = parse(req.rawText) } catch (e) { return next(httpError(e, 400, 'entity.parse.failed')) }
     next()
@@ -435,17 +439,17 @@ export function createExpress(onListen = () => {}) {
     return app
   }
   express.Router = Router
-  express.json = ({ limit = '100kb', strict = true } = {}) => bodyParser('application/json', limit, (text) => {
+  express.json = ({ limit = '100kb', strict = true, type = 'application/json' } = {}) => bodyParser(type, limit, (text) => {
     if (text.trim() === '') return {}
     if (strict && !/^\s*[[{]/.test(text)) { JSON.parse(text); throw new SyntaxError(`Unexpected token '${text.trim()[0]}', "${text}" is not valid JSON`) }
     return JSON.parse(text)
   })
-  express.urlencoded = ({ limit = '100kb' } = {}) => bodyParser('application/x-www-form-urlencoded', limit, (text) => {
+  express.urlencoded = ({ limit = '100kb', type = 'application/x-www-form-urlencoded' } = {}) => bodyParser(type, limit, (text) => {
     const body = {}
     for (const [key, value] of new URLSearchParams(text)) body[key] = key in body ? [].concat(body[key], value) : value
     return body
   })
-  express.text = ({ limit = '100kb' } = {}) => bodyParser('text/plain', limit, (text) => text)
+  express.text = ({ limit = '100kb', type = 'text/plain' } = {}) => bodyParser(type, limit, (text) => text)
   express.static = () => (req, res, next) => next()
   express.default = express
   return express
@@ -502,7 +506,7 @@ export function dispatch(target, { method = 'GET', url = '/', headers = {}, text
   })
 }
 
-const show = (value) => (typeof value === 'string' ? `'${value}'` : JSON.stringify(value))
+const show = (value) => (typeof value === 'string' ? `'${value}'` : inspectValue(value))
 const isSame = (a, b) => JSON.stringify(sortKeys(a)) === JSON.stringify(sortKeys(b))
 const sortKeys = (v) => (Array.isArray(v) ? v.map(sortKeys) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])])) : v)
 

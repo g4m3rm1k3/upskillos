@@ -7,159 +7,427 @@ lang: javascript
 
 # What Backend Is
 
-When you visit a website, your browser downloads HTML, CSS, and JavaScript files and runs them on your machine. That is the **frontend** — code that runs in the browser, on the user's device.
+Open a web shop, change a price in the page with the browser's own tools, and press Buy. Do you get the lamp for 1 cent?
 
-But where do those files come from? Where does your user account live? Where is the database of courses, orders, or messages? None of that can live in the browser — the browser is untrusted, temporary, and different for every user. The code that owns the data and enforces the rules runs on a remote machine you control. That machine is the **server**, and the code on it is the **backend**.
+You don't, because the price in your browser is only a copy. The real one is on a computer that belongs to the shop, and that computer decides. It is the **server**. The program that runs there is the **backend**, and the program in your browser is the **frontend**.
 
-By the end of this lesson you will be able to explain the client-server model, understand what HTTP is and why it is stateless, and write a minimal HTTP server in Node.js that responds to requests.
+The backend exists for the things a browser can't be trusted with or can't do:
 
-## The client-server model
+- **Own the data.** Everybody has to see the same stock, and it has to be there tomorrow.
+- **Enforce the rules.** Anybody can change what runs in their own browser. Nobody outside can change what runs on yours.
+- **Keep secrets**, such as the password of the database or the key for the payment service.
 
-Before the web existed, programs ran entirely on one machine. A spreadsheet read files from disk and displayed results on the same screen. There was no network, no remote data, no coordination between users.
+By the end of this lesson you will have written a server that answers real requests, and you will know what every part of a request and an answer is for.
 
-As soon as you need multiple users to share data — a shared document, a shared inbox, a shared database — you need a machine they all connect to. That machine is the **server**. The programs connecting to it are **clients**.
+## One request, one answer
 
-```text
-CLIENT (browser)          SERVER (your machine)
-────────────────          ──────────────────────
-Sends a request  ──────►  Receives request
-                          Reads/writes database
-Receives response ◄──────  Sends response
-
-One round trip = one HTTP transaction.
-```
-
-The key fact: the server does not push anything to clients unprompted. Every interaction starts with a client sending a **request**. The server processes it and sends a **response**. Then the connection closes.
-
-**CS lens:** This request-response model is called **client-server architecture**. It is one of the fundamental distributed system patterns. The alternative — where any node can contact any other node — is called **peer-to-peer**. HTTP uses client-server. The client always initiates; the server always responds.
-
-## HTTP — the language of the web
-
-HTTP (HyperText Transfer Protocol) is the protocol clients and servers use to communicate. A **protocol** is an agreed format for exchanging messages — both sides must follow the same rules or communication fails.
-
-Every HTTP request has:
-- A **method** — what kind of action the client wants to perform
-- A **path** — which resource the client is asking about
-- **Headers** — metadata about the request (content type, auth token, etc.)
-- Optionally, a **body** — data sent with the request (for POST/PUT)
-
-Every HTTP response has:
-- A **status code** — a number describing the outcome
-- **Headers** — metadata about the response
-- Optionally, a **body** — the data returned (HTML, JSON, etc.)
+Browser and server talk in **HTTP**. A client sends a **request**, and the server sends one **response**. The server never starts the conversation.
 
 ```text
-HTTP methods and what they mean:
+POST /orders HTTP/1.1                  <- method and path: do what, with what
+Host: shop.example                     <- headers: facts about the request
+Content-Type: application/json
 
-GET    /courses          Read — retrieve the list of courses. No body.
-POST   /courses          Create — add a new course. Body contains the new data.
-PATCH  /courses/42       Update — change part of course 42. Body contains changes.
-DELETE /courses/42       Delete — remove course 42. No body needed.
+{"item":"lamp","quantity":2}           <- body: the data
 
-These four operations — Create, Read, Update, Delete — are called CRUD.
-Every database-backed API is mostly CRUD.
+HTTP/1.1 201 Created                   <- status code: how did it go
+Location: /orders/17                   <- headers: facts about the answer
+Content-Type: application/json
+
+{"id":17,"item":"lamp","quantity":2}   <- body
 ```
 
-```text
-HTTP status codes (what the server tells the client happened):
-
-2xx — Success
-  200 OK              Request succeeded. Body contains the result.
-  201 Created         Resource created (POST succeeded). Body contains the new resource.
-  204 No Content      Succeeded but nothing to return (DELETE succeeded).
-
-4xx — Client error (the request was wrong)
-  400 Bad Request     The client sent malformed data.
-  401 Unauthorized    Not logged in — send credentials first.
-  403 Forbidden       Logged in, but not allowed to do this.
-  404 Not Found       The resource does not exist.
-
-5xx — Server error (the server failed)
-  500 Internal Server Error   A bug in the server code. Check server logs.
-```
-
-**SE lens:** Status codes are a contract between client and server. A client should never read the body to determine success — it should read the status code first. If your API returns `200 OK` with `{ "error": "not found" }` in the body, clients that check status codes correctly will treat it as a success. Return 404 for not found. Return 400 for bad input. Return 500 when your code throws. Clients depend on this.
-
-**Common mistake:** Returning `200 OK` for error responses. This is one of the most common backend bugs. Every HTTP client library has code that checks the status code to decide whether to proceed or show an error. If you return 200 with an error body, those checks will pass and the error will be ignored or mishandled.
-
-## Node.js — JavaScript on the server
-
-JavaScript was originally designed to run in the browser. **Node.js** is a runtime that lets JavaScript run outside the browser — on a server, in a terminal, anywhere. It uses the same V8 engine that Chrome uses, but removes browser APIs (`document`, `window`) and adds server APIs (`fs`, `http`, `net`, `process`).
-
-`require` — Node.js's module system. `require('http')` loads the built-in `http` module. A **module** is a file (or built-in) that exports functions and objects for other code to use. Modules prevent name conflicts and allow code reuse.
+That is all HTTP is: text with a fixed shape. In **Node.js**, which runs JavaScript outside the browser, a server is a function that gets both objects:
 
 ```javascript
-const http = require('http');
+const http = require('node:http')
+const request = require('supertest')
 
-const server = http.createServer(function(req, res) {
-  res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({ message: 'Hello from the server!' }));
-});
+const server = http.createServer((req, res) => {
+  console.log(`server: ${req.method} ${req.url}`)
+  res.statusCode = 200
+  res.setHeader('Content-Type', 'application/json')
+  res.end(JSON.stringify({ message: `You asked for ${req.url}` }))
+})
 
-server.listen(3000);
-console.log('Server listening on port 3000');
+const answer = await request(server).get('/lamps')
+console.log(`client: ${answer.status} ${answer.headers['content-type']}`)
+console.log(answer.body.message)
 ```
 
-```text
-Trace — what happens when this runs:
-
-1. require('http') loads the built-in http module. Returns an object
-   with methods for creating servers, making requests, etc.
-
-2. http.createServer(handler) creates a server object. It does NOT
-   start listening yet. The handler function will be called once per
-   incoming request. Not called yet — just registered.
-
-3. server.listen(3000) starts the server. Now the server waits for
-   connections on port 3000. This line does not block — Node.js is
-   event-driven. The program keeps running and the server keeps
-   listening until you stop it.
-
-4. console.log(...) runs immediately after listen(). The server is
-   ready before this line even prints.
-
-When a request arrives:
-  req  — the incoming request object (method, path, headers, body)
-  res  — the outgoing response object (write headers, write body, end)
-  res.writeHead(200, {...}) — set the status code and headers
-  res.end(body)             — send the body and close the connection
+```output
+server: GET /lamps
+client: 200 application/json
+You asked for /lamps
 ```
 
-**Enable Debug and step through this** — watch the program register the handler, start listening, then sit waiting. Notice that `server.listen()` returns immediately; the server does not block execution.
+- `req` is the request: `req.method`, `req.url`, and `req.headers`, whose names are always in small letters.
+- `res` is the answer you are building. `res.end(text)` sends it. Forget that line and the client waits until it gives up.
+- `request(server)` sends a request. It comes from **Supertest**, a package that is made for testing servers.
 
-**CS lens:** Node.js uses a single-threaded **event loop**. Instead of creating one OS thread per connection (which is expensive — threads have overhead), Node.js maintains a queue of events. When a request arrives, its handler is added to the queue and called when the current work finishes. I/O operations (reading files, querying databases) are handed to the OS and are non-blocking — Node.js handles other events while waiting. The implication: if your handler blocks the thread (synchronous file reads, heavy computation), every other request waits. This is why backend Node.js code is almost entirely async.
+(On your own computer you'd write `server.listen(3000)` and open `http://localhost:3000/lamps`. This page has no network of its own, so the lessons send requests with Supertest. The server code is the same.)
 
-**Common mistake:** Using synchronous Node.js APIs in request handlers. `fs.readFileSync()` blocks the event loop — every concurrent request freezes until the file read completes. Use `fs.promises.readFile()` instead. The rule: if a function ends in `Sync`, it blocks; never use it in a request handler.
+```check
+Your handler does its work, but never calls `res.end()`. What does the client see?
+- [ ] An empty page with status 200 :: Nothing has been sent, not even a status.
+- [x] Nothing: it keeps waiting until it gives up :: The server has no idea that you forgot. "It hangs" almost always means that some path through the code sends no answer.
+- [ ] Status 500 :: That needs somebody to send it. No error happened here.
+```
 
-**Debug tip:** `curl -v http://localhost:3000` shows the full HTTP conversation — request line, all headers, response status, response headers, and body. The `-v` flag (verbose) is essential for debugging API problems. Add it to every `curl` command when something is not working.
+## Methods: what the client wants
+
+| Method | Means | Sending it twice |
+|---|---|---|
+| `GET /orders` | give me the list | changes nothing at all |
+| `POST /orders` | make a new one | makes **two** |
+| `PUT /orders/17` | replace number 17 with this | same as once |
+| `PATCH /orders/17` | change these fields | depends on the change |
+| `DELETE /orders/17` | remove it | same as once |
+
+The last column matters more than it seems. Networks lose answers. A client that got no answer doesn't know whether the server did the work. It can safely repeat a `GET`, `PUT` or `DELETE`, because they are **idempotent**: doing them twice leaves the same result as once. After a `POST` it has a problem, and level 10 solves it.
+
+A `GET` must never change data. Search engines, link previews and browsers send `GET` requests on their own, so a link like `/orders/17/delete` will be followed by somebody who didn't mean it.
+
+## Status codes: how it went
+
+The first digit tells who has to act:
+
+| Codes | Meaning | Common ones |
+|---|---|---|
+| 2xx | it worked | 200 OK, 201 Created, 204 No Content |
+| 3xx | look elsewhere | 301 moved for good, 302 for now, 304 you already have it |
+| 4xx | **the client** has to change something | 400 malformed, 401 who are you?, 403 not allowed, 404 not there, 409 conflict |
+| 5xx | **the server** failed | 500 a bug, 503 not available right now |
+
+Two pairs are easy to mix up. **401** means "I don't know who you are", so signing in may help. **403** means "I know you, and no". And 4xx against 5xx is about blame: retrying a 400 without changing it is pointless, while retrying a 503 a little later is right.
+
+```check
+A search for lamps finds nothing. Which answer is right?
+- [ ] 404 with an error message :: The address `/lamps?color=green` exists. It leads to a list that happens to be empty.
+- [x] 200 with an empty list :: The search worked, and that is its result. `/lamps/99` for a lamp that doesn't exist would be a 404.
+- [ ] 200 with `{"error":"nothing found"}` :: Programs look at the status first. They would treat this as a success and try to show a list.
+```
+
+## The server forgets
+
+HTTP is **stateless**: each request stands on its own. Whoever sent the last one, the server doesn't connect it with this one. Watch what goes wrong when code pretends otherwise:
+
+```javascript
+const http = require('node:http')
+const request = require('supertest')
+
+let currentUser = null
+const server = http.createServer((req, res) => {
+  if (req.url.startsWith('/login/')) currentUser = req.url.slice('/login/'.length)
+  res.end(`Hello ${currentUser}`)
+})
+
+const ada = request(server)
+const bo = request(server)
+await ada.get('/login/Ada')
+await bo.get('/login/Bo')
+console.log('Ada sees:', (await ada.get('/profile')).text)
+```
+
+```output
+Ada sees: Hello Bo
+```
+
+There is one server and one variable, shared by everybody. This is a real kind of bug, and a bad one: one person sees another's account. What belongs to one user has to travel **with each request**, for example in a cookie or a token. Level 3 does this.
+
+## The body arrives later
+
+A request's headers come first, and the body may still be on its way. So reading it takes a loop with `await`:
+
+```javascript
+const http = require('node:http')
+const request = require('supertest')
+
+const server = http.createServer(async (req, res) => {
+  let text = ''
+  for await (const chunk of req) text += chunk
+  console.log(typeof text, text)
+
+  const order = JSON.parse(text)
+  res.statusCode = 201
+  res.end(`${order.quantity} x ${order.item}`)
+})
+
+const answer = await request(server).post('/orders').send({ item: 'lamp', quantity: 2 })
+console.log(answer.status, answer.text)
+```
+
+```output
+string {"item":"lamp","quantity":2}
+201 2 x lamp
+```
+
+A large body comes in several pieces, hence the loop. What you get is always **text**, and `JSON.parse` makes data of it. It throws when the text isn't JSON, and a client can send whatever it likes.
+
+## One thread for everybody
+
+Node runs your code on a single thread. While it waits for a database or a file, it serves other people. While it *calculates*, it serves nobody:
+
+```javascript
+const http = require('node:http')
+const request = require('supertest')
+
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const server = http.createServer(async (req, res) => {
+  if (req.url === '/waiting') await pause(50)
+  if (req.url === '/working') { const end = Date.now() + 50; while (Date.now() < end) {} }
+  console.log(`answer ${req.url}`)
+  res.end()
+})
+
+console.log('-- one request waits, one is quick')
+await Promise.all([request(server).get('/waiting'), request(server).get('/quick')])
+console.log('-- one request works, one is quick')
+await Promise.all([request(server).get('/working'), request(server).get('/quick')])
+```
+
+```output
+-- one request waits, one is quick
+answer /quick
+answer /waiting
+-- one request works, one is quick
+answer /working
+answer /quick
+```
+
+In the first round the quick request overtook the waiting one. In the second it couldn't: the loop held the only thread. With 100 users, one such loop makes all 100 wait. That is why functions whose names end in `Sync`, such as `readFileSync`, don't belong in a request handler.
+
+```check
+A report takes 3 seconds of pure calculation. Does putting `async` before the function help the other users?
+- [ ] Yes, async code runs in the background :: `async` only allows the function to wait. It doesn't move work anywhere.
+- [x] No, because calculating isn't waiting: the thread stays busy :: Such work belongs in a worker thread or another process, or gets done ahead of time.
+- [ ] Yes, but only for small reports :: A shorter calculation blocks for a shorter time, with or without `async`.
+```
+
+**Common mistakes:**
+
+- **200 for an error.** The client's code checks the status and carries on as if it had worked.
+- **A path through the code without an answer**, often an `if` without an `else`.
+- **User data in a shared variable.** Two people at the same time, and one sees the other's data.
+- **Trusting the browser's checks.** They are there to help honest users. Check everything again on the server.
+
+**Debug tip:** `curl -v http://localhost:3000/lamps` shows the whole conversation: request line, headers, status, body. When the page misbehaves, this tells you at once which side is wrong.
 
 ## Challenge: http_server_basics
 
-Fill in the correct HTTP status code and method for each scenario.
+Write `handler(req, res)` for a plain Node server:
+
+- `GET /`: status 200, `Content-Type: text/plain`, body `Welcome`
+- `GET /health`: status 200, `Content-Type: application/json`, body `{"status":"ok"}`
+- any other method on these two paths: status 405 with the header `Allow: GET`, and the JSON body `{"error":"Method not allowed"}`
+- any other path: status 404 and the JSON body `{"error":"Not found"}`
+
+A query such as `/health?full=1` is still the path `/health`.
+
+**▶ Run Tests** sends requests to a server that uses your handler.
+
+```hint
+Take the path without the query first: `const path = req.url.split('?')[0]`.
+---
+Three answers are JSON, so write a small function: `const json = (status, data) => { res.statusCode = status; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(data)) }`.
+---
+Check the path before the method: unknown path gives 404 whatever the method. Then `if (req.method !== 'GET')` set the `Allow` header and answer 405. Use `return` after each answer.
+```
 
 ```challenge
-const scenarios = {
-  // A GET request to /users succeeded and returned a list.
-  listUsers: { method: '', status: 0 },
+const http = require('node:http')
+const request = require('supertest')
 
-  // A POST request to /users created a new user.
-  createUser: { method: '', status: 0 },
+function handler(req, res) {
+  res.statusCode = 200
+  res.end('Welcome')
+}
 
-  // A DELETE request to /users/99 — user 99 does not exist.
-  deleteNotFound: { method: '', status: 0 },
+const server = http.createServer(handler)
+```
 
-  // A GET request to /admin — user is logged in but not an admin.
-  forbidden: { method: '', status: 0 },
+```test
+const home = await request(server).get('/')
+assert home.status === 200 && home.text === 'Welcome' && /^text\/plain/.test(home.headers['content-type'])
+const health = await request(server).get('/health')
+assert health.status === 200 && health.text === '{"status":"ok"}' && /^application\/json/.test(health.headers['content-type'])
+assert (await request(server).get('/health?full=1')).status === 200
+const wrong = await request(server).post('/health').send({ a: 1 })
+assert wrong.status === 405 && wrong.headers.allow === 'GET' && wrong.body.error === 'Method not allowed' && (await request(server).delete('/')).status === 405
+const missing = await request(server).get('/healthy'), posted = await request(server).post('/nowhere')
+assert missing.status === 404 && missing.body.error === 'Not found' && posted.status === 404 && posted.headers.allow === undefined
+```
 
-  // A POST to /login — the request body was missing the password field.
-  badRequest: { method: '', status: 0 },
+```solution
+const http = require('node:http')
+const request = require('supertest')
+
+function handler(req, res) {
+  const path = req.url.split('?')[0]
+  const json = (status, data) => {
+    res.statusCode = status
+    res.setHeader('Content-Type', 'application/json')
+    res.end(JSON.stringify(data))
+  }
+
+  if (path !== '/' && path !== '/health') return json(404, { error: 'Not found' })
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET')
+    return json(405, { error: 'Method not allowed' })
+  }
+  if (path === '/health') return json(200, { status: 'ok' })
+
+  res.statusCode = 200
+  res.setHeader('Content-Type', 'text/plain')
+  res.end('Welcome')
+}
+
+const server = http.createServer(handler)
+```
+
+## Challenge: status_for
+
+Choosing the status is a decision with an order. Write `statusFor(facts)`, which returns the right number. `facts` describes one request to one thing, such as an order. Fields that don't apply are missing:
+
+- `method`: `'GET'`, `'POST'`, `'PATCH'` or `'DELETE'`
+- `signedIn`: whether we know who is asking
+- `allowed`: whether this person may do this
+- `exists`: whether the thing in the address exists (not used for `POST`)
+- `valid`: whether the body makes sense (only for `POST` and `PATCH`)
+- `conflict`: `true` if the change clashes with what is there, such as an email address that is taken
+
+Check in this order: signed in, exists, allowed, valid, conflict. There is one twist: if a thing exists and the person isn't allowed to touch it, answer **404** for `GET`, so that nobody can find out which orders exist. For the other methods answer 403.
+
+A success is 201 for `POST`, 204 for `DELETE`, and 200 for the rest.
+
+**▶ Run Tests** tries many combinations.
+
+```hint
+Write one `if` with a `return` for each check, in the given order.
+---
+A missing field is `undefined`. For `exists`, only `POST` leaves it out, so ask `method !== 'POST' && !exists`. For `valid`, ask only when the method has a body.
+---
+`if (!facts.allowed) return facts.method === 'GET' ? 404 : 403`. After all the checks: `return { POST: 201, DELETE: 204 }[facts.method] ?? 200`.
+```
+
+```challenge
+function statusFor(facts) {
+  return 200
 }
 ```
 
 ```test
-assert scenarios.listUsers.method === 'GET' && scenarios.listUsers.status === 200
-assert scenarios.createUser.method === 'POST' && scenarios.createUser.status === 201
-assert scenarios.deleteNotFound.method === 'DELETE' && scenarios.deleteNotFound.status === 404
-assert scenarios.forbidden.method === 'GET' && scenarios.forbidden.status === 403
-assert scenarios.badRequest.method === 'POST' && scenarios.badRequest.status === 400
+const ok = { signedIn: true, allowed: true, exists: true, valid: true }
+assert statusFor({ ...ok, method: 'GET' }) === 200 && statusFor({ ...ok, method: 'PATCH' }) === 200 && statusFor({ ...ok, method: 'DELETE' }) === 204 && statusFor({ signedIn: true, allowed: true, valid: true, method: 'POST' }) === 201
+assert statusFor({ method: 'GET', signedIn: false, exists: false }) === 401 && statusFor({ ...ok, method: 'POST', signedIn: false, valid: false }) === 401
+assert statusFor({ ...ok, method: 'DELETE', exists: false, allowed: false }) === 404 && statusFor({ ...ok, method: 'PATCH', exists: false, valid: false }) === 404
+assert statusFor({ ...ok, method: 'GET', allowed: false }) === 404 && statusFor({ ...ok, method: 'PATCH', allowed: false, valid: false }) === 403 && statusFor({ ...ok, method: 'DELETE', allowed: false }) === 403 && statusFor({ method: 'POST', signedIn: true, allowed: false }) === 403
+assert statusFor({ ...ok, method: 'PATCH', valid: false, conflict: true }) === 400 && statusFor({ signedIn: true, allowed: true, valid: false, method: 'POST' }) === 400
+assert statusFor({ ...ok, method: 'POST', conflict: true }) === 409 && statusFor({ ...ok, method: 'DELETE', conflict: true }) === 409 && statusFor({ signedIn: true, allowed: true, exists: true, method: 'DELETE' }) === 204 && statusFor({ signedIn: true, allowed: true, exists: true, method: 'GET' }) === 200
+```
+
+```solution
+function statusFor(facts) {
+  const { method } = facts
+  if (!facts.signedIn) return 401
+  if (method !== 'POST' && !facts.exists) return 404
+  if (!facts.allowed) return method === 'GET' ? 404 : 403
+  if ((method === 'POST' || method === 'PATCH') && !facts.valid) return 400
+  if (facts.conflict) return 409
+  return { POST: 201, DELETE: 204 }[method] ?? 200
+}
+```
+
+## Challenge: notes_server
+
+Write `createNotesServer()`. It returns a plain Node server that keeps notes in memory. Every server has notes of its own.
+
+- `GET /notes`: 200 and all notes as a JSON array, oldest first
+- `GET /notes/2`: 200 and that note, or 404 with `{"error":"Not found"}`
+- `POST /notes` with `{"text":"buy milk"}`: 201, the header `Location: /notes/<id>`, and the note `{"id":1,"text":"buy milk"}`. Ids count from 1.
+- `POST /notes` with a body that isn't JSON: 400 with `{"error":"Body must be JSON"}`. If `text` is missing, isn't a string, or is empty after trimming: 400 with `{"error":"text is required"}`. The text is stored trimmed.
+- everything else: 404 with `{"error":"Not found"}`
+
+All answers have the type `application/json`. What follows a `?` in the address is ignored. The server must survive everything a client sends.
+
+**▶ Run Tests** sends good and bad notes.
+
+```hint
+Start with `return http.createServer(async (req, res) => { … })`, and keep `const notes = []` just outside it, inside `createNotesServer`.
+---
+Find the id with a pattern: `const match = path.match(/^\/notes\/(\d+)$/)`. The id is text, so compare with `Number(match[1])`.
+---
+`JSON.parse('null')` succeeds and gives `null`, and `null.text` throws. Read the field with `data?.text`, and check `typeof text !== 'string' || !text.trim()`.
+```
+
+```challenge
+const http = require('node:http')
+const request = require('supertest')
+
+function createNotesServer() {
+  const notes = []
+  return http.createServer((req, res) => {
+    res.setHeader('Content-Type', 'application/json')
+    res.end(JSON.stringify(notes))
+  })
+}
+```
+
+```test
+const server = createNotesServer()
+const post = (body) => request(server).post('/notes').set('Content-Type', 'application/json').send(body)
+const made = await post('{"text":"  buy milk "}'); await post('{"text":"call Ada"}')
+assert made.status === 201 && made.headers.location === '/notes/1' && JSON.stringify(made.body) === '{"id":1,"text":"buy milk"}' && /^application\/json/.test(made.headers['content-type'])
+const list = await request(server).get('/notes')
+assert list.status === 200 && list.body.map((n) => n.text).join() === 'buy milk,call Ada' && (await request(server).get('/notes/2?from=mail')).body.text === 'call Ada'
+const missing = await request(server).get('/notes/9')
+assert missing.status === 404 && missing.body.error === 'Not found' && (await request(server).get('/notes/x')).status === 404 && (await request(server).delete('/notes/1')).status === 404 && (await request(server).get('/')).status === 404
+const broken = await post('{oops')
+assert broken.status === 400 && broken.body.error === 'Body must be JSON' && (await post('')).body.error === 'Body must be JSON'
+const problems = await Promise.all(['{}', 'null', '{"text":5}', '{"text":"   "}', '"text"'].map((body) => post(body)))
+assert problems.every((r) => r.status === 400 && r.body.error === 'text is required') && (await request(server).get('/notes')).body.length === 2
+assert (await request(createNotesServer()).get('/notes')).text === '[]' && (await post('{"text":"third"}')).body.id === 3
+```
+
+```solution
+const http = require('node:http')
+const request = require('supertest')
+
+function createNotesServer() {
+  const notes = []
+
+  return http.createServer(async (req, res) => {
+    const json = (status, data) => {
+      res.statusCode = status
+      res.setHeader('Content-Type', 'application/json')
+      res.end(JSON.stringify(data))
+    }
+    const path = req.url.split('?')[0]
+    const match = path.match(/^\/notes\/(\d+)$/)
+
+    if (req.method === 'GET' && path === '/notes') return json(200, notes)
+    if (req.method === 'GET' && match) {
+      const note = notes.find((n) => n.id === Number(match[1]))
+      return note ? json(200, note) : json(404, { error: 'Not found' })
+    }
+    if (req.method === 'POST' && path === '/notes') {
+      let body = ''
+      for await (const chunk of req) body += chunk
+      let data
+      try {
+        data = JSON.parse(body)
+      } catch {
+        return json(400, { error: 'Body must be JSON' })
+      }
+      const text = data?.text
+      if (typeof text !== 'string' || !text.trim()) return json(400, { error: 'text is required' })
+
+      const note = { id: notes.length + 1, text: text.trim() }
+      notes.push(note)
+      res.setHeader('Location', `/notes/${note.id}`)
+      return json(201, note)
+    }
+    json(404, { error: 'Not found' })
+  })
+}
 ```

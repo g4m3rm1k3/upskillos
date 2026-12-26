@@ -382,6 +382,10 @@ import beLevel4 from './content/backend-fundamentals/level-4.md?raw'
 import beLevel5 from './content/backend-fundamentals/level-5.md?raw'
 import beLevel6 from './content/backend-fundamentals/level-6.md?raw'
 import beLevel7 from './content/backend-fundamentals/level-7.md?raw'
+import beLevel8 from './content/backend-fundamentals/level-8.md?raw'
+import beLevel9 from './content/backend-fundamentals/level-9.md?raw'
+import beLevel10 from './content/backend-fundamentals/level-10.md?raw'
+import beLevel11 from './content/backend-fundamentals/level-11.md?raw'
 
 import gitLevel0 from './content/git-version-control/level-0.md?raw'
 import gitLevel1 from './content/git-version-control/level-1.md?raw'
@@ -883,6 +887,10 @@ const LESSON_FILES: Record<string, string> = {
   'backend-fundamentals/level-5.md': beLevel5,
   'backend-fundamentals/level-6.md': beLevel6,
   'backend-fundamentals/level-7.md': beLevel7,
+  'backend-fundamentals/level-8.md': beLevel8,
+  'backend-fundamentals/level-9.md': beLevel9,
+  'backend-fundamentals/level-10.md': beLevel10,
+  'backend-fundamentals/level-11.md': beLevel11,
   'git-version-control/level-0.md': gitLevel0,
   'git-version-control/level-1.md': gitLevel1,
   'git-version-control/level-2.md': gitLevel2,
