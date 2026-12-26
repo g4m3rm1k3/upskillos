@@ -2,6 +2,7 @@
 // will teach (docs/plans/statistics-lab-plan.md), shown in the sidebar as "next".
 import { describeLessons as describeOnly } from './lessons/describe.js'
 import { describeTurns } from './lessons/describeTurns.js'
+import { describeWhys } from './lessons/describeWhys.js'
 import { probabilityLessons as probabilityOnly } from './lessons/probability.js'
 import { probabilityTurns } from './lessons/probabilityTurns.js'
 import { inferenceLessons as inferenceOnly } from './lessons/inference.js'
@@ -14,7 +15,9 @@ import { anovaLessons as anovaOnly } from './lessons/anova.js'
 import { anovaTurns } from './lessons/anovaTurns.js'
 
 // Each lesson's "Your turn, by hand" exercise lives beside it, keyed by lesson id.
-const withTurns = (lessons, turns) => lessons.map(l => (turns[l.id] ? { ...l, yourTurn: turns[l.id] } : l))
+// Lessons whose maths is worked out step by step (Why.jsx).
+const WHYS = { ...describeWhys }
+const withTurns = (lessons, turns) => lessons.map(l => ({ ...l, ...(turns[l.id] && { yourTurn: turns[l.id] }), ...(WHYS[l.id] && { whyItWorks: WHYS[l.id] }) }))
 const describeLessons = withTurns(describeOnly, describeTurns)
 const probabilityLessons = withTurns(probabilityOnly, probabilityTurns)
 const inferenceLessons = withTurns(inferenceOnly, inferenceTurns)

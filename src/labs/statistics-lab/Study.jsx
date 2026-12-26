@@ -96,7 +96,7 @@ export function ByHand({ hand, onTry }) {
       <h3>The same steps in Python</h3>
       <CodeView code={hand.code} label="The pencil steps in Python" />
       <LookInside code={hand.code} />
-      <div className="st-try"><Md className="st-compact">{hand.after}</Md><button type="button" onClick={() => onTry(hand.code)}>Run it in the editor below</button></div>
+      <div className="st-try"><Md className="st-compact">{hand.after}</Md><button type="button" onClick={() => onTry(hand.code)}>Run it in the editor</button></div>
     </>}
   </section>
 }

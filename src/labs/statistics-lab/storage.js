@@ -6,6 +6,7 @@
 //     viewed: { [lessonId]: true }                 solution opened
 //     tasks: [taskId]                              break-it tasks solved
 //     hand: [lessonId]                             "Your turn, by hand" finished
+//     maths: [lessonId]                            "Work out why" finished
 //     quiz: { [lessonId]: [question index] } }     quick-check questions answered right
 import { mergeStatisticsLab } from '../../context/progressMigration.ts'
 

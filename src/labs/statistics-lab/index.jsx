@@ -11,6 +11,7 @@ import { CodeView, Output, PyEditor } from './Code.jsx'
 import { ByHand, Md, Notation, QuickCheck, UseIt } from './Study.jsx'
 import { YourTurn } from './YourTurn.jsx'
 import { LookInside } from './LookInside.jsx'
+import { WhyItWorks } from './Why.jsx'
 import { BoxPlay, CenterPlay, SpreadPlay, TablePlay } from './playgrounds/describe.jsx'
 import { HistPlay, ShapePlay } from './playgrounds/shape.jsx'
 import { ChartsPlay, SamplingPlay, ScatterPlay } from './playgrounds/relate.jsx'
@@ -31,7 +32,7 @@ const PLAYGROUNDS = {
   fitline: FitLinePlay, bands: BandsPlay, residuals: ResidualPlay, multi: MultiPlay,
   anova: AnovaPlay, tukey: TukeyPlay, chisq: ChiPlay,
 }
-const TABS = [['learn', 'Learn & run'], ['play', 'Playground'], ['practice', 'Practice']]
+const TABS = [['learn', 'Learn & run'], ['maths', 'The maths'], ['play', 'Playground'], ['practice', 'Practice']]
 const pad = n => String(n).padStart(2, '0')
 const hueOf = lesson => ({ '--mod': moduleOf(lesson)?.hue })
 
@@ -94,7 +95,7 @@ export default function StatisticsLab() {
   }, [])
   // Send finished work to the account straight away. Declared after the save, so it sends the new copy.
   const { pushNow } = useAuth() ?? {}
-  const finished = doneCount + (store.tasks?.length ?? 0) + (store.hand?.length ?? 0) + Object.values(store.quiz ?? {}).flat().length
+  const finished = doneCount + (store.tasks?.length ?? 0) + (store.hand?.length ?? 0) + (store.maths?.length ?? 0) + Object.values(store.quiz ?? {}).flat().length
   const sent = useRef(finished)
   useEffect(() => { if (finished > sent.current) pushNow?.(); sent.current = finished }, [finished, pushNow])
 
@@ -105,10 +106,10 @@ export default function StatisticsLab() {
     setResult(null); setRunning(false); setHints(0); setTab('learn')
     main.current?.scrollTo?.({ top: 0 })
   }
-  function switchTab(next) { runToken.current++; setRunning(false); setResult(null); setTab(next) }
+  function switchTab(next) { runToken.current++; setRunning(false); setResult(null); setTab(next); main.current?.scrollTo?.({ top: 0 }) }
   function edit(field, code) { setResult(null); update(s => ({ ...s, [field]: { ...s[field], [lesson.id]: code } })) }
   // Put a block's code into the worked-example editor and bring it into view; "Restore the example" undoes it.
-  function tryCode(code) { runToken.current++; setRunning(false); edit('demos', code); example.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }) }
+  function tryCode(code) { switchTab('learn'); edit('demos', code); setTimeout(() => example.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), 60) }
   async function run(practice) {
     const token = ++runToken.current
     setRunning(true); setResult(null)
@@ -120,6 +121,7 @@ export default function StatisticsLab() {
     } finally { if (token === runToken.current) setRunning(false) }
   }
   const solveTask = id => update(s => (s.tasks?.includes(id) ? s : { ...s, tasks: [...(s.tasks ?? []), id] }))
+  const finish = (list, id) => update(s => (s[list]?.includes(id) ? s : { ...s, [list]: [...(s[list] ?? []), id] }))
   const answer = (i, correct) => { if (correct) update(s => ({ ...s, quiz: { ...s.quiz, [lesson.id]: [...new Set([...(s.quiz?.[lesson.id] ?? []), i])] } })) }
   const runButtons = (practice, label) => <div className="st-actions">
     <button type="button" className="st-primary" disabled={running} onClick={() => run(practice)}>▶ {running ? 'Running…' : label}</button>
@@ -164,9 +166,6 @@ export default function StatisticsLab() {
             <section className="st-card st-why"><div className="st-eyebrow">Why it matters</div><h2>{lesson.why.title}</h2><Md className="st-prose">{lesson.why.story}</Md></section>
             <section className="st-card st-reading"><div className="st-eyebrow">The idea</div>{lesson.prose.map((p, i) => <Md key={i}>{p}</Md>)}</section>
             {lesson.history && <section className="st-card st-history st-compact"><div className="st-eyebrow">Where it came from</div><Md>{lesson.history}</Md></section>}
-            <Notation items={lesson.notation} />
-            <ByHand hand={lesson.byHand} onTry={tryCode} />
-            {lesson.yourTurn && <YourTurn key={`turn-${lesson.id}`} lesson={lesson} solved={store.hand?.includes(lesson.id)} onSolve={id => update(s => (s.hand?.includes(id) ? s : { ...s, hand: [...(s.hand ?? []), id] }))} />}
             <div className="st-pair">
               <section className="st-card st-procedure st-compact"><div className="st-eyebrow">A procedure to keep</div><ol>{lesson.procedure.map((step, i) => <li key={i}><Md>{step}</Md></li>)}</ol></section>
               <section className="st-card st-compact"><div className="st-eyebrow">Pause and predict</div><Md>{lesson.prediction.question}</Md><details className="st-details"><summary>Compare your reasoning</summary><Md>{lesson.prediction.answer}</Md></details></section>
@@ -184,6 +183,13 @@ export default function StatisticsLab() {
             </section>
             <UseIt work={lesson.atWork} ml={lesson.ml} onTry={tryCode} />
             <QuickCheck key={lesson.id} lesson={lesson} answered={store.quiz?.[lesson.id]} onAnswer={answer} />
+            <div className="st-next"><p>Now the maths: work one out by hand, and find out why it works.</p><button type="button" className="st-primary" onClick={() => switchTab('maths')}>Do the maths →</button></div>
+          </>}
+          {tab === 'maths' && <>
+            <Notation items={lesson.notation} />
+            <ByHand hand={lesson.byHand} onTry={tryCode} />
+            {lesson.yourTurn && <YourTurn lesson={lesson} solved={store.hand?.includes(lesson.id)} onSolve={id => finish('hand', id)} />}
+            {lesson.whyItWorks && <WhyItWorks lesson={lesson} solved={store.maths?.includes(lesson.id)} onSolve={id => finish('maths', id)} />}
             <div className="st-next"><p>Now break it: the playground lets you drag the data and watch every number react.</p><button type="button" className="st-primary" onClick={() => switchTab('play')}>Open the playground →</button></div>
           </>}
           {tab === 'play' && <>

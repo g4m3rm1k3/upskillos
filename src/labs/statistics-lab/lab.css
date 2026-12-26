@@ -252,6 +252,9 @@
 .st-lab .st-option { text-align: left; width: 100%; padding: 10px 14px; }
 .st-option.st-right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--paper)); }
 .st-option.st-wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 9%, var(--paper)); }
+.st-lab .st-option.st-right:disabled, .st-lab .st-option.st-wrong:disabled { opacity: 1; }
+.st-lab .st-option.st-right { border-color: var(--ok); }
+.st-lab .st-option.st-wrong { border-color: var(--bad); }
 .st-option.st-dim { opacity: .55; }
 
 /* Playground */
@@ -429,3 +432,46 @@
 .st-xr-whole { border-top: 1px solid var(--line); padding-top: 10px; }
 .st-xr-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; font-size: 12.5px; color: var(--muted); }
 @container st-col (max-width: 760px) { .st-xr-body { grid-template-columns: 1fr; } .st-xr-lines { border-right: 0; border-bottom: 1px solid var(--line); max-height: 260px; } }
+
+/* Why it works (Why.jsx, playgrounds/why.jsx) */
+.st-whyworks { border-top: 4px solid var(--accent); }
+.st-why-steps { list-style: none; counter-reset: why; margin: 14px 0; padding: 0; }
+.st-why-steps > li { counter-increment: why; position: relative; padding: 4px 0 18px 44px; scroll-margin: 90px; }
+.st-why-steps > li::before { content: counter(why); position: absolute; left: 0; top: 4px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; font-weight: 750; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.st-why-steps > li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 38px; bottom: 0; width: 2px; background: color-mix(in srgb, var(--accent) 22%, var(--line)); }
+.st-why-steps > li > .st-choice { margin: 12px 0 0; }
+.st-why-picture { max-width: 620px; padding: 14px 16px; margin: 10px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--sunk); }
+.st-why-picture svg { display: block; width: 100%; height: auto; }
+.st-why-picture text { fill: var(--muted); font: 12px var(--mono); }
+.st-why-slider { display: grid; grid-template-columns: minmax(150px, auto) 1fr; gap: 12px; align-items: center; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.st-why-slider input { width: 100%; accent-color: var(--accent); }
+.st-lab .st-why-read { margin: 10px 0 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+.st-why-read b { color: var(--accent); font-size: 17px; }
+.st-why-read small { color: var(--muted); margin-left: 6px; }
+.st-why-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.st-why-buttons span { display: flex; gap: 8px; }
+.st-lab .st-why-buttons button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--paper)); font-weight: 650; }
+.st-why-parts { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.st-lab .st-why-parts button { display: grid; justify-items: center; padding: 8px 2px; }
+.st-lab .st-why-parts button[aria-pressed=true] { background: color-mix(in srgb, var(--ok) 16%, var(--paper)); border-color: var(--ok); }
+.st-why-parts b { font: 700 19px var(--mono); }
+.st-why-parts small { color: var(--muted); }
+.st-why-table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.st-why-picture .st-why-table th, .st-why-picture .st-why-table td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+.st-why-table tfoot th { color: var(--ink); font-weight: 750; border-bottom: 0; }
+.st-why-table .is-plus { color: var(--ok); font-weight: 700; } .st-why-table .is-minus { color: var(--bad); font-weight: 700; }
+.st-why-axis { stroke: var(--line-strong); stroke-width: 1.5; }
+.st-why-curve { stroke: var(--c-fit); stroke-width: 2.5; }
+.st-why-dot { fill: var(--c-data); } .st-why-dot-on { fill: var(--c-mean); }
+.st-why-dot:focus-visible { stroke: var(--ink); stroke-width: 3; }
+.st-why-guess { stroke: var(--c-mean); stroke-width: 2; stroke-dasharray: 5 4; }
+.st-why-miss { stroke: var(--c-spread); stroke-width: 3; opacity: .6; }
+.st-why-bell { fill: color-mix(in srgb, var(--c-data) 28%, transparent); }
+.st-why-out { fill: var(--c-flag); }
+.st-why-box { fill: color-mix(in srgb, var(--c-data) 22%, var(--paper)); stroke: var(--c-data); stroke-width: 1.5; }
+.st-why-fence { stroke: var(--c-flag); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.st-why-bar { fill: var(--c-data); fill-opacity: .72; }
+.st-why-plus { fill: var(--ok); fill-opacity: .24; } .st-why-minus { fill: var(--bad); fill-opacity: .3; }
+.st-why-errors { display: grid; gap: 8px; margin-top: 12px; }
+.st-why-errors > div { display: grid; grid-template-columns: 74px 1fr 64px; gap: 10px; align-items: center; font-size: 13.5px; }
+.st-why-errors svg { height: 18px; }
