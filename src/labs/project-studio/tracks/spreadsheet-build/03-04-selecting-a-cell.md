@@ -206,6 +206,18 @@ Here is `select(1, 2)`, run when A1 was selected, one line at a time:
 - **`columnName(column) + (row + 1)`**: the brackets matter. Without them, `"B" + 2 + 1` is worked out left to right: `"B" + 2` is `"B2"`, and then `"B2" + 1` is `"B21"`. That's lesson 3.1's `"1" + 1` again. With them, `2 + 1` happens first, giving `"B3"`.
 - **`select(0, 0);`** at the end selects `A1` when the page opens.
 
+```predict
+question: What does "Row " + 4 + 1 give?
+choice: Row 5
+choice: Row 41
+choice: An error
+answer: Row 41
+explain: From left to right: "Row " + 4 is the text "Row 4", and then "Row 4" + 1 is "Row 41". Once a string is in it, everything after is joined. Brackets around 4 + 1 make the numbers meet first.
+verify: node -p "'Row ' + 4 + 1"
+```
+
+Two steps in `select` belong together: take the class from the old cell, and give it to the new one. In between, no cell is selected. If the function forgets the first step, there are two. The variable `selected` is there for exactly this reason: without it you'd have to search all 2,600 cells for the one with the outline.
+
 Try it in the Console: `select(4, 9)` outlines E10.
 
 ```check
@@ -279,9 +291,64 @@ td.addEventListener("click", () => select(c, r));
 
 says: when this cell is clicked, call this function. The function is written in a short form called an **arrow function**: `() => select(c, r)` is a function with no parameters whose whole body is `select(c, r)`. It's like Python's `lambda: select(c, r)`. You're not calling `select` here: you're handing the browser a function to call **later**, on each click. A function handed over to be called later is a **callback**.
 
+What does "waits" mean? Behind every page there's a loop that never ends. The browser puts what happens into a queue, and takes one thing after the other out of it:
+
+```trace javascript The loop behind a page
+const listeners = {};
+function addEventListener(name, action) {
+  listeners[name] = action;
+}
+
+addEventListener("click B3", () => console.log("select B3"));
+addEventListener("click C1", () => console.log("select C1"));
+console.log("the script is finished");
+
+const queue = ["click C1", "move mouse", "click B3"];
+while (queue.length > 0) {
+  const event = queue.shift();
+  const action = listeners[event];
+  if (action !== undefined) {
+    action();
+  }
+}
+> Which line calls the functions that you handed over?
+> What happens to "move mouse"?
+```
+
+The `while` loop is the browser's, and the rest is yours. One thing follows that you'll need often: **only one listener runs at a time.** While yours is running, every other click waits in the queue, and the page doesn't move. A listener that takes three seconds is a page that's frozen for three seconds.
+
+```predict
+question: What if you write td.addEventListener("click", select(c, r)), without the arrow?
+choice: The same thing, only shorter
+choice: select runs at once for every cell, and clicks do nothing
+answer: select runs at once for every cell, and clicks do nothing
+explain: With brackets, you're calling it now. What's handed over is the result, which is undefined. The arrow wraps the call: "here's something to do, when it's time".
+```
+
 ### Each cell remembers its own c and r
 
 The arrow function uses `c` and `r`, but the loop has long finished by the time anyone clicks. How does each cell still know *its* column and row? A function remembers the variables around it when it was made: that's called a **closure**. And because `let` creates a **new** `c` for every pass of the loop, each cell's function remembers a different one.
+
+See it happen. The first loop has its variable outside, one for all passes. The second gets a new one for each pass:
+
+```trace javascript What does each function remember?
+const shared = [];
+let i = 0;
+for (i = 0; i < 3; i++) {
+  shared.push(() => i);
+}
+
+const own = [];
+for (let k = 0; k < 3; k++) {
+  own.push(() => k);
+}
+
+console.log(shared.map((f) => f()));
+console.log(own.map((f) => f()));
+> Why 3 in the first line, and not 2, the last value the body saw?
+```
+
+A function doesn't remember a **value**. It remembers a **variable**, and looks into it when it's called. If all of them have the same variable, they all give the same answer. In your grid, each cell has a `c` and an `r` of its own.
 
 Python behaves differently here, and it's a famous trap. Predict:
 
@@ -309,6 +376,14 @@ td.addEventListener("click", () => select(r, c));
 ```
 
 Refresh and click the cell in column B, row 3. The box says `C2`, and the outline jumps to a different cell. Click near the bottom right: the Console shows a red `TypeError`, because some rows are now treated as columns past the end of a row.
+
+```predict
+question: For which cells does the swapped version still work correctly?
+choice: For none
+choice: For A1, B2, C3 and so on, where column and row are equal
+answer: For A1, B2, C3 and so on, where column and row are equal
+explain: If both numbers are the same, swapping them changes nothing. So a test that only clicks A1 passes, and the bug goes out to the users. Test with numbers that differ.
+```
 
 `select` takes a column and then a row; both are numbers, so nothing stops you passing them in the wrong order. Bugs like this are common in real code. Sprint 5 changes how a cell's position is passed, so this mistake can't be made silently.
 

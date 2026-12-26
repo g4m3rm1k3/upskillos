@@ -66,6 +66,27 @@ A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
 
 The last row is this lesson's prediction, below.
 
+Who decided on 65? The people who made the ASCII table in 1963, and they chose with care. In binary, 65 is `100 0001`. The letter's place in the alphabet, 1, stands in the last five bits, and the two bits in front say "capital letter". A small `a` is 97, `110 0001`: the same five bits, and one bit more in front.
+
+```trace python The pattern in the letters
+for letter in "ABZabz":
+    code = ord(letter)
+    print(letter, code, f"{code:07b}", "place", code % 32)
+
+print("a - A =", ord("a") - ord("A"))
+> What is the place of "[" , the character after Z?
+> Add 32 to the code of "Q" and turn it back into a character with chr().
+```
+
+So capital and small letters are always exactly 32 apart. And you never have to remember 65: JavaScript tells you with `"A".charCodeAt(0)`.
+
+```predict
+question: The code of A is 65. What's the code of J, the tenth letter?
+answer: 74
+explain: Nine steps after A: 65 + 9 = 74. Ten letters have nine steps between the first and the last, so the tenth letter has index 9. That's why columnName takes an index counted from 0.
+verify: node -p "'J'.charCodeAt(0)"
+```
+
 ### The function, next to Python
 
 ```javascript
@@ -110,6 +131,35 @@ So `i` goes 0, 1, …, 25, the same numbers `range(26)` gives. The first passes 
 | 26 | 25 | yes | `"Z"` | `["A", …, "Z"]`, 26 items |
 | (stop) | 26 | **no** | | the loop ends |
 
+Go through a short one yourself, and watch the order of the three parts:
+
+```trace javascript Four columns
+const columns = 4;
+
+function columnName(index) {
+  return String.fromCharCode(65 + index);
+}
+
+const names = [];
+for (let i = 0; i < columns; i++) {
+  names.push(columnName(i));
+}
+console.log(names.join(" "));
+> How many times is i < columns asked, and how many times does the body run?
+> Set columns to 0. What's printed?
+```
+
+The question is asked once more than the body runs, since somebody has to find out that it's over. And with 0 columns the body never runs, which is exactly right.
+
+**Why start at 0 and stop before the end?** Because then the count needs no thinking: from 0 to before `n` there are `n` numbers. In general, a loop from `a` to before `b` runs `b − a` times. If the end is included (`<=`), there's one more.
+
+```predict
+question: How many times does the body of for (let i = 3; i <= 10; i++) run?
+answer: 8
+explain: 10 − 3 = 7 with the end left out, and one more because it's included: 3, 4, 5, 6, 7, 8, 9, 10. When you're unsure, count a tiny case on your fingers: from 3 to 4, both included, is two, not one.
+verify: node -e "let n = 0; for (let i = 3; i <= 10; i++) n++; console.log(n)"
+```
+
 - **`names.push(...)`** adds to the end of an array, like Python's `.append(...)`.
 - **`names.join(" ")`** joins the array's items into one string with a space between them: Python's `" ".join(names)`, written the other way round.
 
@@ -136,6 +186,23 @@ verify: page index.html "columnName(26)"
 Type `columnName(26)` into the Console and press Enter: `'['`. Character 91 comes after `Z` in the character table, and it's a bracket. Try `columnName(27)`, `28` and `29`: `\`, `]` and `^`.
 
 No error, and no warning: a wrong answer that looks like an answer, the pattern from lesson 3.1. The grid only needs A to Z for now, so leave it. Fixing it properly is this sprint's challenge, at the end.
+
+## Break it: one pass too many {#break-it}
+
+**Break it.** In `grid.js`, change `i < columns` to `i <= columns` and refresh.
+
+```predict
+question: What does the Console show at the end of the list?
+choice: ... X Y Z
+choice: ... X Y Z [
+choice: An error, because there's no column 27
+answer: ... X Y Z [
+explain: The body runs once more, with i = 26. columnName doesn't complain, as you've just seen, and the array takes whatever it gets.
+```
+
+This is called an **off-by-one error**, and it has company: `<=` for `<`, starting at 1 in place of 0, `length` in place of `length - 1`. They all come from the same question: *is the end included?* You can test for it with the smallest cases. A loop over 0 things and a loop over 1 thing show nearly every mistake of this kind.
+
+Now break the function. Delete the word `return` in `columnName` and refresh. The Console shows 25 spaces and no letter. A function without `return` gives `undefined`, and `join` writes nothing for that. Python does the same with `None`. Put both back.
 
 ## Commit
 

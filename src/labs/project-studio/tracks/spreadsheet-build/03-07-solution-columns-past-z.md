@@ -58,6 +58,26 @@ Line by line, for one pass of the loop:
 - **`- 1`** is the bijective part. Because A means 1, not 0, in every position, each position counts one more than plain base 26 would, so one comes off before the next letter is worked out.
 - **`while (index >= 0)`** stops once nothing is left. A finished name has had its last subtraction take `index` below 0.
 
+## Where the − 1 comes from {#where-the-minus-one-comes-from}
+
+"One comes off" is a rule you'd forget by next week. Derive it, and you'll never have to remember it. Write the columns in blocks of 26:
+
+| the names | their indexes | the letters in front |
+|---|---|---|
+| `A` … `Z` | 0 to 25 | none |
+| `AA` … `AZ` | 26 to 51 | `A`, which is index **0** |
+| `BA` … `BZ` | 52 to 77 | `B`, which is index **1** |
+| `CA` … `CZ` | 78 to 103 | `C`, which is index **2** |
+
+The number of the block is `Math.floor(index / 26)`: 0, 1, 2, 3. But the letters in front are index 0 for block **1**, 1 for block 2, and 2 for block 3. They're one behind, since block 0 has nothing in front and still uses up a number. So the index of what stands in front is the block's number **minus 1**. And for block 0 this gives −1, which means "nothing in front, stop". One subtraction does both jobs.
+
+```predict
+question: Which index does the name in front have, for column 730?
+answer: 27
+explain: 730 / 26 is 28.07, so it's in block 28, and 28 − 1 = 27. That's AB. And 730 % 26 is 2, a C. So column 730 is ABC.
+verify: node -p "Math.floor(730 / 26) - 1"
+```
+
 ## Tracing columnName(27)
 
 Tracing means following the variables by hand, pass by pass. For `columnName(27)`:
@@ -67,7 +87,25 @@ Tracing means following the variables by hand, pass by pass. For `columnName(27)
 | 1 | 27 | 1 | B | `B` | 27 / 26 rounded down is 1, minus 1 is **0** |
 | 2 | 0 | 0 | A | `AB` | 0 / 26 is 0, minus 1 is **−1** |
 
-`−1` is below 0, so the loop stops: `AB`, column 27. Now predict one yourself:
+`−1` is below 0, so the loop stops: `AB`, column 27. Now with the real thing. Step through it, and then change the number:
+
+```trace javascript columnName, pass by pass
+function columnName(index) {
+  let name = "";
+  while (index >= 0) {
+    name = String.fromCharCode(65 + (index % 26)) + name;
+    index = Math.floor(index / 26) - 1;
+  }
+  return name;
+}
+
+console.log(columnName(27));
+console.log(columnName(730));
+console.log(columnName(-1) === "");
+> Write "+ name" in front instead of behind: name + String.fromCharCode(...). What's column 730 then?
+```
+
+Now predict one yourself:
 
 ```predict
 question: How many times does the loop run for `columnName(702)`, which is `AAA`?
@@ -92,11 +130,71 @@ The debugger is lesson 6.5's subject; this is a first taste. Tracing on paper te
 
 A loop that can run forever is a bug, and on user input it's a security bug: anyone who can make it spin freezes the page. So it's worth saying exactly why this one can't:
 
-- **Every pass makes `index` smaller.** For any `index` of 0 or more, `Math.floor(index / 26) - 1` is less than `index`. Numbers that only go down, one whole step at least each time, must eventually go below 0.
+- **Every pass makes `index` smaller**, and by a lot: 730 → 27 → 0 → −1. For any `index` of 0 or more, `Math.floor(index / 26) - 1` is less than `index`. Whole numbers that only go down must end up below 0.
 - **The loop stops as soon as `index` is below 0.**
 - **Bad input finishes immediately.** `columnName(-1)` starts below 0, so the loop never runs and the name is empty. That's the challenge's last check.
 
-A fact like "every pass makes it smaller" is called a **loop invariant**, and it's how professionals convince themselves that a loop ends, without trying every input.
+A quantity that gets smaller with every pass and can't go below a limit is called a **loop variant**, and it's how professionals convince themselves that a loop ends, without trying every input. (Its partner, the *invariant*, is a fact that stays true in every pass. Here: *the letters found so far are the correct end of the name*. The variant proves that the loop ends, and the invariant that the result is right.)
+
+How fast does it end? Look at the index alone:
+
+```trace javascript How many passes?
+function passes(index) {
+  let count = 0;
+  while (index >= 0) {
+    index = Math.floor(index / 26) - 1;
+    count = count + 1;
+  }
+  return count;
+}
+
+for (const index of [25, 26, 701, 702, 1000000]) {
+  console.log(index, passes(index));
+}
+> Which numbers in the list are the last with their count, and which are the first?
+```
+
+A million needs five passes. With 26 times as many columns, it needs only one more.
+
+## Break it, and turn it round {#break-it}
+
+**Break it.** Change the function in the trace above in two ways, one after the other. Take away the `- 1`, and it hangs: the stepper stops after 2,000 steps. Change `>=` to `>` as well, and it ends again, with wrong names.
+
+```predict
+question: Without the − 1, and with while (index > 0), what's columnName(0)?
+choice: A
+choice: An empty text
+choice: BA
+answer: An empty text
+explain: 0 > 0 is false at once, so the body never runs. The first column would have no name. That's why 0 was in the list of checks: it's the edge.
+```
+
+```predict
+question: The function was tried with 0, 25, 26 and 702, and all four were right. Does that prove it for 5,000?
+choice: Yes: it worked at the edges
+choice: No: four examples are four examples
+answer: No: four examples are four examples
+explain: They make it likely, no more. What proves it is an argument that covers every index, like the blocks of 26 above, or a check of so many cases that nothing can hide.
+```
+
+How do you know that a function like this is right for *all* columns, and not only for the ten in the table? Write the way back, and let the two check each other. To read a name as a number, go from left to right. Count A as 1, B as 2, up to Z as 26. Each new letter pushes what you have one place up, so multiply by 26 and add the letter:
+
+| `ABC` | so far |
+|---|---|
+| A | 1 |
+| B | 1 × 26 + 2 = 28 |
+| C | 28 × 26 + 3 = 731 |
+
+Counting from 0, that's index 730, and it is. No letter is worth zero, and there it is again, the reason for the whole lesson.
+
+```predict
+question: Which index has the column BA? Work it out from the left.
+answer: 52
+explain: B is 2, then 2 × 26 + 1 = 53, and minus 1 is 52. It's in the challenge's table: 52 is BA.
+verify: node -p "2 * 26 + 1 - 1"
+```
+
+Two functions that undo each other are the best test there is: take any index, make the name, turn the name back into a number, and you must be where you started. No table of right answers is needed. You'll write the way back in sprint 6, and let a program try 20,000 columns.
 
 ## Your turn: the first four-letter column
 

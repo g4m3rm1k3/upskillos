@@ -49,6 +49,15 @@ HTML has elements that only say *what part of the page* something is. They don't
 | `<article>` | something that stands on its own: a project, a post, a product |
 | `<footer>` | the bottom: who made it, contact links |
 
+```predict
+question: Every page of a site starts with the same logo and twelve menu links. Which element lets somebody who listens to the page skip all of that?
+choice: <nav>
+choice: <main>
+choice: <section>
+answer: <main>
+explain: A screen reader has a command that jumps to the main content, and it looks for <main>. Without it, the same thirteen things are read aloud again on every page.
+```
+
 These are called **semantic** elements (*semantic* means "about meaning"). Before they existed, pages were built from `<div>`s, a box that means nothing at all, and every page invented its own names for its parts.
 
 Meaning matters for three readers:
@@ -57,7 +66,37 @@ Meaning matters for three readers:
 - **Search engines** use them to tell the content apart from the menus around it.
 - **You**, writing CSS: `header nav a` is a far clearer selector than `.div3 .div7 a`.
 
+```predict
+question: Your page shows three customer reviews, each with the customer's name and what they wrote. Which element fits one review?
+choice: <section>
+choice: <article>
+choice: <div>
+answer: <article>
+explain: The test is whether it would still make sense somewhere else, on its own. A review would: you could show it on another page as it is. The three together, under the heading "Reviews", are a section.
+```
+
 Headings matter in the same way. There's one `<h1>`, the page's title. Each section starts with an `<h2>`, and things inside sections use `<h3>`. Never pick a heading level for its size: size is CSS's job. Screen-reader users move through a page by its headings, like a table of contents.
+
+That comparison is meant literally. From nothing but the levels, you can work out the numbering of a book:
+
+```trace python An outline from heading levels
+headings = [(1, "Sam Rivera"), (2, "Projects"), (3, "Spreadsheet"), (3, "This site"), (2, "About")]
+
+numbers = [0, 0, 0, 0]
+before = 0
+for level, text in headings:
+    if level > before + 1:
+        print("   (a level is missing here)")
+    numbers[level - 1] += 1
+    for deeper in range(level, 4):
+        numbers[deeper] = 0
+    print(".".join(str(n) for n in numbers[:level]), text)
+    before = level
+> Change "This site" to level 4. Which number does it get?
+> Why are the deeper counters set back to 0 at each new heading?
+```
+
+A listener who hears "heading level 4" straight after a level 2 starts looking for the level 3 they must have missed.
 
 ## A new page
 
@@ -77,6 +116,15 @@ This step opens a new file, `playground/site/index.html`. Start with the page yo
 ```
 
 The new line is **`<meta name="viewport" …>`**. It tells phones to draw the page at their real width instead of drawing a desktop-sized page and shrinking it to fit. Every page you make should have it; Styling 7 shows what goes wrong without it.
+
+What does "shrinking it to fit" cost? Without the line, a phone lays the page out about 980px wide. If its screen is 375px wide, everything is drawn at 375 / 980 = 0.38 of its size.
+
+```predict
+question: Body text is 16px. How many pixels tall is it on that phone without the viewport line? Round to a whole number.
+answer: 6
+explain: 16 × 375 / 980 = 6.1. Nobody can read that without zooming in, and then the lines are wider than the screen. One line in <head> prevents all of it.
+verify: [math]::Round(16 * 375 / 980)
+```
 
 ```check
 page playground/site/index.html "document.querySelector('meta[name=viewport]')?.content" "width=device-width, initial-scale=1" label="the page has a viewport line"
@@ -411,6 +459,45 @@ verify: page playground/site/index.html "(() => { const d = document.createEleme
 ```
 
 Check in DevTools if you like (**F12**, the Elements tab; lesson 2.4 tours it properly). Click `<section id="projects">`: its Styles pane has no rules from the browser's built-in stylesheet that a `<div>` wouldn't get too.
+
+## What a link looks for {#what-a-link-looks-for}
+
+The nav has three links, to `#projects`, `#about` and `#contact`. Click each one. The first two work, and the third does nothing. Here's what the browser does on a click:
+
+```trace python Where does #about go?
+page = [("header", ""), ("section", "intro"), ("section", "projects"), ("section", "about"), ("footer", "")]
+
+def follow(href):
+    wanted = href.removeprefix("#")
+    for place, (element, name) in enumerate(page):
+        if name == wanted:
+            return f"scroll to element {place}, <{element}>"
+    return "stay where you are"
+
+for href in ["#about", "#contact", "#About"]:
+    print(href, "->", follow(href))
+> Give the footer the id "about" as well. Which of the two does the link find?
+```
+
+It goes through the tree from the top and stops at the first element with that `id`. So three rules follow, and none of them has to be learned by heart:
+
+- **An id belongs to one element.** A second element with the same id is never reached.
+- **Upper and lower case matter.** `About` and `about` are different texts.
+- **A link to nowhere is silent.** No error, no message. The only way to find dead links is to click them, or to have a program try them all.
+
+## Break it: choose a heading for its size {#break-it}
+
+**Break it.** Suppose you find the *Projects* heading too big. Change `<h2>Projects</h2>` to `<h4>Projects</h4>` and refresh. It looks good: smaller, still bold.
+
+```predict
+question: What has changed for somebody who listens to the page?
+choice: Nothing: it's still a heading
+choice: Projects is no longer a main part, and the three projects no longer belong to it
+answer: Projects is no longer a main part, and the three projects no longer belong to it
+explain: The outline now goes 1, 4, 3, 3, 3, 2. A level 4 heading comes before the level 3 ones, so the projects count as something larger than the section they're in. You fixed how it looks and broke what it says.
+```
+
+Change it back to `h2`. In Styling 4 you'll set the sizes with CSS, and you can make an `h2` as small as you like.
 
 ## Commit
 

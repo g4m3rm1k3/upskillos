@@ -444,13 +444,15 @@ async function freePort() {
 }
 
 // The project's own Vite dev server, started for the check on a free port and stopped after.
-async function startViteServer(root, env) {
+// From 8.4, Vite refuses to start while the learner's own `npm run dev` runs in the same project,
+// unless it gets --bypass-lock; older versions stop at that option, so it is only sent when needed.
+async function startViteServer(root, env, extra = []) {
   const viteBin = path.join(root, 'node_modules', 'vite', 'bin', 'vite.js')
   if (!(await stat(viteBin))) {
     return { ok: false, reason: "Vite isn't installed in this project (there's no node_modules/vite). Run npm install." }
   }
   const port = await freePort()
-  const child = spawn(process.platform === 'win32' ? 'node.exe' : 'node', [viteBin, '--port', String(port), '--strictPort', '--host', '127.0.0.1'], {
+  const child = spawn(process.platform === 'win32' ? 'node.exe' : 'node', [viteBin, '--port', String(port), '--strictPort', '--host', '127.0.0.1', ...extra], {
     cwd: root, env: { ...env, BROWSER: 'none', CI: '1' }, windowsHide: true,
   })
   let output = ''
@@ -467,6 +469,7 @@ async function startViteServer(root, env) {
     await new Promise((r) => setTimeout(r, 300))
   }
   await killTree(child)
+  if (!extra.length && output.includes('--bypass-lock')) return startViteServer(root, env, ['--bypass-lock'])
   return { ok: false, reason: `Vite didn't start.${output.trim() ? `\n\n${short(output)}` : ''}` }
 }
 

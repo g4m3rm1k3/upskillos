@@ -87,12 +87,50 @@ html  (lang="en")
 
 The browser draws from that tree, not from your text. Sprint 3's JavaScript changes the page by changing the tree.
 
+How does a row of characters become a tree? With one list. The browser reads from left to right and keeps the elements that are still open. An opening tag goes on the end of the list. A closing tag takes the last one off. Whatever comes in between belongs to the element at the end:
+
+```trace python From text to tree
+tags = ["<html>", "<body>", "<h1>", "Spreadsheet", "</h1>", "<p>", "A grid", "</p>", "</body>", "</html>"]
+
+is_open = []
+for tag in tags:
+    if tag.startswith("</"):
+        is_open.pop()
+    else:
+        print("   " * len(is_open) + tag)
+        if tag.startswith("<"):
+            is_open.append(tag)
+
+print("still open:", is_open)
+> Why must elements be closed in the reverse order? Look at which one pop() takes.
+> Delete "</h1>" from the list. Where does <p> land now?
+```
+
+That's a **stack**: last in, first out. The rule "close in the reverse order" isn't a matter of taste. A closing tag can only close what was opened last.
+
+```predict
+question: In the file, there are a line break and eight spaces between <h1>…</h1> and <p>. What if you put five spaces between two words inside the paragraph?
+choice: The page shows five spaces
+choice: The page shows one space
+choice: The page shows no space
+answer: The page shows one space
+explain: The browser treats any run of spaces, tabs and line breaks in the text as a single space. It has to, or your indentation would turn up on the page. Space on a page is made with CSS, not by typing it.
+```
+
 ### Line by line
 
 - **`<!DOCTYPE html>`** says "this is a modern HTML page". It isn't an element; it's always the first line.
 - **`<html lang="en">`** contains the whole page. `lang="en"` says it's in English, which screen readers use to pronounce it.
 - **`<head>`** holds information *about* the page, which isn't drawn on it:
   - **`<meta charset="utf-8">`** says how the file's characters are encoded, so `é` or `€` show up correctly. A file is bytes, and the editor saves `é` as two of them, `C3 A9`: that's the UTF-8 encoding. A browser that guessed an older Windows encoding instead would read each byte as a character on its own, `C3` as `Ã` and `A9` as `©`, and show `cafÃ©` where you wrote `café`. The `meta` line removes the guess.
+    Try both. The first row is what's in the file, and the second is what the browser makes of it:
+
+```figure
+name: swe/Bytes
+caption: The same bytes, read under two different agreements. Type a name with an accent, or a € sign.
+props: {"text": "café", "written": "utf-8", "read": "latin-1"}
+```
+
   - **`<title>`** is the text on the browser tab.
 - **`<body>`** holds what's drawn on the page: here a heading and a **`<p>`** (paragraph).
 
@@ -130,6 +168,35 @@ Change the paragraph's text in the editor, to anything you like. Look at the bro
 The browser read the file once, when it opened it. It doesn't watch for changes. Press **F5** (or click the refresh button) and your change appears.
 
 Remember this small annoyance: edit, switch to the browser, refresh, every time. In sprint 4 you'll install a tool that does the refresh for you.
+
+## Break it: forget to close {#break-it}
+
+**Break it.** In `index.html`, delete `</h1>`, so that the line is only `<h1>Spreadsheet`. Before you refresh:
+
+```predict
+question: The heading is never closed. What does the browser do?
+choice: It shows an error message
+choice: It shows an empty page
+choice: It shows the page, with the paragraph as large as the heading
+answer: It shows the page, with the paragraph as large as the heading
+explain: When <p> arrives, h1 is still at the end of the list, so the paragraph goes inside the heading and is drawn like one. At the end, the browser closes everything that's still open. There's no message, not even in the console.
+```
+
+Refresh and look. Then press **F12** and open the **Elements** tab. That's the tree the browser built, and there you can see `<p>` inside `<h1>`.
+
+A Python program with a mistake like that wouldn't run at all. Why is a browser so forgiving? A reader can't repair a page. If one missing tag gave an error message, half the pages of the early web couldn't have been read, and any browser that showed them anyway would have won. So browsers repair, and by now the exact repairs are written down in the standard.
+
+The price is yours: **the browser will never tell you that your HTML is wrong.** When a page looks odd, compare the tree in the Elements tab with the one in your head.
+
+```predict
+question: You want a paragraph that shows: if a<b then stop. You type exactly that inside <p>. What happens?
+choice: It shows the text as typed
+choice: Everything from <b on is read as a tag
+answer: Everything from <b on is read as a tag
+explain: To the browser, < followed by a letter starts a tag, and <b is a real element (bold). To show the character itself, write &lt; in the file. For the same reason a real & is written &amp;. You'll meet this again when people type into your cells.
+```
+
+Put `</h1>` back, and refresh.
 
 ## Commit
 

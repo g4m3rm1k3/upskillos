@@ -234,6 +234,39 @@ Here's what happens when A1 is selected, you type `Item` and press Enter:
 | | inside `select`: `formulaBar.value = selected.textContent` | the bar shows A2's text: empty |
 | | `formulaBar.focus()` | the cursor is back in the bar, ready for the next entry |
 
+```predict
+question: You press the key a in an empty formula bar. What is formulaBar.value inside the keydown listener?
+choice: a
+choice: Still empty
+answer: Still empty
+explain: keydown means that the key goes down, and the letter hasn't arrived in the box yet. Your listener could even stop it from arriving. For Enter that doesn't matter, but if you want the new text, use the "input" event, which comes afterwards. You'll need it in the Your turn.
+```
+
+There's a simple picture behind all this, and it'll carry you through the next ten sprints. Your program has a **state**: which cell is selected, and what's in the cells. Every event changes the state a little, and then the page has to show it:
+
+```trace javascript State, and what the page shows
+const cells = {};
+let row = 0;
+
+function page() {
+  return "A" + (row + 1) + " | " + (cells["A" + (row + 1)] ?? "");
+}
+
+function enter(text) {
+  cells["A" + (row + 1)] = text;
+  if (row + 1 < 3) {
+    row = row + 1;
+  }
+}
+
+for (const text of ["Item", "Coffee", "Bagel", "Tea"]) {
+  enter(text);
+  console.log(page());
+}
+> Tea overwrote something. What, and which line would have to change to prevent it?
+> Leave out the if. Where does Tea go now, and would your real grid survive that?
+```
+
 Refresh the page and everything you typed is gone. The text was only in the page's DOM, which is rebuilt from the files on every load. Keeping data is sprint 6's job (the data needs a home that isn't the page) and sprint 13's (saving to a file).
 
 ```check
@@ -281,6 +314,24 @@ explain: `innerHTML` turned the typed text into a real `<img>` element. Its imag
 verify: page playground/js/xss.html "(async () => { await new Promise((done) => setTimeout(done, 500)); return document.title; })()"
 ```
 
+How does `textContent` do it? It never reads the text as HTML in the first place: the characters go into the tree as characters. If a program has to build HTML as text, it must do by hand what `textContent` does by itself, and replace the special characters (lesson 2.1):
+
+```trace javascript Making text harmless
+function escape(text) {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+console.log(escape("<b>big</b>"));
+console.log(escape("Tom & Jerry"));
+console.log(escape("&lt;"));
+> Put the line with "&" last. What does the first line of output look like now?
+```
+
+The order matters. `&` must be replaced first, or it would also hit the `&` in the `&lt;` that you've just written. That's an easy mistake, and a reason not to write such functions yourself: use `textContent`, and there's nothing to get wrong.
+
 This is **cross-site scripting** (XSS), one of the most common security holes on the web. If a spreadsheet showed one person's typing with `innerHTML`, anyone could type code that runs in every other viewer's browser: reading their data, acting as them. Here it only changed a title; a real attack would quietly send the victim's session somewhere else.
 
 The rule that prevents it: **anything a person typed goes into the page with `textContent`, never `innerHTML`**. `grid.js` has done that since lesson 3.3, which is why the check below passes: it types the same attack into a cell and confirms nothing runs.
@@ -290,6 +341,37 @@ page index.html "(async () => { document.querySelectorAll('tbody tr')[0].querySe
 ```
 
 Put the `//` back, so the lab is safe again, before you commit.
+
+## Break it: the last row {#break-it}
+
+**Break it.** In the `keydown` listener, take away the `if` and keep only the call:
+
+```javascript
+    selected.textContent = formulaBar.value;
+    select(selectedColumn, selectedRow + 1);
+```
+
+Refresh, scroll down, click A100, type something and press Enter.
+
+```predict
+question: What happens?
+choice: Nothing: there is no row 101
+choice: The text is written, then a TypeError in the Console, and no cell is outlined
+choice: The browser adds a row
+answer: The text is written, then a TypeError in the Console, and no cell is outlined
+explain: The first line worked. Then select took the outline off A100, and cellAt looked in body.rows[100], which is undefined. The function stopped in the middle: the old cell has lost its outline, and no other has got it.
+```
+
+Look closely at what's broken. The error itself is only a red line. The damage is that the program stopped **between two steps that belong together**. That's the usual shape of such bugs: not "it failed", but "it did half". Checking first and changing afterwards avoids it, which is what the `if` does. Put it back.
+
+```predict
+question: Which test would have caught this?
+choice: Type into A1 and press Enter
+choice: Type into the last row and press Enter
+choice: Type a very long text
+answer: Type into the last row and press Enter
+explain: Bugs live at the edges: the first, the last, the empty one. For every rule that says "the next", ask what happens when there is no next.
+```
 
 ## Commit
 

@@ -1170,6 +1170,25 @@ main {
 - **Each plan is a flex column** (`flex-direction: column`), so its badge, heading, price, list and button stack.
 - **Its feature list has `flex: 1`**: the list grows to fill whatever space is left in the plan. Grid items in a row are stretched to the same height, so the plans are equal; the lists absorb the difference; and the buttons, after the lists, end up level along the bottom, though Free has three features and the others four.
 
+Two layout systems share the work here. Follow one row of plans through them. Grid first makes the plans equally tall, and then flexbox deals with the height inside each:
+
+```trace python Why the buttons are level
+plans = {"Free": 3, "Team": 4, "Business": 4}
+heading, line, button = 110, 26, 45
+
+natural = {name: heading + features * line + button for name, features in plans.items()}
+tallest = max(natural.values())
+
+for name, features in plans.items():
+    spare = tallest - natural[name]
+    list_height = features * line + spare
+    print(f"{name:9} spare {spare:3}  list {list_height}  button starts at {heading + list_height}")
+> Leave out the spare in list_height. Where do the buttons start now?
+> Give Business nine features. Which plans change?
+```
+
+It's the sum from Styling 5 again, only from top to bottom: what's left over goes to the one that grows.
+
 ```predict
 question: Without `flex: 1` on the feature lists, where would the three buttons be, at 1100px wide?
 choice: Level along the bottom of the plans, as now
@@ -1342,6 +1361,26 @@ main {
 ```check
 page playground/pricing-reference/index.html "(() => { const plans = document.querySelectorAll('.plan'); return getComputedStyle(plans[1]).borderTopColor !== getComputedStyle(plans[0]).borderTopColor; })()" true label="8. the featured plan's border is a different colour from the others"
 ```
+
+## Break it: the border that moves things {#break-it}
+
+**Break it.** The featured plan has a border of 2px, and the others have 1px. In DevTools, set the featured border to `12px`, to see it better.
+
+```predict
+question: The three plans are equally wide, and the featured one has a thicker border. What happens to the text inside it?
+choice: Nothing: the border grows outwards
+choice: It gets less room, because border-box takes the border from the inside
+answer: It gets less room, because border-box takes the border from the inside
+explain: The outside is fixed by the grid column. With 12px on each side instead of 1px, 22px are gone from the content, and a line may break that didn't before. With 2px it's only 2px in all, but the heading still sits 1px lower than its neighbours.
+```
+
+```figure
+name: web/Box
+caption: One plan at 1100px. Move the border from 1 to 12 and watch the content.
+props: {"width": 320, "padding": 24, "border": 1, "margin": 0, "sizing": "border-box"}
+```
+
+Designers do notice that 1px. Two ways to avoid it: give *all* plans a 2px border, and only change its colour for the featured one. Or draw the emphasis with `outline` or `box-shadow`, which take up no room. This page does the first for its buttons, as you'll see in a moment. If you want to be exact, do the same for the plans.
 
 ## Prices
 
@@ -1884,6 +1923,15 @@ main {
 - **`.button.secondary`** (more specific than `.button`) removes the fill and colours the text with the accent: an outline. The featured plan's filled button is now the one the eye goes to.
 - **Their text is the accent on the plan's surface**: 4.82 : 1, just above the line. When a check is that close, it's worth knowing, because one shade lighter would fail it.
 
+```predict
+question: The accent is 5.17 : 1 on white. Why is it only 4.82 : 1 on the plan's surface, #f5f7fa?
+choice: The surface is a little darker than white, so the two are closer together
+choice: The button is smaller
+choice: The border counts too
+answer: The surface is a little darker than white, so the two are closer together
+explain: The ratio compares two brightnesses. Darken the lighter one, and the ratio falls. A pale card looks harmless, and it cost 0.35 here. So check colours on the surface they're really on.
+```
+
 ```check
 page playground/pricing-reference/index.html "(() => { const rgb = (s) => s.match(/[0-9.]+/g).slice(0, 3).map(Number); const lum = (c) => c.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0); const ratio = (a, b) => { const [x, y] = [lum(rgb(a)), lum(rgb(b))].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); }; const bg = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; }; return [...document.querySelectorAll('main h1, main h2, main p, main li, main a')].every((el) => ratio(getComputedStyle(el).color, bg(el)) >= 4.5); })()" true label="9. all text in main reaches 4.5 : 1 against its background" -- Check each colour pair with the DevTools colour picker.
 ```
@@ -2094,6 +2142,14 @@ Open both pages side by side, at a few widths: `start playground/pricing/index.h
 - **Decisions the brief left open**: the breakpoint, the colours, how the featured plan stands out, where the buttons sit. Neither version is wrong because it differs; ask which reads better, and why.
 - **Anything the tests missed**: spacing that's inconsistent, a heading that's too big on a phone, a hover state that's missing.
 - **Code you'd write differently now**: shorter selectors, a token you didn't have.
+
+```predict
+question: Your page looks different from the reference, and it passes all twelve checks. Which one is right?
+choice: The reference
+choice: Both: the brief left those decisions open
+answer: Both: the brief left those decisions open
+explain: The checks are the brief, and both meet it. What's left is judgement. If a difference bothers you, there are two honest reactions: change your page because you find the other better, or write the missing sentence into the brief.
+```
 
 Commit the reference, and push:
 

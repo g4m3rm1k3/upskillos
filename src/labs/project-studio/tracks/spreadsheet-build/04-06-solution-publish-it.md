@@ -71,6 +71,92 @@ run "git fetch -q origin gh-pages; git ls-tree -r --name-only FETCH_HEAD" stdout
 git-clean
 ```
 
+## What happens to the old files {#replace}
+
+Every publish replaces the branch's files. It doesn't add to them:
+
+```trace javascript Publish twice
+let branch = [];
+const history = [];
+
+function publish(dist) {
+  for (const file of branch) {
+    if (!dist.includes(file)) {
+      console.log("removed " + file);
+    }
+  }
+  branch = dist;
+  history.push(dist);
+}
+
+publish(["index.html", "assets/index-A1.js"]);
+publish(["index.html", "assets/index-B2.js"]);
+console.log(branch.join(", "));
+console.log(history.length);
+> Publish the second list once more. Is anything removed?
+```
+
+```predict
+question: What does the last line print after two publishes, and what does it count?
+choice: 2, the commits on the branch
+choice: 2, the files on the website
+answer: 2, the commits on the branch
+explain: The website has two files as well, but history has one entry for each publish. Publish ten times, and the site still has two files, with ten commits behind them.
+```
+
+`index-A1.js` is gone from the website but not from the **history**: each publish is a commit, like any other. That's why something secret stays readable after the next publish. And it's why you can go back to an older version of the site.
+
+## A visitor with an old page {#old-page}
+
+GitHub lets browsers keep a file for ten minutes without asking again. Put that together with the last step. A visitor has the old `index.html`, you publish, and they come back a minute later:
+
+```trace javascript An old page meets a new website
+const website = ["index.html", "assets/index-B2.js"];
+const oldPage = "assets/index-A1.js";
+const newPage = "assets/index-B2.js";
+
+function open(script, kept) {
+  if (kept.includes(script)) {
+    return "works, from the browser's copy";
+  }
+  if (website.includes(script)) {
+    return "works, from the website";
+  }
+  return "blank page: 404";
+}
+
+console.log(open(newPage, []));
+console.log(open(oldPage, ["assets/index-A1.js"]));
+console.log(open(oldPage, []));
+> Keep the old file on the website as well. Which line changes?
+```
+
+```predict
+question: In the last case the visitor's page is blank. For how long can that go on?
+choice: Until you publish again
+choice: About ten minutes, or until they refresh
+answer: About ten minutes, or until they refresh
+explain: After that the browser asks for index.html again, and gets the one that names the new file. For a page of your own that's fine. Sites with many visitors leave the old files up for a while, so that an old page always finds what it names.
+```
+
+## Find the fault: published, and nothing changed {#stale}
+
+**Find the fault.** The header's colour was changed and committed. Then these commands ran, without a single error, and the website still has the old colour:
+
+```text
+git push
+npx gh-pages@6.3.0 -d dist
+npm run build
+```
+
+```predict
+question: Why is the old colour still there?
+choice: git push has to come last
+choice: The old dist was published, and the new one was built after it
+answer: The old dist was published, and the new one was built after it
+explain: Each command did its job. Publishing takes what's in dist at that moment, and at that moment it held the last build. An order that matters and is kept only in your head will go wrong one day. That's why teams put the two in one script.
+```
+
 ## When the page doesn't work
 
 Three things go wrong, and they look different:

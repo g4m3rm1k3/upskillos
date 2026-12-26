@@ -64,6 +64,12 @@ function newLines(before, after, known = new Set()) {
 // from another folder of the same project: then what it held before still isn't new.
 function shownBefore(files, file) {
   if (files.has(file)) return files.get(file);
+  // grid.js renamed to grid.ts, when a JavaScript project becomes TypeScript.
+  const asJs = String(file).replace(/\.ts(x?)$/, '.js$1');
+  if (asJs !== file && files.has(asJs)) return files.get(asJs);
+  // From the top of the project into a folder, when it gets a src.
+  const name = String(file).split('/').at(-1);
+  if (name !== file && /^src\//.test(file) && files.has(name)) return files.get(name);
   const ends = (path) => [path.split('/')[0], path.split('/').at(-1)].join('/');
   return [...files].findLast(([path]) => typeof path === 'string' && ends(path) === ends(file))?.[1];
 }

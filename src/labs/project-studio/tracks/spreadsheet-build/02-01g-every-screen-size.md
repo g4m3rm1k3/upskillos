@@ -283,6 +283,39 @@ page playground/site/index.html "(async () => { const f = document.createElement
 page playground/site/index.html "(async () => { const f = document.createElement('iframe'); f.style.cssText = 'width: 1000px; height: 600px; border: 0'; f.src = location.href; document.body.append(f); await new Promise((done) => (f.onload = done)); return f.contentWindow.getComputedStyle(f.contentDocument.querySelector('header')).flexDirection; })()" row server=static label="at 1000px it's a row again"
 ```
 
+## Which rules apply at this width? {#which-rules-apply}
+
+A stylesheet with media queries is still read from top to bottom. A query only decides whether its rules take part:
+
+```trace python Mobile first, step by step
+rules = [
+    (0, {"direction": "column", "align": "flex-start"}),
+    (768, {"direction": "row", "align": "center"}),
+    (1200, {"padding": "3rem"}),
+]
+
+def header(window):
+    style = {}
+    for min_width, declarations in rules:
+        if window >= min_width:
+            style.update(declarations)
+    return style
+
+for window in [400, 767, 768, 1300]:
+    print(window, header(window))
+> Move the 768 rule to the top of the list. What does the header look like at 1300 now?
+```
+
+Each wider rule stands on the ones before it and only says what's different. That's what makes *mobile first* short to write: the wide layout inherits everything that didn't change. It also shows why the order in the file matters. A media query adds **nothing** to the specificity, so the later rule has to be the one for the wider window.
+
+```predict
+question: The header has padding 1rem in its base rule, written AFTER the media query that sets 3rem from 1200px. The window is 1300px wide. Which padding does it get?
+choice: 3rem: the media query matches
+choice: 1rem: the base rule comes later
+answer: 1rem: the base rule comes later
+explain: Both rules apply, and both have the same specificity. So the tie-breaker decides, and the base rule is later in the file. "My media query does nothing" often means just that.
+```
+
 ## Type that scales with the screen
 
 A 40px heading is fine on a monitor and overwhelming on a phone. Rather than a media query for every size, let the size **flow** between a minimum and a maximum:
@@ -518,6 +551,31 @@ Here is the same sum at four widths, 1rem being 16px:
 | 960px | 24 + 24 = 48px | yes, just | 48px |
 | 1,280px | 24 + 32 = 56px | no, too big | 48px, the maximum |
 
+Look at the picture of it. The dashed line is what `1.5rem + 2.5vw` asks for, and the solid one is what `clamp` allows:
+
+```figure
+name: web/Fluid
+caption: 32 at least, 24 + 2.5vw in between, 48 at most. Set the start to 0 and look at the small windows.
+props: {"min": 32, "base": 24, "percent": 2.5, "max": 48, "window": 640}
+```
+
+Where do 1.5rem and 2.5vw come from? Nobody guesses them. Choose two points: 32px in a window of 320px, and 48px in one of 960px. A straight line through two points has only one slope and one start:
+
+```trace python The line through two points
+def line(window1, size1, window2, size2):
+    slope = (size2 - size1) / (window2 - window1)
+    start = size1 - slope * window1
+    return start / 16, slope * 100
+
+rem, vw = line(320, 32, 960, 48)
+print(f"clamp(2rem, {rem}rem + {vw}vw, 3rem)")
+rem, vw = line(400, 24, 1200, 40)
+print(f"clamp(1.5rem, {rem}rem + {vw}vw, 2.5rem)")
+> Make a line for body text that goes from 16px at 400 to 20px at 1200.
+```
+
+16px more over 640px of window is 0.025px per pixel, and that's 2.5% of the window: `2.5vw`. At 320px those 2.5% make 8px, so 24px are missing to reach 32: that's the `1.5rem`. Now you can write a `clamp` for any text, from two sizes that you like.
+
 No breakpoints, and no jump: between 320px and 960px the heading grows a little with every pixel of window.
 
 ```check
@@ -528,6 +586,23 @@ page playground/site/index.html "(async () => { const f = document.createElement
 ## Nothing scrolls sideways
 
 The one thing a responsive page must never do is make the reader scroll sideways. It happens when something refuses to shrink: a fixed `width`, a long unbroken word or URL, a wide image. Test it at the smallest width people really use, 320px, as well as at 400px and 768px. In the device toolbar, a page that's too wide shows a horizontal scrollbar, or white space down its right edge.
+
+**Break it.** Cause it once, so you know what it looks like. In the Elements tab, double-click the paragraph in the About section and put a long web address into it, such as `https://example.com/a/very/long/address/that/has/no/spaces/in/it/anywhere/at/all`. At 320px, the page now scrolls sideways. Which element is it? In the console, this lists every element whose content is wider than the element itself:
+
+```javascript
+[...document.querySelectorAll('*')].filter((e) => e.clientWidth && e.scrollWidth > e.clientWidth)
+```
+
+An element that's too full makes all the ones around it too full, so read the list from the end: the last one is the innermost, and that's the culprit. The cure is one line for the paragraph, `overflow-wrap: anywhere`, which allows a break inside a word when there's no other way.
+
+```predict
+question: One table on a page is 900px wide and can't shrink. The phone is 400px wide. What's the best solution?
+choice: Give the table a wrapper with overflow-x: auto, so only the table scrolls
+choice: overflow-x: hidden on the body, so nothing scrolls
+choice: Make the text in the table 5px
+answer: Give the table a wrapper with overflow-x: auto, so only the table scrolls
+explain: Hiding the overflow hides the last columns too: nobody can reach them any more. With a wrapper, the page stays still, and the table can be moved inside its own frame. Your spreadsheet will do exactly this in sprint 3.
+```
 
 There's nothing new to type in this step: it's a check across sizes, the kind you'll run on every page you build from now on.
 

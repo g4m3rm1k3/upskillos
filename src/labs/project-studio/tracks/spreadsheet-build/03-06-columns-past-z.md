@@ -21,6 +21,60 @@ const columns = 30;
 
 Refresh and scroll right. After `Z` the headers are `[`, `\`, `]` and `^`.
 
+```predict
+question: The grid is 30 columns wide. What happens to the selection if you click a cell under the header [ ?
+choice: An error
+choice: The cell is selected, and the name box says something like [3
+answer: The cell is selected, and the name box says something like [3
+explain: Only the name is wrong. The cells are found by number, not by name. So the bug would go unnoticed until somebody writes a formula with that address in it.
+```
+
+## What you already know about digits {#digits}
+
+You've read numbers since you were six, so you may have forgotten that a number isn't its digits. The digits are worked out. For 507 in base 10, the last digit is what's left after taking out all the tens, and then the same question is asked of the tens:
+
+```trace javascript The digits of a number
+function digits(number, base) {
+  const found = [];
+  while (number > 0) {
+    found.unshift(number % base);
+    number = Math.floor(number / base);
+  }
+  return found;
+}
+
+console.log(digits(507, 10));
+console.log(digits(507, 26));
+> The digits are found from the last to the first. Which line puts them in the right order?
+> What does digits(0, 10) give? Is that right?
+```
+
+The figure shows two places of base 26. Add 1 until the right one is full:
+
+```figure
+name: swe/PlaceValue
+caption: What happens after 25? Compare it with what a spreadsheet does after Z.
+props: {"base": 26, "start": 24, "bases": [26]}
+```
+
+After 25 comes 1 and 0. After Z comes A and A. Look at that difference for a while before you go on: it's the whole challenge.
+
+```predict
+question: How many column names have one or two letters?
+answer: 702
+explain: 26 with one letter. With two letters, 26 choices for the first and 26 for the second: 26 × 26 = 676. Together 702. Counted from 0, the last of them is index 701, so ZZ is 701 and AAA is 702, just as in the table below.
+verify: 26 + 26 * 26
+```
+
+```predict
+question: Base 10 needs ten digits, 0 to 9. The column names have 26 letters. Which letter is their zero?
+choice: A
+choice: Z
+choice: None of them
+answer: None of them
+explain: If A were a zero, then AA would be the same as A, as 00 is the same as 0. But they're two different columns. Every letter counts for something. Keep that in mind when your answer is off by one.
+```
+
 ## Your turn: columns past Z
 
 Rewrite `columnName(index)` so that, counting from 0:
@@ -47,6 +101,16 @@ Three JavaScript tools you'll need, which work as in Python:
 - **A `while` loop**: `while (index >= 0) { ... }` repeats while the condition is true.
 
 And one requirement about safety. A function given a value it wasn't designed for must still **finish**: `columnName(-1)` should give an empty name, not loop forever. A loop that never ends on bad input freezes the page for everyone who hits it, which makes it a way to attack a program, and it's the first question the bootcamp asks of anything that runs on user input: *can it run forever?*
+
+**Break it** on paper before you run it. Take your own loop and follow it for 0, 25, 26 and −1. If your condition is `index > 0`, what does it return for column A? If the index never gets smaller, what does the page do? (If you do freeze the page, close its tab. That's what it feels like for your user.)
+
+```predict
+question: A loop is while (index >= 0) and its body ends with index = Math.floor(index / 26). What happens for index 5?
+choice: It ends after one pass
+choice: It never ends
+answer: It never ends
+explain: 5 becomes 0, and Math.floor(0 / 26) is 0 again, for ever: 0 >= 0 stays true. Each pass must bring the index nearer to the end, and here it stands still.
+```
 
 Test as you go: the Console can call your function. Type `columnName(26)` and press Enter.
 

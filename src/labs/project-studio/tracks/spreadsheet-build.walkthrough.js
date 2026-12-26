@@ -1222,6 +1222,10 @@ export const WALKTHROUGH = {
       { name: 'kept a copy of columnName in grid.js', edit: [['const columns = 26;', 'function columnName(index) {\n  return String.fromCharCode(65 + index);\n}\n\nconst columns = 26;']], fails: [1] },
     ],
   },
+  'spreadsheet-build/04-01-modules#How ./ finds a file': { run: [
+    "$out = node --input-type=module -e \"import { columnName } from 'columns.js'; console.log('start')\" 2>&1 | Out-String; if ($out -match \"Cannot find package 'columns.js'\" -and $out -notmatch '(?m)^start') { exit 0 } else { exit 1 }",
+    "$out = node --input-type=module -e \"import { columnNam } from './columns.js'; console.log('start')\" 2>&1 | Out-String; if ($out -match \"does not provide an export named 'columnNam'\" -and $out -notmatch '(?m)^start') { exit 0 } else { exit 1 }",
+  ] },
   "spreadsheet-build/04-01-modules#Tell the browser it's a module": {
     wrong: [{ name: 'no type="module"', edit: [['<script type="module" src="grid.js">', '<script src="grid.js">']], fails: [0] }],
   },
@@ -1277,6 +1281,14 @@ export const WALKTHROUGH = {
     run: ['npm run build'],
     wrong: [{ name: 'a syntax error the build stops on', editFiles: { 'grid.js': [['const rows = 100;', 'const rows = ;']] }, fails: [0, 1] }],
   },
+  'spreadsheet-build/04-04-build#What can be made shorter': { run: [
+    "$out = node -e \"const z = require('zlib'), c = require('crypto'); console.log(z.gzipSync('spreadsheet '.repeat(100)).length, z.gzipSync(c.randomBytes(1200)).length)\"; if ($out -eq '43 1223') { exit 0 } else { exit 1 }",
+  ] },
+  'spreadsheet-build/04-04-build#Break it: change the product': { run: [
+    "(Get-Content -Raw dist/index.html).Replace('<title>Spreadsheet', '<title>My sheet') | Set-Content dist/index.html; if (-not (Select-String 'My sheet' dist/index.html)) { exit 1 }",
+    'npm run build',
+    "if (Select-String 'My sheet' dist/index.html) { exit 1 } else { exit 0 }",
+  ] },
   'spreadsheet-build/04-04-build#Keep dist out of Git': {
     wrong: [
       { name: 'did nothing', fails: [0] },

@@ -35,6 +35,40 @@ Everything you need is in the styling section. No code is shown here: this is yo
 > | Team | $8 per person, per month | Unlimited workbooks · Live collaboration · Version history · Shared templates | Try Team free |
 > | Business | $20 per person, per month | Everything in Team · Permissions by role · Audit log · Priority support | Contact sales |
 >
+That's the first half: what's on the page. Before you go on, turn it into structure.
+
+```predict
+question: Which heading level do the three plan names get?
+choice: h1, since they're the most important thing on the page
+choice: h2
+choice: h3
+answer: h2
+explain: The brief allows one heading at the top level, "Simple, honest pricing". The plans come directly under it, so they're the next level. An h3 would skip one.
+```
+
+```trace python The brief as data
+plans = [
+    ("Free", "$0", ["3 workbooks", "Formulas and charts", "Export to CSV"]),
+    ("Team", "$8", ["Unlimited workbooks", "Live collaboration", "Version history", "Shared templates"]),
+    ("Business", "$20", ["Everything in Team", "Permissions by role", "Audit log", "Priority support"]),
+]
+
+problems = []
+if len(plans) != 3:
+    problems.append("not three plans")
+for name, price, features in plans:
+    print(name, price, len(features), "features")
+    if len(features) < 3:
+        problems.append(name + " has too few features")
+print(problems or "structure ok")
+> Which sentence of the brief does each if stand for?
+> Write one more if, for a sentence that isn't tested yet.
+```
+
+That's all an acceptance test is: a sentence of the brief, written so that a program can say yes or no. The lists aren't equally long, by the way. Keep that in mind for the buttons.
+
+## The brief: how it looks and behaves {#look-and-behaviour}
+
 > **Look and behaviour**
 >
 > - Colours and spacing come from a small set of **design tokens**.
@@ -49,6 +83,41 @@ Everything you need is in the styling section. No code is shown here: this is yo
 >
 > **Delivery:** `playground/pricing/index.html` and `playground/pricing/style.css`, built on a branch called `pricing`, merged into `main`, the branch deleted, and pushed.
 
+Some of these lines pull against each other, and it's cheaper to find out now than in the CSS. Take the one that says the plans stand side by side at 1100px:
+
+```figure
+name: web/Grid
+caption: 1100px of window minus 32px of padding leaves 1068px. How narrow may a plan be, so that three still fit?
+props: {"width": 1068, "min": 280, "gap": 24, "items": 3}
+```
+
+```predict
+question: 1068px of room, three plans, gaps of 24px. How wide is one plan?
+answer: 340
+explain: 1068 − 2 × 24 = 1020, and a third of that is 340. With 24px of padding on each side, 290px or so are left for the text. "$20 per person, per month" has to fit in there.
+verify: (1068 - 2 * 24) / 3
+```
+
+And on a phone of 320px, one plan has 320 − 32 = 288px. So a plan is hardly narrower on a phone than on a monitor. One design for the plan itself will do; only their arrangement changes.
+
+```predict
+question: The brief says all text needs 4.5 : 1, "buttons included". Which pairs do you have to check for the featured plan's button?
+choice: The button's text against the page
+choice: The button's text against the button, with and without the mouse over it
+choice: The button against the plan
+answer: The button's text against the button, with and without the mouse over it
+explain: Text is read against what's directly behind it. The hover colour is a second background, so it's a second pair. The state you only see for a moment is the one that's forgotten.
+```
+
+```predict
+question: The brief doesn't say at which width one column becomes three. How do you decide?
+choice: 768px, since that's a tablet
+choice: Drag the window until the three plans get too narrow, and take that width
+choice: Ask the tester
+answer: Drag the window until the three plans get too narrow, and take that width
+explain: The tests only fix two points: stacked at 400, side by side at 1100. Everything in between is your decision, and the layout itself shows you where it breaks.
+```
+
 ## How a professional would go about it
 
 1. **Read the brief twice and list what it doesn't say.** Fonts? Exact colours? Where the breakpoint is? Those are your decisions. Write them down as you make them: on a team, you'd ask the designer, and they'd want to know what you chose.
@@ -57,6 +126,8 @@ Everything you need is in the styling section. No code is shown here: this is yo
 4. **Tokens and base styles,** then the **phone layout**, then a `min-width` media query for wide screens: mobile first.
 5. **Test like a user:** the device toolbar at 320, 400, 768 and 1100px; the colour picker on every colour pair; the Tab key through the whole page.
 6. Commit as you go, on the branch. Merge, delete the branch and push when every check passes.
+
+**Break it** before you hand it in. A tester tries what the brief doesn't mention: a price of `$1,250`, a feature that's a whole sentence, a plan with nine features, a reader who has doubled the text size. Try all four in DevTools, without changing your files. What breaks tells you where a size was fixed that should have been free.
 
 ## Your turn: build it to the brief
 

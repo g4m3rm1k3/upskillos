@@ -95,6 +95,9 @@ class ReturnSignal  { constructor(v) { this.value = v } }
 class BreakSignal   { constructor(label) { this.label = label } }
 class ContinueSignal{ constructor(label) { this.label = label } }
 class ThrowSignal   { constructor(v) { this.value = v } }
+// A throw on its way out of a function. A signal only travels between statements; a call can stand
+// in the middle of an expression, and nothing after the throw may be worked out.
+class Thrown        { constructor(v) { this.value = v } }
 
 // ── Public entry point ────────────────────────────────────────────────────────
 
@@ -184,8 +187,9 @@ class Interpreter {
       })
       this._hoistDeclarations(this.ast.body, globalEnv)
       const result = this._evalBody(this.ast.body, globalEnv)
-      if (result instanceof ThrowSignal) throw result.value
-    } catch (e) {
+      if (result instanceof ThrowSignal) throw new Thrown(result.value)
+    } catch (caught) {
+      const e = caught instanceof Thrown ? this._errorLike(caught.value) : caught
       error = {
         message: e?.message ?? String(e),
         type: e?.name ?? e?.constructor?.name ?? 'Error',
@@ -553,13 +557,31 @@ class Interpreter {
 
   // ── Try/catch/finally ──────────────────────────────────────────────────────
 
+  // What the program threw, as the name and message to report when nothing catches it.
+  _errorLike(value) {
+    if (!isRef(value)) return value
+    const message = this.heap.get(value, 'message')
+    if (message === undefined) return value
+    return { name: this.heap.get(value, 'name'), message }
+  }
+
+  // Error, or the built-in error that a class extends, directly or not.
+  _errorKind(cls) {
+    for (let c = cls; c; c = c.superCls) if (c.errorKind) return c.errorKind
+    return null
+  }
+
   _evalTry(node, env) {
     let result
     let thrown = null
+    const depth = this.callStack.length
     try {
       result = this._evalBlock(node.block, env)
       if (result instanceof ThrowSignal) { thrown = result.value; result = null }
-    } catch (e) { thrown = e }
+    } catch (e) {
+      thrown = e instanceof Thrown ? e.value : e
+      this.callStack.length = depth // the calls that the error left
+    }
 
     if (thrown !== null && node.handler) {
       const catchEnv = env.extend('block')
@@ -747,6 +769,10 @@ class Interpreter {
 
   _instanceof(val, cls) {
     if (cls?.__kind !== 'class') return false
+    if (cls.errorKind) { // a built-in error; val may be one of the engine's own, thrown by undefined.length
+      const kind = isRef(val) ? this.heap.objects.get(val.objectId)?.errorKind : val instanceof Error ? val.name : null
+      return kind != null && (cls.name === 'Error' || cls.name === kind)
+    }
     if (!isRef(val)) return false
     let protoId = this.heap.objects.get(val.objectId)?.prototype ?? null
     while (protoId !== null) {
@@ -1089,7 +1115,10 @@ class Interpreter {
           if (superCls.superCls) fnEnv.define('__superClass', superCls.superCls, 'const')
           this._bindParams(fnNode.params, args, fnEnv)
           if (fnNode.body.type === 'BlockStatement') this._hoistDeclarations(fnNode.body.body, fnEnv)
-          this._evalBody(fnNode.body.body, fnEnv)
+          const done = this._evalBody(fnNode.body.body, fnEnv)
+          if (done instanceof ThrowSignal) throw new Thrown(done.value)
+        } else if (this._errorKind(superCls)) {
+          this.heap.set(currThis, 'message', args[0] === undefined ? '' : String(args[0]))
         }
       }
       return undefined
@@ -1233,7 +1262,7 @@ class Interpreter {
       functionName: fnName, returnValue: serializeValue(returnValue),
     })
 
-    if (result instanceof ThrowSignal) return result
+    if (result instanceof ThrowSignal) throw new Thrown(result.value)
     return returnValue
   }
 
@@ -1253,6 +1282,13 @@ class Interpreter {
     this._emit(EventType.OBJECT_CREATE, callNode, callerEnv, {
       objectId: instance.objectId, objectType: cls.name,
     })
+
+    const errorKind = this._errorKind(cls)
+    if (errorKind) {
+      this.heap.objects.get(instance.objectId).errorKind = errorKind
+      this.heap.set(instance, 'name', errorKind)
+      this.heap.set(instance, 'message', args[0] === undefined ? '' : String(args[0]))
+    }
 
     // Initialize class fields (public and private) before constructor runs
     if (cls.instanceFields?.length) {
@@ -1281,8 +1317,9 @@ class Interpreter {
       this._emit(EventType.FUNCTION_CALL, callNode, fnEnv, {
         functionName: `new ${cls.name}`, args: args.map(serializeValue),
       })
-      this._evalBody(fnNode.body.body, fnEnv)
+      const done = this._evalBody(fnNode.body.body, fnEnv)
       this.callStack.pop()
+      if (done instanceof ThrowSignal) throw new Thrown(done.value)
       this._emit(EventType.FUNCTION_RETURN, callNode, callerEnv, {
         functionName: `new ${cls.name}`, returnValue: serializeValue(instance),
       })
@@ -1853,10 +1890,11 @@ class Interpreter {
     env.define('Boolean', native('Boolean', (_, [x]) => (isRef(x) ? true : Boolean(x))), 'const')
     for (const kind of ['Error', 'TypeError', 'RangeError', 'SyntaxError']) {
       env.define(kind, {
-        __kind: 'class', name: kind, __protoId: null, protoRef: null, superCls: null,
+        __kind: 'class', name: kind, errorKind: kind, __protoId: null, protoRef: null, superCls: null,
         staticMethods: {},
         __construct: native(`new ${kind}`, (_, [message]) => {
           const ref = self.heap.allocate(kind, {})
+          self.heap.objects.get(ref.objectId).errorKind = kind
           self.heap.set(ref, 'name', kind)
           self.heap.set(ref, 'message', message === undefined ? '' : String(message))
           return ref

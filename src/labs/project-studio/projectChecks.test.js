@@ -250,6 +250,27 @@ describe.skipIf(!hasGit)('git checks', () => {
   }, 60000);
 });
 
+describe('the project\'s own Vite server', () => {
+  // A stand-in for Vite 8.4 and later, which refuses a second dev server in one project.
+  it('starts while the learner\'s dev server is running', async () => {
+    const root = path.join(tmp, 'vite-lock');
+    const bin = path.join(root, 'node_modules', 'vite', 'bin');
+    fs.mkdirSync(bin, { recursive: true });
+    fs.writeFileSync(path.join(root, 'index.html'), '<p>hi</p>');
+    fs.writeFileSync(path.join(bin, 'vite.js'), `
+      const args = process.argv;
+      if (!args.includes('--bypass-lock')) {
+        console.error('Found another Vite dev process for this project. Pass --bypass-lock to bypass this check.');
+        process.exit(1);
+      }
+      require('node:http').createServer((q, r) => r.end('served')).listen(Number(args[args.indexOf('--port') + 1]), '127.0.0.1');
+    `);
+    const evalInPage = async (url) => ({ ok: true, value: await (await fetch(url)).text(), errors: [] });
+    const res = await runChecks(root, parseChecks('page index.html "1" served server=vite'), { env, evalInPage });
+    expect(res.results).toEqual([{ pass: true }]);
+  }, 30000);
+});
+
 describe('virtual environment paths on macOS and Linux', () => {
   it('runs .venv/Scripts programs from .venv/bin', () => {
     expect(unixVenvPaths('.venv/Scripts/python -m pytest -q')).toBe('.venv/bin/python -m pytest -q');

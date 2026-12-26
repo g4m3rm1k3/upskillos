@@ -27,6 +27,41 @@ And the wall that follows: a page that uses modules no longer works when opened 
 
 Python solved this for you long ago: a program is many `.py` files, and one file uses another with `import`. Each file is a **module**. JavaScript has modules too. This lesson moves `columnName` into a module of its own, and then runs straight into a wall that the rest of the sprint gets you over.
 
+## Why one shared space goes wrong {#why-modules}
+
+Before modules, a page with two scripts put every top-level name of both into one place that they shared. This trace does the same with an object called `page`:
+
+```trace javascript Two scripts, one shared space
+const page = {};
+
+function loadGrid() {
+  page.columns = 26;
+}
+
+function loadPriceList() {
+  page.columns = "name, price";
+}
+
+loadGrid();
+console.log(page.columns + 1);
+loadPriceList();
+console.log(page.columns + 1);
+> Load the price list first and the grid after it. Which script is broken now?
+```
+
+Neither script has a mistake in it. They only chose the same name. And the one that breaks is the one that loaded first, so the error shows up far from its cause.
+
+Any two scripts can clash like this, so what matters is how many **pairs** there are:
+
+```predict
+question: A page loads 10 scripts into one shared space. How many pairs of scripts could clash?
+answer: 45
+explain: Each of the 10 can clash with 9 others, which gives 90. That counts every pair twice (A with B, and B with A), so 90 / 2 = 45. With 20 scripts it's 190: twice the files, about four times the ways to break each other.
+verify: node -e "console.log(10 * 9 / 2)"
+```
+
+With modules, the number to worry about is the number of `import` lines. Two files that don't import each other can't clash, and the ones that do say so at the top.
+
 ## A branch
 
 ```powershell
@@ -151,6 +186,93 @@ contains grid.js "import { columnName } from \"./columns.js\";" -- Add the impor
 lacks grid.js "function columnName" -- Move columnName out of grid.js (columns.js has it now).
 ```
 
+## How ./ finds a file {#resolve}
+
+An import's address starts from the folder of **the file it's written in**. Step 3 of the table is a small calculation: take the importing file's address, drop the file's name, and then follow the parts one at a time.
+
+```trace javascript Follow an address from a file
+function resolve(from, address) {
+  const place = from.split("/");
+  place.pop();
+  for (const part of address.split("/")) {
+    if (part === "..") {
+      place.pop();
+    } else if (part !== ".") {
+      place.push(part);
+    }
+  }
+  return place.join("/");
+}
+
+console.log(resolve("grid.js", "./columns.js"));
+console.log(resolve("src/cells/view.js", "./edit.js"));
+console.log(resolve("src/cells/view.js", "../columns.js"));
+> Predict resolve("src/cells/view.js", "../../index.html"), then add the line.
+```
+
+`.` means stay here, so it changes nothing. `..` means go up, so it takes one folder away. That's all there is to a relative path, on a disk or on a website.
+
+If `./` changes nothing, why must you write it? Because a name **without** it means something else: a package that you installed. `import { … } from "vite"` asks for the package called vite, wherever it's stored. The `./` is how you say "my own file".
+
+**Break it.** Node reads modules too, so you can try both mistakes in the terminal. First without the `./`:
+
+```powershell
+node --input-type=module -e "import { columnName } from 'columns.js'; console.log('start')"
+```
+
+Among the output: `Cannot find package 'columns.js'`. A *package*, just as the rule says. Now with the path right and the name misspelled:
+
+```predict
+question: What does this print? import { columnNam } from './columns.js'; console.log('start')
+choice: start, and then an error
+choice: Only an error: start is never printed
+answer: Only an error: start is never printed
+explain: Imports are connected before any line runs. The name columnNam isn't among the exports of columns.js, so the program is refused as a whole. A misspelled import can't lie hidden in a line that rarely runs.
+```
+
+```powershell
+node --input-type=module -e "import { columnNam } from './columns.js'; console.log('start')"
+```
+
+The message says which file and which name: *The requested module './columns.js' does not provide an export named 'columnNam'*.
+
+## Each module runs once {#once}
+
+Later, several files will import `columns.js`. Is it loaded again for each? Here's the browser's order as a program. `needs` says what each file imports:
+
+```trace javascript Load what a file needs, then run it
+const needs = {
+  "grid.js": ["columns.js", "sheet.js"],
+  "sheet.js": ["columns.js"],
+  "columns.js": [],
+};
+const seen = [];
+
+function load(name) {
+  if (seen.includes(name)) {
+    return;
+  }
+  seen.push(name);
+  for (const needed of needs[name]) {
+    load(needed);
+  }
+  console.log("run " + name);
+}
+
+load("grid.js");
+> Let columns.js need grid.js, a circle. Does load still end? And is everything that columns.js needs ready when it runs?
+```
+
+A file runs only after everything it needs has run, so the file at the bottom runs first and `grid.js` last. And `seen` makes sure that each one runs once.
+
+```predict
+question: A module holds let count = 0 and a function that adds 1 to it. Two files import that function, and each calls it once. What is count?
+choice: 1, because each file has its own copy
+choice: 2, because both use the same module
+answer: 2, because both use the same module
+explain: The module ran once, so there is one count. Every importer is connected to that one. This is useful (one sheet, used by many files) and something to know when a value changes and you didn't change it.
+```
+
 ## Tell the browser it's a module
 
 A file that uses `import` must be loaded as a module. Add `type="module"` to the script tag in `index.html`:
@@ -208,6 +330,30 @@ So the page needs a **web server**: a program that hands files to the browser ov
 page index.html "document.querySelectorAll('tbody td').length" 2600 server=static errors=none label="served over HTTP, the grid builds with the module"
 page index.html "(await import('/columns.js')).columnName(26)" AA server=static label="columns.js exports a working columnName"
 page index.html "typeof window.columnName" undefined server=static label="columnName is no longer a global"
+```
+
+## What an origin is {#origin}
+
+The message says that the request came *from origin 'null'*. An **origin** is how a browser decides which pages belong together. It's three parts of an address: the scheme, the host and the port.
+
+| address | origin |
+|---|---|
+| `http://localhost:5173/index.html` | `http://localhost:5173` |
+| `https://example.com/a/b.html` | `https://example.com` (port 443, the usual one for `https`) |
+| `file:///C:/Users/you/page.html` | `null`: there's no host |
+
+The rule: a page may read what comes from its own origin, and nothing else unless the other side allows it. Your bank and a page full of adverts can be open in two tabs, and the second can't read the first.
+
+A file has no host, so there's nothing to compare. Browsers could have called all files on your disk one origin. Then one saved page could read every document you have. So they treat each file as a stranger to every other file, and `grid.js` is a stranger to `index.html`.
+
+```predict
+question: A page is at http://localhost:5173/index.html. Which address has the same origin?
+choice: http://localhost:4173/index.html
+choice: http://localhost:5173/playground/site/
+choice: https://localhost:5173/index.html
+answer: http://localhost:5173/playground/site/
+explain: Scheme, host and port must all be equal, and the path doesn't count. The first has another port, and the third another scheme.
+verify: node -e "console.log(new URL('http://localhost:5173/playground/site/').origin === new URL('http://localhost:5173/index.html').origin ? 'http://localhost:5173/playground/site/' : 'another one')"
 ```
 
 ## Modules don't share by accident

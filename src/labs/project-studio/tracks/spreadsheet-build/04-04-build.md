@@ -67,6 +67,131 @@ run "npm run build" stdout="built in" label="`npm run build` succeeds"
 file dist/index.html
 ```
 
+## Why one file arrives sooner {#bundle}
+
+Your two files are small. Joining them saves almost no bytes, so why bother? Because of **when** the browser finds out what it needs. It can't ask for `columns.js` before it has read `grid.js`, and it can't ask for `grid.js` before it has read the page.
+
+Say that a question and its answer take 50 milliseconds together, a normal distance on the internet:
+
+```trace javascript When does each file arrive?
+const needs = {
+  "index.html": ["style.css", "grid.js"],
+  "grid.js": ["columns.js"],
+};
+const trip = 50;
+
+function ask(name, time) {
+  const arrives = time + trip;
+  console.log(name, arrives);
+  for (const next of needs[name] || []) {
+    ask(next, arrives);
+  }
+}
+
+ask("index.html", 0);
+> Take columns.js away from grid.js, as if they were one file. When is everything there now?
+```
+
+The style and `grid.js` are asked for together, so they arrive together. `columns.js` comes a whole trip later. What costs time isn't the number of files but the length of the **chain**.
+
+```predict
+question: A page loads a.js, which imports b.js, which imports c.js, and so on: a chain of 10 files after the page. A trip takes 50 ms. After how many milliseconds has the last one arrived?
+answer: 550
+explain: One trip for the page and 10 for the chain: 11 × 50 = 550. As one bundle it's 2 trips, 100 ms. A faster line doesn't help: the time goes into waiting, not into bytes.
+verify: node -e "console.log((1 + 10) * 50)"
+```
+
+On your own computer a trip takes less than a millisecond. So the dev server sends the files one by one and saves itself the work of joining them.
+
+## What can be made shorter {#minify}
+
+This is `columnName` from a real build of this project, with a line break added:
+
+```text
+function e(e){let t=``;for(;e>=0;)
+t=String.fromCharCode(65+e%26)+t,e=Math.floor(e/26)-1;return t}
+```
+
+It's your loop. `columnName` became `e`, `index` became `e` too, and `name` became `t`. The brackets around `index % 26` are gone, because `%` goes before `+` anyway.
+
+```predict
+question: In the built file, columnName is now e. But textContent and appendChild are still written in full. Why?
+choice: They're too short to be worth it
+choice: They're names that the browser knows, so they can't change
+answer: They're names that the browser knows, so they can't change
+explain: A name can be shortened when everyone who uses it is in the bundle and is changed along with it. textContent is a promise between your code and the browser, and only one side of it is in this file.
+```
+
+After that comes `gzip`, on the way to the browser. It looks for text that has appeared before, and sends "go back so many characters and copy so many" in its place. This is the receiving side:
+
+```trace javascript Unpack a text
+const packed = ["na ", [3, 9], "batman"];
+let text = "";
+
+for (const piece of packed) {
+  if (typeof piece === "string") {
+    text = text + piece;
+  } else {
+    const back = piece[0];
+    const count = piece[1];
+    for (let i = 0; i < count; i++) {
+      text = text + text[text.length - back];
+    }
+  }
+}
+console.log(text);
+> It copies 9 characters from a text of only 3. How can that work? Watch text grow.
+```
+
+So gzip saves a lot where text repeats, and code repeats all the time: `document.createElement`, `appendChild`, `const`. Where nothing repeats, there's nothing to save. Try both on 1,200 characters:
+
+```powershell
+node -e "const z = require('zlib'), c = require('crypto'); console.log(z.gzipSync('spreadsheet '.repeat(100)).length, z.gzipSync(c.randomBytes(1200)).length)"
+```
+
+It prints `43 1223`. The repeated word shrinks from 1,200 to 43. The random bytes **grow** a little, because gzip adds a few bytes of its own.
+
+## A name made from the content {#fingerprint}
+
+The letters in `index-CgMwfGAl.js` come from a hash, the same idea as Git's in lesson 1.3. A small one is enough to see it work:
+
+```trace javascript A small fingerprint
+function fingerprint(text) {
+  let value = 7;
+  for (let i = 0; i < text.length; i++) {
+    value = (value * 31 + text.charCodeAt(i)) % 1000000;
+  }
+  return value.toString(36);
+}
+
+console.log("index-" + fingerprint("rows = 100") + ".js");
+console.log("index-" + fingerprint("rows = 101") + ".js");
+console.log("index-" + fingerprint("rows = 100") + ".js");
+> Swap two characters of a text. Is the fingerprint the same? Why does it matter that value is multiplied before a character is added?
+```
+
+One character makes another name, and the same content always gives the same name. That solves an old problem. A browser wants to **keep** files, because the fastest request is one that's never sent. But for how long? If a name always means the same content, the answer is: for ever. A changed file isn't a new version under an old name. It's another file.
+
+```predict
+question: index.html is the only built file without letters in its name. Why?
+choice: It never changes
+choice: People and links need one fixed address to start from
+answer: People and links need one fixed address to start from
+explain: Someone has to know where to begin. So index.html keeps its name, a browser has to ask for it again, and it's small. It holds the names of the big files, which can be kept for ever.
+```
+
+## Break it: change the product {#edit-dist}
+
+**Break it.** Open `dist/index.html`, change the title to `My sheet`, and save. The built page has your title now. Then build again:
+
+```powershell
+npm run build
+```
+
+Look at the title in `dist/index.html`. It says `Spreadsheet` again. Vite empties `dist` and writes everything new from the source, so whatever you changed there is gone without a word.
+
+A file that a program makes has one right place for a change: the source it's made from. That's true for `dist`, for `node_modules`, and for every generated file that you'll meet.
+
 ## Try the built version
 
 ```powershell
@@ -100,6 +225,24 @@ dist
 ```check
 git-ignored dist -- Add the line dist to .gitignore.
 git-ignored node_modules
+```
+
+## Where an address leads on a website {#addresses}
+
+You know from lesson 4.1 how a browser follows an address. On a website there's one more kind: an address that starts with `/` begins at the **top of the site**, wherever the page is. For a page at `https://you.github.io/spreadsheet/`:
+
+| the page asks for | the browser fetches |
+|---|---|
+| `/assets/a.js` | `https://you.github.io/assets/a.js` |
+| `./assets/a.js` | `https://you.github.io/spreadsheet/assets/a.js` |
+
+```predict
+question: The address in the browser is https://you.github.io/spreadsheet, without the last /. Where does ./assets/a.js lead?
+choice: https://you.github.io/spreadsheet/assets/a.js
+choice: https://you.github.io/assets/a.js
+answer: https://you.github.io/assets/a.js
+explain: The browser drops the last part, as if it were a file's name, and spreadsheet is the last part here. It can't know that it's a folder. That's why web servers send you on to the address with the / at the end when it is one.
+verify: node -e "console.log(new URL('./assets/a.js', 'https://you.github.io/spreadsheet').href)"
 ```
 
 ## Your turn: a build that works in a subfolder {#base}

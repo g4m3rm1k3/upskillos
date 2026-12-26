@@ -27,6 +27,89 @@ So far the spreadsheet runs on your computer only. This challenge puts it on the
 > 4. `main` is unchanged: `dist` is still ignored there, and never committed.
 > 5. GitHub Pages is switched on for the branch, and the page works at its address.
 
+## What the website will hold {#what-becomes-public}
+
+You work on one branch, and the website shows another:
+
+```trace javascript Two branches, one website
+const branches = { main: ["grid.js", "style.css"], "gh-pages": [] };
+
+function website() {
+  return branches["gh-pages"].join(", ") || "(empty)";
+}
+
+branches.main.push("columns.js");
+console.log("after a commit on main: " + website());
+
+const built = ["index.html", "assets/index-A1.js"];
+branches["gh-pages"] = built;
+console.log("after publishing: " + website());
+
+branches.main.push("sheet.js");
+console.log("after another commit: " + website());
+> Which line would you have to repeat to bring sheet.js to the website, and what has to happen before it?
+```
+
+```predict
+question: You push a new feature to main. When does a visitor see it?
+choice: At once: the website follows the repository
+choice: After you build and publish again
+answer: After you build and publish again
+explain: The website follows gh-pages, and only publishing changes that branch.
+```
+
+A tool publishes whatever folder you name. So choosing the folder is the whole decision:
+
+```trace javascript What each folder would make public
+const project = [
+  "index.html",
+  "grid.js",
+  "node_modules/vite/bin/vite.js",
+  "dist/index.html",
+  "dist/assets/index-A1.js",
+];
+
+function published(folder) {
+  return project.filter((file) => file.startsWith(folder));
+}
+
+console.log(published("").length, published("dist/").length);
+for (const file of published("dist/")) {
+  console.log(file);
+}
+> What would a visitor get from published("node_modules/")?
+```
+
+## Find the fault: a secret in the page {#secret}
+
+**Find the fault.** A colleague's page needs a password for a price service. They kept it in `.env`, which is never committed. Then they read it during the build, so that `grid.js` could use it. "It's safe," they say. "The code is minified, and nobody can find it in there."
+
+```predict
+question: What's wrong?
+choice: Nothing: .env isn't published
+choice: The password is in the built file, and every visitor receives that file
+answer: The password is in the built file, and every visitor receives that file
+explain: Shorter names hide nothing, and text in quotes isn't changed at all. Whatever the page can use, a visitor can read: the browser has to have it. A secret belongs on a server that you control, never in a page.
+```
+
+```predict
+question: The password was public for five minutes, and then the file was replaced. What now?
+choice: Nothing: it's gone
+choice: Get a new password, and have the old one switched off
+answer: Get a new password, and have the old one switched off
+explain: Programs search public repositories for secrets all day long, and the old commit may still be readable. You can't take back what others may have copied. You can only make it worthless.
+```
+
+You need no secret for the spreadsheet. One more question before you begin:
+
+```predict
+question: The page works at http://localhost:4173, but on GitHub Pages it's blank. What is different there?
+choice: GitHub runs another version of JavaScript
+choice: The page is in a folder of the site, not at the top
+answer: The page is in a folder of the site, not at the top
+explain: The browser and the files are the same. Only the address changed: /spreadsheet/ instead of /. That's what your base setting from lesson 4.4 is for. When something works in one place and not in another, list what's different first.
+```
+
 ## Your turn: publish it
 
 When the build is published, switch Pages on: on your repository's page on GitHub, open **Settings → Pages**, choose **Deploy from a branch**, pick **`gh-pages`** and **/ (root)**, and save. After a minute, the address appears at the top of that page. Open it: your spreadsheet, on the internet.

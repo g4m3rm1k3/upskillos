@@ -28,9 +28,115 @@ Back to the spreadsheet, and the second half of this sprint: putting the styling
 
 A spreadsheet is a grid: columns lettered A, B, C across the top, rows numbered down the side, and cells where they meet. HTML has an element made for grids: the **table**. It's also the right *semantic* choice (Styling 1): a spreadsheet's cells are tabular data, related across rows and down columns, and a screen reader can announce each cell with its row and column headers.
 
+## The header row {#the-header-row}
+
+A table is written row by row: first the row, then the cells in it. There's no element for a column. Replace the paragraph in `index.html` with a table that has only its header:
+
+```html file=index.html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Spreadsheet</title>
+  </head>
+  <body>
+    <h1>Spreadsheet</h1>
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>A</th>
+          <th>B</th>
+          <th>C</th>
+          <th>D</th>
+        </tr>
+      </thead>
+    </table>
+  </body>
+</html>
+```
+
+- **`<table>`** contains the whole grid.
+- **`<tr>`** is a *table row*. A table is a list of rows; each row is a list of cells.
+- **`<th>`** is a *table header* cell. Saying that something is a header lets the browser and screen readers treat it differently. Browsers show headers bold and centred.
+- **`<thead>`** holds the header row. The first `<th>` is empty: it's the corner above the row numbers.
+
+```check
+page index.html "document.querySelectorAll('thead th').length" 5 label="the header row has a corner and four letters"
+```
+
+## The first two rows {#first-two-rows}
+
+The rows with the data go in a second part, `<tbody>`. Each begins with its number, a `<th>`, and then come the ordinary cells, **`<td>`**, *table data*:
+
+```html file=index.html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Spreadsheet</title>
+  </head>
+  <body>
+    <h1>Spreadsheet</h1>
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>A</th>
+          <th>B</th>
+          <th>C</th>
+          <th>D</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>1</th>
+          <td>Item</td>
+          <td>Price</td>
+          <td>Qty</td>
+          <td>Total</td>
+        </tr>
+        <tr>
+          <th>2</th>
+          <td>Coffee</td>
+          <td>3.50</td>
+          <td>2</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>
+```
+
+Where does the browser know from that `3.50` belongs under `B`? You never wrote that down. It counts:
+
+```trace python Which column is this cell in?
+rows = [
+    ["", "A", "B", "C", "D"],
+    ["1", "Item", "Price", "Qty", "Total"],
+    ["2", "Coffee", "3.50", "2", ""],
+]
+
+letters = rows[0]
+for row in rows[1:]:
+    for place in range(1, len(row)):
+        if row[place]:
+            print(letters[place] + row[0], "=", row[place])
+> Delete the "" at the start of the first row. What are the addresses now?
+> Leave out "3.50" in the last row. Which cells have moved?
+```
+
+A cell's column is its **position in the row**, nothing else. So an empty cell must still be there: leave one out, and everything after it slides to the left. That's also why the corner needs its empty `<th>`.
+
+```check
+page index.html "document.querySelectorAll('tbody tr').length" 2 label="two rows of data"
+page index.html "[...document.querySelectorAll('tbody tr')].every((tr) => tr.children.length === 5)" true label="each row has a number and four cells"
+```
+
 ## The table
 
-Replace the paragraph in `index.html` with a table. This is the one long step in the sprint, **on purpose**: type all of it, and notice how often you repeat yourself. That feeling is what this lesson is about, and sprint 3 makes it go away.
+Two more rows. Type them, and notice how often you repeat yourself. That feeling is what this lesson is about, and sprint 3 makes it go away.
 
 ```html file=index.html
 <!DOCTYPE html>
@@ -86,14 +192,7 @@ Replace the paragraph in `index.html` with a table. This is the one long step in
 </html>
 ```
 
-### The table's elements
-
-- **`<table>`** contains the whole grid.
-- **`<tr>`** is a *table row*. A table is a list of rows; each row is a list of cells.
-- **`<td>`** is *table data*: an ordinary cell.
-- **`<th>`** is a *table header* cell. The column letters and row numbers are headers, not data, and saying so lets the browser (and screen readers) treat them differently. Browsers show them bold and centred.
-- **`<thead>`** and **`<tbody>`** split the rows into the header row and the body rows. The next lesson styles the two parts differently.
-- The first `<th>` in the header row is empty: it's the corner above the row numbers.
+The column letters and the row numbers are headers, not data. `<thead>` and `<tbody>` keep the header row apart from the body rows, and the next lesson styles the two parts differently.
 
 Before you refresh, count:
 
@@ -117,9 +216,57 @@ page index.html "[...document.querySelectorAll('tbody tr')[1].querySelectorAll('
 
 ## Count the cost
 
-Your table has 4 columns and 4 rows: 16 cells, plus headers, and `index.html` grew to 56 lines. A real sheet starts with columns A to Z and 100 rows: 2,600 cells. Typed the same way, that's nearly 3,000 lines of almost identical HTML, and changing the number of rows would mean typing them all again.
+Your table has 4 columns and 4 rows: 16 cells, plus headers, and `index.html` grew to 51 lines. A real sheet starts with columns A to Z and 100 rows: 2,600 cells. Typed the same way, that's nearly 3,000 lines of almost identical HTML, and changing the number of rows would mean typing them all again.
+
+How exactly does it grow? Look at one row in your file: `<tr>`, the number, four cells, `</tr>`. That's the number of columns + 3 lines. Then add what's there only once:
+
+```trace python How long is the file?
+def lines(rows, columns):
+    one_row = 1 + 1 + columns + 1
+    header = 1 + one_row + 1
+    rest = 8 + 1 + 1 + 1 + 3
+    return header + rest + rows * one_row
+
+for rows, columns in [(4, 4), (5, 4), (100, 26), (200, 26)]:
+    print(rows, "rows,", columns, "columns:", lines(rows, columns), "lines")
+> Which part of the sum hardly matters for a big sheet?
+> A program that draws the table needs ten lines. For which of these sizes is that worth it?
+```
+
+It's rows × (columns + 3), plus a little that stays the same. Twice the rows are twice the typing. A program has a fixed length, however many rows it draws.
+
+```predict
+question: How many lines does one row take in a sheet with columns A to Z?
+answer: 29
+explain: <tr>, the row number, 26 cells and </tr>: 1 + 1 + 26 + 1 = 29. A hundred of those are the "nearly 3,000 lines".
+verify: 1 + 1 + 26 + 1
+```
 
 When you notice you're repeating yourself like that, it's a sign the work belongs to a program. In sprint 3, ten lines of JavaScript will build the 2,600 cells for you. For now, a small grid is enough to style.
+
+## Break it: a cell goes missing {#break-it}
+
+**Break it.** In row 3, delete the line `<td>2.25</td>` and refresh.
+
+```predict
+question: Row 3 has only three data cells now. What do you see?
+choice: An empty cell under Price
+choice: The 3 has moved under Price, and there's a hole at the end
+choice: An error message
+answer: The 3 has moved under Price, and there's a hole at the end
+explain: The browser gives the cells their columns by counting. The second cell of the row is now "3", so it's under B. Bagels suddenly cost 3, with no quantity.
+```
+
+There's no message, and the page looks fine at first sight. That's the dangerous kind of mistake: the data is wrong, not missing. The same thing happens in every program that finds values by their position, such as one that reads a CSV file. The defence is to check the count: *every row has as many cells as the header*. That's what the check in the step before last does, in one line. Put the cell back.
+
+```predict
+question: Which question would find this mistake in a table with 10,000 rows?
+choice: Is any cell empty?
+choice: Does every row have the same number of cells?
+choice: Is the sum of the prices right?
+answer: Does every row have the same number of cells?
+explain: Empty cells are allowed here, and you don't know the right sum. But the number of cells per row is fixed, whatever the data is. A fact that must always hold is the best thing to test.
+```
 
 ## Commit
 

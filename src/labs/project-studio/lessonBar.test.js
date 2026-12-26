@@ -60,6 +60,10 @@ const DONE = [
   'spreadsheet-build/00-04',
   'spreadsheet-build/01-01', 'spreadsheet-build/01-02', 'spreadsheet-build/01-03', 'spreadsheet-build/01-04', 'spreadsheet-build/01-05',
   'spreadsheet-build/01-06', 'spreadsheet-build/01-07', 'spreadsheet-build/01-08', 'spreadsheet-build/01-09',
+  'spreadsheet-build/02-01-', 'spreadsheet-build/02-01a', 'spreadsheet-build/02-01b', 'spreadsheet-build/02-01c', 'spreadsheet-build/02-01d', 'spreadsheet-build/02-01e', 'spreadsheet-build/02-01f', 'spreadsheet-build/02-01g',
+  'spreadsheet-build/02-02', 'spreadsheet-build/02-03', 'spreadsheet-build/02-04', 'spreadsheet-build/02-05', 'spreadsheet-build/02-06',
+  'spreadsheet-build/03-01', 'spreadsheet-build/03-02', 'spreadsheet-build/03-03', 'spreadsheet-build/03-04', 'spreadsheet-build/03-05', 'spreadsheet-build/03-06', 'spreadsheet-build/03-07',
+  'spreadsheet-build/04-01', 'spreadsheet-build/04-02', 'spreadsheet-build/04-03', 'spreadsheet-build/04-04', 'spreadsheet-build/04-05', 'spreadsheet-build/04-06',
 ];
 
 const words = (n) => Array(n).fill('word').join(' ');
@@ -134,6 +138,10 @@ describe('lesson bar', () => {
     const at = (file, n) => lesson(step(1, code(n)).replace('file=a.py', `file=${file}`));
     expect(big(measureLessons([at('ledger/a.py', 60), at('ledger/storage/a.py', 60)])[1])).toEqual([]);
     expect(big(measureLessons([at('kit/a.py', 60), at('ledger/storage/a.py', 60)])[1])).toEqual(['"Step 1" adds 60 lines to ledger/storage/a.py']);
+    // a JavaScript file that becomes TypeScript, and a file that moves from the top into src
+    expect(big(measureLessons([at('grid.js', 60), at('grid.ts', 60)])[1])).toEqual([]);
+    expect(big(measureLessons([at('grid.ts', 60), at('src/grid.ts', 60)])[1])).toEqual([]);
+    expect(big(measureLessons([at('grid.ts', 60), at('src/table.ts', 60)])[1])).toEqual(['"Step 1" adds 60 lines to src/table.ts']);
     // written by the learner in the task before
     const task = lesson(`## Your turn: x\nDo it.\n${F}hints\nnudge: Look.\nanswer: So:\n~~~python\n${code(40)}\n~~~\n${F}\n`);
     expect(big(measureLessons([task, lesson(step(1, code(60)))])[1])).toEqual([]);

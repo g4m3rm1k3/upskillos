@@ -70,7 +70,15 @@ nav a {
 }
 ```
 
-`.card` selects every element with the class `card`: the three `<article>`s. Before you refresh, work this out:
+`.card` selects every element with the class `card`: the three `<article>`s. Move the sliders first, and watch which part of the drawing grows:
+
+```figure
+name: web/Box
+caption: A card of 300px with your padding and border. Which slider changes the size on the screen, and which only pushes the neighbours away?
+props: {"width": 300, "padding": 12, "border": 4, "margin": 16}
+```
+
+Now your card, which has other numbers. Before you refresh, work this out:
 
 ```predict
 question: The card has `width: 300px`, `padding: 20px` and a 2px border. How wide is it on the screen, in pixels, from the outside of one border to the outside of the other?
@@ -132,11 +140,40 @@ page playground/site/index.html "document.querySelector('.card').offsetWidth" 30
 page playground/site/index.html "getComputedStyle(document.querySelector('p')).boxSizing" border-box label="every element uses border-box"
 ```
 
+## Break it: 100% plus something {#break-it}
+
+**Break it.** Why did "almost every site in the world" need that rule? Take it away and see. In `style.css`, change `border-box` to `content-box`, and in the `.card` rule change the width to `width: 100%`. Refresh, and look at the bottom of the window: there's a scrollbar, and the cards stick out on the right.
+
+```predict
+question: The column is 500px wide. A card inside it has width: 100%, padding 20px and a 2px border, with content-box. By how many pixels does it stick out?
+answer: 44
+explain: 100% of 500 is 500, and that's the content alone. Padding and border come on top: 2 × (20 + 2) = 44. The more careful you are with "take the full width", the more certainly it's too wide.
+verify: page playground/site/index.html "(() => { document.body.innerHTML = '<div style=\"width:500px\"><p style=\"box-sizing:content-box;width:100%;padding:20px;border:2px solid;margin:0;max-width:none\">x</p></div>'; return document.querySelector('p').offsetWidth - 500; })()"
+```
+
+Before `border-box`, people worked it out by hand: 456px, so that 456 + 44 makes 500. Then somebody changed the padding, and it was wrong again. With `border-box`, `100%` means what it says, whatever the padding is. Change both lines back (`border-box`, and `width: 300px`).
+
 ## A spacing scale
 
 Designers don't pick spacing one element at a time. They choose a short list of sizes (a **scale**) and use only those, so gaps repeat across the page and the eye reads it as orderly. Five sizes cover most pages.
 
 CSS lets you name values once and use them everywhere, with **custom properties** (also called *CSS variables*): a name starting with `--`, set like any property, and read with `var(--name)`.
+
+Why 4, 8, 16, 24 and 48, and not 10, 20, 30, 40, 50? The eye judges sizes by **ratio**. From 4 to 8 is an obvious step, since it's double. From 44 to 48 is 4 pixels too, and nobody sees it. So a useful scale grows in ratios, with every step clearly bigger than the last:
+
+```trace python Steps you can see
+def steps(name, sizes):
+    print(name)
+    for small, large in zip(sizes, sizes[1:]):
+        ratio = large / small
+        print(f"   {small:2} -> {large:2}  x{ratio:.2f}", "" if ratio >= 1.4 else "hard to tell apart")
+
+steps("equal steps", [10, 20, 30, 40, 50])
+steps("this lesson's scale", [4, 8, 16, 24, 48])
+> Which steps of the first list are hard to tell apart, and why the ones at the end?
+```
+
+A short list also saves you decisions. "How much space here?" had hundreds of answers, and now it has five, and two of those are obviously wrong.
 
 ```css file=playground/site/style.css
 *,
@@ -191,6 +228,21 @@ page playground/site/index.html "getComputedStyle(document.body).marginTop" 0px 
 page playground/site/index.html "getComputedStyle(document.documentElement).getPropertyValue('--space-5').trim()" 3rem label="the scale is on :root"
 ```
 
+## Two margins that make one {#margins-that-collapse}
+
+There's one more rule about space, and it has puzzled everybody who ever wrote CSS. A heading has a margin of 20px below it. The paragraph under it has a margin of 30px above.
+
+```predict
+question: How many pixels of space are there between the two?
+answer: 30
+explain: Not 50. Where a margin below meets a margin above, the browser uses the larger one, not the sum. It's called margin collapse.
+verify: page playground/site/index.html "(() => { document.body.innerHTML = '<h2 style=\"margin:0 0 20px\">a</h2><p style=\"margin:30px 0 0\">b</p>'; return Math.round(document.querySelector('p').getBoundingClientRect().top - document.querySelector('h2').getBoundingClientRect().bottom); })()"
+```
+
+Why would anybody design that? Think of ten paragraphs, each with 16px above and below. With a sum, there would be 32px between them, but only 16 before the first one. The larger-of-the-two rule gives 16 everywhere. A margin says "keep at least this much distance from others", and two such wishes are both granted by the larger one.
+
+It only happens between blocks stacked in normal flow. It never happens to padding, never sideways, and not inside a flex or grid container (Styling 5 and 6). To avoid the question altogether, this course gives margins in **one direction only**, below. Then two never meet.
+
 ## A readable column
 
 On a wide screen the text runs from one edge of the window to the other. Long lines are hard to read: the eye loses its place going back to the start of the next line. Hold the content to a column, and centre it:
@@ -243,6 +295,20 @@ main {
 - **`max-width: 60rem`**, not `width`: on a wide screen `main` is 960px, and on a narrow one it simply fills the screen. `width` would force 960px on a phone and make the page scroll sideways.
 - **`margin: 0 auto`**: 0 top and bottom, `auto` left and right. A block with a limited width and `auto` side margins is centred: the browser shares the leftover space equally. In a window 1,280px wide, `main` takes 960px, which leaves 320px over, so each `auto` margin becomes 160px. In a window 1,000px wide, the margins become 20px each. In one 800px wide, `max-width` doesn't apply (main fills the 800px), nothing is left over, and the margins are 0.
 - **`padding: 0 var(--space-3)`** keeps the text off the screen's edges when the window is narrower than 60rem.
+
+```trace python Where does the space go?
+def centred(window, max_width):
+    width = min(window, max_width)
+    left_over = window - width
+    return width, left_over // 2
+
+for window in [1920, 1280, 1000, 800]:
+    width, margin = centred(window, 960)
+    print(f"window {window}: main {width}, margin {margin} on each side")
+> What if only the left margin were auto? Change the last line of centred.
+```
+
+`min` is all there is to `max-width`: the smaller of "all the room" and "the limit". And `auto` means "take what's left over". With two of them, they share it.
 
 Make the window narrow and wide, and watch the column.
 

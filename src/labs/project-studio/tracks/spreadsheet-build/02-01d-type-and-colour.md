@@ -192,6 +192,25 @@ explain: `rem` is relative to the root element's font size, which follows the re
 verify: page playground/site/index.html "(() => { document.documentElement.style.fontSize = '20px'; return parseFloat(getComputedStyle(document.querySelector('h1')).fontSize); })()"
 ```
 
+Why "each step about 1.4 times the last"? It's the argument from the spacing scale: the eye compares sizes by ratio. But here two things pull against each other. A big ratio makes levels easy to tell apart, and the sizes run away with it:
+
+```trace python How fast does a scale grow?
+def scale(ratio, levels):
+    size = 16
+    sizes = [size]
+    for _ in range(levels):
+        size = size * ratio
+        sizes.append(round(size))
+    return sizes
+
+for ratio in [1.1, 1.25, 1.4, 1.6]:
+    print(ratio, scale(ratio, 3))
+> With 1.1, how many pixels lie between the text and the smallest heading?
+> With 1.6 and one more level, how big would the top heading be?
+```
+
+1.1 gives headings you can hardly tell from the text. 1.6 gives a top heading that fills a phone. Most designs settle between 1.2 and 1.5, and the more levels a page has, the smaller the ratio must be. This lesson starts with a smaller step, 16 to 20, because an `h3` sits close to its text. Then it goes on by about 1.4: 20, 28, 40.
+
 Try it: in your browser's settings, find the default font size, make it bigger, and watch the page grow with it. Then put it back.
 
 ```check
@@ -284,6 +303,15 @@ main section {
 ```
 
 **`max-width: 65ch`** keeps lines to about 65 characters. `ch` is the width of the character `0` in the current font. Between 45 and 75 characters is the range typographers have recommended for centuries.
+
+There's a limit on both sides, and each has its reason. When you reach the end of a line, your eye jumps back to the start of the next one. The longer the line, the smaller the angle of that jump, and the easier it is to land on the wrong line. With very short lines you land safely, but you jump all the time, and sentences are cut into pieces. A larger `line-height` gives the eye a wider target. That's why long lines need more of it, and why a heading of three words can do with 1.2.
+
+```predict
+question: Body text is 16px with line-height 1.6. A paragraph has 5 lines. How many pixels tall is it?
+answer: 128
+explain: Each line takes 16 × 1.6 = 25.6px, and 5 × 25.6 = 128. The letters themselves are no larger than before: the extra 9.6px per line is empty space, half above the letters and half below.
+verify: page playground/site/index.html "(() => { document.body.innerHTML = '<p style=\"margin:0;font-size:16px;line-height:1.6;max-width:none\">a<br>b<br>c<br>d<br>e</p>'; return Math.round(document.querySelector('p').getBoundingClientRect().height); })()"
+```
 
 ```check
 page playground/site/index.html "getComputedStyle(document.querySelector('#about p')).maxWidth !== 'none'" true label="paragraphs have a maximum width"
@@ -417,7 +445,55 @@ verify: node -e "const l = (h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2
 
 White's luminance is 1. The ratio is (brighter + 0.05) ÷ (darker + 0.05) = 1.05 ÷ 0.2032 = **5.17**. (The brightness column isn't simply the value ÷ 255: screens store colour on a curve, and the formula undoes it. The checks in this section do the whole calculation in code.)
 
+Three questions about that formula, since each number in it has a reason.
+
+**Why is green worth ten times as much as blue?** Your eye has three kinds of receptors for colour, and the ones that decide how *bright* something looks react mostly to green light. Pure blue on black is nearly invisible, and pure green on black glows. Screens show the same thing: at full power, blue adds hardly any brightness.
+
+**Why a curve, and not value ÷ 255?** Eyes notice small differences in the dark, and overlook them in the light. If the 256 steps were spread evenly by amount of light, the dark ones would be far apart to the eye and the light ones wasted. So the steps are packed closely in the dark. The value 128, half of 255, stands for only about 22% of the light. The exponent 2.4 undoes that packing.
+
+**Why + 0.05?** A black screen isn't perfectly dark: the room's light is reflected in it. The 0.05 stands for that reflection. Without it, white on black would be 1 ÷ 0, and with it the ratio is 1.05 ÷ 0.05 = 21. That's where the odd maximum comes from.
+
+Move the colours yourself, and try to find the lightest grey that still passes on white:
+
+```figure
+name: web/Contrast
+caption: Start with the grey from the question. Which of the three channels moves the ratio most?
+props: {"text": "#9aa5b1", "background": "#ffffff"}
+```
+
 You don't calculate this by hand in practice: in DevTools, click any colour swatch in the Styles pane, and the colour picker shows the contrast ratio against the background, with a tick or a cross. Try it now on the link colour: `5.17`, and a tick.
+
+## Break it: right on white, wrong elsewhere {#break-it}
+
+**Break it.** A colour doesn't pass or fail. A **pair** does. The accent `#2563eb` is 5.17 on white. Put it on something darker and watch the number fall:
+
+```trace python One text colour, five backgrounds
+def light(part):
+    c = part / 255
+    return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+def luminance(rgb):
+    red, green, blue = rgb
+    return 0.2126 * light(red) + 0.7152 * light(green) + 0.0722 * light(blue)
+
+accent = luminance((0x25, 0x63, 0xEB))
+for grey in [255, 245, 235, 225, 215]:
+    paper = luminance((grey, grey, grey))
+    ratio = (paper + 0.05) / (accent + 0.05)
+    print(grey, round(ratio, 2), "ok" if ratio >= 4.5 else "too weak")
+> Which background is the first that fails? Could you have seen that with your own eyes?
+```
+
+So every new background asks the question again for every text that stands on it: cards, badges, hover colours, the dark theme. This is why the palette keeps so few of them.
+
+```predict
+question: The ratio of text to background is 5.17. Somebody swaps the two colours: white text on a blue button. What's the ratio now?
+choice: Lower: light text on dark is harder to read
+choice: The same
+choice: Higher
+answer: The same
+explain: The formula puts the brighter colour on top, whichever one that is, so the order doesn't matter. One calculation covers blue links on white and white text on blue buttons.
+```
 
 ## Surfaces and a footer
 
@@ -779,6 +855,8 @@ footer {
 
 - **`:hover`** is a **pseudo-class**: it matches an element only while something is true, here while the mouse is over it. A small change on hover tells people "this is clickable".
 - **`.button.secondary`**, two classes with **no space**, means one element with both classes. (With a space, it would mean a `.secondary` *inside* a `.button`.) Its specificity is (0, 2, 0), so it beats `.button`.
+
+How does the browser turn `.button.secondary` into (0, 2, 0)? It counts, as in Styling 2, and the space between two classes changes the meaning but not the count. Before you answer, compare `.button.secondary` with `.button .secondary` once more.
 
 ```predict
 question: The second button has both classes, `button` and `secondary`. Both rules set `background`. Which background does it get?

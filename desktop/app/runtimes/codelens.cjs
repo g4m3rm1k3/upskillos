@@ -199,7 +199,9 @@ async function ensureCSharpHost(app, toolchain) {
   const dir = path.join(app.getPath('userData'), 'runtimes', 'codelens', 'csharp-host', hash)
   const dll = path.join(dir, 'bin', 'CodeLensTracer.dll')
   try {
-    await fs.access(dll)
+    // The compiler's files are looked for too: they keep their old dates when they're copied, so a
+    // program that clears old files away can take them and leave the tracer.
+    await Promise.all([dll, path.join(dir, 'bin', 'Microsoft.CodeAnalysis.CSharp.dll')].map((file) => fs.access(file)))
     return dll
   } catch { /* not built yet */ }
   if (!hostBuilds.has(dir)) {

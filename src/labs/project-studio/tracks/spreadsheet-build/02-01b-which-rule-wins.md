@@ -61,6 +61,25 @@ page playground/site/index.html "getComputedStyle(document.body).color" "rgb(31,
 
 You styled `<body>`, and the paragraphs inside it changed too. Some properties are **inherited**: an element that doesn't set them takes its parent's value, and its parent's parent's, all the way up. Text properties (font, colour, line spacing) inherit. Box properties (borders, padding, background) don't, or every element inside a bordered box would get a border too.
 
+Here's the search for one value. It's the loop that finds a repository (lesson 1.2), going up from parent to parent:
+
+```trace python Which colour does it get?
+parent = {"nav a": "nav", "nav": "header", "p": "main", "header": "body", "main": "body"}
+own = {"body": "#1f2933", "nav a": "link blue"}
+
+def colour(element):
+    while element not in own:
+        element = parent[element]
+    return own[element]
+
+print("p      ", colour("p"))
+print("nav    ", colour("nav"))
+print("nav a  ", colour("nav a"))
+> Give "main" a colour of its own. Which elements change?
+```
+
+An element's own value ends the search at once, however strongly the parent feels about it. (If nobody up to the root has a value, the property's default is used: for `color`, black.)
+
 Predict, then check in the browser:
 
 ```predict
@@ -173,13 +192,53 @@ Here are the laws deciding **First**'s colour. Every rule that matches it is a c
 
 For **Third**, only the two `p` rules match. Both are (0, 0, 1), a tie, so law 2 decides: the later one, red.
 
-Two escape hatches exist, and professionals avoid both: a `style="…"` attribute written on an element beats every rule, and `!important` after a value beats everything that isn't also `!important`. They win by skipping the laws, so the next person can't predict the page any more.
-
-The habit that keeps CSS predictable: **style with classes**, and keep selectors short. Ids are for links (`#projects`), not for styling.
-
 ```check
 page playground/css/which-wins.html "getComputedStyle(document.querySelectorAll('p')[2]).color" "rgb(255, 0, 0)" label="the lab page is as typed: Third is red"
 ```
+
+## Try the laws {#try-the-laws}
+
+The same four rules, sorted the way the browser sorts them. Choose an element, then write a selector of your own and see where it lands:
+
+```figure
+name: web/Cascade
+caption: The rules for one paragraph, the strongest first. Try p.note, body p, and .note.note for your own rule.
+props: {"rules": [{"selector": "p", "value": "green"}, {"selector": ".note", "value": "orange"}, {"selector": "#first", "value": "purple"}, {"selector": "p", "value": "red"}], "elements": [{"label": "First", "path": [{"name": "body"}, {"name": "p", "id": "first", "classes": ["note"]}]}, {"label": "Second", "path": [{"name": "body"}, {"name": "p", "classes": ["note"]}]}, {"label": "Third", "path": [{"name": "body"}, {"name": "p"}]}]}
+```
+
+Why three separate counts, and not one sum? People do explain it as "an id is worth 100, a class 10, a name 1". Then eleven classes would beat an id, and they don't. Compare it with version numbers, or with words in a dictionary: the first column decides, and the next one is only looked at when the first is equal. Python compares tuples in just this way:
+
+```trace python Column by column
+rules = [
+    ("p", (0, 0, 1)),
+    (".a.b.c.d.e.f.g.h.i.j.k", (0, 11, 0)),
+    ("#first", (1, 0, 0)),
+    ("main p", (0, 0, 2)),
+]
+
+best = None
+for place, (selector, weight) in enumerate(rules):
+    key = (weight, place)
+    if best is None or key > best[0]:
+        best = (key, selector)
+        print(selector, "takes the lead")
+print("winner:", best[1])
+> place is the second half of the key. When does it ever decide anything?
+```
+
+And why does an id count for more than a class, and a class for more than a name? Because of how many elements each one means. `p` is every paragraph, `.note` some of them, `#first` a single one. The more exactly you say which element you mean, the more you must have meant it. It's the same thought as in lesson 1.1, where the project's setting beats the computer's.
+
+```predict
+question: One rule is `main section p` and another is `.card`. Both match the same paragraph and set its colour. Which wins?
+choice: main section p: it has three parts
+choice: .card: one class beats any number of names
+answer: .card: one class beats any number of names
+explain: (0, 0, 3) against (0, 1, 0). The first column is equal, the second isn't, and the third is never looked at. Counting the parts of a selector tells you nothing.
+```
+
+Two escape hatches exist, and professionals avoid both: a `style="…"` attribute written on an element beats every rule, and `!important` after a value beats everything that isn't also `!important`. They win by skipping the laws, so the next person can't predict the page any more.
+
+The habit that keeps CSS predictable: **style with classes**, and keep selectors short. Ids are for links (`#projects`), not for styling.
 
 ## The nav's links
 
@@ -209,6 +268,37 @@ page playground/site/index.html "getComputedStyle(document.querySelector('nav a'
 page playground/site/index.html "getComputedStyle(document.querySelector('nav a')).textDecorationLine" none label="nav links aren't underlined"
 page playground/site/index.html "getComputedStyle(document.querySelector('#contact a')).color" "rgb(37, 99, 235)" label="other links are still blue"
 ```
+
+## Break it: one missing semicolon {#break-it}
+
+**Break it.** In `style.css`, delete the semicolon after `color: inherit` in the `nav a` rule:
+
+```css
+nav a {
+  color: inherit
+  text-decoration: none;
+  font-weight: 600;
+}
+```
+
+```predict
+question: What do the nav's links look like now?
+choice: Nothing works: the browser rejects the stylesheet
+choice: Only the colour is wrong
+choice: Blue and underlined, but still semi-bold
+answer: Blue and underlined, but still semi-bold
+explain: A value goes on until the next semicolon, wherever the lines end. So the browser reads one declaration: color, with the value "inherit text-decoration: none". That isn't a colour, so it's thrown away, and two of your lines are gone. The next declaration is fine again.
+```
+
+Refresh, and then look at the rule in the **Styles** pane (F12). The broken declaration is crossed out, with a warning sign. That's the only place where the browser says anything.
+
+CSS skips what it doesn't understand and carries on. That's on purpose, and it's useful: an old browser that has never heard of a new property ignores that one line and shows the rest. But it means a misspelled property fails without a word. So when a style "doesn't work", ask in this order:
+
+1. Is the rule in the Styles pane at all? If not, the selector doesn't match, or the file isn't loaded.
+2. Is the declaration crossed out with a warning? Then it's misspelled.
+3. Is it crossed out without a warning? Then another rule won, and it's listed above.
+
+Put the semicolon back.
 
 ## Commit
 

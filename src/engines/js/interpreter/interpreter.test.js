@@ -275,3 +275,40 @@ describe('for...of over an array that changes', () => {
     expect(result.output).toEqual(['1,2,3,4,5,6 2'])
   })
 })
+
+describe('an error that leaves a function', () => {
+  it('stops the work it was thrown in, wherever the call stands', () => {
+    const code = [
+      'class FormulaError extends Error {',
+      '  constructor(message, position) { super(message); this.position = position; }',
+      '}',
+      'class Plain extends FormulaError {}',
+      'class Strict { constructor(n) { if (n < 0) { throw new RangeError("below 0"); } this.n = n; } }',
+      'function fail() { throw new FormulaError("too early", 3); }',
+      'function show(work) {',
+      '  try { return "gave " + work(); }',
+      '  catch (e) { return [e instanceof FormulaError, e instanceof Error, e.name, e.message, e.position].join(" "); }',
+      '  finally { console.log("done"); }',
+      '}',
+      'console.log(show(() => 7));',
+      'console.log(show(() => 1 + fail()));',
+      'console.log(show(() => [fail(), console.log("never")]));',
+      'console.log(show(() => { throw new Plain("plain", 1); }));',
+      'console.log(show(() => new Strict(-1).n));',
+      'function deep(n) { return n === 0 ? fail() : deep(n - 1) + 1; }',
+      'for (let i = 0; i < 40; i++) { try { deep(20); } catch (e) { if (i === 39) console.log(e.message); } }',
+    ].join('\n')
+    const said = []
+    new Function('console', code)({ log: (...a) => said.push(a.join(' ')) })
+    const result = run(code)
+    expect(result.error).toBeNull()
+    expect(result.output).toEqual(said)
+    expect(said).toContain('true true Error too early 3')
+  })
+
+  it('is reported with its message when nothing catches it', () => {
+    const result = run('function f() { throw new TypeError("no such cell"); }\nconst x = 1 + f();\nconsole.log(x);')
+    expect(result.error).toMatchObject({ type: 'TypeError', message: 'no such cell' })
+    expect(result.output).toEqual([])
+  })
+})

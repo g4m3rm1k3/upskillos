@@ -427,6 +427,32 @@ The same sum works for any width. With columns of at least 256px and gaps of 24p
 
 The browser picks the largest number that fits, then shares any leftover equally (the `1fr` half of `minmax`). At full width, 928px holds three columns, (928 − 48) ÷ 3 ≈ 293px each.
 
+Where does `n × 256 + (n − 1) × 24` come from, and how does the browser find `n` without trying? Lay the columns side by side. Every column has a gap after it, except the last. If you pretend that the last one has a gap too, and that the room is 24px wider to hold it, all of them are alike: each takes 256 + 24 = 280. So `n` is simply how many times 280 goes into the room + 24, rounded down.
+
+```trace python How many columns?
+def columns(room, least, gap):
+    fit = (room + gap) // (least + gap)
+    fit = max(1, fit)
+    width = (room - gap * (fit - 1)) / fit
+    return fit, round(width, 1)
+
+for window in [320, 400, 567, 568, 848, 1280]:
+    room = min(window, 960) - 32
+    print(window, "->", columns(room, 256, 24))
+> Between 567 and 568 the cards go from 535px to 256px wide. Which way is that jump the right one for the reader?
+> Make least 320. From which window width are there two columns?
+```
+
+Try it with other numbers, and find out what `auto-fill` does differently:
+
+```figure
+name: web/Grid
+caption: The dashed frame is the room. With a lot of room and only three cards, switch between auto-fit and auto-fill.
+props: {"width": 700, "min": 256, "gap": 24, "items": 3}
+```
+
+`auto-fill` keeps the empty columns, so the cards stay narrow. `auto-fit` closes them, and the cards get the space. Use `auto-fit` when a few cards should fill the row, and `auto-fill` when the width of a card shouldn't depend on how many there are.
+
 Drag your browser window narrower and wider, and watch the cards reflow from three columns to two to one.
 
 ```check
@@ -505,6 +531,33 @@ Open it and experiment. Predict before each refresh:
 ```check
 page playground/css/grid-lab.html "getComputedStyle(document.querySelector('.grid')).display" grid label="the lab page has a grid"
 ```
+
+## What an fr is a fraction of {#what-fr-means}
+
+`1fr 1fr` gives two halves. `200px 1fr` gives 200px and the rest. So `fr` isn't a fraction of the whole width. It's a share of **what's left** after the fixed columns and the gaps, the same idea as `flex-grow`.
+
+```predict
+question: A grid is 700px wide with a gap of 20px and the columns 160px 1fr 3fr. How wide is the last column?
+answer: 375
+explain: 700 − 160 − 2 × 20 = 500 are left, in 1 + 3 = 4 parts of 125. The last column gets three of them: 375. Two gaps, because three columns have two spaces between them.
+verify: page playground/site/index.html "(() => { document.body.innerHTML = '<div style=\"display:grid;width:700px;gap:20px;grid-template-columns:160px 1fr 3fr\"><i></i><i></i><i></i></div>'; return document.querySelectorAll('i')[2].getBoundingClientRect().width; })()"
+```
+
+That's also the reason to prefer `fr` to percent. `25% 75%` with a gap of 20px needs 100% plus 20px, so it's 20px too wide. Percent looks at the whole, before the gaps are taken off, and `fr` afterwards.
+
+## Break it: columns that aren't equal {#break-it}
+
+**Break it.** In the grid lab, change the columns to `repeat(3, 1fr)` and give `.grid` a `width: 400px`. Three equal columns. Now replace the word *Two* by `Donaudampfschifffahrtsgesellschaft` and refresh.
+
+```predict
+question: All three columns still say 1fr. What happens?
+choice: They stay equal, and the word sticks out of its cell
+choice: The column with the word gets wider, and the others narrower
+answer: The column with the word gets wider, and the others narrower
+explain: It's the hidden minimum from Styling 5 again. 1fr is short for minmax(auto, 1fr), and auto means "not narrower than the longest word". The column takes what the word needs, and the others share the rest.
+```
+
+For columns that are equal *whatever* is in them, write `repeat(3, minmax(0, 1fr))`. The minimum is 0 now, so only the shares count. You'll want that for the spreadsheet: a column mustn't change its width because somebody typed a long text.
 
 ## Two columns: a split section
 

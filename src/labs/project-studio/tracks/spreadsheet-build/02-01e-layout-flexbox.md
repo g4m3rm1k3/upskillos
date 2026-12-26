@@ -196,6 +196,21 @@ footer {
 - **`align-items`** places the items along the **cross axis**, at right angles to the main one: here, up and down. `center` lines up the name's middle with the nav's middle, though they're different heights. (The default, `stretch`, makes them all as tall as the tallest.)
 - **`.name`**: inherited colour, bigger and bolder, no underline.
 
+Check the table with your own hands. Here's the header, with the same numbers to start with. Change the room, and then the rule:
+
+```figure
+name: web/Flex
+caption: The name wants 150 and the nav 250. Where does the space go? Then give one of them a flex-grow of 1.
+props: {"width": 560, "gap": 0, "rule": "space-between", "items": [{"name": "Name", "basis": 150}, {"name": "Nav", "basis": 250}]}
+```
+
+```predict
+question: The header is 700px wide inside, the name 150 and the nav 250. With space-around, how many pixels are there before the name?
+answer: 75
+explain: 700 − 400 = 300 are left over. Each of the two items gets an equal share, 150, and half of that goes on either side of it: 75. Between the two, both halves meet and make 150.
+verify: page playground/site/index.html "(() => { document.body.innerHTML = '<div style=\"display:flex;justify-content:space-around;width:700px\"><i style=\"width:150px\"></i><i style=\"width:250px\"></i></div>'; document.body.style.margin = 0; return document.querySelector('i').getBoundingClientRect().left; })()"
+```
+
 In DevTools' Elements tab, a small **flex** badge now sits next to `<header>`. Click it: the page outlines the container and its items, and hatches the space between them.
 
 ```check
@@ -447,6 +462,72 @@ Nothing is checked here but that the lab exists: it's your playground. The DevTo
 ```check
 page playground/css/flex-lab.html "document.querySelectorAll('.row > .box').length" 3 label="the lab page has a row of three boxes"
 ```
+
+## Who gets the space, and who gives it {#who-gets-the-space}
+
+"Two takes what's left over" is one case of a general rule. The browser works in three moves:
+
+1. Every item says how wide it **wants** to be (its content, or a width you gave it).
+2. Subtract all of that, and the gaps, from the room in the row.
+3. Is something **left over**? Share it by `flex-grow`. Is something **missing**? Take it away by `flex-shrink`.
+
+```trace python The three moves
+def row(room, gap, items):
+    wanted = sum(want for want, grow in items)
+    free = room - wanted - gap * (len(items) - 1)
+    parts = sum(grow for want, grow in items)
+    sizes = []
+    for want, grow in items:
+        if free > 0 and parts > 0:
+            sizes.append(want + free * grow / parts)
+        elif free < 0:
+            sizes.append(want + free * want / wanted)
+        else:
+            sizes.append(want)
+    return free, sizes
+
+print(row(600, 0, [(100, 1), (100, 2), (100, 0)]))
+print(row(600, 0, [(300, 1), (100, 1)]))
+print(row(200, 0, [(300, 0), (100, 0)]))
+> In the second row both grow by 1. Why aren't they the same width in the end?
+> In the third, each gives 25% of... what?
+```
+
+The second line of output is the one that surprises people. `flex-grow: 1` on both doesn't mean *equal widths*. It means equal shares **of what's left over**, on top of what each wanted. For equal widths, nobody may want anything to begin with. That's just what the short form `flex: 1` says: grow 1, shrink 1, and a starting width of **0**. Then everything is left over, and equal shares are equal widths.
+
+The third line shows shrinking. 200 are missing. If both gave 100, the small one would be gone. So each gives in proportion to its size: 300 gives 150, and 100 gives 50.
+
+Try all of it, and make the row too narrow:
+
+```figure
+name: web/Flex
+caption: The lab page's three boxes. Set the room to 160 and see who gives how much.
+props: {"width": 480, "gap": 8, "shrink": true, "items": [{"name": "One", "basis": 60, "grow": 1, "min": 34}, {"name": "Two", "basis": 160, "grow": 1, "min": 34}, {"name": "Three", "basis": 80, "min": 48}]}
+```
+
+```predict
+question: A row has 500px of room and no gaps. A wants 100 with flex-grow 3, B wants 200 with flex-grow 1. How wide is A?
+answer: 250
+explain: 500 − 300 = 200 are left over, in 3 + 1 = 4 parts of 50. A gets 3 of them: 100 + 150 = 250. B gets 200 + 50 = 250. That they're equal here is a coincidence of the numbers.
+verify: page playground/site/index.html "(() => { document.body.innerHTML = '<div style=\"display:flex;width:500px\"><i style=\"flex:3 1 100px\"></i><i style=\"flex:1 1 200px\"></i></div>'; return document.querySelector('i').getBoundingClientRect().width; })()"
+```
+
+## Break it: the word that won't shrink {#break-it}
+
+**Break it.** In the flex lab, give the row `width: 200px`, and put a very long word into box Two: `Donaudampfschifffahrtsgesellschaft`. Refresh. The row is 200px, and the boxes stick out of it.
+
+```predict
+question: Every item may shrink (flex-shrink is 1 by default). Why does box Two stay so wide?
+choice: flex: 1 forbids shrinking
+choice: No item goes below the width of its longest word
+choice: The browser is out of date
+answer: No item goes below the width of its longest word
+explain: A flex item has a hidden minimum, min-width: auto, which means "as wide as the longest thing in me that can't be broken". It protects text from being cut off. But a long web address or a wide table can push the whole page sideways with it.
+```
+
+Add `min-width: 0` to `.box` and refresh: now it may shrink, and the word sticks out of the box instead of the box out of the row. `overflow-wrap: anywhere` would break the word as well.
+
+Remember this one. "My flexbox overflows and I don't know why" is nearly always that hidden minimum, and you'll need `min-width: 0` again when the spreadsheet gets a side panel. Undo your changes to the lab page, or keep them; it's your lab.
 
 ## Buttons that wrap
 

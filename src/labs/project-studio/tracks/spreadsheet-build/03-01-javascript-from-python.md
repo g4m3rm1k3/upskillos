@@ -129,7 +129,51 @@ Here is what happens inside the first two, one step at a time:
 | `1 == "1"` | a number and a string, with `==` | `==` converts the string to a number | `1 == 1` | `true` |
 | `1 === "1"` | a number and a string, with `===` | nothing: different types are never `===` | | `false` |
 
+```predict
+question: What does "10" - "2" + "1" give? Go from left to right.
+choice: 9
+choice: The text 81
+choice: The text 1021
+answer: The text 81
+explain: - only means arithmetic, so "10" - "2" is the number 8. Then 8 + "1" has a string on one side, so it joins them: "81". One line, two different guesses.
+verify: node -e "console.log('10' - '2' + '1' === '81' ? 'The text 81' : 'Something else')"
+```
+
 The same `"1"` was text in one line and a number in the next. JavaScript decided from the operator, without asking.
+
+Why did anybody build a language like that? It was made in 1995 for small scripts on web pages, and it lives among **text**. Everything a person types into a page arrives as text, even `42`. A script that stopped at the first mix of text and number would have stopped all the time, and the visitor couldn't repair it. So the language guesses. It was convenient for ten lines, and it's a trap for ten thousand.
+
+Here's the guess doing damage. Three prices, as they'd come out of your cells:
+
+```trace javascript Adding up prices from a page
+const prices = ["3.50", "2.25", "2.75"];
+
+let total = 0;
+for (const price of prices) {
+  total = total + price;
+}
+console.log(total);
+
+let right = 0;
+for (const price of prices) {
+  right = right + Number(price);
+}
+console.log(right);
+> After which line does total stop being a number?
+> Replace the + in the first loop by -. Why does it work then, although the prices are still text?
+```
+
+One `+` with a string, and from then on `total` *is* a string, so every later `+` joins as well. The result looks almost like a number. The cure is to convert at the door: turn text into a number **once**, at the moment it comes in, with `Number(...)`, and calculate only with numbers after that.
+
+```predict
+question: What does Number("12 apples") give?
+choice: 12
+choice: An error
+choice: NaN
+answer: NaN
+explain: NaN means "not a number". It's JavaScript's value for a calculation that has no answer. Everything you calculate with it is NaN again, so it spreads through a sum like ink. Number.isNaN(x) asks for it.
+verify: node -p "Number('12 apples')"
+```
 
 - **`let` and `const`** create variables. `let` makes one you can change later; `const` makes one you can't reassign. Use `const` unless you know the value will change.
 - **Arrays** are JavaScript's lists: `["A", "B", "C"]`, indexed from 0. `.length` is the length, like Python's `len()`.
@@ -205,6 +249,24 @@ JavaScript reaches a web page through a **`<script>`** element. Add one to the e
 
 `src="grid.js"` loads the script from a file next to the page. The browser reads the page from top to bottom and runs the script when it reaches it. That's why it goes at the **end** of `<body>`: by then the table above it exists, and the script can work with it.
 
+You know from lesson 2.1 that the browser builds its tree while it reads. A script that runs in the middle sees half a tree:
+
+```trace python What does the script find?
+def load(parts):
+    tree = []
+    for part in parts:
+        if part == "script":
+            print("script runs. table there?", "table" in tree)
+        else:
+            tree.append(part)
+
+load(["h1", "table", "script"])
+load(["h1", "script", "table"])
+> In the second page the table does come. Why doesn't that help the script?
+```
+
+(There's another way: `<script src="grid.js" defer>` in the `<head>`. `defer` says "load it now, and run it when the tree is finished". Both are common.)
+
 ```check
 contains index.html "<script src=\"grid.js\"></script>" -- Add the <script> line just before </body>.
 ```
@@ -250,6 +312,25 @@ Fix the typo and refresh: the red message is gone.
 ```check
 page index.html "true" true console="The grid will have 2600 cells." errors=none label="the script runs without errors" -- Fix the typo (colums → columns) and refresh.
 ```
+
+## Break it: a sum that isn't one {#break-it}
+
+**Break it.** Open the browser's Console on your page and add two numbers that come from the page, the first two row numbers. Paste this:
+
+```javascript
+const heads = document.querySelectorAll("tbody th");
+heads[0].textContent + heads[1].textContent;
+```
+
+```predict
+question: The two cells say 1 and 2. What does the Console show?
+choice: 3
+choice: '12'
+answer: '12'
+explain: textContent is always text. What a cell shows and what it holds aren't the same thing. You see a 1, and the program has the character "1".
+```
+
+Now put `Number(...)` around each of the two, and it's 3. In sprint 6 your sheet will have a place that decides, once and for every cell, whether what was typed is a number or a text. This is the reason it needs one.
 
 ## Commit
 
