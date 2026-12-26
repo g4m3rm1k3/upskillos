@@ -55,6 +55,13 @@ fun main() {
 
 **SE lens:** The idiomatic Kotlin default is `List`, reaching for `MutableList` only where mutation is genuinely needed and intentional — mirroring `java-architecture`'s repeated lesson that the safest state is state that cannot silently change out from under you. A function parameter typed `List<String>` is a promise, enforced by the compiler, that the function will not modify what you pass it — a promise Java can only make in a comment.
 
+```check
+A function returns `List<String>`, built internally with `mutableListOf`. Can the caller add to it?
+- [ ] No: the list is immutable :: `List` is a read-only **view**, not an immutable object. The list underneath is still a `MutableList`.
+- [x] Not through the `List` type, which has no `add`. But the caller holds the same list the function does, so if the function changes it later, the caller sees the change :: Return a copy (`toList()`) when the caller should get a snapshot. The playlist challenge below turns on this.
+- [ ] Yes, `List` has `add` :: Only `MutableList` has `add`.
+```
+
 ## Set — No Duplicates, Fast Membership Checks
 
 ```kotlin
@@ -127,6 +134,13 @@ Bob scored 85
 
 **Walkthrough:** Iterating a `List` with `for (name in list)` binds each element in turn, same as any range from Level 1. Iterating a `Map` with `for ((name, score) in scores)` uses Level 5's destructuring syntax directly against each key-value entry — `Map.Entry` is itself effectively a two-property data holder (`component1()` for the key, `component2()` for the value), so the same `(a, b)` unpacking syntax that worked on `Point` in Level 5 works here too, without Kotlin treating `Map` iteration as a special case requiring its own syntax.
 
+```check
+What order does `mutableMapOf()` keep its keys in?
+- [x] Insertion order: it's a `LinkedHashMap` underneath, so keys come back in the order they were first added :: Kotlin chose a predictable order on purpose. A Java `HashMap` would give an order that looks random.
+- [ ] Alphabetical :: That needs `sortedMapOf` or `toSortedMap()`.
+- [ ] No guaranteed order :: Kotlin's default map does guarantee insertion order.
+```
+
 ## Recognition
 
 ```text
@@ -142,24 +156,166 @@ split at the collection level, not just the variable level.
 
 ## Challenge: word_frequency
 
-Write `fun wordFrequency(words: List<String>): Map<String, Int>` that returns a map from each distinct word to how many times it appears in `words`. Build the result using a `mutableMapOf<String, Int>()` internally, then return it (its declared return type `Map<String, Int>` still hides the mutability from the caller, since `MutableMap` is a subtype of `Map`).
+Write `fun wordFrequency(words: List<String>): Map<String, Int>` that returns a map from each distinct word to how many times it appears. Build it in a `mutableMapOf<String, Int>()` and return that: the declared `Map` type hides the mutability from the caller.
+
+Real text is messy, so count words without regard to case or surrounding spaces (`"Cat"`, `" cat "` and `"cat"` are the same word, stored as `"cat"`), and skip blank entries. Keys stay in the order each word first appeared.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Loop with `for (raw in words)`. Make the key with `val w = raw.trim().lowercase()`, and `if (w.isEmpty()) continue`.
+---
+`counts[w] = (counts[w] ?: 0) + 1`. A missing key reads as `null`, so the elvis supplies the starting 0.
+---
+`mutableMapOf` keeps insertion order, so first appearances come first without any extra work.
+```
 
 ```challenge
 fun wordFrequency(words: List<String>): Map<String, Int> {
-    return mutableMapOf()
+    TODO("count into a mutableMapOf")
 }
 ```
 
 ```test
-val result = wordFrequency(listOf("cat", "dog", "cat", "bird", "dog", "cat"))
-assert result["cat"] == 3
-assert result["dog"] == 2
-assert result["bird"] == 1
-assert result.size == 3
+val result = wordFrequency(listOf("cat", "dog", "Cat", "bird", " dog ", "CAT"))
+assert result["cat"] == 3 && result["dog"] == 2 && result["bird"] == 1 && result.size == 3
+assert result.keys.toList() == listOf("cat", "dog", "bird")
+assert wordFrequency(listOf()).isEmpty() && wordFrequency(listOf("", "  ")).isEmpty()
+assert wordFrequency(listOf("only"))["only"] == 1 && wordFrequency(listOf("only"))["missing"] == null
+assert wordFrequency(listOf("b", "a", "b", "", "a", "a")) == mapOf("b" to 2, "a" to 3)
+```
 
-val empty = wordFrequency(listOf())
-assert empty.isEmpty()
+```solution
+fun wordFrequency(words: List<String>): Map<String, Int> {
+    val counts = mutableMapOf<String, Int>()
+    for (raw in words) {
+        val w = raw.trim().lowercase()
+        if (w.isEmpty()) continue
+        counts[w] = (counts[w] ?: 0) + 1
+    }
+    return counts
+}
+```
 
-val single = wordFrequency(listOf("only"))
-assert single["only"] == 1
+## Challenge: tag_sets
+
+Sets answer "is it in there?" and "what do these share?" directly. Write two functions on lists of tags. Tags compare without regard to case and are stored in lower case:
+
+- `fun mergeTags(a: List<String>, b: List<String>): Set<String>`: every tag from either list, once, in first-appearance order (`a` first, then `b`);
+- `fun commonTags(a: List<String>, b: List<String>): Set<String>`: only the tags that appear in both, in the order they appear in `a`.
+
+`mutableSetOf()` keeps insertion order the way `mutableMapOf()` does, and `add` on a value that's already there does nothing.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`val out = mutableSetOf<String>(); for (t in a) out.add(t.lowercase()); for (t in b) out.add(t.lowercase())`.
+---
+For `commonTags`, first make a set of `b`'s lowered tags for quick membership checks: `val inB = mutableSetOf<String>()`, filled in a loop.
+---
+Then walk `a`: `if (t.lowercase() in inB) out.add(t.lowercase())`. `in` on a set is a fast lookup.
+```
+
+```challenge
+fun mergeTags(a: List<String>, b: List<String>): Set<String> {
+    TODO()
+}
+
+fun commonTags(a: List<String>, b: List<String>): Set<String> {
+    TODO()
+}
+```
+
+```test
+assert mergeTags(listOf("kotlin", "JVM"), listOf("jvm", "Android")).toList() == listOf("kotlin", "jvm", "android")
+assert mergeTags(listOf("a", "A", "a"), listOf()).toList() == listOf("a") && mergeTags(listOf(), listOf()).isEmpty()
+assert commonTags(listOf("Kotlin", "jvm", "web"), listOf("WEB", "kotlin")).toList() == listOf("kotlin", "web")
+assert commonTags(listOf("x", "X"), listOf("x")).toList() == listOf("x") && commonTags(listOf("a"), listOf("b")).isEmpty()
+assert "android" in mergeTags(listOf("Android"), listOf()) && "Android" !in mergeTags(listOf("Android"), listOf())
+```
+
+```solution
+fun mergeTags(a: List<String>, b: List<String>): Set<String> {
+    val out = mutableSetOf<String>()
+    for (t in a) out.add(t.lowercase())
+    for (t in b) out.add(t.lowercase())
+    return out
+}
+
+fun commonTags(a: List<String>, b: List<String>): Set<String> {
+    val inB = mutableSetOf<String>()
+    for (t in b) inB.add(t.lowercase())
+    val out = mutableSetOf<String>()
+    for (t in a) if (t.lowercase() in inB) out.add(t.lowercase())
+    return out
+}
+```
+
+## Challenge: playlist
+
+Write `class Playlist` that owns its songs and never lets anyone change them behind its back:
+
+- `fun add(song: String): Boolean` adds a song and returns `true`, or returns `false` and changes nothing if that song is already there;
+- `fun remove(song: String): Boolean` returns whether it removed anything;
+- `val songs: List<String>`, a computed property that returns a **snapshot**: a list taken at that moment, which later adds and removes don't change;
+- `val size: Int`.
+
+Keep the real list in a `private val`. Handing out the private `MutableList` itself, even typed as `List`, would let callers watch it change, or cast it back and change it themselves.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`private val items = mutableListOf<String>()`.
+---
+`fun add(song: String): Boolean { if (song in items) return false; items.add(song); return true }`. `MutableList.remove(element)` already returns whether it removed anything.
+---
+`val songs: List<String> get() = items.toList()`. `toList()` copies, so each read gives a fresh snapshot.
+```
+
+```challenge
+class Playlist {
+    // TODO: a private list that holds the songs
+
+    fun add(song: String): Boolean = TODO()
+
+    fun remove(song: String): Boolean = TODO()
+
+    val songs: List<String>
+        get() = TODO("a snapshot")
+
+    val size: Int
+        get() = TODO()
+}
+```
+
+```test
+val p = Playlist()
+assert p.add("Intro") && p.add("Song A") && !p.add("Intro") && p.size == 2
+val before = p.songs
+p.add("Song B"); p.remove("Intro")
+assert before == listOf("Intro", "Song A") && p.songs == listOf("Song A", "Song B")
+assert !p.remove("Missing") && p.remove("Song A") && p.size == 1
+val view = p.songs
+assert (view as? MutableList<String>)?.let { runCatching { it.add("hack") } } != null && p.songs == listOf("Song B")
+assert Playlist().songs.isEmpty() && Playlist().size == 0
+```
+
+```solution
+class Playlist {
+    private val items = mutableListOf<String>()
+
+    fun add(song: String): Boolean {
+        if (song in items) return false
+        items.add(song)
+        return true
+    }
+
+    fun remove(song: String): Boolean = items.remove(song)
+
+    val songs: List<String>
+        get() = items.toList()
+
+    val size: Int
+        get() = items.size
+}
 ```

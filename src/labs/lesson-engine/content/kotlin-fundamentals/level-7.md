@@ -55,6 +55,13 @@ fun main() {
 
 **SE lens:** A function that takes another function as a parameter, or returns one, is called a **higher-order function**. This is precisely the mechanism behind `java-architecture`'s Strategy pattern (Level 4 of that series) — `PaymentProcessor.process(strategy, amount)` took an interface implementation to select behavior at the call site. `applyTwice(x, operation)` accomplishes the identical goal — swap in different behavior without editing the function that uses it — with a plain function value instead of a whole interface and a family of implementing classes.
 
+```check
+What is the type of `{ s: String -> s.length }`?
+- [x] `(String) -> Int`: a function from a `String` to an `Int` :: Function types read like signatures with the name taken off: parameter types in brackets, then `->`, then the result.
+- [ ] `String` :: The lambda takes a `String`; it isn't one.
+- [ ] `Int` :: It returns an `Int` when called; the lambda itself is a function value.
+```
+
 ## Trailing Lambda Syntax
 
 ```kotlin
@@ -103,6 +110,13 @@ fun main() {
 
 **Walkthrough:** `makeMultiplier(factor: Int): (Int) -> Int` returns a function type, not a plain value — calling `makeMultiplier(3)` produces a new function that remembers `factor = 3` and multiplies whatever it's later called with by that number. `triple(7)` calls the function `makeMultiplier(3)` returned, computing `7 * 3 = 21`; `double`, built from `makeMultiplier(2)`, computes `7 * 2 = 14` from the same call shape. The returned lambda `{ n -> n * factor }` **captures** `factor` from the outer function's scope — this is a **closure**, the same concept `java-fundamentals` and `javascript-fundamentals` both cover: a function that remembers the variables that were in scope where it was created, even after that outer function has already returned.
 
+```check
+`fun makeCounter(): () -> Int { var n = 0; return { ++n } }`. You call `makeCounter()` twice to get counters `a` and `b`, then call `a()`, `a()`, `b()`. What does `b()` return?
+- [ ] 3 :: The two counters don't share anything.
+- [x] 1: each call of `makeCounter` creates a new `n`, and each returned lambda keeps hold of its own one :: A lambda that captures a local variable is a **closure**: the variable lives on as long as the lambda does.
+- [ ] 0 :: `++n` increments before returning.
+```
+
 ## Recognition
 
 ```text
@@ -118,26 +132,164 @@ function types replace, from Level 14 of java-fundamentals.
 
 ## Challenge: function_composer
 
-Write `fun compose(f: (Int) -> Int, g: (Int) -> Int): (Int) -> Int` that returns a new function computing `f(g(x))` for whatever `x` the returned function is eventually called with — this is function composition: apply `g` first, then `f` to its result.
+Write `fun compose(f: (Int) -> Int, g: (Int) -> Int): (Int) -> Int`. It returns a new function computing `f(g(x))` for whatever `x` that function is later called with: apply `g` first, then `f`.
+
+Then write `fun repeat(f: (Int) -> Int, times: Int): (Int) -> Int`, which returns a function that applies `f` `times` times in a row. Repeating 0 times gives a function that returns its input unchanged. A negative `times` throws `IllegalArgumentException` straight away, when `repeat` is called, not later when the result is used.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`return { x -> f(g(x)) }`. The lambda captures `f` and `g` and runs them only when it is called.
+---
+`repeat`: check first with `require(times >= 0)`, outside the lambda, so a bad count fails at once.
+---
+Then `return { x -> var r = x; for (i in 1..times) r = f(r); r }`. A lambda's last expression is its result, and `1..0` is empty.
+```
 
 ```challenge
 fun compose(f: (Int) -> Int, g: (Int) -> Int): (Int) -> Int {
-    return { x -> x }
+    TODO()
+}
+
+fun repeat(f: (Int) -> Int, times: Int): (Int) -> Int {
+    TODO()
 }
 ```
 
 ```test
+fun throws(kind: Class<out Throwable>, action: () -> Unit): Boolean = try { action(); false } catch (e: Throwable) { kind.isInstance(e) }
 val double: (Int) -> Int = { it * 2 }
 val addOne: (Int) -> Int = { it + 1 }
+assert compose(addOne, double)(5) == 11 && compose(double, addOne)(5) == 12
+assert compose({ it * it }, double)(3) == 36 && compose(double, { it * it })(4) == 32
+assert repeat(double, 3)(1) == 8 && repeat(addOne, 10)(0) == 10 && repeat(double, 0)(7) == 7
+assert compose(repeat(addOne, 2), repeat(double, 2))(1) == 6
+assert throws(IllegalArgumentException::class.java) { repeat(double, -1) }
+```
 
-val doubleThenAddOne = compose(addOne, double)
-assert doubleThenAddOne(5) == 11
+```solution
+fun compose(f: (Int) -> Int, g: (Int) -> Int): (Int) -> Int {
+    return { x -> f(g(x)) }
+}
 
-val addOneThenDouble = compose(double, addOne)
-assert addOneThenDouble(5) == 12
+fun repeat(f: (Int) -> Int, times: Int): (Int) -> Int {
+    require(times >= 0) { "times can't be negative" }
+    return { x ->
+        var r = x
+        for (i in 1..times) r = f(r)
+        r
+    }
+}
+```
 
-val square: (Int) -> Int = { it * it }
-val squareThenDouble = compose(double, square)
-assert squareThenDouble(3) == 18
-assert squareThenDouble(4) == 32
+## Challenge: count_where
+
+Write two higher-order functions, functions that take a function as an argument, with plain loops inside (Level 8 brings the ready-made versions):
+
+- `fun countWhere(xs: List<Int>, predicate: (Int) -> Boolean): Int` returns how many elements the predicate accepts;
+- `fun firstOr(xs: List<Int>, default: Int, predicate: (Int) -> Boolean): Int` returns the first accepted element, or `default` if none is.
+
+Because the function comes last, callers can use trailing lambda syntax: `countWhere(nums) { it > 3 }`. `firstOr` must stop at the first match; the tests count how many times the predicate is called.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`var n = 0; for (x in xs) if (predicate(x)) n++; return n`.
+---
+`for (x in xs) if (predicate(x)) return x` returns as soon as one matches, so the rest are never examined.
+---
+After the loop, `return default`.
+```
+
+```challenge
+fun countWhere(xs: List<Int>, predicate: (Int) -> Boolean): Int {
+    TODO()
+}
+
+fun firstOr(xs: List<Int>, default: Int, predicate: (Int) -> Boolean): Int {
+    TODO()
+}
+```
+
+```test
+val nums = listOf(4, 1, 7, 10, 3)
+assert countWhere(nums) { it > 3 } == 3 && countWhere(nums) { it % 2 == 0 } == 2 && countWhere(listOf()) { true } == 0
+assert firstOr(nums, -1) { it > 5 } == 7 && firstOr(nums, -1) { it > 50 } == -1 && firstOr(listOf(), 0) { true } == 0
+var calls = 0
+assert firstOr(nums, -1) { calls++; it == 1 } == 1 && calls == 2
+val isOdd: (Int) -> Boolean = { it % 2 != 0 }
+assert countWhere(nums, isOdd) == 3 && firstOr(nums, 0, isOdd) == 1
+```
+
+```solution
+fun countWhere(xs: List<Int>, predicate: (Int) -> Boolean): Int {
+    var n = 0
+    for (x in xs) if (predicate(x)) n++
+    return n
+}
+
+fun firstOr(xs: List<Int>, default: Int, predicate: (Int) -> Boolean): Int {
+    for (x in xs) if (predicate(x)) return x
+    return default
+}
+```
+
+## Challenge: make_counter
+
+A function can return a function that remembers things. Write:
+
+- `fun makeCounter(start: Int = 0, step: Int = 1): () -> Int`: each call of the returned function gives the next value, so the first call returns `start`, then `start + step`, and so on. Counters made by separate calls are independent.
+- `fun makeLimiter(maxCalls: Int, action: () -> String): () -> String`: the returned function runs `action` and returns its result for the first `maxCalls` calls. After that it returns `"limit reached"` without running `action` at all.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`var next = start; return { val v = next; next += step; v }`. `next` lives on inside the lambda after `makeCounter` returns: it's a closure.
+---
+`makeLimiter`: `var used = 0; return { if (used < maxCalls) { used++; action() } else "limit reached" }`.
+---
+Each call of `makeCounter` runs its body again and creates a fresh `next`. That's why two counters don't interfere.
+```
+
+```challenge
+fun makeCounter(start: Int = 0, step: Int = 1): () -> Int {
+    TODO()
+}
+
+fun makeLimiter(maxCalls: Int, action: () -> String): () -> String {
+    TODO()
+}
+```
+
+```test
+val a = makeCounter(); val b = makeCounter(10, 5)
+assert a() == 0 && a() == 1 && a() == 2
+assert b() == 10 && b() == 15 && a() == 3
+val down = makeCounter(step = -2)
+assert down() == 0 && down() == -2
+var runs = 0
+val limited = makeLimiter(2) { runs++; "ran $runs" }
+assert limited() == "ran 1" && limited() == "ran 2" && limited() == "limit reached" && limited() == "limit reached" && runs == 2
+assert makeLimiter(0) { "never" }() == "limit reached"
+```
+
+```solution
+fun makeCounter(start: Int = 0, step: Int = 1): () -> Int {
+    var next = start
+    return {
+        val v = next
+        next += step
+        v
+    }
+}
+
+fun makeLimiter(maxCalls: Int, action: () -> String): () -> String {
+    var used = 0
+    return {
+        if (used < maxCalls) {
+            used++
+            action()
+        } else "limit reached"
+    }
+}
 ```

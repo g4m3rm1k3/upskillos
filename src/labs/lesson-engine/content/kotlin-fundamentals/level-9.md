@@ -59,6 +59,13 @@ Wednesday
 
 **CS lens:** Exhaustiveness checking is the compiler proving, before the program ever runs, that every input to this branch has a defined output. Level 13 (Sealed Classes) returns to this exact guarantee at its strongest: a `when` over a `sealed class` hierarchy can be checked exhaustively *without needing an `else` branch at all*, because the compiler knows the complete, closed list of possible subtypes.
 
+```check
+`when (x) { 1 -> "one"; 1 -> "uno"; else -> "other" }`. What does it give for `x = 1`?
+- [x] `"one"`: branches are tried top to bottom and the first match wins, with no fall-through :: The second `1` branch can never run. Kotlin warns about it, and it's always a bug.
+- [ ] `"uno"` :: The first matching branch wins, not the last.
+- [ ] Both :: `when` never runs more than one branch.
+```
+
 ## Matching Multiple Values, Ranges, and Conditions
 
 ```kotlin
@@ -101,6 +108,13 @@ small
 
 **SE lens:** The range-based grade calculator here does exactly what Level 1's `if`/`else if` challenge did, in a form that reads closer to a specification table than a chain of comparisons — each branch states its own condition and result on one line, rather than nesting deeper with every additional case.
 
+```check
+In a subject-less `when`, the branches are `score >= 50 -> "pass"` then `score >= 90 -> "distinction"`. What's wrong?
+- [ ] Nothing :: Try a score of 95.
+- [x] A 95 matches `score >= 50` first, so `"distinction"` can never come back; the most specific conditions have to come first :: The order of the branches is part of what the code means, just as it is in an `if`/`else if` chain.
+- [ ] Subject-less `when` can't use `>=` :: Any `Boolean` condition is allowed.
+```
+
 ## Recognition
 
 ```text
@@ -115,19 +129,145 @@ Kotlin, adopting the same no-fall-through, produces-a-value shape).
 
 ## Challenge: shipping_cost
 
-Write `fun shippingCost(weightKg: Double, isExpress: Boolean): Double` using a subject-less `when` expression (`when { condition -> result; ... }`, not `if`/`else if`) with these tiers: `weightKg <= 1.0` costs `5.0`, `weightKg <= 5.0` costs `10.0`, anything heavier costs `20.0`. If `isExpress` is `true`, double whatever the base cost is before returning it.
+Write `fun shippingCost(weightKg: Double, isExpress: Boolean): Double` using a subject-less `when` expression (`when { condition -> result; ... }`, not `if`/`else if`), with these tiers:
+
+- up to and including `1.0` kg costs `5.0`;
+- up to and including `5.0` kg costs `10.0`;
+- anything heavier costs `20.0`, plus `1.5` for every whole kilogram over 20 kg (`23.9` kg is 3 whole kilograms over, so `24.5`).
+
+Express doubles the cost. A weight of 0 or less throws `IllegalArgumentException`; make that the first branch of the `when`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A branch can throw: `weightKg <= 0 -> throw IllegalArgumentException("weight must be positive")`. `throw` is an expression, so it fits any branch.
+---
+`weightKg > 20 -> 20.0 + 1.5 * (weightKg - 20).toInt()`. `toInt()` drops the fraction, giving the whole kilograms.
+---
+`val base = when { ... }`, then `return if (isExpress) base * 2 else base`.
+```
 
 ```challenge
 fun shippingCost(weightKg: Double, isExpress: Boolean): Double {
-    return 0.0
+    TODO("a subject-less when")
 }
 ```
 
 ```test
-assert shippingCost(0.5, false) == 5.0
-assert shippingCost(3.0, false) == 10.0
-assert shippingCost(7.0, false) == 20.0
-assert shippingCost(0.5, true) == 10.0
-assert shippingCost(7.0, true) == 40.0
-assert shippingCost(1.0, false) == 5.0
+fun throws(kind: Class<out Throwable>, action: () -> Unit): Boolean = try { action(); false } catch (e: Throwable) { kind.isInstance(e) }
+assert shippingCost(0.5, false) == 5.0 && shippingCost(1.0, false) == 5.0 && shippingCost(1.01, false) == 10.0
+assert shippingCost(5.0, false) == 10.0 && shippingCost(7.0, false) == 20.0 && shippingCost(20.0, false) == 20.0
+assert shippingCost(23.9, false) == 24.5 && shippingCost(21.0, true) == 43.0
+assert shippingCost(0.5, true) == 10.0 && shippingCost(7.0, true) == 40.0
+assert throws(IllegalArgumentException::class.java) { shippingCost(0.0, false) } && throws(IllegalArgumentException::class.java) { shippingCost(-2.0, true) }
+```
+
+```solution
+fun shippingCost(weightKg: Double, isExpress: Boolean): Double {
+    val base = when {
+        weightKg <= 0 -> throw IllegalArgumentException("weight must be positive")
+        weightKg <= 1.0 -> 5.0
+        weightKg <= 5.0 -> 10.0
+        weightKg <= 20.0 -> 20.0
+        else -> 20.0 + 1.5 * (weightKg - 20).toInt()
+    }
+    return if (isExpress) base * 2 else base
+}
+```
+
+## Challenge: describe_status
+
+Write `fun describeStatus(code: Int): String` with one `when (code)` that uses single values, comma lists and ranges:
+
+- `200`, `201`, `204` → `"success"`; any other `2xx` → `"ok"`
+- `301`, `302` → `"moved"`; any other `3xx` → `"redirect"`
+- `401`, `403` → `"not allowed"`; `404` → `"not found"`; any other `4xx` → `"client error"`
+- `5xx` → `"server error"`; anything else → `"unknown"`
+
+The specific codes have to come before the range that contains them.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A comma list: `200, 201, 204 -> "success"`. A range: `in 200..299 -> "ok"`.
+---
+Put each group of specific codes immediately above its range, because the first match wins.
+---
+End with `else -> "unknown"`. A `when` used as an expression has to cover every possible `Int`.
+```
+
+```challenge
+fun describeStatus(code: Int): String {
+    TODO("one when (code)")
+}
+```
+
+```test
+assert describeStatus(200) == "success" && describeStatus(204) == "success" && describeStatus(202) == "ok" && describeStatus(299) == "ok"
+assert describeStatus(301) == "moved" && describeStatus(304) == "redirect"
+assert describeStatus(401) == "not allowed" && describeStatus(403) == "not allowed" && describeStatus(404) == "not found" && describeStatus(418) == "client error"
+assert describeStatus(500) == "server error" && describeStatus(599) == "server error"
+assert describeStatus(600) == "unknown" && describeStatus(199) == "unknown" && describeStatus(-1) == "unknown"
+```
+
+```solution
+fun describeStatus(code: Int): String = when (code) {
+    200, 201, 204 -> "success"
+    in 200..299 -> "ok"
+    301, 302 -> "moved"
+    in 300..399 -> "redirect"
+    401, 403 -> "not allowed"
+    404 -> "not found"
+    in 400..499 -> "client error"
+    in 500..599 -> "server error"
+    else -> "unknown"
+}
+```
+
+## Challenge: describe_value
+
+A `when` branch can also check a value's **type** with `is`, and inside that branch Kotlin treats the value as that type (a **smart cast**), so no conversion is needed.
+
+Write `fun describe(x: Any?): String`:
+
+- `null` → `"nothing"`
+- an `Int` → `"even number 4"` or `"odd number 7"`
+- a `String` → `"empty text"` if it's empty, otherwise `"text of 5 characters"`
+- a `List<*>` → `"list of 3 items"` (`List<*>` means a list of anything)
+- a `Boolean` → `"yes"` or `"no"`
+- anything else → `"something else"`
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`when (x) { null -> "nothing"; is Int -> ... }`. Inside the `is Int` branch, `x % 2` compiles because `x` is now known to be an `Int`.
+---
+A branch can hold an `if` expression: `is String -> if (x.isEmpty()) "empty text" else "text of ${x.length} characters"`.
+---
+`is List<*> -> "list of ${x.size} items"`, and finally `else -> "something else"`.
+```
+
+```challenge
+fun describe(x: Any?): String {
+    TODO("when with is")
+}
+```
+
+```test
+assert describe(null) == "nothing" && describe(4) == "even number 4" && describe(7) == "odd number 7" && describe(-3) == "odd number -3"
+assert describe("") == "empty text" && describe("hello") == "text of 5 characters"
+assert describe(listOf(1, "a", null)) == "list of 3 items" && describe(listOf<Int>()) == "list of 0 items"
+assert describe(true) == "yes" && describe(false) == "no"
+assert describe(2.5) == "something else" && describe('c') == "something else" && describe(0) == "even number 0"
+```
+
+```solution
+fun describe(x: Any?): String = when (x) {
+    null -> "nothing"
+    is Int -> if (x % 2 == 0) "even number $x" else "odd number $x"
+    is String -> if (x.isEmpty()) "empty text" else "text of ${x.length} characters"
+    is List<*> -> "list of ${x.size} items"
+    is Boolean -> if (x) "yes" else "no"
+    else -> "something else"
+}
 ```
