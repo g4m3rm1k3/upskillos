@@ -2,7 +2,7 @@
 
 A heartbeat, the hum of mains power, a vowel sung at one pitch, the vibration of a spinning shaft and the brightness of a dimmed LED all repeat themselves. A signal x(t) is **periodic** with period T if x(t + T) = x(t) for every t; the smallest such T is the **fundamental period**, and its reciprocal f₀ = 1/T is the **fundamental frequency**. Periodic signals are where signal processing begins: Fourier series, the subject of the next lesson, will write every reasonable periodic signal as a sum of sinusoids whose frequencies are whole multiples of f₀.
 
-Earlier lessons studied single sinusoids, their amplitude, phase and RMS value, and built a square wave from sines. This lesson is about periodicity itself. It asks when a sum of periodic signals is periodic at all; computes averages, RMS values and crest factors for the standard waveforms and for pulse-width modulation; measures the period of a noisy signal whose fundamental is missing entirely; builds periodic signals by repeating a single pulse; and explains why a wheel filmed at 24 frames per second can appear to stand still or turn backwards.
+Earlier lessons studied single sinusoids, their amplitude, phase and RMS value, and built a square wave from sines. This lesson is about periodicity itself. It asks when a sum of periodic signals is periodic at all; computes averages, RMS values and crest factors for the standard waveforms and for pulse-width modulation; measures the period of a noisy signal whose fundamental is missing entirely; builds periodic signals by repeating a single pulse; and compares two periodic signals the way an oscilloscope does, reading their frequency ratio and phase difference from Lissajous figures and computing the power they deliver.
 
 Prerequisites: [waves: amplitude, frequency and phase](#/notebook-lab?lesson=math-waves-amplitude-frequency-phase), [trigonometric identities](#/notebook-lab?lesson=math-trig-identities) and [building signals from sines](#/notebook-lab?lesson=math-building-signals-from-sines). Run the demos in order: the first one imports the libraries the rest use.
 
@@ -271,65 +271,61 @@ ax.set_xlabel("t"); ax.set_title("a Gaussian pulse periodised with T = 1"); ax.l
 
 The mean over a period equals σ√(2π)/T to six decimals in all three cases, overlap or not: periodisation moves area around but never creates or destroys it. The shape tells the overlap story. With σ = 0.05 the copies are separate, the signal falls to essentially zero between pulses (the minimum is around 10⁻²²) and the peak is the pulse's own height, 1. With σ = 0.2 the tails begin to touch. With σ = 0.5 the copies overlap so much that the signal barely varies, with maximum and minimum within a few per cent of each other and both close to the mean of 1.25. A wide pulse makes a nearly constant periodic signal, and a narrow one makes a spiky one. The Fourier series lesson will turn this into a precise statement about how many harmonics each signal needs.
 
-## 5. Sampling a periodic signal: the stroboscope
+## 5. Comparing two periodic signals: Lissajous figures and power
 
-A film camera, a digital oscilloscope and a stroboscope all look at a periodic motion only at discrete instants. Suppose a wheel turns at f revolutions per second and is photographed at fs frames per second. Between frames it turns f/fs revolutions, but a picture cannot tell whole revolutions apart, so only the fractional part is visible, and the eye takes the smallest consistent motion, between −½ and ½ revolution per frame. The **apparent frequency** is therefore f minus the nearest whole multiple of fs. A wheel at 24.5 rev/s filmed at 24 fps seems to turn slowly forwards at 0.5 rev/s; at 23.5 rev/s it seems to turn slowly backwards; at exactly 24 or 48 it seems frozen.
+An oscilloscope in XY mode plots one signal horizontally against another vertically. If both are sinusoids, the trace is a **Lissajous figure**, and its shape shows how the two signals are related. For equal frequencies the trace is an ellipse whose shape encodes the **phase difference** φ: a line for φ = 0, a circle for φ = 90° with equal amplitudes, and in general an ellipse that crosses the vertical axis at height ±B sin φ, where B is the vertical amplitude. For frequencies in a whole-number ratio p : q the curve closes after one common period and touches the right edge of its box q times and the top edge p times, so the ratio can be read off the figure. For an irrational ratio the curve never closes, and over time it fills the whole box, the picture of the quasi-periodic signals of section 1.
 
-A wheel with s identical spokes looks the same after 1/s of a turn, so its visible pattern has frequency sf, and the same folding applies to sf. Mechanics use this deliberately: a **timing light** or stroboscope flashing at the rotation rate freezes a spinning part so its position can be read. The same folding of frequencies, called **aliasing**, is the central danger in digital sampling, and a later lesson shows how to avoid it.
+Phase differences matter most in power. A voltage v = V sin ωt driving a current i = I sin(ωt − φ) delivers the instantaneous power v·i, and its average over a period is ½VI cos φ, the **real power**. The product of the RMS values, VI/2, is the **apparent power**, and their ratio cos φ is the **power factor**. A motor with a power factor of 0.8 draws 25% more current than the real power needs, and the supply has to carry it.
 
 ::: math
-\[ f_{\text{apparent}} = f - f_s\,\operatorname{round}\!\left(\frac{f}{f_s}\right), \qquad |f_{\text{apparent}}| \le \frac{f_s}{2}, \qquad s \text{ spokes: apply to } s f \]
-In code: for a marker on a wheel filmed at 24 fps, compute the angle in each frame, measure the apparent rotation from the wrapped angle change between frames, and compare with the formula for several speeds; then repeat for a wheel with 8 spokes, whose pattern repeats every eighth of a turn.
+\[ x = A\sin\omega t,\; y = B\sin(\omega t + \varphi): \;\; y\big|_{x=0} = \pm B\sin\varphi, \qquad \overline{v\,i} = \tfrac12 VI\cos\varphi, \qquad \text{PF} = \frac{\overline{v\,i}}{v_{\text{rms}}\,i_{\text{rms}}} = \cos\varphi \]
+In code: draw Lissajous figures for frequency ratios 1 : 1 (with a phase difference), 1 : 2, 3 : 2 and 1 : √2; measure the phase difference of the 1 : 1 pair from where the curve crosses x = 0, and measure how much of the box each figure covers over a long time; then compute the real power, apparent power and power factor of a 230 V supply driving a 10 A current lagging by 37°.
 :::
 
-Predict before running: a car wheel with 8 spokes turns at 9 rev/s, filmed at 24 fps. Which way does it appear to turn, and how fast?
+Predict before running: over a long time, what fraction of its box will the 1 : √2 figure cover, compared with the closed 3 : 2 figure?
 
 ```python type
-fps = 24
-frames = np.arange(48)
+ts = np.linspace(0, 200, 400_001)
+figs = {"1:1, phase 40 deg": (1, 1, math.radians(40)), "1:2": (1, 2, 0.3), "3:2": (3, 2, 0.3), "1:sqrt 2": (1, math.sqrt(2), 0.3)}
+fig, axes = plt.subplots(1, 4, figsize=(12, 3))
+for ax, (name, (fx, fy, phase)) in zip(axes, figs.items()):
+    xs_ = np.sin(2 * np.pi * fx * ts)
+    ys_ = np.sin(2 * np.pi * fy * ts + phase)
+    hist, _, _ = np.histogram2d(xs_, ys_, bins=60, range=[[-1, 1], [-1, 1]])
+    print(f"{name:18s}: covers {np.mean(hist > 0) * 100:5.1f}% of the 60 x 60 grid of cells")
+    show = ts < (2 if fy == math.sqrt(2) else 1)
+    ax.plot(xs_[show], ys_[show], lw=0.8); ax.set_title(name); ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([])
+plt.tight_layout(); plt.show()
 
-def apparent_from_frames(f, spokes=1):
-    pattern_angle = 2 * np.pi * spokes * f * frames / fps
-    step = np.angle(np.exp(1j * np.diff(pattern_angle)))
-    return step.mean() / (2 * np.pi) * fps / spokes
+phase_true = math.radians(40)
+tt1 = np.linspace(0.25, 1.25, 100_001)
+xa, ya = np.sin(2 * np.pi * tt1), np.sin(2 * np.pi * tt1 + phase_true)
+crossings = np.where((xa[:-1] < 0) & (xa[1:] >= 0))[0]
+phase_est = math.degrees(math.asin(abs(ya[crossings[0]]) / ya.max()))
+print(f"\nphase difference read from the ellipse: {phase_est:.2f} degrees (true 40)")
 
-rows = []
-for f in (1.0, 11.0, 13.0, 23.5, 24.0, 24.5, 30.0, 48.0):
-    formula = f - fps * round(f / fps)
-    rows.append({"true rev/s": f, "apparent rev/s (frames)": round(apparent_from_frames(f), 3),
-                 "formula": round(formula, 3), "looks like": "frozen" if abs(formula) < 1e-9 else ("forwards" if formula > 0 else "backwards")})
-print("marker on a wheel, 24 frames per second")
-print(pd.DataFrame(rows).to_string(index=False))
-
-print("\nwheel with 8 identical spokes:")
-for f in (1.0, 2.5, 3.0, 9.0, 12.0):
-    sf = 8 * f
-    pattern = sf - fps * round(sf / fps)
-    print(f"  {f:4.1f} rev/s: spoke pattern at {sf:5.1f} Hz appears at {pattern:5.1f} Hz, "
-          f"so the wheel seems to turn at {apparent_from_frames(f, 8):6.3f} rev/s")
+V, I, lag = 230 * math.sqrt(2), 10 * math.sqrt(2), math.radians(37)
+tp = (np.arange(10_000) + 0.5) / 10_000 / 50
+v = V * np.sin(2 * np.pi * 50 * tp)
+i = I * np.sin(2 * np.pi * 50 * tp - lag)
+P = np.mean(v * i)
+S = math.sqrt(np.mean(v**2)) * math.sqrt(np.mean(i**2))
+print(f"230 V rms, 10 A rms lagging 37 degrees: real power {P:.0f} W, apparent power {S:.0f} VA, power factor {P / S:.3f} (cos 37 = {math.cos(lag):.3f})")
+print(f"current needed for the same real power at power factor 1: {P / 230:.2f} A")
 ```
 
 ```output
-marker on a wheel, 24 frames per second
- true rev/s  apparent rev/s (frames)  formula looks like
-        1.0                      1.0      1.0   forwards
-       11.0                     11.0     11.0   forwards
-       13.0                    -11.0    -11.0  backwards
-       23.5                     -0.5     -0.5  backwards
-       24.0                     -0.0      0.0     frozen
-       24.5                      0.5      0.5   forwards
-       30.0                      6.0      6.0   forwards
-       48.0                     -0.0      0.0     frozen
+1:1, phase 40 deg : covers   6.4% of the 60 x 60 grid of cells
+1:2               : covers   8.9% of the 60 x 60 grid of cells
+3:2               : covers  14.9% of the 60 x 60 grid of cells
+1:sqrt 2          : covers 100.0% of the 60 x 60 grid of cells
 
-wheel with 8 identical spokes:
-   1.0 rev/s: spoke pattern at   8.0 Hz appears at   8.0 Hz, so the wheel seems to turn at  1.000 rev/s
-   2.5 rev/s: spoke pattern at  20.0 Hz appears at  -4.0 Hz, so the wheel seems to turn at -0.500 rev/s
-   3.0 rev/s: spoke pattern at  24.0 Hz appears at   0.0 Hz, so the wheel seems to turn at -0.000 rev/s
-   9.0 rev/s: spoke pattern at  72.0 Hz appears at   0.0 Hz, so the wheel seems to turn at -0.000 rev/s
-  12.0 rev/s: spoke pattern at  96.0 Hz appears at   0.0 Hz, so the wheel seems to turn at -0.000 rev/s
+phase difference read from the ellipse: 40.00 degrees (true 40)
+230 V rms, 10 A rms lagging 37 degrees: real power 1837 W, apparent power 2300 VA, power factor 0.799 (cos 37 = 0.799)
+current needed for the same real power at power factor 1: 7.99 A
 ```
 
-The angles measured from the frames agree exactly with the folding formula. Below 12 rev/s, half the frame rate, a marker is seen correctly. At 13 rev/s it appears to turn backwards at 11 rev/s, at 23.5 rev/s backwards at half a turn per second, at 24.5 forwards at half a turn per second, at 30 rev/s forwards at only 6, and at 24 or 48 rev/s it is frozen. Exactly half a turn per frame, as at 12 or 36 rev/s, is ambiguous, since forwards and backwards look the same, which is why the speeds in the table avoid it. Spokes make the effect appear at far lower speeds, because the pattern's frequency is eight times the rotation rate: at only 3 rev/s the 8-spoke pattern repeats 24 times a second and the wheel seems to stand still, and at 9 rev/s, a car at about 60 km/h, the pattern is at 72 Hz, three times the frame rate, so the wheel again looks frozen. At 2.5 rev/s the pattern frequency of 20 Hz folds to −4 Hz, and the wheel seems to creep backwards at half a turn per second. Sampling cannot distinguish frequencies that differ by a multiple of the sampling rate, which is why the theory of sampling, later in this series, insists on sampling more than twice as fast as the highest frequency present.
+The closed curves cover only a thin set of cells, 6%, 9% and 15% of the box: the 1 : 1 ellipse, the figure-of-eight of 1 : 2 and the knot of 3 : 2 retrace themselves forever. The 1 : √2 curve never repeats, so over 200 seconds it sweeps across the box and visits every one of the 3,600 cells, as the near-repeats of section 1 predict: it comes close to repeating but always drifts a little. Reading the 1 : 1 ellipse where it crosses the vertical axis recovers the phase difference of 40°, which is how phase was measured before digital instruments. For the power supply, the average of v·i gives the real power, about 1,840 W, while the RMS values multiply to 2,300 VA; the power factor 0.799 equals cos 37°. The same 1,840 W could be delivered with 8 A instead of 10 if the current were in phase, which is why factories add capacitors to correct the power factor of their motors. What appears as a stroboscope or a wagon wheel in film is the sampling of a periodic signal, studied in the [sampling and aliasing](#/notebook-lab?lesson=math-sampling-and-aliasing) lesson.
 
 ## Reference: periodic signals
 
@@ -338,6 +334,7 @@ The angles measured from the frames agree exactly with the folding formula. Belo
 - Mean, RMS, crest factor over one period; RMS² = DC² + AC RMS². Triangle and sawtooth: RMS = peak/√3; pulse train: mean DA, RMS A√D.
 - Period estimation: zero crossings are fragile; the autocorrelation peak is robust to noise and finds a missing fundamental.
 - Periodisation Σ p(t − kT): mean = area of p / T; wide pulses give smooth signals, narrow ones spiky signals.
-- Sampling at fs folds frequencies: f_apparent = f − fs·round(f/fs); s spokes multiply the pattern frequency by s.
+- Lissajous figures: closed for rational frequency ratios (edge touches give the ratio), box-filling for irrational ones; for equal frequencies the crossing of x = 0 at ±B sin φ gives the phase.
+- Average power ½VI cos φ; power factor = real power / (v_rms·i_rms) = cos φ for sinusoids.
 
 As a transfer task, record or synthesise a sung vowel (a sum of harmonics of about 150 Hz with a few of them weak or missing), estimate its pitch by autocorrelation, and check the answer against the greatest common divisor of the harmonic frequencies you used. Then compute the mean and RMS of a half-wave rectified sine and of the mains current drawn by a phone charger, modelled as narrow pulses at each voltage peak, and find its crest factor. The next lesson writes every periodic signal as a sum of sinusoids: Fourier series.
