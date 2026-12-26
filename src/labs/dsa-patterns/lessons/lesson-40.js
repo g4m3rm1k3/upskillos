@@ -391,11 +391,45 @@ const arr2 = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
 new QuickSort(new RandomPivotStrategy()).sort(arr2)
 console.log('arr2 sorted:', arr2.every((v, i, a) => i === 0 || a[i-1] <= v))
 `,
+      solution: `function partition(arr, lo, hi, pivotIndex) {
+  const pivot = arr[pivotIndex]
+  ;[arr[pivotIndex], arr[hi]] = [arr[hi], arr[pivotIndex]]
+  let store = lo
+  for (let i = lo; i < hi; i++) {
+    if (arr[i] <= pivot) { ;[arr[i], arr[store]] = [arr[store], arr[i]]; store++ }
+  }
+  ;[arr[store], arr[hi]] = [arr[hi], arr[store]]
+  return store
+}
+
+class RandomPivotStrategy {
+  choosePivot(arr, lo, hi) {
+    return lo + Math.floor(Math.random() * (hi - lo + 1))
+  }
+}
+
+class QuickSort {
+  constructor(strategy) { this.strategy = strategy }
+  sort(arr, lo = 0, hi = arr.length - 1) {
+    if (lo >= hi) return
+    const p = partition(arr, lo, hi, this.strategy.choosePivot(arr, lo, hi))
+    this.sort(arr, lo, p - 1)
+    this.sort(arr, p + 1, hi)
+  }
+}
+
+const arr1 = [5, 3, 8, 1, 9, 2, 7, 4, 6]
+new QuickSort(new RandomPivotStrategy()).sort(arr1)
+console.log('arr1 sorted:', arr1.every((v, i, a) => i === 0 || a[i-1] <= v))
+console.log('max is 9:', arr1[arr1.length - 1] === 9)
+
+const arr2 = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+new QuickSort(new RandomPivotStrategy()).sort(arr2)
+console.log('arr2 sorted:', arr2.every((v, i, a) => i === 0 || a[i-1] <= v))
+`,
+      why: 'Math.random() * (hi − lo + 1) is a number from 0 up to, but not including, the size of the range, so after flooring and adding lo it is any index from lo to hi. partition puts the pivot in its final place with smaller values left and larger right, so sorting the two sides finishes the job. A random pivot makes a reverse-sorted array no worse than any other: always picking the last element would split it into sizes n − 1 and 0 every time, which is O(n²).',
       hint: 'choosePivot: return lo+Math.floor(Math.random()*(hi-lo+1))\nsort: const p=partition(arr,lo,hi,this.strategy.choosePivot(arr,lo,hi)); this.sort(arr,lo,p-1); this.sort(arr,p+1,hi);',
-      validate: ({ logs }) => {
-        const trueCount = logs.filter(l => String(l).includes('true')).length
-        return trueCount >= 3
-      },
+      validate: ({ logs }) => logs.join('|') === 'arr1 sorted: true|max is 9: true|arr2 sorted: true',
     },
 
     { type: 'checkpoint', id: 'cp-strategy' },
@@ -486,11 +520,47 @@ function reservoirSample(stream, k) {
 // 2. Reservoir sample 5 items from sorted array
 // 3. Log: isSorted, length===5, all items in sorted array
 `,
+      solution: `function partition(arr, lo, hi, pivotIndex) {
+  const pivot = arr[pivotIndex]
+  ;[arr[pivotIndex], arr[hi]] = [arr[hi], arr[pivotIndex]]
+  let store = lo
+  for (let i = lo; i < hi; i++) if (arr[i] <= pivot) { ;[arr[i], arr[store]] = [arr[store], arr[i]]; store++ }
+  ;[arr[store], arr[hi]] = [arr[hi], arr[store]]
+  return store
+}
+class RandomPivotStrategy {
+  choosePivot(arr, lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)) }
+}
+class QuickSort {
+  constructor(strategy) { this.strategy = strategy }
+  sort(arr, lo = 0, hi = arr.length - 1) {
+    if (lo >= hi) return
+    const p = partition(arr, lo, hi, this.strategy.choosePivot(arr, lo, hi))
+    this.sort(arr, lo, p - 1); this.sort(arr, p + 1, hi)
+  }
+}
+function reservoirSample(stream, k) {
+  const res = stream.slice(0, k)
+  for (let i = k; i < stream.length; i++) {
+    const j = Math.floor(Math.random() * (i + 1))
+    if (j < k) res[j] = stream[i]
+  }
+  return res
+}
+
+const data = Array.from({ length: 1000 }, () => Math.floor(Math.random() * 10000))
+new QuickSort(new RandomPivotStrategy()).sort(data)
+const sample = reservoirSample(data, 5)
+console.log(data.every((v, i, a) => i === 0 || a[i - 1] <= v))
+console.log(sample.length === 5)
+console.log(sample.every(v => data.includes(v)))
+// 1. Generate 1000 random integers, sort with randomized QuickSort
+// 2. Reservoir sample 5 items from sorted array
+// 3. Log: isSorted, length===5, all items in sorted array
+`,
+      why: 'The numbers are random, so the check is on properties, not values: every item is at least the one before it, the sample holds k = 5 items, and each came from the data. Reservoir sampling keeps the first k items, then lets item i replace a random slot with probability k/(i + 1), which leaves every item equally likely to end up in the sample.',
       hint: 'const data=Array.from({length:1000},()=>Math.floor(Math.random()*10000)); new QuickSort(new RandomPivotStrategy()).sort(data); const s=reservoirSample(data,5); console.log(data.every((v,i,a)=>i===0||a[i-1]<=v)); console.log(s.length===5); console.log(s.every(v=>data.includes(v)));',
-      validate: ({ logs }) => {
-        const trueCount = logs.filter(l => String(l).trim() === 'true').length
-        return trueCount >= 3
-      },
+      validate: ({ logs }) => logs.map(l => String(l).trim()).join('|') === 'true|true|true',
     },
 
     // ── CodeLens setup ────────────────────────────────────────────────────────

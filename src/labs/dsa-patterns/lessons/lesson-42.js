@@ -120,8 +120,19 @@ console.log(factorial(6))   // 720`,
 console.log(sum(1))   // 1
 console.log(sum(4))   // 10
 console.log(sum(5))   // 15`,
+      solution: `function sum(n) {
+  // base case: sum(1) = 1
+  if (n === 1) return 1
+  // recursive case: sum(n) = n + sum(n-1)
+  return n + sum(n - 1)
+}
+
+console.log(sum(1))   // 1
+console.log(sum(4))   // 10
+console.log(sum(5))   // 15`,
+      why: 'sum(n) is n plus the sum of everything below it, which is the same question for n − 1, so the function calls itself on a smaller n. The base case stops the calls at 1. sum(5) waits on 5 + sum(4), and so on down to sum(1) = 1; the answers add up on the way back: 1, 3, 6, 10, 15.',
       hint: 'if (n === 1) return 1. else return n + sum(n - 1).',
-      validate: ({ logs }) => logs.some(l => String(l).trim() === '15'),
+      validate: ({ logs }) => logs.map(l => String(l).trim()).join('|') === '1|10|15',
     },
 
     { type: 'checkpoint', id: 'cp-basics' },
@@ -202,11 +213,20 @@ console.log(power(2, 0))   // 1
 console.log(power(2, 3))   // 8
 console.log(power(3, 4))   // 81
 console.log(power(5, 2))   // 25`,
+      solution: `function power(base, exp) {
+  // base case: exp === 0 → return 1
+  if (exp === 0) return 1
+  // recursive case: base * power(base, exp - 1)
+  return base * power(base, exp - 1)
+}
+
+console.log(power(2, 0))   // 1
+console.log(power(2, 3))   // 8
+console.log(power(3, 4))   // 81
+console.log(power(5, 2))   // 25`,
+      why: 'base^exp is base × base^(exp − 1), so each call removes one factor and leaves a smaller power to the next call. Every power reaches exponent 0, and anything to the power 0 is 1, which ends the calls. 3^4 = 3 × 3 × 3 × 3 × 1 = 81.',
       hint: 'if (exp === 0) return 1. else return base * power(base, exp - 1).',
-      validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim(), 10))
-        return nums.includes(1) && nums.includes(8) && nums.includes(81) && nums.includes(25)
-      },
+      validate: ({ logs }) => logs.map(l => String(l).trim()).join('|') === '1|8|81|25',
     },
 
     { type: 'checkpoint', id: 'cp-patterns' },
@@ -305,7 +325,7 @@ console.log(fibIterative(50))   // 12586269025 — no stack overflow`,
     {
       type: 'challenge',
       id: 'ch-danger',
-      text: 'Write a memoized countDown(n) that counts from n down to 1, but only computes the path from n to any already-computed point once. For this challenge: write a recursive function that sums all numbers from 1 to n, but caches intermediate results. Call it three times with 100, 100, and 50. Log all three results. The second call to 100 should be instant from cache.',
+      text: 'Write a recursive sum(n) that adds all numbers from 1 to n and caches each result, so no value of n is ever computed twice. Call it three times with 100, 100, and 50. Log all three results. The second call to 100 should be instant from cache.',
       expectedOutput: null,
       startCode: `function memoSum() {
   const cache = {}
@@ -323,11 +343,28 @@ const sum = memoSum()
 console.log(sum(100))   // 5050
 console.log(sum(100))   // 5050 (cached)
 console.log(sum(50))    // 1275`,
+      solution: `function memoSum() {
+  const cache = {}
+
+  function sum(n) {
+    if (n === 1) return 1
+    // check cache first
+    if (cache[n] !== undefined) return cache[n]
+    // if not cached: compute, store, return
+    cache[n] = n + sum(n - 1)
+    return cache[n]
+  }
+
+  return sum
+}
+
+const sum = memoSum()
+console.log(sum(100))   // 5050
+console.log(sum(100))   // 5050 (cached)
+console.log(sum(50))    // 1275`,
+      why: 'The cache lives in memoSum, outside sum, so it survives between calls. The first sum(100) computes and stores every value from 2 to 100 on its way back up. The second sum(100) finds its answer on the first line, and sum(50) was stored during the first call, so both return at once: 5050, 5050, 1275.',
       hint: 'if (cache[n] !== undefined) return cache[n]. Then cache[n] = n + sum(n-1); return cache[n].',
-      validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim(), 10))
-        return nums.filter(n => n === 5050).length >= 2 && nums.includes(1275)
-      },
+      validate: ({ logs }) => logs.map(l => String(l).trim()).join('|') === '5050|5050|1275',
     },
 
     { type: 'checkpoint', id: 'cp-danger' },

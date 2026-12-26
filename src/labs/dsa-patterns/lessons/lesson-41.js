@@ -160,8 +160,37 @@ history.visit('article.com')
 history.back()
 history.back()
 console.log(history.current())   // should be 'google.com'`,
+      solution: `function createStack() {
+  const items = []
+  return {
+    push(v) { items.push(v) },
+    pop()   { return items.length ? items.pop() : undefined },
+    peek()  { return items[items.length - 1] },
+    isEmpty() { return items.length === 0 },
+  }
+}
+
+function createBrowserHistory() {
+  const stack = createStack()
+
+  return {
+    visit(url)  { stack.push(url) },
+    back()      { return stack.pop() ?? 'start' },
+    current()   { return stack.peek() ?? 'start' },
+  }
+}
+
+const history = createBrowserHistory()
+history.visit('google.com')
+history.visit('news.com')
+history.visit('article.com')
+
+history.back()
+history.back()
+console.log(history.current())   // should be 'google.com'`,
+      why: 'A stack gives back the most recent item first, which is exactly what Back does. Three visits stack google, news, article with article on top; each back() pops the top, so two of them remove article and news, and peek shows google.com. ?? supplies start when the stack is empty and pop or peek gives undefined.',
       hint: 'visit: stack.push(url). back: return stack.pop() ?? "start". current: return stack.peek() ?? "start".',
-      validate: ({ logs }) => logs.some(l => String(l).includes('google.com')),
+      validate: ({ logs }) => logs.length > 0 && String(logs[logs.length - 1]).trim() === 'google.com',
     },
 
     { type: 'checkpoint', id: 'cp-stack' },
@@ -300,7 +329,7 @@ console.log('value:', calc.value)   // 10`,
     {
       type: 'challenge',
       id: 'ch-command',
-      text: 'Add a MultiplyCommand to the calculator. Execute: add(10), multiply(3), subtract(5). Log the value (25). Then undo twice. Log the value (30).',
+      text: 'Add a MultiplyCommand to the calculator. Execute: add(10), multiply(3), subtract(5). Log the value (25). Then undo twice. Log the value (10: undoing the subtract gives back 30, and undoing the multiply divides by 3).',
       expectedOutput: null,
       startCode: `function createStack() {
   const items = []
@@ -331,12 +360,42 @@ hist.execute(createAddCommand(calc, 10))
 console.log(calc.value)   // expect 25
 hist.undo()
 hist.undo()
-console.log(calc.value)   // expect 30`,
+console.log(calc.value)   // expect 10`,
+      solution: `function createStack() {
+  const items = []
+  return { push(v){items.push(v)}, pop(){return items.pop()}, isEmpty(){return items.length===0} }
+}
+function createAddCommand(calc, n) {
+  return { execute(){ calc.value+=n }, undo(){ calc.value-=n } }
+}
+function createSubtractCommand(calc, n) {
+  return { execute(){ calc.value-=n }, undo(){ calc.value+=n } }
+}
+function createCommandHistory() {
+  const h = createStack()
+  return {
+    execute(cmd) { cmd.execute(); h.push(cmd) },
+    undo() { if(!h.isEmpty()) h.pop().undo() },
+  }
+}
+
+function createMultiplyCommand(calc, n) {
+  return { execute(){ calc.value*=n }, undo(){ calc.value/=n } }
+}
+// multiply undo: divide — calc.value /= n
+
+const calc = { value: 0 }
+const hist = createCommandHistory()
+hist.execute(createAddCommand(calc, 10))
+hist.execute(createMultiplyCommand(calc, 3))
+hist.execute(createSubtractCommand(calc, 5))
+console.log(calc.value)   // expect 25
+hist.undo()
+hist.undo()
+console.log(calc.value)   // expect 10`,
+      why: 'Each command carries its own undo, the opposite operation, so the history never needs to know what a command does. 0 + 10 = 10, × 3 = 30, − 5 = 25. Undo pops the newest command first: undoing the subtract gives 30, then undoing the multiply divides by 3, back to 10.',
       hint: 'createMultiplyCommand: execute = value *= n, undo = value /= n.',
-      validate: ({ logs }) => {
-        const nums = logs.map(l => parseFloat(String(l).trim())).filter(n => !isNaN(n))
-        return nums.includes(25) && nums.includes(30)
-      },
+      validate: ({ logs }) => logs.map(l => String(l).trim()).join('|') === '25|10',
     },
 
     { type: 'checkpoint', id: 'cp-command' },
@@ -433,6 +492,32 @@ const hist = createCommandHistory()
 // undo twice
 // redo once
 console.log(calc.value)   // expect 150`,
+      solution: `function createStack() {
+  const items = []
+  return { push(v){items.push(v)}, pop(){return items.pop()}, isEmpty(){return items.length===0} }
+}
+function createAddCommand(c, n)      { return { execute(){ c.value+=n }, undo(){ c.value-=n } } }
+function createSubtractCommand(c, n) { return { execute(){ c.value-=n }, undo(){ c.value+=n } } }
+function createCommandHistory() {
+  const u = createStack(), r = createStack()
+  return {
+    execute(cmd) { cmd.execute(); u.push(cmd); while(!r.isEmpty()) r.pop() },
+    undo() { if(u.isEmpty()) return; const cmd=u.pop(); cmd.undo(); r.push(cmd) },
+    redo() { if(r.isEmpty()) return; const cmd=r.pop(); cmd.execute(); u.push(cmd) },
+  }
+}
+
+const calc = { value: 0 }
+const hist = createCommandHistory()
+
+hist.execute(createAddCommand(calc, 100))
+hist.execute(createAddCommand(calc, 50))
+hist.execute(createSubtractCommand(calc, 30))
+hist.undo()
+hist.undo()
+hist.redo()
+console.log(calc.value)   // expect 150`,
+      why: 'Undo moves a command from the undo stack to the redo stack after reversing it, and redo moves it back after running it again. 100 + 50 − 30 = 120; undoing the subtract gives 150 and undoing add 50 gives 100; redo takes the most recently undone command, add 50, back to 150.',
       hint: 'After add(100)+add(50)+sub(30) = 120. Undo twice → 100. Redo once → 150.',
       validate: ({ logs }) => logs.some(l => String(l).trim() === '150'),
     },

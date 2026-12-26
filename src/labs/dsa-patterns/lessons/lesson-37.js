@@ -333,7 +333,18 @@ function union(parent, rank, x, y) {
 union(parent, rank, 0, 1)
 console.log('without facade:', find(parent, 0) === find(parent, 1))  // true but verbose
 
-// With facade: caller just uses the domain language
+// With facade: the same Union-Find hidden behind graph words (the class from the step above)
+class UnionFind {
+  constructor(n){this.parent=Array.from({length:n},(_,i)=>i);this.rank=new Array(n).fill(0)}
+  find(x){if(this.parent[x]!==x)this.parent[x]=this.find(this.parent[x]);return this.parent[x]}
+  union(x,y){const rx=this.find(x),ry=this.find(y);if(rx===ry)return false;if(this.rank[rx]<this.rank[ry])this.parent[rx]=ry;else if(this.rank[rx]>this.rank[ry])this.parent[ry]=rx;else{this.parent[ry]=rx;this.rank[rx]++}return true}
+}
+class GraphFacade {
+  constructor(n){this._uf=new UnionFind(n)}
+  addEdge(u,v){this._uf.union(u,v)}
+  connected(u,v){return this._uf.find(u)===this._uf.find(v)}
+}
+
 const g = new GraphFacade(5)
 g.addEdge(0, 1)
 console.log('with facade:', g.connected(0, 1))   // true — clean and expressive`,
