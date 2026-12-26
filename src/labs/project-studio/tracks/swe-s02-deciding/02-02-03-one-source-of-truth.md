@@ -54,6 +54,38 @@ The **source of truth** is the one place a fact is recorded, and the place to go
 run "cd ledger; .venv/Scripts/python reports.py" stdout="{'Sam': 110339, 'Alex': 26350}" -- reports.py should derive what each person spent: Sam 110339 cents, Alex 26350.
 ```
 
+## One way only {#one-way-only}
+
+How do you tell which of two numbers is the source, when both are in front of you? Try to get each one from the other.
+
+```trace python From the rows to the total, and back?
+one = [("Sam", 95000), ("Alex", 6420), ("Sam", 3000)]
+other = [("Sam", 90000), ("Alex", 6420), ("Sam", 8000)]
+
+def spent(rows):
+    totals = {}
+    for who, cents in rows:
+        totals[who] = totals.get(who, 0) + cents
+    return totals
+
+print(spent(one))
+print(spent(other))
+print("same totals:", spent(one) == spent(other), "| same rows:", one == other)
+> Change one amount by a cent, and another so that Sam's total stays the same.
+> The totals come from a crossed-out page. Could you get the page back?
+```
+
+Two different months, the same totals. Adding up throws something away, and what's gone can't be worked out again. So the arrow points one way: totals follow from transactions, never the reverse. **The source is the one you couldn't rebuild from the others.** That's also the one to back up.
+
+```predict
+question: An app keeps photos, small preview pictures of them, and an index of the words in their captions. The captions are in a table. Which of the four must be backed up?
+choice: All four
+choice: The photos and the captions
+choice: The photos only
+answer: The photos and the captions
+explain: The previews can be made again from the photos, and the index from the captions. It takes time, but nothing is lost. A lost photo or caption can't be made from anything.
+```
+
 ## Normalized or not
 
 Storing each fact once, as 02-02-02 did, is **normalization**. Storing a copy on purpose, such as a `spent` column in `accounts.csv` so a report needn't add anything up, is **denormalization**. It makes reading faster and every write harder: each new, changed or deleted transaction must also update the copy, and any program that forgets makes the copy wrong, silently.
@@ -67,7 +99,23 @@ answer: The spent column is now wrong, and nothing says so
 explain: A stored copy is updated only by code written to update it. A hand edit, a new program, or a bug in one write path leaves it stale. check_data.py checks keys, not sums, so it passes. The derived total from reports.py is right, because it reads the transactions each time.
 ```
 
-So when is a stored copy worth it? When the question is asked far more often than the data changes, and working it out each time is too slow. That's a question about **access patterns**: which questions are asked, how often, over how much data, and how often the data is written. Ledger's: a few reports a day, a few writes a week, at most 7,200 transactions. Whether deriving is too slow is a measurement, not a guess. Create `timing.py`:
+So when is a stored copy worth it? Both ways cost time, at different moments. Deriving costs something at every *reading*. A copy costs something at every *writing*, and at the check, now and then, that it still agrees.
+
+```trace python Which costs less in a month?
+derive = 55          # milliseconds to add up ten years
+update = 5           # milliseconds to change the copy as well, at each write
+check = 60_000       # a minute a month, to compare the copy with the truth
+
+for name, reads, writes in (("Ledger", 100, 20), ("a busy page", 3_000_000, 20_000)):
+    derived = reads * derive
+    copied = writes * update + check
+    print(name, "| derive", derived / 1000, "s | keep a copy", copied / 1000, "s")
+print("worth it from", round((20 * update + check) / derive), "reads a month")
+> What happens to the second line if the busy page is written as often as it's read?
+> Nothing here counts the cost of a wrong total. Which side would it go on?
+```
+
+For Ledger the copy costs more time than it saves, before anyone has made a mistake with it. For the busy page it saves nearly everything. So it's a question about **access patterns**: which questions are asked, how often, over how much data, and how often the data is written. Ledger's: a few reports a day, a few writes a week, at most 7,200 transactions. Whether deriving is too slow is a measurement, not a guess. Create `timing.py`:
 
 ```python file=ledger/timing.py
 import csv
@@ -109,9 +157,161 @@ The time varies from run to run and machine to machine (0.047 s and 0.055 s on t
 run "cd ledger; .venv/Scripts/python timing.py" stdout="22118600 cents, derived in" -- timing.py should derive the totals of 7,200 made-up transactions (22118600 cents).
 ```
 
+## One writer, twice {#one-writer-twice}
+
+There's another way to get two truths: two programs writing the same file at the same moment. Most programs change a file by reading it all, changing the copy in memory, and writing it all back. First see that this works. Create `race.py`:
+
+```python file=ledger/race.py
+import csv
+import os
+import shutil
+import tempfile
+import time
+
+
+# Add one transaction the way most programs change a file: read it all,
+# change the copy in memory, write it all back.
+def add_row(path, note):
+    with open(path, newline="", encoding="utf-8") as file:
+        rows = list(csv.reader(file))
+    time.sleep(0.5)  # the moment between reading and writing
+    rows.append([str(len(rows)), "2026-11-30", "1", "2", "100", note])
+    with open(path, "w", newline="", encoding="utf-8") as file:
+        csv.writer(file).writerows(rows)
+
+
+# Two writers, one after the other, on a temporary copy of the transactions.
+def race():
+    folder = tempfile.mkdtemp()
+    path = os.path.join(folder, "transactions.csv")
+    shutil.copy(os.path.join("data", "transactions.csv"), path)
+    for note in ["Sam's", "Alex's"]:
+        add_row(path, note)
+    with open(path, newline="", encoding="utf-8") as file:
+        rows = list(csv.reader(file))[1:]
+    return len(rows), [row[5] for row in rows[10:]]
+
+
+if __name__ == "__main__":
+    print("one after the other:", race())
+```
+
+`add_row` is one writer. The `time.sleep(0.5)` stands for the moment between reading and writing. In a real program it's shorter, but never zero. `race` works on a temporary copy, lets two writers do their work in turn, and returns how many transactions there are afterwards, and the notes of any after the first ten.
+
+```
+.venv/bin/python race.py
+```
+
+```
+one after the other: (12, ["Sam's", "Alex's"])
+```
+
+Ten and two make twelve. `add_row` is correct, and any test of it by itself will say so.
+
+## At the same moment {#at-the-same-moment}
+
+Now start both together. Only `race` changes, and one import:
+
+```python file=ledger/race.py
+import csv
+import multiprocessing
+import os
+import shutil
+import tempfile
+import time
+
+
+# Add one transaction the way most programs change a file: read it all,
+# change the copy in memory, write it all back.
+def add_row(path, note):
+    with open(path, newline="", encoding="utf-8") as file:
+        rows = list(csv.reader(file))
+    time.sleep(0.5)  # the moment between reading and writing
+    rows.append([str(len(rows)), "2026-11-30", "1", "2", "100", note])
+    with open(path, "w", newline="", encoding="utf-8") as file:
+        csv.writer(file).writerows(rows)
+
+
+# Two writers at once, on a temporary copy of the transactions.
+def race():
+    folder = tempfile.mkdtemp()
+    path = os.path.join(folder, "transactions.csv")
+    shutil.copy(os.path.join("data", "transactions.csv"), path)
+    writers = [multiprocessing.Process(target=add_row, args=(path, note)) for note in ["Sam's", "Alex's"]]
+    for writer in writers:
+        writer.start()
+    for writer in writers:
+        writer.join()
+    with open(path, newline="", encoding="utf-8") as file:
+        rows = list(csv.reader(file))[1:]
+    return len(rows), [row[5] for row in rows[10:]]
+
+
+if __name__ == "__main__":
+    print("at the same moment:", race())
+```
+
+`multiprocessing.Process` starts a separate Python process running a function, so the two writers really are two programs (01-06-02's processes), started together and waited for with `join`. On Windows, a process started this way runs the file again from the top, which is why the `if __name__ == "__main__":` guard (01-01-02) isn't optional here.
+
+```predict
+question: The file starts with 10 transactions, and two writers each add one at the same moment, without a lock. How many transactions are there afterwards?
+answer: 11
+explain: Both writers read the file while it has 10 transactions. Each adds its own row to its own copy in memory, and each writes its copy back. The second write replaces the first, so the file ends with 10 plus one, and the other writer's row is gone. Neither program reports an error, because neither did anything wrong on its own. This is a lost update.
+```
+
+Save it and run it:
+
+```
+.venv/bin/python race.py
+```
+
+```
+at the same moment: (11, ["Alex's"])
+```
+
+One transaction is lost: here Sam's, but which one depends on which process writes last, and that can change from run to run. Both writers reported success.
+
+## Every order there is {#every-order-there-is}
+
+Is that bad luck? Don't argue about luck: write down every order in which it can happen. Each writer has two moments that matter, the reading and the writing. Its own reading comes before its own writing. Everything else is free.
+
+```trace python All the ways two writers can meet
+from itertools import permutations
+
+moments = ["Sam reads", "Sam writes", "Alex reads", "Alex writes"]
+lost = 0
+orders = 0
+for order in permutations(moments):
+    if order.index("Sam reads") > order.index("Sam writes") or order.index("Alex reads") > order.index("Alex writes"):
+        continue                       # nobody writes before reading
+    orders += 1
+    file, seen = 10, {}
+    for moment in order:
+        who, what = moment.split()
+        if what == "reads":
+            seen[who] = file           # a copy, in memory
+        else:
+            file = seen[who] + 1       # the copy goes back, whatever happened since
+    lost += file == 11
+    print(file, order)
+print(lost, "of", orders, "orders lose a row")
+> What do the two orders that end with 12 have in common?
+> A third moment for each, "says it's done", would change nothing. Why not?
+```
+
+Six orders, and four lose a row. Only two are right: the ones where one writer is completely finished before the other begins. So the rule isn't "write quickly". It's **from the reading to the writing, nobody else may come between.**
+
+Quick writing only makes the four bad orders rarer, and rare isn't never:
+
+```predict
+question: The moment between reading and writing is so short that two people meet in it once in 5,000 saves. A shop saves 1,000 times a day. After how many days, on average, has it lost one?
+answer: 5
+explain: 5,000 / 1,000 = 5. About six times a month, a row vanishes with no error anywhere, and nobody can make it happen again when they look for it. Faults like this are avoided by thinking about the orders, because testing hardly ever meets them.
+```
+
 ## Two writers
 
-There's another way to get two truths: two programs writing the same file at the same moment. Most programs change a file by reading it all, changing the copy in memory, and writing it all back. Watch what happens when two do that at once. Create `race.py`:
+What's needed is a way to say "wait, I'm busy". That's a **lock**: a file that a writer creates before reading, and removes after writing. Whoever finds it there waits. Replace `race.py` with:
 
 ```python file=ledger/race.py
 import csv
@@ -172,15 +372,7 @@ if __name__ == "__main__":
     print("with a lock:   ", race(True))
 ```
 
-`add_row` is one writer. The `time.sleep(0.5)` stands for the moment between reading and writing; in a real program it's shorter, but never zero, and a short window is only a rarer failure, not a fix. `multiprocessing.Process` starts a separate Python process running a function, so the two writers really are two programs (01-06-02's processes), started together and waited for with `join`. On Windows, a process started this way runs the file again from the top, which is why the `if __name__ == "__main__":` guard (01-01-02) isn't optional here. `race` works on a temporary copy and returns how many transactions there are afterwards, and the notes of any after the first ten.
-
-```predict
-question: The file starts with 10 transactions, and two writers each add one at the same moment, without a lock. How many transactions are there afterwards?
-answer: 11
-explain: Both writers read the file while it has 10 transactions. Each adds its own row to its own copy in memory, and each writes its copy back. The second write replaces the first, so the file ends with 10 plus one, and the other writer's row is gone. Neither program reports an error, because neither did anything wrong on its own. This is a lost update.
-```
-
-Save it and run it (it takes a couple of seconds):
+`race` now runs twice, without the lock and with it. Save it and run it (it takes a couple of seconds):
 
 ```
 .venv/bin/python race.py
@@ -191,14 +383,45 @@ without a lock: (11, ["Alex's"])
 with a lock:    (12, ["Sam's", "Alex's"])
 ```
 
-Read the evidence. Without a lock, one transaction is lost: here Sam's, but which one is lost depends on which process writes last, and that can change from run to run. Both writers reported success. With a lock, both rows are there. The lock works because `os.open` with `O_CREAT | O_EXCL` creates the lock file only if it doesn't exist yet, and the operating system does that check and the creation as one step, so two writers can't both succeed. The second waits until the first removes the file.
-
-Locks have costs of their own. A program that crashes while holding the lock leaves the file behind, and every later writer waits forever, so a real program must notice an old lock and say so. Databases solve all of this properly, with **transactions** that let many writers change data safely at once; that's one of the main reasons to use one (02-02-01's "multiple writers" sign). Ledger, one person at a time on one computer, needs only the lock.
+With a lock, both rows are there. Sam's writer creates the file, Alex's finds it and tries again every hundredth of a second, and gets it when Sam's has finished. Of the six orders, only the two good ones are left.
 
 ```check
 run "cd ledger; .venv/Scripts/python race.py" stdout="with a lock:    (12," -- With a lock, both writers' transactions should be kept: 12.
 run "cd ledger; .venv/Scripts/python -c \"import store; print(len(store.read('transactions')))\"" stdout="10" -- race.py works on a temporary copy: Ledger's own data still has 10 transactions.
 ```
+
+## A lock that can fail {#a-lock-that-can-fail}
+
+Why the strange `os.open` with `O_CREAT | O_EXCL`? **Break it** and see. Take `| os.O_EXCL` out of `take_lock`, so that the file is created or, if it's there already, simply opened. Run it.
+
+"With a lock" now gives 11 as well. (On Windows you also see a `PermissionError`: the first writer can't remove a lock file that the other still has open.) Both writers "have" the lock, so there is none. Put `| os.O_EXCL` back.
+
+An assistant asked for a lock file may write this, which looks fine and reads better:
+
+```python
+if not os.path.exists(path + ".lock"):
+    return os.open(path + ".lock", os.O_CREAT)
+time.sleep(0.01)
+```
+
+**Find the fault** before you read on. It's a mean one: when this lesson was written, `race.py` ran four times with this version, and kept both rows every time.
+
+```predict
+question: What's wrong with it?
+choice: Nothing: it kept both rows four times out of four
+choice: Looking and creating are two moments, and the other writer can come between
+choice: It waits too short a time
+answer: Looking and creating are two moments, and the other writer can come between
+explain: "Is it there?" and "create it" is reading and then writing, the very thing we're trying to protect. Both look, both see nothing, both create. It passed because the two processes never start at exactly the same moment. The gap has shrunk from half a second to a tiny part of a millisecond, and that's the "rarer failure" of the previous step.
+```
+
+You can't mend a gap by putting another gap in front of it. At the bottom there must be something that looks *and* creates in one indivisible step, and your program can't build that itself. The operating system offers it. `O_EXCL` asks for it: "create this file, and fail if it exists". Every lock, in every language and every database, rests on one such **atomic** step.
+
+```check
+run "cd ledger; .venv/Scripts/python -c \"import pathlib; print(pathlib.Path('race.py').read_text(encoding='utf-8').count('os.O_CREAT | os.O_EXCL'))\"" stdout="1" -- Put | os.O_EXCL back in take_lock.
+```
+
+Locks have costs of their own. A program that crashes while holding the lock leaves the file behind, and every later writer waits forever, so a real program must notice an old lock and say so. Databases solve all of this properly, with **transactions** that let many writers change data safely at once; that's one of the main reasons to use one (02-02-01's "multiple writers" sign). Ledger, one person at a time on one computer, needs only the lock.
 
 ## Lifecycle and backups
 
@@ -213,6 +436,12 @@ Data has a **lifecycle**: it's created, read, changed, kept for a while, maybe a
 | **Deleted** | Probably never, for a household; data about other people often must be deleted after a time, by law or by promise |
 
 Asking these questions early decides things now: if old years are never changed, they can be stored differently; if some data must be deleted on request, it mustn't be copied everywhere.
+
+```predict
+question: A housemate moves out and asks for their data to be deleted. It's in the accounts table, in three exported spreadsheets and in twelve old backups. In how many kinds of place must someone look?
+answer: 3
+explain: And each kind needs its own answer: a row can be changed, an export has to be found first, and a backup can't be edited without spoiling it. That's why "how will this be deleted?" is asked at the beginning, when there's still only one place.
+```
 
 Every stage depends on the data still existing. Git keeps what was committed, but on the same disk, and only what was committed. A **backup** is a copy kept somewhere else, from which the data can be brought back. Create `backup.py`:
 
@@ -251,8 +480,7 @@ print(f"{len(same)} of {len(names)} files restored identical")
 5 of 5 files restored identical
 ```
 
-The name shows the moment you ran it. Many people discover that their backups don't work on the day they need one: the job had been failing, or saved the wrong folder, or the copies can't be opened. A backup you've restored is evidence; one you haven't is a hope. The usual rule for data that matters is three copies, on two kinds of storage, one of them somewhere else: here, the data, the zip, and a copy of the zip off the computer.
-
+The name shows the moment you ran it. Many people discover that their backups don't work on the day they need one: the job had been failing, or saved the wrong folder, or the copies can't be opened. A backup you've restored is evidence; one you haven't is a hope. 
 Commit the reports, the experiments and the backup script (the backups themselves are outside the repository):
 
 ```
@@ -264,6 +492,34 @@ git commit -m "Derive totals, show a lost update, and back up the data"
 run "cd ledger; .venv/Scripts/python backup.py" stdout="5 of 5 files restored identical" -- backup.py should zip data/ outside the repository and prove the zip by restoring it: 5 of 5 files identical.
 run "cd ledger; .venv/Scripts/python -c \"import glob; print(len(glob.glob('../ledger-backups/data-*.zip')) > 0)\"" stdout="True" -- The backups should be in ledger-backups, beside ledger.
 run "cd ledger; .venv/Scripts/python -c \"import subprocess; git = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True); print(all(git('cat-file', '-e', 'HEAD:' + n).returncode == 0 for n in ['reports.py', 'timing.py', 'race.py', 'backup.py']), git('status', '--porcelain').stdout.strip() == '')\"" stdout="True True" -- Commit reports.py, timing.py, race.py and backup.py.
+```
+
+## Why three copies {#why-three-copies}
+
+The usual rule for data that matters is three copies, on two kinds of storage, one of them somewhere else. Where do those numbers come from? Say that a disk has 1 chance in 20 of failing in a year.
+
+```trace python What each copy buys
+disk = 1 / 20            # one disk fails this year
+house = 1 / 500          # fire, theft, water: everything in the house at once
+
+print("one disk:             1 in", round(1 / disk))
+print("two on the same disk: 1 in", round(1 / disk))
+two = disk * disk + house
+print("two disks, one house: 1 in", round(1 / two))
+three = (disk * disk + house) * disk
+print("and one elsewhere:    1 in", round(1 / three))
+> Why does the second line have the same number as the first?
+> Make the disks ten times better, then a hundred times. Where does the third line stop improving, and why there?
+```
+
+Multiplying the chances is only allowed when the failures have nothing to do with each other. Two copies on one disk fail *together*, so the second one adds nothing. That's what the odd-looking rule is for: "two kinds of storage" and "somewhere else" are ways of making sure that one event can't take two copies.
+
+The most common event isn't a disk. It's a person deleting the wrong thing, or a program writing nonsense. So ask the same question of it: does one event reach all the copies? A synced folder carries a deletion to every copy in seconds.
+
+```predict
+question: A shop backs up every night at 2 o'clock. The disk fails at 5 in the afternoon. How many hours of work are lost, even though the backup is perfect?
+answer: 15
+explain: Everything since 2 at night. How often to back up isn't a question about computers but about people: how much work are you willing to do again? For Ledger, a session's typing is a few minutes, so once after each session is enough.
 ```
 
 ## Writing it down

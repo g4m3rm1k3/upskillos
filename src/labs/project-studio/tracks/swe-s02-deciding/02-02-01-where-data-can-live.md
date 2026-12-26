@@ -16,7 +16,15 @@ A household spreadsheet works for a year. Then three small things happen. Sam ed
 
 ## Fourteen places
 
-`DECISION.md` left one thing open: "Where its data lives is a separate decision, not made yet." Here are the options. Each is a kind of store, with a well-known example, roughly from simplest to most specialized:
+`DECISION.md` left one thing open: "Where its data lives is a separate decision, not made yet." First, look again at what happened to the household's spreadsheet.
+
+```predict
+question: Two versions, a misspelled category, a lost row. How many of the three would better spreadsheet formulas have prevented?
+answer: 0
+explain: Formulas work on whatever the cells hold. All three are about who may change the cells, what may be put in them, and whether anyone remembers what was there before. That's the job of the store, and stores differ in how much of it they do.
+```
+
+Each option below is a kind of store, with a well-known example. These six are general: they hold almost anything, and answer most questions well enough while the data is small.
 
 | Kind | What it holds | Good at | Example |
 |---|---|---|---|
@@ -25,6 +33,21 @@ A household spreadsheet works for a year. Then three small things happen. Sam ed
 | **JSON or YAML file** | Nested values as text | Settings, small nested data | A `package.json`, a CI configuration |
 | **SQLite** | Tables in one file, with types and rules | One program's data, enforced rules, no server | Phone apps, browsers |
 | **Relational server** | Tables, shared over a network | Many writers, relationships, money that must add up | PostgreSQL, MySQL |
+| **In memory** | Values in a running program | Speed, for data that can be rebuilt or lost | A Python `dict` |
+
+```predict
+question: Which of these six would lose Ledger's data when the program closes?
+choice: The CSV file
+choice: SQLite
+choice: In memory
+answer: In memory
+explain: A dictionary lives in the program's memory, and goes when the program ends (01-01-01's processes). The other five are on a disk. That isn't a fault: a value that can be worked out again doesn't need to survive.
+```
+
+The other eight are specialists. Read the "Good at" column as a question somebody couldn't get answered fast enough:
+
+| Kind | What it holds | Good at | Example |
+|---|---|---|---|
 | **Document store** | One nested record per item | Items whose shape varies, read whole | MongoDB |
 | **Key-value store** | A value for each key | Fast lookups by one key | Redis, DynamoDB |
 | **Object storage** | Large files by name | Photos, videos, backups, written once and read whole | Amazon S3 |
@@ -33,9 +56,39 @@ A household spreadsheet works for a year. Then three small things happen. Sam ed
 | **Time-series database** | Measurements in time order | Readings every second, asked for by time range | InfluxDB |
 | **Graph database** | Things and the links between them | Questions about paths: friends of friends | Neo4j |
 | **Vector database** | Lists of numbers (embeddings) | Finding items similar in meaning | pgvector |
-| **In memory** | Values in a running program | Speed, for data that can be rebuilt or lost | A Python `dict` |
 
-Most of these exist because one question became too slow or too hard in a general store. A search index exists because scanning every document for a word stops working at millions of documents. A time-series database exists because "the average for each hour of last year" over billions of readings needs data kept in time order. The general rule is to start with the simplest store that answers your questions, and move only when a question it can't answer well actually arrives.
+The general rule is to start with the simplest store that answers your questions, and move only when a question it can't answer well actually arrives. The next two steps show why a specialist is fast at all, because then you can work out the table instead of learning it.
+
+
+## Work done before the question {#work-done-before-the-question}
+
+How can one store answer in a moment what takes another a minute, on the same computer? It did the work earlier. Here are four notes, searched for a word twice: by reading everything, and with a list prepared beforehand.
+
+```trace python Search by reading, search by looking up
+notes = {1: "buy milk", 2: "call the bank", 3: "milk and eggs", 4: "bank holiday"}
+
+read = 0
+found = []
+for number, note in notes.items():     # read every word of every note
+    for word in note.split():
+        read += 1
+        if word == "milk":
+            found.append(number)
+print("reading:", found, read, "words read")
+
+index = {}
+for number, note in notes.items():     # once, beforehand
+    for word in note.split():
+        index.setdefault(word, []).append(number)
+print("the index:", index)
+print("looking up:", index["milk"], "1 lookup")
+> Which words does the index hold twice?
+> A fifth note arrives. What has to change now that didn't before?
+```
+
+`index` turns the data round: not "which words are in this note?" but "which notes hold this word?" Building it means reading every word once, so nothing is saved on the first search. It pays from the second one on.
+
+And it has a price, every time something is written: a new note of ten words changes ten lists in the index as well as the notes. So **an index buys quick reading with slower writing and more space**. That trade is behind most of the table.
 
 ```predict
 question: A notes app has a million notes, and people search them for a word. Which store makes that search fast?
@@ -45,6 +98,36 @@ choice: A warehouse
 answer: A search index
 explain: A search index keeps, for every word, the list of notes containing it, built ahead of time, so a search reads one list instead of scanning a million notes. A key-value store finds a note quickly by its key, not by a word inside it. A warehouse is for reports over huge tables, not for finding text.
 ```
+
+## The order on the disk {#the-order-on-the-disk}
+
+The second trick is to put things that are asked for together next to each other. A disk hands over whole blocks, so what lies between the values you want gets read too. Take three payments of four fields each, and the question "what's the total?":
+
+```trace python By row, by column
+rows = [("2026-11-01", "Sam", "rent", 95000), ("2026-11-02", "Alex", "groceries", 6420), ("2026-11-04", "Sam", "transport", 3000)]
+
+by_row = [value for row in rows for value in row]           # one payment after another
+by_column = [row[c] for c in range(4) for row in rows]      # all dates, then all names ...
+print(by_row)
+print(by_column)
+
+wanted = [row[3] for row in rows]
+for name, disk in (("by row", by_row), ("by column", by_column)):
+    places = [i for i, value in enumerate(disk) if value in wanted]
+    print(name, "places", places, "stretch to read:", places[-1] - places[0] + 1)
+> Payment 2 as a whole: how long is the stretch in each layout?
+> What would the two stretches for the total be with 100 fields instead of 4?
+```
+
+Adding up one field over all rows, the column layout reads only that field: that's a **warehouse**. Fetching or adding one whole payment, the row layout touches one place, and the column layout four: that's why an ordinary database keeps rows. Neither is better. Each suits a question.
+
+```predict
+question: A table has 50 fields of about the same size, and a report needs 1 of them, for every row. How many times as much does a store kept by row have to read?
+answer: 50
+explain: By row, all 50 fields lie between one row's value and the next, so all of them are read. By column, only the one. It's the reason reports over billions of rows are run on a copy in a warehouse, and not on the database that takes the orders.
+```
+
+A time-series store does it with time: readings kept in the order they came, so that "yesterday between 3 and 4" is one stretch.
 
 ## A store with one door
 
@@ -81,7 +164,7 @@ def add(row, path=PATH):
 10 {'date': '2026-11-01', 'who': 'Sam', 'category': 'rent', 'cents': '95000', 'note': 'November'}
 ```
 
-Every value is a string, `'95000'` included: a CSV file holds text, and nothing in it says that `cents` is a number. Why the one door? Because the storage decision will change. If every program opens `budget.csv` itself, moving to SQLite means finding and changing all of them. If only `store.py` does, it means changing one file. You don't have to make the final storage decision now. You have to make it cheap to change later. Commit it:
+Every value is a string, `'95000'` included: a CSV file holds text, and nothing in it says that `cents` is a number. Commit it:
 
 ```
 git add store.py
@@ -91,6 +174,39 @@ git commit -m "Give Ledger's data one door: store.py"
 ```check
 run "cd ledger; .venv/Scripts/python -c \"import store; rows = store.load(); print(len(rows), rows[0]['cents'])\"" stdout="10 95000" -- store.load() should return the ten rows, the first with cents 95000.
 run "cd ledger; git cat-file -e HEAD:store.py" -- Commit store.py.
+```
+
+## What one door saves {#what-one-door-saves}
+
+Why the one door? Because the storage decision will change. Here's the change, made in small. The same report runs over two stores that have nothing in common:
+
+```trace python Change what's behind the door
+import json
+
+csv_text = "groceries,6420\nrent,95000\ngroceries,4815"
+json_text = '[{"c": "groceries", "n": 6420}, {"c": "rent", "n": 95000}, {"c": "groceries", "n": 4815}]'
+
+def load_csv():
+    return [{"category": a, "cents": b} for a, b in (line.split(",") for line in csv_text.split("\n"))]
+
+def load_json():
+    return [{"category": row["c"], "cents": row["n"]} for row in json.loads(json_text)]
+
+def groceries(load):
+    return sum(int(row["cents"]) for row in load() if row["category"] == "groceries")
+
+print("from CSV: ", groceries(load_csv))
+print("from JSON:", groceries(load_json))
+> What would you have to change in groceries if it opened the file itself?
+> Both loads promise something. What must every new one give back?
+```
+
+`groceries` can't tell the difference, because it depends only on what `load` promises: a list of dictionaries with these names in them. That promise is the door. Behind it, anything may change.
+
+```predict
+question: Ledger has 8 programs that use the data, and the way it's stored changes 3 times over the years. How many program files must be changed in all if each opens the file itself?
+answer: 24
+explain: 8 files, 3 times. With store.py it's 3: one file, 3 times. The number of programs has dropped out of the sum, and so has the chance of forgetting one of them. You don't have to get the final storage decision right now. You have to make it cheap to change later.
 ```
 
 ## No rules
@@ -127,7 +243,24 @@ grocery          12.40
 total          1379.29
 ```
 
-Read the evidence. The store took the row without complaint. The mistake shows up only in the output of a different program, as a line that looks perfectly reasonable. Had Sam typed `12.40` in the cents column instead, `store.add` would have accepted that too, and `total.py` would have crashed with 02-01-02's `ValueError`: a failure far from its cause, in a program that did nothing wrong. Either way, the place that *could* have caught the mistake, the moment it was written, didn't.
+Read the evidence. The store took the row without complaint. The mistake shows up only in the output of a different program, as a line that looks perfectly reasonable. 
+**Break it** a second way. Sam types the amount as it stands on the receipt:
+
+```
+.venv/bin/python -c "import store; store.add({'date': '2026-11-30', 'who': 'Sam', 'category': 'groceries', 'cents': '12.40', 'note': ''})"
+.venv/bin/python total.py
+```
+
+The first command says nothing. The second stops with `ValueError: invalid literal for int() with base 10: '12.40'`: a failure far from its cause, in a program that did nothing wrong. Of the two mistakes, this is the kinder one.
+
+```predict
+question: Why is a crash kinder here than the extra grocery line?
+choice: It's easier to repair
+choice: You find out
+choice: It loses less data
+answer: You find out
+explain: Both rows are equally wrong and equally easy to mend. But the crash stops you today, and the wrong total may be believed for a year. The best place of all to find out is one step earlier, when the row is written and the person who typed it is still sitting there.
+```
 
 Undo it. `budget.csv` is in Git, so restore the committed version (01-08-03):
 

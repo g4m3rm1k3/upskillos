@@ -51,6 +51,63 @@ answer: Many-to-many
 explain: A person has many accounts, and an account (a joint one) has many people. That needs a table of pairings, person and account, and a model that said "each account has one holder" would have no way to record the joint account at all. Ledger's accounts have one holder each, which is a simplification the data model makes on purpose: it should be stated, not discovered later.
 ```
 
+## Which side holds it? {#which-side-holds-it}
+
+"It's stored on the many side" isn't a convention to learn. Count what a field would have to hold. One field in one row holds one value.
+
+- On the transaction: "which account paid me?" There's always exactly one. It fits in a field.
+- On the account: "which transactions are mine?" Three today, seven hundred next year. It doesn't fit.
+
+So the reference goes where the answer is a single value. That explains the third case too: for transactions and tags, *both* questions have many answers, so neither side has room, and the pairs need rows of their own.
+
+```predict
+question: A school: each class has one teacher, a teacher gives several classes, and a class has 25 pupils who each follow several classes. Which of these needs a table of pairs?
+choice: Teachers and classes
+choice: Pupils and classes
+choice: Both
+answer: Pupils and classes
+explain: "Who teaches this class?" has one answer, so the class row can hold a teacher's id. "Which pupils are in this class?" and "Which classes does this pupil follow?" both have many, so there's no row with room for the answer.
+```
+
+## One thing about one thing {#one-thing-about-one-thing}
+
+Finding entities by reading sentences takes practice. There's also a test you can run on data you already have. Ask of two columns: if I know the first, do I always know the second?
+
+```trace python Does one column settle another?
+rows = [
+    ("Sam's card", "Sam", "rent", 95000),
+    ("Alex's card", "Alex", "groceries", 6420),
+    ("Sam's card", "Sam", "groceries", 5590),
+    ("Joint card", "Sam", "bills", 3999),
+]
+names = ["card", "holder", "category", "cents"]
+
+def settles(a, b):
+    known = {}
+    for row in rows:
+        if known.setdefault(row[a], row[b]) != row[b]:
+            return False, row
+    return True, None
+
+for a, b in ((0, 1), (1, 0), (0, 2)):
+    print(names[a], "settles", names[b], "->", settles(a, b))
+> Which row shows that a holder doesn't settle the card?
+> Try (3, 2): cents settles category in these four rows. Would you believe it for a thousand rows?
+```
+
+The card settles its holder. So "holder" is a fact about the *card*, and not about the payment that happens to mention it. Written in the payment's row, it's written again for every payment, and that's the copy that goes wrong. In its own table, it stands there once.
+
+That gives the rule behind all good table designs: **every field in a row is a fact about that row's key, and about nothing else.** (The books call it *normal form*, and the settling a *functional dependency*.) Notice the limit of the test, though. Data can show that a rule is false. It can't show that it's true: that you must know from the people, as with the joint card.
+
+```predict
+question: A shop's table of order lines has the columns order, article, article price today, number ordered. Which one is a fact about something other than the order line?
+choice: number ordered
+choice: article price today
+choice: article
+answer: article price today
+explain: Knowing the article settles its price today, whatever the order. It belongs with the article. (The price *paid* is another matter: it's a fact about this order, and must stay in it when the article gets dearer. Two facts can look like one until time passes: 02-08-02.)
+```
+
 ## Tables with ids
 
 Each entity gets a table, and each row a **key**: a value that identifies that row and no other. Which value? There are two kinds:
@@ -59,6 +116,15 @@ Each entity gets a table, and each row a **key**: a value that identifies that r
 - A **surrogate key** is a value made up only to identify the row: 1, 2, 3. It means nothing, so it never needs to change.
 
 A category's name is a poor key, because renaming is exactly what you'll want to do. Ledger uses surrogate keys, numbered ids, for all three tables. The id that identifies a row in its own table is its **primary key**. A field that holds another table's primary key, as a transaction's `category_id` does, is a **foreign key**: a reference to a row elsewhere.
+
+```predict
+question: The household uses each person's first name as the key. In March a second Sam moves in. What has to change?
+choice: Nothing, the new one can be Sam too
+choice: The first Sam's key, and every row that refers to it
+choice: Only the new Sam's key
+answer: Only the new Sam's key
+explain: The new one can be "Sam B", and the program carries on. That's exactly how natural keys rot: the rule "the key is the first name" is now false, "Sam" no longer says which Sam, and everyone has to know the story. A key that means nothing can't become untrue.
+```
 
 Create `make_data.py`, which writes the same made-up month as `make_budget.py`, now as three tables:
 
@@ -114,6 +180,30 @@ id,date,account_id,category_id,cents,note
 run "cd ledger; .venv/Scripts/python -c \"import csv; n = lambda t: len(list(csv.DictReader(open('data/' + t + '.csv', newline='', encoding='utf-8')))); print(n('accounts'), n('categories'), n('transactions'))\"" stdout="2 5 10" -- make_data.py should write 2 accounts, 5 categories and 10 transactions into data/.
 ```
 
+## Never use a number again {#never-use-a-number-again}
+
+The ids mean nothing, so may a number be given out again once its row is gone? Say the gym category is deleted, and pets is added afterwards, with the usual rule "one more than the highest":
+
+```trace python A number given out twice
+categories = {1: "rent", 2: "groceries", 3: "gym"}
+transactions = [("2026-03-02", 3, 2500), ("2026-03-09", 2, 4100)]
+
+def next_id(table):
+    return max(table) + 1
+
+del categories[3]                          # no longer needed, somebody thinks
+categories[next_id(categories)] = "pets"
+print(categories)
+for date, category_id, cents in transactions:
+    print(date, categories[category_id], cents)
+> What does the first payment say it was for?
+> Leave out the line that adds pets. What happens then, and which of the two is worse?
+```
+
+March's gym payment has become a payment for pets. No key is missing and no key is used twice, so a check of the keys finds nothing. The reference still points somewhere, only no longer to what was meant.
+
+An id is a promise: *this number will always mean this thing.* So a number that has ever been used isn't used again, and a row that others refer to isn't deleted. It's marked as closed instead. Databases keep the highest number ever used for this reason.
+
 ## Through the door
 
 Now every program that reads the data needs names back: `total.py` prints `groceries`, not `2`. Looking a name up by its id is a **join**, and it belongs in `store.py`, the one door from 02-02-01. Replace `store.py` with:
@@ -154,6 +244,37 @@ def transactions(folder=FOLDER):
 
 ```check
 run "cd ledger; .venv/Scripts/python -c \"import store; rows = store.transactions(); print(len(rows), rows[3]['who'], rows[3]['category'])\"" stdout="10 Alex groceries" -- store.transactions() should give the ten transactions with who and category looked up: the fourth is Alex's groceries.
+```
+
+## What a join costs {#what-a-join-costs}
+
+`transactions` builds two dictionaries before it looks at a single transaction. Why not search the categories for each one?
+
+```trace python Search each time, or prepare once
+categories = [(1, "rent"), (2, "groceries"), (3, "transport"), (4, "eating out"), (5, "bills")]
+wanted = [1, 2, 3, 2, 4, 5, 2, 4, 5, 2]        # the ten transactions' category ids
+
+looks = 0
+for category_id in wanted:                     # search the table each time
+    for number, name in categories:
+        looks += 1
+        if number == category_id:
+            break
+print("searching:", looks, "looks")
+
+names = dict(categories)                       # 5 rows, read once
+found = [names[category_id] for category_id in wanted]
+print("prepared:", len(categories) + len(wanted), "looks")
+> At which transaction has the dictionary paid for itself?
+> Put 2 first in the table. How many looks does searching take now, and why?
+```
+
+With 10 and 5 it hardly matters. But searching takes up to transactions *times* categories, and preparing takes transactions *plus* categories. Products grow much faster than sums.
+
+```predict
+question: 7,200 transactions and 1,000 shops. Preparing a dictionary takes 7,200 + 1,000 = 8,200 looks. If a search goes halfway through the shops on average (500), how many looks does searching take?
+answer: 3600000
+explain: 7,200 × 500 = 3.6 million, over 400 times as many. The dictionary is 02-02-01's index again: work done once, before the questions. A database makes the same choice for you each time it joins two tables.
 ```
 
 ## One source of truth
@@ -243,9 +364,110 @@ Databases mark a missing value with **NULL**, and SQL treats it as "unknown": `N
 run "cd ledger; .venv/Scripts/python -c \"import store; rows = store.read('transactions'); print(sum(1 for r in rows if r['note'] == ''), all(r['id'] and r['date'] and r['cents'] for r in rows))\"" stdout="3 True" -- Three transactions have an empty note, which means "no note"; ids, dates and amounts are never empty.
 ```
 
+## Working out unknown {#working-out-unknown}
+
+`NULL = NULL` isn't true. That looks odd, until you take "unknown" at its word: it stands for *some* value, and we don't know which. So try every value it could have. If they all give the same answer, we know the answer after all. If not, the answer is unknown too:
+
+```trace python Try every value it could be
+UNKNOWN = "unknown"
+
+def possible(value):
+    return [True, False] if value == UNKNOWN else [value]
+
+def settle(rule, a, b):
+    results = {rule(x, y) for x in possible(a) for y in possible(b)}
+    return results.pop() if len(results) == 1 else UNKNOWN
+
+def both(x, y):
+    return x and y
+
+def either(x, y):
+    return x or y
+
+print("unknown and False:", settle(both, UNKNOWN, False))
+print("unknown and True: ", settle(both, UNKNOWN, True))
+print("unknown or True:  ", settle(either, UNKNOWN, True))
+print("unknown = unknown:", settle(lambda x, y: x == y, UNKNOWN, UNKNOWN))
+> Predict "unknown or False" by trying both values yourself. Then add the line.
+> Why does the last one try four pairs and not two?
+```
+
+Two payments with no category yet: are they in the same category? Perhaps. One might be rent and the other bills. "Yes" would be a guess, and SQL refuses to guess. You don't have to remember SQL's table of answers for AND and OR: you can always work it out like this.
+
+```predict
+question: 100 payments, 10 of them with an unknown category (NULL), 30 groceries. A query asks for the rows where the category is not groceries. How many come back?
+choice: 70
+choice: 60
+choice: 100
+answer: 60
+explain: For the 10 unknown ones, "is it something other than groceries?" is unknown, and a query returns only rows for which the answer is true. So 30 rows come back for groceries, 60 for not groceries, and 10 for neither. Totals that quietly miss rows often come from here.
+```
+
+## The keys first {#the-keys-first}
+
+The files won't enforce Ledger's constraints, so a program has to check them. Start with the primary keys. Create `check_data.py`:
+
+```python file=ledger/check_data.py
+import sys
+
+import store
+
+# The rules Ledger's tables must keep. A database would enforce them itself;
+# CSV files can't, so this program checks them.
+# Each table's primary key: the field, or fields, that must be present and unique.
+KEYS = {"accounts": ["id"], "categories": ["id"], "transactions": ["id"]}
+
+
+def problems(folder):
+    found = []
+    rows = {table: store.read(table, folder) for table in KEYS}
+    for table, key in KEYS.items():
+        seen = set()
+        for line, row in enumerate(rows[table], start=2):
+            value = tuple(row[field] for field in key)
+            if not all(value):
+                found.append(f"{table}.csv line {line}: {', '.join(key)} must not be empty")
+            elif value in seen:
+                found.append(f"{table}.csv line {line}: {', '.join(key)} {', '.join(value)} is used twice")
+            seen.add(value)
+    return found
+
+
+if __name__ == "__main__":
+    folder = sys.argv[1] if len(sys.argv) > 1 else store.FOLDER
+    found = problems(folder)
+    for problem in found:
+        print(problem)
+    print(f"{len(found)} problems")
+    sys.exit(1 if found else 0)
+```
+
+Follow one table through `problems`. `seen` starts empty. Each row's key either is empty (a problem), or is already in `seen` (a problem), or is new, and goes in. One pass is enough, because a set answers "had we this one?" without going back.
+
+The key's value is a **tuple** of its fields, although every key here has one field. That costs nothing now, and lets a key have two, which you'll need at the end of the lesson. `enumerate(..., start=2)` numbers the rows as an editor shows the lines, the header being line 1, so each problem says where to look.
+
+```
+.venv/bin/python check_data.py
+```
+
+It prints `0 problems`.
+
+```check
+run "cd ledger; .venv/Scripts/python check_data.py" stdout="0 problems" -- check_data.py should find nothing wrong with the keys.
+```
+
+```predict
+question: Transaction 4 is given the category 9, which doesn't exist. What will this version of check_data.py report?
+choice: 1 problems
+choice: 0 problems
+choice: It stops with a KeyError
+answer: 0 problems
+explain: Every id is present and none is used twice, which is all it looks at. A check finds only the kind of mistake it was written for, and its "0 problems" means no more than that. The next step adds the other two kinds.
+```
+
 ## Keys you can check
 
-Since the files won't enforce Ledger's constraints, a program has to check them. Create `check_data.py`:
+Two kinds of rule are still missing: references must point at a row that exists, and some fields may not be empty. Replace `check_data.py` with:
 
 ```python file=ledger/check_data.py
 import sys
@@ -297,7 +519,7 @@ if __name__ == "__main__":
     sys.exit(1 if found else 0)
 ```
 
-The rules are data, in three dictionaries at the top: `KEYS` (each table's primary key, as a list of fields, so a key can have more than one), `REFERS` (each foreign key and the table it points at) and `REQUIRED`. The code below them applies whatever rules the dictionaries hold. A key's value is a tuple of its fields, so a set of tuples finds the repeats. `enumerate(..., start=2)` numbers the rows as an editor shows the lines, the header being line 1, so each problem says where to look. It exits 1 if anything is wrong (01-06-06), so other programs and hooks can rely on it. Save it and run it:
+The rules are data, in three dictionaries at the top: `KEYS` (each table's primary key, as a list of fields, so a key can have more than one), `REFERS` (each foreign key and the table it points at) and `REQUIRED`. The code below them applies whatever rules the dictionaries hold. For the references, it first collects the ids that exist, and then asks of each row whether its reference is among them. It exits 1 if anything is wrong (01-06-06), so other programs and hooks can rely on it. Save it and run it:
 
 ```
 .venv/bin/python check_data.py
@@ -307,7 +529,7 @@ The rules are data, in three dictionaries at the top: `KEYS` (each table's prima
 0 problems
 ```
 
-Zero problems means nothing yet, until you've seen it find one (01-09-01). Break the data the way hands do. Open `data/transactions.csv` and make two edits: on the line for transaction 4, change its `category_id` from `2` to `9` (so the line reads `4,2026-11-07,2,9,4815,`), and on the line for transaction 7, change its id from `7` to `6`. Save, and check:
+Zero problems means nothing yet, until you've seen it find one (01-09-01). **Break it** the way hands do. Open `data/transactions.csv` and make two edits: on the line for transaction 4, change its `category_id` from `2` to `9` (so the line reads `4,2026-11-07,2,9,4815,`), and on the line for transaction 7, change its id from `7` to `6`. Save, and check:
 
 ```
 .venv/bin/python check_data.py
