@@ -863,9 +863,9 @@ export const SERIES: SeriesMeta[] = [
   {
     id: 'go-fundamentals',
     label: 'Go Fundamentals',
-    lang: 'javascript',
+    lang: 'go',
     emoji: '🐹',
-    description: 'Learn Go\'s concurrency model and simplicity philosophy: implicit interfaces, goroutines and channels, error handling as values, concurrency patterns (pipeline, fan-out, timeout, worker pool), and the table-driven test pattern.',
+    description: 'Real Go, compiled and graded by running it: implicit interfaces, goroutines and channels, errors as values, pipelines and worker pools, table-driven tests, slices and maps underneath, embedding, generics, mutexes and context, and a capstone job runner.',
     levels: [
       { level: 0, title: 'What Go Is and Why It Exists', file: 'go-fundamentals/level-0.md' },
       { level: 1, title: 'Goroutines and Channels',       file: 'go-fundamentals/level-1.md' },
@@ -875,6 +875,8 @@ export const SERIES: SeriesMeta[] = [
       { level: 5, title: 'Slices, Maps and Strings in Depth', file: 'go-fundamentals/level-5.md' },
       { level: 6, title: 'Embedding and Interfaces in Depth', file: 'go-fundamentals/level-6.md' },
       { level: 7, title: 'Generics', file: 'go-fundamentals/level-7.md' },
+      { level: 8, title: 'Shared State and Cancellation with sync and context', file: 'go-fundamentals/level-8.md' },
+      { level: 9, title: 'Capstone, a Concurrent Job Runner', file: 'go-fundamentals/level-9.md' },
     ],
   },
   {
