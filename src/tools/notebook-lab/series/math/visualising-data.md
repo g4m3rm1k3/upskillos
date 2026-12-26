@@ -68,7 +68,7 @@ def fd_bins(xs):
 ```
 ```python test
 assert fd_bins(rt) == k_fd, "The reaction-time data."
-assert fd_bins(np.arange(1000)) == 5, "Evenly spaced values: IQR 499.5, h = 99.9, range 999."
+assert fd_bins(np.arange(2000)) == 13, "Evenly spaced values: IQR 999.5, h = 158.7, range 1999, so 12.6 rounds up to 13."
 assert fd_bins(rng.normal(0, 1, 8000)) > fd_bins(rng.normal(0, 1, 1000)), "More data, more bins."
 "SUCCESS: You chose histogram bins by rule."
 ```
