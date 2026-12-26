@@ -174,12 +174,17 @@ Every lesson ends with at least one step whose title starts **Your turn**. It as
 
 ### Figures
 
+A link to `#/look-up/calculator`, or to a page of the reference library such as `#/look-up/bytes?at=utf-8`, opens it beside the lesson without leaving it. The pages are listed in `src/data/referenceRegistry.js`.
+
 A ```` ```figure ```` fence puts an interactive component in the lesson: `name: <module>/<Export>`, `caption:` and one line of JSON `props:`. Components live in `figures/*.jsx` and are registered in `figures/index.js`. A figure shows a mechanism the learner can drive; if a sentence or a table says it as well, use that instead.
 
 These work in any series. Leave a prop out to get its default:
 
 | Name | Shows | Props |
 |---|---|---|
+| `swe/Switches` | One byte as switches: what each is worth, and how each one doubles the patterns | `value`, `count` (1 to 8), `sizes` (show the slider) |
+| `swe/PlaceValue` | Two places counting up, and what the carry is worth | `base` (10 or 256), `start`, `bases` |
+| `swe/PackUtf8` | One character packed into UTF-8 bytes, one decision at a time | `char`, `editable` |
 | `swe/Bytes` | Text, the bytes in the file, and what a reader makes of them | `text`, `written`, `read`, `readers` (`utf-8`, `latin-1`, `number`), `editable` |
 | `swe/StateMachine` | Input arriving in pieces, the state carried between them, the rule being used | `input`, `size`, `machine`, `counting`, `editable`, `forgetful` |
 | `shell/Folders` | A practice terminal beside its folder tree | `tree`, `start`, `root`, `commands`, `goal` |

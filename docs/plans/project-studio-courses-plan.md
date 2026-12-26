@@ -100,6 +100,8 @@ Rules taken from From Codes Up: show the mechanism before naming it, step one ev
 
 **Read once, by the session that did the work**
 - Opens with a problem the learner can see. Says why before how. Each new term comes after the thing it names.
+- **Every rule is derived, not handed over** (the owner, 2026-12-26: the lessons are for mastery). List each number, rule and formula the lesson uses and ask "why this and not something else?". The lesson answers from something the learner already knows, or says plainly that it is an agreement and who made it. A rule that comes back in a new place is named as the same idea. The questions make the learner use the reason, not repeat the rule. The sample is 01-01-01: why a byte stops at 255, why the next byte counts 256s, how é becomes two bytes.
+- Facts worth looking up again go in the reference library, linked from the step (`#/look-up/<page>?at=<section>`); a step with arithmetic links the calculator (`#/look-up/calculator`). Both open beside the lesson.
 - Ends with what this doesn't solve, which leads to the next lesson.
 
 The numbers are a first setting. The pilots may change them; after that they are fixed.

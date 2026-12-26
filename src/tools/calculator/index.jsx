@@ -241,7 +241,8 @@ const FORMULA_LIBRARY = {
 
 // ─── TI Calc main component ───────────────────────────────────────────────────
 
-export default function TICalc({ onClose }) {
+// place: 'left' opens it on the left of the window instead of the right.
+export default function TICalc({ onClose, place }) {
   const dark = useIsDark()
 
   // ── Core calc state ──
@@ -286,7 +287,7 @@ export default function TICalc({ onClose }) {
 
   // ── Draggable position (desktop only) ──
   const [pos, setPos] = useState(() => ({
-    x: Math.max(16, window.innerWidth - 400),
+    x: place === 'left' ? 24 : Math.max(16, window.innerWidth - 400),
     y: Math.max(16, Math.round((window.innerHeight - 620) / 2)),
   }))
   const isMobile = window.innerWidth < 640

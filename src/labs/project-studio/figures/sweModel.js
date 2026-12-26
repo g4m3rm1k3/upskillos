@@ -58,6 +58,32 @@ export function readSteps(bytes, reader) {
   return steps;
 }
 
+// ── Switches, places and packing ─────────────────────────────────────────
+// Which powers of two add up to a number: 104 → [64, 32, 8].
+export const powersIn = value => [...value.toString(2)].map((bit, i, all) => (bit === '1' ? 2 ** (all.length - 1 - i) : 0)).filter(Boolean);
+
+// The digits of a number in a base, biggest place first, always `places` of them.
+export function digitsIn(value, base, places) {
+  return Array.from({ length: places }, (_, i) => Math.floor(value / base ** (places - 1 - i)) % base);
+}
+
+// How UTF-8 packs one character: its number, how many bytes it needs, and each byte as the marker
+// bits UTF-8 fixes followed by the bits that carry the number.
+export function packUtf8(char) {
+  const code = char.codePointAt(0);
+  const size = code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+  const lead = ['0', '110', '1110', '11110'][size - 1];
+  const room = 8 - lead.length + 6 * (size - 1);
+  const bits = code.toString(2).padStart(room, '0');
+  const bytes = Array.from({ length: size }, (_, i) => {
+    const marker = i === 0 ? lead : '10';
+    const from = i === 0 ? 0 : 8 - lead.length + 6 * (i - 1);
+    const carried = bits.slice(from, from + 8 - marker.length);
+    return { marker, carried, value: parseInt(marker + carried, 2) };
+  });
+  return { code, size, room, needed: code.toString(2).length, bytes };
+}
+
 // ── State machine ────────────────────────────────────────────────────────
 // `rules`: [state, kind of input, next state, how many to count]. `kinds`: { name: 'characters' };
 // anything not listed is "anything else".

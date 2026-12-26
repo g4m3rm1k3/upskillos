@@ -1,7 +1,8 @@
 // The one row above Project Studio: where you are, how the window is shared between lesson and
 // editor, and Run. Where you are is one button, and it opens the course picker (CoursePicker.jsx).
 import { useRef, useState } from 'react';
-import { BookOpen, ChevronDown, Columns2, Library, PanelLeft } from 'lucide-react';
+import { BookMarked, BookOpen, Calculator, ChevronDown, Columns2, Library, PanelLeft } from 'lucide-react';
+import { openLookUp } from '../../components/desktop/lookUp.js';
 import CoursePicker from './CoursePicker.jsx';
 import { courseName, lessonName, lessonNumber } from './lessonPlace.js';
 import './StudioHeader.css';
@@ -25,6 +26,8 @@ export default function StudioHeader({
         <ChevronDown size={16} aria-hidden />
       </button>
       <span className="ps-head-space" />
+      <button onClick={() => openLookUp('calculator')} title="Open a calculator on top of the lesson"><Calculator size={15} aria-hidden /> Calculator</button>
+      <button onClick={() => openLookUp('library')} title="Look something up without leaving the lesson"><BookMarked size={15} aria-hidden /> Reference</button>
       {onWide && (
         <div className="ps-head-group" role="group" aria-label="Layout">
           <button aria-pressed={wide} onClick={() => onWide(true)} title="Give the whole window to the lesson"><BookOpen size={15} aria-hidden /> Lesson</button>

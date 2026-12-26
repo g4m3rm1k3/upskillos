@@ -47,6 +47,13 @@ export const REFERENCE_ITEMS = [
     Component: lazy(() => import('../pages/SpecialCharactersPage.jsx')),
   },
   {
+    key: 'bytes',
+    label: 'Bytes and Text',
+    emoji: '🔢',
+    color: 'blue',
+    Component: lazy(() => import('../pages/BytesReferencePage.jsx')),
+  },
+  {
     key: 'latex-notes',
     label: 'LaTeX Field Notes',
     emoji: '✎',

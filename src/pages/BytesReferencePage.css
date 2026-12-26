@@ -1,0 +1,23 @@
+/* Bytes and Text (BytesReferencePage.jsx). Theme colours only: blue data, orange fixed by a rule. */
+.bytes-ref { container: ps-lesson / inline-size; max-width: 860px; margin: 0 auto; padding: 16px 18px 40px; color: var(--app-text); font-size: 14px; line-height: 1.6; }
+.bytes-ref h1 { font-size: 22px; font-weight: 700; color: var(--app-heading); margin: 0 0 4px; }
+.bytes-ref h2 { font-size: 17px; font-weight: 700; color: var(--app-chart-blue); margin: 28px 0 6px; scroll-margin-top: 10px; }
+.bytes-ref p { margin: 0 0 10px; }
+.bytes-ref code { font-family: 'Cascadia Mono', Consolas, Menlo, monospace; font-size: 13px; color: var(--app-chart-teal); }
+.bytes-ref nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.bytes-ref nav button { padding: 4px 10px; border: 1px solid var(--app-line-strong); border-radius: 999px; background: var(--app-panel); color: var(--app-text); font-size: 12.5px; }
+.bytes-ref nav button:hover { background: var(--app-sunk); }
+.bytes-ref :focus-visible { outline: 2px solid var(--app-accent); outline-offset: 1px; }
+.bytes-ref-table { overflow-x: auto; margin: 0 0 12px; border: 1px solid var(--app-line-strong); border-radius: 8px; }
+.bytes-ref-table table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.bytes-ref-table th { text-align: left; background: var(--app-sunk); color: var(--app-heading); font-weight: 650; }
+.bytes-ref-table th, .bytes-ref-table td { padding: 5px 10px; border-bottom: 1px solid var(--app-line); white-space: nowrap; }
+.bytes-ref-table tr:last-child > * { border-bottom: 0; }
+.bytes-ref-fig { padding: 12px; margin: 0 0 12px; border: 1px solid var(--app-line-strong); border-radius: 8px; background: var(--app-panel); }
+.bytes-ref-marker { color: var(--app-chart-orange); font-weight: 700; }
+.bytes-ref-ascii { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 4px; margin: 0 0 12px; }
+.bytes-ref-ascii > div { display: grid; justify-items: center; padding: 3px 0; border: 1px solid var(--app-line-strong); border-radius: 5px; background: var(--app-panel); }
+.bytes-ref-ascii > div[data-control="true"] { background: var(--app-sunk); }
+.bytes-ref-ascii b { font-family: 'Cascadia Mono', Consolas, Menlo, monospace; font-size: 14px; font-weight: 600; }
+.bytes-ref-ascii [data-control="true"] b { font-size: 11px; line-height: 21px; color: var(--app-muted); }
+.bytes-ref-ascii small { color: var(--app-chart-blue); font-size: 11.5px; }

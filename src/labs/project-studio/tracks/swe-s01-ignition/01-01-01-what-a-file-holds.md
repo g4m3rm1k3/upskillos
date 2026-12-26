@@ -9,6 +9,7 @@ Ask three people how long a word is and you can get three right answers. This le
 **By the end you can:**
 
 - Given a file, report its size in bytes and in characters, and explain why the two numbers differ.
+- Work out by hand which bytes store a number or a character, and say why each step of the rule is there.
 - Predict what a program reports when the same bytes are read under a different assumption about their encoding.
 - Explain why a program's source file is data to one program and instructions to another.
 
@@ -40,20 +41,82 @@ Run your environment's Python with `--version` to see that it works, for example
 run "cd kit; .venv/Scripts/python --version" stdout="Python 3" -- Make the kit folder inside the course folder, cd into it, and create the virtual environment there (see the table above).
 ```
 
+## Why a byte stops at 255 {#why-255}
+
+A disk or a memory chip can't store a letter, or even a number. It stores things that are in one of two states: magnetised one way or the other, charged or not. Think of each one as a switch, off or on. Each is one **bit**, written 0 or 1.
+
+One switch can tell two things apart. That isn't much, so computers use switches in groups. Move **Switches** below from 1 up to 8, one at a time, and watch the number of patterns.
+
+```figure
+name: swe/Switches
+caption: Click a switch to turn it on or off. Then press **Add 1** a few times and watch how the switches count.
+props: {"value": 0, "count": 1}
+```
+
+Every switch you add doubles the patterns, because each old pattern can now go with the new switch off, or with it on. Eight switches give 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 = 256 patterns.
+
+A group of eight is a **byte**. Give each pattern a number, starting at 0, and the last of the 256 patterns gets number 255. That is all "a byte is a number from 0 to 255" means. 255 isn't a limit somebody picked. It is what eight switches come to.
+
+The worth of each switch comes from the same doubling. The switch on the right is worth 1. With only that one you can count to 1, so the next must be worth 2, or you couldn't write 2. Those two together reach 3, so the next is worth 4, then 8, 16, 32, 64 and 128.
+
+```predict
+question: Which switches are on for 104? Use the worths 128, 64, 32, 16, 8, 4, 2, 1, starting from the biggest that fits.
+choice: 64, 32 and 8
+choice: 64, 32, 4 and 2
+choice: 128 and 16
+answer: 64, 32 and 8
+explain: 128 is too big. Take 64, which leaves 40. Take 32, which leaves 8. Take 8, which leaves 0. So 64 + 32 + 8 = 104, and the pattern is 01101000. Taking the biggest that fits always works, because all the smaller switches together come to one less than it: they could never make up for leaving it out.
+verify: cd kit; .venv/Scripts/python -c "print(', '.join(str(w) for w in [128,64,32,16,8,4,2,1] if 104 & w).replace(', 8', ' and 8'))"
+```
+
+Why eight, and not seven or ten? That part *was* a choice. Early computers used groups of six, seven, nine and others. Eight is enough for the letters, digits and punctuation of English with room to spare, and after IBM built its widely copied System/360 on it in the 1960s, the rest of the industry settled on it.
+
+## Why the next byte counts 256s {#why-256}
+
+A byte stops at 255. How do you store 256?
+
+You already know the answer from counting on paper. After 9 there is no next digit, so you put the ones back to 0 and write a 1 to the left: 10. That 1 is worth ten because it marks *one full round of the ones place*, and a full round is ten values, 0 to 9.
+
+Do the same with bytes. Press **Add 1** and watch the moment the right-hand byte is full.
+
+```figure
+name: swe/PlaceValue
+caption: Two bytes side by side. Go past 255, then switch **Each place holds** to a digit and see the same thing happen after 9.
+props: {"base": 256, "start": 253}
+```
+
+A full round of a byte is 256 values, 0 to 255. So a 1 in the next byte is worth 256, a 2 is worth 512, and so on:
+
+**number = left byte × 256 + right byte**
+
+Nothing about 256 is special to computers here. The left place is always worth *the number of values the right place can hold*: ten for a digit, 256 for a byte. A third byte would count full rounds of the first two together: 256 × 256 = 65,536.
+
+```predict
+question: What is the biggest number two bytes can hold?
+choice: 510
+choice: 65535
+choice: 65536
+answer: 65535
+explain: Both bytes full is 255 × 256 + 255 = 65,535. You can check it another way: two bytes are sixteen switches, so they have 2 to the power 16 = 65,536 patterns, and counting from 0 the last one is 65,535. 510 is 255 + 255, which would make the left byte worth no more than the right one.
+verify: cd kit; .venv/Scripts/python -c "print(255 * 256 + 255)"
+```
+
+You can go the other way too. To split a number into two bytes, ask how many full 256s it holds (the left byte) and what is left over (the right byte). 1000 holds three, since 3 × 256 = 768, with 232 left: the bytes 3 and 232. The [calculator](#/look-up/calculator) opens on top of this page if you want it.
+
 ## Same bytes, different meanings
 
-A file is a sequence of **bytes**. A byte is a number from 0 to 255. Nothing else is stored: no letters, no words, no "this is text".
+A file is a sequence of bytes. Nothing else is stored: no letters, no words, no "this is text".
 
 Here are two bytes: `104` and `105`.
 
-A text program reads each byte as a character code. In the ASCII table, 104 is `h` and 105 is `i`, so it shows `hi`.
+A text program shows them as `hi`. Why is 104 an `h`? Only because people agreed on it. In the 1960s an American committee wrote a numbered list of 128 characters called **ASCII**, so that machines from different makers could exchange text. `h` is number 104 on that list, and `i` is 105. Any other numbering would have worked, as long as the writer and the reader used the same one. The whole list is in the [ASCII table](#/look-up/bytes?at=ascii).
 
-A program that expects a two-byte number reads them differently. The first byte counts 256s and the second counts ones, the way the digits of `42` count tens and ones.
+A program that expects a two-byte number uses the other rule you know: left byte × 256, plus the right byte.
 
 ```predict
 question: Read as one two-byte number (first byte × 256, plus the second byte), what number do the bytes 104 and 105 make?
 answer: 26729
-explain: 104 × 256 = 26624, and 26624 + 105 = 26729. The bytes didn't change. Only the rule used to read them changed. That rule is a **representation**: an agreement about how numbers stand for something. The same bytes are the text "hi" under one representation and the number 26729 under another.
+explain: The left byte says 104 full rounds of 256 have gone by: 104 × 256 = 26624. The right byte adds 105 more: 26729. The bytes didn't change. Only the rule used to read them changed. That rule is a **representation**: an agreement about how numbers stand for something. The same bytes are the text "hi" under one representation and the number 26729 under another.
 verify: cd kit; .venv/Scripts/python -c "print(104 * 256 + 105)"
 ```
 
@@ -71,6 +134,74 @@ Keep three layers apart from here on:
 - **Representation**: the rule that maps them to something, such as text in an encoding or a number in a byte order.
 - **Meaning**: what that something is about. `hi` is a greeting. A program never sees this layer; people supply it.
 
+Even "the left byte counts the 256s" is part of the representation. You could agree to put the ones byte first instead, and the same two bytes would be 104 + 105 × 256 = 26984. Most processors do store numbers that way round. Both orders are in use, so a file format has to say which one it means. Lesson 01-03-03 deals with that.
+
+## Room for every character {#room-for-every-character}
+
+ASCII has 128 characters, 0 to 127. That is what seven switches can number, so in an eight-switch byte the biggest switch, worth 128, is always off. Half the patterns, 128 to 255, are free.
+
+English fits in ASCII. French doesn't: there is no é. The obvious fix is to use the free half, and an encoding called **Latin-1** does. It uses the free numbers for more characters, among them é (233), ñ (241) and ü (252). One byte, one character, simple.
+
+But the free half is soon full. Greek, Russian and Arabic each made their own list for the same 128 numbers, so byte 233 was é in one country's files and a different letter in another's. And Chinese has tens of thousands of characters. No list of 256 will ever do.
+
+**Unicode** solved the first half of the problem: one list for everybody, with more than 150,000 characters, each with its own number. It kept the old numbers, so `h` is still 104 and é is still 233.
+
+The other half is how to store those numbers as bytes. They go past a million, which needs three bytes.
+
+```predict
+question: The simplest rule would be "three bytes for every character". What goes wrong with it for a plain English file?
+choice: The letters would get the wrong numbers
+choice: The file becomes three times as big, and older programs that expect ASCII can't read it
+choice: Three bytes aren't enough for all of Unicode
+answer: The file becomes three times as big, and older programs that expect ASCII can't read it
+explain: Each English letter would be stored as two zero bytes and the byte ASCII already used. That triples the size for nothing, and every program and file written for ASCII stops matching. Three bytes are enough: they reach 16,777,215, and Unicode stops at 1,114,111.
+```
+
+So the rule has to use one byte for ASCII characters and more only when a character needs it. The next step builds that rule.
+
+## How é becomes two bytes {#how-utf-8-packs}
+
+If characters take different numbers of bytes, a reader faces a new question at every byte: is this a whole character, the start of a longer one, or the middle of one? Nothing in the file says where characters begin. So the bytes themselves have to say it.
+
+**UTF-8** spends the first few switches of each byte on that answer:
+
+| The byte starts with | It means | Switches left for the number |
+|---|---|---|
+| `0` | A whole character, same as ASCII | 7 |
+| `110` | A character of two bytes starts here | 5 |
+| `1110` | A character of three bytes starts here | 4 |
+| `11110` | A character of four bytes starts here | 3 |
+| `10` | This byte continues a character | 6 |
+
+It is less arbitrary than it looks. ASCII bytes always have the biggest switch off, so `0` was already theirs, and every old ASCII file is a UTF-8 file with nothing changed. The other bytes must begin with 1. In a starting byte, the number of 1s before the first 0 is the number of bytes.
+
+Now pack é, number 233. Step through it:
+
+```figure
+name: swe/PackUtf8
+caption: Orange switches are fixed by UTF-8. Blue ones carry the character's number. Afterwards, try `h`, `€` and an emoji.
+props: {"char": "é"}
+```
+
+You can do it with ordinary arithmetic too. The second byte has six switches for the number, and six switches count 64 values, 0 to 63. So this is the idea behind the 256s again, with 64 in its place: the first byte counts full 64s.
+
+1. 233 holds three 64s (192), with 41 left over.
+2. The first byte is the marker `110`, worth 128 + 64 = 192, plus 3: **195**.
+3. The second byte is the marker `10`, worth 128, plus 41: **169**.
+
+```predict
+question: ñ is number 241. Which two bytes store it in UTF-8?
+choice: 195 and 177
+choice: 195 and 241
+choice: 192 and 177
+choice: 0 and 241
+answer: 195 and 177
+explain: 241 holds three 64s (192), with 49 left over. The first byte is 192 + 3 = 195 and the second is 128 + 49 = 177. The first byte is the same as for é because both numbers have three full 64s in them. "0 and 241" is the plain two-byte number, which gives the reader no way to know the two belong together.
+verify: cd kit; .venv/Scripts/python -c "print(*'\u00f1'.encode('utf-8'), sep=' and ')"
+```
+
+The patterns also fix which numbers each kind of byte can be. `10` followed by six switches runs from 128 to 191. A starting byte is 192 or more. An ASCII byte is below 128. The ranges never overlap, so a reader dropped into the middle of a file can always find where the next character starts. The [UTF-8 page](#/look-up/bytes?at=utf-8) has the patterns in one place.
+
 ## Write two sample files
 
 To study representation you need files whose exact bytes you control. Typing them in an editor won't do: the editor chooses the bytes for you. This script writes them.
@@ -83,7 +214,7 @@ choice: 6
 choice: 7
 choice: 12
 answer: 7
-explain: Five letters and a newline are six characters, but UTF-8 stores é as two bytes (195 and 169) while h, l, l, o and the newline take one byte each. Six characters, seven bytes. Latin-1, the other encoding here, stores é as a single byte, 233, so latin1.txt will be six bytes.
+explain: Five letters and a newline are six characters. h, l, l, o and the newline are ASCII, one byte each. é is number 233, too big for the seven switches of a one-byte character, so it takes two: 195 and 169. Six characters, seven bytes. Latin-1 stores é as the single byte 233, so latin1.txt will be six bytes.
 verify: cd kit; .venv/Scripts/python -c "print(len(open('samples/hello.txt', 'rb').read()))"
 ```
 
@@ -120,8 +251,10 @@ file kit/samples/latin1.txt
 
 Now the first version of `count`. It reports only what is certainly true about any file: how many bytes it holds, and how many of those bytes are the newline byte (10).
 
+Why is the end of a line a number at all? Because a file holds only bytes, so "start a new line" has to be one too. ASCII kept its first 32 numbers for instructions to a printing machine. Number 10 is **line feed**: move the paper up one line. We still end lines with it.
+
 - `sys.argv` is the list of words typed on the command line. `sys.argv[0]` is the script's own name, so the file to count is `sys.argv[1]`.
-- `open(path, "rb")` opens the file for **r**eading in **b**inary mode. Python hands back the bytes exactly as stored and does no decoding.
+- `open(path, "rb")` opens the file for **r**eading in **b**inary mode. Python hands back the bytes exactly as stored. Without the `b`, Python would decode the bytes into text for you, using an encoding you didn't choose, and turn Windows line endings (13 then 10) into a single newline. The counts would describe Python's version of the file, not the file.
 - `data` is a `bytes` object: a sequence of numbers from 0 to 255. `len(data)` is how many there are.
 - `b"\n"` is a one-byte `bytes` value holding the newline byte. `data.count(b"\n")` counts how many times it occurs.
 
@@ -144,6 +277,8 @@ Run it on both samples:
 ```
 
 `hello.txt` reports 7 bytes and `latin1.txt` reports 6. Both report 1 line. Counting lines as newline bytes is a definition, not a fact of nature: a file whose last line has no newline after it reports one line fewer. The Unix `wc -l` tool uses the same definition.
+
+Could a byte 10 be half of some other character, and be counted by mistake? Not in UTF-8. Every byte of a longer character has its biggest switch on, so it is 128 or more. A 10 is always a real newline, which is why this count works without decoding anything.
 
 ```check
 run "cd kit; .venv/Scripts/python count.py samples/hello.txt" stdout="bytes: 7" -- Run make_samples.py first, and check count.py opens the file in "rb" mode.
@@ -217,10 +352,22 @@ props: {"text": "héllo", "written": "latin-1", "read": "utf-8", "editable": fal
 Work out the cause from the evidence, not by guessing:
 
 1. **What was observed:** the byte at position 1 (counting from 0) is `0xe9`, which is 233, Latin-1's é.
-2. **Why UTF-8 rejects it:** in UTF-8, a byte of 192 or more starts a character that takes two to four bytes. The bytes that continue it must each be between 128 and 191. Here 233 is followed by 108 (`l`), which can't continue a character. The bytes are not valid UTF-8.
+2. **Why UTF-8 rejects it:** look at the switches. 233 is `11101001`. It starts with `1110`, which promises a character of three bytes, so the next two must start with `10`. The next byte is 108 (`l`), which is `01101100`. It starts with `0`: a whole character of its own. The promise is broken, and that is what "invalid continuation byte" means.
 3. **The cause:** the file is fine and the program is fine. The **assumption** connecting them, "this file is UTF-8", is false for this file.
 
-Reproduce it once more, then move on: the next step decides what `count` should do about it.
+This failure is worth having. Latin-1 gives all 256 numbers a character, so any bytes at all decode without complaint, right or wrong. UTF-8's markers leave most combinations of bytes meaning nothing. So when a file with accents in it does decode as UTF-8, that is good evidence that it *is* UTF-8: another encoding would almost never fit the pattern by luck.
+
+```predict
+question: A file holds only plain English, saved as Latin-1. What happens when `count` reads it as UTF-8?
+choice: It fails, because the encoding is wrong
+choice: It works, and the character count is right
+choice: It works, but the character count is too high
+answer: It works, and the character count is right
+explain: Plain English uses only numbers below 128, and Latin-1 and UTF-8 both store those as ASCII does. The bytes are identical, so there is nothing to tell apart. That is why this bug hides: everything works until the first name with an accent arrives.
+verify: cd kit; .venv/Scripts/python -c "print('It works, and the character count is right' if len('plain'.encode('latin-1').decode('utf-8')) == 5 else 'no')"
+```
+
+The next step decides what `count` should do when the decode fails.
 
 ## Report what you know, and what you don't
 
@@ -346,7 +493,7 @@ except UnicodeDecodeError:
 else:
     print("characters:", len(text))
 ~~~
-Decoding hello.txt as Latin-1 reports 7 characters. Latin-1 maps every byte to exactly one character, so it never fails. It reads UTF-8's two bytes for é as two characters, Ã and ©, and shows "hÃ©llo". The decode succeeded and the answer is wrong. Never failing is not the same as being right.
+Decoding hello.txt as Latin-1 reports 7 characters. Latin-1 maps every byte to exactly one character, so it never fails. It reads UTF-8's two bytes for é as two characters: number 195 on its list is Ã and number 169 is ©, so it shows "hÃ©llo". When you meet that kind of text on a web page, you now know what happened. The decode succeeded and the answer is wrong. Never failing is not the same as being right.
 ```
 
 ```check
@@ -359,14 +506,28 @@ run "cd kit; .venv/Scripts/python count.py samples/hello.txt" stdout="characters
 
 ## What you can do now
 
-- A file holds **bytes**, numbers from 0 to 255. Text, numbers and programs are **representations**: rules for reading bytes. **Meaning** comes from people, not from the file.
-- An **encoding** maps characters to bytes. **Decoding** maps bytes back, and it can fail when the bytes don't follow the encoding's rules.
+Try to explain each of these aloud before you read on. If one won't come, go back to its step.
+
+- A **byte** is eight switches. Each switch doubles the patterns, so there are 256, numbered 0 to 255.
+- When a place is full, the next one counts how many times it filled up. So the next byte counts 256s, as the tens digit counts tens, and UTF-8's first byte counts 64s.
+- A file holds bytes and nothing else. Text, numbers and programs are **representations**: rules for reading bytes. **Meaning** comes from people, not from the file.
+- An **encoding** maps characters to bytes. **Decoding** maps bytes back. UTF-8 marks each byte as a whole character, a start or a continuation, so decoding fails when the marks don't fit together.
 - A byte count is always true. A character count is true only under an assumed encoding, so a good tool states its assumption and reports when the assumption fails.
 - Whether bytes are **data** or **instructions** depends on which program reads them.
 
 ```predict
 question: A colleague says a file "is 1,000 characters long". Before you agree, what do you need to know, and why?
 explain: Which encoding the file is in. The file holds a number of bytes; the character count depends on how those bytes are decoded. The same bytes can be 1,000 characters in Latin-1 and fewer in UTF-8, or not valid UTF-8 at all. "Long" might also mean bytes, which needs no assumption at all.
+```
+
+```predict
+question: Somebody shows you the bytes 226, 130, 172 and says they are UTF-8. Without a table, how many characters are they, and how do you know?
+choice: One
+choice: Two
+choice: Three
+answer: One
+explain: 226 is 128 + 64 + 32 + 2, so its switches start with 1110: a character of three bytes begins here. 130 and 172 are both between 128 and 191, so both start with 10 and continue it. One character in three bytes. To find which, take off the markers: 226 - 224 = 2, 130 - 128 = 2, 172 - 128 = 44, and 2 × 4096 + 2 × 64 + 44 = 8364, the number of the euro sign. (4096 is 64 × 64, the worth of the third place.)
+verify: cd kit; .venv/Scripts/python -c "t = bytes([226, 130, 172]).decode('utf-8'); print('One' if len(t) == 1 and ord(t) == 8364 else 'no')"
 ```
 
 **Next:** lesson 01-01-02 makes `count` read standard input, so it can sit in a pipeline, and separates the counting from the reading and printing.

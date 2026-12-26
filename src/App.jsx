@@ -20,6 +20,7 @@ import { MontyProvider } from "./features/compass/MontyContext.tsx";
 import TourSpotlight from "./components/ui/TourSpotlight.jsx";
 import TourAutoStart from "./components/ui/TourAutoStart.jsx";
 import InAppLinks from "./components/routing/InAppLinks.jsx";
+import LookUp, { LookUpPage } from "./components/desktop/LookUp.jsx";
 import DesktopAppDialog from "./components/desktop-app/DesktopAppDialog.jsx";
 
 const DesktopPage = lazy(() => import("./pages/DesktopPage.jsx"));
@@ -112,6 +113,7 @@ export default function App() {
                     </SilentBoundary>
                     <SilentBoundary name="Tour"><TourAutoStart /></SilentBoundary>
                     <SilentBoundary name="In-app links"><InAppLinks /></SilentBoundary>
+                    <SilentBoundary name="Look up"><LookUp /></SilentBoundary>
                     <SilentBoundary name="Tour spotlight"><TourSpotlight /></SilentBoundary>
                     <SilentBoundary name="Desktop app download"><DesktopAppDialog /></SilentBoundary>
                     <RootErrorBoundary>
@@ -143,6 +145,7 @@ export default function App() {
                               path="reference"
                               element={<ReferencePage />}
                             />
+                            <Route path="look-up/:key" element={<LookUpPage />} />
                             <Route
                               path="linear-algebra"
                               element={<LinearAlgebraReferencePage />}

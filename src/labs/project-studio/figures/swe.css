@@ -29,6 +29,16 @@
 .swe-bytes td[data-active="true"] { box-shadow: 0 0 0 2px var(--app-chart-orange); }
 .swe-bytes td[data-bad="true"] { box-shadow: 0 0 0 2px var(--app-error); color: var(--app-error); }
 
+.swe-bytes td.swe-worth { border-color: transparent; color: var(--app-muted); font-size: 12.5px; padding: 0; }
+.swe-bytes td.swe-switch { padding: 0; border: 0; }
+.swe-switches td { min-width: 34px; }
+.ps-figure .swe-switches button { width: 34px; height: 34px; padding: 0; font: 600 16px 'Cascadia Mono', Consolas, monospace; background: var(--app-sunk); color: var(--app-muted); }
+.ps-figure .swe-switches button[aria-pressed="true"] { background: color-mix(in srgb, var(--app-chart-blue) 24%, var(--app-panel)); border-color: var(--app-chart-blue); color: var(--app-text); }
+.swe-places td { min-width: 92px; }
+.swe-places td.swe-byte { font-size: 22px; padding: 8px; }
+.swe-pack td { padding: 5px 12px; letter-spacing: .04em; }
+.swe-marker { color: var(--app-chart-orange); font-weight: 700; }
+
 .swe-stream { display: flex; flex-wrap: wrap; gap: 8px; }
 .swe-piece { display: inline-flex; border: 1px solid var(--app-line-strong); border-radius: 6px; overflow: hidden; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 14px; }
 .swe-piece > span { min-width: 22px; padding: 4px 2px; text-align: center; color: var(--app-chart-blue); }

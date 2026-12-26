@@ -1,7 +1,7 @@
 // Figures for the Software Engineering lessons (```figure name: swe/<Export>). One colour, one
 // meaning: blue is data, orange the decision being made, red a failure, green a finished result.
 import { Fragment, useId, useState } from 'react';
-import { WORDS, encode, hex, kindOf, readSteps, runMachine, showChar } from './sweModel.js';
+import { WORDS, digitsIn, encode, hex, kindOf, packUtf8, powersIn, readSteps, runMachine, showChar } from './sweModel.js';
 import './swe.css';
 
 const NAMES = { 'utf-8': 'UTF-8', 'latin-1': 'Latin-1', number: 'two-byte numbers' };
@@ -51,6 +51,110 @@ export function Bytes({ text = 'héllo', written = 'utf-8', read = 'utf-8', read
         <button onClick={() => setTaken(taken - 1)} disabled={!taken}>Back</button>
         <button className="swe-main" onClick={() => setTaken(taken + 1)} disabled={done}>Read the next {reader === 'number' ? 'number' : 'character'}</button>
         <button onClick={() => setTaken(steps.length)} disabled={done}>Read them all</button>
+      </div>
+    </div>
+  );
+}
+
+const patternCount = n => 2 ** n;
+
+// One byte as eight switches. Fewer switches show each one doubling the number of patterns.
+export function Switches({ value = 104, count = 8, sizes = true }) {
+  const [on, setOn] = useState(value);
+  const [n, setN] = useState(count);
+  const worths = Array.from({ length: n }, (_, i) => 2 ** (n - 1 - i));
+  const parts = powersIn(on);
+  const largest = patternCount(n) - 1;
+  const resize = size => { setN(size); setOn(on % patternCount(size)); };
+  return (
+    <div className="swe-fig">
+      {sizes && <div className="swe-controls"><label>Switches <input type="range" min={1} max={8} value={n} onChange={event => resize(Number(event.target.value))} /> <output>{n}</output></label></div>}
+      <div className="swe-scroll">
+        <table className="swe-bytes swe-switches">
+          <tbody>
+            <tr><th scope="row">Worth</th>{worths.map(w => <td key={w} className="swe-worth">{w}</td>)}</tr>
+            <tr><th scope="row">Switch</th>{worths.map(w => { const isOn = Math.floor(on / w) % 2 === 1; return <td key={w} className="swe-switch"><button aria-pressed={isOn} aria-label={`Switch worth ${w}`} onClick={() => setOn(isOn ? on - w : on + w)}>{isOn ? 1 : 0}</button></td>; })}</tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="swe-say" aria-live="polite">
+        {parts.length === 0 ? 'Every switch is off: 0.' : parts.length === 1 ? `One switch is on: ${on}.` : `${parts.join(' + ')} = ${on}.`}
+        {` ${n} ${n === 1 ? 'switch has' : 'switches have'} ${patternCount(n)} patterns, so ${n === 1 ? 'it counts' : 'they count'} from 0 to ${largest}.`}
+      </p>
+      <div className="swe-controls">
+        <button className="swe-main" onClick={() => setOn(on + 1)} disabled={on >= largest}>Add 1</button>
+        <button onClick={() => setOn(0)} disabled={!on}>All off</button>
+        <button onClick={() => setOn(largest)} disabled={on === largest}>All on</button>
+      </div>
+    </div>
+  );
+}
+
+// A counter with two places, each holding one digit of the base: where the worth of a place comes from.
+export function PlaceValue({ base = 256, start = 254, bases = [10, 256] }) {
+  const [b, setB] = useState(base);
+  const [n, setN] = useState(start);
+  const [carried, setCarried] = useState(false);
+  const [high, low] = digitsIn(n, b, 2);
+  const most = b * b - 1;
+  const move = by => { setCarried(Math.floor((n + by) / b) > high && by === 1); setN(n + by); };
+  const change = next => { setB(next); setN(next - 2); setCarried(false); };
+  return (
+    <div className="swe-fig">
+      {bases.length > 1 && <div className="swe-controls"><label>Each place holds <select value={b} onChange={event => change(Number(event.target.value))}>{bases.map(k => <option key={k} value={k}>{k === 256 ? 'a byte, 0 to 255' : `a digit, 0 to ${k - 1}`}</option>)}</select></label></div>}
+      <div className="swe-scroll">
+        <table className="swe-bytes swe-places">
+          <tbody>
+            <tr><th scope="row">Each one is worth</th><td className="swe-worth">{b}</td><td className="swe-worth">1</td></tr>
+            <tr><th scope="row">{b === 256 ? 'Byte' : 'Digit'}</th><td className="swe-byte" data-active={carried}>{high}</td><td className="swe-byte" data-active={carried}>{low}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="swe-say" aria-live="polite">
+        {carried && `The right place was full at ${b - 1}, so it went back to 0 and the left place went up by 1. That 1 stands for the ${b} values just counted. `}
+        {`${high} × ${b} + ${low} = ${n}.`}
+        {n === most && ` Both places are full. ${n} is the most they can hold.`}
+      </p>
+      <div className="swe-controls">
+        <button className="swe-main" onClick={() => move(1)} disabled={n >= most}>Add 1</button>
+        <button onClick={() => move(b)} disabled={n + b > most}>Add {b}</button>
+        <button onClick={() => { setCarried(false); setN(most); }} disabled={n === most}>Fill both</button>
+        <button onClick={() => { setCarried(false); setN(b - 2); }}>Start again</button>
+      </div>
+    </div>
+  );
+}
+
+// UTF-8 packing one character, one decision at a time.
+export function PackUtf8({ char = 'é', editable = true }) {
+  const [text, setText] = useState(char);
+  const [at, setAt] = useState(0);
+  const now = [...text].at(-1) || char;
+  const { code, size, room, needed, bytes } = packUtf8(now);
+  const shown = showChar(now);
+  const say = [
+    `Unicode's number for ${shown} is ${code}.`,
+    `In bits, ${code} is ${code.toString(2)}: ${needed} ${needed === 1 ? 'bit' : 'bits'}. ${size === 1 ? 'One byte has room for 7, so one byte is enough.' : `One byte has room for 7, which is too few. ${size} bytes have room for ${room}.`}`,
+    size === 1 ? 'Fill the 7 places from the right, with zeros in front.' : `Cut the bits from the right into sixes, one group for each byte after the first. What is left goes in the first byte, with zeros in front.`,
+    size === 1 ? `Put 0 in front, which says "a whole character". The byte is ${bytes[0].value}, the same as in ASCII.` : `Put the markers in front: ${bytes[0].marker} says "a character of ${size} bytes starts here", and 10 says "this continues it". The bytes are ${bytes.map(b => b.value).join(', ')}.`,
+  ][at];
+  return (
+    <div className="swe-fig">
+      {editable && <div className="swe-controls"><label>Character <input value={text} maxLength={4} spellCheck={false} onChange={event => { setText([...event.target.value].at(-1) ?? ''); setAt(0); }} /></label></div>}
+      <div className="swe-scroll">
+        <table className="swe-bytes swe-pack">
+          <tbody>
+            <tr><th scope="row">Number</th><td colSpan={size}>{code}</td></tr>
+            <tr><th scope="row">In bits</th><td colSpan={size} className={at >= 1 ? 'swe-byte' : 'swe-wait'}>{at >= 1 ? code.toString(2) : '?'}</td></tr>
+            <tr><th scope="row">Shared out</th>{bytes.map((b, i) => <td key={i} className={at >= 2 ? 'swe-byte' : 'swe-wait'}>{at >= 3 && <b className="swe-marker">{b.marker}</b>}{at >= 2 ? b.carried : '?'}</td>)}</tr>
+            <tr><th scope="row">{size === 1 ? 'Byte' : 'Bytes'}</th>{bytes.map((b, i) => <td key={i} className="swe-char" data-done={at >= 3}>{at >= 3 ? b.value : '?'}</td>)}</tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="swe-say" aria-live="polite" data-done={at === 3}>{say}</p>
+      <div className="swe-controls">
+        <button onClick={() => setAt(at - 1)} disabled={!at}>Back</button>
+        <button className="swe-main" onClick={() => setAt(at + 1)} disabled={at === 3}>Next</button>
       </div>
     </div>
   );

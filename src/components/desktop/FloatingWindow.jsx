@@ -19,8 +19,8 @@ function MacDots({ onClose, onMinimize, onMaximize, isMaximized }) {
     <div className="flex items-center gap-[6px]" onDoubleClick={(e) => e.stopPropagation()}>
       <button onClick={onClose} title="Close" aria-label="Close window"
         className="w-3 h-3 rounded-full bg-[#ff5f57] hover:brightness-75 active:brightness-50 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-app-accent focus-visible:ring-offset-1" />
-      <button onClick={onMinimize} title="Minimize" aria-label="Minimize window"
-        className="w-3 h-3 rounded-full bg-[#ffbd2e] hover:brightness-75 active:brightness-50 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-app-accent focus-visible:ring-offset-1" />
+      {onMinimize && <button onClick={onMinimize} title="Minimize" aria-label="Minimize window"
+        className="w-3 h-3 rounded-full bg-[#ffbd2e] hover:brightness-75 active:brightness-50 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-app-accent focus-visible:ring-offset-1" />}
       <button onClick={onMaximize} title={isMaximized ? 'Restore' : 'Maximize'} aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
         className="w-3 h-3 rounded-full bg-[#28c840] hover:brightness-75 active:brightness-50 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-app-accent focus-visible:ring-offset-1" />
     </div>
@@ -37,10 +37,10 @@ function WindowsButtons({ onClose, onMinimize, onMaximize, isMaximized }) {
   const keepToButton = { onPointerDown: (e) => e.stopPropagation(), onDoubleClick: (e) => e.stopPropagation() }
   return (
     <div className="flex h-full items-stretch flex-shrink-0 -mr-3" {...keepToButton}>
-      <button type="button" onClick={onMinimize} title="Minimize" aria-label="Minimize window"
+      {onMinimize && <button type="button" onClick={onMinimize} title="Minimize" aria-label="Minimize window"
         className={`${base} hover:bg-black/10 dark:hover:bg-white/10`}>
         <Minus size={14} />
-      </button>
+      </button>}
       <button type="button" onClick={onMaximize} title={isMaximized ? 'Restore' : 'Maximize'} aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
         className={`${base} hover:bg-black/10 dark:hover:bg-white/10`}>
         {isMaximized ? <Copy size={12} className="-scale-x-100" /> : <Square size={12} />}
@@ -65,7 +65,8 @@ export default function FloatingWindow({ win, zIndex, onClose, onMinimize, onMax
   const initialW = Math.min(win.saved?.w ?? win.width ?? PANEL_W, window.innerWidth - 40)
   const initialH = Math.min(win.saved?.h ?? win.height ?? PANEL_H, window.innerHeight - 80)
   const [pos, setPos] = useState(() => ({
-    x: Math.max(0, (window.innerWidth - initialW) / 2 + offset),
+    // place: 'left' or 'right' opens beside what you are reading instead of over it.
+    x: Math.max(0, win.place === 'left' ? 24 : win.place === 'right' ? window.innerWidth - initialW - 24 : (window.innerWidth - initialW) / 2 + offset),
     y: Math.max(44, 80 + offset),
   }))
   const [size, setSize] = useState(() => ({ w: initialW, h: initialH }))

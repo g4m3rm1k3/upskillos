@@ -2,9 +2,9 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { WORDS, encode, readSteps, runMachine } from './sweModel.js';
+import { WORDS, digitsIn, encode, packUtf8, powersIn, readSteps, runMachine } from './sweModel.js';
 import { runCommand, searchPath, walkPath } from './shellModel.js';
-import { Bytes, StateMachine } from './swe.jsx';
+import { Bytes, PackUtf8, PlaceValue, StateMachine, Switches } from './swe.jsx';
 import { EnvironmentCopies, Folders, PathSearch } from './shell.jsx';
 
 const bytesOf = (text, encoding) => encode(text, encoding).flatMap(c => c.bytes);
@@ -16,6 +16,19 @@ describe('bytes', () => {
     expect(readSteps([104, 195, 169], 'utf-8').map(s => s.shows)).toEqual(['h', 'é']);
     expect(readSteps([104, 195, 169], 'latin-1').map(s => s.shows).join('')).toBe('hÃ©');
     expect(readSteps([104, 105], 'number')[0].shows).toBe('26729');
+  });
+  it('packs every character into the bytes the real encoder gives', () => {
+    for (let code = 0; code <= 0x10ffff; code += code < 0x3000 ? 1 : 97) {
+      if (code >= 0xd800 && code <= 0xdfff) continue;
+      const char = String.fromCodePoint(code);
+      expect(packUtf8(char).bytes.map(b => b.value)).toEqual([...new TextEncoder().encode(char)]);
+    }
+  });
+  it('splits a number into powers of two, and into places', () => {
+    expect(powersIn(104)).toEqual([64, 32, 8]);
+    expect(powersIn(0)).toEqual([]);
+    expect(digitsIn(26729, 256, 2)).toEqual([104, 105]);
+    expect(digitsIn(42, 10, 2)).toEqual([4, 2]);
   });
   it('agrees with the real UTF-8 decoder about every pair of bytes and a sample of triples', () => {
     const strict = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
@@ -89,6 +102,32 @@ describe('the figures', () => {
     await click('Read them all');
     expect(host.textContent).toContain('the data ends first');
     expect(host.querySelector('[data-bad="true"]')).not.toBeNull();
+  });
+  it('Switches adds up what is on, and each switch doubles the patterns', async () => {
+    await show(<Switches value={104} />);
+    expect(host.textContent).toContain('64 + 32 + 8 = 104.');
+    await act(async () => host.querySelector('[aria-label="Switch worth 1"]').click());
+    expect(host.textContent).toContain('64 + 32 + 8 + 1 = 105.');
+    await click('All on');
+    expect(host.textContent).toContain('= 255. 8 switches have 256 patterns, so they count from 0 to 255.');
+  });
+  it('PlaceValue carries when a byte is full, and says what the carry is worth', async () => {
+    await show(<PlaceValue />);
+    await click('Add 1');
+    expect(host.textContent).toContain('0 × 256 + 255 = 255.');
+    await click('Add 1');
+    expect(host.textContent).toContain('That 1 stands for the 256 values just counted. 1 × 256 + 0 = 256.');
+    await click('Fill both');
+    expect(host.textContent).toContain('65535 is the most they can hold');
+  });
+  it('PackUtf8 shows é becoming two bytes, one decision at a time', async () => {
+    await show(<PackUtf8 />);
+    expect(host.textContent).toContain('number for é is 233');
+    await click('Next'); await click('Next'); await click('Next');
+    expect(host.textContent).toContain('The bytes are 195, 169.');
+    await type(host.querySelector('input'), 'h');
+    await click('Next'); await click('Next'); await click('Next');
+    expect(host.textContent).toContain('The byte is 104, the same as in ASCII.');
   });
   it('StateMachine says what is carried, and what forgetting costs', async () => {
     await show(<StateMachine input="hello" size={2} />);
