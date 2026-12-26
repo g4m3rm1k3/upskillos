@@ -873,6 +873,8 @@ export const SERIES: SeriesMeta[] = [
       { level: 3, title: 'Concurrency Patterns',          file: 'go-fundamentals/level-3.md' },
       { level: 4, title: 'Testing and the Go Philosophy', file: 'go-fundamentals/level-4.md' },
       { level: 5, title: 'Slices, Maps and Strings in Depth', file: 'go-fundamentals/level-5.md' },
+      { level: 6, title: 'Embedding and Interfaces in Depth', file: 'go-fundamentals/level-6.md' },
+      { level: 7, title: 'Generics', file: 'go-fundamentals/level-7.md' },
     ],
   },
   {
