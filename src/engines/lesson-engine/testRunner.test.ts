@@ -296,4 +296,10 @@ describe('buildTestHarness (rust and go)', () => {
     expect(h).toContain('defer func() { if r := recover(); r != nil {')
     expect(h).toContain('\tv := []int{3, 1}')
   })
+
+  it('go: tests naming time, sync or utf8 get those imports (by path), and selectors on values do not count', () => {
+    const h = buildTestHarness('func F() int { return 1 }', 'var wg sync.WaitGroup\nstart := time.Now()\nassert F() == 1 && utf8.RuneCountInString("é") == 1 && time.Since(start) >= 0\nassert func() bool { wg.Wait(); return true }() && start.sort.x == 0', 'go')
+    for (const pkg of ['"time"', '"sync"', '"unicode/utf8"']) expect(h).toContain(`\t${pkg}`)
+    expect(h).not.toContain('\t"sort"')
+  })
 })

@@ -381,8 +381,15 @@ function buildGoHarness(userCode: string, testCode: string): string {
   const lines = testCode.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//'))
   // Test lines may use standard packages the learner's code doesn't; Go rejects unused imports,
   // so a package is added only when the tests actually name it.
-  for (const pkg of ['strings', 'strconv', 'sort', 'errors', 'math', 'unicode', 'reflect']) {
-    if (lines.some(l => new RegExp(`\\b${pkg}\\.`).test(l))) imports.add(`"${pkg}"`)
+  // Keys are the names test lines use; values are the import paths.
+  const standard: Record<string, string> = {
+    strings: 'strings', strconv: 'strconv', sort: 'sort', errors: 'errors', math: 'math', unicode: 'unicode',
+    reflect: 'reflect', time: 'time', sync: 'sync', atomic: 'sync/atomic', context: 'context', utf8: 'unicode/utf8',
+    bytes: 'bytes', runtime: 'runtime',
+  }
+  for (const [name, path] of Object.entries(standard)) {
+    // The lookbehind skips selectors on a value, such as `p.time.Now()` or `x.sort.Ints`.
+    if (lines.some(l => new RegExp(`(?<![\\w.])${name}\\.`).test(l))) imports.add(`"${path}"`)
   }
   const body: string[] = []
   for (const line of lines) {

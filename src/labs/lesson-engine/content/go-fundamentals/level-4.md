@@ -1,301 +1,453 @@
 ---
 series: go-fundamentals
 level: 4
-title: Testing and Go Philosophy
-lang: javascript
+title: Testing and the Go Philosophy
+lang: go
 ---
 
-# Testing and Go Philosophy
+# Testing and the Go Philosophy
 
-Go's testing package is part of the standard library. There are no third-party test frameworks in most Go codebases — the language ships with `go test`, table-driven tests, benchmarks, and a race detector out of the box. Testing in Go reflects the same design values as the language itself: explicit, readable, minimal ceremony. By the end of this lesson you will understand how Go tests are structured, why table-driven tests are the idiomatic pattern, how benchmarks work, and how Go's design philosophy unifies all of the language's choices.
+Go ships with testing built in: the `testing` package and the `go test` command, and no framework to choose. A test is an ordinary function in a file ending `_test.go`, it reports failures with ordinary Go code, and the community has settled on one main style, the **table-driven test**. This level covers writing and reading tests, table tests with subtests, designing code so it can be tested (small interfaces and fakes), benchmarks, and the ideas behind Go's plain style.
 
-## Testing Package — No Magic
+## A Table-Driven Test
 
-Go tests are ordinary functions with a specific name pattern. No annotations, no test classes, no lifecycle hooks.
+The code under test. In a real project it lives in `price.go` in `package shop`; here it has a small `main` so you can run it:
 
-```javascript
-// In real Go:
-//   func TestAdd(t *testing.T) {
-//     result := Add(2, 3)
-//     if result != 5 { t.Errorf("Add(2, 3) = %d; want 5", result) }
-//   }
-//   // Discovered by go test because name starts with Test and file ends in _test.go
+```go
+package main
 
-// We simulate testing.T in JavaScript:
-function createTestRunner(suiteName) {
-  const tests = []
-  return {
-    test(name, fn) { tests.push({ name, fn }) },
-    run() {
-      let passed = 0, failed = 0
-      for (const { name, fn } of tests) {
-        const errors = []
-        const t = {
-          Errorf(msg, ...args) {
-            errors.push(msg.replace(/%[sdvf]/g, () => String(args.shift())))
-          },
-          Fatal(msg) {
-            errors.push(msg)
-            throw new Error('fatal: ' + msg)
-          },
-        }
-        try { fn(t) } catch (_) {}
-        if (errors.length > 0) {
-          console.log(`FAIL ${suiteName}.${name}`)
-          errors.forEach(e => console.log('    ', e))
-          failed++
-        } else {
-          console.log(`ok   ${suiteName}.${name}`)
-          passed++
-        }
-      }
-      console.log(`\n--- ${passed} passed, ${failed} failed ---`)
+import "fmt"
+
+// Price formats an amount in cents as dollars, like "$12.05".
+func Price(cents int) string {
+    sign := ""
+    if cents < 0 {
+        sign = "-"
+        cents = -cents
     }
-  }
+    return fmt.Sprintf("%s$%d.%02d", sign, cents/100, cents%100)
 }
 
-function add(a, b) { return a + b }
-function divide(a, b) {
-  if (b === 0) return { value: 0, err: new Error('division by zero') }
-  return { value: a / b, err: null }
+func main() {
+    fmt.Println(Price(1205), Price(-50), Price(0))
 }
-
-const suite = createTestRunner('mymath')
-
-suite.test('TestAdd', t => {
-  const result = add(2, 3)
-  if (result !== 5) t.Errorf('Add(2, 3) = %d; want 5', result)
-})
-
-suite.test('TestDivideByZero', t => {
-  const { value, err } = divide(5, 0)
-  if (err === null) t.Fatal('expected an error, got nil')
-  if (err.message !== 'division by zero') t.Errorf('err = %s; want division by zero', err.message)
-})
-
-suite.run()
 ```
 
 ```output
-ok   mymath.TestAdd
-ok   mymath.TestDivideByZero
-
---- 2 passed, 0 failed ---
+$12.05 -$0.50 $0.00
 ```
 
-**CS lens:** Go's testing package deliberately provides no `assert` function. This forces you to write explicit error messages: `t.Errorf("processOrder(%v) = %v; want %v", input, got, want)`. Explicit messages make test failures self-documenting — you don't need to re-read the test code to understand what failed. `t.Fatal` vs `t.Error` is a **fail-fast vs fail-slow** choice: use `Fatal` when later assertions would panic on a nil value; use `Error` when independent checks can all run.
+Its test, in `price_test.go` beside it:
 
-## Table-Driven Tests — The Idiomatic Go Pattern
+```go
+package shop
 
-Rather than writing one function per test case, Go programmers group all cases into a slice of structs and loop through them with `t.Run` for subtests.
+import "testing"
 
-```javascript
-// In real Go:
-//   tests := []struct { name string; a, b float64; want float64; wantErr bool }{
-//     {"positive", 10, 2, 5.0, false},
-//     {"by zero",   5, 0, 0.0, true},
-//   }
-//   for _, tt := range tests {
-//     t.Run(tt.name, func(t *testing.T) { ... })
-//   }
-//   // Run one subtest: go test -run TestDivide/by_zero
-
-function tableTest(suiteName, cases, testFn) {
-  let passed = 0, failed = 0
-  for (const tc of cases) {
-    const errors = []
-    const t = {
-      Errorf(msg, ...args) {
-        errors.push(msg.replace(/%[sdvf.0-9]*/g, () => String(args.shift())))
-      }
+func TestPrice(t *testing.T) {
+    tests := []struct {
+        name  string
+        cents int
+        want  string
+    }{
+        {"whole dollars", 1200, "$12.00"},
+        {"cents need padding", 1205, "$12.05"},
+        {"negative", -50, "-$0.50"},
+        {"zero", 0, "$0.00"},
     }
-    testFn(t, tc)
-    const label = `${suiteName}/${tc.name}`
-    if (errors.length > 0) {
-      console.log(`FAIL ${label}`)
-      errors.forEach(e => console.log('    ', e))
-      failed++
-    } else {
-      console.log(`ok   ${label}`)
-      passed++
+    for _, tc := range tests {
+        t.Run(tc.name, func(t *testing.T) {
+            if got := Price(tc.cents); got != tc.want {
+                t.Errorf("Price(%d) = %q, want %q", tc.cents, got, tc.want)
+            }
+        })
     }
-  }
-  console.log(`\n--- ${passed} passed, ${failed} failed ---`)
 }
-
-const divideTestCases = [
-  { name: 'positive',  a: 10,  b: 2,  want: 5,    wantErr: false },
-  { name: 'negative',  a: -6,  b: 2,  want: -3,   wantErr: false },
-  { name: 'by_zero',   a: 5,   b: 0,  want: 0,    wantErr: true  },
-  { name: 'fraction',  a: 1,   b: 4,  want: 0.25, wantErr: false },
-]
-
-tableTest('TestDivide', divideTestCases, (t, tc) => {
-  const { value, err } = divide(tc.a, tc.b)
-  if ((err !== null) !== tc.wantErr) {
-    t.Errorf('Divide(%d, %d) error=%v; wantErr=%v', tc.a, tc.b, err, tc.wantErr)
-  }
-  if (!tc.wantErr && value !== tc.want) {
-    t.Errorf('Divide(%d, %d) = %d; want %d', tc.a, tc.b, value, tc.want)
-  }
-})
 ```
+
+`go test -v` runs it:
 
 ```text
-ok   TestDivide/positive
-ok   TestDivide/negative
-ok   TestDivide/by_zero
-ok   TestDivide/fraction
-
---- 4 passed, 0 failed ---
+=== RUN   TestPrice
+=== RUN   TestPrice/whole_dollars
+=== RUN   TestPrice/cents_need_padding
+=== RUN   TestPrice/negative
+=== RUN   TestPrice/zero
+--- PASS: TestPrice (0.00s)
+    --- PASS: TestPrice/whole_dollars (0.00s)
+    --- PASS: TestPrice/cents_need_padding (0.00s)
+    --- PASS: TestPrice/negative (0.00s)
+    --- PASS: TestPrice/zero (0.00s)
+PASS
+ok      example.com/shop    0.295s
 ```
 
-**SE lens:** Table-driven tests force you to identify the test dimensions upfront: inputs, expected outputs, error conditions. Adding a new test case is one line. Code review of a table-driven test is reviewing a data structure, not an imperative procedure — it is immediately obvious if a case is missing (e.g., no row for `b = -1`). This is why almost all Go standard library code is tested with table-driven tests.
+**Walkthrough:**
 
-## Benchmarks — Measuring Real Performance
+- A test function's name starts with `Test` and it takes a `*testing.T`. `go test` finds and runs every such function in the package's `_test.go` files, which are left out of normal builds.
+- The **table** is a slice of anonymous structs, one row per case: a name, the input and the expected output. Adding a case is adding a line. The loop runs the same check for every row.
+- `t.Run(tc.name, ...)` makes each row a **subtest** with its own name, so a failure names the case, and `go test -run 'TestPrice/negative'` runs just that one.
+- `t.Errorf` records a failure and carries on with the next row; `t.Fatalf` records one and stops this test. There are no assertion functions: an `if` and a clear message do the job.
 
-Go's `testing.B` runs the code under test `b.N` times and adjusts `N` until the total measurement is stable (~1 second). This gives reliable ns/op numbers.
-
-```javascript
-// In real Go:
-//   func BenchmarkSumLoop(b *testing.B) {
-//     data := make([]int, 1000)
-//     b.ResetTimer()   // exclude setup
-//     for i := 0; i < b.N; i++ { sumArray(data) }
-//   }
-//   // go test -bench=. -benchmem
-//   // BenchmarkSumLoop-8   1000000   1234 ns/op   0 B/op   0 allocs/op
-
-function benchmark(name, setupFn, benchFn, iterations = 50000) {
-  const state = setupFn()
-  const start = performance.now()
-  for (let i = 0; i < iterations; i++) benchFn(state)
-  const elapsedMs = performance.now() - start
-  const nsPerOp = (elapsedMs * 1e6) / iterations
-  console.log(`Benchmark${name.padEnd(16)} ${iterations} runs   ${nsPerOp.toFixed(2)} ns/op`)
-}
-
-function sumLoop(arr) {
-  let s = 0
-  for (const n of arr) s += n
-  return s
-}
-
-function sumReduce(arr) {
-  return arr.reduce((acc, n) => acc + n, 0)
-}
-
-const arr1000 = Array.from({ length: 1000 }, (_, i) => i)
-const arr10000 = Array.from({ length: 10000 }, (_, i) => i)
-
-benchmark('SumLoop1k',    () => arr1000,  a => sumLoop(a))
-benchmark('SumReduce1k',  () => arr1000,  a => sumReduce(a))
-benchmark('SumLoop10k',   () => arr10000, a => sumLoop(a))
-benchmark('SumReduce10k', () => arr10000, a => sumReduce(a))
-```
+Change the expected value of the "negative" row to `"$-0.50"` and the report reads:
 
 ```text
-BenchmarkSumLoop1k     50000 runs   X.XX ns/op
-BenchmarkSumReduce1k   50000 runs   X.XX ns/op
-BenchmarkSumLoop10k    50000 runs   X.XX ns/op
-BenchmarkSumReduce10k  50000 runs   X.XX ns/op
+--- FAIL: TestPrice (0.00s)
+    --- FAIL: TestPrice/negative (0.00s)
+        price_test.go:19: Price(-50) = "-$0.50", want "$-0.50"
+FAIL
 ```
 
-**SE lens:** In real Go, `-benchmem` shows `B/op` (bytes allocated per operation) and `allocs/op` (allocations per operation). In performance-sensitive Go programs, reducing allocations often matters more than algorithmic changes, because each allocation eventually triggers garbage collection. A zero-allocation hot path is a measurable goal: `0 B/op   0 allocs/op`.
+The message format `Func(input) = got, want expected` is the Go convention: anyone reading the failure knows the call, what came back and what was expected, without opening the test file.
 
-## Go's Philosophy — Explicit Over Clever
+```check
+Why do Go tests usually use `t.Errorf` in a table loop rather than `t.Fatalf`?
+- [x] `Errorf` records the failure and keeps going, so one run shows every failing row, not just the first :: Use `Fatalf` when continuing makes no sense, such as when setup failed or a nil result would crash the next line.
+- [ ] `Fatalf` doesn't print a message :: Both print the message; `Fatalf` also stops the test.
+- [ ] `Errorf` makes the test pass :: Any `Errorf` call marks the test as failed.
+```
 
-All Go design choices follow from one principle:
+## The Same Idea, Runnable Here
 
-```javascript
-function explainPhilosophy() {
-  const axioms = [
-    {
-      axiom: 'Explicit is better than implicit',
-      evidence: ['errors as return values (visible at call site)', 'uppercase = exported (in the name itself)', 'no constructors (NewFoo() is an ordinary function)', 'no magic methods']
-    },
-    {
-      axiom: 'Simple beats clever',
-      evidence: ['one for-loop, no forEach/map/comprehension built-in', 'gofmt enforces identical formatting — no debates', 'no ternaries', 'no macros — what you read is what compiles']
-    },
-    {
-      axiom: 'Reader over writer',
-      evidence: ['long clear names (errConnectionRefused not e)', 'imports must be used (unused = compile error)', 'if/else always shows both branches', 'left-to-right, top-to-bottom control flow — no hidden jumps']
-    },
-    {
-      axiom: 'Complexity is multiplicative (Rob Pike)',
-      evidence: ['each feature interacts with every other feature', 'N features → N² potential interactions', 'smaller language → faster onboarding → less tribal knowledge required']
-    },
-  ]
+`go test` isn't available on this page, so challenges here run their checks from `main`. The table pattern works the same way:
 
-  for (const { axiom, evidence } of axioms) {
-    console.log(`Axiom: "${axiom}"`)
-    evidence.forEach(e => console.log(`  · ${e}`))
-  }
+```go
+package main
+
+import "fmt"
+
+func Abs(n int) int {
+    if n < 0 {
+        return -n
+    }
+    return n
 }
 
-explainPhilosophy()
+func main() {
+    tests := []struct {
+        name    string
+        in, want int
+    }{
+        {"positive", 3, 3},
+        {"negative", -4, 4},
+        {"zero", 0, 0},
+    }
+    failures := 0
+    for _, tc := range tests {
+        if got := Abs(tc.in); got != tc.want {
+            fmt.Printf("%s: Abs(%d) = %d, want %d\n", tc.name, tc.in, got, tc.want)
+            failures++
+        }
+    }
+    fmt.Printf("%d of %d passed\n", len(tests)-failures, len(tests))
+}
 ```
 
 ```output
-Axiom: "Explicit is better than implicit"
-  · errors as return values (visible at call site)
-  · uppercase = exported (in the name itself)
-  · no constructors (NewFoo() is an ordinary function)
-  · no magic methods
-Axiom: "Simple beats clever"
-  · one for-loop, no forEach/map/comprehension built-in
-  · gofmt enforces identical formatting — no debates
-  · no ternaries
-  · no macros — what you read is what compiles
-Axiom: "Reader over writer"
-  · long clear names (errConnectionRefused not e)
-  · imports must be used (unused = compile error)
-  · if/else always shows both branches
-  · left-to-right, top-to-bottom control flow — no hidden jumps
-Axiom: "Complexity is multiplicative (Rob Pike)"
-  · each feature interacts with every other feature
-  · N features → N² potential interactions
-  · smaller language → faster onboarding → less tribal knowledge required
+3 of 3 passed
 ```
 
-**CS lens:** The Go team measures success by **time to productivity for a new team member** — not by language benchmark rankings or expressiveness. This is why Go code feels more verbose than Python or Haskell: the writer does more work so the reader does less. A Go codebase can be read by anyone with a week of Go experience; a Haskell or Scala codebase requires months to fully understand even with language expertise.
+## Designing for Tests: Small Interfaces and Fakes
 
-## Non-Usage
+Code that calls `time.Now()` directly, or a real database, is hard to test. Depending on a small interface lets a test pass in a fake.
 
-- **Not Go**: when you need fine-grained memory control (Rust), heavy data science (Python/NumPy), browser runtime (JavaScript), or mobile (Swift/Kotlin)
-- **Not Go**: scripts under ~50 lines — Python's interpreted startup is acceptable, and Go compilation is overkill
-- **Not Go**: when your problem is inherently mathematical or needs a theorem prover
+```go
+package main
+
+import (
+    "fmt"
+    "time"
+)
+
+type Clock interface {
+    Now() time.Time
+}
+
+type fixedClock struct{ t time.Time } // a fake for tests: always the same time
+
+func (c fixedClock) Now() time.Time { return c.t }
+
+func greeting(c Clock) string {
+    h := c.Now().Hour()
+    switch {
+    case h < 12:
+        return "good morning"
+    case h < 18:
+        return "good afternoon"
+    default:
+        return "good evening"
+    }
+}
+
+func main() {
+    for _, h := range []int{9, 13, 20} {
+        c := fixedClock{time.Date(2024, 1, 1, h, 0, 0, 0, time.UTC)}
+        fmt.Println(h, greeting(c))
+    }
+}
+```
+
+```output
+9 good morning
+13 good afternoon
+20 good evening
+```
+
+**Walkthrough:** `greeting` asks for a `Clock`, anything with a `Now()` method, instead of calling `time.Now()` itself. Production code passes a real clock (a one-line type whose `Now` calls `time.Now()`); tests pass `fixedClock` and check every branch on demand, instead of waiting for evening. Because Go interfaces are satisfied implicitly, the interface can live next to the code that uses it, and it only needs the one method used. "Accept interfaces, return structs" is the Go proverb for it.
+
+```check
+A function sends email through a real mail server. How do you test what it sends without sending email?
+- [ ] Run the tests only at night :: Tests should run anywhere, any time, with nothing outside the program.
+- [x] Make it depend on a small interface (`type Mailer interface { Send(to, body string) error }`), and pass a fake in tests that records the calls :: The fake can also return an error, to test the failure path, which is hard to trigger with a real server.
+- [ ] Skip testing it :: The logic around sending (who gets what, what happens on failure) is exactly what tests should cover.
+```
+
+## Benchmarks
+
+```go
+package shop
+
+import "testing"
+
+func BenchmarkPrice(b *testing.B) {
+    for i := 0; i < b.N; i++ {
+        Price(123456)
+    }
+}
+```
+
+`go test -bench=.` runs it, raising `b.N` until the timing is stable:
+
+```text
+BenchmarkPrice-16        6523011           172.9 ns/op
+```
+
+Each call took about 173 nanoseconds on the machine that ran it (your numbers will differ), and the loop ran 6.5 million times to measure that. `-16` is the number of CPU threads Go used. Benchmarks are for comparing two versions on the same machine: measure before optimizing, and keep the benchmark so a later change can't quietly make things slower.
+
+## The Go Philosophy, in Practice
+
+- **Clear is better than clever.** A loop that anyone can read beats a one-liner that needs a comment.
+- **Errors are values; handle them where they happen.** Level 2's `if err != nil` is the visible cost of that choice.
+- **A little copying is better than a little dependency.** Pulling in a package for one small function adds a maintenance cost forever.
+- **Make the zero value useful.** A `var b strings.Builder` or `var mu sync.Mutex` works with no constructor.
+- **gofmt's style is no one's favourite, yet gofmt is everyone's favourite.** One layout ends the arguments.
+
+**SE lens:** Table-driven tests turn requirements into data. A row like `{"negative", -50, "-$0.50"}` is a requirement someone can read and review without reading code, and a bug report becomes a new row before it becomes a fix.
 
 ## Challenge: mini_test_framework
 
-Implement a miniature table-driven test runner.
+Write `func RunTable(f func(string) int, cases []Case) (int, []string)` that runs `f` on every case's `Input` and returns how many passed, plus one message per failure, in the order of the cases:
 
-`createTestFramework()` — returns an object with:
-- `.test(name, fn)` — registers a test; `fn` receives a `t` object with:
-  - `t.ok(condition, msg)` — marks fail with `msg` if `condition` is falsy
-  - `t.equals(a, b, msg)` — marks fail if `a !== b`, with a message including both values
-- `.run()` — runs all tests; returns `{ passed: number, failed: number, results: Array<{ name: string, passed: boolean, errors: string[] }> }`
+- a wrong result gives `NAME: got GOT, want WANT`;
+- if `f` panics, the case fails with `NAME: panic: VALUE` (VALUE printed with `%v`), and the remaining cases still run.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A helper that runs one case safely keeps `RunTable` simple: `func runOne(f func(string) int, in string) (got int, panicked interface{})` with a deferred `recover()` that stores the panic value.
+---
+In the helper: `defer func() { panicked = recover() }()` then `return f(in), nil`. `recover()` returns `nil` when nothing panicked.
+---
+In `RunTable`: `if p != nil { failures = append(failures, fmt.Sprintf("%s: panic: %v", c.Name, p)) } else if got != c.Want { ... "%s: got %d, want %d" ... } else { passed++ }`. Add `import "fmt"`.
+```
 
 ```challenge
-function createTestFramework() {
-  return {
-    test(name, fn) {},
-    run() {
-      return { passed: 0, failed: 0, results: [] }
-    },
-  }
+type Case struct {
+    Name  string
+    Input string
+    Want  int
+}
+
+func RunTable(f func(string) int, cases []Case) (int, []string) {
+    panic("TODO")
 }
 ```
 
 ```test
-const fw = createTestFramework()
-fw.test('addition', t => { t.ok(1 + 1 === 2, '1+1 should be 2') })
-fw.test('strings',  t => { t.equals('hello', 'hello', 'strings match') })
-fw.test('failing',  t => { t.ok(false, 'this should fail') })
-const result = fw.run()
-assert result.passed === 2 && result.failed === 1 && result.results.length === 3
-assert result.results[0].name === 'addition' && result.results[0].passed === true
-assert result.results[2].passed === false
-assert result.results[2].errors.length > 0
+length := func(s string) int { return len(s) }
+assert func() bool { p, f := RunTable(length, []Case{{"empty", "", 0}, {"three", "abc", 3}}); return p == 2 && len(f) == 0 }()
+assert func() bool { p, f := RunTable(length, []Case{{"one", "a", 1}, {"wrong", "ab", 5}, {"also wrong", "", 1}}); return p == 1 && len(f) == 2 && f[0] == "wrong: got 2, want 5" && f[1] == "also wrong: got 0, want 1" }()
+assert func() bool { p, f := RunTable(length, nil); return p == 0 && len(f) == 0 }()
+assert func() bool { atoi := func(s string) int { n, err := strconv.Atoi(s); if err != nil { panic("not a number: " + s) }; return n }; p, f := RunTable(atoi, []Case{{"bad", "x", 0}, {"good", "7", 7}}); return p == 1 && len(f) == 1 && f[0] == "bad: panic: not a number: x" }()
+assert func() bool { p, f := RunTable(func(s string) int { var m map[string]int; m[s] = 1; return 0 }, []Case{{"nil map", "k", 0}}); return p == 0 && len(f) == 1 && strings.HasPrefix(f[0], "nil map: panic: assignment to entry in nil map") }()
+```
+
+```solution
+import "fmt"
+
+type Case struct {
+    Name  string
+    Input string
+    Want  int
+}
+
+func runOne(f func(string) int, in string) (got int, panicked interface{}) {
+    defer func() { panicked = recover() }()
+    return f(in), nil
+}
+
+func RunTable(f func(string) int, cases []Case) (int, []string) {
+    passed := 0
+    var failures []string
+    for _, c := range cases {
+        got, p := runOne(f, c.Input)
+        if p != nil {
+            failures = append(failures, fmt.Sprintf("%s: panic: %v", c.Name, p))
+        } else if got != c.Want {
+            failures = append(failures, fmt.Sprintf("%s: got %d, want %d", c.Name, got, c.Want))
+        } else {
+            passed++
+        }
+    }
+    return passed, failures
+}
+```
+
+## Challenge: slugify
+
+Write `func Slugify(s string) string` that turns a title into a URL-friendly slug. The tests are a table: each row is a requirement.
+
+- letters become lower case; letters and digits are kept (any Unicode letter, so `é` stays `é`);
+- every run of other characters (spaces, punctuation, symbols) becomes a single `-`;
+- no `-` at the start or end.
+
+`unicode.IsLetter(r)`, `unicode.IsDigit(r)` and `unicode.ToLower(r)` work on runes.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Loop over runes with a `strings.Builder` and a flag `pendingDash := false`. Imports: `"strings"` and `"unicode"`.
+---
+For a letter or digit: if `pendingDash && b.Len() > 0`, write `'-'` first; then write `unicode.ToLower(r)` and set `pendingDash = false`. For anything else: set `pendingDash = true`.
+---
+Writing the dash only just before the next kept character means a dash never ends up at the start (`b.Len() > 0`) or the end (nothing comes after it). `b.WriteRune(r)` writes one rune.
+```
+
+```challenge
+func Slugify(s string) string {
+    panic("TODO")
+}
+```
+
+```test
+assert Slugify("Hello World") == "hello-world" && Slugify("Go 1.22 Released!") == "go-1-22-released"
+assert Slugify("  --Leading and trailing--  ") == "leading-and-trailing" && Slugify("a   b") == "a-b"
+assert Slugify("") == "" && Slugify("!!!") == "" && Slugify("x") == "x"
+assert Slugify("Café au lait") == "café-au-lait" && Slugify("C++ & Go: a comparison") == "c-go-a-comparison"
+assert Slugify("ALL_CAPS_snake") == "all-caps-snake" && Slugify("2024-01-05") == "2024-01-05"
+```
+
+```solution
+import (
+    "strings"
+    "unicode"
+)
+
+func Slugify(s string) string {
+    var b strings.Builder
+    pendingDash := false
+    for _, r := range s {
+        if unicode.IsLetter(r) || unicode.IsDigit(r) {
+            if pendingDash && b.Len() > 0 {
+                b.WriteRune('-')
+            }
+            b.WriteRune(unicode.ToLower(r))
+            pendingDash = false
+        } else {
+            pendingDash = true
+        }
+    }
+    return b.String()
+}
+```
+
+## Challenge: fake_clock
+
+Make business-hours logic testable:
+
+- `FixedClock` is a fake clock: its `Now()` returns its field `T`.
+- `IsBusinessHours(c Clock) bool` is `true` Monday to Friday from 09:00 up to, but not including, 17:00, and `false` otherwise.
+- `NextOpening(c Clock) time.Time` returns when the business next opens: today at 09:00 if it's a weekday before 09:00, otherwise 09:00 on the next weekday. Keep the clock's time zone (`t.Location()`).
+
+`t.Weekday()` returns `time.Saturday`, `time.Sunday` and so on; `t.Hour()` the hour; `time.Date(y, m, d, 9, 0, 0, 0, loc)` builds a time, and `t.AddDate(0, 0, 1)` moves one day on.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`func (c FixedClock) Now() time.Time { return c.T }`. A small helper `weekday := func(t time.Time) bool { return t.Weekday() != time.Saturday && t.Weekday() != time.Sunday }` is useful in both functions.
+---
+`IsBusinessHours`: `t := c.Now(); return weekday(t) && t.Hour() >= 9 && t.Hour() < 17`.
+---
+`NextOpening`: `t := c.Now(); open := time.Date(t.Year(), t.Month(), t.Day(), 9, 0, 0, 0, t.Location())`. If `weekday(t) && t.Before(open)`, return `open`. Otherwise move `open` forward a day at a time (`open = open.AddDate(0, 0, 1)`) until it is a weekday.
+```
+
+```challenge
+import "time"
+
+type Clock interface {
+    Now() time.Time
+}
+
+type FixedClock struct {
+    T time.Time
+}
+
+func (c FixedClock) Now() time.Time {
+    panic("TODO")
+}
+
+func IsBusinessHours(c Clock) bool {
+    panic("TODO")
+}
+
+func NextOpening(c Clock) time.Time {
+    panic("TODO")
+}
+```
+
+```test
+at := func(day, hour, min int) FixedClock { return FixedClock{time.Date(2024, time.January, day, hour, min, 0, 0, time.UTC)} }
+assert IsBusinessHours(at(3, 10, 0)) && IsBusinessHours(at(3, 9, 0)) && IsBusinessHours(at(5, 16, 59))
+assert !IsBusinessHours(at(3, 17, 0)) && !IsBusinessHours(at(3, 8, 59)) && !IsBusinessHours(at(6, 12, 0)) && !IsBusinessHours(at(7, 12, 0))
+assert NextOpening(at(3, 7, 30)).Equal(time.Date(2024, 1, 3, 9, 0, 0, 0, time.UTC)) && NextOpening(at(3, 12, 0)).Equal(time.Date(2024, 1, 4, 9, 0, 0, 0, time.UTC))
+assert NextOpening(at(5, 18, 0)).Equal(time.Date(2024, 1, 8, 9, 0, 0, 0, time.UTC)) && NextOpening(at(6, 8, 0)).Equal(time.Date(2024, 1, 8, 9, 0, 0, 0, time.UTC)) && NextOpening(at(3, 9, 0)).Equal(time.Date(2024, 1, 4, 9, 0, 0, 0, time.UTC))
+assert func() bool { loc := time.FixedZone("UTC+5", 5*3600); n := NextOpening(FixedClock{time.Date(2024, 1, 7, 23, 0, 0, 0, loc)}); return n.Location() == loc && n.Day() == 8 && n.Hour() == 9 && FixedClock{n}.Now().Equal(n) }()
+```
+
+```solution
+import "time"
+
+type Clock interface {
+    Now() time.Time
+}
+
+type FixedClock struct {
+    T time.Time
+}
+
+func (c FixedClock) Now() time.Time {
+    return c.T
+}
+
+func weekday(t time.Time) bool {
+    return t.Weekday() != time.Saturday && t.Weekday() != time.Sunday
+}
+
+func IsBusinessHours(c Clock) bool {
+    t := c.Now()
+    return weekday(t) && t.Hour() >= 9 && t.Hour() < 17
+}
+
+func NextOpening(c Clock) time.Time {
+    t := c.Now()
+    open := time.Date(t.Year(), t.Month(), t.Day(), 9, 0, 0, 0, t.Location())
+    if weekday(t) && t.Before(open) {
+        return open
+    }
+    open = open.AddDate(0, 0, 1)
+    for !weekday(open) {
+        open = open.AddDate(0, 0, 1)
+    }
+    return open
+}
 ```
