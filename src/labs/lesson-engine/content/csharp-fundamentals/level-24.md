@@ -114,6 +114,20 @@ FAIL: Add two different numbers (expected 5, got 4)
 
 `Assert.AreEqual` catches this immediately and precisely — not just "something is wrong," but exactly what was expected (`5`) versus what actually happened (`4`), the same real, structured failure message a genuine test framework produces, and the same shape this course's own challenges have shown after every deliberately-broken example.
 
+```check
+A test checks only that `Add(2, 2)` returns 4. Which broken `Add` would still pass it?
+- [x] `return a * b;`, because 2 × 2 is also 4 :: One example can't tell apart the functions that agree on it. Pick cases that would expose likely mistakes.
+- [ ] `return a + b + 1;` :: That gives 5, which the test catches.
+- [ ] `return a - b;` :: That gives 0.
+```
+
+```check
+What's the point of watching a new test **fail** before writing the code that makes it pass?
+- [ ] It makes the test run faster later :: Speed has nothing to do with it.
+- [x] It proves the test can fail at all; a test that passes no matter what checks nothing :: That's the red step of red, green, refactor.
+- [ ] Test frameworks refuse tests that have never failed :: They don't track that.
+```
+
 ## Testing That an Exception Is Thrown Correctly
 
 ```csharp
@@ -159,7 +173,23 @@ A real, useful test — professional practice, not just a mechanical rule — co
 
 ## Challenge: test_is_positive
 
-Write a `static bool IsPositive(int n)` method that returns whether `n` is strictly greater than `0`. Then write a `static void CheckEqual(object expected, object actual, string testName)` helper method (a bare static method, following this lesson's own `Assert.AreEqual` pattern, but without wrapping it in its own class this time) that prints `"PASS: " + testName` when `expected` and `actual` are equal, or `"FAIL: " + testName` otherwise. Finally, write a `static void RunTests()` method that calls `CheckEqual` against at least three real cases for `IsPositive`: a positive number, a negative number, and zero.
+Build the smallest possible test helper and use it:
+
+- `static bool IsPositive(int n)`: true when `n` is strictly greater than 0.
+- `static string CheckEqual(object expected, object actual, string testName)`: `"PASS: <name>"` when the two are equal, otherwise `"FAIL: <name> (expected <expected>, got <actual>)"`, writing `null` for a missing value.
+- `static List<string> RunTests()`: at least three real checks of `IsPositive` (a positive number, a negative number, and zero) through `CheckEqual`, returning their results. They should all pass.
+
+The trap is in `CheckEqual`. Its parameters are `object`, so `expected == actual` compares **references**: two separately boxed 4s are different objects, and the test would fail with "expected 4, got 4". Use `object.Equals(expected, actual)`, which compares values and copes with null.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`Equals(expected, actual)` (the static `object.Equals`) returns true for two nulls, false for one null, and otherwise calls `expected.Equals(actual)`.
+---
+`expected ?? "null"` inside the interpolated string shows a missing value as `null`.
+---
+`RunTests` can return a list built with a collection initializer: `new List<string> { CheckEqual(true, IsPositive(5), "positive number"), ... }`.
+```
 
 ```challenge
 static bool IsPositive(int n)
@@ -168,21 +198,159 @@ static bool IsPositive(int n)
     throw new NotImplementedException();
 }
 
-static void CheckEqual(object expected, object actual, string testName)
+static string CheckEqual(object expected, object actual, string testName)
 {
     // TODO
+    throw new NotImplementedException();
 }
 
-static void RunTests()
+static List<string> RunTests()
 {
-    // TODO
+    // TODO: at least three checks of IsPositive
+    return new List<string>();
 }
 ```
 
 ```test
-RunTests();
-assert IsPositive(5) == true
-assert IsPositive(-3) == false
-assert IsPositive(0) == false
-assert IsPositive(1) == true
+assert IsPositive(5) && !IsPositive(-3) && !IsPositive(0) && IsPositive(1) && !IsPositive(int.MinValue)
+assert CheckEqual(4, 2 + 2, "sum") == "PASS: sum" && CheckEqual("ab", "a" + "b".ToString(), "concat") == "PASS: concat"
+assert CheckEqual(5, 4, "off") == "FAIL: off (expected 5, got 4)" && CheckEqual(null, null, "nulls") == "PASS: nulls" && CheckEqual(1, null, "one") == "FAIL: one (expected 1, got null)"
+assert RunTests().Count >= 3 && RunTests().All(r => r.StartsWith("PASS: ")) && RunTests().Distinct().Count() == RunTests().Count
+assert CheckEqual(5, 5L, "int vs long").StartsWith("FAIL")
+```
+
+```solution
+static bool IsPositive(int n)
+{
+    return n > 0;
+}
+
+static string CheckEqual(object expected, object actual, string testName)
+{
+    return Equals(expected, actual)
+        ? "PASS: " + testName
+        : $"FAIL: {testName} (expected {expected ?? "null"}, got {actual ?? "null"})";
+}
+
+static List<string> RunTests()
+{
+    return new List<string>
+    {
+        CheckEqual(true, IsPositive(5), "positive number"),
+        CheckEqual(false, IsPositive(-3), "negative number"),
+        CheckEqual(false, IsPositive(0), "zero is not positive"),
+        CheckEqual(true, IsPositive(int.MaxValue), "largest int"),
+    };
+}
+```
+
+## Challenge: check_throws
+
+Testing the error path matters as much as the happy path. Write `static string CheckThrows<T>(Action action, string testName) where T : Exception` that runs `action` and reports:
+
+- `"PASS: <name>"` if it throws a `T` (or anything derived from `T`, as `catch (T)` allows);
+- `"FAIL: <name> (no exception)"` if it finishes normally;
+- `"FAIL: <name> (threw <ExceptionTypeName>)"` if it throws something else.
+
+So expecting `ArgumentException` and getting `ArgumentNullException` passes (it *is* an `ArgumentException`), but the reverse fails.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Two catches, most specific first: `catch (T) { return "PASS: " + testName; } catch (Exception e) { return $"FAIL: {testName} (threw {e.GetType().Name})"; }`.
+---
+If neither catch ran, the action finished normally: put `return $"FAIL: {testName} (no exception)";` after the whole `try` statement.
+---
+Don't put the "no exception" return inside the `try` right after `action()` and then catch everything: that works, but returning *after* the `try` makes the three outcomes easier to see.
+```
+
+```challenge
+static string CheckThrows<T>(Action action, string testName) where T : Exception
+{
+    // TODO
+    throw new NotImplementedException();
+}
+```
+
+```test
+assert CheckThrows<DivideByZeroException>(() => { int z = 0; int x = 1 / z; }, "div") == "PASS: div" && CheckThrows<FormatException>(() => int.Parse("x"), "parse") == "PASS: parse"
+assert CheckThrows<ArgumentException>(() => { }, "quiet") == "FAIL: quiet (no exception)"
+assert CheckThrows<ArgumentException>(() => throw new InvalidOperationException(), "wrong") == "FAIL: wrong (threw InvalidOperationException)"
+assert CheckThrows<ArgumentException>(() => throw new ArgumentNullException("x"), "derived") == "PASS: derived"
+assert CheckThrows<ArgumentNullException>(() => throw new ArgumentException("x"), "base") == "FAIL: base (threw ArgumentException)"
+```
+
+```solution
+static string CheckThrows<T>(Action action, string testName) where T : Exception
+{
+    try
+    {
+        action();
+    }
+    catch (T)
+    {
+        return "PASS: " + testName;
+    }
+    catch (Exception e)
+    {
+        return $"FAIL: {testName} (threw {e.GetType().Name})";
+    }
+    return $"FAIL: {testName} (no exception)";
+}
+```
+
+## Challenge: catch_the_bugs
+
+This time **you write the tests**, and the grader checks whether they're any good. A clamp function keeps a value within a range: `clamp(value, low, high)` gives `low` below the range, `high` above it, and the value itself inside it.
+
+Write `static bool ClampTestsPass(Func<int, int, int, int> clamp)`: run your own test cases against the `clamp` it's given and return `true` only if it gets every one right.
+
+The hidden tests give your method one correct clamp, which must pass, and seven **broken** ones, each of which your cases must catch. The bugs are the kind people really write: one end of the range ignored, an off-by-one at an edge, a value sitting exactly on an edge, the ends swapped, a special case that misbehaves for one ordinary value. Pick cases that would expose each kind. Use only ranges where `low <= high`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep your cases as data: `var cases = new (int Value, int Low, int High, int Expected)[] { (5, 1, 10, 5), ... };` and loop: `if (clamp(c.Value, c.Low, c.High) != c.Expected) return false;`.
+---
+Cover each region: below the range, inside it, above it. Then the edges themselves: value exactly `low`, exactly `high`.
+---
+Add a range that includes negative numbers and zero, such as -5 to 5, and check 0 and -7 in it. Ordinary-looking values hide bugs too.
+```
+
+```challenge
+static bool ClampTestsPass(Func<int, int, int, int> clamp)
+{
+    // TODO: return true only if clamp gives the right answer for every case you check
+    return true;
+}
+```
+
+```test
+assert ClampTestsPass((v, lo, hi) => Math.Clamp(v, lo, hi)) && ClampTestsPass((v, lo, hi) => v < lo ? lo : (v > hi ? hi : v))
+assert !ClampTestsPass((v, lo, hi) => Math.Min(v, hi)) && !ClampTestsPass((v, lo, hi) => Math.Max(v, lo))
+assert !ClampTestsPass((v, lo, hi) => v < lo ? lo : (v > hi ? hi - 1 : v)) && !ClampTestsPass((v, lo, hi) => v <= lo ? lo + 1 : (v > hi ? hi : v))
+assert !ClampTestsPass((v, lo, hi) => v < lo ? hi : (v > hi ? lo : v)) && !ClampTestsPass((v, lo, hi) => v < lo ? lo : ((v > hi ? hi : v) + (v == 0 ? 1 : 0)))
+assert !ClampTestsPass((v, lo, hi) => v) && !ClampTestsPass((v, lo, hi) => v > lo && v < hi ? v : (v < lo ? lo : (v > hi ? hi : 0)))
+```
+
+```solution
+static bool ClampTestsPass(Func<int, int, int, int> clamp)
+{
+    var cases = new (int Value, int Low, int High, int Expected)[]
+    {
+        (5, 1, 10, 5),
+        (0, 1, 10, 1),
+        (11, 1, 10, 10),
+        (1, 1, 10, 1),
+        (10, 1, 10, 10),
+        (0, -5, 5, 0),
+        (-7, -5, 5, -5),
+        (3, 3, 3, 3),
+    };
+    foreach (var c in cases)
+    {
+        if (clamp(c.Value, c.Low, c.High) != c.Expected) return false;
+    }
+    return true;
+}
 ```
