@@ -266,7 +266,6 @@ button { background: #334155; color: #94a3b8; } /* (0,0,0,1) — overridden */
       type: 'challenge',
       id: 'ch-override',
       text: "The `.highlight` class is being overridden by the `#box` ID rule which makes the text red. Without touching the HTML or using `!important`, fix the CSS so `.highlight` wins and text is green (`#10b981`).",
-      hint: "Give .highlight a higher specificity by adding another selector — like `.container .highlight` — to beat the ID's (0,1,0,0) score.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="container">
@@ -281,17 +280,11 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 .highlight { color: #94a3b8; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /\.container\s+\.highlight|\.highlight\.highlight|\.highlight\[/.test(css) ||
-          /\.container\s+#box|html\s+\.highlight/.test(css);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-flat',
       text: "Refactor the nested, high-specificity CSS into flat class selectors. Each button variant should use only a single class. The visual result should be identical — blue primary button, red danger button.",
-      hint: "Replace `.card .actions button.primary` with `.btn-primary` and `.card .actions button.danger` with `.btn-danger`.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="card">
@@ -311,13 +304,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 .card .actions button.danger { background: #ef4444; color: white; border: none; padding: 12px 24px; border-radius: 6px; font-size: 1rem; cursor: pointer; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const noDeepNesting = !/.card\s+.actions/.test(css);
-        const hasFlat = /\.(btn-primary|btn--primary|primary-btn)\s*\{/.test(css) ||
-          /\.primary\s*\{[^}]*background\s*:\s*#3b82f6/.test(css);
-        return noDeepNesting && hasFlat;
-      }
     }
   ]
 };

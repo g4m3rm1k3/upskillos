@@ -966,7 +966,6 @@ h2 { font-size: 1.3rem; margin-bottom: 20px; }
       type: 'challenge',
       id: 'ch-progress-bar',
       text: "Create a reading progress bar that fills from 0% to 100% as the user scrolls from top to bottom of the page. Use `animation-timeline: scroll()`. The bar should be fixed at the top of the page.",
-      hint: "Define `@keyframes fill { from { width: 0%; } to { width: 100%; } }`. Apply `animation: fill linear; animation-timeline: scroll();` to a fixed-position bar at the top.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1019,19 +1018,11 @@ p {
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasScrollTimeline = /animation-timeline\s*:\s*scroll/.test(css);
-        const hasKeyframes = /@keyframes/.test(css);
-        const hasWidthInKeyframes = /@keyframes[^{]*\{[^@]*width/.test(css.replace(/\n/g, ' '));
-        return hasScrollTimeline && hasKeyframes && hasWidthInKeyframes;
-      }
     },
     {
       type: 'challenge',
       id: 'ch-reveal',
       text: "Make at least 3 content sections fade in as they enter the viewport. Each section should start invisible (opacity: 0) and become fully visible as it enters. Use `animation-timeline: view()` with an appropriate `animation-range`.",
-      hint: "Define `@keyframes reveal { from { opacity: 0; } to { opacity: 1; } }`. Apply to each `.section`: `animation: reveal linear; animation-timeline: view(); animation-range: entry 0% entry 60%;`.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1064,7 +1055,7 @@ body {
 }
 
 .spacer {
-  height: 90vh;
+  height: 110vh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1087,13 +1078,6 @@ h2 { font-size: 1.5rem; margin-bottom: 12px; }
 p { font-size: 1rem; color: #94a3b8; line-height: 1.6; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasViewTimeline = /animation-timeline\s*:\s*view\s*\(\s*\)/.test(css);
-        const hasKeyframes = /@keyframes/.test(css);
-        const hasOpacity = /opacity/.test(css);
-        return hasViewTimeline && hasKeyframes && hasOpacity;
-      }
     }
   ]
 };

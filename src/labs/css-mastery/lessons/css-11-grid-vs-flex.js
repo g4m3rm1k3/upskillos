@@ -847,7 +847,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
       type: 'challenge',
       id: 'ch-page-layout',
       text: "Build a full page layout: `.page` with a 64px header and 48px footer using CSS Grid. Inside the header, use Flexbox for the navbar (logo left, links right). The validator checks that outer element uses grid AND an inner element uses flex.",
-      hint: "On `.page`: `display: grid; grid-template-rows: 64px 1fr 48px;`. On `.header`: `display: flex; justify-content: space-between; align-items: center;`",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="page">
@@ -903,18 +902,11 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const gridCount = (css.match(/display\s*:\s*grid/g) || []).length;
-        const flexCount = (css.match(/display\s*:\s*flex/g) || []).length;
-        return gridCount >= 1 && flexCount >= 1;
-      }
     },
     {
       type: 'challenge',
       id: 'ch-correct-tool',
       text: "Build an image gallery: use CSS Grid for the 3-column gallery layout. Each gallery item should have a caption bar below the image — make the caption bar a flex container to align its icon and text side by side.",
-      hint: "On `.gallery`: `display: grid; grid-template-columns: repeat(3, 1fr);`. On `.caption`: `display: flex; align-items: center; gap: 8px;`",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="gallery">
@@ -994,12 +986,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 .caption-text { color: #94a3b8; font-size: 0.82rem; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasGrid = /display\s*:\s*grid/.test(css);
-        const hasFlex = /display\s*:\s*flex/.test(css);
-        return hasGrid && hasFlex;
-      }
     }
   ]
 };

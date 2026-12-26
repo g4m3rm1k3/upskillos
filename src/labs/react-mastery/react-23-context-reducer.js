@@ -393,7 +393,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-notification-store',
       text: "Build a global notification system using context + useReducer. Actions: ADD_NOTIFICATION (with id, message, type) and DISMISS (by id). A `Controls` component dispatches ADD. A `NotificationList` component reads and renders notifications. Both are siblings under a `NotificationProvider`.",
-      hint: "Create NotificationCtx, wrap in Provider with useReducer. Controls reads dispatch from context, NotificationList reads state. Wire ADD_NOTIFICATION and DISMISS in the reducer.",
       startCode: `const { useReducer, createContext, useContext } = React
 
 const NotificationCtx = createContext(null)
@@ -449,20 +448,11 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useReducer/.test(code) &&
-          /createContext/.test(code) &&
-          /ADD_NOTIFICATION|ADD/.test(code) &&
-          /DISMISS/.test(code) &&
-          /dispatch/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-cart-store',
-      text: "Build a cart store with context + useReducer. Actions: ADD_ITEM (adds or increments qty), REMOVE_ITEM, CLEAR_CART. A ProductList component dispatches ADD_ITEM. A CartBadge component reads the total item count from context. Both are siblings inside CartProvider.",
-      hint: "CartCtx provides { cart, dispatch }. ADD_ITEM checks if item exists — if so increment qty, else add new item. CartBadge reads cart from context and shows cart.length or total qty.",
+      text: "Build a cart store with context + useReducer. Actions: ADD_ITEM (adds or increments qty), REMOVE_ITEM, CLEAR_CART. A ProductList component dispatches ADD_ITEM. A CartBadge component reads the total item count from context. Add a third component, CartLines, that shows each item with its quantity and a Remove button, and one Clear cart button below them. All three are siblings inside CartProvider.",
       startCode: `const { useReducer, createContext, useContext } = React
 
 const CartCtx = createContext(null)
@@ -516,6 +506,8 @@ function ProductList() {
   )
 }
 
+// Add a CartLines component here: one line per item, a Remove button on each, and a Clear cart button
+
 function App() {
   return (
     <CartProvider>
@@ -530,14 +522,6 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useReducer/.test(code) &&
-          /ADD_ITEM/.test(code) &&
-          /REMOVE_ITEM/.test(code) &&
-          /dispatch/.test(code) &&
-          /CartCtx/.test(code)
-      }
     }
   ]
 }

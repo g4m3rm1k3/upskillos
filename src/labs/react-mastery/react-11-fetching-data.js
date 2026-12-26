@@ -428,7 +428,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-post-list',
       text: "Fetch from https://jsonplaceholder.typicode.com/posts?_limit=5 and render a list of post titles. Show a 'Loading...' message while the request is in flight. Each post title should be in its own styled div with the post id visible.",
-      hint: "useEffect with [] deps, async IIFE inside, setLoading(false) in finally. Map over posts to render each one.",
       startCode: `const { useState, useEffect } = React
 
 function App() {
@@ -451,20 +450,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useEffect/.test(code) &&
-          /fetch/.test(code) &&
-          /posts\?_limit=5/.test(code) &&
-          /\.map\(/.test(code) &&
-          /loading/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-user-by-id',
       text: "Build a user lookup: an input for user ID (1-10) and a 'Load' button. When the button is clicked, fetch https://jsonplaceholder.typicode.com/users/{id} and display the user's name and email. Show a loading state while fetching.",
-      hint: "Store the typed ID in state. onClick handler: set loading, fetch using the current ID, then update user state. No useEffect needed here — the fetch is triggered by a click, not a lifecycle.",
       startCode: `const { useState } = React
 
 function App() {
@@ -490,14 +480,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /fetch/.test(code) &&
-          /jsonplaceholder\.typicode\.com\/users/.test(code) &&
-          /user/.test(code) &&
-          /name|email/.test(code) &&
-          /loading/.test(code)
-      }
     }
   ]
 }

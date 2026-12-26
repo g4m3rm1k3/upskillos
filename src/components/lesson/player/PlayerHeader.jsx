@@ -34,12 +34,17 @@ export default function PlayerHeader({ lesson, player, onBack, seriesLessons = [
               onChange={event => onJumpToLesson?.(event.target.value)}
               className="block w-52 truncate rounded border border-app-line-strong bg-app-panel px-1 py-0.5 text-sm font-semibold text-app-text"
             >
-              {seriesLessons.map(other => <option key={other.id} value={other.path}>{other.title}</option>)}
+              {seriesLessons.map(other => <option key={other.id} value={other.path}>{other.done ? '✓ ' : ''}{other.title}</option>)}
             </select>
           )
           : <span className="block text-sm font-semibold text-app-text">{lesson.title}</span>}
       </label>
       <Checkpoints checkpoints={player.checkpoints} onJump={player.jumpTo} />
+      {player.challenges.total > 0 && (
+        <span className={`shrink-0 text-xs font-semibold ${player.challenges.solved === player.challenges.total ? 'text-app-ok' : 'text-app-muted'}`}>
+          {player.challenges.solved === player.challenges.total && '✓ '}{player.challenges.solved} of {player.challenges.total} challenges solved
+        </span>
+      )}
       <button type="button" onClick={player.restart} title="Restart lesson" aria-label="Restart lesson" className="shrink-0 rounded p-1.5 text-app-muted hover:bg-app-accent-soft hover:text-app-text">
         <RotateCcw size={14} />
       </button>

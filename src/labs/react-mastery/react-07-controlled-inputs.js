@@ -347,7 +347,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-char-counter',
       text: "Build a character-counting textarea. The textarea must be controlled (value + onChange). Set a maximum of 100 characters — slice the input to enforce it. Show how many characters remain. Change the remaining count color to '#ef4444' (red) when 10 or fewer characters are left.",
-      hint: "Use useState for the textarea value. In onChange: setBio(e.target.value.slice(0, 100)). Compute remaining = 100 - bio.length. Style the counter red when remaining <= 10.",
       startCode: `const { useState } = React
 
 const MAX = 100
@@ -374,20 +373,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useState/.test(code) &&
-          /value=/.test(code) &&
-          /onChange/.test(code) &&
-          /slice\(/.test(code) &&
-          /100/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-signup-form',
       text: "Build a signup form with three controlled fields: name, email, and password. Store all three in a single state object. Below the form, render a live JSON preview of the form state. On submit, prevent the default and show a success message instead of the form.",
-      hint: "Use useState({ name: '', email: '', password: '' }). Each input's onChange should call setForm(prev => ({ ...prev, fieldName: e.target.value })). Use JSON.stringify(form, null, 2) in a <pre> tag for the preview.",
       startCode: `const { useState } = React
 
 function App() {
@@ -408,14 +398,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useState/.test(code) &&
-          /value=/.test(code) &&
-          /onChange/.test(code) &&
-          /JSON\.stringify/.test(code) &&
-          /preventDefault/.test(code)
-      }
     }
   ]
 }

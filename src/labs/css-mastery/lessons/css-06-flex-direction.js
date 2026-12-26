@@ -498,7 +498,6 @@ button {
       type: 'challenge',
       id: 'ch-navbar',
       text: "Given a navbar with a logo and 4 links, make it a horizontal flex row with the logo on the left and links grouped on the right. Links should wrap on narrow widths.",
-      hint: "Add `display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;` to `.navbar`. Make `.nav-links` a flex container with `gap`.",
       defaultTab: 'css',
       startFiles: {
         html: `<header class="navbar">
@@ -539,16 +538,11 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /display\s*:\s*flex/.test(css) && /flex-wrap\s*:\s*wrap/.test(css);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-card-footer',
       text: "The card has a title, body text, and a button. Use `flex-direction: column` on the card so the button is always at the very bottom, regardless of how much text is in the body.",
-      hint: "On `.card`: `display: flex; flex-direction: column;`. On `.btn`: `margin-top: auto;`",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="cards">
@@ -596,10 +590,6 @@ p   { margin: 0 0 16px; color: #94a3b8; font-size: 0.85rem; line-height: 1.5; }
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /flex-direction\s*:\s*column/.test(css) && /margin.*auto|margin-top.*auto/.test(css);
-      }
     }
   ]
 };

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { series as css } from '../../../labs/css-mastery/CSSMasteryPage.jsx'
+import { series as css } from '../../../labs/css-mastery/series.js'
 import { series as patterns } from '../../../labs/dsa-patterns/DSAPatternsPage.jsx'
-import { series as react } from '../../../labs/react-mastery/ReactMasteryPage.jsx'
+import { series as react } from '../../../labs/react-mastery/series.js'
 import { series as sicp } from '../../../labs/sicp-js/SICPPage.jsx'
 import { seriesFrom } from './lessonSeries.ts'
 
 it('names each lesson from its file, in file order, and refuses a file that does not fit', () => {
-  const lesson = { id: 'x', title: 'X', segments: [], checkpoints: [] }
+  const lesson = { id: 'x', title: 'X', series: { id: 's', title: 'S' }, segments: [], checkpoints: [] }
   expect(seriesFrom({ './lesson-02.js': lesson, './lesson-01.js': lesson }, /lesson-(.+)\.js$/).map(entry => entry.id)).toEqual(['01', '02'])
   expect(() => seriesFrom({ './notes.js': lesson }, /lesson-(.+)\.js$/)).toThrow('notes.js')
 })

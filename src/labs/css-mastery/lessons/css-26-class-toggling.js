@@ -326,7 +326,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
       type: 'challenge',
       id: 'ch-toggle-theme',
       text: "Wire up the button to toggle a `dark` class on `<body>`. Write CSS so `body.dark` gets `background: #0f172a` and `color: #f1f5f9`, while the default (light) is `background: #ffffff` and `color: #1e293b`.",
-      hint: "In JS: document.body.classList.toggle('dark'). In CSS: body.dark { background: #0f172a; color: #f1f5f9; }",
       defaultTab: 'js',
       startFiles: {
         html: `<button id="toggle">Toggle Theme</button>
@@ -338,17 +337,11 @@ button { padding: 10px 20px; border-radius: 6px; border: 2px solid currentColor;
 /* Add dark mode styles here */`,
         js: `// Wire up the button to toggle 'dark' on document.body`
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const js = ctx.files?.js || '';
-        return /body\.dark/.test(css) && /classList\.toggle\(['"']dark['"']\)/.test(js);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-tabs',
       text: "Complete the tabs component. In JavaScript, toggle the `is-active` class: remove it from all tabs and panels, add it to the clicked tab and corresponding panel. In CSS, make `.tab.is-active` have `color: #3b82f6` and a blue bottom border.",
-      hint: "In JS: tabs.forEach(t => t.classList.remove('is-active')), then tab.classList.add('is-active'). Match the panel by reading data-panel from the tab.",
       defaultTab: 'js',
       startFiles: {
         html: `<div class="tab-bar">
@@ -382,12 +375,6 @@ tabs.forEach(tab => {
   });
 });`
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const js = ctx.files?.js || '';
-        return /\.tab\.is-active/.test(css) && /classList\.remove\(['"']is-active['"']\)/.test(js) &&
-          /classList\.add\(['"']is-active['"']\)/.test(js);
-      }
     }
   ]
 };

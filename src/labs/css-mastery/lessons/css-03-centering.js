@@ -508,7 +508,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; }
       type: 'challenge',
       id: 'ch-modal',
       text: "Create a full-viewport modal overlay. The `.modal-overlay` should cover the full viewport. The `.modal` inside it should be perfectly centered. Use flexbox on the overlay.",
-      hint: "On `.modal-overlay`: `position: fixed; inset: 0; display: flex; justify-content: center; align-items: center;`",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="modal-overlay">
@@ -549,18 +548,11 @@ button {
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /display\s*:\s*flex/.test(css) &&
-          /justify-content\s*:\s*center/.test(css) &&
-          /align-items\s*:\s*center/.test(css);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-card-center',
       text: "Center a card both horizontally AND vertically within a 500px-tall container. The card has no explicit width. Use flexbox or grid only — no `position: absolute`.",
-      hint: "On `.container`: `display: flex; justify-content: center; align-items: center;` or `display: grid; place-items: center;`",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="container">
@@ -598,14 +590,6 @@ h3 { margin: 0 0 8px; color: #3b82f6; }
 p  { margin: 0; color: #94a3b8; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasFlex = /display\s*:\s*flex/.test(css);
-        const hasGrid = /display\s*:\s*grid/.test(css);
-        const hasCentering = /place-items\s*:\s*center/.test(css) ||
-          (/justify-content\s*:\s*center/.test(css) && /align-items\s*:\s*center/.test(css));
-        return (hasFlex || hasGrid) && hasCentering;
-      }
     }
   ]
 };

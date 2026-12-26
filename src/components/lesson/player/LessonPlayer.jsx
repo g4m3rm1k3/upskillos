@@ -4,6 +4,7 @@ import Narration from './Narration.jsx'
 import OutputPanel from './OutputPanel.jsx'
 import PlayerControls from './PlayerControls.jsx'
 import PlayerHeader from './PlayerHeader.jsx'
+import { makesPage } from './pageDocument.js'
 import { useDragSize } from './useDragSize.js'
 import { useLessonPlayer } from './useLessonPlayer.js'
 
@@ -15,7 +16,7 @@ export default function LessonPlayer({ lesson, onBack, onNext, nextTitle, series
   const player = useLessonPlayer(lesson)
   const navigate = useNavigate()
   const [width, handle] = useDragSize('x', '50%', 280)
-  const hasPreview = ['html', 'react', 'web'].includes(lesson.language)
+  const hasPreview = makesPage(lesson.language)
 
   function openCodeLens() {
     player.savePlaceAfterThis()
@@ -39,7 +40,7 @@ export default function LessonPlayer({ lesson, onBack, onNext, nextTitle, series
           <CodePane player={player} onOpenCodeLens={hasPreview ? null : openCodeLens} />
         </div>
         <div {...handle} role="separator" aria-orientation="vertical" className="w-1.5 shrink-0 cursor-col-resize touch-none bg-app-line hover:bg-app-accent" />
-        <OutputPanel output={player.output} check={player.check} expected={player.segment?.expectedOutput} hasPreview={hasPreview} />
+        <OutputPanel output={player.output} check={player.check} expected={player.segment?.expectedOutput} hasPreview={hasPreview} onLog={player.addLog} />
       </div>
     </div>
   )

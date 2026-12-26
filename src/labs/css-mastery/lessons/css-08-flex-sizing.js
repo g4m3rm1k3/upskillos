@@ -487,7 +487,6 @@ h4 { margin: 0 0 12px; color: #475569; font-size: 0.72rem; text-transform: upper
       type: 'challenge',
       id: 'ch-sidebar',
       text: "Make the `.sidebar` exactly 280px wide and NEVER shrink. Make the `.content` fill all remaining space. Use flex properties on each element.",
-      hint: "On `.sidebar`: `flex: 0 0 280px;` or `flex-shrink: 0; width: 280px;`. On `.content`: `flex: 1;` or `flex-grow: 1;`.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="layout">
@@ -525,19 +524,11 @@ h2, h3 { margin-top: 0; color: #3b82f6; }
 p      { color: #94a3b8; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasFixed = /flex\s*:\s*0\s+0\s+280px/.test(css) ||
-          (/flex-shrink\s*:\s*0/.test(css) && /width\s*:\s*280px|flex-basis\s*:\s*280px/.test(css));
-        const hasFill = /flex\s*:\s*1/.test(css) || /flex-grow\s*:\s*1/.test(css);
-        return hasFixed && hasFill;
-      }
     },
     {
       type: 'challenge',
       id: 'ch-avatar-row',
       text: "Build a user card with a 40×40 avatar on the left that never grows or shrinks, and user info (name + role) on the right that fills available space.",
-      hint: "On `.avatar`: `flex: none;` or `flex-shrink: 0; flex-grow: 0;`. On `.user-info`: `flex: 1;`.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="user-card">
@@ -582,13 +573,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 .user-info span   { color: #64748b; font-size: 0.8rem; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const avatarNone = /flex\s*:\s*none/.test(css) ||
-          (/flex-shrink\s*:\s*0/.test(css) && /flex-grow\s*:\s*0/.test(css));
-        const infoFill = /flex\s*:\s*1/.test(css) || /flex-grow\s*:\s*1/.test(css);
-        return avatarNone && infoFill;
-      }
     }
   ]
 };

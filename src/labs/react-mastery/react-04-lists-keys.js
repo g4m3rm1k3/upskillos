@@ -468,7 +468,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-task-list',
       text: "Render a list of task objects: `[{ id: 1, name: 'Buy groceries', done: true }, { id: 2, name: 'Write tests', done: false }, { id: 3, name: 'Fix bug', done: true }]`. Map over them and render each as a `<div>` with a `key`. Apply a strikethrough (`textDecoration: 'line-through'`) to tasks where `done` is true.",
-      hint: "Use `key={task.id}` on the outer div. For the style, compute `textDecoration: task.done ? 'line-through' : 'none'` and apply it to the text element.",
       startCode: `// Render a list of tasks
 // Strike through tasks where done === true
 // key on each task div
@@ -499,19 +498,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /\.map\(/.test(code) &&
-          /key=/.test(code) &&
-          /line-through/.test(code) &&
-          /done/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-filtered-list',
       text: "Build a searchable list. Start with an array of at least 5 fruit or language names. Add a text input that updates a `query` state. Filter the list to items that include the query (case-insensitive) and render the filtered results with keys. Show a 'No results' message when nothing matches.",
-      hint: "Use `useState('')` for query. Filter with `.filter(item => item.toLowerCase().includes(query.toLowerCase()))`. Render the filtered array with `.map()`. Add a condition for empty results.",
       startCode: `const { useState } = React
 
 function App() {
@@ -550,14 +541,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /\.filter\(/.test(code) &&
-          /\.map\(/.test(code) &&
-          /key=/.test(code) &&
-          /includes/.test(code) &&
-          /query/.test(code)
-      }
     }
   ]
 }

@@ -259,7 +259,7 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
         html: `<div class="page">
   <div class="panel-wrapper fixed">
     <div class="panel">
-      <p>Fix: opacity removed from parent</p>
+      <p>Fix: opacity and z-index removed from parent</p>
       <div class="tooltip">Now z-index works!</div>
     </div>
   </div>
@@ -270,8 +270,7 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 
 .panel-wrapper {
   position: relative;
-  z-index: 1;
-  /* opacity: 0.99 — removed. No more trapped context. */
+  /* opacity: 0.99 and z-index: 1 are gone. Either one would trap the tooltip in here. */
 }
 
 .panel {
@@ -592,8 +591,7 @@ small { color: #ef4444; font-size: 0.75rem; }`,
     {
       type: 'challenge',
       id: 'ch-fix-tooltip',
-      text: "The `.tooltip` is trapped inside `.card-wrapper` which has `opacity: 0.9`. Fix the stacking problem by adding `isolation: isolate` to `.card-wrapper`, or by giving the tooltip `position: fixed` to escape the context entirely.",
-      hint: "Add `isolation: isolate;` to `.card-wrapper`, OR change `.tooltip` to `position: fixed;`.",
+      text: "The tooltip has a z-index of 9999 and is still behind `.panel`, which has 3. Its `.card-wrapper` is a stacking context, so the 9999 only counts inside it. Bring the tooltip in front of the panel. Keep the opacity of 0.9 and leave `.panel` alone.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="page">
@@ -612,7 +610,7 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
   opacity: 0.9; /* creates a stacking context — traps .tooltip */
   position: relative;
   z-index: 1;
-  /* Fix: add isolation: isolate here, OR change .tooltip to position: fixed */
+  /* The tooltip is behind .panel. Which number decides that? */
 }
 
 .card {
@@ -651,16 +649,11 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /isolation\s*:\s*isolate/.test(css) || /position\s*:\s*fixed/.test(css);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-modal-z',
       text: "Create a modal that sits above all other page content. Use `position: fixed` to escape any stacking contexts and cover the full viewport. Give it a z-index that puts it on top.",
-      hint: "Use `position: fixed; inset: 0; z-index: 1000;` on the modal overlay.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="page-content">
@@ -712,10 +705,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 h2 { margin-top: 0; color: #3b82f6; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /position\s*:\s*fixed/.test(css) && /z-index\s*:\s*([1-9]\d*)/.test(css);
-      }
     }
   ]
 };

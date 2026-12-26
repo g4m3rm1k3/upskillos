@@ -291,7 +291,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-stable-keys',
       text: "Build a todo list where items can be added and deleted. Each todo has a text input beside it (for notes). Use a stable ID (not index) as the key. Add a 'Delete first' button. Typing notes in the first item then clicking delete should not move those notes to the second item.",
-      hint: "Generate IDs with let nextId = 1. When adding: { id: nextId++, title: text }. Use key={todo.id}. Delete by filtering: setTodos(prev => prev.filter(t => t.id !== id)).",
       startCode: `const { useState } = React
 
 let nextId = 1
@@ -336,16 +335,11 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /key=\{todo\.id\}/.test(code) || /key=\{[a-z]+\.id\}/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-key-reset',
       text: "Build a `Timer` component that counts up from 0 every second using useEffect and useState. In the parent `App`, add a 'Reset Timer' button. Instead of adding a reset mechanism to Timer, use the key prop trick: increment a `gameKey` state in App, and pass it as the key on Timer to force a fresh mount.",
-      hint: "const [gameKey, setGameKey] = useState(0). Render <Timer key={gameKey} />. The Reset button does setGameKey(k => k + 1). Timer only needs to count up — no reset logic needed.",
       startCode: `const { useState, useEffect } = React
 
 function Timer() {
@@ -385,10 +379,6 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /key=\{/.test(code) && /useState/.test(code) && /Timer/.test(code)
-      }
     }
   ]
 }

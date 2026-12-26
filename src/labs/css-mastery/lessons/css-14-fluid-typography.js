@@ -647,7 +647,6 @@ p { font-size: 0.9rem; color: #94a3b8; line-height: 1.6; }`,
       type: 'challenge',
       id: 'ch-hero-fluid',
       text: "Make the `.hero h1` use `clamp()` so it is at minimum `1.75rem`, at maximum `5rem`, and scales fluidly between them using a viewport-based preferred value like `5vw`.",
-      hint: "The syntax is `font-size: clamp(minimum, preferred, maximum)`. Use `clamp(1.75rem, 5vw, 5rem)` or any valid preferred value between the min and max.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -683,16 +682,11 @@ body {
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /font-size\s*:\s*clamp\s*\(/.test(css);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-fluid-system',
       text: "Create three CSS custom properties: `--text-sm`, `--text-base`, and `--text-xl`, each using `clamp()` for fluid scaling. Then apply `--text-xl` to `h1`, `--text-base` to `p`, and `--text-sm` to `small`.",
-      hint: "Define the custom properties on `:root { --text-sm: clamp(...); }`. Then use them: `h1 { font-size: var(--text-xl); }`. Pick any valid clamp values — e.g. `clamp(0.75rem, 1.5vw, 0.875rem)` for small.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -745,12 +739,6 @@ small {
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasCustomProps = /--text-sm/.test(css) && /--text-base/.test(css) && /--text-xl/.test(css);
-        const hasClamp = /clamp\s*\(/.test(css);
-        return hasCustomProps && hasClamp;
-      }
     }
   ]
 };

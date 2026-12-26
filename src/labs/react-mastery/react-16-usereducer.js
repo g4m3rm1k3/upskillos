@@ -279,7 +279,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-todo-reducer',
       text: "Build a todo list powered by useReducer. Actions: ADD_TODO (payload: text string), TOGGLE_TODO (payload: id), DELETE_TODO (payload: id). Each todo has { id, text, done }. Render the list with a strikethrough for completed items and a delete button per item.",
-      hint: "Initial state: { todos: [] }. For ADD_TODO: [...state.todos, { id: Date.now(), text: action.payload, done: false }]. For TOGGLE_TODO: todos.map(t => t.id === action.payload ? { ...t, done: !t.done } : t). For DELETE_TODO: todos.filter(t => t.id !== action.payload).",
       startCode: `const { useReducer, useState } = React
 
 function todoReducer(state, action) {
@@ -325,20 +324,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <TodoApp />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /ADD_TODO/.test(code) &&
-          /TOGGLE_TODO/.test(code) &&
-          /DELETE_TODO/.test(code) &&
-          /useReducer/.test(code) &&
-          /dispatch/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-bank-reducer',
       text: "Build a bank account with useReducer. Actions: DEPOSIT (payload: amount), WITHDRAW (payload: amount), RESET. If a withdrawal would make the balance negative, set an error message in state instead of changing the balance. Display the error in red. Reset clears both balance and error.",
-      hint: "State: { balance: 0, error: '' }. For WITHDRAW: if state.balance < action.payload return { ...state, error: 'Insufficient funds' }. Otherwise return { balance: state.balance - action.payload, error: '' }.",
       startCode: `const { useReducer, useState } = React
 
 function bankReducer(state, action) {
@@ -388,14 +378,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <BankAccount />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /DEPOSIT/.test(code) &&
-          /WITHDRAW/.test(code) &&
-          /RESET/.test(code) &&
-          /error/.test(code) &&
-          /useReducer/.test(code)
-      }
     }
   ]
 }

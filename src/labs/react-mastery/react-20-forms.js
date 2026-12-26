@@ -524,7 +524,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-registration-form',
       text: "Build a registration form with three fields: username (min 3 chars), email (must contain @), and password (min 8 chars). Show inline error messages below each field when the form is submitted and a field is invalid. On valid submission, show a success message.",
-      hint: "Build a validate(values) function that returns an error object. In handleSubmit, call validate and if Object.keys(errors).length > 0, set errors state and return early. Render {errors.username && <p style={{color:'#ef4444'}}>{errors.username}</p>} below each input.",
       startCode: `const { useState } = React
 
 function App() {
@@ -579,20 +578,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /validate/.test(code) &&
-          /errors/.test(code) &&
-          /ef4444/.test(code) &&
-          /username/.test(code) &&
-          /password/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-async-contact-form',
       text: "Build a contact form with name and message fields. When submitted, show a loading spinner for 1 second (using setTimeout in an async handler), then show a success message and reset the form. The submit button should be disabled and show 'Sending...' while loading.",
-      hint: "Use async function handleSubmit, set isLoading = true, then await new Promise(r => setTimeout(r, 1000)), then setIsLoading(false) and setSuccess(true). Reset form values to empty strings after success.",
       startCode: `const { useState } = React
 
 function App() {
@@ -635,13 +625,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /isLoading/.test(code) &&
-          /setTimeout/.test(code) &&
-          /success/.test(code) &&
-          /disabled/.test(code)
-      }
     }
   ]
 }

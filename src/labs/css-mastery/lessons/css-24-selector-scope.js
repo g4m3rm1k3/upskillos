@@ -282,13 +282,12 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
     {
       type: 'challenge',
       id: 'ch-has',
-      text: "Use `:has()` to make the `.form-group` show a green background (`#10b98120`) and green border when its `input` is valid (has a value that passes validation). The input is `type=\"email\"` — it's invalid when empty or malformed.",
-      hint: "Use .form-group:has(input:valid) { background: ...; border-color: ...; } — :valid on input applies when the field has a valid value.",
+      text: "Make `.form-group` turn green when the address in its `input` is good: background `#10b98120` and border `#10b981`. The browser already marks an input `:valid` or `:invalid`. This one is `required`, so an empty box is invalid.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="form-group">
   <label>Email Address</label>
-  <input type="email" placeholder="you@example.com">
+  <input type="email" required placeholder="you@example.com">
   <span class="hint">Enter a valid email to see the success state</span>
 </div>`,
         css: `*, *::before, *::after { box-sizing: border-box; }
@@ -302,16 +301,11 @@ input { width: 100%; background: #0f172a; border: 1px solid #334155; color: #f1f
 /* Add :has() rule to show success state */`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /:has\(\s*input:valid\s*\)/.test(css) || /:has\(\s*input:not\(:invalid\)\s*\)/.test(css);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-is-where',
-      text: "Refactor the three separate heading rules into a single `:is()` rule. Then wrap that rule in `:where()` so it has zero specificity — allowing any single class to override it easily. Verify the `.special` class can override the heading color to purple.",
-      hint: "Use :where(h1, h2, h3) { color: #38bdf8; } — the :where() wrapper makes specificity (0,0,0,0), so .special { color: #7c3aed; } easily overrides it.",
+      text: "Turn the three heading rules into one that has no strength at all, using `:where()`. Any other rule can then change a heading, however weak it is. The `.special` heading stays purple.",
       defaultTab: 'css',
       startFiles: {
         html: `<article>
@@ -324,7 +318,7 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; padding: 32px; }
 
 article { background: #1e293b; padding: 24px; border-radius: 8px; }
 
-/* Refactor these 3 rules into a single :where(:is()) rule */
+/* Make these three rules one, with no strength */
 h1 { color: #38bdf8; margin: 0 0 12px; }
 h2 { color: #38bdf8; margin: 0 0 12px; }
 h3 { color: #38bdf8; margin: 0 0 12px; }
@@ -332,10 +326,6 @@ h3 { color: #38bdf8; margin: 0 0 12px; }
 .special { color: #7c3aed; } /* This should win easily */`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /:where\(/.test(css) && /:is\(/.test(css);
-      }
     }
   ]
 };

@@ -388,7 +388,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-color-picker',
       text: "Build a color picker. Define an array of 4 color strings (e.g. '#ef4444', '#3b82f6', '#10b981', '#f59e0b'). Render a button for each color. When a button is clicked, store that color in state. Show a preview div whose background color is the selected color.",
-      hint: "Use useState for the selected color. Map over your colors array to render buttons. Each button's onClick should call () => setSelected(color). Set the preview div's background style to the selected color.",
       startCode: `const { useState } = React
 
 function App() {
@@ -413,19 +412,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useState/.test(code) &&
-          /onClick/.test(code) &&
-          /\.map\(/.test(code) &&
-          /background/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-form-list',
       text: "Build a form with a text input and a submit button. On submit: call e.preventDefault(), add the input text to a list stored in state, and clear the input. Render the list of submitted items below the form.",
-      hint: "Use two pieces of state: one for the input value (controlled with onChange), one for the list array. In handleSubmit: e.preventDefault(), setList([...list, inputValue]), setInputValue('').",
       startCode: `const { useState } = React
 
 function App() {
@@ -458,13 +449,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /preventDefault/.test(code) &&
-          /onSubmit/.test(code) &&
-          /useState/.test(code) &&
-          /\.map\(/.test(code)
-      }
     }
   ]
 }

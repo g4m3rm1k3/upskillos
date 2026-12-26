@@ -307,8 +307,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     {
       type: 'challenge',
       id: 'ch-memo-list',
-      text: "Build a parent with a counter and a `TaskList` component that receives a `tasks` array prop. Without memo, TaskList re-renders every time the counter changes. Wrap TaskList in React.memo to prevent that. Add a visible render counter (using useRef) inside TaskList to prove it stops re-rendering.",
-      hint: "const TaskList = memo(function TaskList({ tasks }) { const renderCount = useRef(0); renderCount.current++; return <div>renders: {renderCount.current} ...</div> })",
+      text: "Build a parent with a counter and a `TaskList` component that receives a `tasks` array prop. Without memo, TaskList re-renders every time the counter changes. Wrap TaskList in React.memo to prevent that. Add a visible render counter (using useRef) inside TaskList to prove it stops re-rendering. If the number still goes up with memo in place, find out why: memo only skips a draw when it is given the very same props.",
       startCode: `const { useState, useRef, memo } = React
 
 // Wrap this in React.memo
@@ -350,16 +349,11 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /memo\(/.test(code) && /useRef/.test(code) && /\.current\+\+|\.current\s*=.*\+/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-custom-comparator',
       text: "Build a `ScoreCard` component wrapped in React.memo with a custom comparator that only re-renders when the `score` prop changes — not when `label` changes. The parent has two buttons: one changes the score, one changes the label. The ScoreCard should skip re-render on label changes.",
-      hint: "React.memo(Component, (prev, next) => prev.score === next.score) — returning true means SKIP re-render.",
       startCode: `const { useState, useRef, memo } = React
 
 // Wrap in memo with a custom comparator
@@ -397,10 +391,6 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /memo\(/.test(code) && /prev.*next|next.*prev/.test(code)
-      }
     }
   ]
 }

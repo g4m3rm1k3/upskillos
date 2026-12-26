@@ -374,7 +374,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-error-boundary',
       text: "Build an `ErrorBoundary` class component with `getDerivedStateFromError`. Wrap a `BuggyCounter` component that throws when the count reaches 5. Show a recovery UI in the boundary with a 'Reset' button that resets the error state (so the counter can try again).",
-      hint: "class ErrorBoundary extends React.Component { state = { error: null }; static getDerivedStateFromError(e) { return { error: e }; } render() { if (this.state.error) return <div>Error! <button onClick={() => this.setState({ error: null })}>Reset</button></div>; return this.props.children; } }",
       startCode: `const { useState } = React
 
 // Build your ErrorBoundary class component here
@@ -410,18 +409,11 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /class ErrorBoundary/.test(code) &&
-          /getDerivedStateFromError/.test(code) &&
-          /<ErrorBoundary/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-skeleton-loader',
       text: "Build a `UserCard` component that simulates a 1.5-second load using useEffect and useState (not real Suspense — just state-based simulation). While loading, show a skeleton placeholder (grey boxes matching the card's layout). When loaded, show a real user name and email.",
-      hint: "const [ready, setReady] = useState(false); useEffect(() => { const id = setTimeout(() => setReady(true), 1500); return () => clearTimeout(id); }, []); if (!ready) return <SkeletonCard />; return <RealCard />.",
       startCode: `const { useState, useEffect } = React
 
 function SkeletonCard() {
@@ -462,10 +454,6 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useState/.test(code) && /useEffect/.test(code) && /setTimeout/.test(code) && /SkeletonCard/.test(code)
-      }
     }
   ]
 }

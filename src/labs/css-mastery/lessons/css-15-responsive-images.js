@@ -792,15 +792,14 @@ p {
     {
       type: 'challenge',
       id: 'ch-card-image',
-      text: "The card image distorts when the card resizes because it uses the default `object-fit: fill`. Fix it: add `object-fit: cover` to `.card-img` and give the image container an `aspect-ratio: 3 / 2` so it always maintains the correct proportions.",
-      hint: "Add `object-fit: cover` to `.card-img` and `aspect-ratio: 3 / 2` to `.card-img-wrapper` (or directly to `.card-img` if it has fixed dimensions).",
+      text: "The pictures are square, and each shows a round circle. In the cards they are stretched to fit, so the circles are ovals. Give the frame, `.card-img-wrapper`, a shape of 3 to 2 at any width. Then make the picture fill its frame without being stretched.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
 <div class="cards">
   <div class="card">
     <div class="card-img-wrapper">
-      <div class="card-img">Photo</div>
+      <img class="card-img" alt="A circle on blue" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400' preserveAspectRatio='none'%3E%3Crect width='400' height='400' fill='%231d4ed8'/%3E%3Ccircle cx='200' cy='200' r='120' fill='%23f8fafc'/%3E%3C/svg%3E">
     </div>
     <div class="card-body">
       <h3>Card Title</h3>
@@ -809,7 +808,7 @@ p {
   </div>
   <div class="card">
     <div class="card-img-wrapper">
-      <div class="card-img">Photo</div>
+      <img class="card-img" alt="A circle on violet" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400' preserveAspectRatio='none'%3E%3Crect width='400' height='400' fill='%237c3aed'/%3E%3Ccircle cx='200' cy='200' r='120' fill='%23f8fafc'/%3E%3C/svg%3E">
     </div>
     <div class="card-body">
       <h3>Another Card</h3>
@@ -850,12 +849,7 @@ body {
   width: 100%;
   height: 200px; /* Replace this fixed height with aspect-ratio on the wrapper */
   /* Add object-fit: cover here */
-  background: linear-gradient(135deg, #1d4ed8, #7c3aed);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  color: rgba(255,255,255,0.8);
+  display: block;
 }
 
 .card-body { padding: 16px; }
@@ -863,28 +857,21 @@ h3 { font-size: 1rem; margin-bottom: 8px; }
 p { font-size: 0.85rem; color: #94a3b8; line-height: 1.5; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasObjectFit = /object-fit\s*:\s*cover/.test(css);
-        const hasAspectRatio = /aspect-ratio\s*:\s*3\s*\/\s*2/.test(css);
-        return hasObjectFit && hasAspectRatio;
-      }
     },
     {
       type: 'challenge',
       id: 'ch-gallery',
-      text: "Create a photo gallery grid where each photo cell is square (1:1 aspect ratio) with `object-fit: cover` so images fill the square without distortion. The gallery should use CSS Grid with `repeat(auto-fill, minmax(150px, 1fr))` to automatically fill available space.",
-      hint: "Add `aspect-ratio: 1 / 1` to `.photo` and `object-fit: cover` so images fill the square. The grid auto-fill handles the responsive layout.",
+      text: "The grid already fits as many columns as there is room for. The photos are twice as wide as they are high. Make every photo square, at any window width, with its circle still round.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
 <div class="gallery">
-  <div class="photo" style="background: linear-gradient(135deg, #1d4ed8, #0891b2)">1</div>
-  <div class="photo" style="background: linear-gradient(135deg, #7c3aed, #be185d)">2</div>
-  <div class="photo" style="background: linear-gradient(135deg, #059669, #10b981)">3</div>
-  <div class="photo" style="background: linear-gradient(135deg, #d97706, #f59e0b)">4</div>
-  <div class="photo" style="background: linear-gradient(135deg, #be185d, #ef4444)">5</div>
-  <div class="photo" style="background: linear-gradient(135deg, #1d4ed8, #7c3aed)">6</div>
+  <img class="photo" alt="A circle on blue" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300' preserveAspectRatio='none'%3E%3Crect width='600' height='300' fill='%231d4ed8'/%3E%3Ccircle cx='300' cy='150' r='90' fill='%23f8fafc'/%3E%3C/svg%3E">
+  <img class="photo" alt="A circle on violet" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300' preserveAspectRatio='none'%3E%3Crect width='600' height='300' fill='%237c3aed'/%3E%3Ccircle cx='300' cy='150' r='90' fill='%23f8fafc'/%3E%3C/svg%3E">
+  <img class="photo" alt="A circle on green" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300' preserveAspectRatio='none'%3E%3Crect width='600' height='300' fill='%23059669'/%3E%3Ccircle cx='300' cy='150' r='90' fill='%23f8fafc'/%3E%3C/svg%3E">
+  <img class="photo" alt="A circle on amber" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300' preserveAspectRatio='none'%3E%3Crect width='600' height='300' fill='%23d97706'/%3E%3Ccircle cx='300' cy='150' r='90' fill='%23f8fafc'/%3E%3C/svg%3E">
+  <img class="photo" alt="A circle on pink" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300' preserveAspectRatio='none'%3E%3Crect width='600' height='300' fill='%23be185d'/%3E%3Ccircle cx='300' cy='150' r='90' fill='%23f8fafc'/%3E%3C/svg%3E">
+  <img class="photo" alt="A circle on teal" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300' preserveAspectRatio='none'%3E%3Crect width='600' height='300' fill='%230891b2'/%3E%3Ccircle cx='300' cy='150' r='90' fill='%23f8fafc'/%3E%3C/svg%3E">
 </div>`,
         css: `* { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -903,22 +890,12 @@ body {
 .photo {
   /* Add aspect-ratio: 1 / 1 to make each cell square */
   /* Add object-fit: cover so image fills the square */
+  width: 100%;
+  display: block;
   border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  color: rgba(255,255,255,0.5);
-  font-size: 1.5rem;
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasAspectRatio = /aspect-ratio\s*:\s*1/.test(css);
-        const hasObjectFit = /object-fit\s*:\s*cover/.test(css);
-        return hasAspectRatio && hasObjectFit;
-      }
     }
   ]
 };
