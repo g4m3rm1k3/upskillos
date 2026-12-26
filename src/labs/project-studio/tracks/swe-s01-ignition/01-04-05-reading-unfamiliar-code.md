@@ -121,6 +121,30 @@ Do the whole file as a trace table:
 | `info: done` | yes | `info` | info 2 |
 
 The third line mentions "error", and the fifth mentions "debug", but neither is counted under that word: only the text before the first colon is a level. That's the kind of detail a trace makes you notice, and a quick glance doesn't.
+Here is the dense line and the loop it stands for. Run the loop a line at a time and check the table against it:
+
+```trace python The generator and the Counter, as a loop
+lines = [
+    "info: start",
+    "error: disk full",
+    "no colon here",
+    "error: retry failed, debug id 7",
+]
+c = {}
+for l in lines:
+    if ":" in l:
+        level = l.split(":", 1)[0]
+        if level not in c:
+            c[level] = 0
+        c[level] += 1
+print(c)
+print(max(map(len, c), default=0))
+> Which line of the loop does each part of `Counter(l.split(":", 1)[0] for l in f if ":" in l)` match?
+> In which order were the parts written, and in which order do they run?
+```
+
+That last question is why dense code is hard. A loop is written in the order it runs. In the generator, what to produce is written *first* and runs *last*: read it as `for`, then `if`, then the front.
+
 
 The next line, `w = max(map(len, c), default=0)`:
 
@@ -137,6 +161,50 @@ It prints `Counter({'b': 2, 'a': 1}) 2 0 1 0`.
 ```check
 run "cd kit; .venv/Scripts/python -c \"print('error: retry failed, debug id 7'.split(':', 1), 'a:b:c'.split(':', 1)[0], 'none'.split(':', 1)[0])\"" stdout="['error', ' retry failed, debug id 7'] a none" -- split(':', 1) splits at the first colon only; [0] is the part before it.
 run "cd kit; .venv/Scripts/python -c \"from collections import Counter; c = Counter(['b', 'a', 'b']); print(c['b'], c['zzz'], max(map(len, c), default=0), max(map(len, Counter()), default=0))\"" stdout="2 0 1 0" -- Counter counts items and answers 0 for unseen ones; max(..., default=0) handles an empty Counter.
+```
+
+## How a sort key works {#how-a-sort-key-works}
+
+The next dense line sorts by `(-count, level)`. It's a pattern you'll meet everywhere, so take it apart properly. Three facts make it work.
+
+**1. `sorted` puts small things first.** You want big counts first. Negating turns the order round: if 5 > 2, then −5 < −2. So sorting by `-count`, smallest first, gives the largest count first.
+
+**2. Tuples compare from the left, and stop at the first difference.** Only a tie in the first items makes the second matter.
+
+```trace python Which tuple is smaller?
+def smaller(a, b):
+    for i in range(len(a)):
+        if a[i] != b[i]:
+            return a[i] < b[i]
+    return False
+
+info = (-2, "info")
+error = (-2, "error")
+debug = (-1, "debug")
+print(smaller(error, info), error < info)
+print(smaller(debug, error), debug < error)
+print(sorted([info, error, debug]))
+> When `error` is compared with `info`, how many items are looked at? And `debug` with `error`?
+> What would change if the tuples were `("error", -2)` and so on?
+```
+
+So the order of the items in the tuple *is* the order of importance: what matters most goes first.
+
+**3. The key is only used to compare.** `sorted` computes each item's key once, sorts by the keys, and gives back the items themselves, unchanged. No `-2` ever gets printed.
+
+```predict
+question: Could you sort by (count, level) with reverse=True instead, which gives largest first?
+choice: Yes: it's the same order
+choice: No: it would also turn the names round, giving info before error on a tie
+answer: No: it would also turn the names round, giving info before error on a tie
+explain: reverse turns the whole order round, both items of the tuple. You want only the count turned round. Negating does it to one item. It works because counts are numbers; a name has no minus.
+verify: cd kit; .venv/Scripts/python -c "s = sorted([('error', 2), ('info', 2)], key=lambda kv: (kv[1], kv[0]), reverse=True); print('No: it would also turn the names round, giving info before error on a tie' if s[0][0] == 'info' else 'Yes')"
+```
+
+And when you do need to turn round something that has no minus? Python's sort is **stable**: items whose keys are equal keep the order they came in. So sort twice, by the *least* important thing first. `sorted(sorted(items, key=name), key=count, reverse=True)` leaves the names in order wherever counts tie, because the second sort doesn't disturb them. (`reverse=True` keeps ties in their original order too.)
+
+```check
+run "cd kit; .venv/Scripts/python -c \"c = {'info': 2, 'error': 2, 'debug': 1}; one = sorted(c.items(), key=lambda kv: (-kv[1], kv[0])); two = sorted(sorted(c.items(), key=lambda kv: kv[0]), key=lambda kv: kv[1], reverse=True); print(one == two, one[0][0])\"" stdout="True error" -- One sort by (-count, name), and two stable sorts, name first and then count, give the same order.
 ```
 
 ## Expand the dense lines
@@ -156,10 +224,55 @@ for k, n in sorted(c.items(), key=lambda kv: (-kv[1], kv[0])):
 
 Now **expand** the whole program: rewrite it in plain steps, each with a name, so that the logic is visible. The aim is not a better program. It's a version you can read at a glance, to check your understanding against. If the two ever differ, you misread something.
 
+Do the counting first, and look at it before you go on:
+
 - `count_levels(path)` does the generator and the `Counter` with an ordinary loop. `counts.get(level, 0)` is a dictionary's "the value for this key, or 0 if there isn't one", so `counts[level] = counts.get(level, 0) + 1` counts. `continue` skips to the next line.
-- `print_order(item)` is the lambda with a name, and says what the order *means*.
-- The width is a loop with `max`, and the padding is `ljust` (01-03-01), which pads to a width just as `:<` does. `print` puts a single space between its arguments, as the f-string did.
 - The last line becomes an `if`, which spells out what the `or` trick did.
+
+```python file=kit/levels_plain.py
+import sys
+
+DEFAULT_LOG = "samples/app.log"
+
+
+# How many lines of the log have each level: the text before the first colon.
+# A line with no colon has no level and isn't counted.
+def count_levels(path):
+    counts = {}
+    with open(path, encoding="utf-8") as file:
+        for line in file:
+            if ":" not in line:
+                continue
+            level = line.split(":", 1)[0]
+            counts[level] = counts.get(level, 0) + 1
+    return counts
+
+
+def main(path):
+    print(count_levels(path))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        main(sys.argv[1])
+    else:
+        main(DEFAULT_LOG)
+```
+
+Save it and run `.venv/bin/python levels_plain.py`: `{'info': 2, 'error': 2, 'debug': 1, 'warning': 1}`. That's the last row of the trace table, so half the reading is confirmed. The levels are in the order they first appeared, which is how a dictionary keeps its keys.
+
+```check
+run "cd kit; .venv/Scripts/python -c \"from levels_plain import count_levels; print(count_levels('samples/app.log'))\"" stdout="{'info': 2, 'error': 2, 'debug': 1, 'warning': 1}" -- count_levels should count app.log's levels, in the order they first appear.
+run "cd kit; .venv/Scripts/python -c \"from levels_plain import count_levels; print(count_levels('samples/hello.txt'))\"" stdout="{}" -- A file with no colons has no levels.
+```
+
+## Expand the sort and the bars {#expand-the-sort}
+
+Now the other half:
+
+- `print_order(item)` is the lambda with a name, and says what the order *means*.
+- The width is a loop with `max`, and the padding is `ljust` (01-03-01), which pads to a width just as `:<` does.
+- `print` puts a single space between its arguments, as the f-string did.
 
 ```python file=kit/levels_plain.py
 import sys
@@ -212,12 +325,70 @@ run "cd kit; .venv/Scripts/python -c \"import levels_plain, inspect; s = inspect
 
 ## Prove the expansion
 
-To claim the two programs are the same, run them on inputs chosen to probe the edges, and compare what they print, exactly. This script writes six small logs to a folder `cases`, runs both programs on each and on `app.log`, and reports any difference. Two new tools:
+To claim the two programs are the same, run them on inputs chosen to probe the edges, and compare what they print, exactly.
+
+**Which inputs?** Go back through the reading. Each decision in the code is a place where a misreading could hide, and each suggests a file:
+
+| The code says | So try |
+|---|---|
+| `if ":" in l` | a file where no line has a colon |
+| `split(":", 1)[0]` | capitals, leading spaces, a colon in a URL, a line that starts with one |
+| `default=0` | a file with nothing in it |
+| `(-kv[1], kv[0])` | a tie |
+| `for l in f` | a last line with no newline at its end |
+| `encoding="utf-8"` | accented text |
+
+This script writes those six small logs to a folder `cases`, and shows what `levels.py` prints for each. Two new tools:
 
 - `subprocess.run([…], capture_output=True, text=True)` runs another program, as you would at a terminal, and captures what it prints; `.stdout` is that text. `sys.executable` is the path of the Python that's running this script, your virtual environment's, so both programs run under the same Python.
 - `os.makedirs("cases", exist_ok=True)` makes the folder, and doesn't mind if it already exists.
 
-The cases are the edges a careful reading suggests: an empty file, a file with no colons, a tie, odd levels (capitals, leading spaces, a colon in a URL, a line that starts with a colon), a last line with no newline, and accented text. Type the `é` as it is; Python reads source files as UTF-8.
+Type the `é` as it is; Python reads source files as UTF-8.
+
+```python file=kit/compare_levels.py
+import os
+import subprocess
+import sys
+
+# Small logs that probe the edges. Each is written to cases/ before the run.
+CASES = {
+    "empty.log": b"",
+    "no_colons.log": b"hello\nworld\n",
+    "ties.log": b"b: 1\na: 2\nb: 3\na: 4\nc: 5\n",
+    "odd_levels.log": b"Error: x\nerror: y\n  info: z\nsee http://example.com\n: nothing\n",
+    "no_newline.log": b"info: last line",
+    "accents.log": "café: ok\nerror: é\n".encode("utf-8"),
+}
+
+
+# What a program prints for one input file.
+def output(program, path):
+    result = subprocess.run([sys.executable, program, path], capture_output=True, text=True)
+    return result.stdout
+
+
+os.makedirs("cases", exist_ok=True)
+paths = ["samples/app.log"]
+for name, data in CASES.items():
+    path = "cases/" + name
+    with open(path, "wb") as file:
+        file.write(data)
+    paths.append(path)
+
+for path in paths:
+    print(path, repr(output("levels.py", path)))
+```
+
+Before you run it, choose one case and work out its line by hand. Then run `.venv/bin/python compare_levels.py`. `repr` shows each output on one line, with its newlines written as `\n`. `cases/ties.log` should give `'a ## 2\nb ## 2\nc # 1\n'`.
+
+```check
+run "cd kit; .venv/Scripts/python compare_levels.py" stdout="cases/ties.log 'a ## 2\\nb ## 2\\nc # 1\\n'" -- compare_levels.py should write the six cases and show what levels.py prints for each.
+run "cd kit; .venv/Scripts/python compare_levels.py" stdout="cases/empty.log ''" -- An empty file gives no output.
+```
+
+## Compare, and see it fail {#compare-and-see-it-fail}
+
+Now replace the last loop: run both programs on every path, and report where they differ.
 
 ```python file=kit/compare_levels.py
 import os
@@ -263,7 +434,7 @@ print(len(paths), "inputs,", differences, "differences")
 
 Save it and run `.venv/bin/python compare_levels.py`: `7 inputs, 0 differences`.
 
-A comparison is only evidence if it can fail. Make it fail: in `levels_plain.py`, change `print_order` to return `(count, level)`, forgetting the minus, as if you'd misread the lambda. Run the comparison again:
+**Break it.** A comparison is only evidence if it can fail. Make it fail: in `levels_plain.py`, change `print_order` to return `(count, level)`, forgetting the minus, as if you'd misread the lambda. Run the comparison again:
 
 ```
 differ on samples/app.log
@@ -275,7 +446,7 @@ differ on cases/ties.log
 7 inputs, 2 differences
 ```
 
-`repr` shows each output as one line with its newlines as `\n`, so you can compare them character by character. Read the evidence: the same lines, in a different order, with the counts going up instead of down. The difference points straight at the sort key. Put the minus back; the comparison returns to 0 differences.
+Read the evidence: the same lines, in a different order, with the counts going up instead of down. The difference points straight at the sort key. Put the minus back; the comparison returns to 0 differences.
 
 ```check
 run "cd kit; .venv/Scripts/python compare_levels.py" stdout="7 inputs, 0 differences" -- The expanded program should print exactly what levels.py prints on all seven inputs.
@@ -324,6 +495,39 @@ run "cd kit; .venv/Scripts/python levels.py samples/latin1.txt" exit=1 stderr="U
 | Ask an AI assistant to explain it | Often a good first map, and quick; but the explanation can be confidently wrong in exactly the dense places. Treat it as a hypothesis, and check it by tracing and by comparison, as here |
 | Read the history (`git log`, `git blame`, module 1.8) | Can tell you *why* a line is the way it is, which the code itself can't |
 
+## When you can try everything {#try-everything}
+
+Seven chosen inputs are evidence. In 01-02-02 you did better: two values for each condition, so four or eight cases, and you tried them all. Files can't all be tried, since there's no end to them. But often you can choose a small world and try *everything in it*.
+
+In the task you'll compare two functions on lists of lines. Allow five sample lines, lists of 0 to 3 of them, and values of `n` from 0 to 4. How many cases is that?
+
+- A list of 1 line: 5 choices.
+- A list of 2: 5 choices for the first, and for each of those, 5 for the second. 5 × 5 = 25.
+- A list of 3: 5 × 5 × 5 = 125.
+- A list of 0 lines: there is exactly one, the empty list. (5⁰ = 1.)
+
+```predict
+question: Each of those lists is tried with every n from 0 to 4. How many cases are there in all?
+choice: 155
+choice: 625
+choice: 780
+answer: 780
+explain: 1 + 5 + 25 + 125 = 156 lists, and each is tried with 5 values of n: 156 × 5 = 780.
+verify: cd kit; .venv/Scripts/python -c "print(sum(5 ** k for k in range(4)) * 5)"
+```
+
+Python can list them for you. `itertools.product(items, repeat=k)` gives every sequence of `k` items:
+
+```
+.venv/bin/python -c "import itertools; print(list(itertools.product('ab', repeat=2)), list(itertools.product('ab', repeat=0)))"
+```
+
+It prints the four pairs, `[('a', 'a'), ('a', 'b'), ('b', 'a'), ('b', 'b')]`, and then `[()]`: one sequence of no items, just as 5⁰ said.
+
+A computer runs 780 cases in the blink of an eye. But look at how it grows: each extra line multiplies the work by 5. Lists of up to 10 lines would give over 12 million lists. That's the limit of trying everything, and it's always this limit: each new choice *multiplies*.
+
+Then why is it worth so much, if the world is so small? Because a misreading rarely needs a big input to show. "Ties go in the wrong order" needs two words. "Capitals count separately" needs `B b`. If two versions agree on every small input built from the awkward pieces, a difference that needs a long list to appear would have to be a strange one. It's strong evidence, and it's still not proof: what isn't among the five samples isn't tried at any length.
+
 ## Your turn: another dense function
 
 Here's a different dense function. Save it as `dense.py`:
@@ -338,10 +542,21 @@ def top_words(lines, n):
 
 Two pieces are new: a generator with two `for`s, `for line in lines for w in line.split()`, loops over the words of every line in turn, like two nested loops; and `w.isalpha()` is `True` when `w` is made only of letters (`"B"` yes; `"x1"`, `"c,"` and `""` no). `_` is the usual name for a value that's deliberately unused.
 
-1. Write `plain_top_words(lines, n)` in a new file, `plain.py`: the same function expanded into plain, named steps, with no `lambda`, no `Counter` and no list comprehension.
-2. Write `check_top.py`, which compares the two on every list of 0 to 3 lines drawn (with repeats, in every order) from `SAMPLES = ["", "a b a", "B b", "x1 y", "c, c"]`, for each `n` from 0 to 4, and prints the first few differences and then a line in the form `780 cases, 0 differences`. `itertools.product(SAMPLES, repeat=k)` gives every sequence of `k` items drawn from `SAMPLES`.
+Before you write anything, trace one call by hand.
 
-Before you write anything, trace `top_words(["The cat", "the dog, the end", "a1 cat"], 2)` by hand.
+```predict
+question: What does top_words(["The cat", "the dog, the end", "a1 cat"], 2) return?
+choice: ['the', 'cat']
+choice: ['cat', 'the']
+choice: ['the', 'dog']
+choice: ['The', 'cat']
+answer: ['the', 'cat']
+explain: The words that are all letters, in lower case: the, cat, the, the, end, cat. ("dog," has a comma and "a1" a digit, so both are skipped.) That counts the 3, cat 2, end 1. Most common first, and the first two: ['the', 'cat'].
+verify: cd kit; .venv/Scripts/python -c "from dense import top_words; print(top_words(['The cat', 'the dog, the end', 'a1 cat'], 2))"
+```
+
+1. Write `plain_top_words(lines, n)` in a new file, `plain.py`: the same function expanded into plain, named steps, with no `lambda`, no `Counter` and no list comprehension.
+2. Write `check_top.py`, which compares the two on every list of 0 to 3 lines drawn (with repeats, in every order) from `SAMPLES = ["", "a b a", "B b", "x1 y", "c, c"]`, for each `n` from 0 to 4, and prints the first few differences and then a line in the form `780 cases, 0 differences`. Use `itertools.product(SAMPLES, repeat=k)`.
 
 ```hints
 nudge: Read top_words from the inside out, as you read levels.py: what does the innermost generator produce for the line "the dog, the end"? Then what does Counter make of all of them, and what does the sort put first?
@@ -407,6 +622,8 @@ run "cd kit; .venv/Scripts/python -c \"import inspect, plain; s = inspect.getsou
 
 - Start at the **entry point**: what runs on import, and what runs only when the file is the program. Then list the inputs and outputs.
 - **Follow the data**: trace one real input through, writing down each value, in a table if there's more than one.
+- A **sort key** decides the order: smallest first, the first item of a tuple before the second. Negate a number to turn its order round; a stable sort keeps ties as they were.
+
 - **Expand dense lines** from the inside out, into named steps: a generator into a loop, a `lambda` into a named function, `X or Y` into an `if`, a format spec into `ljust`.
 - **Prove the expansion** by comparing both versions on inputs chosen to probe the edges, and make sure the comparison can fail.
 - Reading finds **assumptions**: what counts as a level, how text is compared, which inputs are skipped silently, which crash. They're decisions for someone to own.

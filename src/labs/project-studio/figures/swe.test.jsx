@@ -3,8 +3,9 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WORDS, asSigned, digitsIn, encode, evalCondition, fromBytes, packUtf8, powersIn, quantify, readSteps, runMachine, truthRows } from './sweModel.js';
+import { pathsTo, runNames } from './objectsModel.js';
 import { runCommand, searchPath, walkPath } from './shellModel.js';
-import { BitOps, ByteOrder, Bytes, NumberWheel, PackUtf8, PieceFits, PlaceValue, StateMachine, Switches, TruthTable } from './swe.jsx';
+import { BitOps, ByteOrder, Bytes, NamesObjects, NumberWheel, PackUtf8, PieceFits, PlaceValue, StateMachine, Switches, TruthTable } from './swe.jsx';
 import { EnvironmentCopies, Folders, PathSearch } from './shell.jsx';
 
 const bytesOf = (text, encoding) => encode(text, encoding).flatMap(c => c.bytes);
@@ -107,6 +108,50 @@ describe('practice shell', () => {
   });
 });
 
+describe('names and objects', () => {
+  const last = (...lines) => runNames(lines).at(-1);
+  const shows = (picture, name) => {
+    const at = id => { const o = picture.objects.find(x => x.id === id); return o.kind === 'value' ? o.value : o.kind === 'list' ? o.slots.map(s => (s.to ? at(s.to) : s.value)) : Object.fromEntries(o.slots.map(s => [s.key, s.to ? at(s.to) : s.value])); };
+    return at(picture.names.find(n => n.name === name).to);
+  };
+  const same = (picture, a, b) => { const to = n => picture.names.find(x => x.name === n).to; return to(a) === to(b); };
+  it('changes an object for every name, and a name for itself only', () => {
+    const p = last('a = [1, 2]', 'b = a', 'b.append(3)', 'c = [1, 2, 3]');
+    expect([shows(p, 'a'), same(p, 'a', 'b'), same(p, 'a', 'c')]).toEqual([[1, 2, 3], true, false]);
+    expect(shows(last('a = [1]', 'b = a', 'b = [7]'), 'a')).toEqual([1]);
+  });
+  it('tells += on a list from + on a list and += on a number, as Python does', () => {
+    expect(shows(last('a = [1, 2]', 'b = a', 'a += [3]'), 'b')).toEqual([1, 2, 3]);
+    expect(shows(last('a = [1, 2]', 'b = a', 'a = a + [3]'), 'b')).toEqual([1, 2]);
+    const n = last('n = 5', 'm = n', 'n += 1');
+    expect([shows(n, 'n'), shows(n, 'm')]).toEqual([6, 5]);
+  });
+  it('copies one level, or all of them', () => {
+    const shallow = last('g = [[0, 0], [0, 0]]', 's = list(g)', 'd = copy.deepcopy(g)', 's.append([9])', 's[0][0] = 1', 'd[1][1] = 2');
+    expect([shows(shallow, 'g'), shows(shallow, 's'), shows(shallow, 'd')]).toEqual([[[1, 0], [0, 0]], [[1, 0], [0, 0], [9]], [[0, 0], [0, 2]]]);
+    const undo = last('let state = { board: [0, 0], piece: [4] };', 'const saved = { ...state };', 'state.board[0] = 1;', 'state.piece = [9];');
+    expect([shows(undo, 'saved'), shows(undo, 'state')]).toEqual([{ board: [1, 0], piece: [4] }, { board: [1, 0], piece: [9] }]);
+    const arrows = last('row = [0]', 'g = [row, row]', 'd = copy.deepcopy(g)', 'd[0][0] = 5');
+    expect([shows(arrows, 'g'), shows(arrows, 'd')]).toEqual([[[0], [0]], [[5], [5]]]);
+    expect(shows(last('b = [1]', 'c = b.slice()', 'd = b[:]', 'c.push(2)', 'd[0] = 5'), 'b')).toEqual([1]);
+  });
+  it('repeats a reference with *, and lists every way to reach the object', () => {
+    const p = last('board = [[0] * 2] * 3', 'board[2][0] = 1');
+    expect(shows(p, 'board')).toEqual([[1, 0], [1, 0], [1, 0]]);
+    expect(p.say).toBe('One object changed. It is seen through board[0], board[1] and board[2].');
+    expect(pathsTo(p, p.objects.find(o => o.changed).id)).toHaveLength(3);
+  });
+  it('shows an object that no name reaches any more once, then forgets it', () => {
+    const steps = runNames(['a = [1]', 'a = [2]', 'b = 3']);
+    expect(steps.map(s => s.objects.filter(o => o.lost).length)).toEqual([0, 1, 0]);
+  });
+  it('stops with a reason at a line it cannot read', () => {
+    expect(last('a = [1]', 'b = c').error).toBe('Nothing is named c.');
+    expect(last('a = [1]', 'a[4].x = 2').error).toMatch('There is no 4');
+    expect(last('a = 1 / 2').error).toMatch('can\'t read');
+  });
+});
+
 describe('the figures', () => {
   let host, root;
   const show = async element => act(async () => root.render(element));
@@ -165,6 +210,14 @@ describe('the figures', () => {
     expect(host.textContent).toContain('12 & 10 = 8');
     await act(async () => host.querySelector('[aria-label="m, the bit worth 4"]').click());
     expect(host.textContent).toContain('12 & 14 = 12. Every bit of x came through unchanged');
+  });
+  it('NamesObjects runs a line at a time and says who sees the change', async () => {
+    await show(<NamesObjects />);
+    for (let i = 0; i < 3; i++) await click('Run the next line');
+    expect(host.textContent).toContain('It is seen through a and b.');
+    expect(host.querySelectorAll('[data-changed="true"]')).toHaveLength(1);
+    await click('Start again');
+    expect(host.querySelectorAll('.swe-object')).toHaveLength(0);
   });
   it('NumberWheel says when it goes over the edge, which depends on how the bits are read', async () => {
     await show(<NumberWheel start={15} />);

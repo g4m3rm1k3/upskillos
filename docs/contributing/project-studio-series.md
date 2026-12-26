@@ -187,6 +187,7 @@ These work in any series. Leave a prop out to get its default:
 | `swe/PackUtf8` | One character packed into UTF-8 bytes, one decision at a time | `char`, `editable` |
 | `swe/Bytes` | Text, the bytes in the file, and what a reader makes of them | `text`, `written`, `read`, `readers` (`utf-8`, `latin-1`, `number`), `editable` |
 | `swe/BitOps` | Two numbers as rows of bits to click, and what `&`, `\|` or `^` makes of each column | `a`, `b`, `op`, `width` (up to 8), `ops` |
+| `swe/NamesObjects` | Names on the left, the objects they refer to on the right, after each line of a short program: aliases, changes in place, rebinding, shallow and deep copies. The learner can write their own lines | `lines` (Python or JavaScript assignments, lists, objects, `append`/`push`, `+=`, `list()`, `slice()`, `{ ...x }`, `copy.deepcopy()`), `editable` |
 | `swe/NumberWheel` | Every pattern of a few bits round a wheel, read as unsigned or signed; says when adding 1 goes over the edge | `bits` (3 or 4), `start`, `signed`, `choose` (show the menu) |
 | `swe/ByteOrder` | A file's bytes cut into numbers, by size, byte order and sign | `bytes`, `size` (2 or 4), `order` (`big`, `little`), `signed`, `sizes` |
 | `swe/TruthTable` | A truth table filled in row by row; with `compare`, says whether the first and last columns mean the same, or the first row where they differ | `names`, `columns` (conditions in Python: names, `and`, `or`, `not`, `==`, `!=`, brackets), `compare`, `own` (a column the learner can retype) |

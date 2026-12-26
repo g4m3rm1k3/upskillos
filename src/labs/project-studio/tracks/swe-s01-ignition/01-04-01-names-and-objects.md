@@ -40,7 +40,7 @@ choice: 20
 choice: 0
 answer: 20
 explain: Every row reports a 1 in column 0, so the count is 20. It looks as if one assignment changed twenty rows. The next two steps show why: there aren't twenty rows, there's one, with twenty references to it.
-verify: cd kit; .venv/Scripts/python board_bug.py
+verify: cd kit; .venv/Scripts/python -c "b = [[0] * 10] * 20; b[19][0] = 1; print(sum(row[0] for row in b))"
 ```
 
 Save it and run `.venv/bin/python board_bug.py` (on Windows, `.venv\Scripts\python board_bug.py`). It prints `rows with column 0 filled: 20`. No error, and no line of the program mentions any row but the last. Something in the model "a list of 20 rows" is wrong. Keep the file; you'll come back to it with a way to see what's going on.
@@ -71,7 +71,7 @@ choice: [1, 2, 3] [1, 2, 3]
 choice: [1, 2] [1, 2]
 answer: [1, 2, 3] [1, 2, 3]
 explain: b = a didn't copy the list. It made b a second name for the one list a already named, so appending through b changes the list that a names too. There was only ever one list here (until c).
-verify: cd kit; .venv/Scripts/python names.py
+verify: cd kit; .venv/Scripts/python -c "a = [1, 2]; b = a; b.append(3); print(a, b)"
 ```
 
 Save it and run `.venv/bin/python names.py`:
@@ -100,13 +100,54 @@ Every object has an **identity**: which object it is, as opposed to what's in it
 - `a is b` is `True`: two names, one object.
 
 `id(x)` gives an object's identity as a number, unique among the objects that exist at the same time (in the standard Python, CPython, it's the object's memory address). `id(a) == id(b)` means the same as `a is b`.
+Step through the program and watch the arrows. The last line is new: it changes a *name*.
 
-Changing an object and changing a name are different acts. `b.append(3)` changed the list. `b = [7]` would change only the name `b`, making it refer to a new list and leaving `a` and its list alone. Which objects *can* be changed in place, and which can't, is the next lesson.
+```figure
+name: swe/NamesObjects
+caption: Before each line, say which arrow or which box it will change.
+props: {"lines": ["a = [1, 2]", "b = a", "b.append(3)", "c = [1, 2, 3]", "b = [7]"]}
+```
+
+
+Changing an object and changing a name are different acts. `b.append(3)` changed the list, a box. `b = [7]` changed only the name `b`, an arrow: it now leads to a new list, and `a` and its list are as they were. Which objects *can* be changed in place, and which can't, is the next lesson.
 
 ```check
 run "cd kit; .venv/Scripts/python names.py" stdout="[1, 2, 3] [1, 2, 3]" -- b = a makes a second name for the list, so appending through b shows through a.
 run "cd kit; .venv/Scripts/python names.py" stdout="True True" -- a is b: one object; a == b: equal values.
 run "cd kit; .venv/Scripts/python names.py" stdout="False True" -- c is a separate list with equal contents: not the same object, but equal.
+```
+
+## Why = doesn't copy {#why-no-copy}
+
+It would be easier to predict if `b = a` made a copy. So why did the designers of Python, JavaScript, Java and many others all choose not to? Ask what a copy would cost.
+
+A reference is only an address: where in memory the object is. On a 64-bit computer an address is 64 bits, and 64 ÷ 8 = 8 bytes. So `b = a` writes 8 bytes, whether `a` is a list of two numbers or of two million. Copying would take longer the bigger the object, and it would happen every time you gave something a name, passed it to a function or put it in a list.
+
+You can see those 8 bytes. `sys.getsizeof(x)` gives the size of one object, not counting the objects it refers to. Run this in `kit`:
+
+```
+.venv/bin/python -c "import sys; print(sys.getsizeof([]), sys.getsizeof([0]), sys.getsizeof([0] * 1000))"
+```
+
+It prints `56 64 8056`. An empty list is 56 bytes of bookkeeping, one slot adds 8, and a thousand slots add 8,000.
+
+```predict
+question: big is a string of a million letters. Which list is larger by getsizeof: [0] * 3, or [big] * 3?
+choice: [0] * 3
+choice: [big] * 3, by about three million bytes
+choice: [big] * 3, by about a million bytes
+choice: They are the same size
+answer: They are the same size
+explain: Both have three slots, and a slot holds an address, which takes 8 bytes whatever is at that address. 56 + 3 × 8 = 80 for both. The million letters exist once, elsewhere, and all three slots lead to them. This is also why [row] * 20 can't give you twenty rows: twenty slots is all it makes.
+verify: cd kit; .venv/Scripts/python -c "import sys; big = 'x' * 1000000; same = sys.getsizeof([0] * 3) == sys.getsizeof([big] * 3); print('They are the same size' if same else 'different')"
+```
+
+Cost is half the reason. The other half is that programs *need* to share. In Blockfall, the key handler changes `board` and `draw` reads it. If handing `board` around made copies, `draw` would paint an old one. Sharing is what lets two parts of a program work on one thing.
+
+So the rule isn't a trap somebody left in the language. Naming is cheap and shares; copying costs, so you ask for it in so many words. The price is that you have to know which of the two you have.
+
+```check
+run "cd kit; .venv/Scripts/python -c \"import sys; print(sys.getsizeof([0] * 1000) - sys.getsizeof([]))\"" stdout="8000" -- A thousand slots of 8 bytes each: a list holds addresses, not the objects themselves.
 ```
 
 ## Finding the alias
@@ -126,6 +167,14 @@ board ──▶ [ • , • , • , … , • ]     20 slots
             │   │   │       │
             └───┴───┴──…────┴──▶  [1, 0, 0, 0, 0, 0, 0, 0, 0, 0]     one row
 ```
+Here are both boards, cut down to three rows of two:
+
+```figure
+name: swe/NamesObjects
+caption: How many rows does each board have? Count boxes, not slots.
+props: {"lines": ["bad = [[0] * 2] * 3", "bad[2][0] = 1", "good = [[0] * 2, [0] * 2, [0] * 2]", "good[2][0] = 1"]}
+```
+
 
 The fix is to evaluate `[0] * 10` twenty separate times, so that each evaluation makes a new list. A **list comprehension** does that: `[expression for name in iterable]` builds a list by working out `expression` once for each item. `[[0] * 10 for row in range(20)]` runs `[0] * 10` twenty times and collects twenty different lists. (The name `row` isn't used in the expression; it's just what the loop needs. Python programmers often write `_` for a name that's deliberately unused.)
 
@@ -150,6 +199,39 @@ run "cd kit; .venv/Scripts/python board_bug.py" stdout="rows with column 0 fille
 run "cd kit; .venv/Scripts/python -c \"from board_bug import board; print(board[0] is board[19], len(set(id(row) for row in board)))\"" stdout="False 20" -- Every row should be a different object.
 ```
 
+## Break it: a comprehension that still shares {#break-it}
+
+"Use a comprehension" is easy to remember and slightly wrong. This is a comprehension too:
+
+```
+row = [0] * 10
+board = [row for _ in range(20)]
+```
+
+```predict
+question: How many different row objects does this board hold?
+choice: 1
+choice: 20
+answer: 1
+explain: The comprehension does work out its expression twenty times. But the expression is row, a name, and working out a name gives the object it refers to: the same one each time. No line inside the loop makes a list.
+verify: cd kit; .venv/Scripts/python -c "row = [0] * 10; board = [row for _ in range(20)]; print(len(set(id(r) for r in board)))"
+```
+
+**Break it** yourself: put those two lines in `board_bug.py` in place of the comprehension, run it, and see 20 again. Then repair it without going back to the original: change only the expression, so that each turn makes a list. (`list(row)` makes a new list from the items of `row`.)
+
+What decides is never the shape of the code around it. Ask one question: **what makes a new list, and how many times does that run?** `[…]`, `list(…)`, `+` and `* n` on a list each make one new list each time they run. A name makes none.
+
+| Expression | Rows made |
+|---|---|
+| `[[0] * 10] * 20` | `[0] * 10` runs once: 1 |
+| `[row for _ in range(20)]` | made once, before the loop: 1 |
+| `[[0] * 10 for _ in range(20)]` | runs 20 times: 20 |
+| `[list(row) for _ in range(20)]` | runs 20 times: 20 |
+
+```check
+run "cd kit; .venv/Scripts/python -c \"from board_bug import board; print(len(board), len(set(id(row) for row in board)))\"" stdout="20 20" -- Leave board_bug.py repaired: twenty different rows again, by whichever expression you chose.
+```
+
 ## Equal is not the same
 
 `==` and `is` give the same answer often enough to be mistaken for each other. Three cases where they don't:
@@ -171,6 +253,47 @@ verify: cd kit; .venv/Scripts/python -c "print([1, 2] in [[1, 2]], any(x is [1, 
 
 ```check
 run "cd kit; .venv/Scripts/python -c \"print([1, 2] in [[1, 2]], int('1000') is int('1000'), int('1000') == int('1000'), None is None)\"" stdout="True False True True" -- in and == compare values; is compares identity; there is one None.
+```
+
+## Why there are two questions {#why-two-questions}
+
+Why does a language need both `==` and `is`? They cost different amounts and they answer different needs.
+
+`a is b` compares two addresses: one step, however big the objects. `a == b` on lists has to look inside. This is what it does, written out:
+
+```trace python Equality, item by item
+def equal(a, b):
+    if a is b:
+        return True
+    if len(a) != len(b):
+        return False
+    for i in range(len(a)):
+        if a[i] != b[i]:
+            return False
+    return True
+
+row = [1, 2, 3]
+print(equal(row, row))
+print(equal(row, [1, 2, 3]))
+print(equal(row, [1, 9, 3]))
+print(equal(row, [1, 2]))
+> How many items does each of the four calls look at?
+> Which two lists, of a million items each, would take the longest to compare: equal ones, or ones whose first items differ?
+```
+
+The first `if` is Python's shortcut: an object is taken to equal itself. The second saves looking when the lengths already differ. After that there's no way round it: to be sure that two lists are equal, every pair has to be looked at.
+
+So `is` implies `==`, almost always, and `==` doesn't imply `is`. Equality is about now: change one of two equal lists and they stop being equal. Identity is for good: nothing you do to an object makes it a different object.
+
+One trap is left, and the words "at the same time" are the clue:
+
+```predict
+question: id([1, 2]) == id([3, 4]) makes two different lists and compares their ids. What does it print?
+choice: False: they are different objects
+choice: True, usually: the second list is made where the first one was
+answer: True, usually: the second list is made where the first one was
+explain: Nothing names the first list, so as soon as id has given its number, the list is freed. The second list is then made in the memory that has just come free, so it gets the same address. The two never existed at the same time, and an id is only unique among objects that do. That's why the hypothesis test on the board kept board alive while it collected the ids, and why is, which holds both objects while it compares them, is the safer question.
+verify: cd kit; .venv/Scripts/python -c "print('True, usually: the second list is made where the first one was' if id([1, 2]) == id([3, 4]) else 'False')"
 ```
 
 ## The same model in JavaScript
@@ -249,7 +372,7 @@ choice: after replace: [1, 0, 0]
 choice: after replace: [0, 0, 0]
 answer: after replace: [1, 0, 0]
 explain: Calling replace(squares) makes the parameter row a second name for the caller's list. row = [9, 9, 9] then makes row refer to a new list, which changes only the name row, inside the function; the caller's list is untouched. It still holds the 1 that mark put there, because mark changed the list itself.
-verify: cd kit; .venv/Scripts/python sharing.py
+verify: cd kit; .venv/Scripts/python sharing.py | Select-Object -Index 1
 ```
 
 Save it and run `.venv/bin/python sharing.py`:
@@ -260,7 +383,7 @@ after replace: [1, 0, 0]
 saved: [{'width': 12}, {'width': 12}]
 ```
 
-1. **Calling a function** binds each parameter to the object the caller passed. It's not a copy, so a function that changes its argument changes the caller's object. (Some languages copy arguments; Python and JavaScript don't. The name for their way is *call by sharing*.)
+1. **Calling a function** binds each parameter to the object the caller passed, exactly as `row = squares` would. It's not a copy, so a function that changes its argument changes the caller's object. (Some languages copy arguments; Python and JavaScript don't. The name for their way is *call by sharing*.)
 2. **Assigning to a parameter** only re-points the function's own name. That's why `replace` had no effect outside. A function can change the caller's object, but never the caller's names.
 3. **Putting an object in a list or dictionary** stores a reference. `saved` holds the one `settings` dictionary twice; change it and both "saved copies" change. A program that keeps a history of states this way keeps the same state many times.
 
@@ -324,6 +447,8 @@ run "cd kit; .venv/Scripts/python -c \"import inspect, grids; print('id(' in ins
 ## What you can do now
 
 - A **name** refers to an **object**; it isn't a box holding one. **Assignment** makes a name refer to an object and never copies it.
+- Naming an object copies 8 bytes of address, whatever its size. That's why `=`, passing an argument and filling a slot all share, and why a copy is something you ask for.
+- To count the objects a line makes, find the expression that makes a new one, and count how many times it runs.
 - Two names for one object are **aliases**: a change made through either is seen through both. Aliases also come from `* n` and `fill`, from passing arguments, and from storing an object in a container.
 - **Identity** is which object; **equality** is what's in it. Python asks `is` and `==`; JavaScript's `===` asks identity for arrays and objects, value for primitives. `in` uses equality. Use `is` only for identity questions such as `is None`.
 - Changing an object (`b.append(3)`, `row[0] = 1`) is seen by every name for it. Rebinding a name (`b = [7]`, a parameter assignment, `const` forbids it) affects only that name.

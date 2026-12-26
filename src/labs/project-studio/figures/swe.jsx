@@ -2,6 +2,7 @@
 // meaning: blue is data, orange the decision being made, red a failure, green a finished result.
 import { Fragment, useId, useState } from 'react';
 import { WORDS, asSigned, bitOp, digitsIn, encode, evalCondition, fromBytes, hex, kindOf, packUtf8, powersIn, quantify, readSteps, runMachine, showChar, truthRows } from './sweModel.js';
+import { runNames } from './objectsModel.js';
 import './swe.css';
 
 const NAMES = { 'utf-8': 'UTF-8', 'latin-1': 'Latin-1', number: 'two-byte numbers' };
@@ -340,6 +341,92 @@ export function ByteOrder({ bytes = [0x38, 0x01, 0x00, 0x01, 0xb4, 0x00, 0xfb, 0
         </table>
       </div>
       <p className="swe-say" aria-live="polite">{`First number: ${first.map((b, i) => `${b} × ${comma(256 ** power(i))}`).join(' + ')} = ${comma(fromBytes(first, end))}${isSigned && value(first) < 0 ? `, and its top bit is set, so signed it is ${comma(value(first))}` : ''}.`}</p>
+    </div>
+  );
+}
+
+// Names, and the objects they refer to, after each line of a short program.
+const SLOT = 24, NAME_W = 96, BOX_W = 104, COLUMN = 168, GAP = 14;
+const written = v => (typeof v === 'string' && v !== 'None' ? `"${v}"` : String(v));
+export function NamesObjects({ lines = ['a = [1, 2]', 'b = a', 'b.append(3)'], editable = true }) {
+  const id = useId().replace(/[^\w-]/g, '');
+  const [program, setProgram] = useState(lines.join('\n'));
+  const [ran, setRan] = useState(0);
+  const steps = runNames(program.split('\n').filter(line => line.trim()));
+  const at = Math.min(ran, steps.length);
+  const step = at ? steps[at - 1] : null;
+  const shown = step?.error ? steps[at - 2] : step;
+  // The picture is as tall as its tallest step, so the buttons under it stay put.
+  const layout = picture => {
+    const below = {};
+    const boxes = new Map();
+    picture?.objects.forEach(o => {
+      const height = o.kind === 'value' ? SLOT : Math.max(1, o.slots.length) * SLOT;
+      const y = below[o.depth] ?? 4;
+      boxes.set(o.id, { x: NAME_W + 60 + o.depth * COLUMN, y, height });
+      below[o.depth] = y + height + GAP;
+    });
+    return { boxes, height: Math.max(40, (picture?.names.length ?? 0) * 34, ...Object.values(below)) };
+  };
+  const { boxes } = layout(shown);
+  const height = Math.max(...steps.map(s => layout(s.error ? null : s).height), 60);
+  const width = Math.max(...steps.flatMap(s => (s.objects ?? []).map(o => NAME_W + 60 + o.depth * COLUMN + BOX_W)), 300) + 8;
+  const arrow = (x1, y1, to) => { const box = boxes.get(to); const y2 = box.y + SLOT / 2; const bend = Math.max(24, Math.abs(box.x - x1) / 2); return `M${x1} ${y1} C${x1 + bend} ${y1} ${box.x - bend} ${y2} ${box.x - 3} ${y2}`; };
+  return (
+    <div className="swe-fig">
+      <ol className="swe-program">
+        {steps.map((s, i) => <li key={i} data-now={i === at - 1} data-done={i < at - 1}><code>{s.text}</code></li>)}
+      </ol>
+      <div className="swe-scroll">
+        <svg className="swe-objects" viewBox={`0 0 ${width} ${height}`} style={{ width, maxWidth: '100%', minWidth: Math.min(width, 420) }} role="img" aria-label={shown ? shown.names.map(n => `${n.name} refers to object ${n.to}`).join('; ') : 'No names yet'}>
+          <defs>
+            <marker id={`${id}-tip`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" /></marker>
+          </defs>
+          {shown?.names.map((n, i) => (
+            <g key={n.name} data-moved={n.moved}>
+              <rect x="2" y={4 + i * 34} width={NAME_W - 4} height={SLOT} rx="12" className="swe-name" />
+              <text x={NAME_W / 2} y={4 + i * 34 + SLOT / 2}>{n.name}</text>
+              <path className="swe-arrow" d={arrow(NAME_W, 4 + i * 34 + SLOT / 2, n.to)} markerEnd={`url(#${id}-tip)`} />
+            </g>
+          ))}
+          {shown?.objects.map(o => {
+            const box = boxes.get(o.id);
+            return (
+              <g key={o.id} data-changed={o.changed} data-lost={o.lost}>
+                <rect x={box.x} y={box.y} width={BOX_W} height={box.height} rx="5" className="swe-object" />
+                {o.kind === 'value' && <text x={box.x + BOX_W / 2} y={box.y + SLOT / 2}>{written(o.value)}</text>}
+                {o.kind !== 'value' && !o.slots.length && <text x={box.x + BOX_W / 2} y={box.y + SLOT / 2} className="swe-slot">empty</text>}
+                {o.slots?.map((slot, i) => {
+                  const y = box.y + i * SLOT;
+                  return (
+                    <g key={slot.key}>
+                      {i > 0 && <line x1={box.x} x2={box.x + BOX_W} y1={y} y2={y} className="swe-rule" />}
+                      <text x={box.x + 8} y={y + SLOT / 2} className="swe-slot">{slot.key}</text>
+                      {slot.to
+                        ? <><circle cx={box.x + BOX_W - 16} cy={y + SLOT / 2} r="4" className="swe-dot" />{boxes.has(slot.to) && <path className="swe-arrow" d={arrow(box.x + BOX_W - 16, y + SLOT / 2, slot.to)} markerEnd={`url(#${id}-tip)`} />}</>
+                        : <text x={box.x + BOX_W - 24} y={y + SLOT / 2}>{written(slot.value)}</text>}
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+      <p className="swe-say" aria-live="polite" data-bad={!!step?.error}>
+        {step ? step.error ?? step.say : 'Names on the left, objects on the right. Before each line, say what it will do to the picture.'}
+        {shown && !step.error && shown.objects.some(o => o.lost) && ' The dashed object has no name left, so nothing can reach it and its memory is freed.'}
+      </p>
+      <div className="swe-controls">
+        <button onClick={() => setRan(at - 1)} disabled={!at}>Back</button>
+        <button className="swe-main" onClick={() => setRan(at + 1)} disabled={at >= steps.length}>Run the next line</button>
+        <button onClick={() => setRan(0)} disabled={!at}>Start again</button>
+      </div>
+      {editable && (
+        <details className="swe-change"><summary>Write your own lines</summary>
+          <textarea aria-label="Program" rows={Math.max(4, lines.length + 1)} value={program} spellCheck={false} onChange={event => { setProgram(event.target.value); setRan(0); }} />
+        </details>
+      )}
     </div>
   );
 }

@@ -56,7 +56,7 @@ choice: [1, 2]
 choice: [3]
 answer: [1, 2]
 explain: b + [3] builds a new list from the two, and b = … rebinds the name b to that new list. The original list was never touched, and alias still names it: [1, 2]. In the first block, a += [3] on a list changed the list itself, so the alias saw [1, 2, 3]. Two operations that look alike do different things to the objects.
-verify: cd kit; .venv/Scripts/python change.py
+verify: cd kit; .venv/Scripts/python -c "b = [1, 2]; alias = b; b = b + [3]; print(alias)"
 ```
 
 Save it and run `.venv/bin/python change.py` (on Windows, `.venv\Scripts\python change.py`):
@@ -69,6 +69,14 @@ str: abc ABC
 tuple: 'tuple' object does not support item assignment
 ```
 
+Watch the first two blocks as arrows and boxes. The two lines that look like twins do different things:
+
+```figure
+name: swe/NamesObjects
+caption: Which line changes a box, and which moves an arrow?
+props: {"lines": ["a = [1, 2]", "alias = a", "a += [3]", "b = [1, 2]", "other = b", "b = b + [3]"]}
+```
+
 Two things can look like "changing `a`", and they're different acts:
 
 - **In-place change** (mutation) alters the object itself. Every name for it sees the change. Only mutable objects allow it: `append`, `a[i] = …`, `d[key] = …`, and `+=` on a list.
@@ -76,7 +84,7 @@ Two things can look like "changing `a`", and they're different acts:
 
 `+=` doing one thing for lists and another for numbers is a Python quirk worth remembering: on a mutable object it changes the object, and on an immutable one it can only rebind. A string method never changes the string (it can't); `s.upper()` returns a new one, and code that calls `s.upper()` without using the result has done nothing.
 
-Why have immutable objects at all? Because sharing them is always safe, which is what made `fill(0)` safe in 01-04-01. And Python requires it of dictionary keys. A dictionary finds a key by a number computed from its value (its **hash**); if the key's value could change after it was stored, the dictionary would look in the wrong place for it. So `{(1, 2): "ok"}` works and a list key fails: `.venv/bin/python -c "d = {}; d[[1]] = 2"` stops with a `TypeError` whose message includes `unhashable type: 'list'` (Python 3.14 words it `cannot use 'list' as a dict key (unhashable type: 'list')`).
+Why have immutable objects at all? Because sharing them is always safe, which is what made `fill(0)` safe in 01-04-01. And Python requires it of dictionary keys, for a reason the step after next works out. So `{(1, 2): "ok"}` works and a list key fails: `.venv/bin/python -c "d = {}; d[[1]] = 2"` stops with a `TypeError` whose message includes `unhashable type: 'list'` (Python 3.14 words it `cannot use 'list' as a dict key (unhashable type: 'list')`).
 
 One boundary: a tuple's immutability is **shallow**. `t = (1, [2])` can't have its items replaced, but its second item is a list, and the list can change: `t[1].append(3)` makes `t` show `(1, [2, 3])`. "Can't be changed" applies to the tuple's slots, not to the objects in them.
 
@@ -85,6 +93,83 @@ run "cd kit; .venv/Scripts/python change.py" stdout="list +=: [1, 2, 3] [1, 2, 3
 run "cd kit; .venv/Scripts/python change.py" stdout="list +: [1, 2, 3] [1, 2]" -- b = b + [3] builds a new list; the alias keeps the old one.
 run "cd kit; .venv/Scripts/python change.py" stdout="int +=: 6 5" -- A number can't change; += rebinds the name to a new number.
 run "cd kit; .venv/Scripts/python -c \"t = (1, [2]); t[1].append(3); print(t); d = {}; d[[1]] = 2\"" exit=1 stdout="(1, [2, 3])" stderr="unhashable type: 'list'" -- A tuple's list can still change; a list can't be a dictionary key.
+```
+
+## Why += does two different things {#why-plus-equals}
+
+"`+=` changes a list but rebinds a number" is one more thing to memorise, unless you know the rule underneath. There is one, and it's the same for both.
+
+`a += b` means: *ask the object `a` refers to whether it can add `b` to itself in place. If it can, let it. If it can't, work out `a + b`, a new object. Either way, assign the result back to `a`.*
+
+- A list can add to itself, so it does, and hands back itself. The assignment then points `a` at the object it already referred to, and nothing seems to move.
+- A number can't, so Python makes a new number, and the assignment is what you notice.
+
+So there is always an assignment, even for a list. Usually you can't tell. Here is a case where you can. A tuple's slots can't be assigned to, but this tuple's first slot holds a list:
+
+```predict
+question: t = ([1],) is a tuple holding one list. The program runs t[0] += [2], catches any error, and then prints t. What happens?
+choice: No error, and t is ([1, 2],)
+choice: A TypeError, and t is still ([1],)
+choice: A TypeError, and t is ([1, 2],) all the same
+answer: A TypeError, and t is ([1, 2],) all the same
+explain: Take the rule a part at a time. The list can add [2] to itself, so it does: the list is now [1, 2]. Then the result is assigned back to t[0], and a tuple refuses assignment to its slots: TypeError. The error arrives after the change has been made. One line, two acts, and only the second one failed.
+```
+
+See it for yourself: run `.venv/bin/python` with nothing after it, which starts Python waiting for you to type. Enter `t = ([1],)`, then `t[0] += [2]`, then `t`. (`exit()` leaves.)
+
+That's worth more than the trick itself. **An error doesn't mean that nothing happened.** Any line that does two things can fail between them, and leave the first one done. You'll meet the same shape with files half written and orders half placed.
+
+JavaScript's `+=` never changes an object in place. `a += b` is always `a = a + b`, and `+` on two arrays doesn't join them: it turns both into text and joins that. `[1, 2] + [3]` is the string `"1,23"`. In JavaScript, use `push`, or `[...a, 3]` for a new array.
+
+```check
+run "cd kit; .venv/Scripts/python -c \"a = [1]; b = a; a += [2]; print(a is b); n = 5; m = n; n += 1; print(n is m)\"" stdout="True" -- After += on a list, a still names the object it did before.
+run "cd kit; .venv/Scripts/python -c \"t = ([1],); t[0] += [2]\"" exit=1 stderr="TypeError" -- The list changes, and then the tuple refuses the assignment.
+page blockfall/index.html "[1, 2] + [3]" "1,23" -- In JavaScript + turns arrays into text.
+```
+
+## Why a key must not change {#why-keys-dont-change}
+
+A dictionary of a million entries finds a key about as fast as one of ten. It can't be searching from the start. How does it do it, and why does that rule out lists as keys?
+
+It works out *where the key must be*. Think of numbered drawers. To store a key, compute a number from its value, and take the remainder after dividing by how many drawers there are: that's the drawer. To find the key later, do the same sum and open that one drawer. The number computed from the value is the key's **hash**.
+
+Here is that idea small enough to watch, with 8 drawers. Its hash is just the sum of a list's items (Python's real one mixes much more thoroughly). It allows a list as a key, which Python doesn't, so that you can see what would go wrong:
+
+```trace python A key that changes in its drawer
+drawers = [None] * 8
+
+def drawer_for(key):
+    return sum(key) % 8
+
+key = [1, 2]
+drawers[drawer_for(key)] = (key, "saved")
+print("stored in", drawer_for(key))
+print("found:", drawers[drawer_for(key)])
+
+key.append(3)
+print("looking in", drawer_for(key))
+print("found:", drawers[drawer_for(key)])
+print("still in 3:", drawers[3])
+> After `key.append(3)`, which drawer holds the entry, and which drawer is opened?
+> What would you find if you looked with a fresh `[1, 2]`? Its drawer is 3, but is the key in there equal to it?
+```
+
+The entry isn't gone. It's in drawer 3, and nobody will look there again: the changed key leads to drawer 6, and a fresh `[1, 2]` leads to drawer 3 but doesn't equal the `[1, 2, 3]` lying in it. The value can't be reached by any key.
+
+So the rule follows from the method. *A key's hash must stay the same for as long as it's stored*, the hash comes from the value, and so the value must not change. Python enforces it in the simplest way: lists, dictionaries and sets have no hash, so they can't be keys, and can't go in a set, which works the same way.
+
+```predict
+question: Which of these can be a dictionary key: (1, 2), (1, [2]), "12", frozenset({1, 2})?
+choice: All four
+choice: (1, 2), "12" and the frozenset
+choice: Only "12"
+answer: (1, 2), "12" and the frozenset
+explain: A tuple's hash is computed from its items' hashes. For (1, 2) that's fine. For (1, [2]) it reaches the list, which has none, so the whole tuple is refused: its value could change through the list. A frozenset is a set that can't be changed, made for exactly this use.
+verify: cd kit; .venv/Scripts/python -c "ok = [isinstance(hash(k), int) for k in ((1, 2), chr(49), frozenset((1, 2)))]; print('(1, 2), ' + chr(34) + '12' + chr(34) + ' and the frozenset' if all(ok) else 'no')"
+```
+
+```check
+run "cd kit; .venv/Scripts/python -c \"d = {(1, 2): 'ok'}; print(d[(1, 2)], hash((1, 2)) == hash((1, 2))); hash((1, [2]))\"" exit=1 stdout="ok True" stderr="TypeError" -- Equal tuples have equal hashes, so either finds the entry; a tuple holding a list has no hash.
 ```
 
 ## Pure functions and side effects
@@ -128,6 +213,56 @@ explain: moved returns a new array of new { row, col } objects and leaves the ol
 
 ```check
 page blockfall/index.html "(() => { const before = JSON.stringify([board, piece]); isFree(0, 0); moved(piece, 1, 0); isBlocked(piece, 0, -1); canMove(piece, 0, 1); isLanded(piece); isRowFull(19); return JSON.stringify([board, piece]) === before; })()" true errors=none -- Asking the game questions should leave the board and the piece as they were.
+```
+
+## What being pure buys you {#what-pure-buys}
+
+"Depends only on its arguments, changes nothing" sounds like tidiness. It's more: it's a licence. If `f` is pure, then `f(3)` *is* its value, in the same way that `2 + 3` is 5. You can put the value where the call was, and no one can tell. From that one fact:
+
+- **You can call it again**, or twice, or not at all if you know the answer. (So you can keep the answer: that's what a cache is.)
+- **You can change the order** of two pure calls.
+- **You can test it** with arguments and an expected result, and nothing to set up first.
+- **You can ask "what if?"** without it happening.
+
+Take one half of "pure" away and see what goes:
+
+```trace javascript Same call, same answer?
+let stock = 5;
+
+function priceOf(count) {
+  return count * 3;
+}
+
+function take(count) {
+  stock -= count;
+  return stock;
+}
+
+console.log(priceOf(2) + priceOf(2), 2 * priceOf(2));
+stock = 5;
+const twice = take(2) + take(2);
+stock = 5;
+const doubled = 2 * take(2);
+console.log(twice, doubled);
+> `x + x` and `2 * x` are always equal. Why aren't `take(2) + take(2)` and `2 * take(2)`?
+> Which of the two functions could you call once and remember the answer?
+```
+
+With `priceOf` you may do algebra. With `take` you may not, because each call changes what the next one means. That's the reason `isBlocked` can call `moved` freely to ask a question.
+
+```predict
+question: isFree(row, col) changes nothing, but reads board. Which of the four licences does it lose?
+choice: None: it has no side effects
+choice: Remembering its answer, and reordering it with lock
+choice: All four
+answer: Remembering its answer, and reordering it with lock
+explain: Two calls in a row agree, and asking changes nothing, so calling it again and asking "what if?" are still safe. But an answer remembered from before a lock may be wrong after it, and swapping an isFree with a lock can change what it says. A test has to set up the board first, too. Reading outside state costs less than changing it, but it isn't free. In 01-04-04 these functions will take the board as an argument, and get all four back.
+```
+
+**Break it.** Take the paste from the last step, which asks six questions and then compares the state. Add one more line after `isRowFull(19);`: `lock(piece);`. Predict its answer, run it, then look at the board for the reason. Reload to put the game back.
+
+```check
+page blockfall/index.html "(() => { const before = JSON.stringify([board, piece]); isFree(0, 0); const asked = JSON.stringify([board, piece]) === before; lock(piece); return [asked, JSON.stringify([board, piece]) === before, board[0], board[1]].join(' '); })()" "true false 56 16" errors=none -- Asking leaves the state alone; lock puts the T's squares in rows 0 and 1.
 ```
 
 ## A faster move
@@ -493,6 +628,41 @@ page blockfall/index.html "(() => { const cells = [{ row: 0, col: 0 }]; const re
 
 A common shape for programs, which Blockfall now has, is many pure functions that decide (`moved`, `canMove`, `isLanded`) and a few places that change things (the handler, `lock`, `draw`). The pure ones can be tested by asking them questions; the others are kept small.
 
+## Was it worth making faster? {#was-it-worth-it}
+
+The faster `moved` was a real idea: it does make fewer objects. It was also proposed without one number. Work the numbers out before you change code for speed.
+
+**How often does it run?** Once or twice per key press. Holding a key down repeats it about 30 times a second, so at most about 60 calls a second, each making 4 squares and an array.
+
+**How long does one call take?** Measure. One call is too short to time, so time 100,000 and divide. Paste this into the console:
+
+```
+(() => {
+  const start = performance.now();
+  let result = piece;
+  for (let i = 0; i < 100000; i++) {
+    result = moved(piece, 0, 1);
+  }
+  return performance.now() - start;
+})()
+```
+
+It gives the time in milliseconds (thousandths of a second) for 100,000 calls. Expect somewhere between 2 and 100, depending on your computer and browser.
+
+```predict
+question: Suppose it says 20 milliseconds. How much of each second does Blockfall spend in moved, at 60 calls a second?
+choice: About 20 milliseconds
+choice: About 1.2 milliseconds
+choice: About 0.012 milliseconds
+answer: About 0.012 milliseconds
+explain: 20 ÷ 100,000 is 0.0002 milliseconds a call, and 60 calls make 0.012 milliseconds out of the 1,000 in a second: about a hundred-thousandth of the time. If the faster version took no time at all, that's everything it could save. Against that it cost a piece that walks through walls.
+verify: cd kit; .venv/Scripts/python -c "print('About', round(20 / 100000 * 60, 3), 'milliseconds')"
+```
+
+The most a change can save is the time the thing takes now. If that's a hundred-thousandth, no cleverness inside `moved` can matter, and you can stop there. When a program *is* slow, the same sum tells you where to look: how often it runs, times how long it takes.
+
+One more number is missing from the usual argument: `moved` in place didn't even need to be wrong. `isBlocked` could have moved the squares, looked, and moved them back. It would work, and every later reader would have to check that every path moves them back. That's the real price of changing things in place: not time, but what you have to keep in your head.
+
 ## Your turn: a hard drop
 
 Many falling-block games let the player drop a piece straight down to where it lands, with one key. Add it to Blockfall: the up arrow (`"ArrowUp"`) moves the piece to where it would come to rest if it fell straight down. It doesn't lock it: Space still does that.
@@ -541,6 +711,10 @@ page blockfall/index.html "(() => { document.dispatchEvent(new KeyboardEvent('ke
 - **Mutable** objects (lists, dictionaries, sets; JavaScript arrays and objects) can be changed in place. **Immutable** ones (numbers, strings, tuples, `None`; JavaScript primitives) can't, so sharing them is always safe, and only they can be dictionary keys. A tuple's immutability is shallow.
 - **In-place change** alters the object, and every alias sees it. **Rebinding** points one name at another object. `+=` changes a list in place but rebinds a number; `+` and string methods always make new objects.
 - A **pure** function's result depends only on its arguments, and it has no **side effects**. Some functions change nothing but read outside state (`board`); others change it (`lock`, `draw`).
+- A pure call can be replaced by its value, so you can repeat it, reorder it, remember it and test it. A function that reads outside state loses some of that; one that changes things loses all of it.
+- A dictionary finds a key by computing its place from its value (its **hash**), so a key's value must not change.
+- The most a speed-up can save is the time the thing takes now: how often it runs, times how long one run takes.
+
 - A function that starts changing its input has a new contract. Callers written for the old one break silently: `canMove` started making the moves it was asked about.
 - Keep the deciding pure and the changing in few places: in Blockfall, the handler is the one place `piece` changes.
 

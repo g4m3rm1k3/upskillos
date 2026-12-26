@@ -42,7 +42,7 @@ choice: [[1, 0], [0, 0]]
 choice: [[1, 0], [0, 0], [9, 9]]
 answer: [[1, 0], [0, 0]]
 explain: shallow is a new outer list, so appending to it adds a slot only to shallow: grid still has two rows. But its first slot refers to the same row object as grid's first slot, so changing a square in that row is seen through grid too. The copy separated the outer lists and shared everything inside them.
-verify: cd kit; .venv/Scripts/python copies.py
+verify: cd kit; .venv/Scripts/python -c "g = [[0, 0], [0, 0]]; s = list(g); s.append([9, 9]); s[0][0] = 1; print(g)"
 ```
 
 Save it and run `.venv/bin/python copies.py` (Windows: `.venv\Scripts\python copies.py`):
@@ -55,6 +55,14 @@ False True False
 ```
 
 The last line says it with identity: `shallow` is a different list from `grid`, but `shallow[0]` *is* `grid[0]`; `deep[0]` isn't. Every everyday way to copy a list in Python is shallow: `list(a)`, `a.copy()`, `a[:]` and `copy.copy(a)`. So is every everyday way in JavaScript: `[...a]`, `a.slice()`, and for objects `{ ...obj }`.
+```figure
+name: swe/NamesObjects
+caption: Nearly the same program. After shallow is made, which rows does it hold?
+props: {"lines": ["grid = [[0, 0], [0, 0]]", "shallow = list(grid)", "shallow[0][0] = 1", "deep = copy.deepcopy(grid)", "deep[1][1] = 2"]}
+```
+
+Why is shallow the usual meaning of "copy"? Because a list only *has* references. `list(grid)` copies everything the list itself holds, its slots, and stops. The rows aren't in the list; they're what it leads to. And how far to follow them is a question only you can answer.
+
 
 **A shallow copy is complete when the items can't change.** `list([1, 2, 3])` copies a list of numbers, and the copy shares the numbers, but nothing can change a number, so the two lists are independent in every way that matters. Sharing only hurts when something changes a shared object in place (01-04-01, 01-04-02). So how deep a copy must go is a question about mutability: copy every level that someone might change.
 
@@ -62,6 +70,35 @@ The last line says it with identity: `shallow` is a different list from `grid`, 
 run "cd kit; .venv/Scripts/python copies.py" stdout="grid:    [[1, 0], [0, 0]]" -- A shallow copy shares the rows: changing shallow[0][0] changes grid too.
 run "cd kit; .venv/Scripts/python copies.py" stdout="deep:    [[0, 0], [0, 2]]" -- copy.deepcopy copies the rows too, so deep's changes are its own.
 run "cd kit; .venv/Scripts/python copies.py" stdout="False True False" -- shallow is a new list holding the same rows; deep's rows are new.
+```
+
+## What a deep copy keeps {#what-deep-keeps}
+
+"Copies everything, all the way down" leaves out one detail. Suppose two slots lead to the *same* row. Should the deep copy have two rows, or one row led to twice?
+
+```predict
+question: row = [0]; grid = [row, row]; d = copy.deepcopy(grid). Is d[0] the same object as d[1]?
+choice: Yes: the copy has one new row, with two references to it
+choice: No: a deep copy never shares anything
+answer: Yes: the copy has one new row, with two references to it
+explain: deepcopy copies the shape of the original, arrows included. It keeps a note of every object it has already copied, and when it meets one again it uses the copy it made the first time. d shares nothing with grid, but d's own two slots share a row, just as grid's did.
+verify: cd kit; .venv/Scripts/python -c "import copy; row = [0]; d = copy.deepcopy([row, row]); print('Yes: the copy has one new row, with two references to it' if d[0] is d[1] else 'No')"
+```
+
+There are two reasons to do it that way. The copy ought to behave as the original does, and in the original a change through one slot shows in the other. And it has to end: a list can contain itself, or two objects can refer to each other, as a parent and child on a web page do. Without the note of what's been copied, following the arrows would go round for ever.
+
+So **a deep copy doesn't cure an alias inside the thing you copy**. Deep-copy 01-04-01's broken board, with its one row in twenty slots, and you get a new broken board. The cure there was to make twenty rows.
+
+Watch it, and then change the program: make `grid` from two separate rows and compare.
+
+```figure
+name: swe/NamesObjects
+caption: The copy's arrows have the same shape as the original's.
+props: {"lines": ["row = [0]", "grid = [row, row]", "d = copy.deepcopy(grid)", "d[0][0] = 5"]}
+```
+
+```check
+run "cd kit; .venv/Scripts/python -c \"import copy; b = copy.deepcopy([[0] * 10] * 20); b[19][0] = 1; print(sum(row[0] for row in b))\"" stdout="20" -- A deep copy of the board that shares a row shares its own row: one assignment still fills twenty.
 ```
 
 ## One place for the game's state
@@ -456,7 +493,7 @@ page blockfall/index.html "(() => { const before = JSON.stringify(state); docume
 
 ## The board was never copied
 
-Try it somewhere else. Reload. Move the T to the right edge (Right four times), drop it with Up, lock it with Space, and press `z`. The T is back at the right edge, orange. Now press Left. It doesn't move, although nothing seems to be in its way.
+**Find the fault.** Undo has a bug, and the step before this one couldn't show it. Try it somewhere else. Reload. Move the T to the right edge (Right four times), drop it with Up, lock it with Space, and press `z`. The T is back at the right edge, orange. Now press Left. It doesn't move, although nothing seems to be in its way.
 
 ```predict
 question: Before looking at the state: what do you think is stopping the T? Use what you know about { ...state }.
@@ -471,6 +508,16 @@ saved.piece === state.piece
 ```
 
 `true`, then `false`. The saved state and the live one share a board. They don't share a piece, because the handler *rebinds* `state.piece` to a new T (it assigns a new value to the property), which changes the live object and not the saved one. Now press `z` and ask `state.board[16]`: `896`, the bits of columns 7, 8 and 9 (128 + 256 + 512). The locked T is still in the board, under the restored one.
+Here is the whole bug in four lines, with a board of two rows and a piece written as one number:
+
+```figure
+name: swe/NamesObjects
+caption: One of the last two lines reaches into saved. Which, and why not the other?
+props: {"lines": ["state = { board: [0, 0], piece: [4] }", "saved = { ...state }", "state.board[1] = 16", "state.piece = [9]"]}
+```
+
+`state.board[1] = 16` goes *through* `state` to the board and changes the board. `state.piece = [9]` changes `state` itself. A shallow copy protects you from the second kind of change and not from the first.
+
 
 So how deep does the copy need to go? Go through the state's parts and ask which ones anything changes in place (this lesson's rule):
 
@@ -678,6 +725,85 @@ page blockfall/index.html "(() => { document.dispatchEvent(new KeyboardEvent('ke
 | Never change anything in place, so nothing ever needs copying | Undo is then "keep the old state", for free. The board would need a new array on each lock: `lock` returning a new board instead of changing one, the way `moved` returns new squares |
 | Save the actions instead of the states, and undo by replaying all but the last | Small to store, and the usual design for editors; needs every action to be reproducible, and replaying gets slower as the history grows |
 
+## How deep is deep enough? {#how-deep}
+
+You just decided how deep to copy by going through the state's parts. That can be made into a method that works for any structure, and you can see why it's right.
+
+Start at the top and ask of each object: **does any line change this object in place while the copy is meant to keep its old value?**
+
+- **Yes**: it needs its own copy. Make one, and ask the same question of each thing it refers to.
+- **No**: share it. You can stop here, *if nothing below it changes in place either*.
+
+Why is it enough? The saved state is right if everything it can reach still has its old value. An object keeps its old value if nobody changes it, or if you hold your own copy. The method leaves no third case.
+
+```predict
+question: Suppose the piece did change in place: a rotate function sets cell.row and cell.col on the piece's own squares. What would saved need?
+choice: Nothing more than it has now
+choice: piece: state.piece.slice()
+choice: piece: state.piece.map((cell) => ({ ...cell }))
+answer: piece: state.piece.map((cell) => ({ ...cell }))
+explain: The squares are what changes, so each square needs copying. slice makes a new array holding the same four squares, which is a copy at the wrong level: rotate would still reach them through the new array. To protect an object you must copy it, and everything on the way down to it.
+```
+
+There's a trap in the "no" case. Suppose you share something because nothing changes it, and next month someone writes `rotate` that does. Undo breaks, in a part of the file they never opened. The reasoning was right and then stopped being right. You can defend it in three ways, from weakest to strongest: a comment, as on `moved`; a test that locks, undoes and compares; or making the change impossible, which is what 01-04-04 does.
+
+**Copy, or never change?** There's a second way out of the whole question. If `lock` returned a new board instead of changing the old one, then nothing in the state would ever change in place, every answer would be "no", and saving the game would be `saved = state`: 8 bytes. That's the trade in one line. Either you copy when you *save*, or you copy when you *change*.
+
+```predict
+question: Blockfall saves before every lock, and locks once per piece. Under "copy when you save" it copies 20 numbers per piece. Under "copy when you change", how many does it copy per piece?
+choice: 0
+choice: 20
+choice: 400
+answer: 20
+explain: The board changes once per piece, in lock, so making a new board there copies 20 numbers, once: the same. The difference isn't the cost here. It's that with the second way you can't forget to copy. When there's one save for a thousand changes, copying on save is far cheaper; when you want the history of every change, copying on change gives it for nothing.
+```
+
+## Why undo is a stack {#why-a-stack}
+
+One undo needs one saved state. Many need many, and an order to give them back in. Which? Undo must return the state just before the *latest* change, then the one before that. The last saved comes back first.
+
+A list that you add to at the end and take from at the same end does exactly this. It's called a **stack**, like a stack of plates. Adding is a **push**, taking is a **pop**, and the order is **last in, first out**.
+
+```trace javascript Push, push, pop, push
+const history = [];
+let board = [0, 0, 0];
+
+function change(row, bits) {
+  history.push(board.slice());
+  board[row] = bits;
+}
+
+function undo() {
+  if (history.length > 0) {
+    board = history.pop();
+  }
+}
+
+change(2, 7);
+change(1, 5);
+undo();
+console.log(board, history.length);
+change(0, 9);
+undo();
+undo();
+undo();
+console.log(board, history.length);
+> What is in `history` just after the first `undo`? Which change can no longer be brought back?
+> The last `undo` finds nothing. What would `board` be without the `if`?
+```
+
+Two things to notice. After an undo, `board` *is* the array that was popped, and the stack has let go of it, so nothing is shared. And change, undo, change means that the first change is gone for good. A program with *redo* keeps a second stack: undo moves a state from the first to the second, redo moves it back, and a new change empties the second. Why empty it? Because those states continued from a past that no longer happened.
+
+```predict
+question: You push A, push B, pop, push C, pop, pop. In what order do they come back?
+choice: B, C, A
+choice: A, B, C
+choice: C, B, A
+answer: B, C, A
+explain: The first pop takes the latest, B, leaving A. C goes on top of A. Then C comes off, then A. Each pop takes the newest one still there.
+verify: cd kit; .venv/Scripts/python -c "s = []; out = []; s.append('A'); s.append('B'); out.append(s.pop()); s.append('C'); out.append(s.pop()); out.append(s.pop()); print(', '.join(out))"
+```
+
 ## Your turn: undo more than once
 
 One undo is often not enough. Change Blockfall so that `z` undoes the last lock, and pressed again, the lock before that, back to the start of the game. Locking after an undo should still work, and `z` with nothing left to undo should do nothing.
@@ -723,6 +849,10 @@ page blockfall/index.html "(() => { const before = JSON.stringify(state); docume
 
 - A **shallow copy** is a new container holding the same items: `list(a)`, `a[:]`, `a.copy()` and `copy.copy(a)` in Python; `[...a]`, `a.slice()` and `{ ...obj }` in JavaScript. A **deep copy** (`copy.deepcopy`, `structuredClone`) copies the items too, all the way down.
 - A shallow copy is complete when the items can't change, such as a list of numbers. How deep to copy is a question about what's changed in place: copy every level that something changes.
+- To protect an object, copy it and everything on the way down to it. Copy when you save, or make new objects when you change: one of the two.
+- A deep copy keeps the shape of the arrows. What was shared inside the original is shared inside the copy.
+- A **stack** gives back the last thing saved first, which is what undo needs.
+
 - Pure functions make sharing safe: because nothing changes a piece's squares, saved states can share them.
 - State can live in **globals** (reachable by everything, hard to save or reason about), in **one object** (easy to save, copy and pass), or in a **closure** (private, hard to see from outside).
 - A bug can be invisible on screen and plain in the state. When a feature looks right, ask the state: `saved.board === state.board`.

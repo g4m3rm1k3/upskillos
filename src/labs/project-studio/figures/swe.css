@@ -63,6 +63,28 @@
 .swe-wheel g[data-now="true"] .swe-wheel-bits { fill: var(--app-text); font-weight: 700; }
 .swe-bytes td.swe-number { font-size: 16px; font-weight: 700; color: var(--app-text); background: color-mix(in srgb, var(--app-chart-blue) 16%, var(--app-panel)); }
 
+.swe-program { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: line; }
+.swe-program li { padding: 3px 9px; border: 1px solid var(--app-line-strong); border-radius: 5px; color: var(--app-muted); }
+.swe-program li code { background: none; color: inherit; padding: 0; }
+.swe-program li[data-done="true"] { background: var(--app-sunk); color: var(--app-text); }
+.swe-program li[data-now="true"] { border-color: var(--app-chart-orange); background: color-mix(in srgb, var(--app-chart-orange) 16%, var(--app-panel)); color: var(--app-text); font-weight: 600; }
+.swe-objects { display: block; }
+.swe-objects text { text-anchor: middle; dominant-baseline: central; fill: var(--app-text); font: 600 13px 'Cascadia Mono', Consolas, monospace; }
+.swe-objects .swe-slot { font-weight: 400; font-size: 11px; fill: var(--app-muted); }
+.swe-objects g g .swe-slot { text-anchor: start; }
+.swe-objects .swe-name { fill: color-mix(in srgb, var(--app-chart-teal) 18%, var(--app-panel)); stroke: var(--app-chart-teal); }
+.swe-objects .swe-object { fill: color-mix(in srgb, var(--app-chart-blue) 14%, var(--app-panel)); stroke: var(--app-chart-blue); }
+.swe-objects .swe-rule { stroke: var(--app-line-strong); }
+.swe-objects .swe-arrow { fill: none; stroke: var(--app-muted); stroke-width: 1.6; }
+.swe-objects marker path { fill: var(--app-muted); }
+.swe-objects .swe-dot { fill: var(--app-muted); }
+.swe-objects g[data-moved="true"] > .swe-arrow { stroke: var(--app-chart-orange); stroke-width: 2.4; }
+.swe-objects g[data-changed="true"] > .swe-object { stroke: var(--app-chart-orange); stroke-width: 3; }
+.swe-objects g[data-lost="true"] { opacity: .55; }
+.swe-objects g[data-lost="true"] > .swe-object { stroke-dasharray: 5 4; }
+.swe-change summary { cursor: pointer; color: var(--app-muted); }
+.swe-change textarea { width: 100%; margin-top: 6px; padding: 6px 8px; border: 1px solid var(--app-line-strong); border-radius: 5px; background: var(--app-bg); color: var(--app-text); font: 12.5px/1.5 'Cascadia Mono', Consolas, monospace; }
+
 .swe-stream { display: flex; flex-wrap: wrap; gap: 8px; }
 .swe-piece { display: inline-flex; border: 1px solid var(--app-line-strong); border-radius: 6px; overflow: hidden; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 14px; }
 .swe-piece > span { min-width: 22px; padding: 4px 2px; text-align: center; color: var(--app-chart-blue); }
