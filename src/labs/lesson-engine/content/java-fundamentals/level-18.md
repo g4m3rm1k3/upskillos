@@ -91,6 +91,34 @@ true
 
 **CS lens:** `equals()` and `hashCode()` **must** be overridden together, never just one — this is a real, documented contract in `Object`'s own specification, not a style preference. Any `HashMap` or `HashSet` (Level 16) relies on `hashCode()` to pick which bucket an object goes into, and then relies on `equals()` to check for a real match *within* that bucket. Override `equals()` alone, leaving the old identity-based `hashCode()` in place, and two objects that are `equals()` can end up hashed into completely different buckets — a `HashSet` would then insert both, treating them as distinct, silently violating the very equality just defined.
 
+```check
+A class overrides `equals` but not `hashCode`. Two equal objects are added to a `HashSet`. What size is the set, most likely?
+- [ ] 1, because the objects are equal :: A `HashSet` looks at the hash code first, and only compares with `equals` within the same bucket.
+- [x] 2: the default `hashCode` comes from object identity, so the two equal objects usually land in different buckets and are never compared :: Override both, from the same fields: equal objects must have equal hash codes.
+- [ ] It doesn't compile :: Java can't check the contract; the bug shows up only as wrong results.
+```
+
+```check
+`Money` doesn't override `equals`. What is `new Money(5).equals(new Money(5))`?
+- [ ] `true`: the fields are the same :: The `equals` inherited from `Object` doesn't look at fields.
+- [x] `false`: `Object.equals` is the same as `==`, true only for the very same object :: That is why value classes override `equals`, or are written as records.
+- [ ] It throws :: `Object.equals` is always there; it just compares identity.
+```
+
+```check
+A class overrides `equals` but not `hashCode`. Two equal objects are added to a `HashSet`. What size is the set, most likely?
+- [ ] 1, because the objects are equal :: A `HashSet` looks at the hash code first, and only compares with `equals` within the same bucket.
+- [x] 2: the default `hashCode` comes from object identity, so the two equal objects usually land in different buckets and are never compared :: Override both, from the same fields: equal objects must have equal hash codes.
+- [ ] It doesn't compile :: Java can't check the contract; the bug shows up only as wrong results.
+```
+
+```check
+`Money` doesn't override `equals`. What is `new Money(5).equals(new Money(5))`?
+- [ ] `true`: the fields are the same :: The `equals` inherited from `Object` doesn't look at fields.
+- [x] `false`: `Object.equals` is the same as `==`, true only for the very same object :: That is why value classes override `equals`, or are written as records.
+- [ ] It throws :: `Object.equals` is always there; it just compares identity.
+```
+
 ## Why the Contract Matters in Practice
 
 ```java
@@ -133,14 +161,25 @@ Two separate `new Point(1, 1)` calls, added to a `HashSet` — `size()` is `2`, 
 
 ## Challenge: money_equals
 
-Write a `Money` class with:
-- An `int cents` field and a constructor taking it
-- `equals(Object obj)`, following the pattern above, comparing `cents`
-- `hashCode()` using `Objects.hash(cents)`
-- `toString()` returning `"$" + (cents / 100.0)`
+Write a `final class Money`, a value object for an amount in cents:
+
+- `Money(long cents)`, `long cents()`, and `Money plus(Money other)`, which returns a new `Money`.
+- `equals(Object o)`: equal when the other object is a `Money` with the same cents. It must return `false` for `null` and for other types, never throw.
+- `hashCode()`: built from the same field, with `Long.hashCode(cents)` or `Objects.hash(cents)`.
+- `toString()`: `"$1.50"`, `"$0.05"`, `"-$2.00"`. Build it from whole numbers (`cents / 100` and `cents % 100`), not by dividing by `100.0`: the old version printed `"$1.5"`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`public boolean equals(Object o) { return o instanceof Money m && m.cents == cents; }`. `instanceof` is false for `null`, so `null` needs no separate check.
+---
+`final` on the class matters here: a subclass that adds a field couldn't keep `equals` symmetric.
+---
+`toString`: take `long abs = Math.abs(cents);`, then `String.format("%s$%d.%02d", cents < 0 ? "-" : "", abs / 100, abs % 100)`.
+```
 
 ```challenge
-class Money {
+final class Money {
     // TODO
 }
 ```
@@ -149,11 +188,191 @@ class Money {
 Money m1 = new Money(150);
 Money m2 = new Money(150);
 Money m3 = new Money(200);
-assert m1.equals(m2)
-assert !m1.equals(m3)
-assert m1.hashCode() == m2.hashCode()
-HashSet<Money> set = new HashSet<>();
-set.add(m1); set.add(m2); set.add(m3);
-assert set.size() == 2
-assert m1.toString().equals("$1.5")
+assert m1.equals(m2) && !m1.equals(m3) && m1.hashCode() == m2.hashCode()
+assert !m1.equals(null) && !m1.equals("150") && !m1.equals(150L) && m1.equals(m1)
+assert new HashSet<>(List.of(m1, m2, m3)).size() == 2 && new HashMap<>(Map.of(m1, "a")).get(new Money(150)).equals("a")
+assert m1.toString().equals("$1.50") && new Money(5).toString().equals("$0.05") && new Money(-200).toString().equals("-$2.00") && new Money(0).toString().equals("$0.00")
+assert m1.plus(m3).equals(new Money(350)) && m1.cents() == 150 && new Money(-7).toString().equals("-$0.07")
+```
+
+```solution
+final class Money {
+    private final long cents;
+
+    Money(long cents) {
+        this.cents = cents;
+    }
+
+    long cents() { return cents; }
+
+    Money plus(Money other) {
+        return new Money(cents + other.cents);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof Money m && m.cents == cents;
+    }
+
+    @Override
+    public int hashCode() {
+        return Long.hashCode(cents);
+    }
+
+    @Override
+    public String toString() {
+        long abs = Math.abs(cents);
+        return String.format("%s$%d.%02d", cents < 0 ? "-" : "", abs / 100, abs % 100);
+    }
+}
+```
+
+## Challenge: email_key
+
+Email addresses are usually treated as equal regardless of case: `Ada@Example.com` and `ada@example.COM` are the same inbox. Write a `final class Email` that can be a map key on that basis:
+
+- `Email(String address)`: trims it; a `null` or an address without exactly one `@` throws `IllegalArgumentException`.
+- `equals` and `hashCode` ignore case.
+- `toString()` returns the address as it was given (trimmed), not in lower case: the user typed it that way.
+
+The trap: if `equals` ignores case but `hashCode` doesn't, a `HashMap` looks in the wrong bucket and doesn't find the key. Keep a lower-case copy of the address and build both methods from it.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Store two fields: `private final String address;` (as typed, trimmed) and `private final String key;` (`address.toLowerCase(Locale.ROOT)`).
+---
+`equals`: `o instanceof Email e && e.key.equals(key)`. `hashCode`: `key.hashCode()`. Both use `key`, so they always agree.
+---
+Exactly one `@`: `int at = trimmed.indexOf('@');` must find one (`at >= 0`), and it must also be the last one (`at == trimmed.lastIndexOf('@')`).
+```
+
+```challenge
+final class Email {
+    // TODO
+}
+```
+
+```test
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } }
+Map<Email, String> owners = new HashMap<>();
+owners.put(new Email("Ada@Example.com"), "Ada");
+assert owners.get(new Email("ada@example.COM")).equals("Ada") && owners.containsKey(new Email("  ADA@EXAMPLE.COM "))
+assert new Email("Ada@Example.com").equals(new Email("ada@example.com")) && new Email("Ada@Example.com").hashCode() == new Email("ADA@example.com").hashCode()
+assert !new Email("a@x.com").equals(new Email("b@x.com")) && !new Email("a@x.com").equals("a@x.com") && !new Email("a@x.com").equals(null)
+assert new Email("  Ada@Example.com ").toString().equals("Ada@Example.com") && new HashSet<>(List.of(new Email("A@b.c"), new Email("a@B.C"), new Email("x@b.c"))).size() == 2
+assert Check.throwsA(IllegalArgumentException.class, () -> new Email("no-at-sign")) && Check.throwsA(IllegalArgumentException.class, () -> new Email("a@b@c")) && Check.throwsA(IllegalArgumentException.class, () -> new Email(null))
+```
+
+```solution
+final class Email {
+    private final String address;
+    private final String key;
+
+    Email(String address) {
+        if (address == null) throw new IllegalArgumentException("address is required");
+        String trimmed = address.trim();
+        int at = trimmed.indexOf('@');
+        if (at < 0 || at != trimmed.lastIndexOf('@')) throw new IllegalArgumentException("not an email: " + address);
+        this.address = trimmed;
+        this.key = trimmed.toLowerCase(Locale.ROOT);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof Email e && e.key.equals(key);
+    }
+
+    @Override
+    public int hashCode() {
+        return key.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return address;
+    }
+}
+```
+
+## Challenge: symmetric_equals
+
+`equals` must be **symmetric**: if `a.equals(b)` then `b.equals(a)`. Inheritance makes this easy to break. Write:
+
+- `class Point` with `int x, y`, a constructor, `equals` and `hashCode`.
+- `class ColorPoint extends Point`, which adds a `String color` and its own `equals` and `hashCode`.
+
+A `Point` and a `ColorPoint` are **never** equal, even at the same coordinates. Two `ColorPoint`s are equal when x, y and color all match. If `Point.equals` used `instanceof Point`, then `point.equals(colorPoint)` would be true while `colorPoint.equals(point)` was false. Compare classes with `getClass() != o.getClass()` instead.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`Point.equals`: `if (o == null || getClass() != o.getClass()) return false; Point p = (Point) o; return x == p.x && y == p.y;`.
+---
+`ColorPoint.equals` can reuse the parent's check: `return super.equals(o) && color.equals(((ColorPoint) o).color);`. `super.equals` has already confirmed that `o` is a `ColorPoint`.
+---
+`hashCode`: `Objects.hash(x, y)` in `Point` and `Objects.hash(x, y, color)` in `ColorPoint`. Give `Point` protected or package-level fields so the subclass can read them.
+```
+
+```challenge
+class Point {
+    // TODO
+}
+
+class ColorPoint extends Point {
+    // TODO
+}
+```
+
+```test
+Point p = new Point(1, 2);
+ColorPoint red = new ColorPoint(1, 2, "red");
+assert p.equals(new Point(1, 2)) && !p.equals(new Point(2, 1)) && !p.equals(new Point(1, 3)) && p.hashCode() == new Point(1, 2).hashCode()
+assert !p.equals(red) && !red.equals(p)
+assert red.equals(new ColorPoint(1, 2, "red")) && !red.equals(new ColorPoint(1, 2, "blue")) && red.hashCode() == new ColorPoint(1, 2, "red").hashCode()
+assert new HashSet<Point>(List.of(p, red, new Point(1, 2), new ColorPoint(1, 2, "red"))).size() == 2
+assert !p.equals(null) && !red.equals(null) && !red.equals("red")
+```
+
+```solution
+class Point {
+    final int x;
+    final int y;
+
+    Point(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Point p = (Point) o;
+        return x == p.x && y == p.y;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y);
+    }
+}
+
+class ColorPoint extends Point {
+    final String color;
+
+    ColorPoint(int x, int y, String color) {
+        super(x, y);
+        this.color = color;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return super.equals(o) && color.equals(((ColorPoint) o).color);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y, color);
+    }
+}
 ```
