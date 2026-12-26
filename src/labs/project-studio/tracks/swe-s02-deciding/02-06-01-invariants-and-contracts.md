@@ -3,7 +3,9 @@ title: "Invariants and Contracts: Rules That Must Always Hold"
 runtime: none
 ---
 
-Since 01-04-04, Blockfall has checked its rules after every change and, if one breaks, written `Broken rules: …` in the console. Then it carries on. In 01-10-02 a planted bug sent a piece through the floor, the console said so, and the game kept drawing a board with a piece below its bottom row, accepting keys, locking and scoring, while every later step built on the broken state. A check that only reports is a check nobody acts on in time. This lesson treats rules that must *always* hold as what they are: **invariants**, and the promises each function makes about them, **contracts**. They're the most precise thing you can tell a builder, person or agent, about a program: not "here's an example of right" but "this is never false". Blockfall gets contracts that stop the program at the first function that breaks one, and a sharp lesson about which checks can be trusted to catch which bugs.
+Blockfall checks its rules after every change. If one breaks, it writes `Broken rules: …` in the console, and carries on. In 01-10-02 a planted bug sent a piece through the floor: the console said so, and the game went on drawing, locking and scoring, each step built on the broken one. A check that only reports is a check nobody acts on in time.
+
+This lesson takes the rules that must *always* hold seriously: **invariants**, and the promises each function makes about them, **contracts**. "This is never false" is the most precise thing you can tell a builder. Blockfall will stop at the first function that breaks a promise.
 
 **By the end you can:**
 
@@ -25,7 +27,55 @@ An **invariant** is a statement that's true at every moment the program could be
 | **Loop** | What's true each time a loop goes round | In `clearFullRows`, `kept` holds exactly the rows seen so far that aren't full | In `new_rows`, `found` plus what's left in `extra` is the statement's surplus |
 | **System** | Several parts together | The best score saved is at least every score shown since | Every transaction's `category_id` is a category's id (`check_data.py`) |
 
-A **contract** is the same idea, attached to a function. A **precondition** is what must be true when it's called: the caller's promise. A **postcondition** is what will be true when it returns: the function's promise. **Design by contract**, a term from Bertrand Meyer's Eiffel language in the 1980s, is writing these promises down for every function that matters and checking them, so that when one breaks, you know whose bug it is: a broken precondition is the caller's, a broken postcondition the function's own.
+```predict
+question: "No id is ever given to a second transaction, even after the first is deleted" (02-02-02). Which kind of invariant is that?
+choice: Data: it's about one id
+choice: Class: it's about one transaction
+choice: System: it's about all the transactions there have ever been
+answer: System: it's about all the transactions there have ever been
+explain: Looking at one id, or at one transaction, you can't see that it's broken. You need the others, and even the deleted ones. The kind tells you how much somebody has to look at to check it, and that decides where the check can live (02-06-02).
+```
+
+## What a loop keeps {#what-a-loop-keeps}
+
+The loop row in that table looks like the odd one out. It's the most useful of the four, because it's how you can know that a loop is right without trying it. Here is `clearFullRows`'s loop on a small board, four squares wide. After each round it compares `kept` with what the invariant says:
+
+```trace javascript What is true each time round?
+const FULL = 0b1111;
+const board = [0b0000, 0b1111, 0b0110, 0b1111];
+const kept = [];
+for (let row = 0; row < board.length; row++) {
+  if (board[row] !== FULL) {
+    kept.push(board[row]);
+  }
+  const seen = board.slice(0, row + 1);
+  const promised = seen.filter((bits) => bits !== FULL);
+  console.log("rows seen", row + 1, "| kept", kept.length, "|", kept.join() === promised.join());
+}
+> Before the first round, no row has been seen and kept is empty. Is the invariant true then?
+> In a round where the row is full, kept doesn't change. Why is the invariant still true?
+```
+
+Four times true, but that's one board. The argument covers them all, and it has three parts:
+
+1. **It's true at the start.** No rows seen, no rows kept.
+2. **A round keeps it true.** If it was true before, then the round looks at one more row, and adds it exactly when it isn't full. So it's true for one row more.
+3. **At the end it says what we want.** The loop stops when every row has been seen. "The rows seen so far that aren't full" is now "all the rows that aren't full".
+
+Start, step, end: that's **proof by induction**, and it works for a board of any height. Nobody had to try them.
+
+```predict
+question: Somebody writes row < board.length - 1 in the loop. Which part of the argument stops working?
+choice: The start
+choice: The round
+choice: The end
+answer: The end
+explain: The start is the same, and each round still does its job. But the loop stops one row early, so "the rows seen so far" isn't all of them: the bottom row is missing. Faults in loops nearly always sit in one of these three places, so ask the three questions one at a time.
+```
+
+## Two promises {#two-promises}
+
+A **contract** is a rule attached to a function. A **precondition** is what must be true when it's called: the caller's promise. A **postcondition** is what will be true when it returns: the function's promise. **Design by contract**, a term from Bertrand Meyer's Eiffel language in the 1980s, is writing these promises down for every function that matters and checking them, so that when one breaks, you know whose bug it is: a broken precondition is the caller's, a broken postcondition the function's own.
 
 ```predict
 question: clearFullRows(board) returns { board, cleared }. Which of these is a postcondition it should promise?
@@ -36,9 +86,229 @@ answer: The returned board has no full row, and exactly 10 squares fewer for eac
 explain: A postcondition is about the result and its relation to the input. "No full row is left" says the clearing finished; "10 fewer squares per row cleared" says nothing appeared, vanished or moved between rows. "The board given has 20 rows" is a precondition, the caller's promise; "under a millisecond" is a performance requirement, not something the function's result can show.
 ```
 
+Why does it matter whose bug it is? Because it says where to look. Without contracts, a wrong picture on the screen could come from any function that ran before it. A broken precondition clears the function: it was handed rubbish, so look at who called it. A broken postcondition clears the callers: they kept their side, so look inside.
+
+## A function around a function {#a-function-around-a-function}
+
+You could write the checks inside each function. There's a way to add them from outside, without touching the function at all: make a new function that calls the old one and looks at what comes back. Step through this one, and watch which function `useHalf` ends up calling:
+
+```trace javascript Put a check round it
+function checked(name, fn, post) {
+  return function (...args) {
+    const result = fn(...args);
+    const problem = post(result, ...args);
+    console.log(name, "of", args[0], "is", result, "|", problem ?? "promise kept");
+    return result;
+  };
+}
+
+let half = (n) => Math.floor(n / 2);
+const useHalf = (n) => half(n) + 1;
+
+half = checked("half", half, (result, n) => (result * 2 === n ? null : "one got lost"));
+console.log(useHalf(8));
+console.log(useHalf(7));
+> useHalf was written before the check existed. Why does it get the checked version?
+> Inside the new function, what does fn still mean?
+```
+
+Two things make this work. The new function remembers `fn`, the old `half`, although the name `half` now means something else: it's a **closure** (01-05-03). And `useHalf` looks up the name `half` each time it runs, not when it was written. So whoever puts a new function under the name changes it for every caller at once. That's how `contracts.js` will check functions in `rules.js` without a change to `rules.js`.
+
+Now the real one, with a precondition too. Create `contracts.js`:
+
+```js file=blockfall/contracts.js
+// Contracts: what Blockfall's functions promise, checked on every call while
+// Blockfall is being developed. A broken contract is a bug in Blockfall, not
+// bad data from outside, so it throws a ContractError and nothing catches it.
+// (Data from outside, such as a save, is validated instead: save.js.)
+// Loaded last, it wraps the functions of rules.js and game.js in place.
+
+class ContractError extends Error {}
+
+// fn, checked. pre is called with fn's arguments, and post with its result
+// and then its arguments; each returns a sentence saying what's wrong, or
+// null when all is well. Both are called with the same this as fn.
+function withContract(name, fn, contract) {
+  return function (...args) {
+    const before = contract.pre ? contract.pre.apply(this, args) : null;
+    if (before) {
+      throw new ContractError(`${name}: precondition broken: ${before}`);
+    }
+    const result = fn.apply(this, args);
+    const after = contract.post ? contract.post.call(this, result, ...args) : null;
+    if (after) {
+      throw new ContractError(`${name}: postcondition broken: ${after}`);
+    }
+    return result;
+  };
+}
+```
+
+`.apply(this, args)` calls `fn` with the same arguments and the same `this`, so the wrapper works for methods as well as for plain functions. Each condition returns `null` for "fine" or a sentence saying what's wrong, the way `invariantProblems` does, so that a failure explains itself.
+
+Try it. In `tests.html`, add this line after `<script src="save.js"></script>`:
+
+```
+  <script src="contracts.js"></script>
+```
+
+Save both files, reload `tests.html`, and in its console wrap a function that breaks its promise:
+
+```
+withContract("half", (n) => n >> 1, { post: (result, n) => (result * 2 === n ? null : "one got lost") })(7)
+```
+
+```
+Uncaught ContractError: half: postcondition broken: one got lost
+```
+
+```check
+contains blockfall/tests.html "contracts.js" -- tests.html should load contracts.js, after save.js.
+page blockfall/tests.html "(() => { const half = withContract('half', (n) => n >> 1, { post: (result, n) => (result * 2 === n ? null : 'one got lost') }); try { half(7); return ''; } catch (error) { return half(8) + ' ' + error.message; } })()" "4 half: postcondition broken: one got lost" errors=none -- withContract should give back the result when the promise is kept, and throw when it isn't.
+```
+
+## What clearing must keep {#what-clearing-must-keep}
+
+What can `clearFullRows` promise? That the board is still 20 rows tall, and that no full row is left. Those are easy to see. The third promise can be worked out by counting squares:
+
+- Every row that's taken out was full, so it held exactly 10 squares. Taking out `cleared` rows removes 10 × `cleared`.
+- The rows put in at the top are empty. They add 0.
+- The other rows aren't changed. They keep what they had.
+
+So squares before = squares after + 10 × `cleared`. Accountants and physicists know this kind of rule as **conservation**: things move, but they don't appear or vanish. It says nothing about *how* the rows are cleared, and that's its strength. Here are five versions of the function, on a board four wide, against the three promises:
+
+```trace javascript Which promise catches which?
+const FULL = 0b1111;
+const before = [0b0110, 0b1111, 0b0011, 0b1111];
+const count = { 0b0000: 0, 0b0010: 1, 0b0011: 2, 0b0110: 2, 0b1111: 4 };
+const squares = (board) => board.reduce((sum, bits) => sum + count[bits], 0);
+
+const versions = {
+  "the right one": { board: [0b0000, 0b0000, 0b0110, 0b0011], cleared: 2 },
+  "adds no rows": { board: [0b0110, 0b0011], cleared: 2 },
+  "clears one only": { board: [0b0000, 0b0110, 0b0011, 0b1111], cleared: 1 },
+  "loses a square": { board: [0b0000, 0b0000, 0b0110, 0b0010], cleared: 2 },
+  "empty rows below": { board: [0b0110, 0b0011, 0b0000, 0b0000], cleared: 2 },
+};
+for (const name of Object.keys(versions)) {
+  const { board, cleared } = versions[name];
+  const height = board.length === 4;
+  const noneFull = !board.includes(FULL);
+  const conserved = squares(board) + 4 * cleared === squares(before);
+  console.log(name, "|", height, noneFull, conserved);
+}
+> Which fault does only conservation catch?
+> One wrong version keeps all three promises. What's wrong with it?
+```
+
+"Empty rows below" passes everything: the rows hang in the air instead of moving down. You could add a fourth promise, "the kept rows are in order at the bottom", but to check it you'd have to work out the kept rows, which is writing `clearFullRows` again. An example test does it better: one board, with what should come out.
+
+```predict
+question: A version of clearFullRows clears correctly and then swaps two of the rows it kept. Which will notice?
+choice: Conservation: a square has moved
+choice: No full row is left
+choice: None of the three promises, only a test with an example
+answer: None of the three promises, only a test with an example
+explain: Swapping changes no count, no height, and makes no row full. Contracts check something about every call; example tests check everything about a few calls. Each sees what the other can't, so you want both.
+```
+
+Add the promises, and the loop that puts them in force, to the end of `contracts.js`:
+
+```js edit=blockfall/contracts.js mode=append
+
+// How many squares of a board are filled.
+function filledSquares(board) {
+  return board.reduce((sum, bits) => sum + countBits(bits), 0);
+}
+
+const CONTRACTS = {
+  // Clearing keeps the board 20 rows tall, leaves no full row, and loses
+  // exactly ten squares for each row it clears.
+  clearFullRows: {
+    post: (result, board) => {
+      if (result.board.length !== ROWS) {
+        return `the board has ${result.board.length} rows, not ${ROWS}`;
+      }
+      if (result.board.some((bits) => bits === FULL)) {
+        return "a full row is left";
+      }
+      if (filledSquares(result.board) + result.cleared * COLS !== filledSquares(board)) {
+        return "squares appeared or vanished";
+      }
+      return null;
+    },
+  },
+};
+
+for (const [name, contract] of Object.entries(CONTRACTS)) {
+  globalThis[name] = withContract(name, globalThis[name], contract);
+}
+```
+
+A top-level `function` in a classic script is a property of the global object. So `globalThis.clearFullRows = …` puts the checked version under the name, for `game.js` too. Save, and reload `tests.html`: still `26 passed, 0 failed`.
+
+```check
+page blockfall/tests.html "[Object.keys(CONTRACTS).includes('clearFullRows'), CONTRACTS.clearFullRows.post({ board: newBoard(), cleared: 1 }, newBoard()) === 'squares appeared or vanished', testResults.passed, testResults.failed]" [true,true,26,0] errors=none -- clearFullRows's contract should notice squares that don't add up, and all 26 tests should still pass.
+```
+
+## What a class keeps {#what-a-class-keeps}
+
+A `Game` obeys the rules at every moment. How could you be sure of that? Try the three questions from the loop:
+
+1. **The start:** the constructor makes a board and a piece that obey the rules.
+2. **The step:** each method, given a game that obeys them, leaves one that obeys them.
+3. **Nothing else** can change the fields. That's what the `#` is for. With public fields, any line in the program could be a step, and you'd have to check them all.
+
+So it's enough to check after the methods that change something. But *at every moment* isn't quite true. Look inside `lockPiece`:
+
+```trace javascript Broken for three lines
+let board = [0b0000, 0b0000, 0b0000];
+let piece = [{ row: 2, col: 1 }, { row: 2, col: 2 }];
+const overlaps = () => piece.some((cell) => (board[cell.row] & (1 << cell.col)) !== 0);
+
+console.log("before", overlaps());
+for (const cell of piece) {
+  board[cell.row] = board[cell.row] | (1 << cell.col);
+}
+console.log("locked, old piece still there", overlaps());
+piece = [{ row: 0, col: 1 }, { row: 0, col: 2 }];
+console.log("new piece", overlaps());
+> Could you order the lines so that it's never broken?
+```
+
+Between `lock` and `newPiece`, the piece lies on top of its own squares. The rule "overlaps no filled square" is false, and that's no fault. Nobody outside can look in the middle of a method. A class invariant has to hold **whenever a method isn't running**.
+
+```predict
+question: Somebody adds a call to draw() in the middle of lockPiece, between lock and newPiece, for a nice effect. What have they done to the invariant?
+choice: Nothing: draw only reads the game
+choice: They've let other code look at the game while its rule is broken
+answer: They've let other code look at the game while its rule is broken
+explain: draw reads piece() and board(), and it may count on the rules, as fallDistance does. Calling out from the middle of a method is how code that was right for years meets a state it "can't" meet. Finish first, then call.
+```
+
+Check the invariant after every method that changes a game. Add to the end of `contracts.js`:
+
+```js edit=blockfall/contracts.js mode=append
+
+// The Game's class invariant: after any of these methods, the game obeys the
+// rules (rules.js's invariantProblems). Only where game.js is loaded.
+if (typeof Game !== "undefined") {
+  for (const method of ["move", "drop", "rotate", "hold", "lockPiece", "undo"]) {
+    Game.prototype[method] = withContract("Game." + method, Game.prototype[method], {
+      post: function () {
+        const problems = invariantProblems({ board: this.board(), piece: this.piece() });
+        return problems.length > 0 ? problems.join("; ") : null;
+      },
+    });
+  }
+}
+```
+
+The methods of a class live on its **prototype**, one copy for all games. Replace one there, and every game gets the checked version. `tests.html` doesn't load `game.js`, so there the `if` skips this part.
+
 ## Promises, checked
 
-Write the contracts in a file of their own, so they can be switched on for development without changing the code they check. Create `contracts.js`:
+One contract is still missing, and it's the first with both halves. `dropped(board, cells)` lets a piece fall. The caller must hand it a piece that fits where it is; it promises a piece that fits, that has landed, and that hasn't moved sideways. Put it into `CONTRACTS`, after `clearFullRows`. The whole file is now:
 
 ```js file=blockfall/contracts.js
 // Contracts: what Blockfall's functions promise, checked on every call while
@@ -125,9 +395,9 @@ if (typeof Game !== "undefined") {
 }
 ```
 
-`withContract` takes a function and its contract, and returns a new function that checks the precondition, calls the original, and checks the postcondition: a **wrapper**, built from functions as values (01-05-03). Each condition returns `null` for "fine" or a sentence saying what's wrong, the same convention as `invariantProblems`, so a failure explains itself. `.apply(this, args)` passes the arguments and `this` through unchanged, so the wrapper works for methods too.
+Its precondition is worth a second look. If a piece that already overlaps were allowed, what would "straight down to where it has landed" mean? The function would have to invent an answer. A precondition says: this question isn't asked.
 
-`CONTRACTS` holds the promises. `clearFullRows` promises 20 rows, no full row left, and **conservation**: every square accounted for, ten per cleared row, which catches squares lost or duplicated in ways no example test happened to try. `dropped` requires the piece to fit where it is, and promises it still fits, has landed, and hasn't moved sideways. Then the loop replaces each function with its checked version: in a classic script a top-level `function` is a property of the global object, so `globalThis.clearFullRows = …` changes what every caller gets, including `game.js`. Last, the `Game`'s **class invariant** goes on every method that changes the game: after each one, `invariantProblems` must find nothing. Save it.
+The contracts are in a file of their own, so you can switch them on for development and off again, without a change to the code they check. Save it.
 
 ## Switching them on
 
@@ -137,7 +407,7 @@ The contracts must load after everything they wrap. In `index.html`, add a line 
   <script src="contracts.js"></script>
 ```
 
-In `tests.html`, add the same line after `<script src="save.js"></script>`, so the tests run with contracts on. Save both, and reload `tests.html`: still `26 passed, 0 failed`. Correct code keeps its promises, so turning contracts on changes nothing, which is exactly what should happen. Reload `index.html` and play: nothing is different either.
+`tests.html` has that line already. Save, and reload `tests.html`: still `26 passed, 0 failed`. Correct code keeps its promises, so turning contracts on changes nothing, which is exactly what should happen. Reload `index.html` and play: nothing is different either.
 
 ```check
 contains blockfall/index.html "contracts.js" -- index.html should load contracts.js, after game.js.
@@ -148,7 +418,7 @@ page blockfall/index.html "(() => { for (const key of ['ArrowDown', 'x', 'ArrowU
 
 ## A bug the contracts catch
 
-Put 01-10-02's bug back, for a moment. In `rules.js`, in `isFree`, change `row < ROWS` to `row <= ROWS`, so the row below the bottom counts as free. Save, reload `index.html`, and do 01-10-02's reproduction: Down, x, x, x, Up. The turned T falls into the gap and through the floor.
+**Break it.** Put 01-10-02's bug back, for a moment. In `rules.js`, in `isFree`, change `row < ROWS` to `row <= ROWS`, so the row below the bottom counts as free. Save, reload `index.html`, and do 01-10-02's reproduction: Down, x, x, x, Up. The turned T falls into the gap and through the floor.
 
 ```predict
 question: The T falls through. Contracts are on for dropped (its result must fit and have landed) and for Game.drop (the game must obey the rules afterwards). Which contract breaks?
@@ -166,7 +436,7 @@ Broken rules: square 20,4 is off the board
 Game.drop: postcondition broken: square 20,4 is off the board
 ```
 
-Read the evidence. The first line is `#check`, reporting as it always has. The second is the contract, and it's an error that stops the key's handler: the board isn't redrawn with the piece below the floor, and the console names the method that broke the rules, `Game.drop`, rather than leaving you to work back from a strange picture. (In a visible browser it's shown as an uncaught `ContractError`.)
+The first line is `#check`, reporting as it always has. The second is the contract, and it's an error that stops the key's handler: the board isn't redrawn with the piece below the floor, and the console names the method that broke the rules, `Game.drop`, rather than leaving you to work back from a strange picture. (In a visible browser it's shown as an uncaught `ContractError`.)
 
 And notice what *didn't* catch it: `dropped`'s own contract, which uses `isFree` to check `dropped`, and so shares `isFree`'s bug. A check built from the same logic as the code it checks will agree with that code's mistakes. The class invariant caught it because `invariantProblems` checks the board's edges independently. The checks worth most are the ones that reach the answer a different way: conservation of squares, a bound checked directly, an oracle (01-09-02).
 

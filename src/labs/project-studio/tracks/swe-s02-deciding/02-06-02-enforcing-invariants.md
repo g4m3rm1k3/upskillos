@@ -3,7 +3,9 @@ title: "Enforcing Invariants: Types, Constraints, Tests and Checks"
 runtime: python
 ---
 
-"Money is never a float" is easy to say and hard to keep. It has to hold in the bank's statement once parsed, in every row Ledger stores, in every total it reports, in code written next year by someone who never read this sentence, and in code an agent writes in a minute. Saying it once in a document doesn't make it true anywhere. Each invariant has to be **enforced** somewhere: built into a type so a wrong value can't be made, written into a database so a wrong row can't be stored, turned into a test so a wrong total fails the build, or checked while the program runs. Those places differ in how early they catch a mistake, what they cost, and how much they can be trusted. This lesson takes Ledger's two central invariants, "money is never a float" and "a total is the sum of its transactions", and puts each where it's strongest. Then it writes them into the spec, where whoever builds next will find them.
+"Money is never a float" is easy to say and hard to keep. It has to hold in the statement once it's parsed, in every row Ledger stores, in every total, and in code written next year by somebody who never read this sentence. Saying it in a document doesn't make it true anywhere. An invariant has to be **enforced** somewhere.
+
+There are five places to do that. They differ in how early they catch a mistake, and in how far you can trust them. This lesson takes Ledger's two central rules, "money is never a float" and "a total is the sum of its transactions", and puts each where it's strongest.
 
 **By the end you can:**
 
@@ -26,9 +28,7 @@ Five places, from the strongest to the weakest:
 | **A test** | The build fails if code breaks it | Before the code is committed | Every total is an int, on 60 sets of data |
 | **A runtime check** | A program looks, and reports | When someone runs the check | `check_data.py` |
 
-The higher, the earlier and the more certain; the lower, the more it relies on someone running it. Most invariants end up enforced in two places: the strongest one available, and a test that proves it works.
-
-To **find** a domain's invariants, ask of each thing in the vocabulary: what must never be true of it? A transaction must never have no account. An amount must never be fractional cents. Two imports must never count one transaction twice. The answers are the invariants, and most of them are already half-written somewhere, as a comment, a check, or a bug report.
+The higher, the earlier and the more certain. The lower, the more it relies on somebody running it.
 
 ```predict
 question: Which place enforces "a total equals the sum of its transactions" most strongly in Ledger?
@@ -38,6 +38,47 @@ choice: By construction: totals are never stored, only derived
 answer: By construction: totals are never stored, only derived
 explain: 02-02-03 decided that totals are worked out from the transactions every time. There's no stored total that could drift, so the invariant can't break while that design holds. A test is still worth having, because it would catch someone later adding a cache, or a bug in how the adding is done; but the design is what makes it true.
 ```
+
+## States that can't exist {#states-that-cant-exist}
+
+Why is "by construction" at the top? Count what the data is able to say. Take a tiny Ledger: two transactions, each from 0 to 3 cents, and a stored total from 0 to 6. How many combinations can be written down, and how many of them are right?
+
+```trace python Count what can be written down
+stored = [(a, b, total) for a in range(4) for b in range(4) for total in range(7)]
+right = [state for state in stored if state[2] == state[0] + state[1]]
+print("with a stored total:", len(stored), "states,", len(right), "right")
+
+derived = [(a, b) for a in range(4) for b in range(4)]
+print("with a derived total:", len(derived), "states, all of them right")
+> Let the amounts and the total go up further. Does the share of right states grow or shrink?
+```
+
+With a stored total, 6 of every 7 states are wrong, and every program that writes the data has to avoid them, for ever. With a derived total, there's no way to write a wrong one down. Nothing has to be checked, because there's nothing to find. The other four places all leave the wrong states possible and then stand guard.
+
+That's a way to look at any design: **count the states that can be written, and the states that make sense**. The gap between them is the work left for checks.
+
+```predict
+question: A Blockfall save holds a list of rows and also "height", the number of rows. What would enforce "height is right" by construction?
+choice: Checking it when the save is read
+choice: Leaving height out, and using the list's length
+choice: A comment next to the field
+answer: Leaving height out, and using the list's length
+explain: The list already says how long it is. A second copy of a fact can only agree with the first, or be wrong. That's why 02-04-03's save has no height in it.
+```
+
+## What must never be true? {#what-must-never-be-true}
+
+Before you can enforce a rule, you have to find it. Take each word in the vocabulary, and ask: **what must never be true of it?** A transaction must never have no account. An amount must never have a fraction of a cent. Two imports must never count one transaction twice. Most answers are already half written somewhere: as a comment, a check, or a bug report.
+
+One place is seldom enough, because each has gaps. Suppose a type lets 1 mistake in 10 through, and the tests let 1 in 20 through.
+
+```predict
+question: 1,000 mistakes are made. If the two miss independently of each other, how many get past both?
+answer: 5
+explain: The type lets 1,000 / 10 = 100 through. Of those, the tests let 100 / 20 = 5 through. Chances multiply only when the two are independent. If the test uses the type's own check, it misses what the type misses, and all 100 get past: that was dropped's contract, which asked isFree about isFree (02-06-01).
+```
+
+So most rules end up in two places: the strongest one available, and a test that looks from another side.
 
 ## A type that doesn't check
 
@@ -54,6 +95,65 @@ BankRow(date='soon', description='', cents=4.5)
 ```
 
 Read the evidence: a "date" that's the word `soon`, an empty description, and a float of cents, all accepted. Python's **type hints** are notes for people and for tools such as type checkers (mypy, pyright) and editors; the language itself never looks at them when the program runs. `bank.py`'s parser never builds a bad `BankRow`, but nothing stops other code from doing it: a test, a new importer, an agent's quick fix. The type *says* "money is an int" and enforces nothing.
+
+## Which question to ask {#which-question-to-ask}
+
+To refuse a wrong value you need a test for "is an int". Python has two, and they don't agree:
+
+```trace python Is it one, or a kind of one?
+import datetime
+
+values = [450, 4.5, True, "450"]
+for value in values:
+    print(repr(value), "| isinstance:", isinstance(value, int), "| type is:", type(value) is int)
+
+moment = datetime.datetime(2026, 11, 7, 9, 30)
+print("a moment is a date?", isinstance(moment, datetime.date), type(moment) is datetime.date)
+print("so True cents are worth", True + True)
+> Which two values would isinstance let in that a BankRow shouldn't hold?
+```
+
+`isinstance` asks "is it an int, **or a kind of** int?" In Python `bool` is a kind of `int`, for historical reasons, so `True` counts as 1. And a `datetime`, a day with a time, is a kind of `date`. Usually "or a kind of" is what you want. Here it isn't: an amount of `True` is somebody's mistake, and two moments on one day aren't equal, although they'd be the same bank date. `type(value) is int` asks for exactly an int.
+
+## Why once is enough {#why-once-is-enough}
+
+And when should it be tested? If a value can change after it was checked, once isn't enough:
+
+```trace python Checked at birth, spoiled later
+import dataclasses
+
+@dataclasses.dataclass
+class Loose:
+    cents: int
+    def __post_init__(self):
+        if type(self.cents) is not int:
+            raise TypeError("cents must be an int")
+
+@dataclasses.dataclass(frozen=True)
+class Firm:
+    cents: int
+
+row = Loose(450)
+row.cents = 4.5
+print("not frozen:", row)
+
+row = Firm(450)
+try:
+    row.cents = 4.5
+except dataclasses.FrozenInstanceError as error:
+    print("frozen:", error)
+> The check in Loose ran once. When?
+```
+
+It's the argument from 02-06-01: true at the start, and no step can break it. The check at birth is the start. `frozen=True` says there are no steps. Together they make "every `BankRow`'s cents is an int" true for its whole life, with one check. Without `frozen`, you'd need the check after every change, wherever it's made.
+
+```predict
+question: A frozen BankRow gets a field tags, a list. Somebody runs row.tags.append(3). What happens?
+choice: Python refuses: the row is frozen
+choice: It works, and the row now holds a tag that nobody checked
+answer: It works, and the row now holds a tag that nobody checked
+explain: frozen stops a field from being given another value. The list is still the same list, with something new in it. A value that should never change has to be made of values that don't: a tuple here, not a list.
+```
 
 ## Making the wrong value impossible
 
@@ -153,7 +253,7 @@ def read_statement(path):
     return rows, problems
 ```
 
-A dataclass calls `__post_init__` right after setting its fields, so this is where a value can refuse to exist. Each check uses `type(…) is`, not `isinstance`, on purpose: `isinstance(True, int)` is true, since `bool` is a kind of `int` in Python, and `isinstance(a_datetime, datetime.date)` is true as well, since a `datetime` is a kind of `date`; neither is what a `BankRow` should hold (02-11-02 explains why a date and a time are different things). It raises `TypeError`, not `RowError`: a bad `BankRow` can only come from Ledger's own code, since outside data goes through the parser first, so it's an assertion (02-06-01). Save it and try again:
+A dataclass calls `__post_init__` right after setting its fields, so this is where a value can refuse to exist. It raises `TypeError`, not `RowError`: a bad `BankRow` can only come from Ledger's own code, since outside data goes through the parser first, so it's an assertion (02-06-01). Save it and try again:
 
 ```
 .venv/bin/python -c "import bank; print(bank.BankRow(date='soon', description='', cents=4.5))"
@@ -223,14 +323,120 @@ amounts: [(450,)]
 
 Read the two halves. `loose` stored `4.5` as `real` without a word, the same lesson as `BankRow`'s hints, one layer down. `amounts` refused it: `CHECK constraint failed`. A constraint in the database is the strongest runtime enforcement there is, because it covers every program that will ever write to it, including ones not yet written.
 
+```predict
+question: Another column says cents INTEGER CHECK (cents > 0), without NOT NULL. A program stores NULL in it. Does SQLite take it?
+choice: No: NULL isn't greater than 0
+choice: Yes: the CHECK only refuses what is false
+answer: Yes: the CHECK only refuses what is false
+explain: NULL > 0 isn't false, it's unknown (02-02-02), and a CHECK turns away only rows for which its condition is false. That's why NOT NULL stands beside it. The two together say "there is a value, and it's a good one". Every database that follows the SQL standard does the same.
+```
+
 ```check
 run "cd ledger; .venv/Scripts/python constraint.py" stdout="refused: CHECK constraint failed: typeof(cents) = 'integer'" -- The CHECK constraint should refuse 4.5.
 run "cd ledger; .venv/Scripts/python constraint.py" stdout="loose: [(4.5, 'real')]" -- Without it, the INTEGER column should store 4.5 as real.
 ```
 
+## Why the sums must agree {#why-the-sums-must-agree}
+
+I2 says a total is the same however it's added up. Is that always so? Look at what a grouping does:
+
+```trace python Every transaction in one pile
+rows = [("Sam", "rent", 60000), ("Alex", "groceries", 4815), ("Sam", "groceries", 2000)]
+tags = {0: ["fixed"], 1: ["food", "party"], 2: ["food"]}
+
+def piles(names):
+    totals = {}
+    for (_, _, cents), wanted in zip(rows, names):
+        for name in wanted:
+            totals[name] = totals.get(name, 0) + cents
+    return totals
+
+for title, names in [
+    ("person", [[r[0]] for r in rows]),
+    ("category", [[r[1]] for r in rows]),
+    ("tag", list(tags.values())),
+]:
+    by = piles(names)
+    print(title, by, "sum", sum(by.values()))
+> Why is the last sum larger, and by how much?
+```
+
+By person and by category, **each transaction goes into exactly one pile**. So adding the piles adds each amount exactly once, only in another order, and the order doesn't matter for whole numbers. A grouping like that is called a **partition**. Tags aren't one: the 48.15 has two tags, so it's counted twice. A transaction with no tag would be left out.
+
+So I2 isn't a law about totals. It holds *because* a transaction has exactly one account, one category and one date. Allow split transactions one day, with two categories each, and this is the rule that breaks.
+
+```predict
+question: A report shows spending by tag, and under it "Total: the sum of the lines above". What's wrong?
+choice: Nothing, as long as the amounts are whole cents
+choice: A transaction with two tags is counted twice, and one without tags not at all
+answer: A transaction with two tags is counted twice, and one without tags not at all
+explain: Tags don't partition the transactions. The lines can each be right while their sum means nothing. Take the total from the transactions themselves.
+```
+
+## How many cases are enough? {#how-many-cases-are-enough}
+
+A test of an invariant shouldn't check one example, because the rule is meant to hold for all of them. All of them can't be tried. So how many? Suppose a fault shows up in 1 made-up Ledger out of 10. One case misses it 9 times out of 10. Two cases both miss it 0.9 × 0.9 = 81% of the time. Each further case multiplies by 0.9 again, and that shrinks fast:
+
+```trace python The chance of missing it
+for one_in in [2, 10, 100]:
+    for cases in [1, 10, 50, 300]:
+        missed = (1 - 1 / one_in) ** cases
+        print(f"shows in 1 of {one_in}, {cases} cases: missed {missed:.1%} of the time")
+> How many cases does a fault that shows in 1 of 100 need, to be missed about 5% of the time?
+```
+
+Fifty cases nearly always find a fault that shows in 1 of 10, and miss one that shows in 1 of 100 more often than not. A handy rule: for a 95% chance, take **three times** as many cases as the fault is rare: 30 for 1 in 10 (0.9 multiplied 30 times is 0.04), 300 for 1 in 100. That's why it matters more *what* the cases contain than how many there are. Put the rare things in on purpose: an empty Ledger, a refund, two alike.
+
+## Made-up Ledgers {#made-up-ledgers}
+
+So the tests need data, made by a program. Create `tests/test_invariants.py`, with its first part:
+
+```python file=ledger/tests/test_invariants.py
+import csv
+import random
+
+# Ledger's invariants (SPEC.md) as tests, each on many sets of made-up data:
+# a seeded random.Random makes the same data every run, so a failure can be
+# repeated (01-09-03).
+
+
+def make_data(folder, seed):
+    rng = random.Random(seed)
+    tables = {
+        "accounts": [["id", "name", "holder"], ["1", "Sam's card", "Sam"], ["2", "Alex's card", "Alex"]],
+        "categories": [["id", "name"], ["1", "rent"], ["2", "groceries"], ["3", "bills"]],
+        "transactions": [["id", "date", "account_id", "category_id", "cents", "note"]],
+    }
+    for i in range(1, rng.randint(0, 60) + 1):
+        date = f"2026-{rng.randint(10, 12)}-{rng.randint(1, 28):02d}"
+        tables["transactions"].append([str(i), date, str(rng.randint(1, 2)), str(rng.randint(1, 3)), str(rng.randint(-5000, 100000)), ""])
+    for table, rows in tables.items():
+        with open(folder / f"{table}.csv", "w", newline="", encoding="utf-8") as file:
+            csv.writer(file).writerows(rows)
+    return sum(int(row[4]) for row in tables["transactions"][1:])
+```
+
+`make_data` writes up to 60 transactions across three months, two accounts and three categories, from a **seed**. `random.Random(seed)` gives the same "random" numbers each time for the same seed, so a failure on seed 17 fails on seed 17 again tomorrow (01-09-03). `randint(0, 60)` can give 0: seed 31 makes an empty Ledger. The amounts start at -5000, so there are refunds among them. It returns the total, worked out from its own list: an answer that doesn't come from `reports.py`.
+
+See two of them. Run it in `ledger`:
+
+```
+.venv/bin/python -c "import pathlib, sys, tempfile; sys.path.insert(0, 'tests'); from test_invariants import make_data; f = pathlib.Path(tempfile.mkdtemp()); print(make_data(f, 1), make_data(f, 1), make_data(f, 2))"
+```
+
+```
+422039 422039 2599187
+```
+
+The same seed twice, the same Ledger twice.
+
+```check
+run "cd ledger; .venv/Scripts/python -c \"import pathlib, sys, tempfile; sys.path.insert(0, 'tests'); from test_invariants import make_data; f = pathlib.Path(tempfile.mkdtemp()); print(make_data(f, 1) == make_data(f, 1), make_data(f, 1) == make_data(f, 2))\"" stdout="True False" -- The same seed should make the same Ledger, and another seed another one.
+```
+
 ## Rules as tests
 
-A test of an invariant shouldn't check one example; it should check the rule on as many cases as it can, because the rule is meant to hold for all of them. Create `tests/test_invariants.py`:
+Now the rules. The first test adds up fifty Ledgers three ways, and compares them with the total `make_data` returned. The second asks for the type of every total. The third tries to make five bad `BankRow`s. The whole file:
 
 ```python file=ledger/tests/test_invariants.py
 import csv
@@ -290,13 +496,13 @@ def test_a_bank_row_that_breaks_its_types_cannot_be_made(bad):
         BankRow(**fields)
 ```
 
-`make_data` writes a made-up Ledger, up to 60 transactions across three months, two accounts and three categories, from a **seed**: `random.Random(seed)` gives the same "random" numbers every time for the same seed, so a failure on seed 17 fails on seed 17 again tomorrow (01-09-03's determinism). `parametrize` over `range(50)` runs the first test on fifty different Ledgers. It checks **I2**, the sum rule, three ways at once: by person, by category, by month, and against the total worked out independently while making the data. The second test checks **I1** for every total: `type(cents) is int`. The third checks that `BankRow` refuses each kind of bad value, `datetime` included. Save it and run every test:
+`parametrize` over `range(50)` runs the first test once for each seed, so a failure names the seed that broke it. The third test hands `BankRow` good fields with one spoiled (`| bad` replaces it). Save it and run every test:
 
 ```
 .venv/bin/python -m pytest -q tests
 ```
 
-`96 passed`. Now break the invariant in the place it would really break. In `reports.py`, change `int(row["cents"])` to `float(row["cents"])`, the kind of change that looks harmless ("in case there are cents in it"), and run the tests again:
+`96 passed`. **Break it**, in the place where it would really break. In `reports.py`, change `int(row["cents"])` to `float(row["cents"])`, the kind of change that looks harmless ("in case there are cents in it"), and run the tests again:
 
 ```
 .venv/bin/python -m pytest -q tests
@@ -319,7 +525,7 @@ FAILED tests/test_invariants.py::test_money_is_never_a_float[9] - assert False
 10 failed, 86 passed in 2.54s
 ```
 
-Read it: the ten money tests fail (`assert False`, from the line `assert all(type(cents) is int …)`), and all fifty sum tests pass, because whole floats add exactly. Then the day someone's statement has 0.1 and 0.2 in it (02-04-01), they won't. Put `reports.py` back:
+The ten money tests fail (`assert False`, from the line `assert all(type(cents) is int …)`), and all fifty sum tests pass, because whole floats add exactly. Then the day someone's statement has 0.1 and 0.2 in it (02-04-01), they won't. Put `reports.py` back:
 
 ```
 git restore reports.py

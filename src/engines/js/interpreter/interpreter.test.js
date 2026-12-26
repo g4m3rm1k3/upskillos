@@ -259,3 +259,11 @@ describe('loop variables in closures', () => {
     expect(said).toEqual(['0,1,2 3,3,3 1,3,5'])
   })
 })
+
+describe('numbers as object keys', () => {
+  it('finds what is stored under a number, written in any way', () => {
+    const result = run('const names = { 0: "none", 2: "two", 0b11: "three" };\nconst n = 2;\nconsole.log(names[0], names[n], names[3], Object.keys(names).join());')
+    expect(result.error).toBeNull()
+    expect(result.output).toEqual(['none two three 0,2,3'])
+  })
+})

@@ -1019,7 +1019,7 @@ class Interpreter {
       }
       const key = prop.computed
         ? String(this._evalExpr(prop.key, env))
-        : prop.key.name ?? prop.key.value ?? String(prop.key.value)
+        : String(prop.key.name ?? prop.key.value)
       const val = prop.shorthand ? env.lookup(key) : this._evalExpr(prop.value, env)
       this.heap.set(ref, key, val)
     }
