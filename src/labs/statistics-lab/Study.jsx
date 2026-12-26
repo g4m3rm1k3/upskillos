@@ -5,6 +5,7 @@ import katex from 'katex'
 import 'katex/dist/katex.min.css'
 import MarkdownProse from '../../components/math/MarkdownProse.jsx'
 import { CodeView } from './Code.jsx'
+import { LookInside } from './LookInside.jsx'
 
 export function Md({ children, className = 'st-prose' }) { return <div className={className}><MarkdownProse text={children} /></div> }
 
@@ -94,6 +95,7 @@ export function ByHand({ hand, onTry }) {
     {hand.code && <>
       <h3>The same steps in Python</h3>
       <CodeView code={hand.code} label="The pencil steps in Python" />
+      <LookInside code={hand.code} />
       <div className="st-try"><Md className="st-compact">{hand.after}</Md><button type="button" onClick={() => onTry(hand.code)}>Run it in the editor below</button></div>
     </>}
   </section>
@@ -104,7 +106,7 @@ export function UseIt({ work, ml, onTry }) {
   if (!work && !ml) return null
   return <div className="st-use">
     {work && <section className="st-card st-work"><div className="st-eyebrow">At work</div><h2>{work.title}</h2><Md>{work.story}</Md>
-      {work.code && <details className="st-details"><summary>The Python for this</summary><CodeView code={work.code} label="At work, in Python" /><button type="button" onClick={() => onTry(work.code)}>Run it in the editor</button></details>}
+      {work.code && <details className="st-details"><summary>The Python for this</summary><CodeView code={work.code} label="At work, in Python" /><LookInside code={work.code} /><button type="button" onClick={() => onTry(work.code)}>Run it in the editor</button></details>}
     </section>}
     {ml && <section className="st-card st-ml st-compact"><div className="st-eyebrow">Toward machine learning</div><Md>{ml}</Md></section>}
   </div>

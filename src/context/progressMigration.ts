@@ -434,6 +434,30 @@ export function mergeMlFoundations(
   return merged
 }
 
+// Statistics Lab progress (src/labs/statistics-lab/storage.js). Nothing is ever un-done: finished work is
+// kept from both devices, a challenge passed without help beats one passed with it, and this device's
+// place and edited code win where both have them.
+type StatisticsProgress = Record<string, any>
+export function mergeStatisticsLab(local: StatisticsProgress | null | undefined, remote: StatisticsProgress | null | undefined): StatisticsProgress {
+  const isObject = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v)
+  if (!isObject(local)) return isObject(remote) ? remote : {}
+  if (!isObject(remote)) return local
+  const list = (v: unknown) => (Array.isArray(v) ? v : [])
+  const union = (a: unknown, b: unknown) => [...new Set([...list(b), ...list(a)])]
+  const done: Record<string, any> = { ...(remote.done ?? {}) }
+  for (const [id, mine] of Object.entries(local.done ?? {})) if (!done[id] || (done[id].assisted && !(mine as any)?.assisted)) done[id] = mine
+  const quiz: Record<string, number[]> = { ...(remote.quiz ?? {}) }
+  for (const [id, mine] of Object.entries(local.quiz ?? {})) quiz[id] = union(mine, quiz[id])
+  return {
+    ...remote, ...local, done, quiz,
+    drafts: { ...remote.drafts, ...local.drafts },
+    demos: { ...remote.demos, ...local.demos },
+    viewed: { ...remote.viewed, ...local.viewed },
+    tasks: union(local.tasks, remote.tasks),
+    hand: union(local.hand, remote.hand),
+  }
+}
+
 // `{ lessonKey: [video] }`: the videos a learner added to each lesson, kept from both devices.
 type VideosByLesson = Record<string, { id: string }[]>
 export function mergeVideosByLesson(
@@ -485,5 +509,6 @@ export const SYNC_MERGE_STRATEGIES: Record<string, MergeStrategy> = {
   'oc-dp-lab': mergeDpLab,
   'oc-ml-foundations': mergeMlFoundations,
   'oc-from-codes-up': mergeNewest,
+  'oc-statistics-lab': mergeStatisticsLab,
   'oc-lab-solved': mergeNestedKeyedObject,
 }

@@ -1,4 +1,5 @@
-// The learner's progress, in one localStorage key:
+// The learner's progress, in one localStorage key. It is in SYNC_KEYS (src/context/cloudSync.js), so it
+// follows a signed-in learner; mergeStatisticsLab (src/context/progressMigration.ts) joins two devices.
 //   { current: lessonId,
 //     done: { [lessonId]: { at, assisted } }      challenge passed (assisted: after opening the solution)
 //     drafts: { [lessonId]: code }, demos: { [lessonId]: code }   edited code
@@ -6,13 +7,24 @@
 //     tasks: [taskId]                              break-it tasks solved
 //     hand: [lessonId]                             "Your turn, by hand" finished
 //     quiz: { [lessonId]: [question index] } }     quick-check questions answered right
-export const KEY = 'upskillos.statistics-lab.v1'
+import { mergeStatisticsLab } from '../../context/progressMigration.ts'
+
+export const KEY = 'oc-statistics-lab'
+const OLD_KEY = 'upskillos.statistics-lab.v1'   // before 2026-12-26, when it stayed on one device
+
+function read(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : null
+  } catch { return null }
+}
 
 export function readProgress() {
-  try {
-    const value = JSON.parse(localStorage.getItem(KEY))
-    return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
-  } catch { return {} }
+  const old = read(OLD_KEY)
+  if (!old) return read(KEY) ?? {}
+  const joined = mergeStatisticsLab(old, read(KEY))
+  if (saveProgress(joined)) localStorage.removeItem(OLD_KEY)
+  return joined
 }
 
 export function saveProgress(store) {

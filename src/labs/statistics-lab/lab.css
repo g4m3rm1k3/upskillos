@@ -378,3 +378,54 @@
 .st-m6-grid input { width: 5.5em; padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--paper); color: var(--ink); text-align: right; font: inherit; }
 .st-m6-grid input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .st-m6-legend-text { font-size: 12px; }
+
+/* Look inside: the program on the left, the piece being worked out on the right (LookInside.jsx) */
+.st-xr-open { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0; }
+.st-xr-open .st-feedback { flex-basis: 100%; }
+.st-xr { border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 14px; margin: 14px 0; overflow: hidden; background: var(--paper); }
+.st-xr:focus { outline: none; }
+.st-xr > header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 10px 16px; background: var(--sunk); border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.st-xr > header label { display: flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; }
+.st-xr > header button { margin-left: auto; padding: 4px 10px; }
+.st-xr > .st-feedback { margin: 12px 16px 0; }
+.st-xr-streak { font-weight: 700; color: var(--app-chart-orange); }
+.st-xr-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.st-xr-body > div { padding: 16px 18px; min-width: 0; }
+.st-xr-lines { list-style: none; margin: 0; padding: 10px 0; border-right: 1px solid var(--line); min-width: 0; max-height: 560px; overflow: auto; }
+.st-lab .st-xr-lines button { display: grid; grid-template-columns: 26px 1fr; gap: 8px; width: 100%; padding: 4px 12px 4px 6px; border: 0; border-left: 3px solid transparent; border-radius: 0; background: transparent; text-align: left; }
+.st-lab .st-xr-lines button:hover { background: var(--sunk); color: var(--ink); }
+.st-lab .st-xr-lines button[aria-current] { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.st-xr-lines button > span { color: var(--muted); font: 11px/1.8 var(--mono); text-align: right; }
+.st-xr-lines code { font: 12.5px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.st-xr mark { background: color-mix(in srgb, var(--app-chart-orange) 32%, transparent); color: inherit; border-radius: 4px; box-shadow: 0 0 0 1px var(--app-chart-orange); }
+.st-xr-card { display: grid; gap: 12px; min-height: 230px; align-content: start; }
+.st-xr-card p { margin: 0; }
+.st-xr-card small { color: var(--muted); font-size: 12px; }
+.st-xr-piece { justify-self: start; font: 600 13.5px/1.6 var(--mono); padding: 4px 10px; border-radius: 8px; background: color-mix(in srgb, var(--app-chart-orange) 16%, transparent); overflow-wrap: anywhere; }
+.st-lab .st-xr-say { font-size: 15.5px; line-height: 1.6; }
+.st-lab .st-xr-note { font-size: 13.5px; line-height: 1.55; padding: 8px 12px; border-left: 3px solid var(--warn); background: color-mix(in srgb, var(--warn) 8%, transparent); border-radius: 0 8px 8px 0; }
+.st-xr-options { margin: 0; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.5; }
+.st-xr-options > div { display: flex; gap: 10px; }
+.st-xr-options dt { font: 600 12.5px/1.7 var(--mono); color: var(--accent); white-space: nowrap; }
+.st-xr-options dd { margin: 0; }
+.st-xr-flow > strong, .st-xr-ask > strong, .st-xr-whole > strong { display: block; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.st-xr-flow ul { list-style: none; margin: 0; padding: 0; font-size: 13px; line-height: 1.7; }
+.st-xr-flow code { font: 12.5px var(--mono); overflow-wrap: anywhere; }
+.st-xr-out { padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--ok) 40%, var(--line)); border-radius: 10px; background: color-mix(in srgb, var(--ok) 5%, transparent); }
+.st-lab .st-xr-one { font: 700 20px/1.4 var(--mono); overflow-wrap: anywhere; }
+.st-xr-one small { font-family: Inter, system-ui, sans-serif; font-weight: 500; margin-left: 6px; }
+.st-xr-scroll { overflow-x: auto; }
+.st-xr-scroll table { border-collapse: collapse; font: 12px var(--mono); margin-bottom: 4px; }
+.st-xr-scroll th, .st-xr-scroll td { padding: 3px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.st-xr-scroll tbody th { color: var(--muted); font-weight: 500; }
+.st-xr-items { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.st-xr-items span { font: 12.5px var(--mono); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); }
+.st-xr-items em { font-size: 12.5px; color: var(--muted); }
+.st-xr-ask > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.st-lab .st-xr-ask button { padding: 6px 12px; }
+.st-lab .st-xr-ask button.is-right { opacity: 1; border-color: var(--ok); color: var(--ok); font-weight: 700; }
+.st-lab .st-xr-ask button.is-wrong { opacity: 1; border-color: var(--bad); color: var(--bad); }
+.st-lab .st-xr-ask p { margin-top: 8px; font-size: 14px; }
+.st-xr-whole { border-top: 1px solid var(--line); padding-top: 10px; }
+.st-xr-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; font-size: 12.5px; color: var(--muted); }
+@container st-col (max-width: 760px) { .st-xr-body { grid-template-columns: 1fr; } .st-xr-lines { border-right: 0; border-bottom: 1px solid var(--line); max-height: 260px; } }

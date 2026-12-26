@@ -4,6 +4,18 @@ A companion lab for an applied statistics course taught with Python (pandas, mat
 
 The lab lives in `src/labs/statistics-lab/`. Route: `#/lab/statistics-lab`.
 
+## Mastery work (owner, 2026-12-26)
+
+"Everything explained, including the Python beyond basic coding, the math side of it. It's a lab to mastery. Make sure it's fun and interactive."
+
+| Step | Status |
+|---|---|
+| **Look inside:** every program (worked example, by hand, at work, the learner's own answer) opens piece by piece: guess what kind of thing comes out, then see what went in, what came out and what each function and option means. `xray.js` runs the code once with every expression noted, `pyguide.js` holds the explanations, `xraySteps.js` and `LookInside.jsx` show them. `pyguide.test.js` runs it on every program and fails if a function or option has no explanation | **Done** (2026-12-26) |
+| **Account sync:** progress moved to the synced key `oc-statistics-lab`; two devices merge without losing finished work | **Done** (2026-12-26) |
+| **The maths worked out:** for each lesson, where the formula comes from, in small steps with a question before each reveal and something to try (every possible sample listed to show why n − 1). Not a description of the formula | next |
+| **Mastery and fun:** several checked coding drills per lesson with fresh numbers, a mastery meter per lesson, a mixed challenge per module, and games (guess the correlation, spot the misleading chart, choose the right test). Break up the long Learn page | todo |
+| Module 7: checking assumptions, Q–Q plots, nonparametric tests, the bootstrap; then two-way ANOVA and logistic regression | todo |
+
 ## Rules for this lab
 
 - **Model:** the Linear Algebra Lab's layout. A sidebar curriculum with progress; per-lesson tabs (Learn & run, Playground, Practice); a quick check in each lesson.

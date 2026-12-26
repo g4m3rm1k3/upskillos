@@ -47,6 +47,7 @@ export const SYNC_KEYS = [
   'oc-dp-lab',                // Dynamic Programming lab: drafts, passes, quizzes, designs per lesson
   'oc-ml-foundations',        // ML Foundations lab: stages, checks, drafts and passes per lesson
   'oc-from-codes-up',         // From Codes Up lab: lessons passed (the code itself stays local)
+  'oc-statistics-lab',        // Statistics Lab: challenges, hand work, quizzes, edited code per lesson
   'oc-lab-solved',            // exercise labs (useLabProgress.js): { labId: { exerciseId: solvedAt } }
 ]
 

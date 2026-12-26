@@ -3,11 +3,14 @@
 // docs/plans/statistics-lab-plan.md.
 import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react'
 import { LESSONS, MODULES, moduleOf } from './curriculum.js'
-import { readProgress, saveProgress } from './storage.js'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { EXTERNAL_WRITE_EVENT } from '../../hooks/useLocalStorage.js'
+import { KEY, readProgress, saveProgress } from './storage.js'
 import { runPython } from './python.js'
 import { CodeView, Output, PyEditor } from './Code.jsx'
 import { ByHand, Md, Notation, QuickCheck, UseIt } from './Study.jsx'
 import { YourTurn } from './YourTurn.jsx'
+import { LookInside } from './LookInside.jsx'
 import { BoxPlay, CenterPlay, SpreadPlay, TablePlay } from './playgrounds/describe.jsx'
 import { HistPlay, ShapePlay } from './playgrounds/shape.jsx'
 import { ChartsPlay, SamplingPlay, ScatterPlay } from './playgrounds/relate.jsx'
@@ -83,6 +86,17 @@ export default function StatisticsLab() {
   const onBench = store.view === 'bench'
 
   useEffect(() => { setSaved(saveProgress(store)) }, [store])
+  // Signing in brings work from another device: show it, rather than saving over it.
+  useEffect(() => {
+    const reread = e => { if (e.detail?.key === KEY) setStore(readProgress()) }
+    window.addEventListener(EXTERNAL_WRITE_EVENT, reread)
+    return () => window.removeEventListener(EXTERNAL_WRITE_EVENT, reread)
+  }, [])
+  // Send finished work to the account straight away. Declared after the save, so it sends the new copy.
+  const { pushNow } = useAuth() ?? {}
+  const finished = doneCount + (store.tasks?.length ?? 0) + (store.hand?.length ?? 0) + Object.values(store.quiz ?? {}).flat().length
+  const sent = useRef(finished)
+  useEffect(() => { if (finished > sent.current) pushNow?.(); sent.current = finished }, [finished, pushNow])
 
   const update = fn => setStore(previous => fn(previous))
   function go(next) {
@@ -163,6 +177,7 @@ export default function StatisticsLab() {
                 <div><PyEditor label="Worked example" code={demo} onChange={code => edit('demos', code)} onRun={() => run(false)} disabled={running} />{runButtons(false, 'Run the example')}</div>
                 <Output result={result} running={running} />
               </div>
+              <LookInside key={`demo-${lesson.id}`} code={demo} notes={lesson.demo.explain} />
               <h3>Line by line</h3>
               {demo !== lesson.demo.code && <p className="st-muted">These notes explain the lesson's own example. The editor holds other code now: “Restore the example” brings it back.</p>}
               <dl className="st-explain">{lesson.demo.explain.map((line, i) => <div key={i}><dt><CodeView code={line.code} inline /></dt><dd><Md className="st-compact">{line.meaning}</Md></dd></div>)}</dl>
@@ -182,10 +197,11 @@ export default function StatisticsLab() {
                 <p className="st-muted">The checks compare your variables with what pandas computes from a fresh copy of the data.</p></div>
               <Output result={result} running={running} empty="Run and check your code: each check says what it looked for." />
             </div>
+            <LookInside key={`draft-${lesson.id}`} code={draft} />
             <h3>Need a hint?</h3>
             {lesson.challenge.hints.slice(0, hints).map((hint, i) => <div key={i} className="st-hint"><strong>Hint {i + 1}.</strong> <Md className="st-compact">{hint}</Md></div>)}
             <button type="button" disabled={hints >= lesson.challenge.hints.length} onClick={() => setHints(h => h + 1)}>{hints ? 'Next hint' : 'First hint'}</button>
-            <details className="st-details" style={{ marginTop: 16 }} onToggle={event => { if (event.currentTarget.open) update(s => ({ ...s, viewed: { ...s.viewed, [lesson.id]: true } })) }}><summary>Show a solution (the lesson then counts as passed with help)</summary><CodeView code={lesson.challenge.solution} label="A solution" /></details>
+            <details className="st-details" style={{ marginTop: 16 }} onToggle={event => { if (event.currentTarget.open) update(s => ({ ...s, viewed: { ...s.viewed, [lesson.id]: true } })) }}><summary>Show a solution (the lesson then counts as passed with help)</summary><CodeView code={lesson.challenge.solution} label="A solution" /><LookInside code={lesson.challenge.solution} /></details>
             <h3>Take it further</h3><Md>{lesson.challenge.transfer}</Md>
           </section>}
         </div>
