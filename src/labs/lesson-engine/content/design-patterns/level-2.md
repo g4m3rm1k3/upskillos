@@ -7,360 +7,421 @@ lang: javascript
 
 # Structural Patterns — Adapter, Decorator, Proxy, Facade
 
-Structural patterns describe how objects are composed into larger structures. The recurring problem: you have objects that don't fit together (Adapter), you want to add behaviour without modifying the original (Decorator), you need to control access or intercept calls (Proxy), or you want to simplify a complex subsystem (Facade).
+These four patterns all put one object in front of another. If you only look at the code, they are easy to mix up. What separates them is **why** the object in front is there:
 
-All four patterns involve wrapping an object. The differences are in intent.
+| Pattern | Interface it shows | Why it is there |
+|---|---|---|
+| Adapter | a different one | to make something fit |
+| Decorator | the same | to add something |
+| Proxy | the same | to control whether and when the call goes through |
+| Facade | a smaller one, for several objects | to make something simple |
 
-## Adapter
+An **interface** here means the methods an object has, what they take and what they return.
 
-The Adapter converts one interface into another that the client expects. Use it when you have existing code that expects a specific interface but you want to use an object with a different interface.
+## Adapter: make it fit
 
-```javascript
-// PROBLEM: you have a logging library that uses .write() but your app uses .log()
-
-// Existing code your app calls:
-logger.log('User created', { userId: 42 })
-logger.log('Error', { code: 500, message: 'Internal error' })
-
-// Third-party library that only has .write():
-class ThirdPartyLogger {
-  write(message, metadata) {
-    const line = `[${new Date().toISOString()}] ${message} ${JSON.stringify(metadata)}`
-    process.stdout.write(line + '\n')
-  }
-}
-
-// ADAPTER: wraps the third-party logger and exposes the .log() interface
-class LoggerAdapter {
-  constructor(thirdPartyLogger) {
-    this._logger = thirdPartyLogger
-  }
-
-  log(message, metadata = {}) {
-    this._logger.write(message, metadata)  // translates the interface
-  }
-}
-
-const logger = new LoggerAdapter(new ThirdPartyLogger())
-logger.log('User created', { userId: 42 })   // app code unchanged
-```
-
-```text
-ADAPTER CHARACTERISTICS:
-  → The adapter has the SAME interface as what the client expects
-  → The adapter WRAPS the adaptee (the object being adapted)
-  → The adaptee is untouched — no modification to third-party code
-  
-ADAPTER vs FACADE:
-  Both wrap an object or subsystem.
-  Adapter: matches a SPECIFIC interface that already exists in the codebase
-  Facade: creates a NEW, SIMPLER interface to a subsystem
-  
-  Adapter: "I need this square peg to fit this round hole."
-  Facade:  "I need a simpler way to use this complicated machine."
-
-ADAPTER IN THE WILD:
-  → Database drivers: pg, mysql2, sqlite3 all expose the same query() interface
-  → fetch() in Node.js: adapts the browser Fetch API to Node's HTTP internals
-  → React's synthetic events: adapter over different browsers' event objects
-```
-
-## Decorator
-
-The Decorator wraps an object to add new behaviour without modifying the original object. It has the same interface as the wrapped object, so it can be used wherever the original can be used.
+Your app logs with `logger.log(message, details)`. The company switches to a service whose client has one method, `write({ text, level })`. You could edit every call in the app. Or you translate in one place:
 
 ```javascript
-// BASE: a simple user repository
-class UserRepository {
-  async findById(id) {
-    return db.query('SELECT * FROM users WHERE id = ?', [id])
-  }
+// The new client. It isn't yours, so you can't change it.
+const cloudClient = {
+  write({ text, level }) { console.log(`[${level}] ${text}`) },
+}
 
-  async save(user) {
-    return db.query('INSERT INTO users ... VALUES ...', [user])
+// The adapter has the interface the app already uses.
+function toLogger(client) {
+  return {
+    log(message, details = {}) {
+      const level = details.error ? 'ERROR' : 'INFO'
+      const extra = Object.entries(details).map(([key, value]) => ` ${key}=${value}`).join('')
+      client.write({ text: message + extra, level })
+    },
   }
 }
 
-// DECORATOR: adds caching without changing UserRepository
-class CachedUserRepository {
-  constructor(repo, cache) {
-    this._repo = repo     // the wrapped repository
-    this._cache = cache   // the cache (e.g., Redis client)
-  }
-
-  async findById(id) {
-    const cached = await this._cache.get(`user:${id}`)
-    if (cached) return JSON.parse(cached)
-
-    const user = await this._repo.findById(id)   // delegate to wrapped repo
-    if (user) await this._cache.set(`user:${id}`, JSON.stringify(user), 'EX', 300)
-    return user
-  }
-
-  async save(user) {
-    const result = await this._repo.save(user)
-    await this._cache.del(`user:${user.id}`)   // invalidate on write
-    return result
-  }
-}
-
-// ANOTHER DECORATOR: adds logging
-class LoggedUserRepository {
-  constructor(repo, logger) {
-    this._repo = repo
-    this._logger = logger
-  }
-
-  async findById(id) {
-    const start = Date.now()
-    const result = await this._repo.findById(id)
-    this._logger.log('findById', { id, ms: Date.now() - start, found: !!result })
-    return result
-  }
-
-  async save(user) {
-    const result = await this._repo.save(user)
-    this._logger.log('save', { userId: user.id })
-    return result
-  }
-}
-
-// COMPOSITION: decorators stack — each wraps the previous
-const repo = new LoggedUserRepository(
-  new CachedUserRepository(
-    new UserRepository(),
-    redisClient
-  ),
-  logger
-)
-
-// Usage: identical to plain UserRepository — the interface is the same
-const user = await repo.findById(42)
+const logger = toLogger(cloudClient)
+logger.log('user created', { id: 42 })
+logger.log('payment failed', { error: 'card declined' })
 ```
 
-```text
-DECORATOR CHARACTERISTICS:
-  → Same interface as the component it wraps (both are "repositories")
-  → Multiple decorators can be composed (stacked)
-  → Each decorator does ONE thing (logging, caching, retrying, etc.)
-  → The wrapped object is unmodified
-
-DECORATOR vs INHERITANCE:
-  Inheritance adds behaviour at class definition time, statically.
-  Decorator adds behaviour at object creation time, dynamically.
-  
-  With inheritance: to log + cache, you need a LoggedCachedUserRepository.
-  With Decorator: compose at runtime — any order, any combination.
-  Decorators follow the Open/Closed Principle: open for extension (new decorators),
-  closed for modification (UserRepository never changes).
-
-DECORATOR IN THE WILD:
-  → Express middleware: each middleware is a decorator on the request/response pipeline
-  → Python @decorator syntax
-  → Java Spring's @Transactional, @Cacheable, @Retry annotations
-  → React's HOC (Higher-Order Component) pattern
+```output
+[INFO] user created id=42
+[ERROR] payment failed error=card declined
 ```
 
-**CS lens:** The Decorator pattern is a form of **function composition** applied to objects. Just as `pipe(f, g, h)(x)` applies f, then g, then h, a chain of decorators applies their behaviour in sequence around a central operation. The decorator chain is a pipeline, and each decorator is a pure transform of the operation's behaviour (before, after, or both). This is why middleware systems (Express, Koa, Redux middleware) use the decorator pattern: they are composable pipelines.
+The app didn't change and the client didn't change. When the company switches again, you write a new adapter, and nothing else.
 
-## Proxy
+An adapter translates everything that differs: names, the order of arguments, units, and how errors are reported. Forgetting the last one is common. If the old logger never threw and the new client does, the adapter has to deal with it.
 
-The Proxy pattern provides a surrogate for another object to control access to it. Unlike Decorator (which adds behaviour), Proxy controls access: it may delay, restrict, log, or validate before delegating.
+## Decorator: add something
+
+A **decorator** has the same interface as the thing it wraps. So callers don't notice it, and one decorator can wrap another. Before you run this, work out the order of the lines:
 
 ```javascript
-// VIRTUAL PROXY: delays expensive initialisation until first use
-class LazyDatabase {
-  constructor(config) {
-    this._config = config
-    this._db = null     // not connected yet
-  }
+const plainShop = { price: (item) => ({ lamp: 100, desk: 250 })[item] }
 
-  _getDb() {
-    if (!this._db) {
-      this._db = new ExpensiveDatabase(this._config)   // connect on first use
-    }
-    return this._db
-  }
-
-  async query(sql, params) {
-    return this._getDb().query(sql, params)
-  }
-}
-
-// PROTECTION PROXY: restricts access based on permissions
-class ReadOnlyProxy {
-  constructor(repository) {
-    this._repo = repository
-  }
-
-  async findById(id) {
-    return this._repo.findById(id)   // reads are allowed
-  }
-
-  async save() {
-    throw new Error('Read-only access — writes are not permitted')
-  }
-}
-```
-
-```javascript
-// JAVASCRIPT ES6 Proxy: built-in proxy with traps
-const handler = {
-  get(target, prop) {
-    console.log(`Getting: ${prop}`)
-    return Reflect.get(target, prop)
+const withTax = (shop) => ({ price: (item) => shop.price(item) * 1.2 })
+const withShipping = (shop) => ({ price: (item) => shop.price(item) + 10 })
+const withLog = (shop) => ({
+  price(item) {
+    const price = shop.price(item)
+    console.log(`price(${item}) = ${price}`)
+    return price
   },
-  set(target, prop, value) {
-    console.log(`Setting: ${prop} = ${value}`)
-    return Reflect.set(target, prop, value)
-  }
-}
+})
 
-const user = new Proxy({ name: 'Alice', role: 'user' }, handler)
-user.name    // logs: "Getting: name"
-user.role = 'admin'  // logs: "Setting: role = admin"
+const a = withLog(withShipping(withTax(plainShop)))
+const b = withLog(withTax(withShipping(plainShop)))
+a.price('lamp')
+b.price('lamp')
 ```
 
-```text
-PROXY vs DECORATOR:
-  Both wrap an object. The difference is intent:
-  
-  Proxy: CONTROLS ACCESS — same interface, may deny/delay/intercept
-    "You can only read, not write." (Protection proxy)
-    "I'll connect lazily when you first need me." (Virtual proxy)
-    "I'll track every property access." (Logging proxy)
-
-  Decorator: ADDS BEHAVIOUR — same interface, always delegates
-    "I'll cache the result of your findById call."
-    "I'll log after every operation."
-
-  Proxy often says "maybe": maybe it delegates, maybe it doesn't.
-  Decorator always delegates to the wrapped object.
+```output
+price(lamp) = 130
+price(lamp) = 132
 ```
 
-## Facade
+The order changes the result. In `a`, tax is worked out on the lamp and then shipping is added. In `b`, shipping is taxed too. Read a stack of decorators from the inside out: the innermost one touches the real object first.
 
-The Facade provides a simple interface to a complex subsystem. It doesn't add new behaviour — it simplifies interaction with something that already exists.
+Three features and any combination of them, from three small functions. With inheritance you would need a class for every combination.
+
+```check
+You stack `withRetry` (tries again after an error) and `withLog` (writes one line per call). You want one line in the log for **every attempt**. Which stack is right?
+- [ ] `withLog(withRetry(service))` :: The log is outside, so it sees one call and one final result.
+- [x] `withRetry(withLog(service))` :: Each attempt by the retry goes through the log.
+- [ ] It makes no difference :: Order always matters when both do something around the call.
+```
+
+## Proxy: control the call
+
+A **proxy** also has the same interface. But it decides whether the call reaches the real object, or when. It may refuse, wait, or answer by itself.
+
+JavaScript has this built in. `new Proxy(target, handler)` makes an object that sends every operation through functions you supply, called **traps**:
 
 ```javascript
-// COMPLEX SUBSYSTEM: low-level audio processing
-const audioContext = new AudioContext()
-const oscillator = audioContext.createOscillator()
-const gainNode = audioContext.createGain()
-oscillator.connect(gainNode)
-gainNode.connect(audioContext.destination)
-oscillator.type = 'sine'
-oscillator.frequency.value = 440
-gainNode.gain.value = 0.5
-oscillator.start()
-// ... 10 more lines to play a single note
+function validated(target, rules) {
+  return new Proxy(target, {
+    set(object, key, value) {
+      const problem = rules[key]?.(value)
+      if (problem) throw new Error(`${key}: ${problem}`)
+      object[key] = value
+      return true
+    },
+  })
+}
 
-// FACADE: a simple interface over the complexity
-class AudioPlayer {
-  constructor() {
-    this._ctx = new AudioContext()
-  }
+const user = validated({ name: 'Ada', age: 36 }, {
+  age: (value) => (Number.isInteger(value) && value >= 0 ? null : 'must be a whole number, 0 or more'),
+})
 
-  playTone(frequency, duration, volume = 0.5) {
-    const osc = this._ctx.createOscillator()
-    const gain = this._ctx.createGain()
-    osc.connect(gain)
-    gain.connect(this._ctx.destination)
-    osc.type = 'sine'
-    osc.frequency.value = frequency
-    gain.gain.value = volume
-    osc.start()
-    osc.stop(this._ctx.currentTime + duration)
+user.age = 37
+console.log(user.age)
+try {
+  user.age = -5
+} catch (error) {
+  console.log(error.message)
+}
+console.log(user.age)
+```
+
+```output
+37
+age: must be a whole number, 0 or more
+37
+```
+
+`user.age = -5` looks like a plain assignment, and it was refused. The `set` trap has to return `true` to say the assignment worked. If it returns nothing, strict-mode code throws a `TypeError`.
+
+This is the idea behind Vue's reactivity: a `get` trap notes who reads a value, and a `set` trap tells them when it changes.
+
+The strength of a proxy is also its price. A line that looks like reading a field can now run any code at all. Use it where that surprise pays for itself.
+
+```check
+A wrapper around a user repository answers `findById` from memory when it can, and calls the database when it can't. Which pattern is it?
+- [x] It can fairly be called either: it adds caching (Decorator), and sometimes doesn't pass the call on (Proxy) :: The border is about intent. Say "caching wrapper" and everybody understands you.
+- [ ] Adapter, because it sits in front of a database :: The interface is the same on both sides, so nothing is translated.
+- [ ] Facade, because it hides the database :: A facade gives a simpler interface to several parts. This one has the same interface to one part.
+```
+
+## Facade: make it simple
+
+To book a trip you need seats, a payment and a ticket, in the right order, with a clean-up when something fails. A **facade** is one front for all of it:
+
+```javascript
+const seats = { hold: (n) => { console.log(`hold ${n}`); return 'H1' }, release: (id) => console.log(`release ${id}`) }
+const payments = { charge: (amount) => { if (amount > 500) throw new Error('card declined'); console.log(`charge ${amount}`) } }
+const tickets = { issue: (hold) => `ticket for ${hold}` }
+
+function bookTrip({ passengers, pricePerSeat }) {
+  const hold = seats.hold(passengers)
+  try {
+    payments.charge(passengers * pricePerSeat)
+    return { ok: true, ticket: tickets.issue(hold) }
+  } catch (error) {
+    seats.release(hold)
+    return { ok: false, reason: error.message }
   }
 }
 
-const player = new AudioPlayer()
-player.playTone(440, 0.5)   // A4 note for 0.5 seconds
+console.log(JSON.stringify(bookTrip({ passengers: 2, pricePerSeat: 80 })))
+console.log(JSON.stringify(bookTrip({ passengers: 9, pricePerSeat: 80 })))
 ```
 
-```text
-FACADE CHARACTERISTICS:
-  → Simplifies a complex subsystem into a few clear methods
-  → Does not add new capability — just simplifies access
-  → The subsystem still exists and can be used directly if needed
-  → The facade does not need to cover all the subsystem's features
-
-FACADE IN THE WILD:
-  → axios: facade over XMLHttpRequest / Node's http module
-  → jQuery: facade over raw DOM APIs
-  → ORM (Sequelize, Prisma): facade over SQL + connection pooling
-  → Every SDK is a facade over an API
-
-FACADE vs ADAPTER:
-  Facade: simplifies a complex SUBSYSTEM (many classes/methods → few)
-  Adapter: converts one INTERFACE to another (one interface → another)
-  
-  "Makes complex simple" (Facade) vs "Makes incompatible compatible" (Adapter)
+```output
+hold 2
+charge 160
+{"ok":true,"ticket":"ticket for H1"}
+hold 9
+release H1
+{"ok":false,"reason":"card declined"}
 ```
 
-**SE lens:** The Facade pattern is the principle of **information hiding** applied at the subsystem level. The complexity of the audio API — contexts, nodes, connections, scheduling — is hidden behind `playTone(frequency, duration)`. The caller only knows what they need to know. This reduces coupling between the caller and the subsystem: if the audio API changes, only the Facade needs to update, not every caller. Every service layer in a backend application is implicitly a Facade: it hides the complexity of database queries, caching, and external API calls behind a simple method interface.
+Callers can't forget to release the seats, because they never hold them. The three parts still exist, and code with unusual needs can use them directly. A facade that locks everybody out of the parts will be asked to grow a parameter for each special case, until it is as complicated as what it hides.
 
 **Common mistakes:**
-- Decorator forgetting to implement all interface methods — if your Decorator wraps a `Repository` but only decorates `findById`, then calling `save` on the Decorator will fail or return undefined. Every method in the interface must be delegated.
-- Proxy that delegates to itself — `this._proxy.query()` inside a Proxy method causes infinite recursion. Always delegate to the wrapped target, not to `this`.
-- Facade hiding too much — if the Facade hides so much that users can't access critical subsystem features, they will bypass the Facade and use the subsystem directly, defeating the purpose. Good Facades expose the 80% case clearly and provide escape hatches for the 20%.
 
-**Debug tip:** When debugging a chain of decorators: add a `console.log('called:', this.constructor.name, methodName)` to each decorator temporarily to trace which decorator is being called in which order. If you get unexpected results, the order of composition may be wrong — think of it like function composition: the outermost decorator's logic runs first.
+- **A decorator that drops methods.** You wrap a repository, handle `findById`, and forget `save`. Callers get `save is not a function`. Pass on everything you don't change.
+- **Lost `this`.** `const { find } = repo; find(1)` calls `find` without its object. When you forward a call, use `target[name](...args)` or `fn.apply(target, args)`.
+- **Forgetting promises.** A wrapper that logs "done" straight after calling an async method logs before the work is finished. Failures reach the caller without passing your `catch`.
+
+**Debug tip:** in a stack of wrappers, give each one a name and print it on the way in and on the way out. The printed lines nest like brackets. Where a bracket doesn't close, the call never came back.
 
 ## Challenge: createLoggingDecorator
 
-Implement a logging Decorator for any object.
+Write `createLoggingDecorator(target, logger)`. It returns an object with the same methods as `target`. For every method call it uses `logger.log(entry)`:
+
+- before the call: `{ method, args }`
+- after it succeeds: `{ method, result }`
+- after it fails: `{ method, error }` with the error's message, and the same error is thrown on
+
+If the method returns a promise, log `result` or `error` **when the promise settles**, and log the value it resolved to, not the promise. The caller still gets a promise.
+
+Methods must see the real object as `this`. Properties that aren't functions are passed through and not logged.
+
+**▶ Run Tests** wraps an object that has state, a method that throws, and two async methods.
+
+```hint
+A `Proxy` with a `get` trap sees every method, including those on a class's prototype. If the value isn't a function, return it unchanged.
+---
+In the wrapper, call `value.apply(object, args)` inside `try`. `object` is the real target.
+---
+If the result has a `then` method, return `result.then((v) => { log the result; return v }, (e) => { log the error; throw e })`. Otherwise log the result right away and return it.
+```
 
 ```challenge
 function createLoggingDecorator(target, logger) {
-  // Returns a proxy/wrapper object that:
-  // - Forwards all method calls to `target`
-  // - Before each call: logs { method: methodName, args }
-  // - After each call: logs { method: methodName, result } (for sync methods)
-  //   For async methods (returns a Promise): logs the resolved value
-  //   For errors: logs { method: methodName, error: err.message } and re-throws
-  //
-  // logger: an object with a .log(entry) method
-  //
-  // Hint: iterate over the target's methods and wrap each one
-  //   A method is any property that is a function
-
-  // You may use ES6 Proxy or manual wrapping — either is acceptable
+  return target
 }
 ```
 
 ```test
-const calls = []
-const logger = { log: (entry) => calls.push(entry) }
+const entries = [], logger = { log: (entry) => entries.push(JSON.stringify(entry)) }
+class Account { constructor() { this.balance = 10; this.currency = 'EUR' } add(n) { this.balance += n; return this.balance } take(n) { if (n > this.balance) throw new Error('not enough'); this.balance -= n; return this.balance } async fetchRate(code) { await null; if (code === 'XXX') throw new Error('no such currency'); return 1.5 } }
+const real = new Account(), account = createLoggingDecorator(real, logger)
+assert account.add(5) === 15 && real.balance === 15 && account.currency === 'EUR' && entries.join(' ') === '{"method":"add","args":[5]} {"method":"add","result":15}'
+let caught = null
+try { account.take(99) } catch (error) { caught = error }
+assert caught?.message === 'not enough' && caught instanceof Error && entries[3] === '{"method":"take","error":"not enough"}' && entries.length === 4
+const promise = account.fetchRate('USD')
+const early = entries.length
+assert typeof promise.then === 'function' && early === 5 && (await promise) === 1.5 && entries[5] === '{"method":"fetchRate","result":1.5}'
+let rejected = ''
+try { await account.fetchRate('XXX') } catch (error) { rejected = error.message }
+assert rejected === 'no such currency' && entries[7] === '{"method":"fetchRate","error":"no such currency"}' && entries.length === 8
+```
 
-const calculator = {
-  add(a, b) { return a + b },
-  multiply(a, b) { return a * b },
-  divide(a, b) {
-    if (b === 0) throw new Error('Division by zero')
-    return a / b
-  },
+```solution
+function createLoggingDecorator(target, logger) {
+  return new Proxy(target, {
+    get(object, name) {
+      const value = object[name]
+      if (typeof value !== 'function') return value
+
+      return (...args) => {
+        const succeeded = (result) => { logger.log({ method: name, result }); return result }
+        const failed = (error) => { logger.log({ method: name, error: error.message }); throw error }
+
+        logger.log({ method: name, args })
+        let result
+        try {
+          result = value.apply(object, args)
+        } catch (error) {
+          return failed(error)
+        }
+        return typeof result?.then === 'function' ? result.then(succeeded, failed) : succeeded(result)
+      }
+    },
+  })
 }
+```
 
-const logged = createLoggingDecorator(calculator, logger)
+## Challenge: storage_adapter
 
-// add: logs before and after
-const sum = logged.add(3, 4)
-assert sum === 7
-assert calls.some(c => c.method === 'add' && JSON.stringify(c.args) === JSON.stringify([3, 4])) && calls.some(c => c.method === 'add' && c.result === 7)
+An old storage library reports its results through callbacks and stores only text:
 
-// multiply: also logged
-logged.multiply(5, 6)
-assert calls.some(c => c.method === 'multiply')
+- `old.read(key, callback)` calls `callback(error, text)`; `text` is `null` when the key doesn't exist
+- `old.write(key, text, callback)` calls `callback(error)`
+- `old.erase(key, callback)` calls `callback(error)`
 
-// error: logs the error and re-throws
-let threw = false
-try {
-  logged.divide(10, 0)
-} catch (e) {
-  threw = true
-  assert e.message === 'Division by zero'
+Your app wants promises and real values. Write `toStore(old)`, which returns an object with:
+
+- `get(key, fallback)`: a promise for the stored value, or for `fallback` when the key doesn't exist. A stored `null`, `0` or `false` is a value, not a missing key.
+- `set(key, value)`: a promise that resolves to `value` when it has been written
+- `delete(key)`: a promise that resolves to `true` if the key was there, and `false` if it wasn't
+
+Values are stored as JSON. When the library reports an error, the promise rejects with that error. When the stored text isn't valid JSON, `get` rejects with `new Error('Damaged value for <key>')`.
+
+**▶ Run Tests** connects your adapter to a small storage that can be told to fail.
+
+```hint
+Turn a callback into a promise: `new Promise((resolve, reject) => old.read(key, (error, text) => (error ? reject(error) : resolve(text))))`.
+---
+All three calls have that shape, so write it once: `const call = (method, ...args) => new Promise((resolve, reject) => old[method](...args, (error, result) => (error ? reject(error) : resolve(result))))`.
+---
+In `get`, only the text `null` means "missing". The value `null` was stored as the text `'null'`. Put `try`/`catch` around `JSON.parse` alone, so that a read error isn't reported as damage.
+```
+
+```challenge
+function toStore(old) {
+  return {
+    async get(key, fallback) {},
+    async set(key, value) {},
+    async delete(key) {},
+  }
 }
-assert threw
-assert calls.some(c => c.method === 'divide' && c.error === 'Division by zero')
+```
+
+```test
+const data = new Map(); let failing = false
+const later = (callback, ...results) => setTimeout(() => (failing ? callback(new Error('disk full')) : callback(null, ...results)), 1)
+const old = { read(key, cb) { later(cb, data.has(key) ? data.get(key) : null) }, write(key, text, cb) { if (!failing) data.set(key, text); later(cb) }, erase(key, cb) { if (!failing) data.delete(key); later(cb) } }
+const store = toStore(old)
+const user = { name: 'Ada', tags: ['x'] }
+assert (await store.set('user', user)) === user && data.get('user') === '{"name":"Ada","tags":["x"]}' && (await store.get('user')).tags[0] === 'x'
+await store.set('zero', 0); await store.set('nothing', null); await store.set('no', false)
+assert (await store.get('zero', 5)) === 0 && (await store.get('nothing', 5)) === null && (await store.get('no', 5)) === false && (await store.get('missing', 5)) === 5 && (await store.get('missing')) === undefined
+assert (await store.delete('user')) === true && (await store.delete('user')) === false && !data.has('user')
+data.set('bad', '{oops')
+const reason = (promise) => promise.then(() => 'resolved', (error) => error.message)
+assert (await reason(store.get('bad'))) === 'Damaged value for bad'
+data.set('blank', '')
+assert (await reason(store.get('blank', 5))) === 'Damaged value for blank'
+failing = true
+assert (await reason(store.get('zero'))) === 'disk full' && (await reason(store.set('zero', 1))) === 'disk full' && (await reason(store.delete('zero'))) === 'disk full'
+```
+
+```solution
+function toStore(old) {
+  const call = (method, ...args) =>
+    new Promise((resolve, reject) => {
+      old[method](...args, (error, result) => (error ? reject(error) : resolve(result)))
+    })
+
+  return {
+    async get(key, fallback) {
+      const text = await call('read', key)
+      if (text === null) return fallback
+      try {
+        return JSON.parse(text)
+      } catch {
+        throw new Error(`Damaged value for ${key}`)
+      }
+    },
+    async set(key, value) {
+      await call('write', key, JSON.stringify(value))
+      return value
+    },
+    async delete(key) {
+      const existed = (await call('read', key)) !== null
+      await call('erase', key)
+      return existed
+    },
+  }
+}
+```
+
+## Challenge: cached_repository
+
+Write `withCache(repo, { ttl, now })`, a caching wrapper for a repository with async methods. `now()` returns the time in milliseconds, so tests can control it.
+
+- `findById(id)`: the first call asks `repo`. Further calls with the same id get the remembered answer until `ttl` milliseconds have passed since it **arrived**. After exactly `ttl` milliseconds it is out of date.
+- Calls that come while the same id is still being fetched share that one request.
+- "Not found" (`null`) is remembered like any other answer. A failure is not remembered.
+- `save(user)`: passes the call on and returns its result. If it succeeds, the next `findById(user.id)` asks `repo` again.
+- Every other method of `repo` keeps working, with the right `this`.
+
+**▶ Run Tests** counts how often the real repository is asked.
+
+```hint
+Keep a `Map` from id to an entry `{ promise, expires }`. Storing the promise is what makes simultaneous calls share a request.
+---
+While the request is running, let `expires` be `Infinity`. When the answer arrives, set `entry.expires = now() + ttl`. When it fails, delete the entry, then throw the error on.
+---
+To keep the other methods, return a `Proxy`: if the name is `findById` or `save`, return your version; if the value is a function, return it bound with `value.bind(object)`; otherwise return the value.
+```
+
+```challenge
+function withCache(repo, { ttl, now }) {
+  const cache = new Map()
+  return {
+    async findById(id) {
+      if (!cache.has(id)) cache.set(id, await repo.findById(id))
+      return cache.get(id)
+    },
+  }
+}
+```
+
+```test
+let time = 0, broken = false
+class Repo { #open = true; constructor() { this.asked = []; this.users = new Map([[1, { id: 1, name: 'Ada' }]]) } async findById(id) { this.asked.push(id); await null; if (broken) throw new Error('offline'); return this.users.get(id) ?? null } async save(user) { await null; if (broken) throw new Error('offline'); this.users.set(user.id, user); return 'saved' } async count() { return this.#open ? this.users.size : -1 } }
+const repo = new Repo(), cached = withCache(repo, { ttl: 100, now: () => time })
+const [x, y] = await Promise.all([cached.findById(1), cached.findById(1)])
+assert x.name === 'Ada' && x === y && repo.asked.length === 1
+time = 99; await cached.findById(1); const at99 = repo.asked.length
+time = 100; await cached.findById(1)
+assert at99 === 1 && repo.asked.length === 2
+await cached.findById(7); await cached.findById(7)
+assert (await cached.findById(7)) === null && repo.asked.filter((id) => id === 7).length === 1
+const saved = await cached.save({ id: 1, name: 'Bo' })
+assert saved === 'saved' && (await cached.findById(1)).name === 'Bo' && repo.asked.length === 4 && (await cached.count()) === 1
+broken = true
+const reasons = await Promise.allSettled([cached.findById(9), cached.findById(9), cached.save({ id: 1, name: 'Cy' })])
+const askedNine = repo.asked.filter((id) => id === 9).length
+broken = false
+assert reasons.every((r) => r.reason?.message === 'offline') && askedNine === 1 && (await cached.findById(9)) === null && (await cached.findById(1)).name === 'Bo' && repo.asked.length === 6
+```
+
+```solution
+function withCache(repo, { ttl, now }) {
+  const cache = new Map()
+
+  function findById(id) {
+    const known = cache.get(id)
+    if (known && now() < known.expires) return known.promise
+
+    const entry = { expires: Infinity }
+    entry.promise = repo.findById(id).then(
+      (user) => { entry.expires = now() + ttl; return user },
+      (error) => { if (cache.get(id) === entry) cache.delete(id); throw error },
+    )
+    cache.set(id, entry)
+    return entry.promise
+  }
+
+  async function save(user) {
+    const result = await repo.save(user)
+    cache.delete(user.id)
+    return result
+  }
+
+  return new Proxy(repo, {
+    get(object, name) {
+      if (name === 'findById') return findById
+      if (name === 'save') return save
+      const value = object[name]
+      return typeof value === 'function' ? value.bind(object) : value
+    },
+  })
+}
 ```

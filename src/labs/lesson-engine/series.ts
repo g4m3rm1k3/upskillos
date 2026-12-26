@@ -804,13 +804,15 @@ export const SERIES: SeriesMeta[] = [
     label: 'Design Patterns',
     lang: 'javascript',
     emoji: '🧩',
-    description: 'Learn the Gang of Four patterns as a vocabulary for common design problems — Factory, Builder, Decorator, Proxy, Facade, Observer, Strategy, Command, and State — with modern JavaScript idioms.',
+    description: 'The patterns behind real programs, each starting from the problem it solves: Factory, Builder, Adapter, Decorator, Proxy, Facade, Observer, Strategy, Command, State, Composite, Iterator and middleware. Then how to refactor toward a pattern, and when to take one out.',
     levels: [
       { level: 0, title: 'What Design Patterns Are',                             file: 'design-patterns/level-0.md' },
       { level: 1, title: 'Creational Patterns — Factory, Builder, Singleton',    file: 'design-patterns/level-1.md' },
       { level: 2, title: 'Structural Patterns — Adapter, Decorator, Proxy, Facade', file: 'design-patterns/level-2.md' },
       { level: 3, title: 'Behavioural Patterns — Observer, Strategy, Command, State', file: 'design-patterns/level-3.md' },
       { level: 4, title: 'Design Patterns — Putting It Together',                file: 'design-patterns/level-4.md' },
+      { level: 5, title: 'Composite, Iterator, Template Method, Chain of Responsibility', file: 'design-patterns/level-5.md' },
+      { level: 6, title: 'Choosing, Introducing and Removing Patterns',        file: 'design-patterns/level-6.md' },
     ],
   },
   {
