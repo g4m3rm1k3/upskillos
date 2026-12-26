@@ -39,6 +39,19 @@
 .swe-pack td { padding: 5px 12px; letter-spacing: .04em; }
 .swe-marker { color: var(--app-chart-orange); font-weight: 700; }
 
+.swe-truths th { padding: 0 8px; text-align: center; vertical-align: bottom; max-width: 150px; white-space: normal; }
+.swe-say code { color: var(--app-chart-teal); }
+.swe-truths th code { color: var(--app-chart-teal); }
+.swe-bytes td.swe-truth { font-size: 12.5px; color: var(--app-muted); }
+.swe-bytes td.swe-truth[data-true="true"] { color: var(--app-text); background: color-mix(in srgb, var(--app-chart-blue) 24%, var(--app-panel)); border-color: var(--app-chart-blue); }
+.swe-fits { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.swe-fits .swe-rules { flex: 1; min-width: 220px; width: auto; }
+.swe-board { border-collapse: separate; border-spacing: 2px; background: var(--app-sunk); border: 1px solid var(--app-line-strong); border-radius: 6px; padding: 2px; }
+.swe-board td { width: 26px; height: 26px; border-radius: 3px; background: var(--app-panel); }
+.swe-board td[data-filled="true"] { background: var(--app-muted); }
+.swe-board td[data-piece="true"] { background: var(--app-chart-blue); }
+.swe-board td[data-piece="true"][data-filled="true"] { background: var(--app-error); }
+
 .swe-stream { display: flex; flex-wrap: wrap; gap: 8px; }
 .swe-piece { display: inline-flex; border: 1px solid var(--app-line-strong); border-radius: 6px; overflow: hidden; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 14px; }
 .swe-piece > span { min-width: 22px; padding: 4px 2px; text-align: center; color: var(--app-chart-blue); }

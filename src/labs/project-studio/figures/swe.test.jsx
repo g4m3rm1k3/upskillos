@@ -2,9 +2,9 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { WORDS, digitsIn, encode, packUtf8, powersIn, readSteps, runMachine } from './sweModel.js';
+import { WORDS, digitsIn, encode, evalCondition, packUtf8, powersIn, quantify, readSteps, runMachine, truthRows } from './sweModel.js';
 import { runCommand, searchPath, walkPath } from './shellModel.js';
-import { Bytes, PackUtf8, PlaceValue, StateMachine, Switches } from './swe.jsx';
+import { Bytes, PackUtf8, PieceFits, PlaceValue, StateMachine, Switches, TruthTable } from './swe.jsx';
 import { EnvironmentCopies, Folders, PathSearch } from './shell.jsx';
 
 const bytesOf = (text, encoding) => encode(text, encoding).flatMap(c => c.bytes);
@@ -23,6 +23,22 @@ describe('bytes', () => {
       const char = String.fromCodePoint(code);
       expect(packUtf8(char).bytes.map(b => b.value)).toEqual([...new TextEncoder().encode(char)]);
     }
+  });
+  it('reads conditions with the order Python uses', () => {
+    const at = (text, a, b) => evalCondition(text, { a, b });
+    expect(at('not a or b', true, true)).toBe(true);
+    expect(at('not (a or b)', true, true)).toBe(false);
+    expect(at('a or b and False', true, false)).toBe(true);
+    expect(at('not a == b', true, false)).toBe(true);
+    expect(() => at('a and', true, true)).toThrow('missing');
+    expect(() => at('(a', true, true)).toThrow('bracket');
+    expect(() => at('a b', true, true)).toThrow("can't stand there");
+    expect(truthRows(['a', 'b'], ['a != b']).map(r => r.results[0])).toEqual([false, true, true, false]);
+  });
+  it('says how much of a list every and some look at', () => {
+    expect(quantify('every', [true, false, true])).toEqual({ result: false, looked: 2 });
+    expect(quantify('some', [false, false])).toEqual({ result: false, looked: 2 });
+    expect(quantify('every', [])).toEqual({ result: true, looked: 0 });
   });
   it('splits a number into powers of two, and into places', () => {
     expect(powersIn(104)).toEqual([64, 32, 8]);
@@ -128,6 +144,24 @@ describe('the figures', () => {
     await type(host.querySelector('input'), 'h');
     await click('Next'); await click('Next'); await click('Next');
     expect(host.textContent).toContain('The byte is 104, the same as in ASCII.');
+  });
+  it('TruthTable compares two conditions, and says where they differ', async () => {
+    await show(<TruthTable columns={['not (a and b)']} compare own="not a and not b" />);
+    await click('Show them all');
+    expect(host.textContent).toContain('they disagree when a is False, b is True');
+    await type(host.querySelector('input'), 'not a or c');
+    expect(host.querySelector('[role="alert"]').textContent).toBe('There is no c here. Use a, b.');
+    await type(host.querySelector('input'), 'not a or not b');
+    await click('Use it'); await click('Show them all');
+    expect(host.textContent).toContain('agree in every row');
+  });
+  it('PieceFits stops at the first square that settles it', async () => {
+    await show(<PieceFits />);
+    await click('Left');
+    expect(host.textContent).toContain('It had to look at all 4');
+    await click('Left');
+    expect(host.textContent).toContain('False, off the board');
+    expect(host.textContent).toContain('It stopped after 1 of 4');
   });
   it('StateMachine says what is carried, and what forgetting costs', async () => {
     await show(<StateMachine input="hello" size={2} />);

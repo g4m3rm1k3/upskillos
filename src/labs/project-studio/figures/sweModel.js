@@ -84,6 +84,48 @@ export function packUtf8(char) {
   return { code, size, room, needed: code.toString(2).length, bytes };
 }
 
+// ── Conditions ───────────────────────────────────────────────────────────
+// Evaluates a Python condition made of names, True, False, and, or, not, ==, != and brackets, with
+// Python's order: brackets, then == and !=, then not, then and, then or. Throws in plain words.
+export function evalCondition(text, values) {
+  const tokens = text.match(/==|!=|[()]|[A-Za-z_]\w*|\S/g) ?? [];
+  let at = 0;
+  const take = token => tokens[at] === token && (at += 1, true);
+  const atom = () => {
+    const token = tokens[at++];
+    if (token === undefined) throw new Error('Something is missing at the end.');
+    if (token === '(') { const value = or(); if (!take(')')) throw new Error('A bracket is not closed.'); return value; }
+    if (token === 'True' || token === 'False') return token === 'True';
+    if (Object.hasOwn(values, token)) return values[token];
+    throw new Error(/^\w/.test(token) && !['and', 'or', 'not'].includes(token) ? `There is no ${token} here. Use ${Object.keys(values).join(', ')}.` : `${token} can't stand there.`);
+  };
+  const compare = () => {
+    let value = atom();
+    while (tokens[at] === '==' || tokens[at] === '!=') { const same = tokens[at++] === '=='; const right = atom(); value = (value === right) === same; }
+    return value;
+  };
+  const not = () => (take('not') ? !not() : compare());
+  const and = () => { let value = not(); while (take('and')) { const right = not(); value = value && right; } return value; };
+  const or = () => { let value = and(); while (take('or')) { const right = and(); value = value || right; } return value; };
+  const value = or();
+  if (at < tokens.length) throw new Error(`${tokens[at]} can't stand there.`);
+  return value;
+}
+
+// Every row of a truth table, all False first, the last name changing fastest.
+export function truthRows(names, columns) {
+  return Array.from({ length: 2 ** names.length }, (_, r) => {
+    const values = names.map((_, i) => Math.floor(r / 2 ** (names.length - 1 - i)) % 2 === 1);
+    return { values, results: columns.map(c => evalCondition(c, Object.fromEntries(names.map((n, i) => [n, values[i]])))) };
+  });
+}
+
+// `every` or `some` over a list of answers: the result, and how many it had to look at.
+export function quantify(rule, answers) {
+  const stop = answers.indexOf(rule === 'some');
+  return { result: stop === -1 ? rule === 'every' : rule === 'some', looked: stop === -1 ? answers.length : stop + 1 };
+}
+
 // ── State machine ────────────────────────────────────────────────────────
 // `rules`: [state, kind of input, next state, how many to count]. `kinds`: { name: 'characters' };
 // anything not listed is "anything else".

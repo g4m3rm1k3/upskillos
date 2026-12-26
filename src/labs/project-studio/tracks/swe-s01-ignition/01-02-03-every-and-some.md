@@ -59,7 +59,7 @@ file blockfall/index.html
 page blockfall/index.html "document.getElementById('board').width" 300 -- The canvas should have id="board" and be 300 pixels wide.
 ```
 
-## Draw the board
+## The board is a list of rows {#a-list-of-rows}
 
 A few pieces of JavaScript, each next to its Python equivalent:
 
@@ -73,7 +73,61 @@ A few pieces of JavaScript, each next to its Python equivalent:
 
 The board is an array of 20 rows, each an array of 10 numbers: 0 for an empty square, 1 for a filled one. `new Array(COLS).fill(0)` makes one row of ten zeros. Two rows at the bottom get some filled squares, with a notch in the middle, so that "empty" will mean something.
 
+```javascript file=blockfall/game.js
+// The board: 20 rows of 10 squares. 0 is an empty square, 1 a filled one.
+const ROWS = 20;
+const COLS = 10;
+const SIZE = 30; // pixels per square
+
+const board = [];
+for (let row = 0; row < ROWS; row++) {
+  board.push(new Array(COLS).fill(0));
+}
+// Some filled squares at the bottom, so that "empty" means something.
+board[19] = [1, 1, 1, 1, 0, 0, 1, 1, 1, 1];
+board[18] = [1, 0, 0, 0, 0, 0, 0, 0, 1, 1];
+```
+
+Save it and reload the page. It looks the same, because nothing is drawn yet. To see the board, open the browser's **developer console**: F12 (Cmd+Option+J in Chrome on macOS, Cmd+Option+K in Firefox), then the Console tab. It runs JavaScript inside your page, so you can ask the program questions. Type `board.length` and press Enter: `20`. Then `board[19]`: the bottom row's ten numbers. The console is also where errors appear, in red. Keep it open.
+
+`board[19][4]` reads from the left: first the row, `board[19]`, then square 4 *of that row*. So the row always comes first. Rows count downwards, because row 0 is the first one in the list and the canvas also measures from its top edge.
+
+Why does the loop make a new row each time, when one row of zeros could be put in twenty times? Step through what happens if you try it:
+
+```trace javascript One row, or three?
+const row = [0, 0];
+const shared = [row, row, row];
+shared[2][0] = 1;
+console.log(shared[0][0], shared[1][0], shared[2][0]);
+
+const separate = [];
+for (let i = 0; i < 3; i++) {
+  separate.push([0, 0]);
+}
+separate[2][0] = 1;
+console.log(separate[0][0], separate[1][0], separate[2][0]);
+> Only one square was changed in `shared`. Why do three of them print 1?
+> Python does exactly the same with `[[0, 0]] * 3`.
+```
+
+A list holds *references*, arrows to things, not the things themselves. `shared` is three arrows to one row, so filling a square in the bottom row would fill that column in every row of the game. The loop calls `new Array` twenty times and gets twenty rows.
+
+```check
+page blockfall/index.html "board.length" 20 errors=none -- game.js should build 20 rows and load without errors in the console.
+page blockfall/index.html "board[19].join('')" 1111001111 -- The bottom row should have its two-square notch in columns 4 and 5.
+```
+
+## Draw the board
+
 To draw, the script asks the canvas for its **2D context**, the object with the drawing commands. `fillStyle` sets the colour and `fillRect(x, y, width, height)` fills a rectangle. A square at row `row` and column `col` sits `col * SIZE` pixels from the left and `row * SIZE` from the top, and each is drawn 1 pixel smaller than its slot so the grid shows.
+
+Those two products follow from counting what comes before, like `find`'s positions in 01-02-01. The square in column 3 has three squares to its left, each 30 pixels wide, so it begins at 3 × 30 = 90. Column 0 has none before it, so it begins at 0. The last column begins at 9 × 30 = 270 and ends at 300, the canvas's width.
+
+```predict
+question: How many pixels from the top does the bottom row, row 19, begin?
+answer: 570
+explain: Nineteen rows of 30 pixels lie above it: 19 × 30 = 570. It ends at 600, the canvas's height. Notice that the row goes with the distance from the top, which is y, and the column with x. fillRect takes x first, but a board is read row first. Swapping the two is the classic mistake with grids.
+```
 
 ```javascript file=blockfall/game.js
 // The board: 20 rows of 10 squares. 0 is an empty square, 1 a filled one.
@@ -114,11 +168,11 @@ draw();
 
 Save it and reload the page: a dark board with grey squares along the bottom, and a notch two squares wide in the bottom row.
 
-Now open the browser's **developer console**: F12 (Cmd+Option+J in Chrome on macOS, Cmd+Option+K in Firefox), then the Console tab. It runs JavaScript inside your page, so you can ask the program questions. Type `board.length` and press Enter: `20`. Then `board[19]`: the bottom row's ten numbers. The console is also where errors appear, in red. Keep it open.
+`draw` paints the whole board again each time, starting with the dark background. A canvas is only paint: it doesn't remember that a square is there, so it can't move one. Painting everything from `board` means the picture can't disagree with the data.
 
 ```check
-page blockfall/index.html "board.length" 20 errors=none -- game.js should build 20 rows and load without errors in the console.
-page blockfall/index.html "board[19].join('')" 1111001111 -- The bottom row should have its two-square notch in columns 4 and 5.
+page blockfall/index.html "Array.from(context.getImageData(135, 585, 1, 1).data).slice(0, 3).join()" 17,17,17 errors=none -- The notch, row 19 column 4, should be painted with the dark background.
+page blockfall/index.html "Array.from(context.getImageData(15, 585, 1, 1).data).slice(0, 3).join()" 136,136,136 -- Row 19 column 0 is filled, so it should be drawn grey.
 ```
 
 ## A piece and a predicate
@@ -128,6 +182,14 @@ The falling piece is a list of the squares it covers. Each square is an **object
 Now the question. One square at a time, it's easy to say: *the square at (row, col) is on the board and empty*. That's a **predicate**, a proposition with blanks in it. It isn't true or false until you fill in a row and a column. `isFree(row, col)` is that predicate. Its order matters, as in 01-02-01: the bounds tests come first and guard `board[row][col]`, which would fail for a row that doesn't exist.
 
 The piece's question is about all four squares at once: *for every square of the moved piece, that square is free*. A statement "for every member of a collection, P holds" is a **universal quantifier**, written ∀ in logic. JavaScript arrays have it built in: `array.every(test)` calls the test on each member and is true when every call is true. It stops at the first false, like `and`.
+
+Try it on a small board before you write it. The table lists the squares the piece would cover, and shows where `every` stops looking.
+
+```figure
+name: swe/PieceFits
+caption: Move the piece until it is stopped at the wall and by the filled squares. Which square settled it each time?
+props: {"choose": false}
+```
 
 Two more pieces of syntax:
 
@@ -215,6 +277,40 @@ page blockfall/index.html "canMove(piece, 0, -4)" false errors=none -- canMove s
 page blockfall/index.html "canMove(piece, 0, -3)" true -- Column 0 is still on the board.
 page blockfall/index.html "isFree(20, 0)" false -- isFree should test the bounds before it reads board[row][col].
 ```
+
+## Every, from the inside {#every-from-the-inside}
+
+`every` isn't magic. It's a loop with a `return` in it, and writing it once shows you why it behaves as it does:
+
+```trace javascript every, written out
+function everyOne(list, test) {
+  for (const item of list) {
+    if (!test(item)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+const isOnBoard = (col) => col >= 0 && col < 10;
+console.log(everyOne([-1, 0, 1], isOnBoard));
+console.log(everyOne([0, 1, 2], isOnBoard));
+> For the first list, how many times does `isOnBoard` run?
+> Give it an empty list, `[]`. Which `return` does it reach?
+```
+
+Look at where the two `return`s stand. `return false` is inside the loop: one failure settles the question. `return true` is after the loop: you can say "every" only when there's nobody left to ask. It's `matches` from Kit again, which looked for a reason to reject the line.
+
+```predict
+question: Someone writes `if (test(item)) { return true; } else { return false; }` inside the loop. What does that function really test?
+choice: Every item, but more slowly
+choice: Only the first item
+choice: Only the last item
+answer: Only the first item
+explain: Whatever the first test says, one of the two returns runs, and a return ends the function. The second item is never looked at. It passes any example whose first item gives the right answer, so it's a bug that survives a quick try.
+```
+
+`test` is a function handed to another function. `everyOne` knows how to go through a list and nothing about boards. `isOnBoard` knows about boards and nothing about lists. That split is why one built-in `every` serves every program there is.
 
 ## Moving with the keys
 
@@ -314,7 +410,7 @@ page blockfall/index.html "(() => { for (let i = 0; i < 25; i++) document.dispat
 
 ## The wrong quantifier
 
-Change one word in `canMove`: `.every(` to `.some(`. The comment now lies, but the code reads plausibly: "the piece can move if some square is free". `some` is the other quantifier, coming up next. It's true when at least one member passes.
+**Break it.** Change one word in `canMove`: `.every(` to `.some(`. The comment now lies, but the code reads plausibly: "the piece can move if some square is free". `some` is the other quantifier, coming up next. It's true when at least one member passes.
 
 ```predict
 question: With `.some(`, reload and press Left about ten times. What happens to the T?
@@ -325,7 +421,14 @@ answer: It keeps going until only one of its squares is still on the board
 explain: With some, a move is allowed while any one moved square is free. The T slides off the left edge, square by square, and stops only when the next move would leave no square on the board at all. Off-board squares aren't drawn, so you see a single blue square at the edge.
 ```
 
-Try it. Then reload and press Down a lot. The T sinks into the grey floor and only stops with its stem below the board, at row 20. Read the evidence: the piece never overlapped anything while *every* square had to be free; it overlaps as soon as *one* free square is enough. In the console, `piece` shows the cells, columns -2 to 0 after the slide.
+Try it. Then reload and press Down a lot. The T sinks into the grey floor and only stops with its stem below the board, at row 20. Read the evidence: the piece never overlapped anything while *every* square had to be free; it overlaps as soon as *one* free square is enough. The figure does the same on a small board, and names the square that let the move through:
+
+```figure
+name: swe/PieceFits
+caption: Move left until it stops. Then choose the other rule, and do the same.
+props: {"test": "some"}
+```
+ In the console, `piece` shows the cells, columns -2 to 0 after the slide.
 
 One word separates a correct game from a broken one, and both versions run without an error. Nothing in the console warns you. Only behaviour, or a check of it, tells them apart.
 
@@ -339,7 +442,7 @@ page blockfall/index.html "(() => { for (let i = 0; i < 10; i++) document.dispat
 
 Collisions are often easier to think about from the other side: *the piece is blocked if some square it would cover isn't free*. "Some member passes" is the **existential quantifier**, written ∃. In JavaScript it's `array.some(test)`, which stops at the first true, like `or`.
 
-De Morgan's laws from 01-02-02 extend to quantifiers, because "every" is a long `and` and "some" a long `or`:
+De Morgan's laws from 01-02-02 extend to quantifiers, because "every" is a long `and` and "some" a long `or`. For the T, "every square is free" is `free(s1) && free(s2) && free(s3) && free(s4)`. Push a `!` inside, and each `&&` becomes `||`, with a `!` on every part: some square isn't free.
 
 | Statement | Equivalent |
 |---|---|
@@ -436,22 +539,44 @@ document.addEventListener("keydown", (event) => {
 draw();
 ```
 
-Save and reload; the game plays exactly as before. Prove the rewrite as 01-02-02 did, over every case. A move is fully described by its offsets, so try every offset from 3 rows up to 22 down and 4 columns left to 13 right, which covers every position on and around the board, and count disagreements between the old `every` form and the new `canMove`. Paste this into the console. (The first time you paste into the console, Chrome and Firefox refuse and ask you to type `allow pasting` first: a guard against people being tricked into pasting code they don't understand. Read what you paste.)
+Save and reload; the game plays exactly as before. Prove the rewrite as 01-02-02 did, over every case. A move is fully described by its offsets, so try offsets. There are endlessly many, but not endlessly many *kinds*. Once the whole T is off the board, going further changes nothing: no square is free, and none will be. So it's enough to go one step past the edge on each side. The T covers columns 3 to 5, so 6 columns left puts it wholly off (columns -3 to -1), and 13 right is more than enough. It covers rows 0 and 1, so 3 rows up and 22 down do the same. Try them all, and count disagreements between the old `every` form and the new `canMove`. Paste this into the console. (The first time you paste into the console, Chrome and Firefox refuse and ask you to type `allow pasting` first: a guard against people being tricked into pasting code they don't understand. Read what you paste.)
 
 ```
-(() => { let differ = 0; for (let r = -3; r < 23; r++) for (let c = -4; c < 14; c++) { const old = moved(piece, r, c).every((cell) => isFree(cell.row, cell.col)); if (old !== canMove(piece, r, c)) differ++; } return differ; })()
+(() => { let differ = 0; for (let r = -3; r < 23; r++) for (let c = -6; c < 14; c++) { const old = moved(piece, r, c).every((cell) => isFree(cell.row, cell.col)); if (old !== canMove(piece, r, c)) differ++; } return differ; })()
 ```
 
 It's an arrow function called on the spot, `(() => { … })()`, so its loops can run in one line. It returns `0`.
 
-**Empty collections.** What should `every` and `some` say about an empty array? In the console, `[].every((x) => false)` is `true` and `[].some((x) => true)` is `false`, the same as Python's `all([])` and `any([])` in 01-02-02. "Every member passes" can only be false if some member fails, and an empty array has none, so it's **vacuously true**. Here that means a piece with no squares could move anywhere. That's harmless, but it's the same fact that broke `filter`'s empty `--none` group, and it will turn up again.
-
-**Sets.** Every condition here has a twin in the language of sets. Call F the set of free squares, the squares that are on the board (set B) *and* empty (set E). AND is **intersection**: F = B ∩ E. OR is **union**, and NOT is **complement**, everything outside a set. Then "every moved square is free" says the moved squares form a **subset** of F, and "some moved square isn't free" says they **intersect** F's complement. De Morgan's laws hold for sets too: the complement of A ∩ B is the complement of A ∪ the complement of B. Kit's `filter` is the same: `--all a b` asks whether {a, b} is a subset of the line's terms, and `--none` whether the two sets are **disjoint**, sharing nothing.
-
 ```check
-page blockfall/index.html "(() => { let differ = 0; for (let r = -3; r < 23; r++) for (let c = -4; c < 14; c++) { const old = moved(piece, r, c).every((cell) => isFree(cell.row, cell.col)); if (old !== canMove(piece, r, c)) differ++; } return differ; })()" 0 errors=none -- canMove should be !isBlocked, and isBlocked should use .some( with !isFree.
+page blockfall/index.html "(() => { let differ = 0; for (let r = -3; r < 23; r++) for (let c = -6; c < 14; c++) { const old = moved(piece, r, c).every((cell) => isFree(cell.row, cell.col)); if (old !== canMove(piece, r, c)) differ++; } return differ; })()" 0 errors=none -- canMove should be !isBlocked, and isBlocked should use .some( with !isFree.
 page blockfall/index.html "typeof isBlocked" function -- Add an isBlocked function.
 ```
+
+## Conditions are sets {#conditions-are-sets}
+
+**Empty collections.** What should `every` and `some` say about an empty array? In the console, `[].every((x) => false)` is `true` and `[].some((x) => true)` is `false`, the same as Python's `all([])` and `any([])` in 01-02-02. "Every member passes" can only be false if some member fails, and an empty array has none, so it's **vacuously true**. Here that means a piece with no squares could move anywhere. That's harmless, but it's the same fact that broke `filter`'s empty `--none` group, and it will turn up again.
+
+**Sets.** Every condition here has a twin in the language of sets. The reason is simple. Take a predicate and collect everything that makes it true: that's a set. Take a set and ask "is this in it?": that's a predicate. Each gives you the other, so anything said about one can be said about the other.
+
+Call F the set of free squares, the squares that are on the board (set B) *and* empty (set E). AND is **intersection**: F = B ∩ E. OR is **union**, and NOT is **complement**, everything outside a set. Then "every moved square is free" says the moved squares form a **subset** of F, and "some moved square isn't free" says they **intersect** F's complement. De Morgan's laws hold for sets too: the complement of A ∩ B is the complement of A ∪ the complement of B. Kit's `filter` is the same: `--all a b` asks whether {a, b} is a subset of the line's terms, and `--none` whether the two sets are **disjoint**, sharing nothing.
+
+| In code | In sets | On the board |
+|---|---|---|
+| `onBoard && empty` | B ∩ E | free squares |
+| `!free` | everything outside F | walls, floor and filled squares |
+| `cells.every(isFree)` | cells ⊆ F | the piece fits |
+| `cells.some(isBlocked)` | cells and blocked squares overlap | the piece collides |
+
+```predict
+question: The empty set is a subset of every set. Which fact about code says the same thing?
+choice: [].every(test) is true for every test
+choice: [].some(test) is false for every test
+choice: [].length is 0
+answer: [].every(test) is true for every test
+explain: "A is a subset of F" means every member of A is in F. With no members, that's `every` over an empty list, which is true. The second choice has a twin too: the empty set shares nothing with any set.
+```
+
+Sets are often the better way to *think* about a rule, because you can draw them: two overlapping circles, and a piece that lies inside or crosses an edge. Conditions are the better way to *run* it.
 
 ## Your turn: show when the piece has landed
 
@@ -488,10 +613,10 @@ The console check returns 0. A tempting mistake is every instead of some ("it ha
 ```check
 page blockfall/index.html "isLanded(piece)" false errors=none -- At the start the T is in the air: isLanded(piece) should be false.
 page blockfall/index.html "(() => { for (let i = 0; i < 25; i++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' })); return isLanded(piece); })()" true -- After it drops, isLanded(piece) should be true.
-page blockfall/index.html "(() => { let differ = 0; for (let r = -3; r < 23; r++) for (let c = -4; c < 14; c++) { const cells = moved(piece, r, c); if (isLanded(cells) !== !canMove(cells, 1, 0)) differ++; } return differ; })()" 0 -- isLanded(cells) should agree with !canMove(cells, 1, 0) everywhere.
+page blockfall/index.html "(() => { let differ = 0; for (let r = -3; r < 23; r++) for (let c = -6; c < 14; c++) { const cells = moved(piece, r, c); if (isLanded(cells) !== !canMove(cells, 1, 0)) differ++; } return differ; })()" 0 -- isLanded(cells) should agree with !canMove(cells, 1, 0) everywhere.
 ```
 
-**What these checks establish, and what they don't.** They ask `isLanded` about the starting T, about the T after it drops, and at 468 offsets, comparing it with `!canMove(cells, 1, 0)`. They don't look at the colour on screen, so reload and watch it change yourself, and they don't check that you wrote `isLanded` without calling `canMove`. If you did call it, the comparison is tautological, in the sense of 01-02-02: it compares a function with itself. They also try only the T. A piece of another shape, such as an L, has different squares below it; try defining one in the console and asking `isLanded` about it.
+**What these checks establish, and what they don't.** They ask `isLanded` about the starting T, about the T after it drops, and at 520 offsets (26 rows by 20 columns), comparing it with `!canMove(cells, 1, 0)`. They don't look at the colour on screen, so reload and watch it change yourself, and they don't check that you wrote `isLanded` without calling `canMove`. If you did call it, the comparison is tautological, in the sense of 01-02-02: it compares a function with itself. They also try only the T. A piece of another shape, such as an L, has different squares below it; try defining one in the console and asking `isLanded` about it.
 
 ## What you can do now
 

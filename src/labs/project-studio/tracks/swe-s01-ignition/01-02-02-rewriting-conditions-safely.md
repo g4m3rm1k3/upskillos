@@ -76,7 +76,18 @@ for is_error in [False, True]:
 print(cases, "cases,", differences, "differences")
 ```
 
-Save it and run `.venv/bin/python show_rule.py`: `8 cases, 0 differences`. That isn't evidence, it's a proof: there are no other inputs. Now change `show_flat` to the second choice, `(is_error or verbose) and not quiet`, and run it again. Two `differ:` lines appear, both with `quiet` true and `is_error` true: errors hidden in quiet mode. Change it back.
+Save it and run `.venv/bin/python show_rule.py`: `8 cases, 0 differences`. That isn't evidence, it's a proof: there are no other inputs.
+
+**Break it.** Change `show_flat` to the second choice, `(is_error or verbose) and not quiet`. Work out the damage before you run it.
+
+```predict
+question: In how many of the 8 cases will the two versions now differ?
+answer: 2
+explain: The new version is false whenever quiet is on. The old one is still true in quiet mode for an error. So they differ where quiet and is_error are both true, and verbose can be either: two cases. Errors are being hidden in quiet mode.
+verify: cd kit; .venv/Scripts/python -c "import itertools; print(sum((e or (v and not q)) != ((e or v) and not q) for e, v, q in itertools.product([False, True], repeat=3)))"
+```
+
+Run it, read the two `differ:` lines, and change it back.
 
 A check over every input is called **exhaustive**. It's only possible when the inputs are few, but conditions on booleans are exactly that case.
 
@@ -124,6 +135,36 @@ explain: Pushing not inside flips or to and: "neither an admin nor an owner" mea
 run "cd kit; .venv/Scripts/python -c \"print([(not (a and b)) == (not a or not b) for a in (False, True) for b in (False, True)])\"" stdout="[True, True, True, True]" -- This checks De Morgan's law over all four rows.
 ```
 
+## Why the flip? {#why-the-flip}
+
+De Morgan's laws are easy to state and easy to get wrong, because "not (a and b)" *sounds* as if it should be "not a and not b". Here are two ways to see why it can't be. Either is enough to rebuild the law when you've forgotten it.
+
+**Count the rows.** `a and b` is true in one row of four, so its opposite is true in the other three. `not a and not b` is an `and` as well, so it's true in one row. Three isn't one. Of the plain combinations, only an `or` is true in three rows.
+
+**Ask what it takes to fail.** To pass "both", you need `a`, and you need `b`. So one missing thing is enough to fail: `a` is missing, *or* `b` is. Turn it round. To pass "at least one", a single thing will do, so to fail you must lack `a` *and* lack `b`.
+
+```predict
+question: A form is accepted when `has_name and has_email and has_date`. In which case should it show "Please complete the form"?
+choice: not has_name and not has_email and not has_date
+choice: not has_name or not has_email or not has_date
+answer: not has_name or not has_email or not has_date
+explain: One missing part is enough to fail. The first choice shows the message only when the whole form is empty, so a form without a date would be refused with no explanation. The law works for any number of parts: every `and` becomes `or`.
+verify: cd kit; .venv/Scripts/python -c "import itertools; print('not has_name or not has_email or not has_date' if all((not (a and b and c)) == (not a or not b or not c) for a, b, c in itertools.product([False, True], repeat=3)) else 'no')"
+```
+
+```figure
+name: swe/TruthTable
+caption: The famous mistake is typed in. Show every row and see where it fails, then type the right rewrite.
+props: {"names": ["a", "b"], "columns": ["not (a and b)"], "compare": true, "own": "not a and not b"}
+```
+
+**And distribution?** `a and (b or c)` has three propositions, so eight rows. You can do it in two cases by asking about `a` first:
+
+- If `a` is False, the left side is False. On the right, `(a and b)` and `(a and c)` are both False, so it's False too.
+- If `a` is True, then `a and` changes nothing. The left side is `b or c`, and so is the right.
+
+The two sides agree in both cases, and there is no third. This is called **proof by cases**: split on one proposition, and each half becomes simple. It's also the best way to read a hard condition in someone else's code: "suppose this one is true; what's left?"
+
 ## If, then
 
 Requirements are often written as "if A, then B": *if it's night, someone must be on call*. That's a proposition too, called an **implication**, and it's false in exactly one case: A is true and B is false. It's night and nobody is on call. In every other case the rule is kept, including whenever A is false, because a rule about nights says nothing about days.
@@ -152,11 +193,56 @@ Two propositions that are always true together and false together are **equivale
 run "cd kit; .venv/Scripts/python -c \"print([((not a) or b) == (b or not a) for a in (False, True) for b in (False, True)])\"" stdout="[True, True, True, True]" -- An implication and its contrapositive agree in every row.
 ```
 
+## Why a rule that doesn't apply is kept {#a-rule-that-doesnt-apply}
+
+"If it's night, someone is on call." It's daytime and nobody is on call. Calling that rule *true* feels like a trick. It isn't: it's the only choice that leaves the rule saying what you meant.
+
+The two night rows are clear. With someone on call the rule is kept, and with nobody it's broken. The two day rows have to hold something, so try all four ways of filling them:
+
+| Day, nobody on call | Day, someone on call | Then the whole rule means |
+|---|---|---|
+| broken | broken | "it is night, and someone is on call" |
+| broken | kept | "someone is on call", day or night |
+| kept | broken | "on call exactly when it's night" |
+| kept | kept | "at night, someone is on call" |
+
+The first three all complain about something that happens in the daytime. The rule said nothing about daytime. Only the last row leaves it alone, and that's why a rule whose "if" part is false counts as kept.
+
+Think of it as a promise. "If it rains, I'll drive you." On a dry day I haven't broken my promise, whether I drive you or not.
+
+```figure
+name: swe/TruthTable
+caption: a is "it is night", b is "someone is on call". The first two columns are the rule and its contrapositive. Your own starts as the converse.
+props: {"names": ["a", "b"], "columns": ["not a or b", "b or not a"], "compare": true, "own": "not b or a"}
+```
+
+The contrapositive agrees because a rule is known by what breaks it. "If night, then on call" is broken by one situation: night, with nobody on call. "If nobody's on call, it isn't night" is broken by the very same one. The converse is broken by a different one: someone on call by day.
+
+```predict
+question: "If the tests fail, the build is red." The build is red. What do you know?
+choice: The tests failed
+choice: The tests passed
+choice: Nothing about the tests from this rule alone
+answer: Nothing about the tests from this rule alone
+explain: The rule goes from failing tests to a red build. Reading it backwards is the converse. The build could be red because a disk is full. If the build is *not* red, then you do know something, by the contrapositive: the tests didn't fail.
+```
+
 ## A harness for matches
 
 `matches` has four inputs, but they aren't booleans: a line and three lists of terms. Their combinations are endless. Yet `matches` only ever asks one kind of question, "is this term in the line?". So a small vocabulary of three terms, `a`, `b` and `c`, is enough to produce every *pattern* of answers. Each list can be any **subset** of the vocabulary (8 of them, from none to all three), and so can the set of terms present in the line. That's 8 × 8 × 8 × 8 = 4096 cases, every combination of which terms are asked for and which are present.
 
-`itertools.combinations(VOCABULARY, size)` gives every way to choose `size` of the terms, so looping `size` from 0 to 3 collects all 8 subsets. `b" ".join(present)` builds a line containing exactly those terms.
+`itertools.combinations(VOCABULARY, size)` gives every way to choose `size` of the terms, so looping `size` from 0 to 3 collects all 8 subsets.
+
+Why 8? Go through the terms and decide each one: `a` is in or out, `b` is in or out, `c` is in or out. Two choices, three times over: 2 × 2 × 2. A subset is three switches again. By size, there is 1 with none of them, 3 with one, 3 with two and 1 with all three.
+
+```predict
+question: How many subsets would a vocabulary of four terms have?
+answer: 16
+explain: One more in-or-out choice doubles it. Then four independent choices of a subset give 16 × 16 × 16 × 16 = 65,536 cases.
+verify: cd kit; .venv/Scripts/python -c "import itertools; print(sum(len(list(itertools.combinations('abcd', size))) for size in range(5)))"
+```
+
+`b" ".join(present)` builds a line containing exactly those terms.
 
 This file keeps a copy of the current `matches` as `matches_loops`, the **reference**, and compares `filter.matches` with it in every case. Copy your loop version into it exactly, if yours differs from the one shown.
 
@@ -299,7 +385,7 @@ differ: b'a\n' [] [] [b'a', b'b'] expected False got True
 4096 cases, 521 differences
 ```
 
-(You'll see three `differ:` lines; the second is like the first.) Read each as a counterexample:
+(You'll see three `differ:` lines; the second is like the first.) Read each as a counterexample, an input that shows the claim is false:
 
 1. **An empty query rejects everything.** With no `--none` terms, `all(...)` of nothing is true, since there's no term that fails, so `not all(...)` is false and no line passes. `filter.py samples/app.log --all error` prints nothing at all. The obvious query hid it because it happened to have a `--none` term.
 2. **`--none a b` keeps a line containing `a`.** "Not all of a and b are in the line" is true, because `b` isn't. But the rule said *none* of them may be in it.
@@ -310,9 +396,53 @@ Both are the same slip, and De Morgan names it. "None of the terms is in the lin
 run "cd kit; .venv/Scripts/python check_filter.py" stdout="4096 cases, 521 differences" -- For this step, the --none part is `not all(...)`, as shown; the next step fixes it.
 ```
 
+## Why all of nothing is True {#all-of-nothing}
+
+`all([])` is `True`. It looks like an arbitrary corner of Python, and it broke your filter. It isn't arbitrary: every other answer would break something worse.
+
+Start with sums, where nobody is surprised. The sum of an empty list is 0. Why 0? Because you can cut a list in two, add up each part, and add the two results. That must work wherever you cut, even at the very end, where one part is empty. So the empty part has to be a number that changes nothing when you add it: 0. For the same reason, the product of an empty list is 1.
+
+Now do that with `and`. Cut a list of propositions in two. "All of them" must equal "all of the first part, *and* all of the second part". When the second part is empty, its value has to be one that changes nothing under `and`.
+
+```predict
+question: Which value v makes `x and v` equal to x, whether x is True or False?
+choice: True
+choice: False
+answer: True
+explain: `x and True` is x. `x and False` is always False, so a single empty part would drag the whole list down. That's why all of nothing is True. `or` is the other way round: `x or False` is x, so any of nothing is False.
+verify: cd kit; .venv/Scripts/python -c "print([v for v in (True, False) if all((x and v) == x for x in (True, False))][0])"
+```
+
+You can see the same thing in code. A loop that computes "all" has to start with some value, before it has looked at anything:
+
+```trace python What the loop starts with
+def every_one(values):
+    result = True
+    for value in values:
+        result = result and value
+    return result
+
+def at_least_one(values):
+    result = False
+    for value in values:
+        result = result or value
+    return result
+
+print(every_one([True, False, True]), at_least_one([True, False, True]))
+print(every_one([]), at_least_one([]))
+> Change the first `result = True` to `result = False`. Which lists can still give True?
+> In `every_one`, once `result` is False, can it ever become True again? That is why `all` may stop early.
+```
+
+There's a third way to see it: "all of them pass" is false only if you can point to one that fails. In an empty list there's nothing to point to.
+
+So `not all(...)` over an empty `--none` group is `not True`, and every line was thrown away. The mistake wasn't in how `all` treats nothing. It was in asking "not all" when the rule said "none".
+
 ## Fix it, and prove it
 
-One word changes, `all` to `any`, in the `--none` part:
+One word changes, `all` to `any`, in the `--none` part. Check it against the empty group first: `any` of nothing is False, `not False` is True, so with no `--none` terms every line passes. That's what "no condition" should mean.
+
+And the `--any` part? `any` of nothing is False there too, and this time that's *not* what we want, so the implication `not any_terms or …` steps in. The `--all` part needs no help: all of nothing is already True. Three groups, three different relations to nothing.
 
 ```python file=kit/filter.py
 import sys

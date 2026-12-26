@@ -88,13 +88,78 @@ True   False  | False   | True   | True   | True             | True
 True   True   | True    | True   | False  | False            | False
 ```
 
-Read the last two columns. They agree in every row, so the two conditions are **equivalent**: they are true for exactly the same inputs, and either can replace the other. The tangled one is true only in the row where `a` is true and `b` is false. That's the plain reading, "has error and doesn't have debug", and the next lesson shows how to rewrite one form into the other without a table.
+Read the two columns on the right. They agree in every row, so the two conditions are **equivalent**: they are true for exactly the same inputs, and either can replace the other. The tangled one is true only in the row where `a` is true and `b` is false. That's the plain reading, "has error and doesn't have debug", and the next lesson shows how to rewrite one form into the other without a table.
 
-Three propositions give eight rows; `n` give 2ⁿ. A table is exact, and it grows fast.
+Why four rows? The first proposition has two possible values. For each of those, the second has two, so 2 × 2. A third proposition can be false or true beside every one of the four rows you already have, so the table doubles to eight. That is the same doubling as adding a switch to a byte in 01-01-01, and it gives 2ⁿ rows for `n` propositions. A table is exact, and it grows fast.
+
+Now use one. The figure compares the tangled condition with any condition you type. Try to find a *different-looking* one that agrees in every row.
+
+```figure
+name: swe/TruthTable
+caption: Work out each row before you show it. Then type a condition of your own, in Python, and see whether it means the same.
+props: {"names": ["a", "b"], "columns": ["not (not a or b)"], "compare": true, "own": "a and not b"}
+```
 
 ```check
 run "cd kit; .venv/Scripts/python truth.py" stdout="True   False  | False   | True   | True   | True             | True" -- Print a row for each of the four combinations of a and b.
 ```
+
+## How many conditions are there? {#how-many-conditions}
+
+You can write endless conditions about `a` and `b`. How many different things can they *mean*?
+
+A condition's meaning is its column in the truth table, and nothing else: two conditions with the same column can't be told apart by any input. So count columns. A column has four boxes, one for each row, and each box holds False or True.
+
+```predict
+question: How many different columns of four boxes are there, if each box is False or True?
+answer: 16
+explain: Two ways to fill the first box, times two for the second, the third and the fourth: 2 × 2 × 2 × 2 = 16. So however long a condition on two propositions looks, it is one of sixteen. With three propositions a column has eight boxes, and 2⁸ = 256 meanings.
+verify: cd kit; .venv/Scripts/python -c "import itertools; print(len(list(itertools.product([False, True], repeat=4))))"
+```
+
+That is why a tangled condition so often turns out to have a short form. There are only sixteen meanings, and most of them have a plain name:
+
+| True in | Conditions |
+|---|---|
+| No row | always false |
+| 1 row | `a and b`, `a and not b`, `not a and b`, `not a and not b` |
+| 2 rows | `a`, `b`, `not a`, `not b`, `a == b`, `a != b` |
+| 3 rows | `a or b`, `a or not b`, `not a or b`, `not a or not b` |
+| All 4 rows | always true |
+
+1 + 4 + 6 + 4 + 1 = 16, so none is missing. The table also gives you a very quick test. If one condition is true in one row and another is true in three, they can't be equivalent, and you needn't compare the rows. The next lesson catches a famous mistake that way.
+
+## What belongs to what {#what-belongs-to-what}
+
+`a or b and c` has no brackets. Does it mean `(a or b) and c`, or `a or (b and c)`? Python picks the second, and the reason is easier to remember than the rule.
+
+Write False as 0 and True as 1. Then `and` is **multiplication**: 1 × 1 is 1, and a single 0 makes the whole product 0. And `or` is close to **addition**: 0 + 0 is 0, and any 1 makes the total more than 0. (1 + 1 is 2, not 1, so for `or` you ask only whether the total is above zero.)
+
+| a | b | a × b | a and b | a + b | a or b |
+|---|---|---|---|---|---|
+| 0 | 0 | 0 | False | 0 | False |
+| 0 | 1 | 0 | False | 1 | True |
+| 1 | 0 | 0 | False | 1 | True |
+| 1 | 1 | 1 | True | 2 | True |
+
+You already read 2 + 3 × 4 as 2 + (3 × 4). Logic was first written with those same signs, by George Boole in the 1840s, and programming languages kept the order: `and` before `or`, as × comes before +. `not` comes before both, as the minus in −2 + 3 belongs to the 2 alone.
+
+```predict
+question: A guest list says `is_member or has_ticket and is_adult`. A member who is not an adult and has no ticket arrives. Does the condition let them in?
+choice: Yes
+choice: No
+answer: Yes
+explain: `and` goes first, so it reads `is_member or (has_ticket and is_adult)`. Being a member is enough by itself, and the age test applies only to people with tickets. If the rule was "members and ticket holders, adults only", the code needs brackets: `(is_member or has_ticket) and is_adult`.
+verify: cd kit; .venv/Scripts/python -c "a, b, c = True, False, False; print('Yes' if a or b and c else 'No')"
+```
+
+```figure
+name: swe/TruthTable
+caption: The same three words, grouped both ways. Show all eight rows, and read where they part.
+props: {"names": ["a", "b", "c"], "columns": ["a or b and c", "(a or b) and c"], "compare": true}
+```
+
+Knowing the order lets you read other people's conditions. In your own, when `and` and `or` meet, put the brackets in anyway. They cost two characters, and they tell the reader you meant it.
 
 ## Kit's second tool: filter
 
@@ -103,16 +168,54 @@ run "cd kit; .venv/Scripts/python truth.py" stdout="True   False  | False   | Tr
 - `--all` terms: the line must contain every one of them (AND);
 - `--none` terms: the line must contain none of them (NOT, for each).
 
-So `filter.py samples/app.log --all error --none debug` keeps the lines with `error` and without `debug`, the opening's condition.
+So `filter.py samples/app.log --all error --none debug` will keep the lines with `error` and without `debug`, the opening's condition.
 
-New pieces in this file:
+Build it in two halves. This step decides which lines to keep. The next one reads the query from the command line. Two things are new:
 
 - `for line in stream:` on a stream opened in binary mode gives one line at a time, as bytes, each ending in its `b"\n"`. The file is never read whole, as in 01-01-04.
 - `sys.stdout.buffer.write(line)` writes those bytes out exactly. `print` would show `b'...'` and add a second newline.
-- `sys.exit("message")` prints the message to standard error and ends the process with status 1.
-- `main` reads the arguments: the first is the file (or `-` for standard input), and each later word is added to whichever group the last `--all` or `--none` named.
 
-`matches` is written with `find`, which returns the position where a term starts. **This version has a bug on purpose.** Type it, then predict.
+`matches` never tries to prove that a line is good. It looks for a reason to reject it: one missing `--all` term is enough, and so is one `--none` term that's present. A line that gets past every reason to reject it matches. That is why `return True` stands alone at the end.
+
+It's written with `find`, which returns the position where a term starts. **This version has a bug on purpose.** Type it as shown, and see if you can spot the bug before the program shows it to you.
+
+```python file=kit/filter.py
+import sys
+
+
+# The query: a line matches when it contains every --all term and no --none term.
+def matches(line, all_terms, none_terms):
+    for term in all_terms:
+        if not line.find(term):
+            return False
+    for term in none_terms:
+        if line.find(term):
+            return False
+    return True
+
+
+# Copy the lines that match from a stream of bytes to standard output.
+def filter_lines(stream, all_terms, none_terms):
+    for line in stream:
+        if matches(line, all_terms, none_terms):
+            sys.stdout.buffer.write(line)
+```
+
+```check
+run "cd kit; .venv/Scripts/python -c \"from filter import matches; print(matches(b'debug: error counter', [b'error'], []))\"" stdout="True" -- matches(line, all_terms, none_terms) should accept a debug line that mentions error.
+```
+
+## Read the query from the command line {#read-the-query}
+
+`main` turns the words you type into the two groups. Its one idea is a variable that remembers *which list we are filling*:
+
+- `groups` is a dictionary with an empty list for each option.
+- When a word is `--all` or `--none`, `group` becomes that list. Any other word is added to it.
+- `group` starts as `None`, meaning no option has been seen yet. A term that arrives then has nowhere to go, so the program says so and stops.
+
+`sys.exit("message")` prints the message to standard error and ends the process with status 1. You know both reasons from 01-01-02: a message on standard error can't be mistaken for data by the next program in a pipe, and any status except 0 tells the shell it failed.
+
+`arg.encode("utf-8")` turns each term into bytes, because the lines are bytes, and Python won't look for text inside bytes.
 
 ```python file=kit/filter.py
 import sys
@@ -199,7 +302,7 @@ Now trace the bug, line by line:
 - `info: start`: `find` gives -1, which is truthy, so it passes, though it has no `error`.
 - `debug: error counter reset`: `find` gives 7, truthy, so it passes, correctly, but by luck.
 
-The condition tested *a number's truthiness* when it meant *a proposition*: "does the line contain the term?". Python has an operator that is that proposition: `term in line` is `True` or `False`, nothing else. Two lines change:
+The condition tested *a number's truthiness* when it meant *a proposition*: "does the line contain the term?". Python has an operator that asks exactly that: `term in line` is `True` or `False`, nothing else. Two lines change:
 
 ```python file=kit/filter.py
 import sys
@@ -265,12 +368,51 @@ run "cd kit; .venv/Scripts/python filter.py - --all error" stdin="x error\ny\n" 
 run "cd kit; .venv/Scripts/python filter.py" exit=1 stderr="usage:" -- With no arguments, filter.py should print a usage line and end with status 1.
 ```
 
+## Why 0, and why is 0 false? {#why-zero-is-false}
+
+Two design decisions met in that bug. Each is sensible alone.
+
+**Why does `find` say 0 for the start?** Because a position counts *how many bytes come before it*. In `error: disk full`, no bytes come before `error`, so its position is 0. In `debug: error`, the seven bytes `debug: ` come before it, so 7. Counting this way makes the arithmetic clean: `line[:p]` is exactly the `p` bytes before the term.
+
+Then what can `find` say when the term isn't there? It must be a number that no position can be. Every count is 0 or more, so 0 is taken, and -1 is the first number that is free.
+
+**Why does Python call 0 false?** For numbers, the habit comes from the machine. A processor compares two numbers by subtracting them and testing whether the result is zero, so "zero or not" is the question it answers most directly. The language C built its conditions on that: 0 is false, any other number is true. Python kept it, and its own `False` and `True` still *are* the numbers 0 and 1. For collections, Python asks the length: a length of 0 is false.
+
+So the whole rule is one question: **is this value nothing?** The number zero, a length of zero, and `None`.
+
+```predict
+question: What does `bool("0")` give? The value is a string with one character in it, the digit zero.
+choice: False, because it's zero
+choice: True, because it isn't empty
+answer: True, because it isn't empty
+explain: Python doesn't read the text. For a string it asks only for the length, which is 1. The same goes for `"False"`, and for `[0]`, a list with one thing in it. This one catches people with settings read from a file, where everything arrives as text.
+verify: cd kit; .venv/Scripts/python -c "print('True, because it isn' + chr(39) + 't empty' if bool('0') else 'no')"
+```
+
+```trace python Nothing, or something
+values = [0, -1, "", "0", [], [0], None]
+falsy = 0
+for value in values:
+    if value:
+        print(repr(value), "counts as true")
+    else:
+        print(repr(value), "counts as false")
+        falsy = falsy + 1
+print(falsy, "of", len(values))
+> Add `0.0` and `" "` (one space) to the list. Which way does each go, and why?
+> True is the number 1. What does `print(True + True)` give?
+```
+
+So `if not line.find(term)` asked "is the number of bytes before the term nothing?". It's a perfectly good question. It just isn't the one we meant.
+
 ## Short-circuit evaluation
 
 `matches` returns `False` at the first `--all` term that's missing. It doesn't look at the others, because the answer can't change: one false part makes the whole AND false. Python's `and` and `or` work the same way. It evaluates the left side first, and it evaluates the right side only if the answer still depends on it:
 
 - `a and b`: if `a` is false, the result is false, and `b` is never evaluated.
 - `a or b`: if `a` is true, the result is true, and `b` is never evaluated.
+
+Is it really safe to skip a side? Look at the rows. Where `a` is False, `a and b` is False in *both* of them, so `b` makes no difference. Where `a` is True, `a or b` is True in both. In the rows that are left, the answer is simply whatever `b` is, so Python has to look.
 
 This is **short-circuit evaluation**. To see it, here is a function that prints its name when it's evaluated:
 
@@ -305,6 +447,20 @@ explain: The left side runs first, and args[0] on an empty list fails before len
 
 01-01-03's `count_word_starts` had a guard too: `i == 0 or data[i - 1] in WHITESPACE`.
 
+**Break it.** In `count.py`, find `if len(args) > 0 and args[0] != "-":` and swap its two halves: `if args[0] != "-" and len(args) > 0:`. A reviewer who knows logic but not evaluation order would say nothing has changed.
+
+```predict
+question: With the halves swapped, which of these fails?
+choice: count.py samples/hello.txt
+choice: count.py - with text piped in
+choice: count.py alone, with text piped in
+choice: All three
+answer: count.py alone, with text piped in
+explain: Only then is the list of arguments empty, so only then is there no args[0] to look at. The other two give the right counts. A swapped guard fails in exactly the case the guard was written for, which is usually the case nobody tries.
+```
+
+Try all three (`echo hello | .venv/bin/python count.py` is the one that fails), then swap the halves back.
+
 **What else, and why not.** `matches` could be written other ways:
 
 | Written as | Cost |
@@ -317,6 +473,42 @@ explain: The left side runs first, and args[0] on an empty list fails before len
 run "cd kit; .venv/Scripts/python short.py" stdout="checked d" -- short.py should print the three results; the last and must evaluate both sides.
 run "cd kit; .venv/Scripts/python filter.py samples/app.log --all error" stdout="error: retry failed" -- filter.py should still keep every line that contains error.
 ```
+
+## Find the fault: "a" or "b" {#what-and-gives-back}
+
+Here is a line people write in every language, and so do AI tools now and then. It should keep warnings and errors:
+
+~~~python
+level = "info"
+if level == "warning" or "error":
+    print("keep")
+~~~
+
+```predict
+question: level is "info". Does this print "keep"?
+choice: Yes
+choice: No
+choice: It stops with an error
+answer: Yes
+explain: `==` goes before `or`, so it reads `(level == "warning") or "error"`. The left side is False, so Python looks at the right side: the string "error", which isn't empty, so it's truthy. The condition is true for every level there is.
+verify: cd kit; .venv/Scripts/python -c "level = 'info'; print('Yes' if level == 'warning' or 'error' else 'No')"
+```
+
+In English, "the level is warning or error" shares "the level is" between both words. Python's `or` shares nothing: each side must be a whole proposition. Write `level == "warning" or level == "error"`, or `level in ("warning", "error")`.
+
+The fault shows something about `and` and `or` that the truth table hides. They don't turn their result into `True` or `False`. **They give back the last value they looked at.** For a condition it makes no difference, because the value given back is truthy exactly when the answer is true. But you can see it, and people use it:
+
+```trace python The last value looked at
+print("" or "unnamed")
+print("Ada" or "unnamed")
+print(0 or 10)
+print(3 or 10)
+print([] and "never looked at")
+> `x or 10` is often used for "x, or 10 if x is missing". Which of these lines shows the danger in that?
+> Change the last line so that `and` does look at its right side.
+```
+
+`name or "unnamed"` is a common way to supply a default, and it's right when every falsy value means "missing". `count or 10` is wrong if 0 is a real count: it turns 0 into 10. That's the bug from `find` again, in different clothes.
 
 ## Your turn: an --any group
 
@@ -365,6 +557,7 @@ run "cd kit; .venv/Scripts/python filter.py samples/app.log --all error" stdout=
 
 - A condition is built from **propositions** with `and`, `or`, `not`; `!=` on booleans is **XOR**, exactly one. Python's `or` is inclusive.
 - A **truth table** lists every combination, so it settles what a condition means. Two conditions with the same column are **equivalent**.
+- Without brackets, `not` goes first, then `and`, then `or`, like a minus sign, × and +. Each side of an `or` must be a whole proposition.
 - Python evaluates `and` / `or` left to right and stops as soon as the answer is known. Put the **guard** first; in code, `a and b` and `b and a` can differ when evaluating one side can fail.
 - `if x:` tests **truthiness**, and 0, empty values and `None` are all falsy. Test the proposition you mean (`term in line`, `x is None`) unless every falsy value means the same thing.
 

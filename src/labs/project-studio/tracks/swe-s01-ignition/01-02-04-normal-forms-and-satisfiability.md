@@ -55,7 +55,15 @@ Check all three forms over the four rows:
 .venv/bin/python -c "print([(a and not b) or (not a and b) for a in (False, True) for b in (False, True)], [(a or b) and (not a or not b) for a in (False, True) for b in (False, True)])"
 ```
 
-Both lists are `[False, True, True, False]`, the XOR column. Because the method works on any table, every condition has a DNF and a CNF. They are **normal forms**: standard shapes that make conditions easy to compare, store and search.
+Both lists are `[False, True, True, False]`, the XOR column. The figure shows why each recipe works. Each clause of the DNF is true in exactly one row, so joining them with `or` collects exactly the rows you chose:
+
+```figure
+name: swe/TruthTable
+caption: The DNF, then its two clauses alone. Read each clause's column from top to bottom. Your own condition, in the last column, starts as the CNF.
+props: {"names": ["a", "b"], "columns": ["(a and not b) or (not a and b)", "a and not b", "not a and b"], "compare": true, "own": "(a or b) and (not a or not b)"}
+```
+
+Because the method works on any table, every condition has a DNF and a CNF. They are **normal forms**: standard shapes that make conditions easy to compare, store and search.
 
 `filter`'s query is already a CNF. Each `--all` term is a one-literal clause (`error`). The `--any` group is one OR-clause (`disk or slow`). Each `--none` term is a one-literal clause with a negation (`not debug`). And they're all joined by AND. But it's a restricted CNF: only one OR-clause, with no negations inside it.
 
@@ -71,6 +79,27 @@ explain: It's a DNF of two AND-clauses. Distributing it into CNF gives four OR-c
 ```check
 run "cd kit; .venv/Scripts/python -c \"print([(a and not b) or (not a and b) for a in (False, True) for b in (False, True)] == [(a or b) and (not a or not b) for a in (False, True) for b in (False, True)])\"" stdout="True" -- The DNF and CNF of XOR should agree in every row.
 ```
+
+## Why the recipe can't fail {#why-the-recipe-cant-fail}
+
+"Every condition has a DNF" is a large claim. Here is the whole argument.
+
+Take any row, say `a` True, `b` False, `c` True. Write each proposition as it stands in that row and join them with `and`: `a and not b and c`. That's true in this row. In any *other* row, at least one proposition is different, so its literal is False there, and one False is enough to make an `and` False. So the clause is a **detector for one row**.
+
+Now make a detector for each true row and join them with `or`. In a true row, that row's detector fires, so the whole is True. In a false row, no detector fires, so it's False. That's the same column as the original condition, which means they're equivalent. Nothing in the argument depends on which condition you started with.
+
+```predict
+question: How many AND-clauses does this recipe give for `a or b or c`?
+answer: 7
+explain: Three propositions give eight rows, and `a or b or c` is false only in the row where all three are false. Seven true rows, seven clauses. The recipe is always right, but not always short: here the original has three literals and the DNF has 21.
+verify: cd kit; .venv/Scripts/python -c "import itertools; print(sum(a or b or c for a, b, c in itertools.product([False, True], repeat=3)))"
+```
+
+**What if there are no true rows?** Then there are no detectors, and an `or` of nothing is False, as you worked out in 01-02-02. That's right: a condition that's never true is always false. So a contradiction is exactly a condition whose DNF is empty.
+
+**And the CNF?** You don't need a second argument. Write the DNF of the *opposite* condition, from the false rows, and put `not` in front. De Morgan turns the outer `or` into `and` and each inner `and` into `or`, and you have an AND of OR-clauses.
+
+There's a surprise in this. You can build *every* condition there is, all 16 on two propositions and all 256 on three, from only `and`, `or` and `not`. That's why a processor can be made of a few kinds of tiny circuit repeated billions of times, which section 5 of the course takes up.
 
 ## A first answer
 
@@ -150,7 +179,9 @@ run "cd kit; .venv/Scripts/python filter.py samples/app.log --all error --none d
 
 A shortcut needs an argument for why it's right. A search needs only patience: build every line that could matter, and ask `matches` about each one. That's always correct, because it uses `matches` itself, the real definition, with substrings and all.
 
-Which lines matter? Only which of the query's terms a line contains can affect `matches`. So try one line for each **subset** of the query's terms, built with `itertools.combinations` as in `check_filter.py`. The terms are joined with a zero byte, `b"\0"`. A term typed on a command line can never contain a zero byte, so joining with one can't accidentally create a term that spans two pieces: the line contains exactly the substrings its pieces contain. If any real line matches, then the line made of the `--all` terms and one `--any` term it contains matches too, and that subset is among those tried. So the search can't miss.
+Which lines matter? Only which of the query's terms a line contains can affect `matches`. So try one line for each **subset** of the query's terms, built with `itertools.combinations` as in `check_filter.py`. The terms are joined with a zero byte, `b"\0"`; the next step shows why. If any real line matches, then the line made of the `--all` terms and one `--any` term it contains matches too, and that subset is among those tried. So the search can't miss.
+
+Why would that smaller line match? It has every `--all` term and an `--any` term, so it meets the demands. Could it contain a forbidden term? Everything in it was also in the real line, and the real line contained no forbidden term. Leaving things out of a line can't put a forbidden one in.
 
 ```python file=kit/filter.py
 import itertools
@@ -224,9 +255,57 @@ run "cd kit; .venv/Scripts/python filter.py samples/app.log --any disk slow --no
 run "cd kit; .venv/Scripts/python filter.py samples/app.log --all error --none debug" stdout="error: disk full" -- Satisfiable queries should filter as before.
 ```
 
+## Joining without making new words {#joining-without-making-new-words}
+
+Why a zero byte between the terms, and not a space, or nothing at all? Because joining can *create* things. Put `er` and `ror` side by side, and you have `error`, a term nobody chose.
+
+```trace python What the joint creates
+terms = [b"er", b"ror"]
+for joiner in [b"", b" ", b"\0"]:
+    line = joiner.join(terms)
+    print(line, b"error" in line, b"er ror" in line)
+> With a space as the joiner, which term appears that wasn't in the list?
+> Is there any term that `b"\0"` could create?
+```
+
+A joiner is safe when no term can contain it. Then a term can't stretch across a joint, because it would have to contain the joiner. A space isn't safe: `--none "disk full"` is a term with a space in it. A zero byte is. When a program starts, the operating system hands it each argument as bytes *ended by* a zero byte, so an argument can't have one inside. Whoever types the query can't produce one.
+
+**Break it.** In `can_match`, change `b"\0".join(subset)` to `b"".join(subset)`. Then ask for lines that contain `er` and `ror`, but not `error`. That's possible: `ror er` is such a line.
+
+```predict
+question: What does `filter.py samples/app.log --all er ror --none error` print with that change?
+choice: Nothing: no line in this log matches
+choice: The lines that contain er
+choice: no line can ever match this query
+answer: no line can ever match this query
+explain: Only the subset with both terms meets --all, and glued together it reads `error`, which is forbidden. So the search finds no line and says there is none, which is false. With the zero byte, the query prints nothing: possible, though not in this log. A search is only as right as the candidates it builds.
+```
+
+Change it back and run the query again. No output, and no complaint.
+
+```check
+run "cd kit; .venv/Scripts/python -c \"from filter import can_match; print(can_match([b'er', b'ror'], [], [b'error']))\"" stdout="True" -- Join the terms with a zero byte again, so that er and ror don't become error.
+```
+
 ## How long does searching take?
 
-A query with `n` terms has 2ⁿ subsets, and an unsatisfiable query makes the search try every one before it can say no. This script times `can_match` on impossible queries of growing size: each has `n` terms in `--any`, and the same `n` in `--none`, so `2n` terms in all.
+Watch what one more term does to the list of subsets:
+
+```trace python One more term
+subsets = [[]]
+for term in ["a", "b", "c"]:
+    with_term = []
+    for subset in subsets:
+        with_term.append(subset + [term])
+    subsets = subsets + with_term
+    print(term, len(subsets), subsets)
+> Which subsets are the old ones, and where did the new ones come from?
+> Add `"d"` to the list. Predict the length first.
+```
+
+Every subset you had is still there, and each one also appears again with the new term added. Nothing else is possible, because a subset either has the new term or hasn't. So each term **doubles** the list, starting from the one empty subset: 2ⁿ for `n` terms.
+
+An unsatisfiable query makes the search try every one before it can say no. This script times `can_match` on impossible queries of growing size: each has `n` terms in `--any`, and the same `n` in `--none`, so `2n` terms in all.
 
 ```python file=kit/time_can_match.py
 import sys
@@ -270,7 +349,18 @@ Save it and run `.venv/bin/python time_can_match.py`. It takes several seconds. 
 10 terms in each group: False 3.749 s brute force, - s fast
 ```
 
-Your times will differ, but the ratios won't: about 4 times longer for each step of one term per group. At this rate 15 terms per group would take over an hour. Growth like this, where each extra input multiplies the cost, is **exponential**, and it's why brute force is only the reference, never the product.
+Your times will differ, but the ratios won't: about 4 times longer for each step of one term per group. You can work out the rest without running it. From 10 terms per group to 15 is five more steps of 4 times: 4 × 4 × 4 × 4 × 4 = 1,024. So 3.7 seconds becomes about 3,800 seconds, over an hour. (Open the [calculator](#/look-up/calculator) and try 20 per group: another 1,024 times, about 45 days.)
+
+```predict
+question: You buy a computer that is 1,000 times faster. In the same few seconds, about how many more terms per group can it handle?
+choice: 1,000 times as many
+choice: 100 more
+choice: 5 more
+answer: 5 more
+explain: Each extra term per group costs 4 times as much, and five of them cost 1,024 times. So a machine a thousand times faster moves you from 10 to 15. That's what makes this kind of growth so stubborn: speed multiplies, but it only buys you a few more steps.
+```
+
+Growth like this, where each extra input multiplies the cost, is **exponential**, and it's why brute force is only the reference, never the product.
 
 For conditions in general there's no known way out. Nobody has found a method that decides every satisfiability question quickly, and it's widely believed that none exists. Yet SAT solvers routinely handle real formulas with millions of propositions, because real problems have structure. `filter`'s queries have a lot of it.
 

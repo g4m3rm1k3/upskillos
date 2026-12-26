@@ -1,7 +1,7 @@
 // Figures for the Software Engineering lessons (```figure name: swe/<Export>). One colour, one
 // meaning: blue is data, orange the decision being made, red a failure, green a finished result.
 import { Fragment, useId, useState } from 'react';
-import { WORDS, digitsIn, encode, hex, kindOf, packUtf8, powersIn, readSteps, runMachine, showChar } from './sweModel.js';
+import { WORDS, digitsIn, encode, evalCondition, hex, kindOf, packUtf8, powersIn, quantify, readSteps, runMachine, showChar, truthRows } from './sweModel.js';
 import './swe.css';
 
 const NAMES = { 'utf-8': 'UTF-8', 'latin-1': 'Latin-1', number: 'two-byte numbers' };
@@ -155,6 +155,88 @@ export function PackUtf8({ char = 'é', editable = true }) {
       <div className="swe-controls">
         <button onClick={() => setAt(at - 1)} disabled={!at}>Back</button>
         <button className="swe-main" onClick={() => setAt(at + 1)} disabled={at === 3}>Next</button>
+      </div>
+    </div>
+  );
+}
+
+// A truth table, filled in one row at a time. Conditions are written as in Python; with `own`, the
+// learner can add one, and the last column is compared with the first.
+export function TruthTable({ names = ['a', 'b'], columns = ['a and b', 'a or b'], compare = false, own = '' }) {
+  const id = useId();
+  const [shown, setShown] = useState(0);
+  const [mine, setMine] = useState(own);
+  const [typed, setTyped] = useState(own);
+  const all = own && mine ? [...columns, mine] : columns;
+  const rows = truthRows(names, all);
+  const done = shown >= rows.length;
+  let problem = '';
+  if (typed !== mine) { try { evalCondition(typed, Object.fromEntries(names.map(n => [n, false]))); } catch (error) { problem = error.message; } }
+  const now = shown ? rows[shown - 1] : null;
+  const differ = rows.find(row => row.results[0] !== row.results.at(-1));
+  const text = values => names.map((n, i) => `${n} is ${values[i] ? 'True' : 'False'}`).join(', ');
+  const Cell = ({ value, hidden, active }) => hidden ? <td className="swe-wait">?</td> : <td className="swe-truth" data-true={value} data-active={active}>{value ? 'True' : 'False'}</td>;
+  return (
+    <div className="swe-fig">
+      {own && <form className="swe-controls" onSubmit={event => { event.preventDefault(); if (!problem) { setMine(typed.trim()); setShown(0); } }}>
+        <label>Your condition <input value={typed} size={26} spellCheck={false} onChange={event => setTyped(event.target.value)} aria-describedby={`${id}-problem`} /></label>
+        <button disabled={!!problem || typed.trim() === mine}>Use it</button>
+        {problem && <span id={`${id}-problem`} role="alert" className="swe-bad">{problem}</span>}
+      </form>}
+      <div className="swe-scroll">
+        <table className="swe-bytes swe-truths">
+          <thead><tr>{names.map(n => <th key={n} scope="col"><code>{n}</code></th>)}{all.map((c, i) => <th key={i} scope="col"><code>{c}</code></th>)}</tr></thead>
+          <tbody>{rows.map((row, r) => <tr key={r}>
+            {row.values.map((v, i) => <td key={i} className="swe-truth" data-true={v}>{v ? 'True' : 'False'}</td>)}
+            {row.results.map((v, i) => <Cell key={`r${i}`} value={v} hidden={r >= shown} active={r === shown - 1} />)}
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <p className="swe-say" aria-live="polite" data-done={done && compare && !differ} data-bad={done && compare && !!differ}>
+        {!now ? `${names.length} propositions give ${rows.length} rows. Work out a row yourself, then show it.`
+          : done && compare ? <><code>{all[0]}</code> and <code>{all.at(-1)}</code> {differ ? `are different conditions: they disagree when ${text(differ.values)}.` : 'agree in every row, so they mean the same.'}</>
+            : <>When {text(now.values)}: {all.map((c, i) => <span key={i}>{i > 0 && ', '}<code>{c}</code> is {now.results[i] ? 'True' : 'False'}</span>)}.</>}
+      </p>
+      <div className="swe-controls">
+        <button onClick={() => setShown(shown - 1)} disabled={!shown}>Back</button>
+        <button className="swe-main" onClick={() => setShown(shown + 1)} disabled={done}>Show the next row</button>
+        <button onClick={() => setShown(rows.length)} disabled={done}>Show them all</button>
+      </div>
+    </div>
+  );
+}
+
+// A piece asking whether it may move: which squares `every` or `some` looks at, and where it stops.
+export function PieceFits({ rows = 5, cols = 6, filled = [[3, 0], [4, 0], [4, 1], [4, 4], [4, 5]], piece = [[0, 1], [0, 2], [0, 3], [1, 2]], test = 'every', choose = true }) {
+  const [cells, setCells] = useState(piece);
+  const [rule, setRule] = useState(test);
+  const [asked, setAsked] = useState(null);
+  const has = (list, r, c) => list.some(([y, x]) => y === r && x === c);
+  const ask = (name, dRow, dCol) => {
+    const target = cells.map(([r, c]) => [r + dRow, c + dCol]);
+    const answer = quantify(rule, target.map(([r, c]) => r >= 0 && r < rows && c >= 0 && c < cols && !has(filled, r, c)));
+    setAsked({ name, target, ...answer });
+    if (answer.result) setCells(target);
+  };
+  const again = () => { setCells(piece); setAsked(null); };
+  const why = ([r, c]) => (r < 0 || r >= rows || c < 0 || c >= cols ? 'off the board' : has(filled, r, c) ? 'filled' : 'free');
+  return (
+    <div className="swe-fig">
+      {choose && <div className="swe-controls"><label>Rule <select value={rule} onChange={event => { setRule(event.target.value); again(); }}><option value="every">every square is free</option><option value="some">some square is free</option></select></label></div>}
+      <div className="swe-fits">
+        <table className="swe-board" aria-label="Board"><tbody>{Array.from({ length: rows }, (_, r) => <tr key={r}>{Array.from({ length: cols }, (_, c) => <td key={c} data-piece={has(cells, r, c)} data-filled={has(filled, r, c)} aria-label={`row ${r}, column ${c}${has(cells, r, c) ? ', piece' : ''}${has(filled, r, c) ? ', filled' : ''}`} />)}</tr>)}</tbody></table>
+        <table className="swe-rules"><thead><tr><th>Square it would cover</th><th>Free?</th></tr></thead>
+          <tbody>{(asked?.target ?? cells).map((cell, i) => <tr key={i} data-active={asked && i === asked.looked - 1}><td>row {cell[0]}, column {cell[1]}</td><td>{!asked ? '?' : i >= asked.looked ? 'not looked at' : why(cell) === 'free' ? 'True' : `False, ${why(cell)}`}</td></tr>)}</tbody></table>
+      </div>
+      <p className="swe-say" aria-live="polite" data-bad={asked && !asked.result} data-done={asked?.result}>
+        {!asked ? 'Ask to move the piece. Each square it would cover is tested in turn.'
+          : `${asked.name}: “${rule} square is free” is ${asked.result ? 'True, so the piece moves' : 'False, so the piece stays'}. ${asked.looked < asked.target.length ? `It stopped after ${asked.looked} of ${asked.target.length}: one ${asked.result ? 'True' : 'False'} settles it.` : `It had to look at all ${asked.target.length}.`}`}
+      </p>
+      <div className="swe-controls">
+        <button className="swe-main" onClick={() => ask('Left', 0, -1)}>Left</button>
+        <button className="swe-main" onClick={() => ask('Right', 0, 1)}>Right</button>
+        <button className="swe-main" onClick={() => ask('Down', 1, 0)}>Down</button>
+        <button onClick={again}>Start again</button>
       </div>
     </div>
   );
