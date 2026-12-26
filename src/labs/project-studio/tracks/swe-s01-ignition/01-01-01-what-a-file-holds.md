@@ -18,7 +18,7 @@ Ask three people how long a word is and you can get three right answers. This le
 
 The whole course lives in one folder. Project Studio asks you to choose it the first time you open a lesson; pick an empty folder, for example one called `swe`. Every project you build gets its own subfolder inside it, and you move between them in the terminal, as you would on any real codebase.
 
-Choose **Lesson + editor** at the top of the window. The editor and the terminal open beside this text, with the terminal at the bottom. It starts in the course folder. Make Kit's subfolder and move into it:
+Choose **Lesson + editor** at the top of the window. The editor opens beside this text. Under it is a thin bar: click **Terminal** there to open the terminal, and click it again to hide it. Hiding it doesn't stop anything running in it. The terminal starts in the course folder. Make Kit's subfolder and move into it:
 
 ```
 mkdir kit

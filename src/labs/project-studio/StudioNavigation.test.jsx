@@ -43,6 +43,12 @@ it('shows grouped C++ chapters, keeps explorer available without a folder, and c
   expect(host.textContent).toContain('Launch Circuit Clash');
   await act(async()=>setEntryLink('project-studio','?track=missing-track'));
   expect(where().textContent).toBe(clash);
+  // The terminal is a thin bar until it is opened, stays mounted, and folds away again.
+  const tab=()=>[...host.querySelectorAll('[data-pane="bottom"] button')].find(b=>b.textContent==='Terminal');
+  const pane=()=>host.querySelector('[data-pane="bottom"]').lastElementChild;
+  expect(pane().style.display).toBe('none');expect(pane().textContent).toContain('Terminal');
+  await act(async()=>tab().click());expect(pane().style.display).toBe('block');expect(tab().getAttribute('aria-expanded')).toBe('true');
+  await act(async()=>tab().click());expect(pane().style.display).toBe('none');
   // The lesson can take the whole window; the editor stays mounted behind it.
   const layout=name=>[...host.querySelectorAll('[aria-label="Layout"] button')].find(b=>b.textContent.trim()===name);
   await act(async()=>layout('Lesson').click());

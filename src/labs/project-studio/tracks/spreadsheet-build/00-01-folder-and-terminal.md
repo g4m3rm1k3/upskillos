@@ -13,7 +13,7 @@ Every subject goes the same way. You **learn** it. You **experiment** with it in
 
 You know how to write Python scripts. That's all this bootcamp assumes. Everything else is explained when it first appears.
 
-At the top of this window, choose **Lesson + editor**. The **files** of your project are then on the left, the **editor** is in the middle, the **terminal** is under it, and this **lesson** is on the right. Choose **Lesson** when you'd rather read at full width; the terminal keeps running behind it.
+At the top of this window, choose **Lesson + editor**. The **files** of your project are then on the left, the **editor** is in the middle, the **terminal** is a thin bar under it, and this **lesson** is on the right. Choose **Lesson** when you'd rather read at full width; the terminal keeps running behind it.
 
 ### What this lesson builds
 
@@ -59,7 +59,7 @@ This folder is yours, not the app's. You can open it in File Explorer or any oth
 
 ## Meet the terminal
 
-The panel at the bottom of the window is a **terminal**. It runs a **shell**, a program whose whole job is to run other programs when you type their names. On Windows the shell here is **Windows PowerShell**. (On macOS it's **zsh**. Where the two differ, this series says so.)
+Click **Terminal** in the thin bar under the editor. The panel that opens is a **terminal**. (Click **Terminal** again to hide it; nothing in it stops.) It runs a **shell**, a program whose whole job is to run other programs when you type their names. On Windows the shell here is **Windows PowerShell**. (On macOS it's **zsh**. Where the two differ, this series says so.)
 
 The text at the start of the line is the **prompt**:
 

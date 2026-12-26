@@ -15,6 +15,7 @@
 // browser tab the lessons can still be read, and followed in your own editor and terminal.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { useGlobalTheme } from '../../context/ThemeContext.jsx';
 import { useProjectFs } from './useProjectFs.js';
@@ -103,6 +104,11 @@ export default function ProjectStudio() {
 
   const [bottomTab, setBottomTab] = useState('terminal');
   const [bottomHeight, setBottomHeight] = useState(260);
+  // Closed, the terminal and output are one thin bar. The shell keeps running either way.
+  const [bottomOpen, setBottomOpen] = useState(() => {
+    try { return localStorage.getItem('project-studio:terminal-open') === 'true'; } catch { return false; }
+  });
+  useEffect(() => { try { localStorage.setItem('project-studio:terminal-open', String(bottomOpen)); } catch {} }, [bottomOpen]);
   const [explorerVisible, setExplorerVisible] = useState(() => {
     try { return localStorage.getItem('project-studio:explorer-visible') !== 'false'; } catch { return true; }
   });
@@ -159,6 +165,7 @@ export default function ProjectStudio() {
     if (!target) return;
 
     setBottomTab('output');
+    setBottomOpen(true);
     setOutput([]);
     setRunning(true);
     runIdRef.current = null;
@@ -524,28 +531,34 @@ export default function ProjectStudio() {
             />
           </div>
           <div
-            onPointerDown={startResize}
-            title="Drag to resize"
-            style={{ height: 5, cursor: 'row-resize', background: C.border, flexShrink: 0 }}
+            onPointerDown={bottomOpen ? startResize : undefined}
+            title={bottomOpen ? 'Drag to resize' : undefined}
+            style={{ height: bottomOpen ? 5 : 1, cursor: bottomOpen ? 'row-resize' : 'default', background: C.border, flexShrink: 0 }}
           />
-          <div style={{ height: bottomHeight, maxHeight: '65%', flexShrink: 0, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', background: C.canvasSurface || (C.dark ? '#1e293b' : '#ffffff') }}>
+          <div data-pane="bottom" style={{ height: bottomOpen ? bottomHeight : 'auto', maxHeight: '65%', flexShrink: 0, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', background: C.canvasSurface || (C.dark ? '#1e293b' : '#ffffff') }}>
             <div style={{ display: 'flex', background: C.surface, borderBottom: `1px solid ${C.border}` }}>
               {[['terminal', 'Terminal'], ['output', 'Output']].map(([key, label]) => (
                 <button
                   key={key}
-                  onClick={() => setBottomTab(key)}
+                  aria-expanded={bottomOpen && bottomTab === key}
+                  title={bottomOpen && bottomTab === key ? `Hide the ${key}` : `Show the ${key}`}
+                  onClick={() => { setBottomOpen(!(bottomOpen && bottomTab === key)); setBottomTab(key); }}
                   style={{
-                    fontSize: 11, fontWeight: 600, padding: '5px 12px', border: 'none', cursor: 'pointer',
-                    background: 'transparent', color: bottomTab === key ? C.text : C.hint,
-                    borderBottom: bottomTab === key ? `2px solid ${C.blue}` : '2px solid transparent',
+                    fontSize: 12, fontWeight: 600, padding: '6px 12px', border: 'none', cursor: 'pointer',
+                    background: 'transparent', color: !bottomOpen || bottomTab === key ? C.text : C.hint,
+                    borderBottom: bottomOpen && bottomTab === key ? `2px solid ${C.blue}` : '2px solid transparent',
                   }}
                 >
                   {label}
                 </button>
               ))}
+              <button onClick={() => setBottomOpen(open => !open)} aria-expanded={bottomOpen}
+                style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, padding: '0 12px', border: 'none', background: 'transparent', color: C.text, cursor: 'pointer' }}>
+                {bottomOpen ? <><ChevronDown size={15} aria-hidden /> Hide</> : <><ChevronUp size={15} aria-hidden /> Show</>}
+              </button>
             </div>
-            <div style={{ flex: 1, minHeight: 0, position: 'relative', overflow: 'hidden', background: C.canvasSurface || (C.dark ? '#1e293b' : '#ffffff') }}>
-              <TerminalPanel root={fs.root} projectKey={projectKey} visible={bottomTab === 'terminal'} C={C} />
+            <div style={{ display: bottomOpen ? 'block' : 'none', flex: 1, minHeight: 0, position: 'relative', overflow: 'hidden', background: C.canvasSurface || (C.dark ? '#1e293b' : '#ffffff') }}>
+              <TerminalPanel root={fs.root} projectKey={projectKey} visible={bottomOpen && bottomTab === 'terminal'} C={C} />
               {bottomTab === 'output' && (
                 <OutputPanel lines={output} running={running} onClear={() => setOutput([])} C={C} fill />
               )}
