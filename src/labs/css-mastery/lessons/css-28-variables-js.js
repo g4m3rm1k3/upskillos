@@ -451,7 +451,6 @@ window.addEventListener('resize', readBreakpoint);`
       type: 'challenge',
       id: 'ch-slider-theme',
       text: "Wire up the `#hue` slider to update a `--hue` custom property on `:root`. The card reads `background: hsl(var(--hue), 60%, 20%)` and the button reads `background: hsl(var(--hue), 70%, 55%)`. Moving the slider should update all colors.",
-      hint: "document.documentElement.style.setProperty('--hue', e.target.value) in the slider's input event handler.",
       defaultTab: 'js',
       startFiles: {
         html: `<input type="range" id="hue" min="0" max="360" value="220">
@@ -470,16 +469,11 @@ input[type="range"] { width: 200px; }
 .btn { background: hsl(var(--hue), 70%, 55%); color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; }`,
         js: `// Wire the #hue slider to update --hue on :root`
       },
-      validate: (ctx) => {
-        const js = ctx.files?.js || '';
-        return /setProperty\(\s*['"]--hue['"]/.test(js) && /documentElement/.test(js);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-stagger',
-      text: "Set `--i` on each `.item` element using its index (0, 1, 2...). The CSS uses `animation-delay: calc(var(--i) * 100ms)` to stagger the items. Call `document.querySelectorAll('.item').forEach((el, i) => el.style.setProperty('--i', i))` on page load.",
-      hint: "document.querySelectorAll('.item').forEach((el, i) => { el.style.setProperty('--i', i); });",
+      text: "Every item fades in at the same moment, because they all have the same `--i`. Give each `.item` its own place in the list as `--i`: 0, 1, 2 and so on. The CSS already turns that number into a delay.",
       defaultTab: 'js',
       startFiles: {
         html: `<ul class="list">
@@ -505,10 +499,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 }`,
         js: `// Set --i on each .item using its index`
       },
-      validate: (ctx) => {
-        const js = ctx.files?.js || '';
-        return /setProperty\(\s*['"]--i['"]/.test(js) && /querySelectorAll/.test(js);
-      }
     }
   ]
 };

@@ -1,5 +1,7 @@
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { useLabSolved } from '../../../hooks/useLabProgress.js'
 import LessonPlayer from './LessonPlayer.jsx'
+import { challengeKeys } from './playerLogic.ts'
 
 /**
  * The page of a narrated series: the lesson in the URL, with the rest of the series in its menu.
@@ -8,6 +10,8 @@ import LessonPlayer from './LessonPlayer.jsx'
 export default function LessonSeriesPage({ base, series }) {
   const { lessonId } = useParams()
   const navigate = useNavigate()
+  const { isSolved } = useLabSolved(series[0].lesson.series.id)
+  const isDone = lesson => challengeKeys(lesson).length > 0 && challengeKeys(lesson).every(isSolved)
   if (!lessonId) return <Navigate to={`${base}/${series[0].id}`} replace />
 
   const index = series.findIndex(entry => entry.id === lessonId)
@@ -29,7 +33,7 @@ export default function LessonSeriesPage({ base, series }) {
       onBack={() => navigate('/labs')}
       onNext={next ? () => navigate(`${base}/${next.id}`) : null}
       nextTitle={next?.lesson.title}
-      seriesLessons={series.map(({ id, lesson: { title } }) => ({ id, title, path: `${base}/${id}`, active: id === lessonId }))}
+      seriesLessons={series.map(({ id, lesson: other }) => ({ id, title: other.title, done: isDone(other), path: `${base}/${id}`, active: id === lessonId }))}
       onJumpToLesson={navigate}
     />
   )

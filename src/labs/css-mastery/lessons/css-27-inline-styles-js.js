@@ -397,7 +397,6 @@ btn.addEventListener('mouseleave', () => {
       type: 'challenge',
       id: 'ch-mouse-follow',
       text: "Make the `.dot` element follow the mouse cursor precisely. Use a `mousemove` event listener on `document`. Set `dot.style.left` and `dot.style.top` to position it at the cursor. The dot is `position: fixed` and uses `transform: translate(-50%, -50%)` to center on the cursor.",
-      hint: "document.addEventListener('mousemove', (e) => { dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px'; });",
       defaultTab: 'js',
       startFiles: {
         html: `<div class="dot" id="dot"></div>
@@ -410,16 +409,11 @@ body { margin: 0; background: #0f172a; min-height: 100vh; overflow: hidden; }
 
 // Add a mousemove listener to make the dot follow the cursor`
       },
-      validate: (ctx) => {
-        const js = ctx.files?.js || '';
-        return /mousemove/.test(js) && /style\.left/.test(js) && /style\.top/.test(js);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-raf',
       text: "Use `requestAnimationFrame` to animate a `div` moving from left to right across the screen. The `.ball` starts at `left: 0` and should move to `left: calc(100% - 40px)` and back, bouncing continuously. Use a position variable and a direction variable (`1` or `-1`).",
-      hint: "let pos = 0, dir = 1; in animate(): pos += dir * 2; if (pos >= max || pos <= 0) dir *= -1; ball.style.left = pos + 'px'; requestAnimationFrame(animate);",
       defaultTab: 'js',
       startFiles: {
         html: `<div class="track">
@@ -441,10 +435,6 @@ function animate() {
 
 requestAnimationFrame(animate);`
       },
-      validate: (ctx) => {
-        const js = ctx.files?.js || '';
-        return /requestAnimationFrame/.test(js) && /style\.left/.test(js) && /dir/.test(js);
-      }
     }
   ]
 };

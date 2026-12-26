@@ -415,7 +415,6 @@ ro.observe(el);`
       type: 'challenge',
       id: 'ch-reveal',
       text: "Set up an `IntersectionObserver` that adds `.is-visible` to each `.card` when it enters the viewport with a threshold of 0.3. The CSS already defines the animation. Use `observer.unobserve(entry.target)` so each card only animates once.",
-      hint: "new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } }); }, { threshold: 0.3 })",
       defaultTab: 'js',
       startFiles: {
         html: `<div class="spacer">↓ Scroll down</div>
@@ -433,16 +432,11 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 .card.is-visible { opacity: 1; transform: none; border-color: #3b82f6; }`,
         js: `// Set up IntersectionObserver to add .is-visible when cards scroll into view`
       },
-      validate: (ctx) => {
-        const js = ctx.files?.js || '';
-        return /IntersectionObserver/.test(js) && /is-visible/.test(js) && /unobserve/.test(js);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-active-nav',
       text: "Complete the active navigation: observe each `section[data-section]`. When a section intersects (with `rootMargin: '-40% 0px -50% 0px'`), find the nav link whose `data-target` matches and add `.is-active` to it. Remove `.is-active` from all other links.",
-      hint: "In the callback: const id = entry.target.dataset.section; navLinks.forEach(l => l.classList.toggle('is-active', l.dataset.target === id));",
       defaultTab: 'js',
       startFiles: {
         html: `<nav class="nav" id="nav">
@@ -464,10 +458,6 @@ h2 { color: #38bdf8; }`,
 
 // Set up IntersectionObserver on sections to drive active nav link`
       },
-      validate: (ctx) => {
-        const js = ctx.files?.js || '';
-        return /IntersectionObserver/.test(js) && /is-active/.test(js) && /data-section|dataset\.section/.test(js);
-      }
     }
   ]
 };

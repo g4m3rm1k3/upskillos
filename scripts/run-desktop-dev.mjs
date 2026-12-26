@@ -27,15 +27,23 @@ const vite = spawn(
   { cwd: root, stdio: 'inherit', env: { ...process.env } }
 )
 
+// Without this, a Vite that can't start (port already in use) looks like one that is slow.
+vite.on('exit', (code) => {
+  if (code) {
+    console.error(`Vite stopped (exit code ${code}). If port ${VITE_PORT} is in use, close the other dev server and try again.`)
+    process.exit(code)
+  }
+})
 vite.on('error', (e) => { console.error('Vite failed to start:', e.message); process.exit(1) })
 
 // ── 2. Wait for Vite to be ready ─────────────────────────────────────────────
 
-async function waitForVite(port, timeout = 30_000) {
+// The first start after a dependency or config change rebuilds Vite's cache, which can take minutes.
+async function waitForVite(port, timeout = 300_000) {
   const deadline = Date.now() + timeout
   while (Date.now() < deadline) {
     try {
-      const r = await fetch(`http://localhost:${port}/`, { signal: AbortSignal.timeout(1000) })
+      const r = await fetch(`http://localhost:${port}/`, { signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())) })
       if (r.ok || r.status === 404) return // server is up
     } catch {}
     await new Promise(r => setTimeout(r, 400))
@@ -44,7 +52,13 @@ async function waitForVite(port, timeout = 30_000) {
 }
 
 console.log(`Waiting for Vite on port ${VITE_PORT}…`)
-await waitForVite(VITE_PORT)
+try {
+  await waitForVite(VITE_PORT)
+} catch (error) {
+  console.error(error.message)
+  vite.kill()
+  process.exit(1)
+}
 console.log('Vite ready — launching Electron')
 
 // ── 3. Launch Electron ───────────────────────────────────────────────────────

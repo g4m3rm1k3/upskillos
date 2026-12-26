@@ -388,7 +388,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-lift-counter',
       text: "Build a parent `App` with two `Counter` child components. Each Counter receives a `value` and `onIncrement` prop — no local state inside Counter. The parent holds the count for each. Display the sum of both counts in App, above the two counters.",
-      hint: "App holds [count1, count2] or two useState calls. Counter is purely presentational: it renders the value and calls onIncrement when clicked.",
       startCode: `const { useState } = React
 
 function Counter({ value, onIncrement }) {
@@ -420,19 +419,11 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useState/.test(code) &&
-          /<Counter/.test(code) &&
-          /onIncrement/.test(code) &&
-          /value/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-accordion',
       text: "Build an Accordion where only one panel can be open at a time. Three `AccordionItem` components receive `title`, `content`, `isOpen`, and `onToggle` props. The parent `App` tracks which item is open by its ID. Clicking an open item closes it.",
-      hint: "App holds [openId, setOpenId]. Each AccordionItem calls onToggle(id) on click. Parent does setOpenId(id === openId ? null : id). Children are purely presentational.",
       startCode: `const { useState } = React
 
 function AccordionItem({ id, title, content, isOpen, onToggle }) {
@@ -473,13 +464,6 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useState/.test(code) &&
-          /<AccordionItem/.test(code) &&
-          /onToggle/.test(code) &&
-          /isOpen/.test(code)
-      }
     }
   ]
 }

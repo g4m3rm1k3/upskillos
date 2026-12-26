@@ -252,7 +252,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
       type: 'challenge',
       id: 'ch-layer-fix',
       text: "The `.highlight` utility class should override the `.article p` component style, but right now the component wins due to higher specificity. Introduce `@layer components, utilities` to fix the precedence without changing any selectors or adding `!important`.",
-      hint: "Wrap .article styles in @layer components { } and .highlight in @layer utilities { }. Declare @layer components, utilities at the top so utilities win.",
       defaultTab: 'css',
       startFiles: {
         html: `<article class="article">
@@ -269,16 +268,11 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; padding: 32px; }
 .highlight { color: #fbbf24; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /@layer/.test(css) && /components/.test(css) && /utilities/.test(css);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-reset-layer',
       text: "Wrap all the 'reset' styles (the `*`, `ul`, `a` rules) inside `@layer reset` so your component styles (`.nav` and `.nav a`) always win without needing `!important`.",
-      hint: "Add @layer reset { } around the reset rules and @layer components { } around the .nav rules. Declare @layer reset, components at the top.",
       defaultTab: 'css',
       startFiles: {
         html: `<ul class="nav">
@@ -299,10 +293,6 @@ a { color: blue; text-decoration: underline; }
 .nav a:hover { background: #1e293b; color: #f1f5f9; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /@layer\s+reset/.test(css) && /@layer\s+[a-z,\s]*components/.test(css);
-      }
     }
   ]
 };

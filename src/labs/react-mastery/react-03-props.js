@@ -447,7 +447,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-alert-component',
       text: "Build an `Alert` component that accepts `message` (string) and `type` ('success' | 'error') props. Style it differently based on `type`: green tones for success, red tones for error. Render one of each inside `App`.",
-      hint: "Use an object to map type to colors: `const colors = { success: '#10b981', error: '#ef4444' }`. Then use `colors[type]` in the style.",
       startCode: `// Build an Alert component styled by type prop
 // 'success' → green theme, 'error' → red theme
 
@@ -470,21 +469,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /function Alert/.test(code) &&
-          /message/.test(code) &&
-          /type/.test(code) &&
-          /<Alert/.test(code) &&
-          /success/.test(code) &&
-          /error/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-button-component',
       text: "Build a `Button` component with `label` (string), `onClick` (function), and optional `disabled` (boolean, default false) props. When disabled, grey out the button and disable clicking. Render three buttons in App: a normal one, one with a click counter that logs clicks, and a disabled one.",
-      hint: "Use `disabled` as both an HTML attribute and to conditionally set styles. For the click counter, `useState` in App. Pass `onClick={() => setCount(c => c + 1)}` as a prop.",
       startCode: `const { useState } = React
 
 // Build a Button with label, onClick, and optional disabled props
@@ -513,14 +502,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /function Button/.test(code) &&
-          /label/.test(code) &&
-          /onClick/.test(code) &&
-          /disabled/.test(code) &&
-          (code.match(/<Button/g) || []).length >= 3
-      }
     }
   ]
 }

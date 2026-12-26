@@ -859,8 +859,7 @@ h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color
     {
       type: 'challenge',
       id: 'ch-card-cq',
-      text: "Make the card component display image above text when its container is narrow, and image beside text (flex-direction: row) when its container is wider than 400px. Use container queries — not media queries.",
-      hint: "Add `container-type: inline-size` to the `.card-wrapper`. Then write `@container (min-width: 400px) { .card { flex-direction: row; } }`.",
+      text: "Make the card show its picture above the text when its container is narrow, and beside it when the container is at least 400px wide. Give the picture a width in the row, or it shrinks to nothing. Use a container query, not a media query.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -931,18 +930,11 @@ p { font-size: 0.85rem; color: #94a3b8; line-height: 1.5; }
 /* Add @container (min-width: 400px) to switch to row layout */`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasContainerType = /container-type\s*:\s*inline-size/.test(css);
-        const hasContainerQuery = /@container/.test(css);
-        return hasContainerType && hasContainerQuery;
-      }
     },
     {
       type: 'challenge',
       id: 'ch-responsive-widget',
       text: "A stat widget shows a large number stacked above a label by default. When its container is wider than 300px, the number and label should appear side by side. Implement this with container queries so the widget works in any context.",
-      hint: "The widget's parent needs `container-type: inline-size`. Then `@container (min-width: 300px)` can switch the widget's `flex-direction` from column to row.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1013,12 +1005,6 @@ body {
 /* Add @container (min-width: 300px) for side-by-side layout */`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasContainerType = /container-type\s*:\s*inline-size/.test(css);
-        const hasContainerQuery = /@container\s*\(.*min-width/.test(css);
-        return hasContainerType && hasContainerQuery;
-      }
     }
   ]
 };

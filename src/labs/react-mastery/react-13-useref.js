@@ -286,7 +286,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-focus-ref',
       text: "Build a component with a text input and a 'Clear & Focus' button. When clicked, the button should: clear the input value (via controlled state), then focus the input (via useRef). The input should be focused and empty after clicking.",
-      hint: "Use useState for the value and useRef for the DOM ref. In the button's onClick: setValue('') then inputRef.current.focus().",
       startCode: `const { useState, useRef } = React
 
 function App() {
@@ -319,16 +318,11 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useRef/.test(code) && /\.focus\(\)/.test(code) && /setValue/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-render-counter',
       text: "Build a component that shows a state counter and also displays how many times the component has rendered. Use a ref (not state) to count renders — so the render count itself doesn't cause extra renders. Increment the ref at the top of the function body.",
-      hint: "const renderCount = useRef(0); renderCount.current++ at the top of the component (not in useEffect). Display renderCount.current in the JSX. State increments trigger re-renders; the ref silently records them.",
       startCode: `const { useState, useRef } = React
 
 function App() {
@@ -357,10 +351,6 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useRef/.test(code) && /\.current\+\+|\.current\s*=.*\+\s*1/.test(code)
-      }
     }
   ]
 }

@@ -477,7 +477,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-toggle',
       text: "Build a toggle component. Store a boolean in state. Show a button that flips between two states when clicked: when true show 'ON' with a green background, when false show 'OFF' with a dark background. Also show descriptive text that changes based on the current state.",
-      hint: "Use `useState(false)`. The click handler is `() => setOn(prev => !prev)`. Apply a ternary for the button's background color: `on ? '#10b981' : '#334155'`.",
       startCode: `const { useState } = React
 
 function App() {
@@ -501,20 +500,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useState/.test(code) &&
-          /setOn|setToggle|setActive|setEnabled|setIsOn/.test(code) &&
-          /true|false/.test(code) &&
-          /onClick/.test(code) &&
-          (/ON|on/.test(code) || /OFF|off/.test(code))
-      }
     },
     {
       type: 'challenge',
       id: 'ch-minmax-counter',
-      text: "Build a counter that tracks three values: the current `count`, the `min` value seen so far, and the `max` value seen so far. Use separate `useState` calls for each. Provide + and − buttons. After every change, update min/max if the new count breaks a record. Show all three values.",
-      hint: "Use functional updates: `setCount(prev => prev + 1)`. For min/max, call the setter after updating count: `setMin(prev => Math.min(prev, newCount))`. Or compute the new value first into a variable, then call all three setters.",
+      text: "Build a counter that tracks three values: the current `count`, the `min` value seen so far, and the `max` value seen so far. Use separate `useState` calls for each. Provide + and − buttons. After every change, update min/max if the new count breaks a record. Show the records below as `Min: …` and `Max: …`.",
       startCode: `const { useState } = React
 
 function App() {
@@ -557,14 +547,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useState/.test(code) &&
-          (code.match(/useState/g) || []).length >= 3 &&
-          /min/i.test(code) &&
-          /max/i.test(code) &&
-          /Math\.min|Math\.max/.test(code)
-      }
     }
   ]
 }

@@ -432,8 +432,7 @@ nav a:hover {
     {
       type: 'challenge',
       id: 'ch-nav',
-      text: "Make the three `.btn` divs sit side by side in a horizontal row using `display: inline-block`. Each button should keep its background color and padding.",
-      hint: "Add `display: inline-block;` to the `.btn` rule in the CSS panel.",
+      text: "Make the three `.btn` divs sit side by side in one row. Each keeps its blue background and its padding.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="btn">Home</div>
@@ -447,7 +446,7 @@ nav a:hover {
 }
 
 .btn {
-  /* Make these sit side by side — add display: inline-block */
+  /* Make these sit side by side */
   background: #3b82f6;
   color: white;
   padding: 12px 24px;
@@ -458,13 +457,11 @@ nav a:hover {
 }`,
         js: ''
       },
-      validate: (ctx) => /display\s*:\s*inline-block/.test(ctx.files?.css || '') || /display\s*:\s*flex/.test(ctx.files?.css || '')
     },
     {
       type: 'challenge',
       id: 'ch-layout',
       text: "The sidebar and content divs are stacking vertically. Make them sit side by side: `.sidebar` should be 200px wide, `.content` should fill the rest of the space.",
-      hint: "Add `display: inline-block` to both `.sidebar` and `.content`. Set `width: 200px` on `.sidebar` and `width: calc(100% - 216px)` on `.content` (accounting for margin). Or use flexbox on `.wrapper`.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="wrapper">
@@ -505,10 +502,6 @@ body {
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return (/display\s*:\s*inline-block/.test(css) || /display\s*:\s*flex/.test(css));
-      }
     }
   ]
 };

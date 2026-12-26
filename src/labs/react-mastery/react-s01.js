@@ -143,7 +143,6 @@ root.render(React.createElement(Counter));
       type: 'challenge',
       id: 'ch-raw-react',
       text: 'Challenge: Modify the Counter component below. Add a second button that DECREMENTS the count. You will need to add it as another child element inside the parent `div`.',
-      expectedOutput: null,
       startCode: `function Counter() {
   const [count, setCount] = React.useState(0);
 
@@ -170,7 +169,6 @@ root.render(React.createElement(Counter));
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(React.createElement(Counter));
 `,
-      hint: 'Add a comma after the first button element, then write another React.createElement("button", { onClick: () => setCount(count - 1) }, "Decrement").',
     }
   ]
 }

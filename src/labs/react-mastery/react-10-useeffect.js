@@ -415,7 +415,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-document-title',
       text: "Build a component with a count (starts at 0) and an 'Add' button. Use useEffect with [count] in the deps array so that document.title updates to show 'Score: N' every time the count changes. Display the current count on screen.",
-      hint: "useEffect(() => { document.title = 'Score: ' + count }, [count]) — put this inside your component, after the useState call.",
       startCode: `const { useState, useEffect } = React
 
 function App() {
@@ -437,20 +436,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useEffect/.test(code) &&
-          /document\.title/.test(code) &&
-          /count/.test(code) &&
-          /useState/.test(code) &&
-          /setCount|setScore/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-stopwatch',
       text: "Build a stopwatch. Show elapsed seconds (starting at 0). Provide Start and Stop buttons. When running, useEffect should manage a setInterval that increments the elapsed time every second. When stopped, the interval should be cleared.",
-      hint: "Use a boolean 'running' state to control whether the interval is active. useEffect with [running] as the dep: if running, start interval and return () => clearInterval(id). If not running, do nothing.",
       startCode: `const { useState, useEffect } = React
 
 function App() {
@@ -473,14 +463,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useEffect/.test(code) &&
-          /setInterval/.test(code) &&
-          /clearInterval/.test(code) &&
-          /running/.test(code) &&
-          /seconds|elapsed/.test(code)
-      }
     }
   ]
 }

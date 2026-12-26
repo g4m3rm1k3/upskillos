@@ -923,7 +923,6 @@ h2 { font-size: 1.3rem; margin-bottom: 20px; }
       type: 'challenge',
       id: 'ch-replace-position',
       text: "The animation uses `margin-left` to slide the element — this triggers Layout on every frame. Replace it with `transform: translateX()` to achieve the same visual result with compositor-only performance.",
-      hint: "Delete the `margin-left` keyframe animation and define a new `@keyframes` using `transform: translateX(0)` to `transform: translateX(200px)`. Update the animation property on `.box` to use the new keyframes name.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -967,18 +966,11 @@ body {
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasTranslateX = /translateX/.test(css);
-        const noMarginLeftKeyframe = !/@keyframes[^}]*\{[^@]*margin-left/.test(css.replace(/\n/g, ' '));
-        return hasTranslateX && noMarginLeftKeyframe;
-      }
     },
     {
       type: 'challenge',
       id: 'ch-accessible-animation',
       text: "Wrap the bounce animation so it only plays when the user has NOT requested reduced motion. Use the correct `@media` query: `@media (prefers-reduced-motion: no-preference)`. The animation should be completely absent for motion-sensitive users.",
-      hint: "Move the `@keyframes bounce` and the `animation` property on `.ball` inside `@media (prefers-reduced-motion: no-preference) { }`. Without the query, the ball is static — that's correct for motion-sensitive users.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1029,12 +1021,6 @@ p {
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasMediaQuery = /@media\s*\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)/.test(css);
-        const hasAnimationInsideQuery = /@media[^{]*prefers-reduced-motion[^{]*no-preference[^}]*\{[^@]*animation/.test(css.replace(/\n/g, ' '));
-        return hasMediaQuery && hasAnimationInsideQuery;
-      }
     }
   ]
 };

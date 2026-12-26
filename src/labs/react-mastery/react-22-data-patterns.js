@@ -303,7 +303,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-four-states',
       text: "Build a user fetcher component that implements all four states: idle (button to start), loading (spinner text), error (red message), success (show user name and email). Fetch from https://jsonplaceholder.typicode.com/users/1. Add a retry button on the error state.",
-      hint: "Use a status state: 'idle' | 'loading' | 'error' | 'success'. In the fetch catch block, setStatus('error'). Show a 'Retry' button that calls fetchUser again when status === 'error'.",
       startCode: `const { useState } = React
 
 function App() {
@@ -338,19 +337,11 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /loading/.test(code) &&
-          /error/.test(code) &&
-          /success/.test(code) &&
-          /fetch\(/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-optimistic-todo',
       text: "Build a todo list with optimistic add. When the user submits a new todo, immediately add it to the list (with a 'pending' visual state). Then simulate a 1-second async save (80% success, 20% failure). On failure, remove the todo from the list and show an error message.",
-      hint: "On submit: add { id: Date.now(), text, pending: true } to todos immediately. After await: if success, update todo.pending to false. If error, filter the todo out and show error.",
       startCode: `const { useState } = React
 
 function App() {
@@ -397,12 +388,6 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /pending/.test(code) &&
-          /catch/.test(code) &&
-          /filter/.test(code)
-      }
     }
   ]
 }

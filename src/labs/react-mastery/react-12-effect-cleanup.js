@@ -370,7 +370,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-debounce-fetch',
       text: "Build a search input that debounces fetching: wait 500ms after the user stops typing, then fetch matching users from https://jsonplaceholder.typicode.com/users. Use setTimeout in useEffect and return a clearTimeout cleanup so rapid typing cancels previous timers.",
-      hint: "useEffect(() => { const id = setTimeout(() => { if (query) fetch(...) }, 500); return () => clearTimeout(id) }, [query])",
       startCode: `const { useState, useEffect } = React
 
 function App() {
@@ -400,20 +399,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useEffect/.test(code) &&
-          /setTimeout/.test(code) &&
-          /clearTimeout/.test(code) &&
-          /fetch/.test(code) &&
-          /query/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-countdown',
       text: "Build a countdown timer: starts at 10 and counts down to 0. Use setInterval inside useEffect. When it reaches 0, stop the interval. Add a Reset button that brings the count back to 10 and restarts the countdown. Make sure the interval is properly cleaned up.",
-      hint: "Use a 'counting' state or watch for count === 0 inside the effect to clear the interval. useEffect dep on [count] or use a ref for the interval ID.",
       startCode: `const { useState, useEffect } = React
 
 function App() {
@@ -436,14 +426,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useEffect/.test(code) &&
-          /setInterval/.test(code) &&
-          /clearInterval/.test(code) &&
-          /count/.test(code) &&
-          /reset|setCount\(10\)|setCount\s*\(\s*10\s*\)/.test(code)
-      }
     }
   ]
 }

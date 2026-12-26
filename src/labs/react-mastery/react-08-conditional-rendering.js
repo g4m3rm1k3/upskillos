@@ -444,7 +444,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-notification',
       text: "Build a Notification component. It receives `message` (string) and `type` ('success' | 'error') props. If `message` is empty or falsy, the component should render nothing (return null). Otherwise render a styled box: green for success, red for error. Then create a parent App that has buttons to show each type and a button to dismiss (clear the message).",
-      hint: "In Notification: if (!message) return null. Use a ternary or object lookup for colors based on type. In App, store message and type in state. Each button calls setMessage/setType, the dismiss button sets message to ''.",
       startCode: `const { useState } = React
 
 function Notification({ message, type }) {
@@ -470,19 +469,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /return null/.test(code) &&
-          /useState/.test(code) &&
-          /success/.test(code) &&
-          /error/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-multi-state-display',
       text: "Build a multi-state data display. Store a `status` variable in state with possible values: 'loading', 'error', 'success', 'empty'. Add a button that cycles through those states on each click. Render different UI for each state: a loading indicator for 'loading', an error message for 'error', a list of items for 'success', and an empty state message for 'empty'.",
-      hint: "Store the statuses in an array: const STATES = ['loading', 'error', 'success', 'empty']. On button click: setStatus(s => STATES[(STATES.indexOf(s) + 1) % STATES.length]). Use if/else or switch to render different JSX for each status.",
       startCode: `const { useState } = React
 
 const STATUSES = ['loading', 'error', 'success', 'empty']
@@ -520,14 +511,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /loading/.test(code) &&
-          /error/.test(code) &&
-          /success/.test(code) &&
-          /empty/.test(code) &&
-          /useState/.test(code)
-      }
     }
   ]
 }

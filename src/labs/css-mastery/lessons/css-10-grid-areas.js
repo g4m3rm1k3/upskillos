@@ -560,7 +560,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
       type: 'challenge',
       id: 'ch-dashboard',
       text: "Given HTML with header, sidebar, main, and footer elements, implement a CSS Grid layout using `grid-template-areas`. Header and footer span full width. Sidebar is 200px. Main fills remaining space.",
-      hint: "On `.page`: `display: grid; grid-template-columns: 200px 1fr; grid-template-rows: 60px 1fr 48px; grid-template-areas: 'header header' 'sidebar main' 'footer footer';`. On each child: `grid-area: [name];`",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="page">
@@ -584,16 +583,11 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 .footer  { background: #1e293b; border-top: 1px solid #334155; padding: 0 24px; display: flex; align-items: center; color: #475569; font-size: 0.8rem; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /grid-template-areas/.test(css) && /grid-area/.test(css);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-responsive-areas',
-      text: "Extend the dashboard to stack all areas in a single column on screens narrower than 768px. Add a `@media` query that changes the `grid-template-areas` to a single-column vertical stack.",
-      hint: "Add `@media (max-width: 768px) { .page { grid-template-columns: 1fr; grid-template-areas: 'header' 'sidebar' 'main' 'footer'; } }`",
+      text: "On screens narrower than 768px, stack all four areas in one column: header, sidebar, main, footer. Add a `@media` query that changes `.page`. The main area gets the spare height there too, so look at the rows as well as the areas.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="page">
@@ -630,10 +624,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 /* Add a @media (max-width: 768px) query here that stacks everything in one column */`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /@media/.test(css) && (css.match(/grid-template-areas/g) || []).length >= 2;
-      }
     }
   ]
 };

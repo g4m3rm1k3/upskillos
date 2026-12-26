@@ -320,7 +320,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-usememo-filter',
       text: "Build a searchable product list. The list has 100 items generated once. Filtering should use `useMemo` so it only recomputes when the search query changes — not when an unrelated `sortOrder` state changes. Add a sort toggle button that changes order without re-filtering.",
-      hint: "const filtered = useMemo(() => products.filter(p => p.name.includes(query)), [products, query]); Then sort the filtered array separately, also with useMemo([filtered, sortOrder]).",
       startCode: `const { useState, useMemo } = React
 
 function App() {
@@ -364,17 +363,11 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        const memoCount = (code.match(/useMemo/g) || []).length
-        return memoCount >= 2 && /filter/.test(code) && /sort/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-usecallback',
-      text: "Build a parent that has a `message` state and an unrelated `tick` counter that increments every second via useEffect. It passes an `onSend(msg)` callback to a memoized `MessageInput` child. Use `useCallback` so `MessageInput` doesn't re-render on every tick.",
-      hint: "const onSend = useCallback((msg) => setSentMessages(prev => [...prev, msg]), []). Wrap MessageInput in memo. The tick state changes every second — without useCallback the child re-renders on every tick.",
+      text: "Build a parent that has a `message` state and an unrelated `tick` counter that increments every second via useEffect. It passes an `onSend(msg)` callback to a memoized `MessageInput` child. Use `useCallback` so `MessageInput` doesn't re-render on every tick, and show in `MessageInput` how often it has been drawn, as `renders: 1`, so that you can see it work.",
       startCode: `const { useState, useEffect, useCallback, memo } = React
 
 const MessageInput = memo(function MessageInput({ onSend }) {
@@ -415,10 +408,6 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /useCallback/.test(code) && /memo\(/.test(code)
-      }
     }
   ]
 }

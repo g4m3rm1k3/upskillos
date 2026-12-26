@@ -371,7 +371,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-tabs',
       text: "Build a compound `Tabs` component with `Tabs`, `Tabs.List`, `Tabs.Tab`, and `Tabs.Panel` sub-components. Use internal context to share the active tab state. In App, render 3 tabs (Code, Preview, Docs) with corresponding panels. Clicking a tab shows its panel.",
-      hint: "const TabsCtx = createContext(null). Tabs holds useState, wraps children in Provider. Tabs.Tab reads context and calls setActive on click. Tabs.Panel returns null if its id !== active.",
       startCode: `const { useState, createContext, useContext } = React
 
 const TabsCtx = createContext(null)
@@ -422,20 +421,11 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /createContext/.test(code) &&
-          /useContext/.test(code) &&
-          /Tabs\.Tab/.test(code) &&
-          /Tabs\.Panel/.test(code) &&
-          /Provider/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-accordion',
       text: "Build a compound `Accordion` where only one item can be open at a time. Create `Accordion` (holds state) and `AccordionItem` (reads context, toggles open/closed). Render 3 items. Clicking an open item should close it; clicking a closed one should open it and close the previously open one.",
-      hint: "AccordionCtx provides { openId, setOpenId }. In AccordionItem: const isOpen = openId === id; onClick: setOpenId(isOpen ? null : id).",
       startCode: `const { useState, createContext, useContext } = React
 
 const AccordionCtx = createContext(null)
@@ -486,13 +476,6 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /createContext/.test(code) &&
-          /useContext/.test(code) &&
-          /openId/.test(code) &&
-          /setOpenId/.test(code)
-      }
     }
   ]
 }

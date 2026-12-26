@@ -378,7 +378,6 @@ time { color: #64748b; font-size: 0.85rem; }
       type: 'challenge',
       id: 'ch-dialog',
       text: "Style the native `<dialog>` so it looks polished: dark background `#1e293b`, rounded corners `12px`, white text, a `::backdrop` with a semi-transparent dark overlay. The close button should be blue. Test by clicking 'Open'.",
-      hint: "Target the dialog element directly: dialog { background: #1e293b; ... } and dialog::backdrop { background: rgba(0,0,0,0.7); }",
       defaultTab: 'css',
       startFiles: {
         html: `<dialog id="dlg">
@@ -397,16 +396,11 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 .open-btn { background: #334155; color: #f1f5f9; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /dialog\s*\{/.test(css) && /::backdrop/.test(css);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-details',
       text: "Style the `<details>` element as an accordion: summary should be bold and have a `+` icon that rotates to `×` when open. The content should have padding. Use `details[open]` to style the expanded state.",
-      hint: "Use summary::after { content: '+' } and details[open] summary::after { transform: rotate(45deg) } for the icon. Target details[open] for expanded styles.",
       defaultTab: 'css',
       startFiles: {
         html: `<details>
@@ -424,10 +418,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 /* Style details as an accordion with open/close icon */`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /details/.test(css) && /summary/.test(css) && /\[open\]/.test(css);
-      }
     }
   ]
 };

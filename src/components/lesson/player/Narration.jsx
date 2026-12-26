@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle, ChevronRight, ExternalLink, Eye, Lightbulb } from 'lucide-react'
+import { CheckCircle, ChevronRight, ExternalLink, Eye, Lightbulb, RotateCcw } from 'lucide-react'
 
 const primary = 'flex w-fit items-center gap-1.5 rounded bg-app-accent px-4 py-1.5 text-sm font-semibold text-app-on-accent'
 
@@ -34,21 +34,25 @@ function Answer({ segment, failed }) {
   )
 }
 
-function Challenge({ segment, failed }) {
+function Challenge({ segment, failed, passed, solved, onStartAgain }) {
   const [showHint, setShowHint] = useState(false)
   useEffect(() => setShowHint(false), [segment])
   return (
     <div className="border-l-4 border-app-warn pl-3">
-      <p><strong className="text-app-warn">Your turn. </strong><WithCode text={segment.text.replace(/^Challenge\.\s*/i, '')} /></p>
-      {segment.hint && (
-        <>
-          <button type="button" aria-expanded={showHint} onClick={() => setShowHint(show => !show)} className="mt-2 flex items-center gap-1 text-xs font-semibold text-app-warn">
+      <p>{solved ? <strong className="text-app-ok">✓ Solved. </strong> : <strong className="text-app-warn">Your turn. </strong>}<WithCode text={segment.text.replace(/^Challenge\.\s*/i, '')} /></p>
+      <div className="mt-2 flex flex-wrap gap-4">
+        {segment.hint && (
+          <button type="button" aria-expanded={showHint} onClick={() => setShowHint(show => !show)} className="flex items-center gap-1 text-xs font-semibold text-app-warn">
             <Lightbulb size={12} /> {showHint ? 'Hide hint' : 'Show hint'}
           </button>
-          {showHint && <p className="mt-1 rounded bg-app-sunk p-2 text-sm"><WithCode text={segment.hint} /></p>}
-        </>
-      )}
+        )}
+        <button type="button" onClick={onStartAgain} title="Put this challenge's starting code back" className="flex items-center gap-1 text-xs font-semibold text-app-muted hover:text-app-text">
+          <RotateCcw size={12} /> Start again
+        </button>
+      </div>
+      {segment.hint && showHint && <p className="mt-1 rounded bg-app-sunk p-2 text-sm"><WithCode text={segment.hint} /></p>}
       <Answer segment={segment} failed={failed} />
+      {passed && segment.why && <p className="mt-2 rounded bg-app-sunk p-2 text-sm"><strong>Why it works: </strong><WithCode text={segment.why} /></p>}
     </div>
   )
 }
@@ -74,7 +78,7 @@ export default function Narration({ player, title, onNext, nextTitle, onOpenCode
     <div aria-live="polite" className="max-h-[32%] min-h-16 shrink-0 overflow-y-auto border-b border-app-line px-5 py-3 text-[15px] leading-relaxed text-app-text">
       {phase === 'idle' && <Intro player={player} title={title} />}
       {phase === 'narration' && <p><WithCode text={segment.text ?? ''} /></p>}
-      {phase === 'challenge' && <Challenge segment={segment} failed={player.check?.passed === false} />}
+      {phase === 'challenge' && <Challenge segment={segment} failed={player.check?.passed === false} passed={player.check?.passed === true} solved={player.solved} onStartAgain={player.startAgain} />}
       {phase === 'codelens' && (
         <div className="flex flex-col gap-3">
           <p><WithCode text={segment.text ?? ''} /></p>

@@ -483,8 +483,7 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
     {
       type: 'challenge',
       id: 'ch-overflow-card',
-      text: "The card below overflows when content is long. Make it scroll vertically when content overflows, but show NO scrollbar when content fits. Use the right overflow value.",
-      hint: "Add `overflow-y: auto;` to `.card`. This shows a scrollbar only when the content is actually taller than the card.",
+      text: "The text of the second card spills out of its box. Make a card scroll up and down when its content is too tall, and show no scrollbar when it fits. Both cards share one rule.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="page">
@@ -510,23 +509,18 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
   padding: 20px;
   width: 240px;
   height: 150px;
-  /* Add overflow-y: auto here */
+  /* Let a card scroll when its content is too tall, and only then */
 }
 
 h3 { margin: 0 0 8px; color: #3b82f6; font-size: 0.95rem; }
 p  { margin: 0 0 8px; color: #94a3b8; font-size: 0.85rem; line-height: 1.5; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /overflow-y\s*:\s*auto/.test(css) || /overflow\s*:\s*auto/.test(css);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-readable',
       text: "Make the article container readable: set a `max-width` of `65ch`, center it horizontally on the page, and add `padding` on both sides so text doesn't touch the edges on narrow screens.",
-      hint: "Use `max-width: 65ch; margin: 0 auto; padding: 0 16px;` on `.article`.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="article">
@@ -547,10 +541,6 @@ h1 { color: #3b82f6; font-size: 1.4rem; margin-top: 0; }
 p  { color: #94a3b8; line-height: 1.7; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /max-width/.test(css) && /margin.*auto|margin-left.*auto/.test(css);
-      }
     }
   ]
 };

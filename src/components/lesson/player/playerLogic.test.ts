@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   addImplicitReturn, charactersToType, checkChallenge, filesOf, loadPlace, newLines,
-  partlyTyped, previewPage, runJavaScript, savePlace, sectionStart, tabFor, type Segment,
+  partlyTyped, runJavaScript, savePlace, sectionStart, tabFor, type Segment,
 } from './playerLogic.ts'
 
 describe('the code of a step', () => {
@@ -92,11 +92,6 @@ describe('checking a challenge', () => {
     const throws: Segment = { type: 'challenge', validate: () => { throw new Error('no output') } }
     expect(checkChallenge(throws, { main: '' }, runJavaScript(''))).toEqual({ passed: false, detail: null })
   })
-})
-
-it('builds a page for the preview, and none for a console lesson', () => {
-  expect(previewPage({ html: '<p>Hi</p>', css: 'p{color:red}', js: 'go()' }, 'web')).toMatch(/p\{color:red\}[^]*<p>Hi<\/p>[^]*go\(\)/)
-  expect(previewPage({ main: 'x' })).toBeNull()
 })
 
 it('starts a section after the checkpoint before it, skipping checkpoints in a row', () => {

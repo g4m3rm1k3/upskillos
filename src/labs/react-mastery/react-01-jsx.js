@@ -235,8 +235,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 
       {/* img must be self-closed */}
       <img
-        src="https://via.placeholder.com/340x120/0f172a/38bdf8?text=Self-Closing+img"
-        alt="placeholder"
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='120'%3E%3Crect width='340' height='120' fill='%230f172a'/%3E%3Ctext x='170' y='66' fill='%2338bdf8' text-anchor='middle' font-family='sans-serif'%3ESelf-closing img%3C/text%3E%3C/svg%3E"
+        alt="A picture that says: self-closing img"
         style={{ width: '100%', borderRadius: '6px', marginBottom: '16px' }}
       />
 
@@ -434,7 +434,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-jsx-basics',
       text: "Build a `Badge` component that receives `label` and `color` props (as inline style values). Render a span with `backgroundColor: color`, white text, and the `label` text inside it. Then render two Badge instances inside `App` with different labels and colors.",
-      hint: "function Badge({ label, color }) { return <span style={{ backgroundColor: color, color: 'white', padding: '4px 12px', borderRadius: '999px' }}>{label}</span> }",
       startCode: `// Build a Badge component that takes label and color props
 // Then render two different badges inside App
 
@@ -456,19 +455,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /function Badge/.test(code) &&
-          /backgroundColor/.test(code) &&
-          /label/.test(code) &&
-          /<Badge/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-expressions',
       text: "Create an `App` component that stores `const items = ['React', 'JSX', 'Components']`. Render them as a list using `items.map()` inside JSX — each item in its own `<li>` with a `key` prop. Wrap the `<li>` elements in a `<ul>`.",
-      hint: "Use {items.map(item => <li key={item}>{item}</li>)} inside a <ul>. The key prop must be on the outermost element returned from map.",
       startCode: `function App() {
   const items = ['React', 'JSX', 'Components']
 
@@ -486,13 +477,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /\.map\(/.test(code) &&
-          /<li/.test(code) &&
-          /key=/.test(code) &&
-          /<ul/.test(code)
-      }
     }
   ]
 }

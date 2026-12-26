@@ -489,7 +489,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
       type: 'challenge',
       id: 'ch-card-grid',
       text: "Display 8 cards in a 4-column grid with 24px gap between them. Each row should be a minimum of 180px tall. Use `repeat()` and `minmax()`.",
-      hint: "`grid-template-columns: repeat(4, 1fr);`, `gap: 24px;`, `grid-auto-rows: minmax(180px, auto);`",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="card-grid">
@@ -522,19 +521,11 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /display\s*:\s*grid/.test(css) &&
-          /grid-template-columns/.test(css) &&
-          /repeat/.test(css) &&
-          /gap/.test(css);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-auto-grid',
       text: "Create an auto-responsive photo grid where each photo is at least 200px wide and as many photos fit in a row as possible. No media queries allowed — use `auto-fill` and `minmax()`.",
-      hint: "`grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));`",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="photo-grid">
@@ -567,10 +558,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return (/auto-fill/.test(css) || /auto-fit/.test(css)) && /minmax/.test(css);
-      }
     }
   ]
 };

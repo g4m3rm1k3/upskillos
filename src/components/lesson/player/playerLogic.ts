@@ -15,16 +15,25 @@ export interface Segment {
   text?: string
   code?: string | null
   startCode?: string
-  /** A right answer, kept so a test can prove the check accepts it (challengeChecks.test.ts). Not shown. */
+  /** A right answer, shown after a run that didn't pass. Tests prove that the check accepts it. */
   solution?: string
-  /** One or two sentences on why the solution works, shown with it. Falls back to the hint. */
+  /** The same answer as files, for a challenge whose output is a page. */
+  solvedFiles?: Files
+  hint?: string
+  /** One or two sentences on why the solution works, shown with it and after a run that passes. */
   why?: string
   files?: Files
   startFiles?: Files
   defaultTab?: string
   tests?: { call: string; expected: unknown }[]
   validate?: (ctx: Record<string, unknown>) => unknown
+  /** What a page must do, each tried on a fresh copy of it: ['label', async t => {…}, options]. See pageTools.js. */
+  checks?: [label: string, test: (t: Record<string, unknown>) => unknown, options?: PageOptions][]
+  checkOptions?: PageOptions
 }
+
+/** How a checked page differs from a normal one: its timers run `speed` times faster, a fetch takes `delay` ms or fails. */
+export interface PageOptions { speed?: number; offline?: boolean; delay?: number }
 
 export interface RunResult { logs: string[]; result?: unknown; error: string | null }
 
@@ -110,35 +119,6 @@ export function runJavaScript(code: string): RunResult {
   }
 }
 
-/** The page the preview shows, or null for a lesson whose output is the console. */
-export function previewPage(files: Files, language?: Language): string | null {
-  if (language === 'html') return files.main
-  if (language === 'web') return `<!DOCTYPE html>
-<html>
-<head><style>${files.css}</style></head>
-<body>
-${files.html}
-<script type="module">
-${files.js}
-</script>
-</body>
-</html>`
-  if (language === 'react') return `<!DOCTYPE html>
-<html>
-<head><style>body{margin:0;font-family:sans-serif;}</style></head>
-<body>
-<div id="root"></div>
-<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-<script type="text/babel" data-type="module">
-${files.main}
-</script>
-</body>
-</html>`
-  return null
-}
-
 /** Checks a challenge. `detail` lists each test call when the lesson gives some. */
 export function checkChallenge(segment: Segment, files: Files, run: RunResult): { passed: boolean; detail: string | null } {
   const code = files.main
@@ -174,6 +154,15 @@ export function sectionStart(segments: Segment[], checkpointId: string): number 
   return start
 }
 
+/** The name a challenge is saved under, or null for a step the player can't check. */
+export function challengeKey(lesson: { id: string; segments: Segment[] }, segment?: Segment): string | null {
+  if (segment?.type !== 'challenge' || !(segment.validate || segment.checks)) return null
+  return `${lesson.id}:${segment.id ?? `step-${lesson.segments.indexOf(segment)}`}`
+}
+
+export const challengeKeys = (lesson: { id: string; segments: Segment[] }): string[] =>
+  lesson.segments.map(segment => challengeKey(lesson, segment)).filter(key => key !== null)
+
 const KEY = 'lesson_cp_'
 
 export interface SavedPlace { cpId: string; segIdx: number; files: Files }
@@ -195,6 +184,23 @@ export function loadPlace(lessonId: string, language?: Language): SavedPlace | n
     return { cpId: saved.cpId, segIdx: saved.segIdx, files }
   } catch {
     return null
+  }
+}
+
+// What the learner has typed for each challenge, by challengeKey. Kept on this device, like other labs' drafts.
+const draftsOf = (seriesId: string) => `lab-drafts:${seriesId}`
+
+export function loadDrafts(seriesId: string): Record<string, Files> {
+  try { return JSON.parse(localStorage.getItem(draftsOf(seriesId)) ?? '{}') ?? {} } catch { return {} }
+}
+
+/** Saves one challenge's code, or forgets it when `files` is null. */
+export function saveDraft(seriesId: string, key: string, files: Files | null) {
+  const { [key]: _old, ...others } = loadDrafts(seriesId)
+  try {
+    localStorage.setItem(draftsOf(seriesId), JSON.stringify(files ? { ...others, [key]: files } : others))
+  } catch {
+    // Storage is full or blocked: the code stays in the editor only.
   }
 }
 

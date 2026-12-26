@@ -815,7 +815,6 @@ button {
       type: 'challenge',
       id: 'ch-spinner',
       text: "Create a loading spinner: a circle with a partial border that spins continuously. Use `@keyframes` to define the rotation from 0deg to 360deg, and apply it with `animation` and `infinite` iteration count.",
-      hint: "Create a div with `border-radius: 50%`. Set most of the border to a dark color, one side to a bright color. Define `@keyframes spin { to { transform: rotate(360deg); } }` and apply `animation: spin 0.8s linear infinite`.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -857,19 +856,11 @@ p {
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasKeyframes = /@keyframes/.test(css);
-        const hasAnimation = /animation\s*:/.test(css) || /animation-name\s*:/.test(css);
-        const hasInfinite = /infinite/.test(css);
-        return hasKeyframes && hasAnimation && hasInfinite;
-      }
     },
     {
       type: 'challenge',
       id: 'ch-entrance',
-      text: "Make the card enter the page by fading in while sliding up 30px from below its final position. The animation should run once and the card must stay in its final position (use fill-mode: forwards).",
-      hint: "Define `@keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }`. Apply with `animation: fadeUp 0.5s ease-out forwards`. Set `opacity: 0` on the card so it starts hidden.",
+      text: "Make the card fade in while it slides up from 30px below its place. The animation runs once, and the card keeps its last frame.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -899,22 +890,13 @@ body {
   border-radius: 14px;
   padding: 32px;
   max-width: 400px;
-  /* Start hidden: opacity: 0 */
-  /* Add animation here with fill-mode: forwards */
+  /* Add the animation here: once, and keeping its last frame */
 }
 
 h2 { font-size: 1.5rem; margin-bottom: 12px; }
 p { font-size: 0.95rem; color: #94a3b8; line-height: 1.6; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasKeyframes = /@keyframes/.test(css);
-        const hasOpacityInKeyframes = /@keyframes[^}]*\{[^@]*opacity/.test(css.replace(/\n/g, ' '));
-        const hasTransformInKeyframes = /@keyframes[^}]*\{[^@]*transform/.test(css.replace(/\n/g, ' '));
-        const hasForwards = /forwards/.test(css);
-        return hasKeyframes && hasForwards && (hasOpacityInKeyframes || /opacity\s*:\s*0/.test(css)) && (hasTransformInKeyframes || /translateY/.test(css));
-      }
     }
   ]
 };

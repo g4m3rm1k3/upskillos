@@ -344,7 +344,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-use-toggle',
       text: "Build a `useToggle` hook that returns `[value, toggle]` where `toggle` flips the boolean. Then use it in a component to power 3 independent switches — one for 'Notifications', one for 'Dark Mode', one for 'Auto-save'. Each switch shows its current on/off state.",
-      hint: "function useToggle(initial = false) { const [on, setOn] = useState(initial); return [on, () => setOn(v => !v)]; }",
       startCode: `const { useState } = React
 
 function useToggle(initial = false) {
@@ -379,18 +378,11 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /function useToggle/.test(code) &&
-          /useToggle/.test(code.replace(/function useToggle[^}]+}/, '')) &&
-          /useState/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-use-fetch',
       text: "Build a `useFetch(url)` hook that returns `{ data, loading, error }`. It should fetch on mount, set loading to true while fetching, set data on success, set error on failure. Use it in a component to fetch https://jsonplaceholder.typicode.com/todos/1 and display the todo's title.",
-      hint: "Inside useFetch: useState for data/loading/error, useEffect that calls fetch, sets loading=true, then sets data or error. Return { data, loading, error }.",
       startCode: `const { useState, useEffect } = React
 
 function useFetch(url) {
@@ -412,13 +404,6 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /function useFetch/.test(code) &&
-          /useEffect/.test(code) &&
-          /loading/.test(code) &&
-          /useFetch\(/.test(code.replace(/function useFetch[^}]+}/, ''))
-      }
     }
   ]
 }

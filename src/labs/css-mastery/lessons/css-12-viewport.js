@@ -736,7 +736,6 @@ h2 {
       type: 'challenge',
       id: 'ch-hero',
       text: "Create a hero section that fills exactly the viewport height, and centers its content both horizontally and vertically. The `.hero` should use `100vh` or `100dvh` for height, and center content with flexbox or grid.",
-      hint: "Set `height: 100vh` on `.hero`. Then `display: flex; align-items: center; justify-content: center;` will center the content in both directions.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -769,19 +768,11 @@ h1 { font-size: 2.5rem; margin-bottom: 12px; }
 p { color: #94a3b8; font-size: 1.1rem; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasHeight = /100vh|100dvh/.test(css);
-        const hasFlex = /display\s*:\s*flex/.test(css) && /align-items\s*:\s*center/.test(css);
-        const hasGrid = /display\s*:\s*grid/.test(css) && /place-items\s*:\s*center/.test(css);
-        return hasHeight && (hasFlex || hasGrid);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-text-sizes',
       text: "Convert the stylesheet from `px` values to `rem` for all font-size properties. Use `1rem = 16px` as your base. The heading is 32px, the paragraph is 16px, the small text is 12px. Replace each px font-size with its rem equivalent.",
-      hint: "32px = 2rem, 16px = 1rem, 12px = 0.75rem. Replace each `font-size: XXpx` with `font-size: Xrem`.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -823,12 +814,6 @@ small {
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasRem = /font-size\s*:\s*[\d.]+rem/.test(css);
-        const noPxFontSize = !/font-size\s*:\s*\d+px/.test(css);
-        return hasRem && noPxFontSize;
-      }
     }
   ]
 };

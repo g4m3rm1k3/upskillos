@@ -1,11 +1,22 @@
+import classNames from './scripts/tailwind-extract.mjs';
+
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-    // Tutorial projects may have their own installed dependencies.
-    "!./src/**/node_modules/**",
-  ],
+  content: {
+    files: [
+      "./index.html",
+      "./src/**/*.{js,ts,jsx,tsx}",
+      // Tutorial projects may have their own installed dependencies.
+      "!./src/**/node_modules/**",
+      // Megabytes with no class names of the app's own.
+      "!./src/docs/**",
+      "!./src/**/*.test.*",
+      "!./src/data/codebaseGraph.js",
+      "!./src/posts/manifest.ts",
+      "!./src/labs/game-studio/runtime/dist/**",
+    ],
+    extract: { html: classNames, js: classNames, jsx: classNames, ts: classNames, tsx: classNames },
+  },
   // Python slicing in lesson prose is not a Tailwind arbitrary CSS property.
   blocklist: ["[-3:-1]"],
   darkMode: 'class',

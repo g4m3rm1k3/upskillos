@@ -301,7 +301,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       type: 'challenge',
       id: 'ch-theme-context',
       text: "Build a theme context: createContext for theme colors, wrap App in a ThemeProvider that holds dark/light state, and consume the theme in a nested Button and Card component. A toggle button should flip the theme for all consumers at once.",
-      hint: "Create ThemeContext = createContext(). In ThemeProvider, useState for isDark and build a theme object with bg/text/accent colors. Export useTheme = () => useContext(ThemeContext). Both Button and Card call useTheme() for their styles.",
       startCode: `const { createContext, useContext, useState } = React
 
 // 1. Create the context
@@ -344,20 +343,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /createContext/.test(code) &&
-          /useContext/.test(code) &&
-          /Provider/.test(code) &&
-          /useState/.test(code) &&
-          /toggle/.test(code)
-      }
     },
     {
       type: 'challenge',
       id: 'ch-user-context',
       text: "Build a UserContext that provides { name, role }. Render a component tree 3 levels deep (App → Section → Panel → UserBadge). UserBadge reads name and role from context directly — no props passed through the middle layers.",
-      hint: "const UserContext = createContext(). In App: <UserContext.Provider value={{ name: 'Alex', role: 'Editor' }}>. In UserBadge: const { name, role } = useContext(UserContext). Section and Panel just render their children without knowing about the user.",
       startCode: `const { createContext, useContext } = React
 
 // 1. Create UserContext
@@ -404,14 +394,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /createContext/.test(code) &&
-          /useContext\(UserContext\)/.test(code) &&
-          /Provider/.test(code) &&
-          /name/.test(code) &&
-          /role/.test(code)
-      }
     }
   ]
 }

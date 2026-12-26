@@ -621,7 +621,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
       type: 'challenge',
       id: 'ch-pricing',
       text: "Make the pricing cards equal height AND align all 'Buy Now' buttons at the bottom of each card. The outer container should stretch all cards to equal height. Each card should be a flex column. The button should use `margin-top: auto`.",
-      hint: "Outer `.pricing`: `display: flex; align-items: stretch;`. Each `.card`: `display: flex; flex-direction: column;`. The `button`: `margin-top: auto;`.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="pricing">
@@ -675,16 +674,11 @@ button {
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /flex-direction\s*:\s*column/.test(css) && /margin.*auto|margin-top.*auto/.test(css);
-      }
     },
     {
       type: 'challenge',
       id: 'ch-header',
       text: "Build a page header: logo on the far left, nav links in the center, a CTA button on the far right. All items must be vertically centered. Use `justify-content: space-between` and `align-items: center`.",
-      hint: "On `.header`: `display: flex; justify-content: space-between; align-items: center;`. Make `.nav` a flex container with gap for the links.",
       defaultTab: 'css',
       startFiles: {
         html: `<header class="header">
@@ -736,10 +730,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /justify-content\s*:\s*space-between/.test(css) && /align-items\s*:\s*center/.test(css);
-      }
     }
   ]
 };

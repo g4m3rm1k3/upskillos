@@ -488,8 +488,7 @@ body {
     {
       type: 'challenge',
       id: 'ch-fix-overflow',
-      text: "The inner box overflows its container because of padding. Fix it by adding `box-sizing: border-box` to `.inner` (or use the universal reset).",
-      hint: "Add `box-sizing: border-box;` to the `.inner` rule, or add `*, *::before, *::after { box-sizing: border-box; }` at the top.",
+      text: "The blue box is 100% wide and still sticks out of its container, because its padding and border are added on top. Make it fit exactly, without changing the width or the padding.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="container">
@@ -510,7 +509,7 @@ body {
 }
 
 .inner {
-  /* Add box-sizing: border-box here to fix the overflow */
+  /* Make the padding and border count as part of the width */
   width: 100%;
   padding: 24px;
   border: 3px solid #3b82f6;
@@ -520,13 +519,11 @@ body {
 }`,
         js: ''
       },
-      validate: (ctx) => /box-sizing\s*:\s*border-box/.test(ctx.files?.css || '')
     },
     {
       type: 'challenge',
       id: 'ch-card',
       text: "Build a centered card. It needs: `padding: 24px`, a 1px border, `border-radius: 8px`, a specific width of your choice, and must be centered horizontally on the page.",
-      hint: "Set a `width`, then use `margin: 0 auto` to center it. Add `padding`, `border`, and `border-radius`.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="card">
@@ -551,13 +548,6 @@ body {
 h2 { margin-top: 0; color: #3b82f6; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /padding/.test(css) &&
-          /border/.test(css) &&
-          /border-radius/.test(css) &&
-          /margin.*auto|margin-left.*auto/.test(css);
-      }
     }
   ]
 };

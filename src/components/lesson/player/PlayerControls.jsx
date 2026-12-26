@@ -5,7 +5,7 @@ const primary = 'flex items-center gap-1 rounded bg-app-accent px-3 py-1 text-xs
 
 export default function PlayerControls({ player }) {
   const { phase, step, total, check } = player
-  const solved = phase !== 'challenge' || check?.passed
+  const solved = phase !== 'challenge' || check?.passed || player.solved
   return (
     <div className="flex shrink-0 items-center gap-2 border-b border-app-line bg-app-sunk px-4 py-2">
       <button type="button" onClick={player.back ?? undefined} disabled={!player.back} className={plain}><ChevronLeft size={14} /> Back</button>

@@ -321,7 +321,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
       type: 'challenge',
       id: 'ch-tokens',
       text: "The card below has hardcoded colors scattered everywhere. Extract them into three custom properties on `:root`: `--surface` for the card background, `--accent` for the heading color and button background, and `--muted` for the paragraph text color.",
-      hint: "Define variables on :root { --surface: ...; --accent: ...; --muted: ...; } then use var() to replace the hardcoded values.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="card">
@@ -339,17 +338,11 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; padding: 40px; }
 .card-btn { background: #8b5cf6; color: white; border: none; padding: 10px 22px; border-radius: 6px; cursor: pointer; font-size: 0.95rem; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /:root\s*\{/.test(css) && /var\(--/.test(css) &&
-          (css.match(/--[a-z]/g) || []).length >= 3;
-      }
     },
     {
       type: 'challenge',
       id: 'ch-scope',
       text: "The page has a `.card` component. Without changing the `.card` rule itself, make the second card show a purple accent (`#7c3aed`) by scoping a custom property override on the `.variant` class.",
-      hint: "Add `.variant { --card-accent: #7c3aed; }` — the card reads from --card-accent, so the scoped variable overrides just for that card.",
       defaultTab: 'css',
       startFiles: {
         html: `<div class="card">
@@ -373,11 +366,6 @@ body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f1f5f9; 
 /* Add your .variant rule here */`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        return /\.variant\s*\{[^}]*--card-accent\s*:\s*#7c3aed/i.test(css) ||
-          /\.variant\s*\{[^}]*--card-accent\s*:\s*purple/.test(css);
-      }
     }
   ]
 };

@@ -92,12 +92,12 @@ it('resumes from the last checkpoint, with it marked as reached', () => {
   expect(screen.getByText('Read it again.')).toBeTruthy()
 })
 
-it('shows the three tabs and a preview in a web lesson', () => {
+it('shows the three tabs and a preview in a web lesson', async () => {
   const web = { ...lesson, id: 'web-1', language: 'web', checkpoints: [], segments: [{ type: 'narration', text: 'A page.', files: { html: '<b>Hi</b>', css: 'b{}', js: '' } }] }
   open({ lesson: web })
   press('Start lesson')
   expect(screen.getByLabelText('editor').value).toBe('b{}')
   press('HTML')
   expect(screen.getByLabelText('editor').value).toBe('<b>Hi</b>')
-  expect(screen.getByTitle('Preview').getAttribute('srcdoc')).toContain('<b>Hi</b>')
+  expect((await screen.findByTitle('Preview')).getAttribute('srcdoc')).toContain('<b>Hi</b>')
 })

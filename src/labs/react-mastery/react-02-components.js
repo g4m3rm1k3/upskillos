@@ -444,8 +444,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     {
       type: 'challenge',
       id: 'ch-card-component',
-      text: "Build a `Card` component that renders a `title` (h3) and `description` (p) as hardcoded text inside the component — no props yet. Then render three separate `<Card />` instances inside `App`, each showing different content.",
-      hint: "Define Card with its own hardcoded title and description. In App, just write <Card /> three times. Each Card can have different text baked in.",
+      text: "Build a `Card` component that renders a `title` (h3) and `description` (p) as hardcoded text inside the component — no props yet. Then use `<Card />` three times inside `App`. All three will say the same thing: giving each its own words needs props, which come in the next lesson.",
       startCode: `// Build a Card component with a title and description
 // Then render 3 separate Card instances in App
 
@@ -471,19 +470,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /function Card/.test(code) &&
-          /<h3/.test(code) &&
-          /<p/.test(code) &&
-          (code.match(/<Card/g) || []).length >= 3
-      }
     },
     {
       type: 'challenge',
       id: 'ch-layout-components',
       text: "Build three layout components: `Header`, `Main`, and `Footer`. Each returns a styled `<div>` with its own background color and some text identifying itself. Compose all three inside `App` so they appear stacked vertically.",
-      hint: "Give Header a darker top bar feel (#1e3a5f), Main a content area (#1e293b), and Footer a subtle bottom bar (#0f172a). In App, return a <div> containing <Header />, <Main />, <Footer />.",
       startCode: `// Build Header, Main, and Footer components
 // Compose them in App so they stack vertically
 
@@ -512,15 +503,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </div>
 )`,
-      validate: (ctx) => {
-        const code = ctx.code || ''
-        return /function Header/.test(code) &&
-          /function Main/.test(code) &&
-          /function Footer/.test(code) &&
-          /<Header/.test(code) &&
-          /<Main/.test(code) &&
-          /<Footer/.test(code)
-      }
     }
   ]
 }

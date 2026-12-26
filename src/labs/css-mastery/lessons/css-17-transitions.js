@@ -875,7 +875,6 @@ p { font-size: 0.9rem; color: #94a3b8; line-height: 1.6; }`,
       type: 'challenge',
       id: 'ch-button',
       text: "Build an interactive button that smoothly transitions `background-color`, `transform` (scale up slightly on hover), and `box-shadow` on hover. Do NOT use `transition: all` — list each property explicitly.",
-      hint: "Write three transition values separated by commas: `transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;`. Then add hover styles for each.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -912,20 +911,11 @@ body {
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasTransition = /transition\s*:/.test(css);
-        const noTransitionAll = !/transition\s*:\s*all/.test(css);
-        const hasTransform = /transform\s*:/.test(css);
-        const hasTransformInTransition = /transition[^;]*transform/.test(css);
-        return hasTransition && noTransitionAll && hasTransform && hasTransformInTransition;
-      }
     },
     {
       type: 'challenge',
       id: 'ch-card-hover',
       text: "Create a card that lifts upward (use `translateY` with a negative value) and gains a larger box-shadow on hover, with a smooth transition. The transition must include `transform` and `box-shadow` listed explicitly.",
-      hint: "On the `.card`, add `transition: transform 0.2s ease, box-shadow 0.2s ease`. On `.card:hover`, add `transform: translateY(-6px)` and a larger `box-shadow`.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -975,12 +965,6 @@ h3 { font-size: 1rem; margin-bottom: 8px; }
 p { font-size: 0.85rem; color: #94a3b8; line-height: 1.5; }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasTranslateY = /transform\s*:.*translateY\s*\(\s*-/.test(css);
-        const hasTransition = /transition[^;]*transform/.test(css);
-        return hasTranslateY && hasTransition;
-      }
     }
   ]
 };

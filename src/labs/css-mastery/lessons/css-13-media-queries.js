@@ -747,7 +747,6 @@ body {
       type: 'challenge',
       id: 'ch-mobile-grid',
       text: "Make the product grid show 1 column on small screens (default), 2 columns at 640px+, and 4 columns at 1024px+. Use mobile-first (min-width) media queries. The HTML is already written — only add CSS.",
-      hint: "Start with `grid-template-columns: 1fr` as the default. Then add two `@media (min-width: ...)` blocks: one at 640px with `repeat(2, 1fr)` and one at 1024px with `repeat(4, 1fr)`.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -791,19 +790,11 @@ body {
 }`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasMediaQuery = /@media/.test(css);
-        const hasMinWidth = /min-width/.test(css);
-        const hasMultipleColumns = /grid-template-columns/.test(css);
-        return hasMediaQuery && hasMinWidth && hasMultipleColumns;
-      }
     },
     {
       type: 'challenge',
       id: 'ch-nav-responsive',
       text: "Make the horizontal navbar collapse to a vertical stack on screens below 600px. On mobile, links should be `flex-direction: column`. On desktop (600px+), links should be horizontal. Use a mobile-first approach.",
-      hint: "Set `flex-direction: column` as the default for `.nav-links`. Then add `@media (min-width: 600px)` with `flex-direction: row` to switch to horizontal on desktop.",
       defaultTab: 'css',
       startFiles: {
         html: `<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -857,13 +848,6 @@ body {
 /* Add @media (min-width: 600px) to make links horizontal */`,
         js: ''
       },
-      validate: (ctx) => {
-        const css = ctx.files?.css || '';
-        const hasMedia = /@media/.test(css);
-        const hasColumnSomewhere = /flex-direction\s*:\s*column/.test(css);
-        const hasRowOrDefault = /flex-direction\s*:\s*row/.test(css) || (hasMedia && /min-width\s*:\s*600/.test(css));
-        return hasMedia && hasColumnSomewhere && hasRowOrDefault;
-      }
     }
   ]
 };
