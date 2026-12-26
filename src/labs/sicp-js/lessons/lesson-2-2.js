@@ -97,7 +97,7 @@ function display(x) {
 
 console.log(display(list(1, 2, 3, 4, 5)));  // (1 2 3 4 5)
 console.log(display(list('a', 'b', 'c')));  // (a b c)
-console.log(display(list())));               // nil  — empty list`,
+console.log(display(list()));                // nil  — empty list`,
     },
     { type: 'checkpoint', id: 'cp-list-structure' },
 
@@ -222,6 +222,24 @@ console.log(last_element(list(1, 2, 3)));  // 3
 console.log(last_element(list(42)));        // 42
 console.log(last_element(list(10, 99)));    // 99
 `,
+      solution: `function pair(x, y) { return [x, y]; }
+function head(p)    { return p[0]; }
+function tail(p)    { return p[1]; }
+function is_null(x) { return x === null; }
+function list(...a) { return a.reduceRight((acc,x) => pair(x,acc), null); }
+
+// last_element: base case is_null(tail(lst)) → return head(lst)
+//               recursive case: last_element(tail(lst))
+function last_element(lst) {
+  if (is_null(tail(lst))) return head(lst);
+  return last_element(tail(lst));
+}
+
+console.log(last_element(list(1, 2, 3)));  // 3
+console.log(last_element(list(42)));        // 42
+console.log(last_element(list(10, 99)));    // 99
+`,
+      why: 'A list is a chain of pairs ending in null, so the last element is the head of the pair whose tail is null. Each call steps one pair along the chain until it reaches that pair. A one-element list is already there, which is why list(42) gives 42 at once.',
       hint: 'function last_element(lst) {\n  if (is_null(tail(lst))) return head(lst);\n  return last_element(tail(lst));\n}',
       validate: ({ code }) => {
         try {
@@ -362,10 +380,39 @@ function reverse(lst) {
 console.log(display(scale_list(list(1, 2, 3), 10)));  // (10 20 30)
 console.log(display(reverse(list(1, 2, 3))));         // (3 2 1)
 `,
+      solution: `function pair(x, y) { return [x, y]; }
+function head(p)    { return p[0]; }
+function tail(p)    { return p[1]; }
+function is_null(x) { return x === null; }
+function is_pair(x) { return Array.isArray(x); }
+function list(...a) { return a.reduceRight((acc,x) => pair(x,acc), null); }
+function map(f,lst) { return is_null(lst)?null:pair(f(head(lst)),map(f,tail(lst))); }
+function append(l1,l2){ return is_null(l1)?l2:pair(head(l1),append(tail(l1),l2)); }
+function display(x) {
+  if(x===null)return'nil';if(!is_pair(x))return String(x);
+  const a=[];let c=x;while(is_pair(c)){a.push(c[0]);c=c[1];}return\`(\${a.join(' ')})\`;
+}
+
+// scale_list: use map with a lambda
+function scale_list(lst, factor) {
+  return map(x => x * factor, lst);
+}
+
+// reverse: base is_null(lst) → null
+//          recursive: append(reverse(tail(lst)), list(head(lst)))
+function reverse(lst) {
+  if (is_null(lst)) return null;
+  return append(reverse(tail(lst)), list(head(lst)));
+}
+
+console.log(display(scale_list(list(1, 2, 3), 10)));  // (10 20 30)
+console.log(display(reverse(list(1, 2, 3))));         // (3 2 1)
+`,
+      why: 'map builds a new list by applying the function to every element, so scale_list only says what happens to one element; the function remembers factor from scale_list. reverse puts the first element after the reversed rest: reverse of (1 2 3) is reverse of (2 3), which is (3 2), with (1) appended, giving (3 2 1).',
       hint: 'function scale_list(lst, factor) {\n  return map(x => x * factor, lst);\n}\nfunction reverse(lst) {\n  if (is_null(lst)) return null;\n  return append(reverse(tail(lst)), list(head(lst)));\n}',
       validate: ({ code }) => {
         try {
-          const fn = new Function(`"use strict";\n${code}\nconst r=reverse(list(1,2,3));return head(r)===3&&head(tail(r))===2&&head(tail(tail(r)))===1`)
+          const fn = new Function(`"use strict";\n${code}\nreturn (() => { const s = scale_list(list(1,2,3), 10); const r = reverse(list(1,2,3)); return head(s)===10 && head(tail(s))===20 && head(tail(tail(s)))===30 && is_null(tail(tail(tail(s)))) && head(r)===3 && head(tail(r))===2 && head(tail(tail(r)))===1 && is_null(tail(tail(tail(r)))) })()`)
           return fn() === true
         } catch { return false }
       },

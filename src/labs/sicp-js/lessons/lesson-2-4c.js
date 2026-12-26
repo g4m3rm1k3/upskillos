@@ -97,6 +97,23 @@ console.log(is_atom([1,[2,null]])); // false — it's a pair`,
       text: 'Write count_occurrences(sym, lst) that counts how many times a symbol appears in a list. count_occurrences("a", list("a","b","a","c","a")) should return 3.',
       expectedOutput: '3\n0\n2',
       startCode: 'function pair(x,y){return[x,y];}\nfunction head(p){return p[0];}\nfunction tail(p){return p[1];}\nfunction is_null(x){return x===null;}\nfunction list(...a){return a.reduceRight((acc,x)=>pair(x,acc),null);}\n\nfunction count_occurrences(sym, lst) {\n  // base: is_null → 0\n  // recursive: 1+count if head matches, else just count on tail\n}\n\nconsole.log(count_occurrences("a", list("a","b","a","c","a"))); // 3\nconsole.log(count_occurrences("z", list("a","b","c")));         // 0\nconsole.log(count_occurrences("x", list("x","y","x")));         // 2\n',
+      solution: `function pair(x,y){return[x,y];}
+function head(p){return p[0];}
+function tail(p){return p[1];}
+function is_null(x){return x===null;}
+function list(...a){return a.reduceRight((acc,x)=>pair(x,acc),null);}
+
+function count_occurrences(sym, lst) {
+  if (is_null(lst)) return 0;
+  const rest = count_occurrences(sym, tail(lst));
+  return head(lst) === sym ? 1 + rest : rest;
+}
+
+console.log(count_occurrences("a", list("a","b","a","c","a"))); // 3
+console.log(count_occurrences("z", list("a","b","c")));         // 0
+console.log(count_occurrences("x", list("x","y","x")));         // 2
+`,
+      why: 'An empty list contains nothing, so it holds 0 copies. For any other list, the count is the count in the tail plus 1 if the head is the symbol. Strings are compared with ===, which is how symbols are compared in this lesson. a, b, a, c, a holds three a’s.',
       hint: 'function count_occurrences(sym, lst) {\n  if (is_null(lst)) return 0;\n  const rest = count_occurrences(sym, tail(lst));\n  return head(lst) === sym ? 1 + rest : rest;\n}',
       tests: [],
       validate: ({ code }) => {
@@ -122,7 +139,31 @@ return count_occurrences("a",list("a","b","a","c","a"))===3&&count_occurrences("
       text: 'Write remove_duplicates(lst) that returns a new list with each symbol appearing only once (keep the first occurrence). remove_duplicates(list("a","b","a","c","b")) should give (a b c). Use memq to check whether an element has already appeared.',
       expectedOutput: '(a b c)',
       startCode: 'function pair(x,y){return[x,y];}\nfunction head(p){return p[0];}\nfunction tail(p){return p[1];}\nfunction is_null(x){return x===null;}\nfunction is_pair(x){return Array.isArray(x);}\nfunction list(...a){return a.reduceRight((acc,x)=>pair(x,acc),null);}\nfunction memq(sym,lst){if(is_null(lst))return null;if(head(lst)===sym)return lst;return memq(sym,tail(lst));}\nfunction display(x){if(x===null)return\'nil\';if(!is_pair(x))return String(x);const a=[];let c=x;while(is_pair(c)){a.push(c[0]);c=c[1];}return`(${a.join(\' \')})`;}\n\nfunction remove_duplicates(lst) {\n  // Hint: build the result list; for each element, only include it\n  // if it has NOT appeared in the already-built result\n}\n\nconsole.log(display(remove_duplicates(list("a","b","a","c","b")))); // (a b c)\n',
-      hint: 'function remove_duplicates(lst) {\n  if (is_null(lst)) return null;\n  const rest = remove_duplicates(tail(lst));\n  return memq(head(lst), rest) ? rest : pair(head(lst), rest);\n}',
+      solution: `function pair(x,y){return[x,y];}
+function head(p){return p[0];}
+function tail(p){return p[1];}
+function is_null(x){return x===null;}
+function is_pair(x){return Array.isArray(x);}
+function list(...a){return a.reduceRight((acc,x)=>pair(x,acc),null);}
+function memq(sym,lst){if(is_null(lst))return null;if(head(lst)===sym)return lst;return memq(sym,tail(lst));}
+function display(x){if(x===null)return'nil';if(!is_pair(x))return String(x);const a=[];let c=x;while(is_pair(c)){a.push(c[0]);c=c[1];}return\`(\${a.join(' ')})\`;}
+
+function remove_duplicates(lst) {
+  // Walk the list, keeping each element only if it is not in the result yet
+  function iter(rest, seen) {
+    if (is_null(rest)) return seen;
+    return iter(tail(rest), memq(head(rest), seen) ? seen : append_one(seen, head(rest)));
+  }
+  function append_one(lst, x) {
+    return is_null(lst) ? list(x) : pair(head(lst), append_one(tail(lst), x));
+  }
+  return iter(lst, null);
+}
+
+console.log(display(remove_duplicates(list("a","b","a","c","b")))); // (a b c)
+`,
+      why: 'To keep the first copy of each symbol, walk the list from the front and keep an element only if memq does not find it among those already kept. New elements go on the end so the result stays in the original order: a, b, skip a, c, skip b gives (a b c).',
+      hint: 'Recursing on the tail first and then checking memq(head, rest) keeps the LAST copy of each symbol and gives (a c b). To keep the first copy, walk from the front with a helper iter(rest, seen): skip head(rest) if memq finds it in seen, otherwise add it to the end of seen.',
       tests: [],
       validate: ({ code }) => {
         try {

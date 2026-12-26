@@ -259,44 +259,48 @@ console.log('In ECEval: tail version saves 0 registers per call');`,
       id: 'putting-it-together',
       text: 'The explicit-control evaluator is complete. SICP\'s full version is about 700 register machine instructions — every one derivable from the principles we have built. The structure maps precisely onto the metacircular evaluator:\n\n  Every recursive call to evaluate → save/goto eval-dispatch/restore\n  Every application                → save/goto apply-dispatch/restore\n  Every environment extension      → explicit call to extend_env\n  Every return                     → goto continue\n\nThe metacircular evaluator was elegant because it hid all this bookkeeping inside JavaScript. The explicit-control evaluator is transparent: every cost is visible, every saved register is counted, every stack frame is explicit. That transparency is exactly why SICP builds it.',
       code: `// Complete mini-ECEval: evaluate (2 + 3) * 4 = 20
+// Every step is a jump to a label; nothing relies on JavaScript's own call stack.
 function mini_eceval(ast) {
   const stack = [];
-  const regs = { exp: ast, env: { '+': (a,b)=>a+b, '*': (a,b)=>a*b }, val: null, continue: 'done', proc: null, argl: null };
+  const regs = { exp: ast, env: { '+': (a,b)=>a+b, '*': (a,b)=>a*b }, val: null, continue: 'done', proc: null, argl: null, unev: null };
+  let label = 'eval-dispatch';
 
-  function goto(label) {
-    if (label === 'eval-dispatch') return eval_dispatch();
-    if (label === 'apply-dispatch') return apply_dispatch();
-    if (label === 'done') return regs.val;
-    throw new Error('Unknown label: ' + label);
-  }
-
-  function eval_dispatch() {
-    const exp = regs.exp;
-    if (exp.type === 'lit')    { regs.val = exp.val; return goto(regs.continue); }
-    if (exp.type === 'var')    { regs.val = regs.env[exp.name]; return goto(regs.continue); }
-    if (exp.type === 'app')    { return ev_app(); }
-    throw new Error('bad exp');
-  }
-
-  function ev_app() {
-    const exp = regs.exp;
-    stack.push(regs.continue); stack.push(regs.env);
-    regs.exp = exp.fn; regs.continue = 'after-op';
-    function after_op() {
-      regs.env = stack.pop(); regs.continue = stack.pop();
-      regs.proc = regs.val;
-      regs.argl = exp.args.map(a => { regs.exp = a; eval_dispatch(); return regs.val; });
-      return goto('apply-dispatch');
+  while (label !== 'done') {
+    switch (label) {
+      case 'eval-dispatch': {
+        const exp = regs.exp;
+        if (exp.type === 'lit')      { regs.val = exp.val; label = regs.continue; }
+        else if (exp.type === 'var') { regs.val = regs.env[exp.name]; label = regs.continue; }
+        else if (exp.type === 'app') { label = 'ev-app'; }
+        else throw new Error('bad exp');
+        break;
+      }
+      case 'ev-app':                     // save where to return, and the expression
+        stack.push(regs.continue); stack.push(regs.exp);
+        regs.exp = regs.exp.fn; regs.continue = 'after-op';
+        label = 'eval-dispatch'; break;
+      case 'after-op':                   // operator value is in val
+        regs.unev = stack.pop().args;
+        regs.proc = regs.val; regs.argl = [];
+        label = 'eval-args'; break;
+      case 'eval-args':                  // evaluate the operands one at a time
+        if (regs.unev.length === 0) { label = 'apply-dispatch'; break; }
+        stack.push(regs.proc); stack.push(regs.argl); stack.push(regs.unev);
+        regs.exp = regs.unev[0]; regs.continue = 'after-arg';
+        label = 'eval-dispatch'; break;
+      case 'after-arg':                  // operand value is in val
+        regs.unev = stack.pop(); regs.argl = stack.pop(); regs.proc = stack.pop();
+        regs.argl = [...regs.argl, regs.val]; regs.unev = regs.unev.slice(1);
+        label = 'eval-args'; break;
+      case 'apply-dispatch':
+        regs.val = regs.proc(...regs.argl);
+        label = stack.pop();             // the continue saved by ev-app
+        break;
+      default:
+        throw new Error('Unknown label: ' + label);
     }
-    eval_dispatch(); return after_op();
   }
-
-  function apply_dispatch() {
-    regs.val = regs.proc(...regs.argl);
-    return goto(regs.continue);
-  }
-
-  return goto('eval-dispatch');
+  return regs.val;
 }
 
 // (2 + 3) * 4

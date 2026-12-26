@@ -103,12 +103,63 @@ export const lesson = {
     {
       type: 'challenge',
       id: 'challenge-corner-split',
-      text: 'Write corner_split(painter, n). At n=0, return painter. At n>0: place a copy of painter in the top-left corner of the frame, with right_split to the right, up_split above, and corner_split(n-1) in the remaining corner. You will need up_split — identical structure to right_split but uses below instead of beside. corner_split(wave, 2) should produce a description with nested subdivisions.',
-      expectedOutput: 'has splits',
-      startCode: 'function make_frame(o,h,v){return{origin:o,horiz:h,vert:v};}\nfunction make_vect(x,y){return{x,y};}\nfunction add_vect(a,b){return{x:a.x+b.x,y:a.y+b.y};}\nfunction scale_vect(s,v){return{x:s*v.x,y:s*v.y};}\nfunction beside(p1,p2){return f=>{const sh=scale_vect(0.5,f.horiz);return p1(make_frame(f.origin,sh,f.vert))+\'|\'+p2(make_frame(add_vect(f.origin,sh),sh,f.vert));};}\nfunction below(p1,p2){return f=>{const sv=scale_vect(0.5,f.vert);return p2(make_frame(f.origin,f.horiz,sv))+\'\\n\'+p1(make_frame(add_vect(f.origin,sv),f.horiz,sv));};}\n\nfunction right_split(painter, n) {\n  if (n === 0) return painter;\n  const smaller = right_split(painter, n - 1);\n  return beside(painter, below(smaller, smaller));\n}\n\nfunction up_split(painter, n) {\n  // your code here — identical to right_split but below/beside swapped\n}\n\nfunction corner_split(painter, n) {\n  // your code here\n}\n\nconst w = f => `W`;\nconst unit = make_frame(make_vect(0,0),make_vect(1,0),make_vect(0,1));\nconst result = corner_split(w, 2)(unit);\nconsole.log(result.length > 5 ? \'has splits\' : \'too short\');\n',
-      hint: 'function up_split(painter, n) {\n  if (n === 0) return painter;\n  const smaller = up_split(painter, n - 1);\n  return below(painter, beside(smaller, smaller));\n}\n\nfunction corner_split(painter, n) {\n  if (n === 0) return painter;\n  const up    = up_split(painter, n - 1);\n  const right = right_split(painter, n - 1);\n  const corner = corner_split(painter, n - 1);\n  const top_left = beside(painter, up);\n  const bot_right = beside(right, corner);\n  return below(top_left, bot_right);\n}',
+      text: 'Write corner_split(painter, n). At n = 0 it is just painter. At n > 0 the frame is split into four quarters: painter itself in the bottom-left; above it, two copies of up_split(painter, n − 1) side by side; to its right, two copies of right_split(painter, n − 1) one above the other; and corner_split(painter, n − 1) in the top-right. Write up_split first: it is right_split with below and beside swapped. Remember below(p1, p2) puts p1 at the bottom and p2 on top.',
+      expectedOutput: 'at (0, 0) size 0.25 x 0.5\nat (0.25, 0) size 0.25 x 0.5\nat (0, 0.5) size 0.5 x 0.5\nat (0.5, 0) size 0.5 x 0.5\nat (0.5, 0.5) size 0.5 x 0.25\nat (0.5, 0.75) size 0.5 x 0.25',
+      startCode: 'function make_frame(o,h,v){return{origin:o,horiz:h,vert:v};}\nfunction make_vect(x,y){return{x,y};}\nfunction add_vect(a,b){return{x:a.x+b.x,y:a.y+b.y};}\nfunction scale_vect(s,v){return{x:s*v.x,y:s*v.y};}\nfunction beside(p1,p2){return f=>{const sh=scale_vect(0.5,f.horiz);return p1(make_frame(f.origin,sh,f.vert))+\'|\'+p2(make_frame(add_vect(f.origin,sh),sh,f.vert));};}\nfunction below(p1,p2){return f=>{const sv=scale_vect(0.5,f.vert);return p2(make_frame(f.origin,f.horiz,sv))+\'\\n\'+p1(make_frame(add_vect(f.origin,sv),f.horiz,sv));};}\n\nfunction right_split(painter, n) {\n  if (n === 0) return painter;\n  const smaller = right_split(painter, n - 1);\n  return beside(painter, below(smaller, smaller));\n}\n\nfunction up_split(painter, n) {\n  // your code here: like right_split, with below and beside swapped\n}\n\nfunction corner_split(painter, n) {\n  // your code here\n}\n\n// A painter that records where it was asked to draw. (0, 0) is the top-left\n// corner of the frame and y grows downward, as on a screen.\nconst tiles = [];\nconst tile = f => { tiles.push(`at (${f.origin.x}, ${f.origin.y}) size ${f.horiz.x} x ${f.vert.y}`); return \'\'; };\nconst unit = make_frame(make_vect(0,0),make_vect(1,0),make_vect(0,1));\ncorner_split(tile, 1)(unit);\ntiles.forEach(t => console.log(t));\n',
+      solution: `function make_frame(o,h,v){return{origin:o,horiz:h,vert:v};}
+function make_vect(x,y){return{x,y};}
+function add_vect(a,b){return{x:a.x+b.x,y:a.y+b.y};}
+function scale_vect(s,v){return{x:s*v.x,y:s*v.y};}
+function beside(p1,p2){return f=>{const sh=scale_vect(0.5,f.horiz);return p1(make_frame(f.origin,sh,f.vert))+'|'+p2(make_frame(add_vect(f.origin,sh),sh,f.vert));};}
+function below(p1,p2){return f=>{const sv=scale_vect(0.5,f.vert);return p2(make_frame(f.origin,f.horiz,sv))+'\\n'+p1(make_frame(add_vect(f.origin,sv),f.horiz,sv));};}
+
+function right_split(painter, n) {
+  if (n === 0) return painter;
+  const smaller = right_split(painter, n - 1);
+  return beside(painter, below(smaller, smaller));
+}
+
+function up_split(painter, n) {
+  if (n === 0) return painter;
+  const smaller = up_split(painter, n - 1);
+  return below(painter, beside(smaller, smaller));
+}
+
+function corner_split(painter, n) {
+  if (n === 0) return painter;
+  const up = up_split(painter, n - 1);
+  const right = right_split(painter, n - 1);
+  const top_left = beside(up, up);
+  const bottom_right = below(right, right);
+  const corner = corner_split(painter, n - 1);
+  return beside(below(painter, top_left), below(bottom_right, corner));
+}
+
+// A painter that records where it was asked to draw. (0, 0) is the top-left
+// corner of the frame and y grows downward, as on a screen.
+const tiles = [];
+const tile = f => { tiles.push(\`at (\${f.origin.x}, \${f.origin.y}) size \${f.horiz.x} x \${f.vert.y}\`); return ''; };
+const unit = make_frame(make_vect(0,0),make_vect(1,0),make_vect(0,1));
+corner_split(tile, 1)(unit);
+tiles.forEach(t => console.log(t));
+`,
+      why: 'beside and below each take two painters and return one painter, so a whole layout can be built from smaller layouts, and corner_split can use itself for the top-right quarter. At n = 1 every split is just the painter: the left half holds two narrow copies on top and one big copy below, and the right half holds one copy on top and two flat copies below, which are the six places printed.',
+      hint: 'up_split(painter, n): if n is 0 return painter; otherwise smaller = up_split(painter, n − 1) and return below(painter, beside(smaller, smaller)). corner_split: build up = up_split(painter, n − 1) and right = right_split(painter, n − 1), then top_left = beside(up, up), bottom_right = below(right, right), corner = corner_split(painter, n − 1), and return beside(below(painter, top_left), below(bottom_right, corner)).',
       tests: [],
-      validate: ({ logs }) => logs.some(l => l.includes('has splits')),
+      validate: ({ logs, code }) => {
+        const one = ['at (0, 0) size 0.25 x 0.5', 'at (0.25, 0) size 0.25 x 0.5', 'at (0, 0.5) size 0.5 x 0.5',
+          'at (0.5, 0) size 0.5 x 0.5', 'at (0.5, 0.5) size 0.5 x 0.25', 'at (0.5, 0.75) size 0.5 x 0.25']
+        if (logs.join('|') !== one.join('|')) return false
+        // n = 2 must match the reference layout too, which also tests up_split
+        try {
+          const run = new Function(`"use strict";\n${code}\nconst out = []; const rec = f => { out.push(f.origin.x + ',' + f.origin.y + ',' + f.horiz.x + ',' + f.vert.y); return '' };
+corner_split(rec, 2)(unit); const a = out.sort().join(' ');
+out.length = 0; up_split(rec, 2)(unit); return [a, out.sort().join(' ')]`)
+          const [corner2, up2] = run()
+          return corner2 === '0,0,0.125,0.25 0,0.25,0.25,0.25 0,0.5,0.5,0.5 0.125,0,0.125,0.25 0.25,0,0.125,0.25 0.25,0.25,0.25,0.25 0.375,0,0.125,0.25 0.5,0,0.125,0.25 0.5,0.25,0.25,0.25 0.5,0.5,0.25,0.25 0.5,0.75,0.25,0.25 0.625,0,0.125,0.25 0.75,0,0.25,0.25 0.75,0.25,0.25,0.125 0.75,0.375,0.25,0.125 0.75,0.5,0.25,0.125 0.75,0.625,0.25,0.125 0.75,0.75,0.25,0.125 0.75,0.875,0.25,0.125'
+            && up2 === '0,0,0.25,0.25 0,0.25,0.5,0.25 0,0.5,1,0.5 0.25,0,0.25,0.25 0.5,0,0.25,0.25 0.5,0.25,0.5,0.25 0.75,0,0.25,0.25'
+        } catch { return false }
+      },
     },
     {
       type: 'checkpoint',

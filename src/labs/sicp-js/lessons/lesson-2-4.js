@@ -248,10 +248,34 @@ function count_divisible(lst, k) {
 console.log(product_evens(6));                          // 48
 console.log(count_divisible(enumerate_interval(1,10), 3)); // 3
 `,
+      solution: `function pair(x, y) { return [x, y]; }
+function head(p)    { return p[0]; }
+function tail(p)    { return p[1]; }
+function is_null(x) { return x === null; }
+function list(...a) { return a.reduceRight((acc,x) => pair(x,acc), null); }
+function map(f,l)   { return is_null(l)?null:pair(f(head(l)),map(f,tail(l))); }
+function filter(p,l){ return is_null(l)?null:p(head(l))?pair(head(l),filter(p,tail(l))):filter(p,tail(l)); }
+function accumulate(op,i,l){ return is_null(l)?i:op(head(l),accumulate(op,i,tail(l))); }
+function enumerate_interval(a,b){ return a>b?null:pair(a,enumerate_interval(a+1,b)); }
+
+// product_evens(n): product of even numbers 1..n
+function product_evens(n) {
+  return accumulate((x, y) => x * y, 1, filter(x => x % 2 === 0, enumerate_interval(1, n)));
+}
+
+// count_divisible(lst, k): count elements divisible by k
+function count_divisible(lst, k) {
+  return accumulate((x, acc) => acc + 1, 0, filter(x => x % k === 0, lst));
+}
+
+console.log(product_evens(6));                          // 48
+console.log(count_divisible(enumerate_interval(1,10), 3)); // 3
+`,
+      why: 'Each stage does one job and hands a list to the next: enumerate makes 1 to n, filter keeps the evens, accumulate combines them. Multiplying starts from 1 because 1 changes nothing in a product: 2 × 4 × 6 = 48. To count, accumulate ignores each value and adds 1 per element that survived the filter: 3, 6 and 9 give 3.',
       hint: 'function product_evens(n) {\n  return accumulate((x,y)=>x*y, 1, filter(x=>x%2===0, enumerate_interval(1,n)));\n}\nfunction count_divisible(lst, k) {\n  return accumulate((x,acc)=>acc+1, 0, filter(x=>x%k===0, lst));\n}',
       validate: ({ code }) => {
         try {
-          const fn = new Function(`"use strict";\n${code}\nreturn typeof product_evens === 'function' && product_evens(6) === 48`)
+          const fn = new Function(`"use strict";\n${code}\nreturn typeof product_evens === 'function' && product_evens(6) === 48 && product_evens(1) === 1 && typeof count_divisible === 'function' && count_divisible(enumerate_interval(1,10), 3) === 3 && count_divisible(enumerate_interval(1,10), 11) === 0`)
           return fn() === true
         } catch { return false }
       },

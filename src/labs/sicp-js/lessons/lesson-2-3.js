@@ -173,7 +173,7 @@ console.log(JSON.stringify(tree_map(x => x * 2, t)));
     {
       type: 'challenge',
       id: 'challenge-deep-reverse',
-      text: 'Write deep_reverse(tree) that reverses a tree at every level, not just the top. For a flat list, it should behave like regular reverse. For a nested list: deep_reverse(list(list(1,2),list(3,4))) = ((4 3) (2 1)).\n\nPattern: if null → null. If leaf → leaf. If pair → pair(deep_reverse(tail), deep_reverse(head)).',
+      text: 'Write deep_reverse(tree) that reverses a tree at every level, not just the top. For a flat list, it should behave like regular reverse. For a nested list: deep_reverse(list(list(1,2),list(3,4))) = ((4 3) (2 1)).\n\nPattern: if null → null. If leaf → leaf. If a list → reverse it the iterative way, walking it and putting each element on the front of an accumulator, but deep-reverse each element before you put it there. (Swapping head and tail does not work: pair(tail, head) puts the rest of the list where an element belongs, and the result is no longer a list.)',
       expectedOutput: '(4 3)(2 1) at top level',
       startCode: `function pair(x, y) { return [x, y]; }
 function head(p)    { return p[0]; }
@@ -182,23 +182,51 @@ function is_null(x) { return x === null; }
 function is_pair(x) { return Array.isArray(x); }
 function list(...a) { return a.reduceRight((acc,x) => pair(x,acc), null); }
 
-// deep_reverse: null → null, leaf → leaf, pair → pair(dr(tail), dr(head))
+// deep_reverse: null → null, leaf → leaf, list → reverse it, deep-reversing each element
 function deep_reverse(tree) {
   if (is_null(tree))  return null;
   if (!is_pair(tree)) return tree;   // leaf — unchanged
-  // branch: reverse by swapping head and tail, and recursing
+  // list: walk it with an accumulator, as in iterative reverse,
+  // putting deep_reverse(element) on the front each time
 }
 
 const t = list(list(1, 2), list(3, 4));
 const dr = deep_reverse(t);
 // Should give ((4 3) (2 1))
-console.log(JSON.stringify(deep_reverse(list(1, 2, 3))));       // [[3,[2,[1,null]]]]
+console.log(JSON.stringify(deep_reverse(list(1, 2, 3))));       // [3,[2,[1,null]]]
 console.log(head(head(deep_reverse(list(list(1,2),list(3,4)))))); // 4
 `,
-      hint: 'function deep_reverse(tree) {\n  if (is_null(tree))  return null;\n  if (!is_pair(tree)) return tree;\n  return pair(deep_reverse(tail(tree)), deep_reverse(head(tree)));\n}',
+      solution: `function pair(x, y) { return [x, y]; }
+function head(p)    { return p[0]; }
+function tail(p)    { return p[1]; }
+function is_null(x) { return x === null; }
+function is_pair(x) { return Array.isArray(x); }
+function list(...a) { return a.reduceRight((acc,x) => pair(x,acc), null); }
+
+// deep_reverse: null → null, leaf → leaf, list → reverse it, deep-reversing each element
+function deep_reverse(tree) {
+  if (is_null(tree))  return null;
+  if (!is_pair(tree)) return tree;   // leaf — unchanged
+  // list: walk it with an accumulator, as in iterative reverse,
+  // putting deep_reverse(element) on the front each time
+  function iter(lst, acc) {
+    if (is_null(lst)) return acc;
+    return iter(tail(lst), pair(deep_reverse(head(lst)), acc));
+  }
+  return iter(tree, null);
+}
+
+const t = list(list(1, 2), list(3, 4));
+const dr = deep_reverse(t);
+// Should give ((4 3) (2 1))
+console.log(JSON.stringify(deep_reverse(list(1, 2, 3))));       // [3,[2,[1,null]]]
+console.log(head(head(deep_reverse(list(list(1,2),list(3,4)))))); // 4
+`,
+      why: 'Taking elements from the front of a list and putting each on the front of a new one reverses the order, the same way unstacking plates onto a new pile does. Deep-reversing each element before it goes on the pile reverses the inner lists too: (1 2) becomes (2 1) and (3 4) becomes (4 3), and the outer list puts (4 3) first.',
+      hint: 'Inside deep_reverse, define iter(lst, acc): if lst is null, return acc; otherwise call iter(tail(lst), pair(deep_reverse(head(lst)), acc)). Start it with iter(tree, null).',
       validate: ({ code }) => {
         try {
-          const fn = new Function(`"use strict";\n${code}\nconst r=deep_reverse(list(list(1,2),list(3,4)));\nreturn head(head(r))===4&&head(head(tail(r)))===2`)
+          const fn = new Function(`"use strict";\n${code}\nreturn JSON.stringify(deep_reverse(list(list(1,2),list(3,4)))) === JSON.stringify(list(list(4,3),list(2,1))) && JSON.stringify(deep_reverse(list(1,2,3))) === JSON.stringify(list(3,2,1)) && JSON.stringify(deep_reverse(list(1,list(2,3)))) === JSON.stringify(list(list(3,2),1))`)
           return fn() === true
         } catch { return false }
       },

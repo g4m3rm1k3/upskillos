@@ -286,8 +286,48 @@ try {
   console.log(r !== undefined ? 'has power rule' : 'failed');
 } catch(e) { console.log('missing'); }
 `,
+      solution: `function pair(x,y){return[x,y];}function head(p){return p[0];}function tail(p){return p[1];}
+function list(...a){return a.reduceRight((acc,x)=>pair(x,acc),null);}
+function is_pair(e){return Array.isArray(e);}function is_number(e){return typeof e==='number';}function is_variable(e){return typeof e==='string';}
+function is_sum(e){return is_pair(e)&&head(e)==='+';}function is_product(e){return is_pair(e)&&head(e)==='*';}
+function addend(e){return head(tail(e));}function augend(e){return head(tail(tail(e)));}
+function multiplier(e){return head(tail(e));}function multiplicand(e){return head(tail(tail(e)));}
+function make_sum(a1,a2){if(a1===0)return a2;if(a2===0)return a1;if(typeof a1==='number'&&typeof a2==='number')return a1+a2;return list('+',a1,a2);}
+function make_product(m1,m2){if(m1===0||m2===0)return 0;if(m1===1)return m2;if(m2===1)return m1;if(typeof m1==='number'&&typeof m2==='number')return m1*m2;return list('*',m1,m2);}
+
+// Add is_power, base, exponent, make_power
+function is_power(e) { return is_pair(e) && head(e) === '^'; }
+function base(e)     { return head(tail(e)); }
+function exponent(e) { return head(tail(tail(e))); }
+function make_power(b, n) { if (n === 0) return 1; if (n === 1) return b; return list('^', b, n); }
+
+function deriv(exp, x) {
+  if (is_number(exp))   return 0;
+  if (is_variable(exp)) return exp === x ? 1 : 0;
+  if (is_sum(exp))     return make_sum(deriv(addend(exp),x), deriv(augend(exp),x));
+  if (is_product(exp)) return make_sum(
+    make_product(multiplier(exp), deriv(multiplicand(exp),x)),
+    make_product(multiplicand(exp), deriv(multiplier(exp),x)));
+  // Add power case: d/dx (base^exp) = exp * base^(exp-1) * d/dx base
+  if (is_power(exp)) return make_product(
+    exponent(exp),
+    make_product(make_power(base(exp), exponent(exp) - 1), deriv(base(exp), x)));
+  throw new Error('Unknown: ' + JSON.stringify(exp));
+}
+
+try {
+  const r = deriv(list('^', 'x', 3), 'x');
+  console.log(r !== undefined ? 'has power rule' : 'failed');
+} catch(e) { console.log('missing'); }
+`,
+      why: 'deriv works on the shape of the expression, so a new kind of expression needs a test for that shape, selectors to take it apart, a constructor, and one more rule. The power rule multiplies by the exponent, lowers it by one, and multiplies by the derivative of the base (the chain rule). For x³ that gives make_product(3, make_product(x², 1)), which simplifies to 3 × x².',
       hint: 'function is_power(e){return is_pair(e)&&head(e)===\'^\';}\nfunction base(e){return head(tail(e));}\nfunction exponent(e){return head(tail(tail(e)));}\nfunction make_power(b,n){if(n===0)return 1;if(n===1)return b;return list(\'^\',b,n);}\n// power case:\nif(is_power(exp)) return make_product(\n  exponent(exp),\n  make_product(make_power(base(exp), exponent(exp)-1), deriv(base(exp), x)));',
-      validate: ({ logs }) => logs.some(l => l.includes('has power rule')),
+      validate: ({ code }) => {
+        try {
+          const fn = new Function(`"use strict";\n${code}\nreturn JSON.stringify(deriv(list('^','x',3),'x')) === JSON.stringify(list('*',3,list('^','x',2))) && JSON.stringify(deriv(list('^','x',2),'x')) === JSON.stringify(list('*',2,'x')) && deriv(list('^','x',1),'x') === 1`)
+          return fn() === true
+        } catch { return false }
+      },
     },
   ],
 }
