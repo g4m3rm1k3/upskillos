@@ -6,7 +6,7 @@ Each course measured against the per-level bar in [the overhaul plan](../plans/l
 
 Activities are: predict the output (`output` fences), quick checks (`check`), live controls (`playground`) and challenges. Grading is sorted by a heuristic: **property** checks a CSS property was typed; **query-text** checks a SQL query's text; **keyword** looks for words in a string; **behaviour** checks what the code does.
 
-**All courses:** 358 of 458 levels at the bar; 402 predict points and 1010 outputs printed straight under the code; 558 quick checks; 949 challenges, 100% graded on behaviour.
+**All courses:** 363 of 458 levels at the bar; 402 predict points and 1010 outputs printed straight under the code; 568 quick checks; 959 challenges, 100% graded on behaviour.
 
 | Course | Levels | At bar | Predicts | Checks | Challenges per level | Graded on behaviour | Weak grading | Longest reading (words) | Answers stored |
 |---|---|---|---|---|---|---|---|---|---|
@@ -16,7 +16,7 @@ Activities are: predict the output (`output` fences), quick checks (`check`), li
 | C# Fundamentals | 26 | 26 | 100 | 52 | 3.0 | 100% | - | 350 | yes |
 | WPF & .NET Mastery | 39 | 4 | 0 | 0 | 2.1 | 100% | - | 1575 | yes |
 | Java Fundamentals | 26 | 26 | 0 | 76 | 3.0 | 100% | - | 587 | yes |
-| Java Architecture: Order Processing System | 11 | 6 | 0 | 12 | 2.1 | 100% | - | 694 | yes |
+| Java Architecture: Order Processing System | 11 | 11 | 0 | 22 | 3.0 | 100% | - | 352 | yes |
 | Kotlin Fundamentals | 22 | 0 | 0 | 0 | 1.0 | 100% | - | 963 |  |
 | CSS Selectors | 8 | 8 | 0 | 8 | 2.0 | 100% | - | 355 | yes |
 | CSS Box Model | 8 | 8 | 0 | 8 | 2.0 | 100% | - | 309 | yes |
