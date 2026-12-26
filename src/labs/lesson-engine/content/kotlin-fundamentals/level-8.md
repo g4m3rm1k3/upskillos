@@ -73,6 +73,13 @@ fun main() {
 
 **Walkthrough:** Because `filter` returns a `List` and `map` is a method *on* `List`, the two chain directly: `numbers.filter { ... }.map { ... }` first keeps only even numbers, then squares each of the survivors. Each step produces a fresh, complete intermediate list before the next step runs — `filter` builds `[2, 4, 6, 8, 10]` fully, then `map` runs over that. This differs from Java's `Stream` API, where `.filter().map()` is lazily evaluated element-by-element in a single pass — a real difference in *how* the work happens, though the end result is identical either way. For collections small enough to fit in memory (nearly everything a lesson or a typical application deals with), this distinction rarely matters in practice.
 
+```check
+`listOf(1, 2, 3, 4).filter { it % 2 == 0 }.map { it * 10 }`. What is the result?
+- [x] `[20, 40]`: `filter` keeps 2 and 4, then `map` multiplies each one :: Each step returns a new list, and the original list is never changed.
+- [ ] `[10, 20, 30, 40]` :: `filter` runs first and removes the odd numbers.
+- [ ] `[2, 4]` :: The `map` step still runs on what's left.
+```
+
 ## reduce and fold — Collapsing to One Value
 
 ```kotlin
@@ -125,6 +132,13 @@ fun main() {
 
 **Walkthrough:** `people.sortedBy { it.age }` returns a new list sorted in ascending order by whatever the lambda returns for each element — here, `age` — leaving `people` itself unchanged. `people.groupBy { ... }` partitions the list into a `Map` whose keys are whatever the lambda returns, and whose values are lists of every original element that produced that key — every person with `age >= 30` lands under the key `"senior"`, everyone else under `"junior"`.
 
+```check
+Why can `listOf<Int>().reduce { a, b -> a + b }` crash, when `fold(0) { a, b -> a + b }` returns 0?
+- [ ] `reduce` is slower :: It's not about speed.
+- [x] `reduce` starts from the first element, so an empty list has nothing to start from and throws; `fold` starts from the value you give it :: Use `fold` (or `sumOf`) whenever the list might be empty.
+- [ ] `fold` skips the last element :: Both visit every element.
+```
+
 ## Recognition
 
 ```text
@@ -142,30 +156,146 @@ row."
 
 ## Challenge: shopping_cart_total
 
-Given `data class CartItem(val name: String, val price: Double, val quantity: Int, val isGift: Boolean)`, write `fun cartTotal(items: List<CartItem>): Double` that returns the total cost (`price * quantity` summed across every item) of only the items where `isGift` is `false` — gift items contribute nothing to the total. Use `filter` and `fold` (or `sumOf`), not a hand-written loop.
+Given `data class CartItem(val name: String, val price: Double, val quantity: Int, val isGift: Boolean)`, write:
+
+- `fun cartTotal(items: List<CartItem>): Double`: the sum of `price * quantity` over the items that are **not** gifts, rounded to cents;
+- `fun giftNames(items: List<CartItem>): List<String>`: the names of the gift items, in the order `sorted()` gives. That order compares character codes, so capitals come before lower case: `"Zed"` before `"apple"`.
+
+Use `filter`, `sumOf` (or `fold`), `map` and `sorted`: no hand-written loops.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`items.filter { !it.isGift }.sumOf { it.price * it.quantity }` gives the total.
+---
+Round to cents with `Math.round(total * 100) / 100.0`. Without rounding, `0.1 * 3` gives `0.30000000000000004`.
+---
+`items.filter { it.isGift }.map { it.name }.sorted()`.
+```
 
 ```challenge
 data class CartItem(val name: String, val price: Double, val quantity: Int, val isGift: Boolean)
 
 fun cartTotal(items: List<CartItem>): Double {
-    return 0.0
+    TODO()
+}
+
+fun giftNames(items: List<CartItem>): List<String> {
+    TODO()
 }
 ```
 
 ```test
-val items = listOf(
-    CartItem("Book", 15.0, 2, false),
-    CartItem("Pen", 2.0, 3, false),
-    CartItem("Sticker", 1.0, 5, true)
-)
-assert cartTotal(items) == 36.0
+val items = listOf(CartItem("Book", 15.0, 2, false), CartItem("Pen", 2.0, 3, false), CartItem("Sticker", 1.0, 5, true), CartItem("Card", 3.0, 1, true))
+assert cartTotal(items) == 36.0 && giftNames(items) == listOf("Card", "Sticker")
+assert cartTotal(listOf(CartItem("Card", 5.0, 1, true))) == 0.0 && cartTotal(listOf()) == 0.0 && giftNames(listOf()).isEmpty()
+assert cartTotal(listOf(CartItem("Gum", 0.1, 3, false))) == 0.3
+assert cartTotal(listOf(CartItem("Mug", 10.0, 4, false), CartItem("Tea", 2.25, 2, false))) == 44.5
+assert giftNames(listOf(CartItem("b", 1.0, 1, true), CartItem("A", 1.0, 1, true), CartItem("a", 1.0, 1, false))) == listOf("A", "b") && giftNames(listOf(CartItem("apple", 1.0, 1, true), CartItem("Zed", 1.0, 1, true))) == listOf("Zed", "apple")
+```
 
-val allGifts = listOf(CartItem("Card", 5.0, 1, true))
-assert cartTotal(allGifts) == 0.0
+```solution
+data class CartItem(val name: String, val price: Double, val quantity: Int, val isGift: Boolean)
 
-val empty = listOf<CartItem>()
-assert cartTotal(empty) == 0.0
+fun cartTotal(items: List<CartItem>): Double {
+    val total = items.filter { !it.isGift }.sumOf { it.price * it.quantity }
+    return Math.round(total * 100) / 100.0
+}
 
-val single = listOf(CartItem("Mug", 10.0, 4, false))
-assert cartTotal(single) == 40.0
+fun giftNames(items: List<CartItem>): List<String> =
+    items.filter { it.isGift }.map { it.name }.sorted()
+```
+
+## Challenge: honour_roll
+
+Given `data class Student(val name: String, val score: Int)`, write:
+
+- `fun honourRoll(students: List<Student>, minScore: Int = 85): List<String>`: the names of students scoring at least `minScore`, highest score first, with equal scores in alphabetical order;
+- `fun averageScore(students: List<Student>): Double`: the mean score, or `0.0` for an empty list. Write it with `fold`, not `average()`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`sortedWith(compareByDescending<Student> { it.score }.thenBy { it.name })` sorts by score, highest first, then by name.
+---
+Filter first, then sort, then `map { it.name }`. Sorting fewer items is less work.
+---
+`if (students.isEmpty()) 0.0 else students.fold(0) { acc, s -> acc + s.score }.toDouble() / students.size`.
+```
+
+```challenge
+data class Student(val name: String, val score: Int)
+
+fun honourRoll(students: List<Student>, minScore: Int = 85): List<String> {
+    TODO()
+}
+
+fun averageScore(students: List<Student>): Double {
+    TODO()
+}
+```
+
+```test
+val cls = listOf(Student("Cy", 91), Student("Ada", 85), Student("Bo", 91), Student("Dee", 60), Student("Eve", 99))
+assert honourRoll(cls) == listOf("Eve", "Bo", "Cy", "Ada")
+assert honourRoll(cls, minScore = 95) == listOf("Eve") && honourRoll(cls, 100).isEmpty() && honourRoll(listOf()).isEmpty()
+assert honourRoll(cls, 0).last() == "Dee" && honourRoll(cls, 0).size == 5 && honourRoll(listOf(Student("Fay", 84))).isEmpty() && honourRoll(listOf(Student("Gus", 85))) == listOf("Gus")
+assert averageScore(cls) == 85.2 && averageScore(listOf()) == 0.0 && averageScore(listOf(Student("A", 1), Student("B", 2))) == 1.5
+```
+
+```solution
+data class Student(val name: String, val score: Int)
+
+fun honourRoll(students: List<Student>, minScore: Int = 85): List<String> =
+    students.filter { it.score >= minScore }
+        .sortedWith(compareByDescending<Student> { it.score }.thenBy { it.name })
+        .map { it.name }
+
+fun averageScore(students: List<Student>): Double =
+    if (students.isEmpty()) 0.0
+    else students.fold(0) { acc, s -> acc + s.score }.toDouble() / students.size
+```
+
+## Challenge: index_by_letter
+
+Write `fun indexByLetter(words: List<String>): Map<Char, List<String>>` that builds a little index:
+
+- each word is trimmed and lower-cased; blank entries are dropped;
+- words are grouped by their first letter, keys in alphabetical order;
+- within a group, each word appears once, in alphabetical order.
+
+So `listOf("pear", "Apple", "plum", "apple", " avocado")` gives `{a=[apple, avocado], p=[pear, plum]}`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`words.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct()`.
+---
+`groupBy { it.first() }` makes the map from first letter to words.
+---
+`mapValues { it.value.sorted() }` sorts each group, and `.toSortedMap()` puts the keys in order.
+```
+
+```challenge
+fun indexByLetter(words: List<String>): Map<Char, List<String>> {
+    TODO()
+}
+```
+
+```test
+assert indexByLetter(listOf("pear", "Apple", "plum", "apple", " avocado")) == mapOf('a' to listOf("apple", "avocado"), 'p' to listOf("pear", "plum"))
+assert indexByLetter(listOf("pear", "Apple", "plum", "apple", " avocado")).keys.toList() == listOf('a', 'p')
+assert indexByLetter(listOf("zebra", "Yak", "yak", "", "  ")).keys.toList() == listOf('y', 'z') && indexByLetter(listOf("zebra", "Yak", "yak"))['y'] == listOf("yak")
+assert indexByLetter(listOf()).isEmpty() && indexByLetter(listOf(" ")).isEmpty()
+assert indexByLetter(listOf("cb", "ca", "cc"))['c'] == listOf("ca", "cb", "cc")
+```
+
+```solution
+fun indexByLetter(words: List<String>): Map<Char, List<String>> =
+    words.map { it.trim().lowercase() }
+        .filter { it.isNotEmpty() }
+        .distinct()
+        .groupBy { it.first() }
+        .mapValues { it.value.sorted() }
+        .toSortedMap()
 ```
