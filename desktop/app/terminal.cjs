@@ -79,6 +79,10 @@ async function shellEnv({ extraPath = [] } = {}) {
   }
   env.TERM = env.TERM || 'xterm-256color'
   env.COLORTERM = 'truecolor'
+  // While it builds, the .NET 10 SDK looks for updates to its workloads. When the build ends
+  // first, it crashes closing that log (ObjectDisposedException in NetSdkMsiInstallerClient):
+  // an error window, and a failed exit code for a build that worked. So don't look.
+  env.DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE ??= 'true'
   return env
 }
 

@@ -30,6 +30,11 @@ describe('terminal and check PATH', { timeout: 30000 }, () => {
     const plain = await shellEnv();
     expect(pathOf(await shellEnv({ extraPath: [null] }))).toBe(pathOf(plain));
   });
+
+  // Without this, the .NET 10 SDK can crash after a build that worked: see terminal.cjs.
+  it('keeps dotnet from looking for workload updates while it builds', async () => {
+    expect((await shellEnv()).DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE).toBe('true');
+  });
 });
 
 describe('C++ toolchain bin folder', () => {

@@ -60,6 +60,14 @@ function newLines(before, after, known = new Set()) {
   }).length;
 }
 
+// The file as the course last showed it. A file never shown under this path may have been moved here
+// from another folder of the same project: then what it held before still isn't new.
+function shownBefore(files, file) {
+  if (files.has(file)) return files.get(file);
+  const ends = (path) => [path.split('/')[0], path.split('/').at(-1)].join('/');
+  return [...files].findLast(([path]) => typeof path === 'string' && ends(path) === ends(file))?.[1];
+}
+
 const KNOWN = Symbol('lines from task answers');
 function answerLines(step) {
   const code = step.hints.flat().filter((rung) => rung.key === 'answer').flatMap((rung) => [...rung.text.matchAll(/~~~[^\n]*\n([\s\S]*?)~~~/g)].map((m) => m[1]));
@@ -107,11 +115,11 @@ export function measureLesson(lesson, files = new Map()) {
     walk(step.prose, step);
     const task = /^Your turn\b/i.test(step.title);
     const added = step.edit
-      ? (step.edit.mode === 'append' ? newLines('', step.edit.code) : newLines(files.get(step.file), step.edit.code, files.get(KNOWN)))
-      : step.target != null ? newLines(files.get(step.file), step.target, files.get(KNOWN)) : 0;
+      ? (step.edit.mode === 'append' ? newLines('', step.edit.code) : newLines(shownBefore(files, step.file), step.edit.code, files.get(KNOWN)))
+      : step.target != null ? newLines(shownBefore(files, step.file), step.target, files.get(KNOWN)) : 0;
     if (step.file) {
       if (added > BAR.newLines && !step.provided && !task) big.push({ lines: added, step: step.title, file: step.file });
-      files.set(step.file, step.edit?.mode === 'append' ? `${files.get(step.file) ?? ''}${step.edit.code}` : step.edit?.code ?? step.target);
+      files.set(step.file, step.edit?.mode === 'append' ? `${shownBefore(files, step.file) ?? ''}${step.edit.code}` : step.edit?.code ?? step.target);
       act();
     }
     walk(step.explain, step);

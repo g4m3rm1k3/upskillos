@@ -37,7 +37,7 @@ choice: Nothing: the page fails to load
 choice: The tests run, with some failing
 choice: 33 passed, 0 failed, and an error in the console
 answer: 33 passed, 0 failed, and an error in the console
-explain: A classic script that throws stops only itself. The other scripts load and the tests run. game.js gets as far as line 210, asks the missing canvas for its drawing context, and dies there.
+explain: A classic script that throws stops only itself. The other scripts load and the tests run. game.js gets as far as line 213, asks the missing canvas for its drawing context, and dies there.
 ```
 
 The page still says `33 passed, 0 failed`. The console has a red error:
@@ -46,14 +46,14 @@ The page still says `33 passed, 0 failed`. The console has a red error:
 Uncaught TypeError: Cannot read properties of null (reading 'getContext')
 ```
 
-It points at `game.js` line 210, `const context = canvas.getContext("2d");`. The tests page has no element with the id `board`, so `canvas` is `null`. Read the evidence further. Ask the console:
+It points at `game.js` line 213, `const context = canvas.getContext("2d");`. The tests page has no element with the id `board`, so `canvas` is `null`. Ask the console:
 
 ```
 typeof Game
 game
 ```
 
-`typeof Game` is `'function'`, and `game` is a `Game`. Before it died, `game.js` ran its first 209 lines. Line 183 called `startingGame()`, which read the browser's storage looking for a saved game. Compare the storage on both pages. In the tests page's console:
+`typeof Game` is `'function'`, and `game` is a `Game`. Before it died, `game.js` ran its first 212 lines. Line 186 called `startingGame()`, which read the browser's storage looking for a saved game. Compare the storage on both pages. In the tests page's console:
 
 ```
 localStorage.getItem("blockfall.best")
@@ -68,11 +68,147 @@ lacks blockfall/tests.html "game.js" -- Take game.js back out of tests.html.
 page blockfall/tests.html "[testResults.passed, testResults.failed]" [33,0] errors=none -- The tests page should load cleanly, with all 33 tests passing.
 ```
 
-## Measuring size and hidden imports
+## A name at the start of a line {#a-name-at-the-start-of-a-line}
 
 How bad is it? Measure, before you change anything. A Python script can count what matters: each file's length, the names it declares at the top level, and its longest function or class. It can also find the **import graph**, which files use which. With classic scripts that graph is written down nowhere. A file uses another file's names with no `import` line, so the only way to find the dependencies is to look for the names.
 
-This is a tool, so it belongs in Kit. Create `kit/jsdeps.py`:
+To read JavaScript properly, you'd need a parser. But Blockfall is written with a habit that says a lot: everything inside a function is indented. So a declaration at the very start of a line is at the top level, and every script on the page can use it. This is a tool, so it belongs in Kit. Create `kit/jsdeps.py`:
+
+```python file=kit/jsdeps.py
+"""Measure a folder of classic scripts: their sizes, and who uses whose names.
+
+Classic scripts share one global scope. A name declared at the top level of
+one file can be used by every file loaded after it, with no import line, so
+the dependencies between the files are written down nowhere. This finds
+them, roughly: a file uses another when it mentions a name the other
+declares. Comments are skipped; a name in a string or a local variable with
+the same spelling still counts, so read what it reports before you trust it.
+"""
+
+import pathlib
+import re
+import sys
+
+# A top-level declaration: class, function, const or let at the start of a line.
+DECLARATION = re.compile(r"^(?:class|function|const|let)\s+([A-Za-z_$][\w$]*)", re.MULTILINE)
+WORD = re.compile(r"[A-Za-z_$][\w$]*")
+
+
+def code_of(text):
+    """The text without its // comments."""
+    return re.sub(r"//.*", "", text)
+```
+
+`DECLARATION` finds a top-level name: `class`, `function`, `const` or `let` at the very start of a line. Blockfall indents everything inside a function, so a line that starts with `const` is top level. `re.MULTILINE` makes `^` match at the start of every line, not just the first. `WORD` finds every name at all. The three imports are for the whole tool.
+
+See what it finds, from `kit`:
+
+```
+cd ../kit
+.venv/Scripts/python -c "import jsdeps; print(jsdeps.DECLARATION.findall(open('../blockfall/states.js', encoding='utf-8').read()))"
+```
+
+(`.venv/bin/python` on macOS and Linux.) It prints `['STATES', 'TRANSITIONS', 'INITIAL_STATE', 'nextState', 'lockFacts']`.
+
+```check
+run "cd kit; .venv/Scripts/python -c \"import jsdeps; print(jsdeps.DECLARATION.findall('const A = 1;' + chr(10) + '  let b;' + chr(10) + 'class C {'), jsdeps.code_of('x; // Game'))\"" stdout="['A', 'C'] x; " -- jsdeps.py should find names declared at the start of a line, and drop comments.
+```
+
+## Where does a block end? {#where-does-a-block-end}
+
+How long is a function? Its first line is easy to find. The end is the brace that closes it, and there are many braces. Count: one up for each `{`, one down for each `}`. The number is how deep inside you are, so the function ends when it's back at zero:
+
+```trace python Count the braces
+source = """function draw() {
+  for (const cell of piece) {
+    if (cell.row > 0) { paint(cell); }
+  }
+  finish();
+}
+draw();"""
+
+depth = 0
+for number, line in enumerate(source.split("\n"), start=1):
+    depth += line.count("{") - line.count("}")
+    print(number, depth, line)
+    if depth == 0:
+        print("the block ends at line", number)
+        break
+> Line 3 opens and closes. What does it add to the depth?
+> Put a line with print("}") inside the function. Where does the block end now?
+```
+
+It's how brackets are matched everywhere, from your editor to a compiler. A counter is enough because there's one kind of bracket. With `(`, `[` and `{` mixed you'd need to remember *which* are open, in order: a stack.
+
+```predict
+question: One line inside a function is: write("}"); Where does the tool think the function ends?
+choice: At its real end
+choice: At that line, or at the first later one where the count reaches zero: too early
+choice: Never
+answer: At that line, or at the first later one where the count reaches zero: too early
+explain: The count doesn't know that this brace is text. It goes down once too often, so it reaches zero early. An exact tool would have to recognize strings, and comments, and more. For finding the big files, a line count that's wrong once in a while is good enough, as long as you know how it's wrong.
+```
+
+Add to `jsdeps.py`:
+
+```python edit=kit/jsdeps.py mode=append
+
+
+def blocks(lines):
+    """Each top-level function or class, with its length in lines: from its
+    first line to the line where its braces balance again."""
+    sizes = {}
+    name = None
+    for number, line in enumerate(lines):
+        found = re.match(r"(?:class|function)\s+([A-Za-z_$][\w$]*)", line)
+        if found and name is None:
+            name, start, depth = found.group(1), number, 0
+        if name is not None:
+            depth += line.count("{") - line.count("}")
+            if depth == 0 and "{" in "".join(lines[start:number + 1]):
+                sizes[name] = number - start + 1
+                name = None
+    return sizes
+```
+
+The second condition, `"{" in …`, makes sure a block has opened at all, so a declaration whose `{` comes on a later line isn't ended early.
+
+## The first table {#the-first-table}
+
+Now put the two together for each file in a folder:
+
+```python edit=kit/jsdeps.py mode=append
+
+
+def main(folder):
+    files = sorted(pathlib.Path(folder).glob("*.js"))
+    texts = {path.name: code_of(path.read_text(encoding="utf-8")) for path in files}
+    declares = {name: DECLARATION.findall(text) for name, text in texts.items()}
+
+    print(f"{'file':<14}{'lines':>6}{'names':>7}  longest block")
+    for path in files:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        sizes = blocks(lines)
+        longest = max(sizes, key=sizes.get) if sizes else None
+        shown = f"{longest} ({sizes[longest]} lines)" if longest else "-"
+        print(f"{path.name:<14}{len(lines):>6}{len(declares[path.name]):>7}  {shown}")
+```
+
+`texts` and `declares` are dictionaries, from a file's name to its code and to its declarations. `max(sizes, key=sizes.get)` gives the name with the largest size. Try it:
+
+```
+.venv/Scripts/python -c "import jsdeps; jsdeps.main('../blockfall')"
+```
+
+You get one line per file, and `game.js` stands out: 378 lines.
+
+```check
+run "cd kit; .venv/Scripts/python -c \"import jsdeps; jsdeps.main('../blockfall')\"" stdout="states.js         50      5  lockFacts (13 lines)" -- main should print a line for each file, with its longest block.
+```
+
+## Measuring size and hidden imports
+
+Who uses whom? For each pair of files, look for the names one declares among the words of the other. That's the second half of `main`, and with it the tool is complete. The whole of `jsdeps.py`:
 
 ```python file=kit/jsdeps.py
 """Measure a folder of classic scripts: their sizes, and who uses whose names.
@@ -159,31 +295,29 @@ if __name__ == "__main__":
 
 How it works:
 
-- `DECLARATION` finds a top-level name: `class`, `function`, `const` or `let` at the very start of a line. Blockfall indents everything inside a function, so a line that starts with `const` is top level. `re.MULTILINE` makes `^` match at the start of every line, not just the first.
-- `blocks` measures each top-level function or class by counting braces. It adds each line's `{`s and subtracts its `}`s, and the block ends where the count is back to zero. The second condition makes sure a block has opened at all, so a declaration whose `{` comes on a later line isn't ended early.
-- `main` reads every `.js` file in the folder, strips the comments, and lists each file's declarations. Then, for each pair of files, it looks for the other file's names among this file's words.
+- For each file, `words` is the set of all names in it. For each *other* file, `uses` is what that file declares and this one mentions. A name nobody else mentions stays out of `used`.
+- The last part lists those names, and separately the ones that turn up only once in their own file, at their declaration.
 
-Its docstring says what it gets wrong, and that's part of the tool. It matches spellings, not meanings. A local variable that happens to share a global's name counts as a use. Save it, go back to the course folder and into `kit`, and run it on Blockfall:
+Its docstring says what it gets wrong, and that's part of the tool. It matches spellings, not meanings. A local variable that happens to share a global's name counts as a use. Save it, and run it on Blockfall:
 
 ```
-cd ../kit
 .venv/Scripts/python jsdeps.py ../blockfall
 ```
 
-(`.venv/bin/python` on macOS and Linux.) The table comes first:
+The table comes first:
 
 ```
 file           lines  names  longest block
 contracts.js      88      4  withContract (14 lines)
-game.js          375     22  Game (152 lines)
+game.js          378     22  Game (155 lines)
 rules.js         184     23  invariantProblems (24 lines)
-save.js          101      7  checkedState (25 lines)
+save.js          100      7  checkedState (24 lines)
 shapes.js          8      0  -
 states.js         50      5  lockFacts (13 lines)
 tests.js         210      2  refusal (8 lines)
 ```
 
-`game.js` is the biggest file by far, and its longest block, `Game`, is 152 lines, six times the longest block anywhere else. (`shapes.js` is 01-06-05's module experiment. Its one name is `export const`, which this tool doesn't look for.) Then the graph:
+`game.js` is the biggest file by far, and its longest block, `Game`, is 155 lines, six times the longest block anywhere else. (`shapes.js` is 01-06-05's module experiment. Its one name is `export const`, which this tool doesn't look for.) Then the graph:
 
 ```
 contracts.js uses game.js: Game
@@ -233,15 +367,29 @@ git commit -m "Add jsdeps, which measures a folder of scripts and who uses whose
 Kit's pre-commit hook (01-08-04) runs its checks and the linter first, and prints a `pass` line for each.
 
 ```check
-run "cd kit; .venv/Scripts/python jsdeps.py ../blockfall" stdout="game.js          375     22  Game (152 lines)" -- jsdeps.py should measure game.js: 375 lines, 22 names, Game 152 lines long.
+run "cd kit; .venv/Scripts/python jsdeps.py ../blockfall" stdout="game.js          378     22  Game (155 lines)" -- jsdeps.py should measure game.js: 378 lines, 22 names, Game 155 lines long.
 run "cd kit; .venv/Scripts/python jsdeps.py ../blockfall" stdout="contracts.js uses game.js: Game" -- jsdeps.py should find that contracts.js uses game.js's Game.
 run "cd kit; .venv/Scripts/python jsdeps.py ../blockfall" stdout="used nowhere at all: parity" -- jsdeps.py should find that parity is used nowhere.
 run "cd kit; git log -1 --format=%s" stdout="Add jsdeps" -- Commit jsdeps.py in Kit.
 ```
 
+## How many arrows could there be? {#how-many-arrows-could-there-be}
+
+Without the false ones, ten arrows are left between seven files. Is that many? Each file could use each of the six others, so there's room for 7 × 6 = 42. Now ask for one more thing: **no circles**, so that nothing depends on itself by a detour. Then you can put the files in a row so that each uses only those before it. The first can use none, the second one, the third two:
+
+```predict
+question: How many arrows can seven files have at most, if there are no circles?
+answer: 21
+explain: 0 + 1 + 2 + 3 + 4 + 5 + 6 = 21, exactly half of 42: of the two directions between any two files, only one is left. For n files it's n × (n − 1) / 2. Blockfall has 10 and no circle.
+```
+
+Why care? The row is an order in which you can understand the files, test them and load them, each one resting only on what you already know. In a circle there's no first file. You have to understand all of it at once.
+
+The number grows with the square: twice as many files, four times as many possible arrows. That's why a program that nobody arranges gets harder to change faster than it grows.
+
 ## How many reasons to change
 
-Size alone doesn't make a file bad. A 375-line file that does one thing is fine. What matters is **cohesion**: do the things in it belong together? A practical test is to ask what would make each part change. Here are `game.js`'s 22 names, sorted by that:
+Size alone doesn't make a file bad. A 378-line file that does one thing is fine. What matters is **cohesion**: do the things in it belong together? A practical test is to ask what would make each part change. Here are `game.js`'s 22 names, sorted by that:
 
 | What would make it change | Names in `game.js` |
 |---|---|
@@ -251,6 +399,40 @@ Size alone doesn't make a file bad. A 375-line file that does one thing is fine.
 | Which keys do what | `ACTIONS`, `MOVES`, `ONCE_PER_PRESS`, `eventFor` |
 | How fast things happen | `CLEAR_MS`, `FALL_MS`, `startFalling` |
 | How the parts are run together | `game`, `state`, `handle` |
+
+Can a program see this too? Take the functions, and what each one uses. Two functions belong together if they use the same thing. Follow those links, and count the groups:
+
+```trace python Which functions belong together?
+uses = {
+    "startingGame": {"SAVE_KEY", "loadProblem"},
+    "loadBest": {"BEST_KEY"},
+    "saveBest": {"BEST_KEY"},
+    "drawSquare": {"context"},
+    "draw": {"context", "game", "state", "best", "loadProblem"},
+    "startFalling": {"game", "state"},
+    "eventFor": {"ACTIONS"},
+    "handle": {"ACTIONS", "game", "state", "best"},
+}
+
+def groups(uses):
+    found = []
+    for name, things in uses.items():
+        together, all_things = {name}, set(things)
+        for group in [g for g in found if g[1] & all_things]:
+            found.remove(group)
+            together |= group[0]
+            all_things |= group[1]
+        found.append((together, all_things))
+    return [sorted(names) for names, _ in found]
+
+print(len(groups(uses)), "groups with the shared variables")
+shared = {"game", "state", "best", "loadProblem"}
+for group in groups({name: things - shared for name, things in uses.items()}):
+    print("  without them:", group)
+> Which variables glue the drawing to the keys?
+```
+
+With everything counted there are only two groups. Leave out four variables, and it falls into five separate pieces: the rows of the table. (`startFalling` stands alone, since the timer needs only the game and its state.) So the file isn't held together by its subject. It's held together by **four variables that everyone shares**. The next step looks at those.
 
 Six reasons to change, in one file. A file like that is a **god file**: it knows about everything, so every feature touches it, and every change to it risks the other five jobs. The same thing in one class is a **god object**. `Game` isn't one. Its eight fields all describe one game, and every method works on them. If `Game` drew itself, saved itself and read the keyboard, it would be. The trouble here is the file, not the class.
 
@@ -277,9 +459,32 @@ The table also shows a quieter problem, in `rules.js`. `countBits` and `parity` 
 
 `game.js` has four top-level `let`s: `loadProblem`, `game`, `state` and `best`. Each is **global state**, a variable that any script on the page can read and write. Find who uses them. `handle` writes `state`, `game` and `best`. `startingGame` writes `loadProblem`. `draw` reads all four. The timer in `startFalling` reads `state` and `game`. So do the key actions, every page check in this course, and you in the console.
 
-That's **shared mutable state**. Every function that reads `state` depends on every function that writes it, and none of their parameter lists says so. To know whether `draw` shows the right message, you need to know every place `state` changes, in any file. Compare `Game`'s fields. `#board` and `#piece` are private, so only `Game`'s own code can touch them, and each method checks the rules afterwards. They change in exactly eight places, all inside the class: the constructor, `hold`, `move`, `drop`, `rotate`, `lockPiece`, `undo` and `fromSnapshot`. A bug in a `Game` field has eight places it could come from. A bug in `state` could come from anywhere.
+That's **shared mutable state**. Every function that reads `state` depends on every function that writes it, and none of their parameter lists says so. Here's what that does to a single line of code:
 
-Globals also couple *when* files load. `contracts.js` wraps functions by replacing them in `globalThis`, the global scope, and it wraps `Game`'s methods only `if (typeof Game !== "undefined")`. So it has to load after both `rules.js` and `game.js`. Nothing says so except the order of the `<script>` lines. Try breaking it. In `index.html`, move the `contracts.js` line above the `game.js` line, save, and reload the game. Play a little. Nothing looks different. Now ask the console:
+```trace javascript The same call, two answers
+let state = "playing";
+
+function message() {
+  return state === "paused" ? "Paused" : "";
+}
+function messageFor(state) {
+  return state === "paused" ? "Paused" : "";
+}
+function pressP() {
+  state = "paused";
+}
+
+console.log("first:  [" + message() + "] [" + messageFor("playing") + "]");
+pressP();
+console.log("second: [" + message() + "] [" + messageFor("playing") + "]");
+> message() is called twice in the same way. What do you have to know to say what it returns?
+```
+
+For `messageFor("playing")` the line itself tells you the answer. For `message()` you need the history: everything that ran before. To know whether `draw` shows the right message, you need to know every place `state` changes, in any file. Compare `Game`'s fields. `#board` and `#piece` are private, so only `Game`'s own code can touch them, and each method checks the rules afterwards. They change in exactly eight places, all inside the class: the constructor, `hold`, `move`, `drop`, `rotate`, `lockPiece`, `undo` and `fromSnapshot`. A bug in a `Game` field has eight places it could come from. A bug in `state` could come from anywhere.
+
+Globals also couple *when* files load. `contracts.js` wraps functions by replacing them in `globalThis`, the global scope, and it wraps `Game`'s methods only `if (typeof Game !== "undefined")`. So it has to load after both `rules.js` and `game.js`. Nothing says so except the order of the `<script>` lines.
+
+**Break it.** In `index.html`, move the `contracts.js` line above the `game.js` line, save, and reload the game. Play a little. Nothing looks different. Now ask the console:
 
 ```
 Game.prototype.move.name
@@ -302,9 +507,9 @@ page blockfall/index.html "Game.prototype.move.name === ''" true errors=none -- 
 
 ## Game moves out
 
-Now the change. `Game` goes into a file of its own, `play.js`, which uses only `rules.js`. It's the rules applied over time. `rules.js` stays as it is: pure functions and constants, with no state of their own. Create `blockfall/play.js`. Everything below its first four lines is `game.js`'s `Game` class, unchanged, so you can cut it from `game.js` and paste it here:
+Now the change. `Game` goes into a file of its own, `play.js`, which uses only `rules.js`. It's the rules applied over time. `rules.js` stays as it is: pure functions and constants, with no state of their own. Create `blockfall/play.js`. Everything below its first four lines is `game.js`'s `Game` class, unchanged, so cut it from `game.js` and paste it here, or use the button, which creates the file:
 
-```js file=blockfall/play.js
+```js file=blockfall/play.js provided
 // One game being played: its board, its falling piece, the hold slot, the
 // undo history and the score. It follows rules.js, loaded first. Like
 // rules.js, nothing here draws, reads keys, keeps time or saves, so the
@@ -775,7 +980,7 @@ Measure again. From `kit`:
 .venv/Scripts/python jsdeps.py ../blockfall
 ```
 
-The table now has `game.js` at 221 lines and `play.js` at 159. The graph gains these lines:
+The table now has `game.js` at 221 lines and `play.js` at 162. The graph gains these lines:
 
 ```
 contracts.js uses play.js: Game
@@ -798,7 +1003,7 @@ run "cd blockfall; git log -1 --format=%s" stdout="Move Game into play.js" -- Co
 run "cd kit; .venv/Scripts/python -c \"import os, subprocess; os.chdir('../blockfall'); git = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True); print(git('cat-file', '-e', 'HEAD:play.js').returncode == 0, 'class Game' in git('show', 'HEAD:game.js').stdout, git('status', '--porcelain').stdout.strip() == '')\"" stdout="True False True" -- The commit should hold play.js and a game.js without Game, with nothing left over.
 ```
 
-**What else, and why not.** You could split all of `game.js` now, one file per row of the table. But with classic scripts every name stays global, and six files would mean six `<script>` lines whose order matters. The coupling would stay the same, just spread out. That split pays once each file can say what it exports and what it imports. That means ES modules, which 01-06-05 showed won't load from disk, so every page and every check would need a server. It's a move worth making, in its own lesson. You could put `Game` into `rules.js`, since both are logic. That keeps one fewer file, but `rules.js` is pure functions with no state, and a reader can trust every one of them to leave its arguments alone. One stateful class would end that promise for the whole file. You could add a `utils.js` for `countBits`. The section above says what that file becomes. Or you could leave `game.js` alone, since the game works. Then `Game` stays untested, and the next feature, say "show the next piece", lands in a 375-line file beside the drawing code.
+**What else, and why not.** You could split all of `game.js` now, one file per row of the table. But with classic scripts every name stays global, and six files would mean six `<script>` lines whose order matters. The coupling would stay the same, just spread out. That split pays once each file can say what it exports and what it imports. That means ES modules, which 01-06-05 showed won't load from disk, so every page and every check would need a server. It's a move worth making, in its own lesson. You could put `Game` into `rules.js`, since both are logic. That keeps one fewer file, but `rules.js` is pure functions with no state, and a reader can trust every one of them to leave its arguments alone. One stateful class would end that promise for the whole file. You could add a `utils.js` for `countBits`. The section above says what that file becomes. Or you could leave `game.js` alone, since the game works. Then `Game` stays untested, and the next feature, say "show the next piece", lands in a 378-line file beside the drawing code.
 
 ## Your turn: a page detail in the rules
 
@@ -840,7 +1045,7 @@ explain: The top-five list is kept in the browser's storage, so it belongs on th
 
 ## What you can do now
 
-- **Measure before you restructure.** Each file's length and longest block, and which files use which names, show where the trouble is. `game.js` was the biggest file, with a 152-line class, and it used 18 of `rules.js`'s names. With classic scripts that graph is written nowhere, so a tool reconstructs it, and you check each edge it reports. A shared spelling isn't a dependency.
+- **Measure before you restructure.** Each file's length and longest block, and which files use which names, show where the trouble is. `game.js` was the biggest file, with a 155-line class, and it used 18 of `rules.js`'s names. With classic scripts that graph is written nowhere, so a tool reconstructs it, and you check each edge it reports. A shared spelling isn't a dependency.
 - **Cohesion: one reason to change.** Sort a file's parts by what would make them change. Six answers in one file make a god file. The same in one class makes a god object. `Game` isn't one: its fields all describe one game.
 - **Coupling is what one part must know about another.** Depending on the rules is fine. What hurts is coupling nobody can see. Four functions in three files each know how a row is stored. `contracts.js` depends on load order, and in the wrong order it stops checking, silently.
 - **Global, shared mutable state** couples every reader to every writer, whatever their parameters say. `Game`'s private fields can change in eight places, and `state` in any file.

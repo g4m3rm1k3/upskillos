@@ -85,11 +85,91 @@ run "cd ledger; .venv/Scripts/python leak.py" stdout="total.py: KeyError: 'cents
 run "cd ledger; .venv/Scripts/python layers.py" stdout="0 problems in 24 modules" -- leak.py should have its row in MODULES.md's Layers table.
 ```
 
+## Count the places {#count-the-places}
+
+How much does a leaked decision cost? Count the places that have to change. Here three readers each convert the column themselves, and then the same three ask one function that does it:
+
+```trace python Where does a new column name hurt?
+row = {"who": "Sam", "amount_cents": "2000"}     # the column was called cents
+
+def by_person(row): return {row["who"]: int(row["cents"])}
+def total(row): return int(row["cents"])
+def is_large(row): return int(row["cents"]) > 100000
+
+def places_to_fix(readers, row):
+    broken = 0
+    for reader in readers:
+        try:
+            reader(row)
+        except KeyError:
+            broken += 1
+    return broken
+
+print("each reads the column:", places_to_fix([by_person, total, is_large], row))
+
+def amount(row): return int(row["cents"])        # the only one that knows
+print("one function reads it:", places_to_fix([amount], row))
+> A fourth reader is written. What does that do to each of the two numbers?
+```
+
+With each reader on its own, the cost grows with the number of readers, and Ledger will get more of those. With one function in between, it stays at one. The general count: with **n** readers that each know **m** decisions, there are n × m places. With something in between that knows them for everybody, there are m.
+
+```predict
+question: Storage has made four decisions: the folder, the column names, that people and categories are ids, and that amounts are text. Six programs each know all four. How many places know a storage decision?
+answer: 24
+explain: 6 × 4 = 24, and a seventh program would add four more. Behind an interface it's 4, however many programs there are. That's the whole gain, and it only pays for decisions that change, or that many readers would otherwise share. Hiding a decision that never changes, from its single reader, buys nothing and costs a layer to read through.
+```
+
+So which decisions go behind the interface? Those you can imagine being made differently: CSV or a database, one file or three, text or numbers. What stays visible is what would be true either way: a household has transactions, and each has a date and an amount.
+
+## What should a report get? {#what-should-a-report-get}
+
+A report needs one thing from storage: the transactions, each with a date, a person, a category and an amount. It doesn't need the folder, the files or the ids. And it shouldn't get the amounts as text. Look what text does, without any error:
+
+```trace python Amounts that are still text
+as_text = ["950", "2000", "-450"]
+print("largest:", max(as_text))
+print("sorted: ", sorted(as_text))
+print("added:  ", as_text[0] + as_text[1])
+
+as_numbers = [int(cents) for cents in as_text]
+print("largest:", max(as_numbers), " added:", as_numbers[0] + as_numbers[1])
+> Text is compared from the left. At which character is "950" against "2000" decided?
+```
+
+Each line runs, and each is wrong. A reader that forgets the conversion gets nonsense, not an error. So the conversion belongs where the text comes in, once, and what comes out has real types. Create `books.py`, in the domain, with what a reader gets:
+
+```python file=ledger/books.py
+import dataclasses
+import datetime
+
+from money import Money
+
+
+# One transaction as the rest of Ledger sees it: real types, not the text a
+# file holds, and names rather than ids. Whoever keeps the transactions turns
+# its own way of storing them into these.
+@dataclasses.dataclass(frozen=True)
+class Transaction:
+    id: str
+    date: datetime.date
+    who: str
+    category: str
+    amount: Money
+    note: str
+```
+
+**`Transaction`** is what every reader gets: a frozen dataclass, like `Money` (02-08-01), with a real `datetime.date` and a real `Money`. It has `who` and `category` as names, not as ids to look up. It leaves out the transaction's status, and its account, because no reader needs them yet. Leaving them out is a decision too. A field added later costs one line. A field removed later breaks every caller that used it, so an interface starts small.
+
+```check
+run "cd ledger; .venv/Scripts/python -c \"import books, dataclasses; print(dataclasses.is_dataclass(books.Transaction), books.Transaction.__dataclass_params__.frozen, [f.name for f in dataclasses.fields(books.Transaction)])\"" stdout="True True ['id', 'date', 'who', 'category', 'amount', 'note']" -- Transaction should be a frozen dataclass with these six fields.
+```
+
 ## An interface: what may be asked
 
-An **abstraction** is a promise in two parts. It says what you may ask, and it keeps everything else to itself. The part you may ask is the **interface**. The code that keeps the promise is an **implementation**, and one interface can have many. A report needs one thing from storage: the transactions, each with a date, a person, a category and an amount. It doesn't need the folder, the files, the ids, or the fact that amounts are written as text.
+An **abstraction** is a promise in two parts. It says what you may ask, and it keeps everything else to itself. The part you may ask is the **interface**. The code that keeps the promise is an **implementation**, and one interface can have many. The interface to Ledger's transactions is a single question: which are there?
 
-Write that down as code. Create `books.py`, in the domain:
+Add it to `books.py`, with a first implementation. The whole file:
 
 ```python file=ledger/books.py
 import dataclasses
@@ -129,9 +209,8 @@ class MemoryBooks:
         return list(self._transactions)
 ```
 
-Three pieces:
+The two new pieces:
 
-- **`Transaction`** is what every reader gets: a frozen dataclass, like `Money` (02-08-01), with a real `datetime.date` and a real `Money`. It has `who` and `category` as names, not as ids to look up. It leaves out the transaction's status, and its account, because no reader needs them yet. Leaving them out is a decision too. A field added later costs one line. A field removed later breaks every caller that used it, so an interface starts small.
 - **`Books`** is the interface. A `Protocol` (from `typing`) describes a *shape*: any object with a `transactions()` method that returns a list of `Transaction`s counts as `Books`. The `...` is Python's placeholder for "no body here". The protocol is never called. It's a description, which type checkers and readers use (a type checker arrives in 03-08-01).
 - **`MemoryBooks`** is one implementation: the transactions, kept in a list. It returns a *copy* of its list, so a caller that adds to what it got can't change the books.
 
@@ -170,10 +249,52 @@ Then run `layers.py` (`0 problems in 25 modules`) and `vocab.py` (`0 avoided wor
 
 ```check
 run "cd ledger; .venv/Scripts/python layers.py" stdout="0 problems in 25 modules" -- books.py should be placed in the domain, and import only the domain.
-run "cd ledger; .venv/Scripts/python -c \"import books, dataclasses; print(dataclasses.is_dataclass(books.Transaction), books.Transaction.__dataclass_params__.frozen, [f.name for f in dataclasses.fields(books.Transaction)])\"" stdout="True True ['id', 'date', 'who', 'category', 'amount', 'note']" -- Transaction should be a frozen dataclass with these six fields.
 run "cd ledger; .venv/Scripts/python -c \"import books; b = books.MemoryBooks([1, 2]); b.transactions().append(3); print(b.transactions())\"" stdout="[1, 2]" -- MemoryBooks should hand out a copy, so a caller can't change the books.
 run "cd ledger; .venv/Scripts/python -c \"import pathlib; print('| books |' in pathlib.Path('SPEC.md').read_text(encoding='utf-8'))\"" stdout="True" -- SPEC.md's vocabulary should have a row for books.
 run "cd ledger; .venv/Scripts/python vocab.py" stdout="0 avoided words" -- The vocabulary should still be kept.
+```
+
+## Why the interface is small {#why-the-interface-is-small}
+
+An interface has two sides, and a change costs each side something else:
+
+| Change to `Books` | Every implementation | Every caller |
+|---|---|---|
+| Add a method | has to write it | nothing |
+| Remove a method | nothing | that used it, breaks |
+| Change what a method returns | has to change | has to change |
+
+So a method that nobody needs yet has a price from the first day: every kind of books must carry it. And once somebody calls it, you can't take it back. That's why it starts with one method.
+
+There's a finer question too: whose list is it? `MemoryBooks` could simply return its own.
+
+```trace python Hand out the list, or a copy?
+class Lends:
+    def __init__(self, items): self._items = list(items)
+    def transactions(self): return self._items
+
+class Copies:
+    def __init__(self, items): self._items = list(items)
+    def transactions(self): return list(self._items)
+
+for Books in (Lends, Copies):
+    books = Books(["rent", "groceries"])
+    mine = books.transactions()
+    mine.sort()                        # I only wanted them in order...
+    mine.pop()
+    print(Books.__name__, "still has", books.transactions())
+> Two names, one list (01-04-01). At which line does the copy pay off?
+```
+
+A caller that sorts its answer has changed the books, without touching anything called `_items`. A reference handed out is a way in, whatever the names say. The copy closes it, and costs a moment per call. (The `Transaction`s inside are shared by both lists. That's safe because they're frozen.)
+
+```predict
+question: Books gets a second method, add(transaction). Which code has to change on that day, before anything uses the method?
+choice: Every caller, such as reports.py
+choice: Every implementation: MemoryBooks and CsvBooks
+choice: Nothing at all
+answer: Every implementation: MemoryBooks and CsvBooks
+explain: Callers that don't add aren't affected, since what they ask for is still there. But a kind of books without add no longer fits the interface. With two implementations that's cheap. For an interface that hundreds of others have implemented, one new method breaks all of them, and that's why public interfaces grow so carefully.
 ```
 
 ## The CSV implementation
@@ -394,7 +515,20 @@ run "cd ledger; .venv/Scripts/python -c \"import pathlib; t = pathlib.Path('test
 
 ## When an implementation breaks its promise
 
-An interface is only as good as its implementations. Python doesn't check `Transaction`'s field types at run time, so an implementation can quietly hand out the wrong thing. Try it. In `store.py`, change `datetime.date.fromisoformat(row["date"])` to `row["date"]`, as someone might who thought "the date was a string before and everything worked". Run the tests:
+Reports are tested on `MemoryBooks` and run on `CsvBooks`. Is that allowed? The argument has two links: the report is right on `MemoryBooks`, and `CsvBooks` gives **the same answers** as `MemoryBooks`. Only with both can you conclude that the report is right on `CsvBooks`. So far, nobody has checked the second link.
+
+It isn't a formality. Python doesn't check `Transaction`'s field types at run time, so an implementation can quietly hand out the wrong thing. **Break it.** In `store.py`, change `datetime.date.fromisoformat(row["date"])` to `row["date"]`, as someone might who thought "the date was a string before and everything worked".
+
+```predict
+question: Which tests will notice?
+choice: The 65 invariant tests, which add everything up
+choice: The tests that ask for one month
+choice: All tests that read a CSV file
+answer: The tests that ask for one month
+explain: The invariant tests use MemoryBooks, so store.py isn't involved. A total for all time never looks at a date. Only the month comparison calls strftime, which text doesn't have.
+```
+
+Run the tests:
 
 ```
 .venv/bin/python -m pytest -q tests
@@ -413,7 +547,7 @@ reports.py:14: AttributeError
 E           AttributeError: 'str' object has no attribute 'strftime'
 ```
 
-Read the evidence. The error is raised in `reports.py`, line 14, the month comparison. But `reports.py` didn't change. It's correct for the interface, which promises a `datetime.date`. The cause is upstream, in the implementation that broke the promise. Notice also what *didn't* fail. `total.py` and `reports.py` still print the right totals, and the 65 invariant tests pass, because they use `MemoryBooks`, which keeps the promise. Only a month report shows the bug, far from where it was made.
+The error is raised in `reports.py`, line 14, the month comparison. But `reports.py` didn't change. It's correct for the interface, which promises a `datetime.date`. The cause is upstream, in the implementation that broke the promise. Notice also what *didn't* fail. `total.py` and `reports.py` still print the right totals, and the 65 invariant tests pass, because they use `MemoryBooks`, which keeps the promise. Only a month report shows the bug, far from where it was made.
 
 A bug like that wants a test at its source: give both kinds of books the same transactions, and require the same `Transaction`s back, values and types. Create `tests/test_books.py`:
 
@@ -457,7 +591,11 @@ Save it, and run it while `store.py` is still broken:
 E         At index 0 diff: Transaction(id='1', date='2026-10-30', who='Sam', category='groceries', amount=Money(cents=1000), note='') != Transaction(id='1', date=datetime.date(2026, 10, 30), who='Sam', category='groceries', amount=Money(cents=1000), note='')
 ```
 
-Now the failure names the broken field, `date='2026-10-30'`, in a test about storage. Put `datetime.date.fromisoformat(row["date"])` back in `store.py`, and run all the tests: every one passes. Then commit:
+Now the failure names the broken field, `date='2026-10-30'`, in a test about storage. Put `datetime.date.fromisoformat(row["date"])` back in `store.py`, and run all the tests: every one passes.
+
+The second link is one test, and it also saves work. With SQLite there'll be three kinds of books. Running the 65 invariant tests on each would be 195 tests, most of them slow. With the chain it's 65 on the fast books, and one comparison for each of the other two: 67.
+
+Then commit:
 
 ```
 git add books.py store.py reports.py leak.py timing.py MODULES.md SPEC.md tests/test_books.py tests/test_invariants.py tests/test_criteria.py

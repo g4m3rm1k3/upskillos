@@ -7,7 +7,7 @@ Sam and Alex want a window. They don't want to type `python total.py` into a ter
 
 Open `ledger` and you see twenty-five `.py` files side by side, from `money.py` to `make_bank.py`. Nothing in the folder says that `money.py` must never open a file, or that `store.py` must never draw on the screen. Those rules exist. They're in a table in `MODULES.md`, and `layers.py` checks them. But a table is the last thing someone in a hurry reads, and the first thing an agent skips. The folder is what everyone sees.
 
-This lesson makes the rules visible in the folder itself. Ledger's modules move into one package per layer, `domain/`, `storage/` and `ui/`, and the checker reads each module's layer from where it lives. Then Ledger gets its first window, in `ui/`. You'll also see what happens when someone makes a lower layer reach up into it. Python gives a loud error, the kind a dependency in the wrong direction is lucky to get.
+This lesson makes the rules visible in the folder itself. Ledger's modules move into one package per layer, `domain/`, `storage/` and `ui/`, and the checker reads each module's layer from where it lives. Then Ledger gets its first window, in `ui/`. You'll also see what happens when someone makes a lower layer reach up into it.
 
 ## A rule written in a table
 
@@ -17,7 +17,29 @@ A **layer** is a group of modules with one kind of job, and a rule about which o
 - **Logic** (or *domain*): the rules of the problem itself. What money is, which moves a transaction may make. It would be true with no computer at all.
 - **Data** (or *storage*): where things are kept, and how. Files, databases, a bank's export format.
 
-The point of layers is the direction of the arrows. In the textbook version, presentation uses logic and logic uses data. Ledger chose differently in 02-09-01 and 03-01-01. Every dependency points *at the domain*. Storage uses the domain (`store.py` builds `Transaction`s from `books.py`), and the domain uses nothing. That's why the domain's tests need no files, and why `reports.py` could switch from the CSV files to `MemoryBooks` without changing. Ledger's interface layer may use both the domain and storage.
+The point of layers is the direction of the arrows. In the textbook version, presentation uses logic and logic uses data. Ledger chose differently in 02-09-01 and 03-01-01. Every dependency points *at the domain*. Storage uses the domain (`store.py` builds `Transaction`s from `books.py`), and the domain uses nothing. Ledger's interface layer may use both the domain and storage.
+
+Does it matter which way that one arrow points? Ask what may break when something changes: everything that uses it, and whatever uses *that*. Follow the arrows backwards:
+
+```trace python What a change can reach
+textbook = {"ui": ["domain"], "domain": ["storage"], "storage": []}
+ledger = {"ui": ["domain", "storage"], "storage": ["domain"], "domain": []}
+
+def reached(uses, changed):
+    hit = [changed]
+    for part in hit:                 # the list grows while we go through it
+        for user, used in uses.items():
+            if part in used and user not in hit:
+                hit.append(user)
+    return hit[1:]
+
+for name, uses in [("textbook", textbook), ("ledger", ledger)]:
+    for changed in ["storage", "domain"]:
+        print(f"{name}: change {changed}, look at {reached(uses, changed)}")
+> Which of the two changes will Ledger see soon? Which arrangement is better for it?
+```
+
+A change in the domain reaches everything either way. A change of storage reaches the rules of money in the first arrangement, and not in the second. And storage *will* change: SQLite is coming. What money is won't.
 
 From the course folder, go into `ledger`, check that everything is committed, and run the current checker:
 
@@ -58,7 +80,112 @@ from domain.money import Money
 
 and `import store` becomes `from storage import store`, which keeps the name `store`, so code that says `store.read(...)` doesn't change. Running a module inside a package changes too. `python ui/total.py` would put `ui/` on Python's import path, where there's no `domain` to find. Instead you run it by its module name, from the `ledger` folder: `python -m ui.total`. `-m` puts the current folder on the path, so `domain`, `storage` and `ui` are all found.
 
-Thirteen modules move, and 38 import lines across modules, tools and tests must change with them. Thirty-eight hand edits is how a move goes wrong. One import gets missed, and nobody finds out until the program that uses it runs. A **codemod** is better: a small script that makes a mechanical change everywhere, the same way, and reports what it did. Create `ledger/restructure.py`:
+## Rewrite one line {#rewrite-one-line}
+
+Thirteen modules move, and 38 import lines across modules, tools and tests must change with them. Thirty-eight hand edits is how a move goes wrong. One import gets missed, and nobody finds out until the program that uses it runs. A **codemod** is better: a small script that makes a mechanical change everywhere, the same way, and reports what it did.
+
+Its heart is a function that rewrites text. Create `ledger/restructure.py`:
+
+```python file=ledger/restructure.py
+"""Move Ledger's modules into one package per layer, and rewrite the imports.
+
+A one-off tool: run it once, read what it printed and the diff, and commit.
+It moves each module with git mv, so Git records a move rather than a
+deletion and a new file, and then rewrites every import of a moved module,
+in every Python file, the same way. Doing it by hand would mean 38 edits,
+and one missed edit is a program that fails the first time it's run.
+"""
+
+import re
+
+# MODULES.md's Layers table, as folders. Tools stay where they are.
+PACKAGES = {
+    "domain": ["money", "lifecycle", "recurring", "books"],
+    "storage": ["store", "bank", "importer", "history", "check_data", "backup", "locking"],
+    "ui": ["reports", "total"],
+}
+WHERE = {module: package for package, modules in PACKAGES.items() for module in modules}
+NAMES = "|".join(WHERE)
+
+# import store         ->  from storage import store       (store.read still works)
+# from money import X  ->  from domain.money import X
+IMPORT = re.compile(rf"^(\s*)import ({NAMES})$", re.MULTILINE)
+FROM = re.compile(rf"^(\s*)from ({NAMES}) import ", re.MULTILINE)
+
+
+def rewrite(text):
+    text = IMPORT.sub(lambda m: f"{m[1]}from {WHERE[m[2]]} import {m[2]}", text)
+    return FROM.sub(lambda m: f"{m[1]}from {WHERE[m[2]]}.{m[2]} import ", text)
+```
+
+`WHERE` turns the table round: from a module to its package. `NAMES` joins the thirteen names with `|`, which means "or" in a pattern. `(…)` keeps what it matched: `m[1]` is the indentation, `m[2]` the module.
+
+The two patterns match only whole import lines of the thirteen moved names. `import csv` is left alone, and so is `from storage import store`, which the script itself writes. `^(\s*)` keeps any indentation, because `total.py` imports `store` inside its `if __name__ == "__main__":` block. Try it on three lines, before it touches a file:
+
+```
+.venv/Scripts/python -c "import restructure; print(restructure.rewrite('import store\nimport csv\nfrom money import Money'))"
+```
+
+```
+from storage import store
+import csv
+from domain.money import Money
+```
+
+```predict
+question: What does it make of the line: import store, csv
+choice: from storage import store, csv
+choice: It leaves the line as it is
+answer: It leaves the line as it is
+explain: The $ says the line must end after the name, and here a comma follows. That's on purpose. Rewriting it wrongly would be worse than leaving it, because "from storage import store, csv" looks fine and isn't. Left alone, it fails loudly at the first test. A tool that changes many files should skip what it isn't sure of, and let something else find it.
+```
+
+```check
+run "cd ledger; .venv/Scripts/python -c \"import restructure as r; print(r.rewrite('import store'), '|', r.rewrite('    from money import Money'), '|', r.rewrite('import csv'), '|', r.rewrite('from storage import store'))\"" stdout="from storage import store |     from domain.money import Money | import csv | from storage import store" -- rewrite should change imports of the moved modules, and nothing else.
+```
+
+## Move the files {#move-the-files}
+
+Now the part that does the moving. Add to `restructure.py`, and don't run it yet:
+
+```python edit=ledger/restructure.py mode=append
+
+
+def main():
+    for package, modules in PACKAGES.items():
+        pathlib.Path(package).mkdir(exist_ok=True)
+        init = pathlib.Path(package, "__init__.py")
+        init.write_text(f'"""Ledger\'s {package} layer (MODULES.md)."""\n', encoding="utf-8")
+        subprocess.run(["git", "add", str(init)], check=True)
+        for module in modules:
+            subprocess.run(["git", "mv", f"{module}.py", f"{package}/{module}.py"], check=True)
+
+    for path in sorted(pathlib.Path(".").rglob("*.py")):
+        if ".venv" in path.parts or path.name == "restructure.py":
+            continue
+        old = path.read_text(encoding="utf-8")
+        new = rewrite(old)
+        if new != old:
+            path.write_text(new, encoding="utf-8")
+            for before, after in zip(old.splitlines(), new.splitlines()):
+                if before != after:
+                    print(f"{path.as_posix()}: {before.strip()}  ->  {after.strip()}")
+```
+
+For each package it makes the folder and its `__init__.py`, and moves the modules. Then it goes through every Python file, and writes back only those that `rewrite` changed.
+
+`git mv` moves a file, so `git log --follow domain/money.py` still shows its whole history. How does Git know? It doesn't store moves at all. It compares: a file that disappeared and a new one with nearly the same content count as a move. So move first and commit, and change the content later. Do both at once, and Git may see two strangers.
+
+The last line of the loop isn't decoration either. A codemod that changes 30 files in silence asks you to trust it. This one lists every line, before and after, so you can read what it did.
+
+```check
+contains ledger/restructure.py "def main():" -- Add main to restructure.py.
+file ledger/money.py -- Don't run restructure.py yet: money.py should still be in the top folder.
+```
+
+## Run it once {#run-it-once}
+
+Two things are missing: `MODULES.md`'s table, and a search for what the patterns can't fix. The whole tool:
 
 ```python file=ledger/restructure.py
 """Move Ledger's modules into one package per layer, and rewrite the imports.
@@ -139,8 +266,6 @@ if __name__ == "__main__":
 
 What to notice:
 
-- `git mv` moves a file and tells Git it's the same file, so `git log --follow domain/money.py` still shows its whole history.
-- The two patterns match only whole import lines of the thirteen moved names. `import csv` is left alone, and so is `from storage import store`, which the script itself writes. `^(\s*)` keeps any indentation, because `total.py` imports `store` inside its `if __name__ == "__main__":` block.
 - `MODULES.md`'s table loses its Layer column. Once the folder says where a module belongs, a column saying the same thing is a second copy, and two copies of a fact will drift apart. The section after next makes the checker read the folders instead.
 - The last loop finds what a regular expression can't fix safely: code that names a moved *file*, not a module.
 
@@ -258,9 +383,164 @@ run "cd ledger; git log -1 --format=%s" stdout="packages" -- Commit the move.
 run "cd kit; .venv/Scripts/python -c \"import os, subprocess; os.chdir('../ledger'); git = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True); print(git('cat-file', '-e', 'HEAD:domain/money.py').returncode == 0, git('cat-file', '-e', 'HEAD:money.py').returncode == 0, git('status', '--porcelain').stdout.strip() == '')\"" stdout="True False True" -- The commit should hold the packages and not the old files, with nothing left over.
 ```
 
+## The folder says it {#the-folder-says-it}
+
+`layers.py` still reads layers from the table's Layer column, which is gone. Make the folder the **single source of truth**: one place that holds a fact, which everything else reads. A module's layer is now the package it's in. The new checker is built in five parts. Replace what's in `ledger/layers.py` with the first, the rule itself:
+
+```python file=ledger/layers.py
+import ast
+import pathlib
+import sys
+
+# Ledger's layers are its packages, so a module's folder is the one place
+# that says which layer it's in. The rule: every dependency points at the
+# domain. A module may import its own layer, and the layers listed here for
+# it. Tools, the .py files at the top, are run by hand and may use anything.
+LAYERS = ("domain", "storage", "ui")
+ALLOWED = {
+    "domain": set(),
+    "storage": {"domain"},
+    "ui": {"domain", "storage"},
+    "tool": {"domain", "storage", "ui"},
+}
+# Only the interface may open windows.
+WINDOW_MODULES = {"tkinter"}
+
+
+# storage/importer.py -> storage.importer; scale.py -> scale
+def module_name(path):
+    return ".".join(path.with_suffix("").parts)
+
+
+# storage.importer -> storage; scale -> tool
+def layer_of(module):
+    first = module.split(".")[0]
+    return first if first in LAYERS else "tool"
+```
+
+`layer_of` takes a module's layer from its first name: `storage.importer` is in `storage`. Anything at the top level is a tool. Moving a module to another layer is now one change, moving the file, and the rule follows it. That's **"one place to change"**: when a decision lives in one place, changing it can't leave a stale copy behind.
+
+A new rule: only `ui` may import `tkinter`. A domain module that opened a window would still pass the layer rule, since `tkinter` isn't one of Ledger's modules, so the rule has to name it.
+
+```check
+run "cd ledger; .venv/Scripts/python -c \"import layers; print(layers.layer_of('storage.importer'), layers.layer_of('scale'), layers.ALLOWED['domain'])\"" stdout="storage tool set()" -- layer_of should read a module's layer from its package.
+```
+
+## Who imports whom {#who-imports-whom}
+
+To see what a file imports, you could search its text for `import`. But that word also turns up in comments and strings. Python can read its own code: `ast.parse` turns a file into a tree of statements, without running any of it. Add:
+
+```python edit=ledger/layers.py mode=append
+
+
+# Every name a file imports, read from its code (ast) rather than by running
+# it. "from storage import store" imports storage.store, so both are listed.
+def imports(path):
+    found = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            found |= {alias.name for alias in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            found |= {node.module} | {f"{node.module}.{alias.name}" for alias in node.names}
+    return found
+```
+
+`imports` turns `from storage import store` into both `storage` and `storage.store`, because the name after `import` may be a module. `graph` keeps only the names that are Ledger's own modules.
+
+Without running it: that matters. Importing a module runs its lines, and `storage.backup` would make a backup just because somebody asked what it imports.
+
+```check
+run "cd ledger; .venv/Scripts/python -c \"import layers, pathlib; print(sorted(layers.imports(pathlib.Path('storage/store.py'))))\"" stdout="'domain.books', 'domain.books.Transaction', 'domain.money'" -- imports should list what a file imports, read from its code.
+```
+
+## Follow the arrows round {#follow-the-arrows-round}
+
+A circle can be longer than two: a uses b, b uses c, c uses a. No single arrow looks wrong. To find it, walk along the arrows and remember the path you came by. If the next module is already **on your path**, you've come round:
+
+```trace python Come back to where you were
+graph = {
+    "window": ["importer", "total"], "importer": ["bank", "notify"],
+    "bank": [], "total": [], "notify": ["window"],
+}
+
+def visit(module, path):
+    for target in graph[module]:
+        if target in path:
+            print("round:", " -> ".join(path[path.index(target):] + [target]))
+        else:
+            visit(target, path + [target])
+
+visit("window", ["window"])
+> Why "on the path", and not "seen before"? Let window and importer both use bank: is that a circle?
+> Remove one arrow so that the circle is gone. Is there only one way?
+```
+
+The path is the point. Two modules that both use `bank` have both *seen* it, and that's fine. Only coming back to where you still are is a circle. Add the full version, which starts from every module and reports each circle once:
+
+```python edit=ledger/layers.py mode=append
+
+
+# Each cycle in the graph once, as a list of modules that ends where it starts.
+def cycles(graph):
+    found = []
+    def visit(module, path):
+        for target in graph[module]:
+            if target in path:
+                cycle = path[path.index(target):] + [target]
+                if sorted(cycle[:-1]) not in [sorted(c[:-1]) for c in found]:
+                    found.append(cycle)
+            else:
+                visit(target, path + [target])
+    for module in graph:
+        visit(module, [module])
+    return found
+```
+
+```check
+run "cd ledger; .venv/Scripts/python -c \"import layers; print(layers.cycles(dict(a=['b'], b=['c'], c=['a'])), layers.cycles(dict(a=['b', 'c'], b=['c'], c=[])))\"" stdout="[['a', 'b', 'c', 'a']] []" -- cycles should find a circle of three, once, and none where two modules share a third.
+```
+
+## What counts as a problem {#what-counts-as-a-problem}
+
+Four things can be wrong: an arrow the rule doesn't allow, a window opened outside `ui`, a module nobody described, and a circle. Add:
+
+```python edit=ledger/layers.py mode=append
+
+
+def problems(graph, named, documented):
+    found = []
+    for module, targets in graph.items():
+        layer = layer_of(module)
+        for target in targets:
+            other = layer_of(target)
+            if other != layer and other not in ALLOWED[layer]:
+                found.append(f"{module} ({layer}) imports {target} ({other}): {layer} may import only {', '.join(sorted(ALLOWED[layer])) or 'its own layer'}")
+        windows = {name for name in named[module] if name.split(".")[0] in WINDOW_MODULES}
+        if windows and layer != "ui":
+            found.append(f"{module} ({layer}) imports {', '.join(sorted(windows))}: only ui may open windows")
+        if module.replace(".", "/") + ".py" not in documented:
+            found.append(f"{module.replace('.', '/')}.py isn't in MODULES.md's table")
+    found += ["a cycle: " + " -> ".join(cycle) for cycle in cycles(graph)]
+    return found
+```
+
+It returns sentences and prints nothing, so it can be tried on made-up modules:
+
+```
+.venv/Scripts/python -c "import layers; print(layers.problems({'domain.a': ['ui.b'], 'ui.b': []}, {'domain.a': set(), 'ui.b': set()}, 'domain/a.py ui/b.py'))"
+```
+
+```
+['domain.a (domain) imports ui.b (ui): domain may import only its own layer']
+```
+
+```check
+run "cd ledger; .venv/Scripts/python -c \"import layers; print(len(layers.problems({'domain.a': ['ui.b'], 'ui.b': []}, {'domain.a': {'tkinter'}, 'ui.b': {'tkinter'}}, 'ui/b.py')))\"" stdout="3" -- problems should report the wrong arrow, the window in the domain, and the module that isn't described.
+```
+
 ## The layers, from the folders
 
-`layers.py` still reads layers from the table's Layer column, which is gone. Make the folder the **single source of truth**: one place that holds a fact, which everything else reads. A module's layer is now the package it's in. Replace `ledger/layers.py`:
+The last part finds the files, builds the graph and prints. The whole of `ledger/layers.py`:
 
 ```python file=ledger/layers.py
 import ast
@@ -355,13 +635,9 @@ if __name__ == "__main__":
     sys.exit(1 if found else 0)
 ```
 
-What changed from the old checker:
+`graph` keeps only the names that are Ledger's own modules. The program exits with 1 when there's a problem, so another program can ask it.
 
-- `layer_of` takes a module's layer from its first name: `storage.importer` is in `storage`. Anything at the top level is a tool. Moving a module to another layer is now one change, moving the file, and the rule follows it. That's **"one place to change"**: when a decision lives in one place, changing it can't leave a stale copy behind.
-- `imports` turns `from storage import store` into both `storage` and `storage.store`, because the name after `import` may be a module. `graph` keeps only the names that are Ledger's own modules.
-- A new rule: only `ui` may import `tkinter`. A domain module that opened a window would still pass the layer rule, since `tkinter` isn't one of Ledger's modules, so the rule has to name it.
-- `cycles` follows every chain of imports and reports any that comes back to where it started. More on that soon.
-- `MODULES.md` still has to list each module. Documentation isn't the source of the layer any more, but it is where a reader learns what each module is *for*, and a module nobody described is a question nobody answered.
+`MODULES.md` still has to list each module. Documentation isn't the source of the layer any more, but it is where a reader learns what each module is *for*, and a module nobody described is a question nobody answered.
 
 In `MODULES.md`, the row for `layers.py` still says `Checking this table's rule`. Change it to `Checking the layers' rules, from the folders`. Save both and run the checker:
 
@@ -379,7 +655,58 @@ contains ledger/MODULES.md "Checking the layers' rules, from the folders" -- Upd
 
 ## One way to import
 
-The window needs a button that imports a statement. The importer's work is inside `main()`, tangled with `sys.argv` and `print`. The quickest way to get a button working is to copy those twenty lines into the window. Then Ledger has two importers. The next fix to one, say a change to how the lock is taken, is missing from the other, and nobody notices until the window imports a statement twice. **One place to change** applies to behaviour as well as facts. Pull the work out into one function that both the command line and the window call. Replace `ledger/storage/importer.py`:
+The window needs a button that imports a statement. The importer's work is inside `main()`, tangled with `sys.argv` and `print`. The quickest way to get a button working is to copy those twenty lines into the window. Then Ledger has two importers. The next fix to one, say a change to how the lock is taken, is missing from the other, and nobody notices until the window imports a statement twice. **One place to change** applies to behaviour as well as facts. Pull the work out into one function that both the command line and the window call.
+
+What should that function do with its results? `main` prints them. A window can't use what was printed, and a printed line can't be taken apart again safely. So the function **returns** what happened, and leaves the showing to whoever called it. Add to the end of `ledger/storage/importer.py`:
+
+```python edit=ledger/storage/importer.py mode=append
+
+
+# What one import did: the rows it added, how many of the statement's rows
+# were in the inbox already, and the rows it rejected, as (line, reason).
+@dataclasses.dataclass(frozen=True)
+class Imported:
+    added: list
+    already: int
+    problems: list
+
+
+# Add a statement's new rows to the inbox: the one way Ledger imports, for
+# the command line and the window alike. Raises StatementError for a file
+# that isn't a statement, and Locked while another program writes the data.
+def import_statement(source):
+    rows, problems = read_statement(source)
+    lock = take_lock("data")
+    try:
+        added = new_rows(read_inbox(), rows)
+        is_new = not os.path.exists(INBOX)
+        with open(INBOX, "a", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+            if is_new:
+                writer.writerow(["date", "description", "cents"])
+            writer.writerows((row.date.isoformat(), row.description, row.cents) for row in added)
+    finally:
+        release_lock("data", lock)
+    return Imported(added, len(rows) - len(added), problems)
+```
+
+`import dataclasses` goes to the top, with the other imports. The function prints nothing and never exits: an `exit` would close the window too. What can go wrong, it raises, and the caller decides what to do about it.
+
+```predict
+question: Why does the lock have to be released in a finally block?
+choice: Because finally runs last
+choice: Because writing can fail, and then the lock would stay for ever
+answer: Because writing can fail, and then the lock would stay for ever
+explain: If the disk is full, the write raises an error and the function ends there. Without finally, release_lock would never run, and every later import would find the inbox locked by a program that's long gone. finally runs on every way out: done, returned or failed.
+```
+
+```check
+run "cd ledger; .venv/Scripts/python -c \"from storage.importer import import_statement, Imported; print(callable(import_statement), sorted(Imported.__dataclass_fields__))\"" stdout="True ['added', 'already', 'problems']" -- import_statement should be there, and Imported with added, already and problems.
+```
+
+## The command line becomes thin {#the-command-line-becomes-thin}
+
+Now `main` still does the work a second time, its old way. Move the new part above `main`, and let `main` call it. The whole file:
 
 ```python file=ledger/storage/importer.py
 import collections
@@ -467,7 +794,7 @@ if __name__ == "__main__":
     main()
 ```
 
-`import_statement` does the work and *returns* what happened, as an `Imported`. It prints nothing and never exits, so any front end can decide how to show the result. `main` is now only the command line's front end: arguments in, lines out, an exit status. The usage message names the new way to run it. One behaviour moved: a locked inbox used to be reported after the rejected rows were printed, and now only the lock is reported. Nothing relied on the order. Save it and run the tests, then run the importer with no file:
+`main` is now only the command line's front end: arguments in, lines out, an exit status. The usage message names the new way to run it. One behaviour moved: a locked inbox used to be reported after the rejected rows were printed, and now only the lock is reported. Nothing relied on the order. Save it and run the tests, then run the importer with no file:
 
 ```
 .venv/Scripts/python -m pytest -q
@@ -479,12 +806,128 @@ if __name__ == "__main__":
 ```check
 run "cd ledger; .venv/Scripts/python -m pytest -q" stdout="175 passed" without="failed" -- Every test should still pass, the acceptance tests included.
 run "cd ledger; .venv/Scripts/python -m storage.importer" exit=1 stderr="usage: python -m storage.importer BANK_FILE" -- The importer's usage message should say how to run it now.
-run "cd ledger; .venv/Scripts/python -c \"from storage.importer import import_statement, Imported; print(callable(import_statement), sorted(Imported.__dataclass_fields__))\"" stdout="True ['added', 'already', 'problems']" -- import_statement should return an Imported with added, already and problems.
+```
+
+## What the window says {#what-the-window-says}
+
+A window is hard to test: something has to open it, look at it and click. So keep as little as possible in it. What it *says* is just text, worked out from the books and the inbox. Create `ledger/ui/window.py` with only that:
+
+```python file=ledger/ui/window.py
+"""Ledger's first window: the spending by category, the inbox, and a button
+that imports a bank statement. From the ledger folder: python -m ui.window
+"""
+
+from ui import total
+
+
+# What the window shows, as text. A plain function, so a test can check it
+# without opening a window.
+def summary(books, inbox):
+    waiting = f"{len(inbox)} in the inbox, waiting for an account and a category"
+    return "\n".join(total.lines(books) + ["", waiting])
+```
+
+No window anywhere, so a check can test what it will show. This cut comes up again and again: a part that decides, which is easy to test, and a thin part that shows it.
+
+```check
+run "cd ledger; .venv/Scripts/python -c \"from storage import store; from storage.importer import read_inbox; from ui.window import summary; print(summary(store.CsvBooks(), read_inbox()).splitlines()[-1])\"" stdout="11 in the inbox, waiting for an account and a category" -- The window's text should show the inbox.
+```
+
+## A program that waits {#a-program-that-waits}
+
+`total.py` runs from its first line to its last, and is done. A window can't: it has nothing to do until somebody clicks. So the order is turned round. You say beforehand which function belongs to which event, and then hand over control:
+
+```trace python Who calls whom?
+handlers = {}
+spent = ["rent"]
+
+def on(event, function):
+    handlers[event] = function       # keep the function, don't call it
+
+def import_statement():
+    spent.append("groceries")
+    print("imported:", spent)
+
+on("import", import_statement)
+on("hello", lambda: print("hello"))
+
+clicks = ["hello", "import", "nothing here", "close"]
+while True:                          # the main loop
+    event = clicks.pop(0)            # a real one waits here for a click
+    if event == "close":
+        break
+    handlers.get(event, lambda: None)()
+print("the window is closed")
+> Where in the program is import_statement called? Which line decides when?
+> What happens to the next click while a handler takes ten seconds?
+```
+
+That's **event-driven** code: you don't call the window, it calls you. Blockfall's `keydown` listener works the same way. It also explains why windows freeze. There's one loop, and while your function runs, it isn't waiting for clicks.
+
+tkinter is Python's built-in toolkit for windows. It comes with Python on Windows and macOS. On Linux you may need your distribution's `python3-tk` package. Make `window.py` open one:
+
+```python file=ledger/ui/window.py
+"""Ledger's first window: the spending by category, the inbox, and a button
+that imports a bank statement. From the ledger folder: python -m ui.window
+"""
+
+import tkinter as tk
+
+from storage import store
+from storage.importer import read_inbox
+from ui import total
+
+
+# What the window shows, as text. A plain function, so a test can check it
+# without opening a window.
+def summary(books, inbox):
+    waiting = f"{len(inbox)} in the inbox, waiting for an account and a category"
+    return "\n".join(total.lines(books) + ["", waiting])
+
+
+class Window:
+    def __init__(self, root):
+        root.title("Ledger")
+        self.shown = tk.Label(root, font=("Courier", 11), justify="left")
+        self.shown.pack(padx=16, pady=16)
+        self.refresh()
+
+    # Read the books and the inbox again, and show them.
+    def refresh(self):
+        self.shown.config(text=summary(store.CsvBooks(), read_inbox()))
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    Window(root)
+    root.mainloop()
+```
+
+- `tk.Tk()` makes the main window, and `root.mainloop()` is the loop from the trace.
+- `tk.Label` shows text. `pack` places it.
+- `refresh` reads everything again and shows it. It doesn't try to work out what changed.
+
+Open it, from `ledger`, and close it again:
+
+```
+.venv/Scripts/python -m ui.window
+```
+
+```predict
+question: For a button, someone writes command=self.ask_import() with brackets, instead of command=self.ask_import. When does the file chooser open?
+choice: When the button is clicked
+choice: At once, while the window is being built, and never on a click
+answer: At once, while the window is being built, and never on a click
+explain: With brackets, the function is called on that line, and what it returns (None) is given to the button. Without them, the function itself is handed over, to be called later. It's a common slip in event-driven code.
+```
+
+```check
+run "cd ledger; .venv/Scripts/python -c \"import tkinter as tk; from ui import window; root = tk.Tk(); w = window.Window(root); root.update(); print(w.shown.cget('text').splitlines()[0]); root.destroy()\"" stdout="rent            950.00" -- The window should open and show the spending, rent first.
 ```
 
 ## A first window
 
-tkinter is Python's built-in toolkit for windows. It comes with Python on Windows and macOS. On Linux you may need your distribution's `python3-tk` package. Create `ledger/ui/window.py`:
+Now the button. The whole of `ledger/ui/window.py`:
 
 ```python file=ledger/ui/window.py
 """Ledger's first window: the spending by category, the inbox, and a button
@@ -539,13 +982,12 @@ if __name__ == "__main__":
     root.mainloop()
 ```
 
-The tkinter in it:
+What's new:
 
-- `tk.Tk()` makes the main window, and `root.mainloop()` hands control to tkinter, which waits for clicks and keys and calls your code when they come. That's **event-driven** code: you don't call the window, it calls you. Compare Blockfall's `keydown` listener.
-- `tk.Label` shows text and `tk.Button` calls `command` when it's clicked. `pack` places each one below the last.
+- `tk.Button` calls `command` when it's clicked.
 - `filedialog.askopenfilename` shows the system's file chooser and returns the path, or `""` if the person cancels. `messagebox` shows a small dialog.
 
-Look at what `window.py` imports: `storage`, `storage.bank`, `storage.importer`, `storage.locking` and `ui.total`. Every arrow points down, into storage and the ui's own `total`. It also adds nothing to storage. It calls `import_statement`, the same function the command line uses, and asks it nothing about windows. The text it shows comes from `summary`, a plain function, so a check can test the window's content without opening a window.
+Look at what `window.py` imports: `storage`, `storage.bank`, `storage.importer`, `storage.locking` and `ui.total`. Every arrow points down, into storage and the ui's own `total`. It also adds nothing to storage. It calls `import_statement`, the same function the command line uses, and asks it nothing about windows.
 
 `layers.py` won't pass yet: it reports `ui/window.py isn't in MODULES.md's table`. In `MODULES.md`, add a row after `ui/total.py`'s:
 
@@ -569,7 +1011,9 @@ run "cd ledger; .venv/Scripts/python -c \"import sys, domain.money, domain.books
 
 ## A cycle
 
-Here's a request that sounds harmless. "When an import finishes, the open window should refresh by itself." The importer knows when an import finishes, so the quick way is to have the importer tell the window. Its first line would be an import. Add just that line to `storage/importer.py`, under the other two `from` lines:
+Here's a request that sounds harmless. "When an import finishes, the open window should refresh by itself." The importer knows when an import finishes, so the quick way is to have the importer tell the window.
+
+**Break it.** Its first line would be an import. Add just that line to `storage/importer.py`, under the other two `from` lines:
 
 ```
 from ui.window import Window
@@ -590,7 +1034,38 @@ explain: test_bank.py imports storage.importer. Its new line starts loading ui.w
 ImportError: cannot import name 'import_statement' from partially initialized module 'storage.importer' (most likely due to a circular import)
 ```
 
-That's a **circular dependency**: `storage.importer` needs `ui.window`, which needs `storage.importer`. Python runs a module's lines top to bottom as it imports it, so one of the two always has to be used before it's finished. Try the command line too: `.venv/Scripts/python -m storage.importer bank/2026-11.csv`. It fails with an `ImportError` before reading the file. A change made for the window has broken the command-line importer, which has nothing to do with windows. And the cycle drags `tkinter` into every program that imports storage. Now run the checker:
+That's a **circular dependency**: `storage.importer` needs `ui.window`, which needs `storage.importer`. Python runs a module's lines from top to bottom when it's first imported, and keeps it in a table, so that it runs only once. It goes into the table **before** its lines have run. Here's that in small:
+
+```trace python Two modules that need each other
+table = {}
+
+def load(name):
+    if name not in table:
+        table[name] = {}             # in the table, still empty
+        BODIES[name](table[name])    # now run its lines
+    return table[name]
+
+def importer(me):
+    window = load("window")          # its first line
+    print("importer sees:", window)
+    me["import_statement"] = "does the import"
+
+def window(me):
+    storage = load("importer")
+    print("window sees:", storage)
+    print("the name it wants:", storage.get("import_statement", "NOT THERE YET"))
+    me["Window"] = "a window"
+
+BODIES = {"importer": importer, "window": window}
+load("importer")
+print("afterwards:", table["importer"])
+> What if the window is loaded first? Is the outcome the same?
+> The window keeps the importer's dictionary. When could it look the name up safely?
+```
+
+The window asks for the importer while the importer is still on its first line. It gets the empty beginning. Whichever is loaded first, one of the two is always used before it's finished. (Why not run it again instead? Then each would start the other, for ever.)
+
+Try the command line too: `.venv/Scripts/python -m storage.importer bank/2026-11.csv`. It fails with an `ImportError` before reading the file. A change made for the window has broken the command-line importer, which has nothing to do with windows. And the cycle drags `tkinter` into every program that imports storage. Now run the checker:
 
 ```
 .venv/Scripts/python layers.py

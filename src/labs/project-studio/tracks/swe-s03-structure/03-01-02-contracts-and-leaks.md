@@ -3,9 +3,11 @@ title: "Contracts and Leaks: Framework's First Interface"
 runtime: dotnet
 ---
 
-Framework is the course's web framework: the code that sits between the network and an application, receiving requests and handing them to the right code. Real frameworks (ASP.NET Core, Django, Express) are large, and most of their size is one boundary. On one side is HTTP: bytes on a socket, headers spelled however the client likes, connections that drop halfway. On the other is the application, which wants to be handed "a GET for `/notes`" and to give back an answer. Framework starts at that boundary, from the application's side, with **no networking at all**: a request, a response, and the interface of a handler that turns one into the other. A real network host plugs in much later (stage 7), and the bet this lesson makes is that it will need *no changes* to what you write today. Whether that bet pays depends on the contract written at the boundary, and on whether the abstraction leaks. Here you'll write the contract, find two leaks in it with tests, and seal them.
+Framework is the course's web framework: the code that sits between the network and an application, receiving requests and handing them to the right code. On one side is HTTP: bytes on a socket, headers spelled however the client likes, connections that drop halfway. On the other is the application, which wants to be handed "a GET for `/notes`" and to give back an answer.
 
-Framework is written in **C#**. It's the language this concept is best seen in: its compiler checks types, enforces `private`, and (from 03-02-03) stops one project from using another's internals. Python can only ask politely. No C# is assumed; each piece of syntax is explained where it first appears.
+Framework starts at that boundary, from the application's side, with **no networking at all**: a request, a response, and the interface of a handler that turns one into the other. A real network host plugs in in stage 7, and the bet is that it will need *no changes* to what you write today. Whether the bet pays depends on the contract at the boundary, and on whether the abstraction leaks. You'll write the contract, find two leaks in it with tests, and seal them.
+
+Framework is written in **C#**, whose compiler checks types and enforces `private`. Python can only ask politely. No C# is assumed.
 
 **By the end you can:**
 
@@ -51,6 +53,14 @@ Line by line:
 - `dotnet sln add` puts both projects in the solution.
 - `dotnet add … reference` lets the tests use the core. The reference points one way only. The tests depend on the core, and the core will never know the tests exist.
 
+```predict
+question: The last of the five commands makes the tests depend on the core. Could the core also depend on the tests, say, to use a helper from there?
+choice: Yes, but it's bad style
+choice: No: neither could be built first
+answer: No: neither could be built first
+explain: To compile a project, the compiler needs the finished output of everything it references. Two projects that reference each other each wait for the other (02-09-01's cycle), and dotnet refuses. Between projects, C# enforces the rule that layers.py had to check in Ledger.
+```
+
 Open `src/Framework.Core/Framework.Core.csproj`:
 
 ```
@@ -77,6 +87,8 @@ dotnet test
 
 (`rm` works in PowerShell too.) `dotnet build` ends with `Build succeeded.` and `0 Error(s)`. `dotnet test` builds, then says `No test is available`. That's true, and it's the honest starting point.
 
+(On Windows, a window may say `dotnet.exe - Application Error`, with the code `0xe0434352`. That's a fault in the .NET SDK, not in your code: it crashes while looking for updates in the background. Click OK. The terminal in this app has that search turned off. In another terminal, `setx DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE true` turns it off from the next one you open.)
+
 ```check
 run "dotnet --version" stdout="10." -- The .NET 10 SDK should be installed.
 run "cd framework; dotnet sln list" stdout="Framework.Core.Tests.csproj" -- The solution should list the test project.
@@ -87,9 +99,113 @@ missing framework/src/Framework.Core/Class1.cs -- Delete the template's Class1.c
 missing framework/tests/Framework.Core.Tests/UnitTest1.cs -- Delete the template's UnitTest1.cs.
 ```
 
+## Why requests have methods {#why-requests-have-methods}
+
+A request says which page, and which **method**: `GET` for reading, `POST` for sending something in. Why isn't the path enough? Because of a problem in the middle. The network can lose the *answer* after the server did the work. The client sees nothing, and has to decide whether to ask again:
+
+```trace python The answer got lost, so ask again
+notes = {}
+
+def handle(method, path, body=None):
+    if method == "PUT":                  # "make this page be so"
+        notes[path] = body
+    elif method == "POST":               # "take this in"
+        notes[f"{path}/{len(notes) + 1}"] = body
+    elif method == "DELETE":
+        notes.pop(path, None)
+
+def ask_twice(*request):
+    handle(*request)                     # done, but the answer is lost
+    handle(*request)                     # so the client asks again
+
+ask_twice("PUT", "/notes/milk", "2 l")
+print("after PUT: ", notes)
+ask_twice("POST", "/notes", "call Sam")
+print("after POST:", notes)
+> DELETE it twice. Does the second time do harm?
+```
+
+`PUT` twice leaves what `PUT` once would have. `POST` twice leaves two notes, or two payments. So the method tells everyone along the way what may be done with a request **without understanding it**. A `GET` promises to change nothing, so a browser may fetch it early. `PUT` and `DELETE` may be repeated: they're **idempotent** (02-04-02 met the word). `POST` may not, so your browser asks before sending a form again.
+
+```predict
+question: A page has a link to /notes/7/delete, and following a link sends a GET. A search engine visits the page and follows every link. What happens?
+choice: Nothing: search engines only read
+choice: The note is deleted
+answer: The note is deleted
+explain: The search engine does only read: it sends a GET, which promises to change nothing. The site broke the promise. This really happened to sites when a browser add-on began to fetch links ahead of time. The method is a contract too, between programs that have never met.
+```
+
+## Four values that can't change {#four-values-that-cant-change}
+
+A handler wants four things from a request: the method, the path, the headers and the body. **Headers** are named lines about the request, such as `Accept-Language: fr-FR`. The **body** is what's sent along. Create `src/Framework.Core/Request.cs`:
+
+```csharp file=framework/src/Framework.Core/Request.cs
+namespace Framework.Core;
+
+/// <summary>
+/// An HTTP request, as a handler sees it: a method, a path, headers and a
+/// body, already read. No sockets, no bytes, no port: those belong to
+/// whatever host receives the request.
+/// </summary>
+public sealed class Request
+{
+    public string Method { get; }
+    public string Path { get; }
+    public IReadOnlyDictionary<string, string> Headers { get; }
+    public string Body { get; }
+
+    public Request(string method, string path, IReadOnlyDictionary<string, string>? headers = null, string body = "")
+    {
+        Method = method;
+        Path = path;
+        Headers = headers ?? new Dictionary<string, string>();
+        Body = body;
+    }
+}
+```
+
+The C# in it, top to bottom:
+
+- `namespace Framework.Core;` puts everything in the file into a **namespace**, C#'s way of grouping names, like a Python package's name.
+- `///` comments are **documentation comments**. Editors show them when you hover over a name, and tools turn them into reference pages.
+- `public sealed class Request` is a class anyone may use (`public`) and nobody may subclass (`sealed`). A subclass could add a way to change the path, for example.
+- `public string Method { get; }` is a **property** with only a `get`. Code outside can read it, and only the constructor can set it. After construction a `Request` can't change. Unlike Python's underscore, this is enforced: code that assigns to `request.Method` doesn't compile.
+- `IReadOnlyDictionary` is an **interface** that offers reading and no writing.
+- The constructor has the same name as the class. `IReadOnlyDictionary<string, string>? headers = null` is a parameter that may be `null` (the `?`), and is `null` when left out. `headers ?? x` means "`headers`, or `x` if it's `null`".
+
+Save it and run `dotnet build`: `0 Error(s)`.
+
+```check
+contains framework/src/Framework.Core/Request.cs "public sealed class Request" -- Create Request.cs with the Request class.
+run "cd framework; dotnet build" stdout="0 Error(s)" -- Framework.Core should build with Request.cs.
+```
+
 ## A request, with its contract
 
-A **contract** at a module boundary says what each side may assume. Here the two sides are the code that makes a request (a test today, a network host later) and the handler that answers it. 02-06-01 put it as preconditions and postconditions. A contract is most useful when the module *enforces* its side. Then a `Request` that exists is a valid request, and no handler ever checks whether the method is spelled right. Create `src/Framework.Core/Request.cs`:
+This `Request` takes anything. `new Request("get", "notes")` builds, and so does an empty method. Then each handler has to check, and one of them won't:
+
+```trace python Who checks?
+requests = [("GET", "/"), ("get", "/"), ("GET", "notes")]
+
+def valid(method, path):
+    return method in ("GET", "POST") and path.startswith("/")
+
+def careful(method, path):
+    return "page" if valid(method, path) else "refused"
+
+def in_a_hurry(method, path):
+    return "page" if method == "GET" else "saved your changes"
+
+for method, path in requests:
+    print(method, path, "|", careful(method, path), "|", in_a_hurry(method, path))
+
+print("checked at the door:", [r for r in requests if valid(*r)])
+> What does in_a_hurry do with "get"? Is that a mistake you'd find quickly?
+```
+
+With checks in the handlers, each new handler can forget. With one check at the door, none can: there's no way past it. It's the count from 03-01-01 again, rules × handlers against rules.
+
+A **contract** at a module boundary says what each side may assume. Here the two sides are the code that makes a request (a test today, a network host later) and the handler that answers it. 02-06-01 put it as preconditions and postconditions. The door is the constructor, since every `Request` comes through it. Then **a `Request` that exists is a valid request**. Replace `Request.cs`:
 
 ```csharp file=framework/src/Framework.Core/Request.cs
 namespace Framework.Core;
@@ -129,14 +245,10 @@ public sealed class Request
 }
 ```
 
-The C# in it, top to bottom:
+What's new:
 
-- `namespace Framework.Core;` puts everything in the file into a **namespace**, C#'s way of grouping names, like a Python package's name.
-- `///` comments are **documentation comments**. Editors show them when you hover over a name, and tools turn them into reference pages. The `<remarks>` section is where the contract is written down, beside the code that keeps it.
-- `public sealed class Request` is a class anyone may use (`public`) and nobody may subclass (`sealed`). A subclass could break the contract, by adding a way to change the path, for example.
-- `public string Method { get; }` is a **property** with only a `get`. Code outside can read it, and only the constructor can set it. After construction a `Request` can't change. Unlike Python's underscore, this is enforced: code that assigns to `request.Method` doesn't compile.
-- `static readonly` belongs to the class itself, not to each request, and is set once. `IReadOnlySet` and `IReadOnlyDictionary` are **interfaces** that offer reading and no writing.
-- The constructor has the same name as the class. `IReadOnlyDictionary<string, string>? headers = null` is a parameter that may be `null` (the `?`), and is `null` when left out. `headers ?? x` means "`headers`, or `x` if it's `null`".
+- The `<remarks>` section is where the contract is written down, beside the code that keeps it.
+- `static readonly` belongs to the class itself, not to each request, and is set once. `IReadOnlySet` offers reading and no writing, like `IReadOnlyDictionary`.
 - `$"…{method}…"` is an interpolated string, like Python's f-string. `nameof(method)` is the text `"method"`, checked by the compiler, so renaming the parameter can't leave the message stale.
 - `throw new ArgumentException(…)` is C#'s `raise ValueError(…)`.
 
@@ -149,7 +261,7 @@ dotnet build
 `Build succeeded.`, `0 Warning(s)`, `0 Error(s)`. Nothing runs it yet.
 
 ```check
-contains framework/src/Framework.Core/Request.cs "public sealed class Request" -- Create Request.cs with the Request class.
+contains framework/src/Framework.Core/Request.cs "throw new ArgumentException" -- Request's constructor should refuse what the contract doesn't allow.
 run "cd framework; dotnet build" stdout="0 Error(s)" -- Framework.Core should build with Request.cs.
 ```
 
@@ -207,9 +319,79 @@ contains framework/src/Framework.Core/IHandler.cs "Response Handle(Request reque
 run "cd framework; dotnet build" stdout="0 Error(s)" -- Framework.Core should build with IHandler.cs.
 ```
 
+## One method is enough {#one-method-is-enough}
+
+A whole web framework around an interface with one method? Look at the shape: a request goes in, a response comes out. Something that *wraps* a handler has the same shape, so it's a handler too, and can be wrapped again:
+
+```trace python Handlers around handlers
+def greeting(request):
+    return (200, "hello")
+
+def only_members(inner):
+    def handle(request):
+        return inner(request) if request.get("user") else (401, "log in first")
+    return handle
+
+def logged(inner):
+    def handle(request):
+        status, body = inner(request)
+        print("  log:", request["path"], status)
+        return status, body
+    return handle
+
+app = logged(only_members(greeting))
+print(app({"path": "/", "user": "Sam"}))
+print(app({"path": "/"}))
+> Swap the two: only_members(logged(greeting)). Which request is no longer in the log?
+```
+
+None of the three knows the others. Logging, logins, compressing answers, sending `/notes` one way and `/users` another: each can be a handler around handlers. That's how real frameworks are built, and it works only because the interface is so small. With five methods, every wrapper would have to pass on all five.
+
 ## Tests that build requests in memory
 
-Because the core knows nothing about networks, a test can make a `Request` with `new`, hand it to a handler, and look at the `Response`. No server, no port, no waiting. Create `tests/Framework.Core.Tests/RequestTests.cs`:
+Because the core knows nothing about networks, a test can make a `Request` with `new`, hand it to a handler, and look at the `Response`. No server, no port, no waiting. Create `tests/Framework.Core.Tests/RequestTests.cs`, with one test:
+
+```csharp file=framework/tests/Framework.Core.Tests/RequestTests.cs
+using Framework.Core;
+
+namespace Framework.Core.Tests;
+
+// A handler made for these tests: it answers in French when the request's
+// Accept-Language header asks for it, and in English otherwise.
+public class GreetingHandler : IHandler
+{
+    public Response Handle(Request request) =>
+        request.Headers.TryGetValue("Accept-Language", out var language) && language.StartsWith("fr")
+            ? Response.Text("bonjour")
+            : Response.Text("hello");
+}
+
+public class RequestTests
+{
+    [Fact]
+    public void A_handler_answers_a_request_built_in_memory()
+    {
+        var request = new Request("GET", "/", new Dictionary<string, string> { ["Accept-Language"] = "fr-FR" });
+        Assert.Equal(Response.Text("bonjour"), new GreetingHandler().Handle(request));
+    }
+}
+```
+
+- `using Framework.Core;` lets this file use the core's names.
+- `GreetingHandler : IHandler` implements the interface. `TryGetValue(name, out var language)` returns `true` and sets `language` when the header is there, and `false` when it isn't, so a missing header is no error. `a ? b : c` is "`b` if `a`, else `c`".
+- A method marked `[Fact]` is a test. xUnit finds tests by such **attributes**, the bracketed markers. `Assert.Equal(expected, actual)` puts the expected value first.
+- `var` lets the compiler work out the type: `request` is a `Request`.
+- `new Dictionary<string, string> { ["Content-Type"] = "text/plain" }` makes a dictionary with one entry.
+
+Run it with `dotnet test`: one test passes. The French answer came through a `Request`, an `IHandler` and a `Response`, and there was no network.
+
+```check
+run "cd framework; dotnet test" stdout="Passed:     1" without="Failed!" -- The first test should pass.
+```
+
+## Test the contract {#test-the-contract}
+
+The contract makes promises, and each gets a test: what's given is kept, and what isn't allowed is refused. The whole of `RequestTests.cs`:
 
 ```csharp file=framework/tests/Framework.Core.Tests/RequestTests.cs
 using Framework.Core;
@@ -262,14 +444,8 @@ public class RequestTests
 }
 ```
 
-The new pieces:
-
-- `using Framework.Core;` lets this file use the core's names.
-- `GreetingHandler : IHandler` implements the interface. `TryGetValue(name, out var language)` returns `true` and sets `language` when the header is there, and `false` when it isn't, so a missing header is no error. `a ? b : c` is "`b` if `a`, else `c`".
-- A method marked `[Fact]` is a test. `[Theory]` with `[InlineData(…)]` runs the test once per data line, like `pytest.mark.parametrize`. xUnit finds tests by these **attributes**, the bracketed markers. `Assert.Equal(expected, actual)` puts the expected value first.
+- `[Theory]` with `[InlineData(…)]` runs the test once per data line, like `pytest.mark.parametrize`.
 - `Assert.Throws<ArgumentException>(() => …)` passes only if the code inside throws that exception. `() => …` is a **lambda**, a function with no name, like Python's `lambda:`.
-- `var` lets the compiler work out the type: `request` is a `Request`.
-- `new Dictionary<string, string> { ["Content-Type"] = "text/plain" }` makes a dictionary with one entry.
 
 ```predict
 question: The second test makes new Request("get", "/"). What happens?
@@ -290,7 +466,19 @@ dotnet test
 Passed!  - Failed:     0, Passed:     6, Skipped:     0, Total:     6, Duration: 294 ms - Framework.Core.Tests.dll (net10.0)
 ```
 
-Six tests (the `Theory` counts once per data line) in a fraction of a second. This is what **separation of concerns** buys. Receiving bytes from a network is one concern. Deciding what a request means is another. Because the core holds only the second, it can be tested without the first.
+Six tests (the `Theory` counts once per data line) in a fraction of a second.
+
+**Break it.** In `Request.cs`, put `//` in front of the two lines that check the method, `if (!Methods…` and its `throw`.
+
+```predict
+question: How many of the six tests fail now?
+answer: 3
+explain: The three data lines of the Theory: get, FETCH and the empty text are all accepted, so nothing is thrown. The other three pass, since they use proper methods. Without the refusal tests, the check could disappear in some tidying-up and every test would stay green.
+```
+
+Run `dotnet test` to see it, and take the `//` away again.
+
+ This is what **separation of concerns** buys. Receiving bytes from a network is one concern. Deciding what a request means is another. Because the core holds only the second, it can be tested without the first.
 
 ```check
 run "cd framework; dotnet test" stdout="Passed:     6" without="Failed!" -- All six tests should pass.
@@ -298,7 +486,9 @@ run "cd framework; dotnet test" stdout="Passed:     6" without="Failed!" -- All 
 
 ## A leak
 
-The `Headers` property is an `IReadOnlyDictionary`: the interface lets a handler read headers, and nothing else. But behind it is whatever dictionary the caller passed in, and that dictionary's behaviour shows through. Two facts about HTTP matter here. Header names are **case-insensitive**: `Accept-Language` and `accept-language` are the same header (RFC 9110, section 5.1). And HTTP/2, which most browsers use, sends every header name in lower case. A `Dictionary<string, string>` compares keys exactly.
+The `Headers` property is an `IReadOnlyDictionary`: the interface lets a handler read headers, and nothing else. But behind it is whatever dictionary the caller passed in, and that dictionary's behaviour shows through. Two facts about HTTP matter here.
+
+Header names are **case-insensitive**: `Accept-Language` and `accept-language` are the same header (RFC 9110, section 5.1). And HTTP/2, which most browsers use, sends every header name in lower case. A `Dictionary<string, string>` compares keys exactly.
 
 ```predict
 question: A browser speaking HTTP/2 sends accept-language: fr-FR, and the host builds a Request from it. What does GreetingHandler answer?
@@ -362,7 +552,7 @@ Actual:   "en-GB"
 Failed!  - Failed:     2, Passed:     6, Skipped:     0, Total:     8
 ```
 
-Read the two failures. They're two different leaks.
+They're two different leaks.
 
 1. **Case.** The first is what the prediction said: `hello`, quietly. The record's printout shows the whole response, which makes the difference easy to spot. This leak comes from the dictionary's *comparison*.
 2. **Aliasing.** The second is 01-04-01's aliasing. `Headers = headers` stored a reference to the caller's dictionary, not a copy. The caller kept a second name for the same object, and changed it. `IReadOnlyDictionary` stops the *handler* from writing to the headers, but nothing stops whoever still holds the original. Read-only access isn't the same as unchangeable.
@@ -444,7 +634,17 @@ run "cd kit; .venv/Scripts/python -c \"import os, subprocess; os.chdir('../frame
 
 ## Your turn: Response's contract
 
-`Response` has no contract yet. `new Response(42, "text/plain", "")` builds happily, and so does a status of `-1`. HTTP's status codes run from 100 to 599. Give `Response` a contract, and give Framework its first real handler:
+`Response` has no contract yet. `new Response(42, "text/plain", "")` builds happily, and so does a status of `-1`. HTTP's status codes run from 100 to 599. That's five groups of a hundred, and the first digit carries the meaning: 1 for "wait", 2 for "done", 3 for "look elsewhere", 4 for "your mistake", 5 for "my mistake".
+
+```predict
+question: A browser gets status 471, which it has never heard of. What can it still do?
+choice: Nothing: the answer is broken
+choice: Treat it as 400, the general "your mistake"
+answer: Treat it as 400, the general "your mistake"
+explain: That's the rule in RFC 9110, section 15: an unknown code is treated like the x00 of its group. So new codes can be invented without breaking old programs. It works only if every code has a group, and that's why the contract is a range, 100 to 599, and not a list of the codes known today. For methods it's the other way round: guessing what an unknown method means would be dangerous, so Request has a list.
+```
+
+Give `Response` a contract, and give Framework its first real handler:
 
 - A `Response` refuses a status below 100 or above 599, by throwing `ArgumentOutOfRangeException`. 100 and 599 are allowed. Write the contract in its `///` comment, as `Request`'s is.
 - `Response.NotFound(path)` gives status 404, content type `text/plain; charset=utf-8`, and the body `no page at ` followed by the path (`no page at /nowhere`).

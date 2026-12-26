@@ -52,6 +52,8 @@ const DONE = [
   'swe-s02-deciding/02-09-01',
   'swe-s02-deciding/02-10-01',
   'swe-s02-deciding/02-11-01', 'swe-s02-deciding/02-11-02',
+  'swe-s03-structure/03-01-01', 'swe-s03-structure/03-01-02',
+  'swe-s03-structure/03-02-01', 'swe-s03-structure/03-02-02',
   'spreadsheet-build/00-01',
   'spreadsheet-build/00-02',
   'spreadsheet-build/00-03',
@@ -126,6 +128,10 @@ describe('lesson bar', () => {
     // moved to another place in the file: the last 30 lines first
     const turned = lesson(step(1, code(60).split('\n').map((_, i, all) => all[(i + 30) % 60]).join('\n')));
     expect(big(measureLessons([a, b, turned])[2])).toEqual([]);
+    // the file itself moved into another folder of its project, and not a file of that name elsewhere
+    const at = (file, n) => lesson(step(1, code(n)).replace('file=a.py', `file=${file}`));
+    expect(big(measureLessons([at('ledger/a.py', 60), at('ledger/storage/a.py', 60)])[1])).toEqual([]);
+    expect(big(measureLessons([at('kit/a.py', 60), at('ledger/storage/a.py', 60)])[1])).toEqual(['"Step 1" adds 60 lines to ledger/storage/a.py']);
     // written by the learner in the task before
     const task = lesson(`## Your turn: x\nDo it.\n${F}hints\nnudge: Look.\nanswer: So:\n~~~python\n${code(40)}\n~~~\n${F}\n`);
     expect(big(measureLessons([task, lesson(step(1, code(60)))])[1])).toEqual([]);
