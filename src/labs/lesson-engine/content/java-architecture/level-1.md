@@ -91,6 +91,13 @@ Orders stored: 1
 
 **CS lens:** `private final List<Order> savedOrders` is **encapsulation**: the internal representation (a `List`) is hidden, and the only way to affect it is through the class's own methods. `final` means the *reference* `savedOrders` can never be reassigned to point at a different list after construction — you can still add to the list it points to, but you can never swap it out for another list entirely.
 
+```check
+A new rule arrives: "orders over $100 ship free". Which layer should hold it?
+- [ ] The Controller, because it builds the response :: The controller only translates requests and responses; a second front door (a phone app, a CLI) would skip the rule.
+- [x] The Service: it is the layer that decides things :: Every front door calls the service, so the rule applies everywhere, and a test can check it without any HTTP.
+- [ ] The Repository, because it saves the order :: The repository stores whatever it is given; it shouldn't know prices or rules.
+```
+
 ## The Service layer: where the rules live
 
 ```java
@@ -284,6 +291,13 @@ Order confirmed. Total: $128.99
 
 **CS lens:** This three-class chain — `OrderController` holds an `OrderService`, `OrderService` holds an `OrderRepository` — is a **composition** relationship (an object contains a reference to another object as a field), not inheritance. Each class is small enough to read completely in a few seconds, which is the actual, measurable benefit of layering: comprehension cost per class stays flat as the system grows, instead of one method accumulating every new requirement.
 
+```check
+A developer adds the discount maths inside `OrderController.handlePlaceOrder`. What goes wrong first?
+- [x] Orders arriving by any other route (a batch import, a second API) get no discount, and testing the rule now needs a fake request :: Logic in the controller is logic only one entrance can reach.
+- [ ] It doesn't compile :: It compiles fine. Layering is a rule people follow, not one Java enforces.
+- [ ] Orders stop being saved :: Saving still works; the rule is just in the wrong place.
+```
+
 ## What each layer can now do alone
 
 ```text
@@ -304,21 +318,28 @@ TESTABILITY, BEFORE AND AFTER:
 
 ## Challenge: three_layer_order_flow
 
-Build the three-layer version of order placement.
+Build the three layers of order placement. `OrderLine` and `Order` are given.
 
-Given `OrderLine` and `Order` as shown above, write:
-- `class OrderRepository` with `void save(Order order)` (append to an internal list) and `int count()`
-- `class OrderService` with a constructor taking an `OrderRepository`, and `Order placeOrder(String customerEmail, List<OrderLine> lines)` that computes the total (`quantity * unitPrice` summed across lines), builds an `Order`, saves it via the repository, and returns it
-- `class OrderController` with a constructor taking an `OrderService`, and `String handlePlaceOrder(String customerEmail, List<OrderLine> lines)` returning `"Order confirmed. Total: $" + order.total`
+- `class OrderRepository`: `void save(Order order)` and `int count()`. It only stores.
+- `class OrderService`: its constructor takes an `OrderRepository`. `Order placeOrder(String customerEmail, List<OrderLine> lines)` is where the rules live: a blank email or an empty list throws `IllegalArgumentException` and saves nothing. Otherwise it totals the lines (`quantity * unitPrice`), saves the order and returns it.
+- `class OrderController`: its constructor takes an `OrderService`. `String handlePlaceOrder(...)` with the same parameters returns `"Order confirmed. Total: $128.99"` (two decimals, `Locale.ROOT`). When the service rejects the order, it returns `"Order rejected: "` followed by the exception's message. Turning an exception into a response is the controller's job; deciding is not.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+The controller has a `try` around one call: `Order order = service.placeOrder(email, lines); return "Order confirmed. Total: $" + String.format(Locale.ROOT, "%.2f", order.total);`, with `catch (IllegalArgumentException e) { return "Order rejected: " + e.getMessage(); }`.
+---
+In the service, check both rules first, then compute, then `repository.save(order)`. Saving before checking would store an order the rules reject.
+---
+`email == null || email.isBlank()`, and `lines == null || lines.isEmpty()`.
+```
 
 ```challenge
-import java.util.ArrayList;
-import java.util.List;
-
 class OrderLine {
-    String productName;
-    int quantity;
-    double unitPrice;
+    final String productName;
+    final int quantity;
+    final double unitPrice;
+
     OrderLine(String productName, int quantity, double unitPrice) {
         this.productName = productName;
         this.quantity = quantity;
@@ -327,9 +348,10 @@ class OrderLine {
 }
 
 class Order {
-    String customerEmail;
-    List<OrderLine> lines;
-    double total;
+    final String customerEmail;
+    final List<OrderLine> lines;
+    final double total;
+
     Order(String customerEmail, List<OrderLine> lines, double total) {
         this.customerEmail = customerEmail;
         this.lines = lines;
@@ -351,25 +373,335 @@ class OrderController {
 ```
 
 ```test
-import java.util.List;
-
 OrderRepository repository = new OrderRepository();
-OrderService service = new OrderService(repository);
+OrderController controller = new OrderController(new OrderService(repository));
+assert controller.handlePlaceOrder("bob@example.com", List.of(new OrderLine("Keyboard", 1, 79.99), new OrderLine("Mouse", 2, 24.50))).equals("Order confirmed. Total: $128.99") && repository.count() == 1
+assert controller.handlePlaceOrder("dave@example.com", List.of(new OrderLine("Gadget", 1, 5.0))).equals("Order confirmed. Total: $5.00") && repository.count() == 2
+assert controller.handlePlaceOrder("eve@example.com", List.of()).startsWith("Order rejected: ") && controller.handlePlaceOrder(" ", List.of(new OrderLine("Pen", 1, 1))).startsWith("Order rejected: ") && repository.count() == 2
+class Run { static boolean serviceAlone() { OrderRepository r = new OrderRepository(); Order o = new OrderService(r).placeOrder("a@b.c", List.of(new OrderLine("Pen", 3, 2.0))); return o.total == 6.0 && o.customerEmail.equals("a@b.c") && r.count() == 1; } static boolean throwsFromService() { try { new OrderService(new OrderRepository()).placeOrder("a@b.c", List.of()); return false; } catch (IllegalArgumentException e) { return true; } } }
+assert Run.serviceAlone() && Run.throwsFromService()
+assert new OrderRepository().count() == 0
+```
+
+```solution
+class OrderLine {
+    final String productName;
+    final int quantity;
+    final double unitPrice;
+
+    OrderLine(String productName, int quantity, double unitPrice) {
+        this.productName = productName;
+        this.quantity = quantity;
+        this.unitPrice = unitPrice;
+    }
+}
+
+class Order {
+    final String customerEmail;
+    final List<OrderLine> lines;
+    final double total;
+
+    Order(String customerEmail, List<OrderLine> lines, double total) {
+        this.customerEmail = customerEmail;
+        this.lines = lines;
+        this.total = total;
+    }
+}
+
+class OrderRepository {
+    private final List<Order> savedOrders = new ArrayList<>();
+
+    void save(Order order) {
+        savedOrders.add(order);
+    }
+
+    int count() {
+        return savedOrders.size();
+    }
+}
+
+class OrderService {
+    private final OrderRepository repository;
+
+    OrderService(OrderRepository repository) {
+        this.repository = repository;
+    }
+
+    Order placeOrder(String customerEmail, List<OrderLine> lines) {
+        if (customerEmail == null || customerEmail.isBlank()) throw new IllegalArgumentException("customer email is required");
+        if (lines == null || lines.isEmpty()) throw new IllegalArgumentException("an order needs at least one line");
+        double total = 0;
+        for (OrderLine line : lines) total += line.quantity * line.unitPrice;
+        Order order = new Order(customerEmail, lines, total);
+        repository.save(order);
+        return order;
+    }
+}
+
+class OrderController {
+    private final OrderService service;
+
+    OrderController(OrderService service) {
+        this.service = service;
+    }
+
+    String handlePlaceOrder(String customerEmail, List<OrderLine> lines) {
+        try {
+            Order order = service.placeOrder(customerEmail, lines);
+            return "Order confirmed. Total: $" + String.format(Locale.ROOT, "%.2f", order.total);
+        } catch (IllegalArgumentException e) {
+            return "Order rejected: " + e.getMessage();
+        }
+    }
+}
+```
+
+## Challenge: order_history_layers
+
+Add a feature through all three layers, each doing only its own part. `Order` (with `customerEmail` and `total`) is given.
+
+- `OrderRepository`: `void save(Order order)` and `List<Order> findByCustomer(String email)`, in the order they were saved, or an empty list.
+- `OrderService(OrderRepository)`: `Order placeOrder(String email, double total)` (a total of 0 or less throws `IllegalArgumentException`) and `double lifetimeSpend(String email)`, the sum of that customer's orders.
+- `OrderController(OrderService)`: `String handleSpend(String email)` returns `"alice@example.com has spent $150.00 over 2 order(s)"`, or `"bob@example.com has no orders yet"`.
+
+The controller needs a count as well as a sum, so the service also offers `int orderCount(String email)`. The controller never reaches past the service to the repository.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`findByCustomer`: loop over the saved orders and keep those whose `customerEmail.equals(email)`. Return a new list.
+---
+`lifetimeSpend` sums `findByCustomer(email)`; `orderCount` is its `size()`. Both live in the service, because "what counts as spend" is a rule.
+---
+The controller: `int n = service.orderCount(email); if (n == 0) return email + " has no orders yet"; return email + " has spent $" + String.format(Locale.ROOT, "%.2f", service.lifetimeSpend(email)) + " over " + n + " order(s)";`.
+```
+
+```challenge
+class Order {
+    final String customerEmail;
+    final double total;
+
+    Order(String customerEmail, double total) {
+        this.customerEmail = customerEmail;
+        this.total = total;
+    }
+}
+
+class OrderRepository {
+    // TODO
+}
+
+class OrderService {
+    // TODO
+}
+
+class OrderController {
+    // TODO
+}
+```
+
+```test
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } static String message(Runnable action) { try { action.run(); return ""; } catch (Throwable e) { return String.valueOf(e.getMessage()); } } }
+OrderRepository repo = new OrderRepository();
+OrderService service = new OrderService(repo);
 OrderController controller = new OrderController(service);
+service.placeOrder("alice@example.com", 100); service.placeOrder("bob@example.com", 7.5); service.placeOrder("alice@example.com", 50);
+assert repo.findByCustomer("alice@example.com").size() == 2 && repo.findByCustomer("alice@example.com").get(1).total == 50 && repo.findByCustomer("nobody").isEmpty()
+assert service.lifetimeSpend("alice@example.com") == 150 && service.orderCount("bob@example.com") == 1 && service.lifetimeSpend("carol@example.com") == 0
+assert controller.handleSpend("alice@example.com").equals("alice@example.com has spent $150.00 over 2 order(s)") && controller.handleSpend("bob@example.com").equals("bob@example.com has spent $7.50 over 1 order(s)")
+assert controller.handleSpend("carol@example.com").equals("carol@example.com has no orders yet")
+assert Check.throwsA(IllegalArgumentException.class, () -> service.placeOrder("x@y.z", 0)) && service.orderCount("x@y.z") == 0 && Arrays.stream(OrderController.class.getDeclaredFields()).noneMatch(f -> f.getType() == OrderRepository.class)
+```
 
-List<OrderLine> lines = List.of(
-    new OrderLine("Keyboard", 1, 79.99),
-    new OrderLine("Mouse", 2, 24.50)
-);
+```solution
+class Order {
+    final String customerEmail;
+    final double total;
 
-String response = controller.handlePlaceOrder("bob@example.com", lines);
-assert response.equals("Order confirmed. Total: $128.99")
-assert repository.count() == 1
+    Order(String customerEmail, double total) {
+        this.customerEmail = customerEmail;
+        this.total = total;
+    }
+}
 
-controller.handlePlaceOrder("carol@example.com", List.of(new OrderLine("Widget", 3, 10.0)));
-assert repository.count() == 2
+class OrderRepository {
+    private final List<Order> orders = new ArrayList<>();
 
-String response2 = controller.handlePlaceOrder("dave@example.com", List.of(new OrderLine("Gadget", 1, 5.0)));
-assert response2.equals("Order confirmed. Total: $5.0")
-assert repository.count() == 3
+    void save(Order order) {
+        orders.add(order);
+    }
+
+    List<Order> findByCustomer(String email) {
+        List<Order> found = new ArrayList<>();
+        for (Order o : orders) {
+            if (o.customerEmail.equals(email)) found.add(o);
+        }
+        return found;
+    }
+}
+
+class OrderService {
+    private final OrderRepository repository;
+
+    OrderService(OrderRepository repository) {
+        this.repository = repository;
+    }
+
+    Order placeOrder(String email, double total) {
+        if (total <= 0) throw new IllegalArgumentException("total must be positive");
+        Order order = new Order(email, total);
+        repository.save(order);
+        return order;
+    }
+
+    double lifetimeSpend(String email) {
+        double sum = 0;
+        for (Order o : repository.findByCustomer(email)) sum += o.total;
+        return sum;
+    }
+
+    int orderCount(String email) {
+        return repository.findByCustomer(email).size();
+    }
+}
+
+class OrderController {
+    private final OrderService service;
+
+    OrderController(OrderService service) {
+        this.service = service;
+    }
+
+    String handleSpend(String email) {
+        int n = service.orderCount(email);
+        if (n == 0) return email + " has no orders yet";
+        return email + " has spent $" + String.format(Locale.ROOT, "%.2f", service.lifetimeSpend(email)) + " over " + n + " order(s)";
+    }
+}
+```
+
+## Challenge: cart_layers
+
+Raw input from a form arrives as text. Turning text into numbers is the controller's job; the rules are the service's. `OrderLine` is given.
+
+- `CartRepository`: `void add(OrderLine line)` and `List<OrderLine> all()`.
+- `CartService(CartRepository)`: `void addItem(String product, int quantity, double unitPrice)`. A quantity outside 1–99 throws `IllegalArgumentException("quantity must be 1 to 99")`, and a negative price throws too. `double total()` adds up the cart.
+- `CartController(CartService)`: `String handleAdd(String product, String quantityText, String priceText)`. On success it returns `"Added 2 x Mouse. Cart total: $49.00"`. Text that isn't a number returns `"Bad request: quantity and price must be numbers"`, and the service is never called. A rule the service rejects returns `"Rejected: "` plus its message.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+In the controller: `int qty; double price; try { qty = Integer.parseInt(quantityText.trim()); price = Double.parseDouble(priceText.trim()); } catch (NumberFormatException e) { return "Bad request: quantity and price must be numbers"; }`.
+---
+Then a second `try` around `service.addItem(...)` catches `IllegalArgumentException` for the `"Rejected: "` reply.
+---
+`NumberFormatException` is itself an `IllegalArgumentException`. Keep the two `try` blocks separate, so a parsing problem is never reported as a rejected rule.
+```
+
+```challenge
+class OrderLine {
+    final String productName;
+    final int quantity;
+    final double unitPrice;
+
+    OrderLine(String productName, int quantity, double unitPrice) {
+        this.productName = productName;
+        this.quantity = quantity;
+        this.unitPrice = unitPrice;
+    }
+}
+
+class CartRepository {
+    // TODO
+}
+
+class CartService {
+    // TODO
+}
+
+class CartController {
+    // TODO
+}
+```
+
+```test
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } static String message(Runnable action) { try { action.run(); return ""; } catch (Throwable e) { return String.valueOf(e.getMessage()); } } }
+CartRepository repo = new CartRepository();
+CartController controller = new CartController(new CartService(repo));
+assert controller.handleAdd("Mouse", "2", "24.50").equals("Added 2 x Mouse. Cart total: $49.00") && controller.handleAdd("Pad", " 1 ", "3").equals("Added 1 x Pad. Cart total: $52.00")
+assert controller.handleAdd("Pen", "two", "1.00").equals("Bad request: quantity and price must be numbers") && controller.handleAdd("Pen", "2", "").equals("Bad request: quantity and price must be numbers") && repo.all().size() == 2
+assert controller.handleAdd("Pen", "100", "1").equals("Rejected: quantity must be 1 to 99") && controller.handleAdd("Pen", "0", "1").equals("Rejected: quantity must be 1 to 99") && repo.all().size() == 2
+assert Check.throwsA(IllegalArgumentException.class, () -> new CartService(new CartRepository()).addItem("Pen", 1, -0.5)) && controller.handleAdd("Pen", "1", "-1").startsWith("Rejected: ")
+assert new CartService(new CartRepository()).total() == 0 && repo.all().get(0).productName.equals("Mouse")
+```
+
+```solution
+class OrderLine {
+    final String productName;
+    final int quantity;
+    final double unitPrice;
+
+    OrderLine(String productName, int quantity, double unitPrice) {
+        this.productName = productName;
+        this.quantity = quantity;
+        this.unitPrice = unitPrice;
+    }
+}
+
+class CartRepository {
+    private final List<OrderLine> lines = new ArrayList<>();
+
+    void add(OrderLine line) {
+        lines.add(line);
+    }
+
+    List<OrderLine> all() {
+        return new ArrayList<>(lines);
+    }
+}
+
+class CartService {
+    private final CartRepository repository;
+
+    CartService(CartRepository repository) {
+        this.repository = repository;
+    }
+
+    void addItem(String product, int quantity, double unitPrice) {
+        if (quantity < 1 || quantity > 99) throw new IllegalArgumentException("quantity must be 1 to 99");
+        if (unitPrice < 0) throw new IllegalArgumentException("price must not be negative");
+        repository.add(new OrderLine(product, quantity, unitPrice));
+    }
+
+    double total() {
+        double sum = 0;
+        for (OrderLine line : repository.all()) sum += line.quantity * line.unitPrice;
+        return sum;
+    }
+}
+
+class CartController {
+    private final CartService service;
+
+    CartController(CartService service) {
+        this.service = service;
+    }
+
+    String handleAdd(String product, String quantityText, String priceText) {
+        int quantity;
+        double price;
+        try {
+            quantity = Integer.parseInt(quantityText.trim());
+            price = Double.parseDouble(priceText.trim());
+        } catch (NumberFormatException e) {
+            return "Bad request: quantity and price must be numbers";
+        }
+        try {
+            service.addItem(product, quantity, price);
+        } catch (IllegalArgumentException e) {
+            return "Rejected: " + e.getMessage();
+        }
+        return "Added " + quantity + " x " + product + ". Cart total: $" + String.format(Locale.ROOT, "%.2f", service.total());
+    }
+}
 ```
