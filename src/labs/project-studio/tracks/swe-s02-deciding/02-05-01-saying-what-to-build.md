@@ -32,6 +32,40 @@ Requirements come in two kinds. **Functional** requirements say what the softwar
 
 The test of a requirement is whether you could check it. "Ledger must be fast" can't be checked, so it can't be met or failed; a builder will decide what fast means, and you'll find out afterwards. "A month's report within 1 second with 7,200 transactions" can be timed. Every requirement in Ledger's spec gets a way to check it, now or in 02-05-02.
 
+## How many programs fit? {#how-many-programs-fit}
+
+"Add budgets" leaves open what a budget is. And how long it runs, and what happens when it's passed. Each open question has a few sensible answers, and every combination of answers is a different program, all of them "budgets":
+
+```trace python Every program that fits the request
+from itertools import product
+
+choices = {
+    "a budget is": ["a limit", "a plan", "a savings goal"],
+    "it runs for": ["a month", "a year"],
+    "it is set for": ["each category", "each person", "everything"],
+    "when passed": ["mark it", "warn", "refuse"],
+}
+programs = list(product(*choices.values()))
+print(len(programs), "programs fit 'add budgets'")
+
+said = ["a limit", "a month", "each category", "mark it"]
+for number, answer in enumerate(said, start=1):
+    programs = [p for p in programs if answer in p]
+    print("after", number, "sentences:", len(programs))
+> Which one sentence would remove the most programs, if you could say only one?
+> A fifth question with 4 answers is left open. How many programs fit then?
+```
+
+The numbers multiply: 3 × 2 × 3 × 3 = 54. The builder picks one of the 54, and has to, because code can't be undecided. If all of them seem equally natural, the chance that it's yours is 1 in 54, however well it's built.
+
+That's also why a few sentences do so much. Each one *divides* what's left. You needn't say everything. You need to say the things on which the sensible answers differ.
+
+```predict
+question: A request leaves 10 yes-or-no decisions open. How many different programs fit it?
+answer: 1024
+explain: 2 multiplied by itself 10 times. Ten small gaps is an ordinary request. "It didn't build what I meant" is what you should expect from it, and not bad luck.
+```
+
 ## Words that mean one thing
 
 Before requirements, words. Ledger's files already say "transaction", "row", "entry" and "spending" for overlapping things. A reader meeting "expense" in one file and "transaction" in another can't know whether they're the same thing, and an agent asked to "add notes to expenses" may well create a second kind of record. A **domain vocabulary** (also called a glossary, or a *ubiquitous language* when the code uses it too, 02-08-01) fixes one word for each thing, says what it means, and lists the words not to use. Start `SPEC.md` with it:
@@ -61,9 +95,9 @@ The `Not` column is the useful part: each avoided word is one a person or an age
 run "cd ledger; .venv/Scripts/python -c \"import pathlib; t = pathlib.Path('SPEC.md').read_text(encoding='utf-8'); print('### Vocabulary' in t, '| transaction |' in t)\"" stdout="True True" -- SPEC.md should start with a Purpose and a Vocabulary table that defines transaction.
 ```
 
-## Checking the words
+## Reading the table {#reading-the-table}
 
-A vocabulary that nobody checks drifts. Create `vocab.py`, which checks it:
+A vocabulary that nobody checks drifts. So write a program that does. It should read the words from `SPEC.md` itself, so that the spec stays the one place where they're defined (02-02-03's source of truth). Create `vocab.py`:
 
 ```python file=ledger/vocab.py
 import pathlib
@@ -88,6 +122,21 @@ def avoided_words(spec_text):
                 if word.strip():
                     words[word.strip().lower()] = cells[0]
     return words
+```
+
+A line of the table, split at `|`, gives three cells. The heading and the line of dashes are left out. Every word in the third cell points to its term:
+
+```
+.venv/bin/python -c "import vocab; print(vocab.avoided_words(vocab.SPEC.read_text(encoding='utf-8'))['purchase'])"
+```
+
+(On Windows, `.venv/Scripts/python`.) It prints `transaction`.
+
+## Finding the words {#finding-the-words}
+
+Now look for those words in the files. Add to the end:
+
+```python edit=ledger/vocab.py mode=append
 
 
 # Each use of an avoided word, or its plural: (file, line number, word, term).
@@ -113,6 +162,38 @@ def uses(words, files):
             for match in pattern.finditer(line):
                 found.append((path, number, match.group(0), forms[match.group(0).lower()]))
     return found
+```
+
+One regular expression (01-06-03) is built from every avoided word and its plurals: `entry` needs `entries` as well as `entrys`. Two details in it look like decoration, the `\b` and the sorting. See what each is for:
+
+```trace python Whole words, longest first
+import re
+
+line = "Refund: the bank file shows two funds"
+
+print("plain:        ", re.findall("fund|bank|bank file|funds", line))
+print("whole words:  ", re.findall(r"\b(?:fund|bank|bank file|funds)\b", line))
+print("longest first:", re.findall(r"\b(?:bank file|funds|fund|bank)\b", line))
+> In the first line, where does "fund" come from? There are two places.
+> "funds" is found whole in the second line although "fund" is tried first. Why, and why isn't "bank file"?
+```
+
+`\b` is the border between a letter and something that isn't one, so `Refund` no longer counts. At each place, the alternatives are tried from left to right and *the first that fits wins*. `fund` doesn't fit before an `s`, because there's no border there, so `funds` gets its turn. But `bank` does fit before a space, and `bank file` is never tried. Longest first settles it.
+
+```predict
+question: The avoided words are pay and pay slip, in that order, with \b on both sides. What is found in "a pay slip"?
+choice: pay
+choice: pay slip
+choice: both
+answer: pay
+explain: pay fits, there's a border after it, and the search goes on behind it, where " slip" has nothing for us. With pay slip first, the whole expression is found. A list of alternatives is a list of priorities.
+```
+
+## Checking the words
+
+What's left is to say which files, and to report. Add the end:
+
+```python edit=ledger/vocab.py mode=append
 
 
 if __name__ == "__main__":
@@ -125,13 +206,11 @@ if __name__ == "__main__":
     sys.exit(1 if found else 0)
 ```
 
-`avoided_words` reads the table from `SPEC.md` itself, so the spec stays the one place the vocabulary is defined. `uses` builds one regular expression (01-06-03) from every avoided word and its plurals (`entry` needs `entries` as well as `entrys`), with `\b` word boundaries so `fund` doesn't match inside `refund`, and longest first so `bank file` wins over a shorter match. It skips the vocabulary table, which names the words on purpose. It scans `SPEC.md` and every Python file, and exits 1 if anything is found, so it can run before commits like a test. Save both files, and run it:
+It scans `SPEC.md` and every Python file, and skips the vocabulary table, which names the words on purpose. It exits 1 if anything is found, so it can run before commits like a test. Save it, and run it:
 
 ```
 .venv/bin/python vocab.py
 ```
-
-(On Windows, `.venv/Scripts/python`.)
 
 ```
 estimate.py:10: 'entries': SPEC.md's word is 'transaction'
@@ -140,16 +219,109 @@ estimate.py:10: 'entries': SPEC.md's word is 'transaction'
 
 One real case, in code written in 02-01-02: `estimate.py`'s comment says `about two entries a day`. Read the evidence: it's small, and it's exactly the kind of drift that accumulates, one natural word at a time, until a codebase has four names for one thing. Fix it: in `estimate.py`, change `entries` to `transactions`, and run `vocab.py` again: `0 avoided words in 16 files`.
 
-(While writing this lesson, a first version of the table listed `source` as a word not to use for an account. `vocab.py` immediately found it in `importer.py`, where `source` is the name of the statement file being read, a different meaning entirely. The fix was a better word in the table. A checker's false alarms are information about the rule, not only about the code.)
+**Break it**, by making the rule too strict. In the `Not` column of `account`, add a word that seems a fair choice: `wallet, fund, source`. Run `vocab.py`.
+
+```predict
+question: What do the lines it now prints show?
+choice: importer.py uses the wrong word for an account
+choice: The new rule is wrong: source means something else there
+answer: The new rule is wrong: source means something else there
+explain: In importer.py, source is the name of the file being read. It has nothing to do with accounts, so there's nothing to mend in it. A checker's false alarms tell you about the rule, and not only about the code. This one is real: the first version of this table had the word in it.
+```
+
+Take `source` out again.
 
 ```check
 run "cd ledger; .venv/Scripts/python vocab.py" stdout="0 avoided words in 16 files" -- With estimate.py's comment fixed, vocab.py should find no avoided words.
 run "cd ledger; .venv/Scripts/python -c \"import os, shutil, subprocess, sys, tempfile; d = tempfile.mkdtemp(); [shutil.copy(n, d) for n in ['vocab.py', 'SPEC.md']]; open(os.path.join(d, 'x.py'), 'w').write('# one payment a day' + chr(10)); r = subprocess.run([sys.executable, 'vocab.py'], cwd=d, capture_output=True, text=True); print(r.returncode, 'x.py:1' in r.stdout)\"" stdout="1 True" -- vocab.py should find an avoided word in a Python file, with its line, and exit 1.
 ```
 
+## What, and how well {#what-and-how-well}
+
+Now the requirements, both kinds. Replace `SPEC.md` with:
+
+```markdown file=ledger/SPEC.md
+# Ledger: specification
+
+### Purpose
+
+Ledger keeps a household's record of money spent, so that the people in it can see where their money goes each month, for years. DECISION.md records why it's a desktop app.
+
+### Vocabulary
+
+| Term | Meaning | Not |
+|---|---|---|
+| transaction | One amount of money spent or received, on one date, from one account | expense, payment, entry, purchase |
+| account | Where money is spent from, such as a card or a bank account, held by one person | wallet, fund |
+| category | What a transaction was for, chosen from Ledger's list: rent, groceries | label, bucket |
+| statement | A bank's file of the transactions on one account over a period | bank file, download |
+| inbox | Imported transactions not yet given an account and a category | staging |
+| cents | Amounts, always as whole numbers of cents | pennies |
+
+### Functional requirements
+
+- F1. Record a transaction: its date, account, category, amount in cents, and an optional note.
+- F2. Import a statement into the inbox, rejecting each row that can't be read, with its line and the reason.
+- F3. Importing a statement twice, or two statements that overlap, adds each transaction once.
+- F4. Move a transaction from the inbox into Ledger's transactions by giving it an account and a category.
+- F5. Show a month's spending by category, largest first, and the month's total.
+- F6. Correct a transaction, keeping the value it had before.
+- F7. Back up the data, and prove each backup by restoring it.
+
+### Non-functional requirements
+
+- N1. Performance: a month's report appears within 1 second with ten years of transactions (7,200; timing.py measures about 0.05 s).
+- N2. Reliability: stopping the program in the middle of a change leaves the data as it was before the change or after it, never half done. Not yet met: importer.py appends in place.
+- N3. Privacy: the data never leaves the computer, except in backups the people make themselves. Ledger uses no network.
+- N4. Usability: someone who has never used Ledger can record a transaction in under a minute, without help. Measured by asking someone to try.
+- N5. Maintainability: every rule in this spec has a test, and every test passes before each commit.
+- N6. Cost: nothing to pay for: no services, no subscriptions.
+```
+
+Each **functional requirement** has a number, so a test, a commit message or a question can point at it ("F3 fails when…"). It says what, not how: F2 says that rows are rejected with a reason, not how `bank.py` parses. Each **non-functional requirement** has a measure: N1 a time and a size, N4 a time and a way to measure it. N2 is honest that it isn't met yet. A spec says what's required, and the gap between it and the code is the work to do.
+
+```predict
+question: Somebody wants to add: "F8. Keep a dictionary of the totals, so that the report is quick." What should become of it?
+choice: Accept it as F8
+choice: Move it to the non-functional requirements
+choice: Leave it out: N1 says what's wanted already
+answer: Leave it out: N1 says what's wanted already
+explain: The dictionary is a way to be quick, and quick is N1, with a number. Written as a requirement, it would have to be built even if the report takes 0.05 seconds without it, which it does.
+```
+
+## Where a number comes from {#where-a-number-comes-from}
+
+"Within 1 second with 7,200 transactions" has two numbers. Neither was taken from the air. 7,200 is ten years at 60 a month (02-01-02). One second is about as long as a person waits without wondering whether something is wrong. The third number, 0.05, was measured, and it tells you how much room there is:
+
+```trace python How far does it reach?
+measured_rows, measured = 7200, 0.05          # timing.py, 02-02-03
+limit = 1.0
+
+per_row = measured / measured_rows
+for rows in (7_200, 36_000, 144_000, 720_000):
+    seconds = rows * per_row
+    print(rows, "transactions:", round(seconds, 2), "s", "ok" if seconds <= limit else "too slow")
+
+reach = round(limit / per_row)
+print("the limit is reached at", reach, "transactions, after", round(reach / (60 * 12)), "years")
+> A family of ten makes 300 transactions a month. After how many years do they reach the limit?
+> What did we take for granted by multiplying? When would twice the rows take more than twice the time?
+```
+
+The simple design reaches twenty times further than anyone will go. So the requirement also says something to a builder who loves speed: *there's nothing to do here.* A number does that in both directions. It tells you when you haven't done enough, and when to stop.
+
+```predict
+question: A requirement says: "Reports appear instantly." Why is it worse than having none?
+choice: It can't be met on old computers
+choice: Two people can each believe it's met or not met, and both are right
+choice: It's an implementation
+answer: Two people can each believe it's met or not met, and both are right
+explain: It looks like an agreement, and nothing has been agreed. With no requirement at all, at least everybody knows that the question is open.
+```
+
 ## Requirements
 
-Now the rest of part 1. Replace `SPEC.md` with:
+Now what the builder may *not* decide: limits, beliefs, and what won't be built. Replace `SPEC.md` with:
 
 ```markdown file=ledger/SPEC.md
 # Ledger: specification
@@ -217,7 +389,7 @@ Ledger keeps a household's record of money spent, so that the people in it can s
 This spec is for people and for AI agents. Where it doesn't say, ask; don't assume. A change that would cross a non-goal, a constraint or an assumption needs a new decision record first. Use the vocabulary's words in code, tests and messages; vocab.py finds the others.
 ```
 
-Read it as a builder would. Each **functional requirement** is numbered, so a test, a commit message or a question can point at it ("F3 fails when…"), and says what, not how: F2 says rows are rejected with a reason, not how `bank.py` parses. Each **non-functional requirement** has a measure: N1 a time and a size (and the measurement it's based on, from 02-02-03), N4 a time and a way to measure it. N2 is honest that it isn't met yet: a spec says what's required, and the gap between it and the code is the work to do. **Constraints** are limits the builder can't choose to ignore: technical (C1, C2), time (C3), skills (C4), legacy (C5); budget is N6's "nothing to pay for". **Assumptions** are things believed true and not checked; written down, each can be questioned, and each says where the design would have to change (if A1 stops being true, `DATA.md`'s lock isn't enough). **Non-goals** say what Ledger will not do, which is the most effective section for an agent: without "Ledger does not connect to banks", a request like "make importing easier" invites a bank connection, with credentials, and every security problem that brings. The last section speaks to the builder directly, including the instruction agents need most: where the spec doesn't say, ask.
+**Constraints** are limits the builder can't choose to ignore: technical (C1, C2), time (C3), skills (C4), what exists already (C5). **Assumptions** are things believed true and not checked. Written down, each can be questioned, and each says where the design would have to change: if A1 stops being true, `DATA.md`'s lock isn't enough. **Non-goals** say what Ledger will not do, which is the most effective section for an agent. Without "Ledger does not connect to banks", a request like "make importing easier" invites a bank connection, with credentials, and every security problem that brings. The last section speaks to the builder directly, with the instruction agents need most: where the spec doesn't say, ask.
 
 Run `vocab.py` once more (the new sections use the vocabulary's words), and commit:
 

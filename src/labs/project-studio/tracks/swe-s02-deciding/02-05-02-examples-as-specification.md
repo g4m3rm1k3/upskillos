@@ -27,6 +27,52 @@ explain: Two real coffees were bought, so two must be kept; the overlap means ea
 
 The format used for such examples comes from behaviour-driven development: **given** a starting situation, **when** something happens, **then** an observable result. Each part keeps the example honest. *Given* says what must be true before, so the example can be set up. *When* is one action. *Then* is something you can look at.
 
+## What an example is worth {#what-an-example-is-worth}
+
+Which examples should you write down? Try them on the programs that somebody might build from the sentence. Here are three readings of "adds each transaction once", and three examples:
+
+```trace python Which example tells them apart?
+def add_all(inbox, statement):
+    return inbox + statement
+
+def as_a_set(inbox, statement):
+    return inbox + [t for t in dict.fromkeys(statement) if t not in inbox]
+
+def as_a_multiset(inbox, statement):
+    result = list(inbox)
+    left = list(inbox)
+    for t in statement:
+        if t in left:
+            left.remove(t)
+        else:
+            result.append(t)
+    return result
+
+examples = {
+    "one new": (["rent"], ["pizza"]),
+    "the same file again": (["rent"], ["rent"]),
+    "two coffees": ([], ["coffee", "coffee"]),
+}
+for name, (inbox, statement) in examples.items():
+    counts = [len(f(inbox, statement)) for f in (add_all, as_a_set, as_a_multiset)]
+    print(name, counts)
+> Which example can't tell any two of them apart?
+> Which two examples together leave only one program?
+```
+
+The first example feels like a proper test, and it's worth nothing: every reading passes it. The second one excludes `add_all`. The third excludes `as_a_set`, and nothing else would have.
+
+So **an example is worth as much as the wrong programs it rules out**. To find a good one, don't think of a typical case. Think of a second way to read the sentence, and look for a case where the two give different answers.
+
+```predict
+question: "Show the largest category first." Two are equally large. Which example would you add to the spec?
+choice: Three categories of 10, 20 and 30
+choice: Two of 20 each, with the order they should come in
+choice: One category only
+answer: Two of 20 each, with the order they should come in
+explain: Everybody agrees on the first, and on the last. Only with a tie do two honest programs differ. If the household says "either is fine", write that down too: then nobody has to ask again, and no test may insist on an order.
+```
+
 ## Given, when, then
 
 Add the second half of the spec. Replace `SPEC.md` with:
@@ -134,9 +180,94 @@ run "cd ledger; .venv/Scripts/python -c \"import pathlib, re; t = pathlib.Path('
 run "cd ledger; .venv/Scripts/python vocab.py" stdout="0 avoided words" -- The new sections should use the vocabulary's words.
 ```
 
+## Where the edges are {#where-the-edges-are}
+
+Edge cases don't have to be waited for. Every rule that divides things into "in" and "out" has a border, and there are two cases at each border: the last one in, and the first one out. "November's spending" has two borders, so there are four dates to try. Here they are, on three ways of writing the rule:
+
+```trace python Four dates at two borders
+rules = {
+    "after the 1st": lambda d: "2026-11-01" < d <= "2026-11-30",
+    "up to the 31st": lambda d: "2026-11-01" <= d <= "2026-11-31",
+    "starts with 2026-1": lambda d: d.startswith("2026-1"),
+    "starts with 2026-11-": lambda d: d.startswith("2026-11-"),
+}
+dates = {"2026-10-31": False, "2026-11-01": True, "2026-11-30": True, "2026-12-01": False}
+
+for name, rule in rules.items():
+    wrong = [d for d, wanted in dates.items() if rule(d) != wanted]
+    print(name, "| wrong for", wrong)
+> Would the 15th of November have found any of these faults?
+> The second rule names a day that doesn't exist. Why is it right all the same?
+```
+
+A day in the middle of the month would have passed every one of them. The faults sit at the borders, because that's where `<` and `<=` differ, and nowhere else.
+
+```predict
+question: A rule says: free delivery from 50.00. Prices are in whole cents. Which two prices must be among the examples?
+choice: 40.00 and 60.00
+choice: 49.99 and 50.00
+choice: 50.00 and 50.01
+answer: 49.99 and 50.00
+explain: The last price that pays and the first that doesn't. 50.00 and 50.01 are on the same side, so a rule written with > instead of >= is caught by 50.00, but one that begins at 49.00 isn't caught at all.
+```
+
+## The importer's criteria {#the-importers-criteria}
+
+An example in a document is checked when someone remembers to. An example as a test is checked every time. Begin with the three about importing. Create `tests/test_criteria.py`:
+
+```python file=ledger/tests/test_criteria.py
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+# SPEC.md's acceptance criteria, each as a test named after it. They run the
+# real importer, as a person would, in a temporary copy of Ledger.
+LEDGER = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture
+def ledger(tmp_path):
+    for name in ["bank.py", "importer.py"]:
+        shutil.copy(LEDGER / name, tmp_path)
+    shutil.copytree(LEDGER / "bank", tmp_path / "bank")
+    (tmp_path / "data").mkdir()
+    return tmp_path
+
+
+def run_import(ledger, statement):
+    return subprocess.run([sys.executable, "importer.py", statement], cwd=ledger, capture_output=True, text=True).stdout
+
+
+def test_f2_1_a_bad_row_is_rejected_with_its_line_and_reason(ledger):
+    out = run_import(ledger, "bank/2026-11.csv")
+    assert "bank/2026-11.csv line 4: amount '-4,50'" in out
+    assert "8 added to data/inbox.csv" in out
+
+
+def test_f3_1_an_overlapping_statement_adds_only_what_is_new(ledger):
+    run_import(ledger, "bank/2026-10.csv")
+    assert "3 added to data/inbox.csv, 5 already there" in run_import(ledger, "bank/2026-11.csv")
+
+
+def test_f3_2_importing_a_statement_again_adds_nothing(ledger):
+    run_import(ledger, "bank/2026-11.csv")
+    assert "0 added to data/inbox.csv, 8 already there" in run_import(ledger, "bank/2026-11.csv")
+```
+
+Each test is named after its criterion, so a failure reads as a line of the spec. They run `importer.py` as a separate process, exactly as a person would, in a copy of Ledger in pytest's `tmp_path` (01-09-03) with an empty `data` folder, so they never touch the real inbox. Read one aloud: given a copy of Ledger with October's statement imported, when November's is imported, then the program says 3 and 5.
+
+```
+.venv/bin/python -m pytest -q tests/test_criteria.py
+```
+
+(On Windows, `.venv/Scripts/python`.) It prints `3 passed`.
+
 ## Criteria that run
 
-An example in a document is checked when someone remembers to. An example as a test is checked every time. Create `tests/test_criteria.py`:
+Now the criteria for F5. They need two months of transactions, made in a temporary folder, and they ask `reports.spent_by` for one of them. Replace `tests/test_criteria.py` with:
 
 ```python file=ledger/tests/test_criteria.py
 import csv
@@ -215,13 +346,11 @@ def test_edge_a_month_written_2026_1_is_refused(two_months):
         reports.spent_by("category", two_months, month="2026-1")
 ```
 
-Each test is named after its criterion, so a failure reads as a line of the spec. The importer tests run `importer.py` as a separate process, exactly as a person would, in a copy of Ledger in pytest's `tmp_path` (01-09-03) with an empty `data` folder, so they never touch the real inbox. The F5 tests build two months of transactions in a temporary folder, and ask `reports.spent_by` for one month. Save it and run the criteria:
+Save it and run the criteria:
 
 ```
 .venv/bin/python -m pytest -q tests/test_criteria.py
 ```
-
-(On Windows, `.venv/Scripts/python`.)
 
 ```predict
 question: The importer tests describe what 02-04-02 built. How many of the six criteria tests pass?
@@ -277,7 +406,17 @@ if __name__ == "__main__":
 .venv/bin/python -m pytest -q tests
 ```
 
-`31 passed`: the 25 from 02-04-02 and the six criteria. Commit the spec, the criteria and the change:
+`31 passed`: the 25 from 02-04-02 and the six criteria.
+
+**Break it**: take `+ "-"` out of `startswith(month + "-")`, the very thing the edge case was about. Run the tests.
+
+```predict
+question: How many of the 31 tests fail?
+answer: 0
+explain: The check above it refuses 2026-1 before the dash can matter. With only complete months coming through, startswith("2026-11") is right too. Take the check out as well, and test_edge fails. There were two guards, and either was enough for the total. Only the check tells the person what they did wrong, though.
+```
+
+Put the dash back. It costs nothing, and the line is then right by itself, whatever happens to the one above. Commit the spec, the criteria and the change:
 
 ```
 git add SPEC.md tests/test_criteria.py reports.py
@@ -326,6 +465,34 @@ The rule is the table. The sentence under it summarises, and if the two ever dis
 
 ```check
 run "cd ledger; .venv/Scripts/python -c \"import pathlib; t = pathlib.Path('../blockfall/SCORING.md').read_text(encoding='utf-8'); print('| 4 | 700 |' in t, '### Edge cases' in t, '### Open questions' in t)\"" stdout="True True True" -- SCORING.md should give the points for 0 to 4 rows as a table, with edge cases and open questions.
+```
+
+## Two rows fit many rules {#two-rows-fit-many-rules}
+
+Why five rows in the table? A formula seems shorter: "100 for the first, and more for the next". Suppose the table had only its first three rows. Here are four formulas an honest builder might write:
+
+```trace javascript Four rules, the same first rows
+const rules = {
+  "50 extra after the first": (n) => (n === 0 ? 0 : 100 * n + 50 * (n - 1)),
+  "a quarter more after the first": (n) => (n < 2 ? 100 * n : 125 * n),
+  "50 for every pair of rows": (n) => 100 * n + 50 * (n * (n - 1)) / 2,
+  "two and a half times each": (n) => (n === 0 ? 0 : Math.round(100 * 2.5 ** (n - 1))),
+};
+for (const name of Object.keys(rules)) {
+  console.log([0, 1, 2, 3, 4].map(rules[name]).join(", "), "|", name);
+}
+> At which number of rows do they part?
+> Which of the four gives the table in SCORING.md, all five rows of it?
+```
+
+All four give 0, 100, 250. At three rows they part: 400, 375, 450, 625. Two examples fix a straight line, and a rule that bends needs more. That's why the table goes on until nobody can misread how it goes on, and why its last row, the largest possible, is there as well.
+
+A table also shows what a rule *does* to the player. Four rows in one lock are worth 700, and in four separate locks 400. So the rule rewards patience and risk. If that's not what you want, the table is where you'd notice.
+
+```predict
+question: How many more points do 4 rows at once bring than 4 rows one at a time?
+answer: 300
+explain: 700 against 4 × 100. Nobody can see that in "each row is worth 50 more than the one before". In a table, the question asks itself.
 ```
 
 ## Tests from the examples
