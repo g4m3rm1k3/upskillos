@@ -3,7 +3,9 @@ title: "Estimating Scale: Numbers Before Architecture"
 runtime: python
 ---
 
-"Will it scale?" is usually asked without a number, and answered with an architecture: a database server, a cache, a queue, "just in case". A design for two people and a design for two million are different designs, and building the second when you have the first is as expensive a mistake as the reverse. The way out is arithmetic, done before building and checked against measurements: how many users, how much data, how many reads and writes, how fast it grows, and what the slowest operation costs at that size. This lesson makes that arithmetic a program for Ledger, finds the size at which Ledger's simple design stops meeting its own spec, checks the estimate against a real measurement (and finds it was three times too pessimistic, and that the decision didn't change), and then asks the same question of Kit: when must a tool read its input a piece at a time, instead of loading it whole?
+"Will it scale?" is usually asked without a number, and answered with an architecture: a database server, a cache, a queue, "just in case". A design for two people and a design for two million are different designs, and building the second when you need the first is as expensive a mistake as the reverse.
+
+The way out is arithmetic, done before building and checked against measurements. This lesson does it for Ledger: how much data, how fast it grows, and at which size the simple design stops meeting its own spec. The first estimate turns out three times too pessimistic, and the decision doesn't change. Then it asks Kit: when must a tool read its input a piece at a time?
 
 **By the end you can:**
 
@@ -26,6 +28,44 @@ choice: About 200 kilobytes
 choice: About 200 megabytes
 answer: About 200 kilobytes
 explain: 7,300 × 29.4 is about 215,000 bytes: 215 KB, or 0.2 MB. Doing the arithmetic in the units, bytes then dividing by a thousand per step, is the way to catch the commonest estimating mistake, which is being right about the digits and wrong by a factor of a thousand.
+```
+
+## Let the units do the checking {#let-the-units-do-the-checking}
+
+Write the unit beside every number, and treat units like factors: the same one above and below the line cancels out. What's left must be the unit you wanted.
+
+```
+2 people  ×  1 transaction   ×  365 days  ×  10 years  ×  29.4 bytes
+             ─────────────      ────────                  ──────────
+             person × day         year                    transaction
+```
+
+People cancels person, days cancels day, years cancels year, transactions cancels transaction. **Bytes** is left. If something else is left over, a factor is missing or upside down, and no checking of digits would have told you.
+
+**Find the fault** in this estimate for an office. It has a sensible formula, correct arithmetic, and a wrong answer:
+
+```trace python 500 people, 40 pages a day
+people = 500
+pages_per_day = 40
+
+per_day = people * pages_per_day
+per_second = per_day / 24
+print(per_day, "pages a day, so", round(per_second), "a second")
+> What unit does per_day / 24 have?
+```
+
+```hints
+nudge: Write the units beside the division: pages per day, divided by hours per day.
+concept: Pages/day divided by hours/day leaves pages per hour. To get to seconds you still have to divide by 60 minutes an hour and 60 seconds a minute.
+answer: A day has 24 × 60 × 60 = 86,400 seconds, so it's 20,000 / 86,400, about 0.23 pages a second: one page every 4 seconds, not 833 a second. The first number asks for a room full of servers. The second runs on an old laptop.
+```
+
+86,400 is worth remembering, and so is its rough form: **a day has about 100,000 seconds**. A million requests a day is about ten a second.
+
+```predict
+question: A service gets 3 million requests a day. With 100,000 seconds in a day, about how many is that each second?
+answer: 30
+explain: 3,000,000 / 100,000 = 30. The exact figure is 34.7. You did it in your head, and no decision depends on the difference.
 ```
 
 ## Ten years, and beyond
@@ -78,7 +118,7 @@ a big family, 30 years   109,500 rows    3.2 MB  a report  0.76 s, meets N1; 10 
 a small business         730,000 rows   21.5 MB  a report  5.07 s, breaks N1; 500 reads to 200 writes a day
 ```
 
-Read the numbers, not just the verdicts. Storage never matters here: 21.5 MB for the business is less than a phone photo album. Speed matters: the business's report takes five seconds, because every report reads every transaction (`DATA.md`'s design: derive everything, store nothing). **Scale changes a design** at exactly that point, and not before: for this household and the big family, deriving is fine; for the business, the reports need an index by month, or stored monthly totals kept as a cache (02-02-03), or a database to do the adding. Notice the reads-to-writes ratio as well: the business reads more than twice as often as it writes, which is what makes a cache worth its cost.
+Look at the numbers, not only at the verdicts. Storage never matters here: 21.5 MB for the business is less than a phone photo album. Speed matters: the business's report takes five seconds, because every report reads every transaction (`DATA.md`'s design: derive everything, store nothing). **Scale changes a design** at exactly that point, and not before: for this household and the big family, deriving is fine; for the business, the reports need an index by month, or stored monthly totals kept as a cache (02-02-03), or a database to do the adding. Notice the reads-to-writes ratio as well: the business reads more than twice as often as it writes, which is what makes a cache worth its cost.
 
 ```check
 run "cd ledger; .venv/Scripts/python scale.py" stdout="a small business         730,000 rows" -- scale.py should estimate the small business at 730,000 rows.
@@ -142,9 +182,46 @@ Two surprises. The 7,200-row report now takes about 0.025 s, half 02-02-03's 0.0
 run "cd ledger; .venv/Scripts/python timing.py 20000" stdout="20000 rows:" -- timing.py should time the number of rows it's given.
 ```
 
+## What two measurements tell you {#what-two-measurements-tell-you}
+
+First, why time it twice? A program never runs alone. Now and then the computer does something else in between, and that only ever makes it slower. So of several runs **the fastest is nearest to the truth** about the program, and an average mixes in the rest.
+
+Then, why two sizes? Suppose a report costs something once (starting, opening files), and then the same for each row. One measurement gives you the sum of both and no way to separate them. Take two sizes, and subtract:
+
+```trace python Two unknowns, two measurements
+small_rows, small_time = 7_200, 0.025
+big_rows, big_time = 146_000, 0.38
+
+more_rows = big_rows - small_rows
+more_time = big_time - small_time
+per_row = more_time / more_rows
+fixed = small_time - small_rows * per_row
+print("per row:", round(per_row * 1_000_000, 2), "microseconds")
+print("fixed:", round(fixed * 1000, 1), "milliseconds")
+
+for rows in [7_200, 146_000, 730_000]:
+    print(rows, "rows:", round(fixed + rows * per_row, 2), "s")
+
+print("one second is reached at", round((1 - fixed) / per_row, -3), "rows")
+> The fixed cost is in both measurements. What happens to it when you subtract?
+> Which of the three predictions has never been measured? What are you taking for granted there?
+```
+
+Both measurements contain the fixed cost, so the difference doesn't: it's the price of the extra rows, and nothing else. Divide by their number, and you have the cost of one. Take that away from the small measurement, and the fixed cost is left. It's the slope and the starting height of a straight line.
+
+The last line is the most useful. It turns the question round: not "how slow is it at this size?" but "**up to which size is it fast enough?**" About 390,000 rows. A household makes 730 a year, so it will take some 500 years. Nobody needs to discuss a database server.
+
+```predict
+question: You have 100 rows in 2 seconds and 200 rows in 3 seconds. How long do 1,000 rows take, if it goes on in a straight line?
+answer: 11
+explain: 100 more rows cost 1 second more, so a row costs 0.01 s. The fixed cost is 2 - 100 × 0.01 = 1 s. So 1,000 rows take 1 + 10 = 11 s. Multiplying the first measurement by ten would have said 20.
+```
+
+A line drawn beyond what you measured is a guess that nothing new happens on the way. At some size the file no longer fits in memory, or a list is searched inside a loop, and the line bends upwards. So measure as near to the size you care about as you can.
+
 ## A line through two points
 
-Fix the model with both measurements: a **straight line** through two points separates the fixed cost, paid once per report, from the cost per row. Replace `scale.py` with:
+Put both measurements into the model. Replace `scale.py` with:
 
 ```python file=ledger/scale.py
 # Back-of-envelope estimates for Ledger at three sizes, each from assumptions
@@ -177,7 +254,7 @@ if __name__ == "__main__":
               f" {reports} reads to {writes} writes a day")
 ```
 
-`PER_ROW` is the slope between the two measurements; `FIXED` is what's left at the small size. Your own machine will give other numbers: put yours in. Run it:
+`PER_ROW` and `FIXED` are worked out as you've just seen. Your own machine will give other numbers: put yours in. Run it:
 
 ```
 .venv/bin/python scale.py
@@ -224,9 +301,42 @@ Some numbers are worth knowing roughly, because they decide designs before any m
 | A computer's memory | 8 to 64 GB |
 | A laptop's SSD | 0.5 to 2 TB |
 
-Two rules come straight out of the first table: work in memory is thousands of times faster than work over a network, so a design that makes a hundred network calls to draw one page is slow however fast each server is; and a person notices a delay above about a tenth of a second, so anything a person waits for must fit in that budget, or show progress. Out of the second: Ledger's whole ten years fit in memory a hundred thousand times over.
+A person notices a delay above about a tenth of a second. How much work fits into that?
 
-**Peaks** matter more than **averages**. Ledger's imports happen once a month: the average is near zero, and the peak is a whole statement at once. A shop that sells 10,000 orders a day averages one every 9 seconds, and on a sale's first hour sees fifty times that; it must be built for the hour, not the day.
+```trace python A budget of a tenth of a second
+budget = 0.1
+costs = {
+    "values from memory": 100e-9,
+    "blocks from an SSD": 100e-6,
+    "round trips in one data centre": 0.5e-3,
+    "seeks on a spinning disk": 10e-3,
+    "round trips across a continent": 100e-3,
+}
+for name, seconds in costs.items():
+    print(f"{round(budget / seconds):>9,} {name}")
+> How many times faster is memory than a trip across a continent?
+```
+
+A million values from memory, or **one** question to a distant server. So a design that makes a hundred network calls to draw one page is slow however fast each server is. And from the table of sizes: all of Ledger's ten years fit in memory many thousand times over.
+
+## The busiest minute {#the-busiest-minute}
+
+Averages hide the moment that matters. A shop's server can handle 10 orders a minute. In these ten minutes 64 come in, 6.4 a minute on average, so it should have time to spare:
+
+```trace python Enough on average
+capacity = 10
+arriving = [2, 2, 2, 25, 25, 2, 2, 2, 1, 1]
+print("average", sum(arriving) / len(arriving), "a minute, capacity", capacity)
+
+waiting = 0
+for minute, orders in enumerate(arriving, start=1):
+    waiting = max(0, waiting + orders - capacity)
+    print("minute", minute, "| in", orders, "| waiting", waiting)
+> The rush lasts two minutes. For how many minutes is somebody still waiting?
+> What capacity would leave nobody waiting at all? How much of it is used on average?
+```
+
+Capacity that isn't used in the quiet minutes can't be saved up for the rush. What a queue does with a rush is spread it out: nothing is lost, but people wait long after it's over. So design for the **peak**, and decide how long a wait is acceptable. Ledger's imports come once a month: the average is close to zero, and the peak is a whole statement at once.
 
 ```predict
 question: A web page makes 30 requests to a server across the continent, one after another, each a round trip of 100 ms. Roughly how long before the page has everything?
@@ -283,7 +393,15 @@ loaded whole: 33 MB at the peak, 12 times the file
 streamed: 0.17 MB at the peak, 100000 records
 ```
 
-Loading whole takes about twelve times the file's size: every record becomes a tuple of Python strings, each with its own overhead. Streaming takes the same small amount however big the file. That gives a rule with a number in it: a tool that loads its input whole can handle files up to about a twelfth of the memory it may use, so for a computer with 8 GB, a few hundred megabytes at most, and much less in practice. Kit's whole-file tools are fine for statements and exports; given a 2 GB log, they would fail where `count.py` wouldn't. Some tools can't stream entirely: `uniq` must remember every distinct record it has seen, so its memory grows with the number of *distinct* records, not the file's size; `join` must hold one side. Knowing which kind a tool is, and writing it down, is part of its contract. Commit, in `kit` (the hook runs Ruff and the tests):
+Loading whole takes about twelve times the file's size. Where does it all go? In the file, a character is a byte. In memory, each field is a Python object of its own, and each object carries its type, its length and a count of who's using it. Ask for one record:
+
+```
+.venv/bin/python -c "import sys; r = ('2026-11-01', 'SHOP 1', '-1.01'); print([sys.getsizeof(x) for x in r], sys.getsizeof(r))"
+```
+
+You'll see something like `[51, 47, 46] 72`: about 50 bytes for each short text, though it has only 5 to 10 letters, and 72 for the tuple that holds them. That's over 200 bytes for a line of 25, and the list, and the header names, and what's left lying about while reading, make up the rest. Many small things are expensive because each one pays the entrance fee. Streaming takes the same small amount however big the file.
+
+That gives a rule with a number in it: a tool that loads its input whole can handle files up to about a twelfth of the memory it may use, so for a computer with 8 GB, a few hundred megabytes at most, and much less in practice. Kit's whole-file tools are fine for statements and exports; given a 2 GB log, they would fail where `count.py` wouldn't. Some tools can't stream entirely: `uniq` must remember every distinct record it has seen, so its memory grows with the number of *distinct* records, not the file's size; `join` must hold one side. Knowing which kind a tool is, and writing it down, is part of its contract. Commit, in `kit` (the hook runs Ruff and the tests):
 
 ```
 git add csv_memory.py
