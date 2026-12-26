@@ -7,135 +7,276 @@ lang: python
 
 # Hash Maps & Sets
 
-A hash map stores key-value pairs. A set stores unique values. Both give you O(1)
-lookup, insertion, and deletion on average — far faster than scanning a list. Recognising
-when a problem needs a hash map or set is one of the highest-leverage pattern-recognition
-skills in algorithm design.
+Every time you sign up somewhere, the site checks if your name is taken. With 50 million accounts, it still answers at once. It can't be reading through a list of 50 million names.
 
-## Hash Maps: dict
+It asks a different question. Not "which of these is equal to your name?" but "**where would your name be, if it were here?**" Then it looks in that one place.
 
-Python's `dict` is a hash map. It stores key-value pairs and lets you retrieve a value
-by its key in O(1) time on average. Under the hood, Python computes a hash of the key
-— a number derived from the key's content — and uses it to find the storage slot
-directly, without scanning.
+## From value to place
+
+A *hash function* turns a value into a whole number, always the same number for the same value. (Python's own `hash` gives text a different number in each run of a program, but it never changes during a run.) The remainder of dividing by the number of boxes gives a box number.
+
+Here is a small one, made from the character codes:
 
 ```python
-word_count = {}
+def box_for(word, boxes):
+    number = 0
+    for char in word:
+        number = number * 31 + ord(char)
+    return number % boxes
 
-words = ["the", "quick", "the", "brown", "the", "fox"]
-for word in words:
-    if word in word_count:
-        word_count[word] += 1
-    else:
-        word_count[word] = 1
-
-print(word_count)
-# {"the": 3, "quick": 1, "brown": 1, "fox": 1}
+for word in ["ada", "ben", "cleo", "ada"]:
+    print(word, box_for(word, 8))
 ```
 
-**CS lens:** This is the frequency table pattern — a hash map from value to count.
-It appears in counting characters, words, elements, and frequencies of any kind.
-`word in word_count` is an O(1) hash lookup; the same check on a list would be O(n).
+```output
+ada 6
+ben 3
+cleo 3
+ada 6
+```
 
-**SE lens:** `dict.get(key, default)` is the idiomatic way to avoid the
-"check then set" pattern above. `word_count.get(word, 0) + 1` reads: "give me the
-current count for this word, or 0 if I have not seen it yet."
+To store `"cleo"`, put it in its box. To look for it, calculate the box again and look there. The number of steps depends on the length of the word, not on how many words are stored.
+
+Two different words can land in the same box. That is a *collision*, and a hash table has to handle it. In level 12 you build a table that does. For now, take this from it: `dict` and `set` find, add and remove a key in **O(1) on average**.
+
+## Counting with a dict
+
+A `dict` stores a value with each key. The most useful thing you can do with it may be to count.
 
 ```python
-word_count = {}
-for word in ["the", "quick", "the", "brown", "the", "fox"]:
-    word_count[word] = word_count.get(word, 0) + 1
+votes = ["tea", "coffee", "tea", "water", "tea", "coffee"]
 
-print(word_count)  # {"the": 3, "quick": 1, "brown": 1, "fox": 1}
+counts = {}
+for vote in votes:
+    counts[vote] = counts.get(vote, 0) + 1
 
-# Dict methods
-print(word_count.keys())    # all keys
-print(word_count.values())  # all values
-print(word_count.items())   # all (key, value) pairs
-print("fox" in word_count)  # True  — O(1) key lookup
+print(counts)
+print(counts["tea"], counts.get("juice", 0))
+print("water" in counts)
 ```
+
+```output
+{'tea': 3, 'coffee': 2, 'water': 1}
+3 0
+True
+```
+
+`counts.get(vote, 0)` means "the count so far, or 0 if there isn't one yet". `counts["juice"]` would raise a `KeyError`.
+
+The slow way would call `votes.count(x)` for every different drink, and read the whole list each time. The dict reads it once. The standard library has this ready made: `collections.Counter(votes)`.
+
+```check
+Which of these can be a key in a dict?
+- [ ] The list `[3, 4]` :: A list can change. After a change its hash would point to another box, and the entry would be lost. Python refuses: "unhashable type".
+- [x] The tuple `(3, 4)` :: Right. A tuple of values that can't change always has the same hash. Tuples are handy as keys for grid positions.
+- [ ] Both, because they look the same :: They look alike, but only the tuple is guaranteed to stay the same.
+- [ ] Neither: keys must be strings :: Strings are common, but numbers, tuples and any other hashable value work.
+```
+
+## Remember what you've seen
+
+Many slow solutions have a loop inside a loop, where the inner one searches for something. Turn it around: **walk once, and remember what you have seen in a form you can look up.**
+
+Here is the question "is there an earlier reading exactly 10 lower than this one?":
+
+```python
+readings = [18, 25, 31, 28, 40, 35]
+
+seen = {}                       # value -> the position where we saw it
+for position, value in enumerate(readings):
+    if value - 10 in seen:
+        print(f"{value} at {position}: {value - 10} was at {seen[value - 10]}")
+    seen[value] = position
+```
+
+```output
+28 at 3: 18 was at 0
+35 at 5: 25 was at 1
+```
+
+One pass, one lookup per item: O(n). The price is memory. The dict may grow to n entries, so this is O(n) space. You trade space for time, and you'll make that trade again and again.
 
 ## Challenge: two sum
 
-Given a list of integers and a target, return the indices of the two numbers that
-add up to the target. Each input has exactly one solution and you may not use the
-same element twice.
+In level 1 you found a pair with a given sum in a *sorted* list. Now the list isn't sorted, and you need the **positions**.
 
-Store each number and its index in a hash map as you scan. For each number, check
-whether `target - number` is already in the map. If it is, you have found the pair.
-This is O(n) — one pass, one lookup per element.
+Write `two_sum(numbers, target)` that returns `[i, j]` with `i < j` and `numbers[i] + numbers[j] == target`, or `None` if there's no such pair. An item can't be paired with itself. If there are several pairs, return the one whose second number comes first. Go through the list once.
 
 ```challenge
-def two_sum(arr, target):
+def two_sum(numbers, target):
     pass
 ```
 
+```hint
+Standing at a number, which other number would complete the sum? Has it been seen already?
+---
+Keep `seen = {}` from value to position. For each number, check whether `target - number` is in `seen`.
+---
+Look first, store afterwards. If you store first, `two_sum([5, 1], 10)` pairs the 5 with itself.
+```
+
 ```test
-assert two_sum([2, 7, 11, 15], 9) == [0, 1]
+assert two_sum([2, 11, 7, 15], 9) == [0, 2]
 assert two_sum([3, 2, 4], 6) == [1, 2]
 assert two_sum([3, 3], 6) == [0, 1]
-assert two_sum([1, 5, 3, 7], 8) == [1, 3]
+assert two_sum([5, 1], 10) == None
+assert two_sum([1, 8, 2, 9], 10) == [1, 2]
+class Reading(int):
+    compared = 0
+    __hash__ = int.__hash__
+    def __eq__(self, other):
+        Reading.compared += 1
+        return int(self) == int(other)
+assert two_sum([Reading(n) for n in range(400)], 5000) == None and Reading.compared < 2000
 ```
 
-## Sets: unique membership in O(1)
+```solution
+def two_sum(numbers, target):
+    seen = {}
+    for position, number in enumerate(numbers):
+        if target - number in seen:
+            return [seen[target - number], position]
+        seen[number] = position
+    return None
+```
 
-A `set` is a hash map with no values — only keys. It answers one question in O(1):
-"have I seen this before?" Use it wherever you need to track membership without
-caring about counts or order.
+## Sets: only the keys
+
+A `set` is a hash table without values. It answers "is this in here?" in one step, and it does the operations you know from maths:
 
 ```python
-seen = set()
+monday = {"Ada", "Ben", "Cleo"}
+tuesday = {"Cleo", "Dev", "Ada"}
 
-for value in [3, 1, 4, 1, 5, 9, 2, 6, 5, 3]:
-    if value in seen:
-        print(f"{value} is a duplicate")
-    else:
-        seen.add(value)
-
-# 1 is a duplicate
-# 5 is a duplicate
-# 3 is a duplicate
+print(sorted(monday & tuesday))     # came on both days
+print(sorted(monday | tuesday))     # came at least once
+print(sorted(monday - tuesday))     # came only on Monday
+print(sorted(monday ^ tuesday))     # came on exactly one day
 ```
 
-**CS lens:** A set is backed by the same hash table as a dict. `value in seen` is O(1)
-because Python hashes `value`, finds the slot, and checks — no iteration. The same
-check on a list is O(n) because Python has to scan from the beginning.
-
-**SE lens:** Replacing a list with a set for membership testing is one of the most
-common O(n²) → O(n) transformations. Any time you write `if x in some_list` inside
-a loop, ask whether `some_list` should be a set.
-
-Sets support the standard mathematical operations. These are also O(n) or O(min(m,n)):
-
-```python
-a = {1, 2, 3, 4}
-b = {3, 4, 5, 6}
-
-print(a & b)  # {3, 4}       — intersection: elements in both
-print(a | b)  # {1,2,3,4,5,6} — union: elements in either
-print(a - b)  # {1, 2}       — difference: in a but not b
-print(a ^ b)  # {1,2,5,6}    — symmetric difference: in one but not both
+```output
+['Ada', 'Cleo']
+['Ada', 'Ben', 'Cleo', 'Dev']
+['Ben']
+['Ben', 'Dev']
 ```
+
+We sort before printing, because a set has no order. The order you see can differ from run to run. (A `dict` does remember the order in which keys were added.)
+
+The best small speed-up in Python: if you write `x in something` inside a loop, and `something` is a list, turn it into a set **once, before the loop**. Then O(n²) becomes O(n).
 
 ## Challenge: first unique element
 
-Given a list of integers, return the first element that appears exactly once.
-If no such element exists, return -1.
-
-Use a hash map to count occurrences in one pass. Then scan the original list in order
-and return the first element whose count is exactly 1. The order of the second scan
-matters — you must return the first unique element in the original order, not any
-unique element.
+Write `first_unique(items)` that returns the first item that appears exactly once, or `None` if there is none. "First" means first in the original order.
 
 ```challenge
-def first_unique(arr):
+def first_unique(items):
     pass
 ```
 
-```test
-assert first_unique([3, 3, 4, 4, 5]) == 5
-assert first_unique([1, 2, 3]) == 1
-assert first_unique([7, 7, 8, 8]) == -1
-assert first_unique([1]) == 1
-assert first_unique([9, 3, 9, 3, 6]) == 6
+```hint
+When you meet an item for the first time, you can't know yet whether it comes back. How many passes do you need?
+---
+First pass: count everything in a dict. Second pass: walk through the original list.
+---
+Return the first item with a count of 1. After the loop, `return None`.
 ```
+
+```test
+assert first_unique(["b", "a", "b", "c"]) == "a"
+assert first_unique([3, 3, 4, 4, 5]) == 5
+assert first_unique([7, 7, 8, 8]) == None
+assert first_unique([]) == None
+assert first_unique([9, 3, 9, 6, 3, 1]) == 6
+assert first_unique([0, 1, 1]) == 0
+```
+
+```solution
+def first_unique(items):
+    counts = {}
+    for item in items:
+        counts[item] = counts.get(item, 0) + 1
+    for item in items:
+        if counts[item] == 1:
+            return item
+    return None
+```
+
+## Group by a key you design
+
+The strongest use of a dict is grouping. Pick a key so that **things that belong together get the same key**.
+
+```python
+files = ["a.txt", "b.png", "c.txt", "d.jpg", "e.png"]
+
+by_kind = {}
+for name in files:
+    kind = name.split(".")[1]
+    by_kind.setdefault(kind, []).append(name)
+
+print(by_kind)
+```
+
+```output
+{'txt': ['a.txt', 'c.txt'], 'png': ['b.png', 'e.png'], 'jpg': ['d.jpg']}
+```
+
+`setdefault(kind, [])` returns the list for that key, and first puts in an empty one if there isn't any.
+
+You never compare two files with each other. Each one goes straight to its group. All the thinking is in choosing the key. For "same day" it's the date, for "nearby" it could be the map square, for "same customer" the customer number.
+
+```check
+You want to group a million phone numbers that are the same apart from spaces and dashes: "555-01 23", "5550123". What is a good key?
+- [ ] The phone number as written :: Then "555-01 23" and "5550123" have different keys and end up in different groups.
+- [x] The number with spaces and dashes removed :: Right. All the spellings of one number get the same key, and different numbers get different ones.
+- [ ] The length of the number :: Same numbers do get the same key, but so do millions of different ones. Both directions must hold.
+- [ ] No key works, so compare every pair :: A million numbers make about 500 billion pairs. The right key avoids every one of those comparisons.
+```
+
+## Challenge: group anagrams
+
+Two words are anagrams if they use the same letters equally often: "listen" and "silent".
+
+Write `group_anagrams(words)` that returns a list of groups. The groups come in the order of their first word, and the words in a group keep their original order. Ignore upper and lower case when grouping, but keep the words as they were written.
+
+```challenge
+def group_anagrams(words):
+    pass
+```
+
+```hint
+Which key is the same for "listen" and "silent" and different for "lists"? Think about what's left when you ignore the order of the letters.
+---
+The letters in sorted order: `"".join(sorted(word.lower()))`. A `set` of the letters isn't enough: "aab" and "abb" would match.
+---
+Group with `groups.setdefault(key, []).append(word)` and return `list(groups.values())`. A dict keeps the order in which its keys were added.
+```
+
+```test
+assert group_anagrams(["listen", "cat", "silent", "act", "dog"]) == [["listen", "silent"], ["cat", "act"], ["dog"]]
+assert group_anagrams(["Tea", "eat", "ATE"]) == [["Tea", "eat", "ATE"]]
+assert group_anagrams(["aab", "abb", "aba"]) == [["aab", "aba"], ["abb"]]
+assert group_anagrams([]) == []
+assert group_anagrams(["a", "b", "a"]) == [["a", "a"], ["b"]]
+```
+
+```solution
+def group_anagrams(words):
+    groups = {}
+    for word in words:
+        key = "".join(sorted(word.lower()))
+        groups.setdefault(key, []).append(word)
+    return list(groups.values())
+```
+
+## When a hash map is the wrong tool
+
+It finds *equal* things, and nothing else. It can't tell you the next larger key, the smallest key, or all the keys between 10 and 20 without looking at every one. For those questions you need sorted data (level 6), a heap (level 13) or a search tree (level 14).
+
+**Common mistakes**
+
+- Using `if counts.get(x):` to ask "is x there?" when the stored value may be 0. Use `x in counts`.
+- Adding or removing keys while looping over the dict. Python stops with an error. Loop over `list(d)` instead.
+- Relying on the order of a set.
+
+**Debug tip:** if a lookup "can't find" a key you can see, print `repr(key)` on both sides. `'7'` and `7`, or `'tea'` and `'tea '`, look the same in a normal `print`.

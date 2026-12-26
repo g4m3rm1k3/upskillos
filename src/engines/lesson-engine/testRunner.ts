@@ -82,7 +82,9 @@ export function splitPythonComparison(expr: string): { left: string; op: string;
 }
 
 function buildPythonHarness(userCode: string, testCode: string): string {
-  const lines = testCode.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'))
+  // Indentation stays, so a test's setup can hold a class or a function. An assertion is a line
+  // of its own, not indented.
+  const lines = testCode.split('\n').map(l => l.trimEnd()).filter(l => l && !l.trimStart().startsWith('#'))
 
   const out = [userCode, '', PY_FMT]
 

@@ -6,12 +6,12 @@ Each course measured against the per-level bar in [the overhaul plan](../plans/l
 
 Activities are: predict the output (`output` fences), quick checks (`check`), live controls (`playground`) and challenges. Grading is sorted by a heuristic: **property** checks a CSS property was typed; **query-text** checks a SQL query's text; **keyword** looks for words in a string; **behaviour** checks what the code does.
 
-**All courses:** 440 of 480 levels at the bar; 576 predict points and 960 outputs printed straight under the code; 725 quick checks; 1136 challenges, 100% graded on behaviour.
+**All courses:** 441 of 480 levels at the bar; 598 predict points and 961 outputs printed straight under the code; 735 quick checks; 1141 challenges, 100% graded on behaviour.
 
 | Course | Levels | At bar | Predicts | Checks | Challenges per level | Graded on behaviour | Weak grading | Longest reading (words) | Answers stored |
 |---|---|---|---|---|---|---|---|---|---|
 | Python Fundamentals | 37 | 37 | 142 | 36 | 2.0 | 100% | - | 565 | yes |
-| Data Structures & Algorithms in Python | 11 | 10 | 0 | 0 | 2.0 | 100% | - | 719 |  |
+| Data Structures & Algorithms in Python | 11 | 11 | 22 | 10 | 2.5 | 100% | - | 344 | yes |
 | C++ Fundamentals | 8 | 8 | 30 | 16 | 2.9 | 100% | - | 382 | yes |
 | C# Fundamentals | 26 | 26 | 100 | 52 | 3.0 | 100% | - | 350 | yes |
 | WPF & .NET Mastery | 39 | 4 | 0 | 0 | 2.1 | 100% | - | 1575 | yes |
