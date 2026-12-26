@@ -330,6 +330,73 @@ function buildKotlinHarness(userCode: string, testCode: string): string {
   return [userCode, '', 'fun main() {', ...body, '}'].join('\n')
 }
 
+// A string literal for Rust or Go source: both read \\ and \" the same way.
+function quotedLiteral(text: string): string {
+  return '"' + text.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'
+}
+
+// Rust: the learner's items stay at the top level, then one generated `fn main()` holds the test lines.
+// Each assertion runs inside catch_unwind, so a panic (todo!(), unwrap on None, an index out of
+// range) fails that assertion instead of ending the run; the panic hook is silenced so the
+// message appears once, in the result, rather than also on stderr. The label is passed as an
+// argument, never as the format string, so braces in test code can't break println!.
+function buildRustHarness(userCode: string, testCode: string): string {
+  const lines = testCode.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//'))
+  const body: string[] = ['    std::panic::set_hook(Box::new(|_| {}));']
+  for (const line of lines) {
+    if (!line.startsWith('assert ')) { body.push(`    ${line}`); continue }
+    const expr = stripTrailingLineComment(line.slice('assert '.length))
+    const label = quotedLiteral(line)
+    body.push(`    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> bool { ${expr} })) {`)
+    body.push(`        Ok(true) => println!("{}PASS|{}", "${OC_PREFIX}", ${label}),`)
+    body.push(`        Ok(false) => println!("{}FAIL|{}", "${OC_PREFIX}", ${label}),`)
+    body.push(`        Err(e) => println!("{}ERROR|{}|{}", "${OC_PREFIX}", ${label}, __oc_panic_message(&e)),`)
+    body.push(`    }`)
+  }
+  const helper = [
+    '#[allow(dead_code)]',
+    'fn __oc_panic_message(e: &Box<dyn std::any::Any + Send>) -> String {',
+    '    if let Some(s) = e.downcast_ref::<&str>() { s.to_string() }',
+    '    else if let Some(s) = e.downcast_ref::<String>() { s.clone() }',
+    '    else { "panic".to_string() }',
+    '}',
+  ]
+  return [userCode, '', ...helper, '', 'fn main() {', ...body, '}'].join('\n')
+}
+
+// Go: a program is one package with one import list, so the learner's `package main` and imports
+// are lifted out and merged with "fmt" (which the harness needs) into a single import block; the
+// rest of their code follows, then a generated main(). Each assertion runs in its own function with
+// a deferred recover(), so a panic (panic("TODO"), a nil map write, an index out of range) fails
+// that assertion and the run goes on.
+function buildGoHarness(userCode: string, testCode: string): string {
+  const imports = new Set<string>(['"fmt"'])
+  let code = userCode.replace(/^\s*package\s+\w+\s*$/m, '')
+  code = code.replace(/^\s*import\s*\(([\s\S]*?)\)/m, (_m, list: string) => {
+    for (const item of list.split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('//'))) imports.add(item)
+    return ''
+  })
+  code = code.replace(/^\s*import\s+((?:\w+\s+)?"[^"]+")\s*$/gm, (_m, item: string) => { imports.add(item.trim()); return '' })
+
+  const lines = testCode.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//'))
+  // Test lines may use standard packages the learner's code doesn't; Go rejects unused imports,
+  // so a package is added only when the tests actually name it.
+  for (const pkg of ['strings', 'strconv', 'sort', 'errors', 'math', 'unicode', 'reflect']) {
+    if (lines.some(l => new RegExp(`\\b${pkg}\\.`).test(l))) imports.add(`"${pkg}"`)
+  }
+  const body: string[] = []
+  for (const line of lines) {
+    if (!line.startsWith('assert ')) { body.push(`\t${line}`); continue }
+    const expr = stripTrailingLineComment(line.slice('assert '.length))
+    const label = quotedLiteral(line)
+    body.push('\tfunc() {')
+    body.push(`\t\tdefer func() { if r := recover(); r != nil { fmt.Println("${OC_PREFIX}ERROR|" + ${label} + "|" + fmt.Sprint(r)) } }()`)
+    body.push(`\t\tif ${expr} { fmt.Println("${OC_PREFIX}PASS|" + ${label}) } else { fmt.Println("${OC_PREFIX}FAIL|" + ${label}) }`)
+    body.push('\t}()')
+  }
+  return ['package main', '', 'import (', ...[...imports].map(i => `\t${i}`), ')', '', code.trim(), '', 'func main() {', ...body, '}'].join('\n')
+}
+
 // Shared by runCSSTests and runJSXTests: same interleaving rule, but assertions report
 // into a `results` array via `results.push(...)` (read back through postMessage) rather
 // than printing OC_PREFIX-tagged stdout lines.
@@ -360,6 +427,8 @@ export function buildTestHarness(userCode: string, testCode: string, lang: strin
   if (norm === 'csharp' || norm === 'cs' || norm === 'c#') return buildCSharpHarness(userCode, testCode)
   if (norm === 'java') return buildJavaHarness(userCode, testCode)
   if (norm === 'kotlin') return buildKotlinHarness(userCode, testCode)
+  if (norm === 'rust' || norm === 'rs') return buildRustHarness(userCode, testCode)
+  if (norm === 'go' || norm === 'golang') return buildGoHarness(userCode, testCode)
   return buildJSHarness(userCode, testCode)
 }
 

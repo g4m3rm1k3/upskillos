@@ -273,3 +273,27 @@ describe('Python checks say what they got', () => {
     expect(h.split('\n').filter(l => !l.includes('print(') && l.includes('nxt()'))).toHaveLength(1)
   })
 })
+
+// Real runs of these harnesses need rustc/go (the course checkers do that); here the shape is checked.
+describe('buildTestHarness (rust and go)', () => {
+  it('rust: the learner code stays at top level, each assertion is caught on its own, labels are arguments', () => {
+    const h = buildTestHarness('fn add(a: i32, b: i32) -> i32 { a + b }', 'let x = 2;\nassert add(x, 3) == 5\nassert format!("{}", 1) == "1"', 'rust')
+    expect(h.startsWith('fn add')).toBe(true)
+    expect(h).toContain('std::panic::set_hook(Box::new(|_| {}));')
+    expect(h).toContain('    let x = 2;')
+    expect(h.match(/catch_unwind/g)).toHaveLength(2)
+    expect(h).toContain('println!("{}PASS|{}", "__OC_TEST__", "assert format!(\\"{}\\", 1) == \\"1\\"")')
+    expect(h.trimEnd().endsWith('}')).toBe(true)
+  })
+
+  it('go: one package clause and one merged import block, with fmt and the packages the tests name', () => {
+    const user = 'package main\n\nimport (\n\t"sort"\n)\n\nimport "strings"\n\nfunc Up(s string) string { return strings.ToUpper(s) }'
+    const h = buildTestHarness(user, 'v := []int{3, 1}\nsort.Ints(v)\nassert Up("a") == "A" && strconv.Itoa(v[0]) == "1"', 'go')
+    expect(h.match(/^package main$/gm)).toHaveLength(1)
+    expect(h.match(/^import \($/gm)).toHaveLength(1)
+    for (const pkg of ['"fmt"', '"sort"', '"strings"', '"strconv"']) expect(h).toContain(`\t${pkg}`)
+    expect(h).not.toContain('"math"')
+    expect(h).toContain('defer func() { if r := recover(); r != nil {')
+    expect(h).toContain('\tv := []int{3, 1}')
+  })
+})

@@ -467,7 +467,7 @@ export const WANDBOX_COMPILER = {
   'c++':      'gcc-head',
   java:       'openjdk-jdk-22+36',
   rust:       'rust-1.82.0',
-  go:         'go-1.23.2',
+  go:         'go-1.23.12',
   ruby:       'ruby-4.0.2',
   php:        'php-8.3.12',
   haskell:    'ghc-9.10.1',
