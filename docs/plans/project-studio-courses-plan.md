@@ -70,7 +70,19 @@ Rules taken from From Codes Up: show the mechanism before naming it, step one ev
 
 ## The bar
 
-The script measures the first group and prints pass or fail for each lesson. It is written in phase 2 and run on every upgraded lesson.
+`node scripts/check-lesson-bar.mjs <track>/<lesson>` measures the first group and prints pass or fail for each lesson, with what is missing (the start of a name measures them all; `--summary` prints totals). A finished lesson is added to `DONE` in `src/labs/project-studio/lessonBar.test.js`, so a later change can't quietly break it. Two things it needs written a certain way: a lesson about a choice has `about: decision` in its front matter, and a break-it exercise says **Break it** or **Find the fault** in bold or in a title.
+
+**Where the courses started (2026-12-26):**
+
+| | Software Engineering (72) | Build a Spreadsheet (92) |
+|---|---:|---:|
+| Meet the bar | 0 | 0 |
+| A stretch of reading over 350 words | 36 | 24 |
+| Too few interactive pieces | 72 | 92 |
+| Fewer than 4 questions | 52 | 91 |
+| No break-it exercise | 72 | 89 |
+| A step that adds more than 25 lines | 46 | 5 |
+| No task with stepped hints | 0 | 0 |
 
 **Measured**
 - Something to do at least every 350 words of prose.
