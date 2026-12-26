@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { askForDesktopApp } from '../../components/desktop-app/desktopApp.js'
 import GridMap from './GridMap.jsx'
 import Markdown from './Markdown.jsx'
 import { GridWorld } from './engine/gridworld.js'
@@ -191,6 +192,7 @@ export default function PythonTab({ request, onLesson }) {
     <div className="qm-py-bar">
       <label>Program <select value={programId} onChange={e => { setProgramId(e.target.value); setFile(PROGRAMS[e.target.value].file); reset() }}>{Object.entries(PROGRAMS).map(([id, p]) => <option key={id} value={id}>{p.label}</option>)}</select></label>
       <label>Map <select value={map} onChange={e => { setMap(e.target.value); reset() }}>{Object.keys(MAPS).filter(m => m !== 'custom').map(m => <option key={m} value={m}>{MAPS[m].title}</option>)}</select></label>
+      {!api && <button className="qm-primary" onClick={() => askForDesktopApp({ feature: 'Running real Python', why: 'The program runs on your own computer and really pauses between lines, so you can see every value as it changes. A web page can’t do that.', needs: 'The app sets up its own Python the first time (about 300 MB more).', here: 'Here you can still read every program and click any line for its explanation.' })}>▶ Run it in real Python</button>}
       {api && status?.ready && <>
         <button className="qm-primary" disabled={busy} onClick={load}>{timeline.length ? '↺ Restart' : '▶ Load and pause at the first line'}</button>
         <button disabled={!live || busy} onClick={() => step('into')} title="Run one line; go inside any function it calls">Step into</button>

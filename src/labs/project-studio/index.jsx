@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { useGlobalTheme } from '../../context/ThemeContext.jsx';
 import { useProjectFs } from './useProjectFs.js';
+import { askForStudio } from './askForStudio.js';
 import { useStudioFiles } from './useStudioFiles.js';
 import { TRACKS, TRACK_KEYS, trackTitle, getSupportFiles } from './trackLoader.js';
 import { createProvidedFiles, isPracticeFile } from './providedFiles.js';
@@ -413,7 +414,8 @@ export default function ProjectStudio() {
         <div style={{ padding: '8px 14px', fontSize: 12, lineHeight: 1.6, color: C.text, background: C.amberBg, borderBottom: `1px solid ${C.border}` }}>
           You're reading this in a browser. Every step can be followed with your own editor and terminal; the
           built-in editor, terminal and <strong>Check my work</strong> need the desktop app, because a browser tab isn't
-          allowed to read your files or run programs.
+          allowed to read your files or run programs.{' '}
+          <button onClick={askForStudio} style={{ marginLeft: 6, fontSize: 12, fontWeight: 600, padding: '4px 12px', borderRadius: 6, border: 'none', background: C.teal, color: 'var(--app-on-accent)', cursor: 'pointer' }}>Get the desktop app</button>
         </div>
         <div style={{ flex: 1, minHeight: 0, display: 'flex', justifyContent: 'center' }}>
           <div style={{ width: '100%', maxWidth: 760, borderLeft: `1px solid ${C.border}`, borderRight: `1px solid ${C.border}` }}>

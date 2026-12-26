@@ -6,6 +6,8 @@ import { useMemo } from 'react';
 import MarkdownProse from '../../components/math/MarkdownProse.jsx';
 import { KeyHint, expandKeyHints, lessonRef } from './keyHints.jsx';
 import { isPracticeFile } from './providedFiles.js';
+import { onDesktopApp } from '../../components/desktop-app/desktopApp.js';
+import { askForStudio } from './askForStudio.js';
 import DiffBlock from './DiffBlock.jsx';
 import './LessonPanel.css';
 import PredictionBox from './PredictionBox.jsx';
@@ -124,8 +126,8 @@ export default function LessonPanel({
 
         {step.provided && (
           <div style={{ margin: '8px 0', fontSize: 12 }}>
-            <button onClick={onCreateProvided} disabled={!canCheck}
-              style={navBtn(C, !canCheck, true)}>
+            <button onClick={canCheck || onDesktopApp() ? onCreateProvided : askForStudio} disabled={onDesktopApp() && !canCheck}
+              style={navBtn(C, onDesktopApp() && !canCheck, true)}>
               {lesson.meta?.starterLabel || (isPracticeFile(step.file) ? `Fresh copy of ${step.file}` : `Create provided ${step.file}`)}
             </button>
             {providedError && <p role="alert">{providedError}</p>}
@@ -212,6 +214,8 @@ function StepText({ text, step, C, components }) {
 
 function ChecksBox({ step, state, onCheck, canCheck, C }) {
   const running = state?.running;
+  // In a browser the button is live and offers the app; in the app it waits for a project folder.
+  const blocked = running || (onDesktopApp() && !canCheck);
   const results = state?.results;
   const allPass = checksPassed(step.checks, results);
 
@@ -223,12 +227,12 @@ function ChecksBox({ step, state, onCheck, canCheck, C }) {
         </span>
         <div style={{ flex: 1 }} />
         <button
-          onClick={onCheck}
-          disabled={running || !canCheck}
+          onClick={canCheck ? onCheck : askForStudio}
+          disabled={blocked}
           title={canCheck ? 'Look at your project folder and check this step' : 'Checks run in the desktop app'}
           style={{
             fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 5, border: 'none',
-            background: C.teal, color: 'var(--app-on-accent)', cursor: running || !canCheck ? 'default' : 'pointer', opacity: running || !canCheck ? 0.5 : 1,
+            background: C.teal, color: 'var(--app-on-accent)', cursor: blocked ? 'default' : 'pointer', opacity: blocked ? 0.5 : 1,
           }}
         >
           {running ? 'Checking…' : 'Check my work'}

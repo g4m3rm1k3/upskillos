@@ -5,6 +5,8 @@ import { BookOpen, Check, Columns2, Copy, Play, X } from 'lucide-react'
 import { useCodeLensTheme } from './ThemeContext'
 import { LANGUAGE_LABELS, LIBRARY, libraryGroups, type Difficulty, type LibraryExample } from './library'
 import type { Lang } from './types'
+import { nativeRequest } from './programLink'
+import { askForDesktopApp, onDesktopApp } from '../../../components/desktop-app/desktopApp.js'
 
 interface LibraryBrowserProps {
   /** Languages CodeLens can run here (C# and C++ only in the desktop app). */
@@ -84,6 +86,8 @@ export default function LibraryBrowser({ available, preferredLang, initialExampl
 
   const variant = example.variants[lang]!
   const canRun = available.includes(lang)
+  // In a browser the button stays live and offers the desktop app (Go needs the backend instead).
+  const offerApp = !canRun && !onDesktopApp() && lang !== 'go'
   const copy = async () => {
     try { await navigator.clipboard.writeText(variant.code); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { /* no clipboard */ }
   }
@@ -236,12 +240,12 @@ export default function LibraryBrowser({ available, preferredLang, initialExampl
 
             <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap', alignItems: 'center' }}>
               <button
-                onClick={() => onLoad(example, lang)}
-                disabled={!canRun}
+                onClick={() => offerApp ? askForDesktopApp(nativeRequest(LANGUAGE_LABELS[lang])) : onLoad(example, lang)}
+                disabled={!canRun && !offerApp}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 6, fontSize: 13, fontWeight: 600,
-                  cursor: canRun ? 'pointer' : 'default', border: 'none',
-                  background: canRun ? ui.accentSolid : ui.border, color: canRun ? '#fff' : ui.textFaint,
+                  cursor: canRun || offerApp ? 'pointer' : 'default', border: 'none',
+                  background: canRun || offerApp ? ui.accentSolid : ui.border, color: canRun || offerApp ? '#fff' : ui.textFaint,
                 }}
               >
                 <Play size={14} /> Load into the editor

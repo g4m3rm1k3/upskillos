@@ -64,7 +64,11 @@ it('keeps tuple explanation, nested prerequisites and original code together', (
   expect(screen.getByRole('heading', { name: 'Tuple / fixed slots' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: '3. Follow one learning update' }))
   expect(screen.getByText('Q(s,a) ← Q(s,a) + α × (target − Q(s,a))')).toBeTruthy()
-  expect(screen.getByRole('button', { name: 'Run Python & capture trace' }).disabled).toBe(true)
+  // In a browser, running edits offers the desktop app instead of doing nothing.
+  const asked = vi.fn(); window.addEventListener('oc-need-desktop-app', asked)
+  fireEvent.click(screen.getByRole('button', { name: 'Run Python & capture trace' }))
+  expect(asked).toHaveBeenCalledTimes(1)
+  window.removeEventListener('oc-need-desktop-app', asked)
 })
 it('runs edited Python through the native kernel and displays the returned source', async () => {
   const run = vi.fn(async () => ({ ok: true, messages: [{ type: 'stream', text: `PYCADE_TRACE:${JSON.stringify({ ...qTrace, source: qSource.replace('alpha = 0.12', 'alpha = 1.0') })}\n` }] }))

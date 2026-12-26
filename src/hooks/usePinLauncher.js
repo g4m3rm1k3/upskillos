@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { getLabEntry } from '../labs/labLoader.js'
 import { getGameEntry } from '../games/gameLoader.js'
+import { askForDesktopApp } from '../components/desktop-app/desktopApp.js'
 import { useDesktop } from '../components/desktop/DesktopProvider.jsx'
 
 // Opens a pin (course / lab / game / nav) exactly the way the Start Menu does —
@@ -13,6 +14,7 @@ export function usePinLauncher() {
   const openPin = async (pin) => {
     if (pin.type === 'course' || pin.type === 'nav') {
       if (pin.action === 'game-rules') { window.dispatchEvent(new CustomEvent('oc-open-reference', { detail: { key: 'game-rules' } })); return }
+      if (pin.action === 'desktop-app') { askForDesktopApp(); return }
       if (pin.path) navigate(pin.path)
       return
     }

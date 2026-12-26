@@ -13,6 +13,7 @@ import { GLASS_META } from '../../styles/courseColors.js'
 import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 import { labSubjects } from '../../data/catalogNavigation.js'
 import { matchItem } from '../../data/catalogSearch.js'
+import { askForDesktopApp, onDesktopApp } from '../desktop-app/desktopApp.js'
 
 const SECTIONS = [
   { id: 'all',         label: 'All' },
@@ -66,6 +67,8 @@ export const NAV_LINKS = [
   { id: 'compass',        label: 'Compass',                    emoji: '🧭', path: '/compass', color: 'sky' },
   { id: 'eng-math',       label: 'Engineering Mathematics',    emoji: '∫',  refKey: 'eng-math', color: 'indigo' },
   { id: 'lesson-builder', label: 'Lesson Builder · Contribute',emoji: '🔨', path: '/lesson-builder', color: 'amber' },
+  // Only on the web: inside the desktop app there is nothing to download.
+  ...(onDesktopApp() ? [] : [{ id: 'desktop-app', label: 'Download the Desktop App', emoji: '⬇️', action: 'desktop-app', color: 'sky' }]),
   { id: 'about',          label: 'About',                      emoji: 'ℹ️', path: '/about', color: 'indigo' },
   { id: 'game-rules',     label: 'Game Reference',             emoji: '♠️', refKey: 'game-rules', color: 'violet' },
 ]
@@ -162,7 +165,8 @@ export default function StartMenu({ onClose }) {
 
   const handleNav = (link) => {
     onClose()
-    if (link.refKey) window.dispatchEvent(new CustomEvent('oc-open-reference', { detail: { key: link.refKey } }))
+    if (link.action === 'desktop-app') askForDesktopApp()
+    else if (link.refKey) window.dispatchEvent(new CustomEvent('oc-open-reference', { detail: { key: link.refKey } }))
     else navigate(link.path)
   }
 

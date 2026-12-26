@@ -41,7 +41,8 @@ import ProjectBar from './ProjectBar'
 import { GlossaryContext, IdText, Term } from './Term'
 import { glossaryEntries, type GlossaryId } from './glossary'
 import { canOpenProjects, pickProject, rememberProject, TRY_FILE, type CodeLensProject } from './projectSession'
-import { FILE_ACCEPT, MAX_FILE_BYTES, NATIVE_LANGS, languageOfFile, programLink } from './programLink'
+import { FILE_ACCEPT, MAX_FILE_BYTES, NATIVE_LANGS, languageOfFile, nativeRequest, programLink } from './programLink'
+import { askForDesktopApp, onDesktopApp } from '../../../components/desktop-app/desktopApp.js'
 import StagePanel from './StagePanel'
 import PackagesDialog from './PackagesDialog'
 import ExpressionSteps from './ExpressionSteps'
@@ -170,6 +171,9 @@ s.push(30)
 print('Stack size:', s.size())
 print('Popped:', s.pop())
 `
+
+// In a browser these are offered all the same, and choosing one offers the desktop app.
+const needsApp = (lang: Lang) => !onDesktopApp() && (lang === 'c' || lang === 'cpp' || lang === 'cs')
 
 // C# runs on the desktop app only, with the learner's own .NET SDK.
 const STARTER_CS = `// A class, a list of objects, and a method that changes them.
@@ -1244,6 +1248,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
   }, [])
 
   const handleRun = useCallback(async () => {
+    if (needsApp(lang)) { askForDesktopApp(nativeRequest(LANGUAGE_LABELS[lang] ?? lang)); return }
     const generation = ++runGenerationRef.current
     const focusRunResult = () => {
       if (preset === 'Custom') setWorkspace(current => current.panes.some(p => p.active === 'diagrams') ? current : activateInspector(current, 'explain'))
@@ -1722,14 +1727,15 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
               { id: 'js',  label: 'JS' },
               { id: 'ts',  label: 'TS' },
               { id: 'py',  label: 'Python' },
-              ...extraLangs.filter(l => l === 'c').map(() => ({ id: 'c' as Lang, label: 'C' })),
-              ...extraLangs.filter(l => l === 'cpp').map(() => ({ id: 'cpp' as Lang, label: 'C++' })),
-              ...extraLangs.filter(l => l === 'cs').map(() => ({ id: 'cs' as Lang, label: 'C#' })),
+              ...(needsApp('c') ? ['c'] : extraLangs.filter(l => l === 'c')).map(() => ({ id: 'c' as Lang, label: 'C' })),
+              ...(needsApp('cpp') ? ['cpp'] : extraLangs.filter(l => l === 'cpp')).map(() => ({ id: 'cpp' as Lang, label: 'C++' })),
+              ...(needsApp('cs') ? ['cs'] : extraLangs.filter(l => l === 'cs')).map(() => ({ id: 'cs' as Lang, label: 'C#' })),
               ...extraLangs.filter(l => l === 'go').map(() => ({ id: 'go' as Lang, label: 'Go' })),
             ] as { id: Lang; label: string }[]
           ).map(l => (
             <button key={l.id} onClick={() => {
               if (l.id === lang && !project) return
+              if (needsApp(l.id)) { askForDesktopApp(nativeRequest(l.label)); return }
               if (project) switchProject(null)
               abandonActiveRun()
               setLang(l.id)

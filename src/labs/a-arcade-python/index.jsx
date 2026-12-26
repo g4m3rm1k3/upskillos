@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { askForDesktopApp } from '../../components/desktop-app/desktopApp.js'
+import META from './meta.js'
 import Katex from '../../components/concept-explorer/Katex.jsx'
 import { useOpenLab } from '../../components/desktop/useOpenLab.js'
 import { PROGRAMS } from './programs/index.js'
@@ -324,7 +326,8 @@ export default function AArcadePython() {
 
   if (!api) return <div className="ap-lab ap-browser" role="region" aria-label="A-Arcade Python">
     <h1>A-Arcade Python</h1>
-    <p>This lab runs your real Q-Arcade code in real Python (NumPy, Gymnasium, PyTorch), one line at a time, so it needs the UpSkillOS desktop app. Open it there.</p>
+    <p>This lab runs your real Q-Arcade code in real Python (NumPy, Gymnasium, PyTorch), one line at a time, so it needs the UpSkillOS desktop app.</p>
+    <p><button className="ap-primary-light" onClick={() => askForDesktopApp(META.desktopApp)}>Get the desktop app</button></p>
     <p>In the browser, <button className="ap-link" onClick={() => openLab('a-arcade-guided')}>A-Arcade Guided</button> teaches the same ideas with the programs written in JavaScript.</p>
   </div>
 

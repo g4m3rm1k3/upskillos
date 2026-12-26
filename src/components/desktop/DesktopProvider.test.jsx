@@ -43,3 +43,30 @@ describe('open windows across a reload', () => {
     expect(JSON.parse(sessionStorage.getItem(KEY))).toEqual([])
   })
 })
+
+describe('a lab that needs the Windows app', () => {
+  // The popup is asked for a moment after opening: let one from an earlier test pass first.
+  beforeEach(async () => { sessionStorage.clear(); await new Promise(r => setTimeout(r, 150)) })
+  afterEach(() => { cleanup(); delete window.openCalcDesktop })
+  const asks = async (act_) => {
+    const seen = vi.fn(); window.addEventListener('oc-need-desktop-app', seen)
+    try { await act_(); await new Promise(r => setTimeout(r, 150)) } finally { window.removeEventListener('oc-need-desktop-app', seen) }
+    return seen.mock.calls.length
+  }
+  const open = async () => act(async () => desktop.openWindow({ id: 'project-studio', ...entries['project-studio'], Component: entries['project-studio'].component }))
+
+  it('offers the app when it is opened in a browser, not when a reload puts it back', async () => {
+    mount()
+    await act(async () => {})
+    expect(await asks(open)).toBe(1)
+    expect(await asks(open)).toBe(0)
+    cleanup()
+    expect(await asks(async () => { mount(); await waitFor(() => expect(desktop.windows).toHaveLength(1)) })).toBe(0)
+  })
+  it('says nothing inside the app itself', async () => {
+    window.openCalcDesktop = {}
+    mount()
+    await act(async () => {})
+    expect(await asks(open)).toBe(0)
+  })
+})

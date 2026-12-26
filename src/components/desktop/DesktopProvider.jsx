@@ -6,6 +6,7 @@ import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Taskbar from './Taskbar.jsx'
 import { LABS } from '../../labs/labRegistryLoader.js'
+import { askForDesktopApp, onDesktopApp } from '../desktop-app/desktopApp.js'
 import { readWindowPrefs, writeWindowPrefs } from './windowPrefs.js'
 
 const DesktopContext = createContext(null)
@@ -44,7 +45,16 @@ export default function DesktopProvider({ children }) {
   // regular routes pad <main> by it, full-screen routes subtract it from 100vh.
   // Body padding is not needed and caused every full-screen lab to be scrollable by 44px.
 
-  const openWindow = useCallback((config) => {
+  const openIds = useRef([])
+  openIds.current = windows.map(w => w.id)
+
+  // `reopened`: put back after a reload, so nobody just asked for it.
+  const openWindow = useCallback(({ reopened = false, ...config }) => {
+    // A lab that needs the Windows app (meta.js desktopApp) offers it as it opens in a browser.
+    // Just after, not at once: the new window takes the focus first, so the popup keeps it, and closing
+    // the popup gives it back to the window.
+    const needs = LABS.find(lab => lab.key === config.id)?.desktopApp
+    if (needs && !reopened && !onDesktopApp() && !openIds.current.includes(config.id)) setTimeout(() => askForDesktopApp(needs), 100)
     setWindows(prev => {
       const exists = prev.find(w => w.id === config.id)
       if (exists) {
@@ -103,7 +113,7 @@ export default function DesktopProvider({ children }) {
         const entry = await entryFor(saved.id)
         if (cancelled) return
         if (!entry?.component) continue
-        openWindow({ id: saved.id, label: entry.label, emoji: entry.emoji, Component: entry.component, width: entry.width, height: entry.height, backTo: '/' })
+        openWindow({ id: saved.id, label: entry.label, emoji: entry.emoji, Component: entry.component, width: entry.width, height: entry.height, backTo: '/', reopened: true })
         if (saved.state === 'maximized' || saved.state === 'minimized') {
           setWindows(prev => prev.map(w => w.id === saved.id ? { ...w, state: saved.state } : w))
         }

@@ -22,6 +22,14 @@ export const MAX_CODE_BYTES = 200_000
 /** The largest file Open file reads: source code, not data. */
 export const MAX_FILE_BYTES = 1_000_000
 
+/** What the popup says when a browser is asked to run one of them (DesktopAppDialog.jsx). */
+export const nativeRequest = (label: string) => ({
+  feature: `Running ${label} in CodeLens`,
+  why: `CodeLens compiles your ${label} program on your own computer and steps through the real thing. A web page can’t do that.`,
+  needs: label === 'C#' ? 'You also need the .NET SDK, free from Microsoft.' : 'You also need a C++ compiler (g++) and the GDB debugger, both free.',
+  here: 'Python, JavaScript and TypeScript run here in the browser.',
+})
+
 /** Languages that run only where their tools are (the desktop app, or the Go backend). */
 export const NATIVE_LANGS: readonly Lang[] = ['c', 'cpp', 'cs', 'go']
 

@@ -15,6 +15,7 @@
 // not a secondary channel next to a real window.
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { askForDesktopApp } from '../desktop-app/desktopApp.js';
 import Editor from "@monaco-editor/react";
 import Prism from "../../utils/prism.js";
 import "prismjs/components/prism-lisp";
@@ -335,6 +336,7 @@ export default function NativeRunNotebook({ params }) {
   }
 
   if (!desktop) {
+    const getApp = () => askForDesktopApp({ feature: `Running ${config.title}`, why: 'The program is compiled and run on your own computer, which a web page can’t do.', here: 'Here you can still read all of the code and its explanation.' });
     return (
       <div className="px-0 sm:px-3 py-3" style={{ width: "100%", fontFamily: "sans-serif", boxSizing: "border-box" }}>
         <div
@@ -346,7 +348,7 @@ export default function NativeRunNotebook({ params }) {
             background: C.surface2,
           }}
         >
-          <p style={{ margin: 0, fontSize: 13, color: C.text, fontWeight: 600 }}>🖥️ This lesson requires the OpenCalc desktop app</p>
+          <p style={{ margin: 0, fontSize: 13, color: C.text, fontWeight: 600 }}>🖥️ This lesson runs in the UpSkillOS desktop app</p>
           <p style={{ margin: "6px 0 0", fontSize: 12, color: C.hint, lineHeight: 1.6 }}>
             {config.title} runs for real via a local compiler/interpreter — something a browser tab can't do. You
             can read the code below now, and run it for real once you're in the desktop app.
@@ -361,6 +363,7 @@ export default function NativeRunNotebook({ params }) {
             )}
             <ProseBlock prose={cell.prose} C={C} />
             <CodeBlock code={cell.code} C={C} prismLang={config.prismLang} label={cell.filename || config.defaultFilename} />
+            <button onClick={getApp} style={{ margin: "8px 0 0 16px", padding: "6px 14px", borderRadius: 6, border: "none", background: C.teal, color: "var(--app-on-accent)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>▶ Run</button>
           </div>
         ))}
       </div>

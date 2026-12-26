@@ -14,6 +14,10 @@ to add navigation entries when creating a course or lab.
   `index.jsx` or `index.tsx` default component. Metadata can specify `label`,
   `emoji`, `desc`, `subject`, `color`, `tags`, and `kind` (`lab`, `lesson`,
   `builder`, or `visualizer`). Use an existing lab as the component template.
+- If the lab, or part of it, only works in the desktop app: call `askForDesktopApp({ feature, why, needs, here })`
+  from `src/components/desktop-app/desktopApp.js` on that control, so a browser visitor gets the download
+  popup instead of a dead button. If the whole lab needs it, put the same object in `meta.js` as
+  `desktopApp`; the popup then opens with the lab.
 - Take colours from the app's theme: [theming.md](theming.md). A test checks new labs, tools and games.
 - Use palette names from `src/styles/courseColors.js` for `color`. Missing or
   unsupported lab colors receive a fallback; missing subjects become `Other`.

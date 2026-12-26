@@ -20,6 +20,7 @@ import { MontyProvider } from "./features/compass/MontyContext.tsx";
 import TourSpotlight from "./components/ui/TourSpotlight.jsx";
 import TourAutoStart from "./components/ui/TourAutoStart.jsx";
 import InAppLinks from "./components/routing/InAppLinks.jsx";
+import DesktopAppDialog from "./components/desktop-app/DesktopAppDialog.jsx";
 
 const DesktopPage = lazy(() => import("./pages/DesktopPage.jsx"));
 const ChapterPage = lazy(() => import("./pages/ChapterPage.jsx"));
@@ -112,6 +113,7 @@ export default function App() {
                     <SilentBoundary name="Tour"><TourAutoStart /></SilentBoundary>
                     <SilentBoundary name="In-app links"><InAppLinks /></SilentBoundary>
                     <SilentBoundary name="Tour spotlight"><TourSpotlight /></SilentBoundary>
+                    <SilentBoundary name="Desktop app download"><DesktopAppDialog /></SilentBoundary>
                     <RootErrorBoundary>
                       <AppShell>
                         <Suspense fallback={<Fallback />}>

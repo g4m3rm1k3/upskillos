@@ -27,6 +27,7 @@
 // can't execute here.
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
+import { askForDesktopApp } from '../desktop-app/desktopApp.js';
 import Editor from "@monaco-editor/react";
 import Prism from "../../utils/prism.js";
 import "prismjs/components/prism-python";
@@ -527,6 +528,7 @@ export default function PySideNotebook({ params }) {
   const steps = Array.isArray(params?.steps) ? params.steps : null;
 
   if (!desktop) {
+    const getApp = () => askForDesktopApp({ feature: 'Opening a real window', why: 'This program opens a real window on your computer, which a web page can’t do.', here: 'Here you can still read all of the code and its explanation.' });
     const readOnlyItems = steps || cells;
     return (
       <div className="px-0 sm:px-3 py-3" style={{ width: "100%", fontFamily: "sans-serif", boxSizing: "border-box" }}>
@@ -539,7 +541,7 @@ export default function PySideNotebook({ params }) {
             background: C.surface2,
           }}
         >
-          <p style={{ margin: 0, fontSize: 13, color: C.text, fontWeight: 600 }}>🖥️ This lesson requires the OpenCalc desktop app</p>
+          <p style={{ margin: 0, fontSize: 13, color: C.text, fontWeight: 600 }}>🖥️ This lesson runs in the UpSkillOS desktop app</p>
           <p style={{ margin: "6px 0 0", fontSize: 12, color: C.hint, lineHeight: 1.6 }}>
             PySide6 opens a real native window on your computer — something a browser tab can't do. You can
             read the code below now, and run it for real once you're in the desktop app.
@@ -554,6 +556,7 @@ export default function PySideNotebook({ params }) {
             )}
             <ProseBlock prose={item.prose} C={C} />
             <CodeBlock code={item.typeIt || steps ? item.solution : item.code} C={C} label={item.filename || params?.filename || "lesson.py"} />
+            <button onClick={getApp} style={{ margin: "8px 0 0 16px", padding: "6px 14px", borderRadius: 6, border: "none", background: C.teal, color: "var(--app-on-accent)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>▶ Run</button>
           </div>
         ))}
       </div>

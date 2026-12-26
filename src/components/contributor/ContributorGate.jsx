@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useContributorMode } from '../../hooks/useContributorMode'
 import CloneProgressModal from './CloneProgressModal'
+import { askForDesktopApp } from '../desktop-app/desktopApp.js'
 
 export default function ContributorGate({ children, label = 'editing' }) {
   const { isElectron, isCloned, devFsAvailable, loading } = useContributorMode()
@@ -56,15 +57,13 @@ export default function ContributorGate({ children, label = 'editing' }) {
         </p>
       </div>
       <div className="flex gap-2 flex-wrap justify-center">
-        <a
-          href="https://github.com/g4m3rm1k3/upskillos/releases/latest"
-          target="_blank"
-          rel="noreferrer"
+        <button
+          onClick={() => askForDesktopApp({ feature: 'Contributing', why: 'The app downloads the project to your computer, so you can edit lessons and diagrams and send them in.', here: 'The web version is read-only.' })}
           className="px-4 py-2 rounded-lg text-xs font-semibold text-white"
           style={{ background: '#238636' }}
         >
-          Download desktop app →
-        </a>
+          Get the desktop app
+        </button>
         <a
           href="https://github.com/g4m3rm1k3/upskillos"
           target="_blank"
