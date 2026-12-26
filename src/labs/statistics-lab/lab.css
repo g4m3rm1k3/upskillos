@@ -444,6 +444,7 @@
 .st-why-picture svg { display: block; width: 100%; height: auto; }
 .st-why-picture text { fill: var(--muted); font: 12px var(--mono); }
 .st-why-slider { display: grid; grid-template-columns: minmax(150px, auto) 1fr; gap: 12px; align-items: center; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.st-why-slider + .st-why-slider { margin-top: 8px; }
 .st-why-slider input { width: 100%; accent-color: var(--accent); }
 .st-lab .st-why-read { margin: 10px 0 0; font-size: 15px; font-variant-numeric: tabular-nums; }
 .st-why-read b { color: var(--accent); font-size: 17px; }
@@ -472,6 +473,12 @@
 .st-why-fence { stroke: var(--c-flag); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .st-why-bar { fill: var(--c-data); fill-opacity: .72; }
 .st-why-plus { fill: var(--ok); fill-opacity: .24; } .st-why-minus { fill: var(--bad); fill-opacity: .3; }
+.st-why-grid { stroke: var(--c-data); stroke-width: .6; }
+.st-why-dice { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; max-width: 330px; }
+.st-why-dice span { padding: 5px 0; text-align: center; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font: 13px var(--mono); }
+.st-why-dice .is-one { background: color-mix(in srgb, var(--c-data) 28%, var(--paper)); border-color: var(--c-data); }
+.st-why-dice .is-both { background: color-mix(in srgb, var(--c-flag) 45%, var(--paper)); border-color: var(--c-flag); font-weight: 700; }
+.st-why-chips { display: flex; flex-wrap: wrap; gap: 6px; } .st-why-chips span { padding: 3px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font: 13px var(--mono); }
 .st-why-errors { display: grid; gap: 8px; margin-top: 12px; }
 .st-why-errors > div { display: grid; grid-template-columns: 74px 1fr 64px; gap: 10px; align-items: center; font-size: 13.5px; }
 .st-why-errors svg { height: 18px; }

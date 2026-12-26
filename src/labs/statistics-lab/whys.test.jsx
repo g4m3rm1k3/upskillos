@@ -11,9 +11,8 @@ import { everySample, flagged, normalBelow } from './whyMaths.js'
 const BUILT = LESSONS.filter(l => l.whyItWorks)
 afterEach(cleanup)
 
-it('covers every lesson of the modules it has reached', () => {
-  const modules = new Set(BUILT.map(l => l.module))
-  expect(BUILT.map(l => l.id)).toEqual(LESSONS.filter(l => modules.has(l.module)).map(l => l.id))
+it('covers every lesson', () => {
+  expect(BUILT.map(l => l.id)).toEqual(LESSONS.map(l => l.id))
 })
 
 describe.each(BUILT.map(l => [l.id, l]))('%s', (id, lesson) => {
@@ -55,6 +54,17 @@ describe('the pictures', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Deal all nine' }))
     expect(container.querySelectorAll('tbody tr')).toHaveLength(9)
     expect([...container.querySelectorAll('tfoot th')].slice(1).map(t => t.textContent)).toEqual(['1.33', '2.67'])
+  })
+  const slide = (name, value) => fireEvent.change(screen.getByRole('slider', { name }), { target: { value } })
+  const read = container => container.querySelector('.st-why-read').textContent
+  it.each([
+    ['flags', {}, [[/defective/, 10]], '50%'], ['tails', {}, [[/freedom/, 4]], '12.2%'], ['slices', {}, [[/Squares/, 8]], '0.1353'],
+    ['diceMean', {}, [[/Dice/, 4]], '0.85'], ['coinRule', { fair: true }, [[/Cutoff/, 9]], '0.011'], ['coinRule', {}, [[/Cutoff/, 9], [/Coin/, 70]], '0.149'],
+    ['fit', {}, [[/Slope/, 2.5]], '= 1.5'], ['lever', {}, [[/Lift/, 10]], '9.2'], ['alarms', {}, [[/Groups/, 6]], '53.7%'], ['groups', {}, [[/Scatter/, 2]], 'F 5.25'],
+  ])('%s shows the number its step asks for', (name, props, moves, expected) => {
+    const Picture = PICTURES[name], { container } = render(<Picture {...props} />)
+    for (const [label, value] of moves) slide(label, value)
+    expect(read(container)).toContain(expected)
   })
   it('moves a point with the arrow keys', () => {
     render(<PICTURES.products />)

@@ -1,7 +1,8 @@
 // The small pictures inside "Why it works" (lessons/*Whys.js name them in `see`). Each one is for finding
 // something out, so it shows the numbers the step asks about.
 import { useRef, useState } from 'react'
-import { avg, correlation, distances, everySample, flagged, squares, total } from '../whyMaths.js'
+import { DISTRIBUTIONS } from '../bench/distributions.js'
+import { afterFlag, anova, arrangements, atLeast, avg, choose, correlation, diceTotals, distances, everySample, flagged, line, normalBelow, squares, total } from '../whyMaths.js'
 
 const show = (x, d = 2) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString('en-US', { maximumFractionDigits: d }).replace('-', '−')
 const Slider = ({ label, value, onChange, ...rest }) => <label className="st-why-slider"><span>{label}</span><input type="range" value={value} onChange={e => onChange(Number(e.target.value))} {...rest} /></label>
@@ -109,4 +110,172 @@ function BiasLuck() {
     <p className="st-why-read">typically off by <b>{show(Math.hypot(2, luck))} g</b> in all <small>(the two combine as √(luck² + bias²))</small></p></div>
 }
 
-export const PICTURES = { zeroOne: ZeroOne, guess: Guess, everySample: EverySample, fences: Fences, bins: Bins, powers: Powers, products: Products, cut: Cut, biasLuck: BiasLuck }
+function Dice() {
+  const [on, setOn] = useState([false, false])
+  const names = ['first die is 6', 'second die is 6'], counts = on.filter(Boolean).length
+  return <div><div className="st-why-buttons" role="group" aria-label="Events to colour">{names.map((n, i) => <button key={n} type="button" aria-pressed={on[i]} onClick={() => setOn(o => o.map((v, j) => (j === i ? !v : v)))}>{n}</button>)}</div>
+    <div className="st-why-dice" role="img" aria-label="The 36 throws of two dice, one square each">{Array.from({ length: 36 }, (_, i) => {
+      const a = Math.floor(i / 6) + 1, b = i % 6 + 1, hits = Number(on[0] && a === 6) + Number(on[1] && b === 6)
+      return <span key={i} className={hits === 2 ? 'is-both' : hits ? 'is-one' : ''}>{a},{b}</span>
+    })}</div>
+    <p className="st-why-read">{counts === 2 ? 'The red square belongs to both events.' : counts ? 'This event has 6 squares.' : 'Turn on an event to colour its squares.'}</p></div>
+}
+
+function Flags() {
+  const [bad, setBad] = useState(2)
+  const piles = [['defective', bad * 9, 'st-why-minus'], ['good', 100 - bad, 'st-why-plus']]
+  return <div><Slider label={`${bad}% are defective`} value={bad} min={1} max={50} step={1} onChange={setBad} />
+    <div className="st-why-errors">{piles.map(([name, v, c]) => <div key={name}><span>{name}</span><svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><rect width={v / 450 * 300} height="20" className={c} /></svg><b>{show(v)}</b></div>)}</div>
+    <p className="st-why-read">of the {show(piles[0][1] + piles[1][1])} flagged parts, <b>{show(100 * afterFlag(bad / 100, 0.9, 0.1), 1)}%</b> are defective <small>(1,000 parts, camera unchanged)</small></p></div>
+}
+
+function Teams() {
+  const [sorted, setSorted] = useState(false)
+  const all = arrangements(['A', 'B', 'C', 'D'], 3).map(o => o.join(''))
+  const teams = ['ABC', 'ABD', 'ACD', 'BCD'].map(k => [k, all.filter(o => [...o].sort().join('') === k)])
+  return <div><div className="st-why-buttons"><button type="button" aria-pressed={sorted} onClick={() => setSorted(!sorted)}>Sort into teams</button></div>
+    {sorted ? <div className="st-xr-scroll"><table className="st-why-table"><tbody>{teams.map(([k, orders]) => <tr key={k}><th>team {k}</th>{orders.map(o => <td key={o}>{o}</td>)}</tr>)}</tbody></table></div>
+      : <div className="st-why-chips">{all.map(o => <span key={o}>{o}</span>)}</div>}</div>
+}
+
+function Sequences() {
+  const [k, setK] = useState(null)
+  const all = Array.from({ length: 8 }, (_, i) => [4, 2, 1].map(b => Number((i & b) > 0)))
+  const seen = all.filter(s => k === null || total(s) === k)
+  return <div><div className="st-why-buttons" role="group" aria-label="Which sequences to show"><button type="button" aria-pressed={k === null} onClick={() => setK(null)}>all eight</button>{[0, 1, 2, 3].map(n => <button key={n} type="button" aria-pressed={k === n} onClick={() => setK(n)}>{n} bad</button>)}</div>
+    <div className="st-xr-scroll"><table className="st-why-table"><thead><tr><th>sequence</th><th>multiply</th><th>chance</th></tr></thead><tbody>{seen.map(s => <tr key={s.join('')}><td>{s.map(v => (v ? 'bad' : 'good')).join(', ')}</td><td>{s.map(v => (v ? '0.1' : '0.9')).join(' × ')}</td><td>{show(s.reduce((a, v) => a * (v ? 0.1 : 0.9), 1), 3)}</td></tr>)}</tbody></table></div></div>
+}
+
+function Slices() {
+  const [i, setI] = useState(0)
+  const sides = [2, 3, 4, 6, 10, 20, 50, 100, 300], n = sides[i] ** 2, side = Math.min(50, sides[i])
+  return <div><Slider label={`Squares: ${n.toLocaleString('en-US')}`} value={i} min={0} max={sides.length - 1} step={1} onChange={setI} />
+    <svg viewBox="0 0 470 130" role="img" aria-label={`A panel cut into ${n} squares`}><rect x="175" y="5" width="120" height="120" className="st-why-box" />
+      {Array.from({ length: side - 1 }, (_, i) => (i + 1) * 120 / side).map(d => <g key={d}><line x1={175 + d} x2={175 + d} y1="5" y2="125" className="st-why-grid" /><line x1="175" x2="295" y1={5 + d} y2={5 + d} className="st-why-grid" /></g>)}</svg>
+    <p className="st-why-read">each square is clean with chance 1 − 2/{n.toLocaleString('en-US')}, so all of them are clean with chance <b>{show((1 - 2 / n) ** n, 4)}</b></p></div>
+}
+
+function Stretch() {
+  const [mu, setMu] = useState(500), [sd, setSd] = useState(4), [z, setZ] = useState(1.5)
+  const x = v => 20 + (v - 460) * 5.375, h = v => 140 - Math.exp(-(((v - mu) / sd) ** 2) / 2) * 230 / sd
+  const cut = mu + z * sd
+  const area = (a, b) => `M${x(a)},140 ${Array.from({ length: 81 }, (_, i) => a + (b - a) * i / 80).map(v => `L${x(v)},${h(v)}`).join(' ')} L${x(b)},140Z`
+  const lo = Math.max(460, mu - 4.2 * sd), hi = Math.min(540, mu + 4.2 * sd)
+  return <div><svg viewBox="0 0 470 165" role="img" aria-label={`Mean ${mu}, standard deviation ${sd}: the line is at ${show(cut)} ml`}>
+    <path d={area(lo, hi)} className="st-why-bell" /><path d={area(cut, Math.max(cut, hi))} className="st-why-out" /><line x1={x(cut)} x2={x(cut)} y1="14" y2="140" className="st-why-fence" />
+    <line x1="20" x2="450" y1="140" y2="140" className="st-why-axis" />{[460, 480, 500, 520, 540].map(v => <text key={v} x={x(v)} y="158" textAnchor="middle">{v}</text>)}</svg>
+    <Slider label={`Mean: ${mu} ml`} value={mu} min={490} max={510} step={1} onChange={setMu} /><Slider label={`Std deviation: ${sd} ml`} value={sd} min={2} max={8} step={0.5} onChange={setSd} /><Slider label={`z: ${show(z)}`} value={z} min={0} max={3} step={0.25} onChange={setZ} />
+    <p className="st-why-read">the line is at {show(cut)} ml, with <b>{show(100 * (1 - normalBelow(z)), 1)}%</b> above it</p></div>
+}
+
+function Tails() {
+  const [df, setDf] = useState(2)
+  const t = DISTRIBUTIONS.t.make({ df }), z = DISTRIBUTIONS.normal.make({ mu: 0, sigma: 1 })
+  const x = v => 235 + v * 42, y = p => 140 - p * 300
+  const curve = (d, a = -5.2, b = 5.2) => Array.from({ length: 101 }, (_, i) => a + (b - a) * i / 100).map(v => `L${x(v)},${y(d.pdf(v))}`).join(' ')
+  return <div><svg viewBox="0 0 470 165" role="img" aria-label={`The t curve with ${df} degrees of freedom, against the normal curve`}>
+    <path d={`M${x(-5.2)},140 ${curve(t, -5.2, -1.96)} L${x(-1.96)},140Z M${x(1.96)},140 ${curve(t, 1.96, 5.2)} L${x(5.2)},140Z`} className="st-why-out" />
+    <path d={curve(z).replace('L', 'M')} fill="none" className="st-why-guess" /><path d={curve(t).replace('L', 'M')} fill="none" className="st-why-curve" />
+    <line x1="16" x2="454" y1="140" y2="140" className="st-why-axis" />{[-1.96, 0, 1.96].map(v => <text key={v} x={x(v)} y="158" textAnchor="middle">{show(v)}</text>)}</svg>
+    <Slider label={`Degrees of freedom: ${df}`} value={df} min={1} max={100} step={1} onChange={setDf} />
+    <p className="st-why-read">t lands beyond ±1.96 <b>{show(200 * t.cdf(-1.96), 1)}%</b> of the time <small>(z, the dashed curve: 5%)</small></p></div>
+}
+
+function DiceMean() {
+  const [n, setN] = useState(1)
+  const chances = diceTotals(n), top = Math.max(...chances), step = 380 / (5 * n), x = i => 45 + i * step
+  return <div><svg viewBox="0 0 470 165" role="img" aria-label={`The average of ${n} dice: its spread is ${show(1.7078 / Math.sqrt(n))}`}>
+    {chances.map((c, i) => <rect key={i} x={x(i) - step * 0.42} width={step * 0.84} y={140 - c / top * 115} height={c / top * 115} className="st-why-bar" />)}
+    <line x1="14" x2="456" y1="140" y2="140" className="st-why-axis" />{[1, 2, 3, 4, 5, 6].map(v => <text key={v} x={45 + (v - 1) * 76} y="158" textAnchor="middle">{v}</text>)}</svg>
+    <Slider label={`Dice averaged: ${n}`} value={n} min={1} max={16} step={1} onChange={setN} />
+    <p className="st-why-read">spread (standard deviation) of the average: <b>{show(1.7078 / Math.sqrt(n))}</b></p></div>
+}
+
+function Reach() {
+  const [m, setM] = useState(503)
+  const x = v => 235 + (v - 500) * 32, hit = Math.abs(m - 500) <= 2
+  return <div><svg viewBox="0 0 470 120" role="img" aria-label={`A sample mean of ${m}, with a bar from ${m - 2} to ${m + 2}`}>
+    <line x1={x(500)} x2={x(500)} y1="10" y2="88" className="st-why-guess" /><rect x={x(m - 2)} y="40" width="128" height="16" rx="4" className={hit ? 'st-why-plus' : 'st-why-minus'} /><circle cx={x(m)} cy="48" r="7" className="st-why-dot" />
+    <line x1="16" x2="454" y1="88" y2="88" className="st-why-axis" />{[494, 496, 498, 500, 502, 504, 506].map(v => <text key={v} x={x(v)} y="107" textAnchor="middle">{v}</text>)}</svg>
+    <Slider label={`Sample mean: ${show(m, 1)}`} value={m} min={496} max={504} step={0.5} onChange={setM} />
+    <p className="st-why-read">{show(Math.abs(m - 500), 1)} g from the truth: the bar {hit ? <b>covers it</b> : <b>misses it</b>}</p></div>
+}
+
+function CoinRule({ fair = false }) {
+  const [cut, setCut] = useState(6), [heads, setHeads] = useState(50)
+  const p = heads / 100, chances = Array.from({ length: 11 }, (_, k) => choose(10, k) * p ** k * (1 - p) ** (10 - k)), x = k => 35 + k * 40
+  return <div><svg viewBox="0 0 470 165" role="img" aria-label={`${cut} or more heads in 10 has chance ${show(atLeast(cut, 10, p), 3)}`}>
+    {chances.map((c, k) => <rect key={k} x={x(k) - 16} width="32" y={140 - c * 290} height={c * 290} className={k >= cut ? 'st-why-out' : 'st-why-bar'} />)}
+    <line x1="14" x2="456" y1="140" y2="140" className="st-why-axis" />{chances.map((_, k) => <text key={k} x={x(k)} y="158" textAnchor="middle">{k}</text>)}</svg>
+    <Slider label={`Cutoff: ${cut} heads`} value={cut} min={1} max={10} step={1} onChange={setCut} />
+    {!fair && <Slider label={`Coin lands heads ${heads}%`} value={heads} min={50} max={90} step={5} onChange={setHeads} />}
+    <p className="st-why-read">{cut} or more heads: chance <b>{show(atLeast(cut, 10, p), 3)}</b></p></div>
+}
+
+function Pairs() {
+  const [joined, setJoined] = useState(false)
+  const y = v => 160 - v * 4.4
+  return <div><div className="st-why-buttons"><button type="button" aria-pressed={joined} onClick={() => setJoined(!joined)}>Join each part to itself</button></div>
+    <svg viewBox="0 0 470 185" role="img" aria-label="Three parts before (10, 20, 30) and after (12, 23, 31)">
+      {[[10, 12], [20, 23], [30, 31]].map(([a, b]) => <g key={a}>{joined && <><line x1="130" x2="340" y1={y(a)} y2={y(b)} className="st-why-miss" /><text x="235" y={y((a + b) / 2) - 7} textAnchor="middle">+{b - a}</text></>}
+        <circle cx="130" cy={y(a)} r="7" className="st-why-dot" /><circle cx="340" cy={y(b)} r="7" className="st-why-dot-on" /><text x="112" y={y(a) + 4} textAnchor="end">{a}</text><text x="358" y={y(b) + 4}>{b}</text></g>)}
+      <text x="130" y="178" textAnchor="middle">before</text><text x="340" y="178" textAnchor="middle">after</text></svg></div>
+}
+
+function Fit() {
+  const pts = [[1, 2], [2, 3], [3, 7]]
+  const [slope, setSlope] = useState(0)
+  const x = v => 60 + v * 90, y = v => 190 - v * 21, at = v => 4 + slope * (v - 2), sse = total(pts.map(([a, b]) => (b - at(a)) ** 2))
+  return <div><svg viewBox="0 0 470 205" role="img" aria-label={`A line with slope ${slope}: the squared misses add up to ${show(sse, 3)}`}>
+    <line x1={x(0.6)} x2={x(3.4)} y1={y(at(0.6))} y2={y(at(3.4))} className="st-why-curve" />
+    {pts.map(([a, b]) => <g key={a}><line x1={x(a)} x2={x(a)} y1={y(b)} y2={y(at(a))} className="st-why-miss" /><circle cx={x(a)} cy={y(b)} r="7" className="st-why-dot" /></g>)}
+    <circle cx={x(2)} cy={y(4)} r="5" className="st-why-dot-on" /><text x={x(2) + 12} y={y(4) + 14}>middle (2, 4)</text></svg>
+    <Slider label={`Slope: ${show(slope)}`} value={slope} min={0} max={4} step={0.25} onChange={setSlope} />
+    <p className="st-why-read">{pts.map(([a, b]) => show((b - at(a)) ** 2, 3)).join(' + ')} = <b>{show(sse, 3)}</b> squared misses</p></div>
+}
+
+function Lever() {
+  const start = [[1, 6], [2, 5], [3, 7], [4, 6], [10, 8]]
+  const [who, setWho] = useState(4), [lift, setLift] = useState(0)
+  const pts = start.map(([a, b], i) => [a, i === who ? b + lift : b]), before = line(start), now = line(pts), at = start[who][0]
+  const x = v => 25 + v * 39, y = v => 185 - v * 9
+  return <div><div className="st-why-buttons" role="group" aria-label="Which point to lift">{[[4, 'the far point (x = 10)'], [3, 'a middle point (x = 4)']].map(([i, name]) => <button key={i} type="button" aria-pressed={who === i} onClick={() => { setWho(i); setLift(0) }}>{name}</button>)}</div>
+    <svg viewBox="0 0 470 195" role="img" aria-label={`Lifting the point at x = ${at} by ${lift} raises the line there by ${show(now.at(at) - before.at(at))}`}>
+      <line x1={x(0)} x2={x(11)} y1={y(before.at(0))} y2={y(before.at(11))} className="st-why-guess" /><line x1={x(0)} x2={x(11)} y1={y(now.at(0))} y2={y(now.at(11))} className="st-why-curve" />
+      {pts.map(([a, b], i) => <circle key={a} cx={x(a)} cy={y(b)} r="7" className={i === who ? 'st-why-dot-on' : 'st-why-dot'} />)}</svg>
+    <Slider label={`Lift: ${lift}`} value={lift} min={0} max={10} step={1} onChange={setLift} />
+    <p className="st-why-read">the line at x = {at} rises by <b>{show(now.at(at) - before.at(at))}</b></p></div>
+}
+
+function Groups() {
+  const [apart, setApart] = useState(1), [noise, setNoise] = useState(1)
+  const groups = [-2, -1, 3].map(d => [-1, 0, 1].map(e => 5 + d * apart + e * noise)), { F } = anova(groups)
+  const x = v => 40 + v * 34
+  return <div><svg viewBox="0 0 470 130" role="img" aria-label={`Three machines, F is ${show(F)}`}>
+    {groups.map((g, i) => <g key={i}><text x="8" y={29 + i * 36}>{'ABC'[i]}</text><line x1={x(avg(g))} x2={x(avg(g))} y1={12 + i * 36} y2={38 + i * 36} className="st-why-guess" />{g.map((v, j) => <circle key={j} cx={x(v)} cy={25 + i * 36} r="6" className="st-why-dot" />)}</g>)}
+    <line x1="24" x2="456" y1="120" y2="120" className="st-why-axis" /></svg>
+    <Slider label={`Means apart: × ${show(apart)}`} value={apart} min={0} max={1.5} step={0.25} onChange={setApart} /><Slider label={`Scatter: × ${show(noise)}`} value={noise} min={0.5} max={2} step={0.5} onChange={setNoise} />
+    <p className="st-why-read">MSB {show(21 * apart ** 2)} ÷ MSW {show(noise ** 2)} = F <b>{show(F)}</b></p></div>
+}
+
+function Alarms() {
+  const [k, setK] = useState(2)
+  const pairs = choose(k, 2), risk = 1 - 0.95 ** pairs
+  const dots = Array.from({ length: k }, (_, i) => { const a = 2 * Math.PI * i / k - Math.PI / 2; return [235 + 70 * Math.cos(a), 85 + 70 * Math.sin(a)] })
+  return <div><svg viewBox="0 0 470 170" role="img" aria-label={`${k} groups make ${pairs} pairs`}>
+    {dots.flatMap(([a, b], i) => dots.slice(i + 1).map(([c, d], j) => <line key={`${i}-${j}`} x1={a} y1={b} x2={c} y2={d} className="st-why-axis" />))}{dots.map(([a, b], i) => <circle key={i} cx={a} cy={b} r="8" className="st-why-dot" />)}</svg>
+    <Slider label={`Groups: ${k}`} value={k} min={2} max={10} step={1} onChange={setK} />
+    <p className="st-why-read">{pairs} pair{pairs === 1 ? '' : 's'}: at least one false alarm <b>{show(100 * risk, 1)}%</b> of the time</p></div>
+}
+
+function FillTable() {
+  const [ok, setOk] = useState(60), [rework, setRework] = useState(20)
+  const day = [ok, rework, 100 - ok - rework], columns = [120, 50, 30], night = columns.map((c, i) => c - day[i])
+  const possible = [...day, ...night].every(v => v >= 0)
+  const row = (name, cells, sum, free) => <tr><th>{name}</th>{cells.map((v, i) => <td key={i} className={i < free ? 'is-plus' : v < 0 ? 'is-minus' : ''}>{show(v)}</td>)}<th>{sum}</th></tr>
+  return <div><div className="st-xr-scroll"><table className="st-why-table"><thead><tr><th></th><th>pass</th><th>rework</th><th>scrap</th><th>total</th></tr></thead><tbody>{row('day', day, 100, 2)}{row('night', night, 100, 0)}</tbody><tfoot>{row('total', columns, 200, 0)}</tfoot></table></div>
+    <Slider label={`Day, pass: ${ok}`} value={ok} min={40} max={80} step={1} onChange={setOk} /><Slider label={`Day, rework: ${rework}`} value={rework} min={0} max={50} step={1} onChange={setRework} />
+    <p className="st-why-read">{possible ? 'You chose the two coloured counts. Everything else had to follow.' : 'A count went below zero, so these two choices do not fit the totals.'}</p></div>
+}
+
+export const PICTURES = { zeroOne: ZeroOne, guess: Guess, everySample: EverySample, fences: Fences, bins: Bins, powers: Powers, products: Products, cut: Cut, biasLuck: BiasLuck, dice: Dice, flags: Flags, teams: Teams, sequences: Sequences, slices: Slices, stretch: Stretch, tails: Tails, diceMean: DiceMean, reach: Reach, coinRule: CoinRule, pairs: Pairs, fit: Fit, lever: Lever, groups: Groups, alarms: Alarms, fillTable: FillTable }

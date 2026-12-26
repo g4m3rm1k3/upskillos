@@ -5,18 +5,23 @@ import { describeTurns } from './lessons/describeTurns.js'
 import { describeWhys } from './lessons/describeWhys.js'
 import { probabilityLessons as probabilityOnly } from './lessons/probability.js'
 import { probabilityTurns } from './lessons/probabilityTurns.js'
+import { probabilityWhys } from './lessons/probabilityWhys.js'
 import { inferenceLessons as inferenceOnly } from './lessons/inference.js'
 import { inferenceTurns } from './lessons/inferenceTurns.js'
+import { inferenceWhys } from './lessons/inferenceWhys.js'
 import { twoGroupsLessons as twoGroupsOnly } from './lessons/twogroups.js'
 import { twoGroupsTurns } from './lessons/twogroupsTurns.js'
+import { twoGroupsWhys } from './lessons/twogroupsWhys.js'
 import { regressionLessons as regressionOnly } from './lessons/regression.js'
 import { regressionTurns } from './lessons/regressionTurns.js'
+import { regressionWhys } from './lessons/regressionWhys.js'
 import { anovaLessons as anovaOnly } from './lessons/anova.js'
 import { anovaTurns } from './lessons/anovaTurns.js'
+import { anovaWhys } from './lessons/anovaWhys.js'
 
 // Each lesson's "Your turn, by hand" exercise lives beside it, keyed by lesson id.
 // Lessons whose maths is worked out step by step (Why.jsx).
-const WHYS = { ...describeWhys }
+const WHYS = { ...describeWhys, ...probabilityWhys, ...inferenceWhys, ...twoGroupsWhys, ...regressionWhys, ...anovaWhys }
 const withTurns = (lessons, turns) => lessons.map(l => ({ ...l, ...(turns[l.id] && { yourTurn: turns[l.id] }), ...(WHYS[l.id] && { whyItWorks: WHYS[l.id] }) }))
 const describeLessons = withTurns(describeOnly, describeTurns)
 const probabilityLessons = withTurns(probabilityOnly, probabilityTurns)
