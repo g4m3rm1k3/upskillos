@@ -25,6 +25,16 @@ Documentation comes in kinds, and each answers a different question. A widely us
 | **Reference** | "What exactly does this do?" | MDN's page on `KeyboardEvent.key`; Python's library reference |
 | **Explanation** | "Why does it work this way?" | An article on how browsers deliver events |
 
+```predict
+question: A page begins: "First, make a new folder and open it in your editor. In this chapter we'll draw our first square." Which kind is it?
+choice: Tutorial
+choice: How-to guide
+choice: Reference
+choice: Explanation
+answer: Tutorial
+explain: It takes you by the hand from nothing, and the square is there for you to learn from, not because you needed one. A how-to guide would start from something you already want done.
+```
+
 They fail differently when used for the wrong job. A tutorial skips cases to keep moving; a how-to guide shows one way and assumes your setup; an explanation is rarely precise about details. A **reference** is meant to be complete and exact about one thing, and is dry to read from start to finish. When code behaves in a way you didn't expect, the reference is where the answer usually is.
 
 For the web, the standard reference is **MDN** (MDN Web Docs, developer.mozilla.org), written by browser makers and volunteers. Behind it are the actual **specifications**, the standards that browsers implement (01-07-02 reads one). For Python, it's the library reference at docs.python.org. For a tool such as Ruff, it's the tool's own documentation and its built-in help (`ruff rule F823`, 01-06-04).
@@ -43,6 +53,33 @@ explain: It's a question about one exact value, which is what a reference is for
 See the problem before reading about it. Lock two pieces (Up, Space, Up, Space), then hold `z` for a second. Both pieces are gone, although you pressed `z` once. Then hold `p` for a while and let go: sometimes the game is paused, sometimes not.
 
 The reference explains it. MDN's page on `KeyboardEvent.key` says that when a key that produces a character is held, "the event continues to be emitted in a platform implementation dependent interval and the `KeyboardEvent.repeat` read-only property is set to `true`." And the page on `KeyboardEvent.repeat`: it "returns a boolean value that is `true` if the given key is being held down such that it is automatically repeating." So holding a key doesn't send one `keydown`. It sends one, then more, as fast as the system repeats keys, each marked `repeat: true`. Blockfall's handler treats every one as a new press.
+
+Notice how careful the words are: "a platform implementation dependent interval". The browser doesn't decide how fast. The operating system does, from your keyboard settings: a wait, often about half a second, and then a steady beat, often about 30 a second. So nobody can write a game that counts on the speed.
+
+Now you can explain the pause completely. Each event flips `paused`:
+
+```trace javascript Holding p for 800 milliseconds
+let paused = false;
+let events = 0;
+const released = 800;
+
+for (let time = 0; time < released; time += time === 0 ? 500 : 100) {
+  paused = !paused;
+  events++;
+  console.log(time, "ms", paused ? "paused" : "running");
+}
+console.log(events, "events:", paused ? "paused" : "running");
+> Let go at 700, and at 650. What decides how the game ends up?
+> The real beat is nearer 33 ms than 100. Could you ever let go at a chosen event?
+```
+
+```predict
+question: The game is running, and holding p sends 17 events in all, each of which flips paused. How does it end?
+choice: Paused
+choice: Running
+answer: Paused
+explain: Two flips cancel out, so only odd or even matters. 17 is 8 pairs and one more. "Sometimes paused, sometimes not" wasn't random. It was odd or even, and you can't count to 17 at 30 a second. When something seems random, look for the thing that decides it and is too fast, or too far away, to see.
+```
 
 Don't take a reference's word for it alone; test what it says. A `KeyboardEvent` can be made with `repeat: true`, just as a held key would make it. Reload, then paste this into the console. It locks two pieces, then sends one `z` and three repeats:
 
@@ -374,12 +411,47 @@ document.addEventListener("keydown", (event) => {
 draw();
 ```
 
+**Why a list of keys, and not one simple rule?** "Ignore every repeat" is shorter. **Break it** and see: change the test in the handler to `if (event.repeat) return;`, reload, and hold Left. The piece moves one column and stops. A repeat isn't good or bad in itself. For keys that say "a bit more of this", it's what you want. For keys that say "do this once", it isn't. The browser can't know which is which, and that's why it tells you `repeat` and leaves the decision to you. Put the `Set` back.
+
 Save and reload, and paste the console test again: `1`. Only the first `z` acted. Holding Left still slides the piece. Holding `p` now pauses once and stays paused until you press it again.
 
 ```check
 page blockfall/index.html "(() => { stopFalling(); for (const key of ['ArrowUp', ' ', 'ArrowUp', ' ']) document.dispatchEvent(new KeyboardEvent('keydown', { key })); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z' })); for (let i = 0; i < 3; i++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', repeat: true })); return game.pieceCount(); })()" 1 errors=none -- A held z should undo once: ignore keydown events with event.repeat set for z.
 page blockfall/index.html "(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'p' })); for (let i = 0; i < 3; i++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', repeat: true })); return paused; })()" true -- A held p should pause once, however long it's held.
 page blockfall/index.html "(() => { stopFalling(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' })); for (let i = 0; i < 2; i++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', repeat: true })); return game.piece().map((c) => c.col).join(','); })()" "0,1,2,1" -- Held arrow keys should still repeat: three columns left.
+```
+
+## If there were no repeat {#if-there-were-no-repeat}
+
+Suppose the reference had no `repeat`. (Very old browsers didn't.) Could you have built it? You'd need to know whether a key is *already down* when its `keydown` arrives. No single event can tell you that. But there's a second kind of event, `keyup`, sent once when the key is let go. So you can remember, in a set, which keys are down now:
+
+```trace javascript Working out repeat by yourself
+const down = new Set();
+const events = ["down z", "down z", "down z", "up z", "down z", "down p", "down z"];
+
+for (const event of events) {
+  const [kind, key] = event.split(" ");
+  if (kind === "up") {
+    down.delete(key);
+  } else if (!down.has(key)) {
+    down.add(key);
+    console.log("a new press of", key);
+  } else {
+    console.log("a repeat of", key);
+  }
+}
+> How many real presses of z are there? Which event makes the second one possible?
+> The player holds z, switches to another window, and lets go there. This page never sees the "up". What happens at the next press of z here?
+```
+
+It's a state machine again (01-01-04): the same event means two different things, depending on what came before. And the second question shows why it's better to let the browser do it. A program that keeps its own record of the world can miss an event, and then the record is wrong for good. The browser marks each event with the truth as it's sent.
+
+```predict
+question: Many games need this set anyway, even though repeat exists. Why?
+choice: To know that two keys are down at the same time, such as Left and Down
+choice: Because repeat is slow
+answer: To know that two keys are down at the same time, such as Left and Down
+explain: Only the last key pressed repeats. Hold Left, then press Down as well, and the lefts stop. A game that must move diagonally keeps a set of keys that are down and looks at it on each frame.
 ```
 
 ## What the reference leaves out
@@ -390,6 +462,45 @@ When a reference is silent, don't fill the gap from what seems likely. Find out:
 
 ```check
 page blockfall/index.html "(() => { stopFalling(); for (const key of ['ArrowUp', ' ']) document.dispatchEvent(new KeyboardEvent('keydown', { key })); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Z' })); return game.pieceCount(); })()" 1 -- As things stand, Shift+Z (key "Z") isn't an action, so the lock stays. Your turn fixes that.
+```
+
+## Reading one entry exactly {#reading-one-entry}
+
+A reference packs a great deal into one line. Here's a real one, from Python's library reference:
+
+```
+itertools.batched(iterable, n, *, strict=False)
+```
+
+Each mark means something:
+
+- `iterable` and `n` have no `=`, so you must give both.
+- `strict=False` has a default, so you may leave it out. The default is part of the information: it tells you what happens when you say nothing.
+- A `*` on its own is a wall. Everything after it must be given *by name*: `strict=True`, never just `True`.
+- In other entries you'll see `/`. It's the same idea the other way round: everything before it must be given by *position*, not by name.
+
+```trace python Both walls
+def pack(items, /, size, *, strict=False):
+    return f"{len(items)} items, size {size}, strict {strict}"
+
+print(pack([1, 2], 3))
+print(pack([1, 2], size=3, strict=True))
+for wrong in ("pack([1, 2], 3, True)", "pack(items=[1, 2], size=3)"):
+    try:
+        eval(wrong)
+    except TypeError as error:
+        print(wrong, "->", error)
+> Read the two messages. Which wall did each call walk into?
+```
+
+**Why would an author build such walls?** Read `pack(rows, 3, True)` as a stranger: true *what*? The `*` forces the call to say it. The `/` protects the other side. If callers can't use the name `items`, the author can rename it next year and break nobody. Both are decisions about who depends on what, which is most of what designing a function means.
+
+```predict
+question: The reference says round(number, ndigits=None). What does it tell you about round(2.5), which gives no ndigits?
+choice: It's an error: an argument is missing
+choice: It's allowed, and is the same as round(2.5, None)
+answer: It's allowed, and is the same as round(2.5, None)
+explain: The = marks a default. The text under the entry then says what None does: it rounds to a whole number, and gives you an int. The line tells you the shape, and the text tells you the meaning. You need both.
 ```
 
 ## Which version is this page for?
@@ -403,6 +514,14 @@ The second trap in documentation is the page that's right about a different vers
 | 3.11 | `AttributeError: module 'itertools' has no attribute 'batched'` |
 | 3.12 | `TypeError: batched() takes at most 2 arguments (3 given)` |
 | 3.14 | Works: `strict=True` raises `ValueError` on the short last batch |
+
+```predict
+question: Your Python is 3.14, and your batched code works perfectly. pyproject.toml says requires-python = ">=3.10". Who finds the problem?
+choice: You, when you run the checks
+choice: Someone with Python 3.10 or 3.11, after installing your package without any complaint
+answer: Someone with Python 3.10 or 3.11, after installing your package without any complaint
+explain: ">=3.10" is a promise, and pip believes it. Your machine can't show that it's false, because your machine doesn't have the problem. Either test with the oldest version you promise, or promise less, or write the few lines yourself.
+```
 
 Check your own: `.venv/bin/python --version` in `kit`, and use the switcher to read the docs for that version.
 
@@ -420,6 +539,15 @@ And on any web page, look for its date: MDN shows "This page was last modified o
 ```check
 run "cd kit; .venv/Scripts/python -c \"import itertools, sys; print(hasattr(itertools, 'batched') == (sys.version_info >= (3, 12)))\"" stdout="True" -- batched exists from Python 3.12 on, exactly as the reference's "Added in version" note says.
 run "cd kit; .venv/Scripts/ruff --version" stdout="ruff 0.17.5" -- Read the documentation for the version you have: here, Ruff 0.17.5.
+```
+
+```predict
+question: You upgrade a tool from 4.2 to 5.0, and your script stops working. Which of these do you open first?
+choice: The tutorial
+choice: The migration guide from 4 to 5
+choice: The reference for 5.0
+answer: The migration guide from 4 to 5
+explain: The first number went up, so the project is saying that something old has stopped working (01-06-05). A migration guide is the list of exactly those things. The reference describes 5.0 perfectly, but it doesn't say what used to be there.
 ```
 
 **What else, and why not.** Where else answers come from, and what each costs:
@@ -475,6 +603,8 @@ page blockfall/index.html "(() => { stopFalling(); document.dispatchEvent(new Ke
 
 - **Tutorials** teach, **how-to guides** do one task, **references** state exactly what something does, **explanations** say why. When behaviour surprises you, open the reference.
 - Quote the reference, then **test it**: `new KeyboardEvent("keydown", { key: "z", repeat: true })` makes the event a held key makes.
+- In a signature, `=` marks a default, everything after `*` must be named, and everything before `/` must not be.
+
 - A reference is silent on what its authors didn't cover (Caps Lock). Fill gaps by experiment or a deeper source, never by assumption, and note what you tested on.
 - Check the **version** a page describes: Python's version switcher and its "Added in version" notes, a tool's docs for your installed version, changelogs, release notes and "What's New", and the page's date.
 

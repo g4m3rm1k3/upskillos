@@ -24,6 +24,14 @@ Kinds of source, roughly in order of how close they are to the truth:
 | **Secondary** | A tutorial, a blog post, a forum answer, a book, a talk | Someone's account of the primary source, for some version, at some date |
 | **Tertiary** | A summary of summaries; most AI assistants' answers | Patterns from many secondary sources, usually without saying which |
 
+```predict
+question: A maintainer of a library writes a blog post about how one of its functions works. What kind of source is it for "what does version 6 of that function do"?
+choice: Primary: they wrote the function
+choice: Secondary: a good one, but still an account of the code
+answer: Secondary: a good one, but still an account of the code
+explain: The kind depends on the question, not on the person. The post is primary for "why did they choose this", because only they know. For what version 6 does, the code decides, and the post may have been written about version 4.
+```
+
 None of these is useless. A good forum answer can save you an hour, and an AI assistant can point you at the right file in seconds. But each step away from the primary source adds a chance that the account is out of date, about a different version, misremembered, or wrong. So the question isn't "which source do I trust?" but "how much does this claim matter, and how close to the primary source must I go before I believe it?"
 
 Signs of a source's reliability, whatever its kind: who wrote it (the project's maintainers, or a stranger?), when (01-07-01's dates), for which version, whether it shows evidence (code you can run, a link to the source) or just asserts, and whether others can reproduce it.
@@ -35,6 +43,29 @@ choice: An AI assistant's answer
 choice: Running csv.reader on a blank line, and reading the code that handles it
 answer: Running csv.reader on a blank line, and reading the code that handles it
 explain: Both are primary: the experiment shows what this Python actually does, and the source shows where and why. The forum answer and the AI's answer are accounts, possibly of other versions. 01-07-02 already ran the experiment ([] for a blank line), so the forum's "skips blank lines" is wrong for csv.reader, and the AI's [''] is what the RFC describes, not what Python does.
+```
+
+## What each retelling costs {#what-each-retelling-costs}
+
+Why is a step away from the source so expensive? Suppose everyone who passes a claim on is careful, and gets it right nine times out of ten. You read a summary of a blog post about a talk about the documentation. That's three retellings:
+
+```trace python Nine times out of ten, again and again
+right = 1.0
+for retelling in range(1, 8):
+    right = right * 0.9
+    print(retelling, "retellings:", round(right * 100), "% still right")
+> How many retellings until it's no better than tossing a coin?
+> Try `0.99`. What does being ten times as careful buy you?
+```
+
+Three careful retellings, and more than a quarter are wrong. Not because anyone was careless, but because the chances multiply. That's the whole argument for going back to the source: you set the count to zero.
+
+```predict
+question: You ask three AI assistants the same question, and all three give the same answer. Each is right about 80% of the time. Does agreement make it nearly certain?
+choice: Yes: the chance that all three are wrong is 0.2 × 0.2 × 0.2, under 1%
+choice: No: they learned from many of the same pages, so they can be wrong together
+answer: No: they learned from many of the same pages, so they can be wrong together
+explain: You may multiply the chances only if the three have nothing to do with each other (01-06-06, and the two disks in one computer). If a popular page is wrong, all three have read it. The same goes for five blog posts that all copied the first. Count sources, not echoes.
 ```
 
 ## Go to the source
@@ -49,6 +80,14 @@ The reader is a state machine, like `csvtool.py`'s (01-07-02), and the function 
         if (c == EOL)
             /* empty line - return [] */
             break;
+```
+
+```predict
+question: You find this comment in _csv.c on the main branch, which will become the next Python. Your Python is 3.14. What have you learned about yours?
+choice: What it does
+choice: What the next one will probably do; for yours, look at the 3.14 branch
+answer: What the next one will probably do; for yours, look at the 3.14 branch
+explain: Main changes every day. It's right about a version that nobody has installed yet. This is 01-07-01's trap, in source code: check which version the page, or the branch, is for.
 ```
 
 There it is, in the code's own words: `empty line - return []`. When a line ends before any field has started, the reader returns an empty list. That's the answer for Python 3.14, from the primary source.
@@ -72,6 +111,32 @@ run "cd kit; .venv/Scripts/python -c \"import csv, io; print(list(csv.reader(io.
 run "cd kit; .venv/Scripts/python -c \"import csv, io; print(len(list(csv.DictReader(io.StringIO('x\\n1\\n\\n2\\n', newline='')))))\"" stdout="2" -- DictReader skips the blank line, as Lib/csv.py says it does.
 ```
 
+**Find the fault.** A blog post says that lists are as fast as sets for looking things up, and proves it: it builds a list and a set of a million numbers, looks for the number 0 in each, and both take no time at all. Here's the same experiment, counting comparisons instead of time:
+
+```trace python An experiment about lists
+def looks(items, wanted):
+    count = 0
+    for item in items:
+        count += 1
+        if item == wanted:
+            break
+    return count
+
+numbers = list(range(40))
+print("looking for 0:", looks(numbers, 0))
+> The blog stopped here. What should it have looked for as well? Try the last number, and one that isn't there.
+> What would the experiment show if the numbers were in random order?
+```
+
+```predict
+question: What was wrong with the experiment?
+choice: A million is too few
+choice: It tried only the one case where a list can't lose
+choice: It should have measured memory
+answer: It tried only the one case where a list can't lose
+explain: 0 is first in the list, so a list finds it at the first look. The measurement was true, and it doesn't support the claim. When you read a benchmark, ask which case was chosen, and what the worst one would be.
+```
+
 ## Guaranteed, or just true today?
 
 A behaviour you find in the source is true of that version. Whether it stays true depends on whether anyone has promised it. The documentation is where a project says what it promises. Behaviour the docs don't mention is an **implementation detail**: true today, and free to change in any release without warning.
@@ -84,6 +149,34 @@ When you need to know whether something is a bug, a decision, or a known problem
 
 ```check
 run "cd kit; .venv/Scripts/python -c \"d = {}; d['b'] = 1; d['a'] = 2; d['b'] = 3; del d['a']; d['a'] = 4; print(list(d))\"" stdout="['b', 'a']" -- Dictionaries keep insertion order (guaranteed since 3.7): updating b doesn't move it; a, deleted and added again, goes to the end.
+```
+
+## Why a promise is worth more than a fact {#promise-or-fact}
+
+Here's the small-integer detail, tried on four numbers:
+
+```trace python Is it the same object?
+def same_object(text):
+    return int(text) is int(text)
+
+for text in ("5", "100", "256", "1000000"):
+    print(text, same_object(text))
+> Suppose you'd tried only the first three. What rule would you have believed?
+> Find the largest number for which it says True, on this Python.
+```
+
+Three examples out of three agreed with "`is` compares numbers", and it's false. No number of agreeing examples proves a rule. One that disagrees ends it (01-01-03). So "I tried it and it worked" is weak in one direction and strong in the other: it can sink a claim, but it can't prove one.
+
+And here's the part that bites. The line where it changes isn't fixed. It was chosen by the people who write CPython, for speed, and they may choose again in any release, without telling you, because they never promised. A program that relied on it would break on an upgrade, with nothing in its own code changed.
+
+**So why do projects not simply promise everything?** Because each promise is a thing they can never improve. If dictionaries hadn't been free to change their order, they couldn't have been rebuilt in 3.6 to use less memory, which is where the order came from. What's left out of the documentation is often left out on purpose: it's the space they keep for making things better.
+
+```predict
+question: A function of yours returns names in alphabetical order, because of how it happens to work inside. The documentation you write should say...
+choice: "Returns the names", if you may want to change it later
+choice: "Returns the names in alphabetical order", always
+answer: "Returns the names", if you may want to change it later
+explain: Whatever you write, people will build on, and you'll have to keep it. If the order is part of what the function is for, promise it, and test it. If it's an accident, say nothing, or say "in no particular order", so that nobody mistakes the accident for a promise.
 ```
 
 ## Test the claim yourself
@@ -131,7 +224,43 @@ round(2.675, 2) is 2.68: False
 2.675 is stored as: 2.67499999999999982236431605997495353221893310546875
 ```
 
-The last two lines are worth a moment. `round(2.675, 2)` gives `2.67`, which looks like a bug, and the documentation says it isn't: "most decimal fractions can't be represented exactly as a float." The last line shows the stored value. The float nearest to 2.675 is a little *below* it, so rounding to two places correctly goes down. Two primary sources, the reference and an experiment, explaining each other. (Module 2.4 is about representing numbers like money, where this matters.)
+## Why halves go to the even number {#why-halves-go-to-even}
+
+"It's called banker's rounding" is a name, not a reason. Here's the reason. Take ten amounts that each end in exactly a half, and add them up after rounding, in both ways:
+
+```trace python Two ways to round a half
+import math
+
+amounts = [n + 0.5 for n in range(10)]
+school = [math.floor(x + 0.5) for x in amounts]
+even = [round(x) for x in amounts]
+
+print("true total:  ", sum(amounts))
+print("halves up:   ", sum(school), school)
+print("halves even: ", sum(even), even)
+> Where do the five extra come from? Compare the two lists, one pair at a time.
+> Change the amounts so that they end in .3. Does the way of rounding still matter?
+```
+
+A half is exactly as far from the number above as from the one below. So "up" is not the nearest: it's a habit, and it always leans the same way. Each half adds an extra 0.5, and in a million invoices the leaning adds up. Rounding to the even one goes up about half the time and down the other half, because every second whole number is even, so the errors cancel.
+
+## Why 2.675 isn't 2.675 {#why-2675}
+
+The last two lines are worth a moment. `round(2.675, 2)` gives `2.67`, which looks like a bug, and the documentation says it isn't: "most decimal fractions can't be represented exactly as a float." The last line shows the stored value. The float nearest to 2.675 is a little *below* it, so rounding to two places correctly goes down. Two primary sources, the reference and an experiment, explaining each other. 
+
+Why can't a computer store 2.675? For the same reason that you can't write a third in decimal. 0.333… never ends, because no power of 10 can be divided exactly by 3. A float is a whole number divided by a power of **2**. So it can hold exactly a half, a quarter, three eighths, and sums of those. A tenth isn't one of them: no power of 2 can be divided by 5. So it stores the nearest one it can.
+
+```predict
+question: Which of these can a float store exactly?
+choice: 0.1
+choice: 0.75
+choice: 2.675
+answer: 0.75
+explain: 0.75 is 3/4, and 4 is a power of 2. 0.1 is 1/10, and 2.675 is 107/40. Both have a 5 in the number underneath, and no amount of doubling makes a 5.
+verify: cd kit; .venv/Scripts/python -c "from decimal import Decimal; print([t for t in ('0.1', '0.75', '2.675') if Decimal(float(t)) == Decimal(t)][0])"
+```
+
+(Module 2.4 is about representing numbers like money, where this matters.)
 
 ```check
 run "cd kit; .venv/Scripts/python claims.py" stdout="round(2.5) is 3: False" -- round() rounds halves to the even choice, as the reference says.
@@ -145,6 +274,14 @@ Two more kinds of source you'll meet.
 
 **Research papers** are primary sources for ideas: a new algorithm, a measurement, an experiment. A paper's **abstract** summarises its claim; its **method** says what was done; its **results** say what was found; its **limitations** (if it's honest) say where the claim stops. Read the claim against the evidence: does the experiment actually test what the abstract says, on data like yours? A **preprint** (often on arXiv) hasn't been through peer review; a published paper has been read critically by a few experts, which catches some mistakes, not all. And a paper's result is about the paper's setting: "40% faster" on its benchmark is a claim about that benchmark.
 
+```predict
+question: A paper's abstract says "our sort is 40% faster". Its results section shows one table: lists of 100 numbers that were already nearly in order. What has it shown?
+choice: That the new sort is 40% faster
+choice: That it's 40% faster on short lists that are nearly in order
+answer: That it's 40% faster on short lists that are nearly in order
+explain: The evidence is about what was measured. Your lists may be long and in no order at all. The abstract wasn't a lie: it was a retelling, by the authors, of their own table.
+```
+
 **AI assistants**, the subject of module 1.11, produce fluent answers from patterns in what they were trained on. That makes them good at pointing you in a direction and summarising, and unreliable as the last word: an answer can be confidently wrong, mix up versions, or describe a function that doesn't exist. The fix is the same as for any secondary source. Ask for the primary source (which file, which function, which section of which document), then read it, or test the claim with an experiment. The tool that fetched pages for this lesson was itself an AI model. When it summarised the `round()` documentation it added "I checked those values in Python", which it couldn't have done. The quote was right; the claim of having run it was not. That's why every value in this lesson was run on a real Python.
 
 **What else, and why not.**
@@ -156,6 +293,18 @@ Two more kinds of source you'll meet.
 | The official documentation | The promise; silent on details, and sometimes behind the code |
 | The issue tracker | Shows decisions and known bugs; scattered, and needs reading with dates |
 | Asking someone, or an assistant | Fast; a lead to check, not a conclusion |
+
+## An experiment that could fail {#an-experiment-that-could-fail}
+
+Before you write your own, one test for every experiment: **what would I see if the claim were false?** If the answer is "the same thing", you haven't tested anything.
+
+```predict
+question: The claim is "Python's max() returns the first of several equal largest items". Which experiment could show that it's false?
+choice: max([3, 7, 7])
+choice: max([("a", 7), ("b", 7)], key=lambda pair: pair[1])
+answer: max([("a", 7), ("b", 7)], key=lambda pair: pair[1])
+explain: The first gives 7 whether it took the first or the second, so the claim can't lose. In the other, the two items are equal to max and different to you. If it gives ("b", 7), the claim is dead.
+```
 
 ## Your turn: three claims
 
@@ -171,6 +320,14 @@ Add an experiment for each to the end of `claims.py`, printing exactly these thr
 sorted keeps equal items in order: …
 split() and split(' ') agree: …
 json.dumps sorts keys: …
+```
+
+```predict
+question: You wrote an experiment for claim 1 and it prints True. Which comes next?
+choice: Write "true" in the record
+choice: Find where the documentation promises it, and write down both
+answer: Find where the documentation promises it, and write down both
+explain: The experiment says that it's so on your Python, for your input. Only the documentation can say that it will stay so. If the two disagree, you've found something worth reporting.
 ```
 
 Then write `notes/sources.md`, a record of the three: for each, a line starting `- Claim:`, then a `Source:` line naming the primary source (the page on docs.python.org, and which entry), then a `Verdict:` line. Find each answer in the documentation before you run the experiment, and note whether the two agree.
@@ -224,6 +381,9 @@ run "cd kit; .venv/Scripts/ruff check claims.py" stdout="All checks passed!" -- 
 - The documentation says what's **promised**. Behaviour that's only in the code is an **implementation detail** (dict order in 3.6, small-int caching), free to change.
 - **Issue trackers** record bugs and decisions; **papers** make claims to read against their evidence; **AI assistants** are leads, to be checked against a primary source.
 - Turn claims into **experiments** that could fail, and keep a record: claim, source, verdict.
+- Chances multiply only for sources that are independent. Three that copied one page are one source.
+- An example can sink a rule, and can never prove it. Ask of each experiment: what would I see if the claim were false?
+
 
 ```predict
 question: A teammate's code relies on os.listdir returning files in alphabetical order, "because it always does on my machine". Is that a guarantee? How would you find out, and what should the code do?

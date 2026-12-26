@@ -105,6 +105,15 @@ An **RFC** ("Request for Comments") is a document in the series that defines how
 
 **Its key words.** Most RFCs use MUST, SHOULD and MAY in the exact senses defined by RFC 2119: MUST is required, SHOULD is expected unless you have a good reason, MAY is optional. RFC 4180 writes them in lower case ("should be enclosed", "must be escaped"), but reads the same way.
 
+```predict
+question: An RFC says "a reader SHOULD ignore a mark at the start of the file". You write a reader that stops with an error there. Does it follow the RFC?
+choice: No: it must ignore the mark
+choice: Yes, if you have a good reason and you know what it will cost
+choice: Yes: SHOULD means it's up to you
+answer: Yes, if you have a good reason and you know what it will cost
+explain: SHOULD is stronger than MAY and weaker than MUST. You may leave the path, but you have to have looked where it goes. Other programs will count on what you didn't do.
+```
+
 **Its rules.** Section 2, "Definition of the CSV Format", has seven, each with an example:
 
 1. "Each record is located on a separate line, delimited by a line break (CRLF)."
@@ -115,7 +124,15 @@ An **RFC** ("Request for Comments") is a document in the series that defines how
 6. "Fields containing line breaks (CRLF), double quotes, and commas should be enclosed in double-quotes."
 7. "If double-quotes are used to enclose fields, then a double-quote appearing inside a field must be escaped by preceding it with another double quote." Its example: `"aaa","b""bb","ccc"`.
 
+```predict
+question: One line of a file is "Smith, Sam","5' 11"" tall",Leeds. Using the rules, how many fields does it have?
+answer: 3
+explain: The comma after Smith is inside quotes, so it's data (rule 6). In 5' 11"" tall the two quotes together are one (rule 7), so the field goes on to the next lone quote. The three fields are Smith, Sam and 5' 11" tall and Leeds.
+```
+
 Rule 6 is the one the five-minute reader breaks: inside quotes, a comma or a line break is data. Rule 7 says how a quote gets inside quotes: doubled, so `"said ""hello"" twice"` is the text `said "hello" twice`.
+
+## Reading a grammar {#reading-a-grammar}
 
 **Its grammar.** The rules in English leave questions; the grammar answers them. RFC 4180 gives one in **ABNF** (Augmented Backus–Naur Form, RFC 5234), the standard notation for the shape of text in RFCs. Each line defines a name. `/` means "or", `*` "any number of", `[…]` "optional", `(…)` groups, and `%x2C` is the character with code `0x2C` (a comma: 01-03-01's hex):
 
@@ -128,6 +145,29 @@ non-escaped = *TEXTDATA
 TEXTDATA = %x20-21 / %x23-2B / %x2D-7E
 ```
 
+**Why have a grammar when the rules are already in English?** Because an English sentence can be read in two ways by two careful people, and then their programs disagree. A grammar can be *run*. Read it as a machine that makes texts. Start from `record`, and keep replacing each name by its definition, choosing whenever there's a choice, until no names are left. Every text you can make that way is allowed. No other text is.
+
+```trace python Every short record the grammar makes
+import itertools
+
+PLAIN = ["", "a"]
+ESCAPED = ['"a"', '","', '""""']
+
+records = set()
+for first in PLAIN + ESCAPED:
+    records.add(first)
+    for second in PLAIN + ESCAPED:
+        records.add(first + "," + second)
+
+print(len(records), "records")
+for text in ["a,", ",", '"a"a', 'a"', '"a",","']:
+    print(repr(text), text in records)
+> `","` is the escaped field that holds one comma. What does `""""` hold?
+> Two different choices can give the same text. Print `len(PLAIN + ESCAPED) * 6`: is it the same number? What does that tell you about reading this grammar backwards?
+```
+
+A reader does the same thing backwards: given the text, find the choices that made it. That's only possible if each text can be made in one way. This is the real reason for rule 5, that a quote may not stand inside a field that isn't quoted. Without it, `"a","b"` could be two quoted fields, or one plain field that happens to contain quotes and a comma, and no reader could know which was meant.
+
 Read `escaped` aloud: a quote, then any number of ordinary characters, commas, CRs, LFs or *pairs* of quotes, then a closing quote. That one line is rules 5, 6 and 7 together. `non-escaped` is any number of `TEXTDATA` characters, which excludes the quote (`%x22`) and the comma (`%x2C`). And notice the edge: `TEXTDATA` is printable ASCII only, so by the letter of the grammar, `é` isn't allowed in a CSV file at all. Real CSV files are full of UTF-8, and every real reader accepts it. That's a place where you follow practice, knowingly, and say so.
 
 ```predict
@@ -137,6 +177,104 @@ choice: No: rule 4 says the last field must not be followed by a comma
 answer: Yes: record = field *(COMMA field), and a non-escaped field can be empty
 explain: non-escaped = *TEXTDATA, and * allows zero characters, so a field can be empty. Max,Rome, is three fields: "Max", "Rome" and "". Rule 4's "the last field in the record must not be followed by a comma" means you mustn't end a record with a comma that has no field after it, and here there is one, empty. This is the kind of question where the grammar settles what the English leaves open.
 ```
+
+## Fields and records, without quotes {#without-quotes}
+
+Build the reader in two parts. First, the part that has no quotes in it. Splitting looked at whole lines. This goes one character at a time, and holds three things: the field being read, the record being read, and the records that are finished.
+
+- A comma finishes the field.
+- A line break finishes the field *and* the record.
+- Anything else belongs to the field.
+
+```python file=kit/csvtool.py
+import json
+import sys
+
+
+# CSV text as a list of records, each a list of fields (RFC 4180, section 2).
+# Records end with CRLF, or a lone LF as many real files have.
+def parse_csv(text):
+    rows = []
+    row = []
+    field = ""
+    i = 0
+    while i < len(text):
+        c = text[i]
+        if c == ",":
+            row.append(field)  # the end of a field (rule 4)
+            field = ""
+            i += 1
+        elif c == "\n" or (c == "\r" and text[i + 1:i + 2] == "\n"):
+            row.append(field)  # the end of a record (rule 1)
+            rows.append(row)
+            row = []
+            field = ""
+            i += 2 if c == "\r" else 1
+        else:
+            field += c
+            i += 1
+    if field or row:
+        row.append(field)  # the last record needn't end with a line break (rule 2)
+        rows.append(row)
+    return rows
+
+
+def main():
+    with open(sys.argv[1], encoding="utf-8", newline="") as file:
+        rows = parse_csv(file.read())
+    for row in rows:
+        print(json.dumps(row))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+`2 if c == "\r" else 1` is a **conditional expression**: 2 if the condition holds, otherwise 1. It skips both characters of a CRLF, or the one LF.
+
+Look at the last `if`. Rule 2 says that the final record needn't end with a line break. So when the text runs out, there may be a field and a record still in your hands, and they must be handed over. Forgetting this is the classic mistake in anything that reads a stream (01-01-04 called it `finish`): everything works, except that the last item is missing, and only in some files.
+
+```predict
+question: Why does the end of the program test "if field or row", and not simply always add the last record?
+choice: To save time
+choice: Because after a file that does end with a line break, nothing is left, and adding it would make an extra empty record
+answer: Because after a file that does end with a line break, nothing is left, and adding it would make an extra empty record
+explain: Both kinds of file are allowed, and both must give the same records. After the last CRLF, field and row are empty, so there's nothing to hand over.
+```
+
+Save it and run it on `samples/people.csv`. It prints exactly what the five-minute reader printed, with the same wrong records for Smith and Kim. That's what it should do: it knows no more about quotes than the old one did. (It is better in one way that this file doesn't show. `splitlines` also breaks a line at eight other characters, such as the vertical tab, which RFC 4180 doesn't mention. A borrowed function brings its own rules with it.) But it's now built so that the missing piece has somewhere to go.
+
+```check
+run "cd kit; .venv/Scripts/python -c \"from csvtool import parse_csv; print(parse_csv('a,b' + chr(13) + chr(10) + 'c,'), parse_csv('a' + chr(11) + 'b,c') == [['a' + chr(11) + 'b', 'c']])\"" stdout="[['a', 'b'], ['c', '']] True" -- Commas end fields, only CRLF or LF ends a record, and the last record needn't end with one.
+run "cd kit; .venv/Scripts/python csvtool.py samples/people.csv" stdout="[\"\\\"Smith\", \" Sam\\\"\", \"Leeds\"" -- Quotes aren't understood yet: Smith's name is still in two pieces.
+```
+
+## How much must it remember? {#how-much-memory}
+
+A comma inside quotes is data, and outside them it ends the field. So the reader has to know one thing about the past: *am I inside quotes?* That's a yes or a no. Is one yes-or-no enough? Try it, turning it over at each quote:
+
+```trace python One bit of memory
+def fields(line):
+    inside = False
+    result = [""]
+    for c in line:
+        if c == '"':
+            inside = not inside
+        elif c == "," and not inside:
+            result.append("")
+        else:
+            result[-1] += c
+    return result
+
+print(fields('"Smith, Sam",Leeds'))
+print(fields('"said ""hi"" twice",b'))
+> The first line is perfect. What's missing from the second?
+> At the first quote of `""`, `inside` becomes False, and at the second, True again. Why do the commas still come out right?
+```
+
+Nearly. The commas are right even with doubled quotes, because turning twice comes back to where it was. But the quotes that belong to the data are gone. When the reader meets a quote inside quotes, it can't yet know what it is: the end of the field, or the first half of a pair. **Only the next character tells.** So it needs a state for "I've just seen a quote, and I'm waiting to find out": `AFTER_QUOTE`.
+
+That's how to find the states of any machine. Ask what two pasts must be told apart because the *same* next character would mean different things. Each such difference is a state, and nothing else is.
 
 ## A reader built from the grammar
 
@@ -148,6 +286,15 @@ The grammar's `escaped` field can't be found by splitting, because whether a com
 | `UNQUOTED` | Inside a plain field | (added: not allowed, by rule 5) | End the field | End the record | Add it |
 | `QUOTED` | Inside quotes | Maybe the end: `AFTER_QUOTE` | Add it (rule 6) | Add it (rule 6) | Add it |
 | `AFTER_QUOTE` | Just read a `"` inside quotes | A doubled quote: add one `"`, back to `QUOTED` (rule 7) | End the field | End the record | Add it |
+
+```predict
+question: The text is "a""b",c and the reader is at the second of the quotes in the middle. Which state is it in just before reading it, and which just after?
+choice: QUOTED, then AFTER_QUOTE
+choice: AFTER_QUOTE, then QUOTED
+choice: UNQUOTED, then QUOTED
+answer: AFTER_QUOTE, then QUOTED
+explain: The first of the two moved it from QUOTED to AFTER_QUOTE. The second shows that they were a pair, so one quote is added to the field and it's back in QUOTED.
+```
 
 Every cell is a rule from the RFC. Two decisions go beyond it. A record may end with a lone LF (`\n`) as well as CRLF, because many real files use it. And a character after a closing quote, as in `"a"b`, is malformed by the grammar; this reader keeps it (`ab`), as Python's `csv` module does, rather than refusing the file. The function returns the records as lists of fields.
 
@@ -219,7 +366,7 @@ if __name__ == "__main__":
     main()
 ```
 
-`2 if c == "\r" else 1` is a **conditional expression**: 2 if the condition holds, otherwise 1. It skips both characters of a CRLF, or the one LF. Save it and run `.venv/bin/python csvtool.py samples/people.csv`:
+Save it and run `.venv/bin/python csvtool.py samples/people.csv`:
 
 ```
 ["name", "city", "note"]
@@ -238,9 +385,91 @@ run "cd kit; .venv/Scripts/python csvtool.py samples/people.csv" stdout="[\"Kim\
 run "cd kit; .venv/Scripts/python -c \"from csvtool import parse_csv; print(len(parse_csv(open('samples/people.csv', encoding='utf-8', newline='').read())))\"" stdout="6" -- Six records: the header and five people.
 ```
 
+```predict
+question: The last line of a file is x,"" with no line break after it. When the text runs out, field is empty. In which state is the reader, and why does the new last test look at the state as well?
+choice: AFTER_QUOTE: a field was read, though it's empty, so it still has to be handed over
+choice: FIELD_START: there's nothing to do
+answer: AFTER_QUOTE: a field was read, though it's empty, so it still has to be handed over
+explain: Here row holds x, so "field or row" would have saved it. But if the whole file were just "", both would be empty and the record would be lost. The state says what the two empty values can't: something was read here. Nothing, and an empty something, are different.
+```
+
+## Break it: a fault that 512 tables miss {#break-it}
+
+In `main`, take `newline=""` out of the `open` call, and run the reader on `samples/people.csv` again. Kim's note is now `"line one\nline two"`. The `\r` has gone: Python translated the line ends before your reader saw them. No error, and one character of someone's data has changed.
+
+In a moment you'll write a check that compares your reader with another on 512 tables.
+
+```predict
+question: Will that check notice this fault?
+choice: Yes: 512 tables are plenty
+choice: No: it gives text straight to parse_csv, and never opens a file
+answer: No: it gives text straight to parse_csv, and never opens a file
+explain: The check is thorough about parse_csv and blind to main. However many cases there are, they all go in by the same door. Ask of any test not only how many cases it has, but which lines of the program they pass through.
+```
+
+Put `newline=""` back.
+
+```check
+run "cd kit; .venv/Scripts/python csvtool.py samples/people.csv" stdout="line one\\r\\nline two" -- Put newline="" back in open, so that Kim's line break arrives as it is in the file.
+```
+
+## Why two quotes? {#why-two-quotes}
+
+Now stand on the other side, and *write* CSV. A field with a comma must be put in quotes. What about a field with a quote in it?
+
+```trace python Writing a field so that it can be read back
+def write_field(text, double):
+    if any(c in text for c in ',"\r\n'):
+        if double:
+            text = text.replace('"', '""')
+        return '"' + text + '"'
+    return text
+
+for double in (False, True):
+    print(write_field('a","b', double), "|", write_field("a", double))
+> The field is the five characters `a","b`. Read the first result as a reader would. How many fields do you see?
+> Why isn't a field such as `a` put in quotes? Would it be wrong to do it?
+```
+
+Without doubling, one field turned into two. A person who can choose their own name in your system could write themselves an extra column. That's the danger of 01-06-01 again: data taken for instructions.
+
+Whenever some characters have a special meaning, you need a way to say "this one is only itself". There are two usual answers. Double it, as CSV does, or put a marker in front, as Python and JSON do with `\"`. The second has a cost: the marker is now special too, so a backslash must be written `\\`. Doubling needs no new special character. Either works, as long as the reader and the writer use the same one. So the rule for data is: **never build a format by gluing strings together; use a writer that knows the rules.**
+
+## The standard's own examples {#the-standards-own-examples}
+
+How do you know that your reader is right? Not by looking at its output and nodding. You wrote both the program and the expectation, so the same misunderstanding could be in both. You want the expected answers to come from somebody else.
+
+The RFC gives them. Each rule in section 2 has an example, with its meaning explained. That makes it a list of inputs with known outputs, chosen by the people who wrote the rules:
+
+```python file=kit/check_csv.py
+from csvtool import parse_csv
+
+# RFC 4180's own examples, with the records they describe.
+RFC_EXAMPLES = [
+    ("aaa,bbb,ccc\r\nzzz,yyy,xxx\r\n", [["aaa", "bbb", "ccc"], ["zzz", "yyy", "xxx"]]),
+    ("aaa,bbb,ccc\r\nzzz,yyy,xxx", [["aaa", "bbb", "ccc"], ["zzz", "yyy", "xxx"]]),
+    ('"aaa","bbb","ccc"\r\nzzz,yyy,xxx\r\n', [["aaa", "bbb", "ccc"], ["zzz", "yyy", "xxx"]]),
+    ('"aaa","b\r\nbb","ccc"\r\nzzz,yyy,xxx\r\n', [["aaa", "b\r\nbb", "ccc"], ["zzz", "yyy", "xxx"]]),
+    ('"aaa","b""bb","ccc"\r\n', [["aaa", 'b"bb', "ccc"]]),
+]
+
+failures = 0
+for text, expected in RFC_EXAMPLES:
+    if parse_csv(text) != expected:
+        failures += 1
+        print("RFC example differs:", repr(text), parse_csv(text))
+print("RFC examples:", len(RFC_EXAMPLES) - failures, "of", len(RFC_EXAMPLES))
+```
+
+Save it and run `.venv/bin/python check_csv.py`. It prints `RFC examples: 5 of 5`.
+
+```check
+run "cd kit; .venv/Scripts/python check_csv.py" stdout="RFC examples: 5 of 5" -- parse_csv should give exactly the records RFC 4180's examples describe.
+```
+
 ## Checking against the standard, and a second opinion
 
-Two kinds of evidence that the reader is right. First, the standard's own examples: every example in RFC 4180's section 2, with the records it describes. Second, a second implementation: Python's standard library has a `csv` module, written and used by many people over many years. This check writes tables of awkward fields with `csv.writer`, reads them back with both readers, and compares. `itertools.product(PIECES, repeat=3)` (01-04-05) makes every combination of three fields, 512 tables. `io.StringIO` is a text "file" in memory, so the writer and readers need no real files.
+Five examples can't cover everything. For more, you need somebody who will answer as many questions as you like. That's a second implementation: Python's standard library has a `csv` module, written and used by many people over many years. This check writes tables of awkward fields with `csv.writer`, reads them back with both readers, and compares. `itertools.product(PIECES, repeat=3)` (01-04-05) makes every combination of three fields, 512 tables. `io.StringIO` is a text "file" in memory, so the writer and readers need no real files.
 
 ```python file=kit/check_csv.py
 import csv
@@ -268,8 +497,7 @@ for text, expected in RFC_EXAMPLES:
         print("RFC example differs:", repr(text), parse_csv(text))
 print("RFC examples:", len(RFC_EXAMPLES) - failures, "of", len(RFC_EXAMPLES))
 
-cases = 0
-differences = 0
+cases = differences = 0
 for row in itertools.product(PIECES, repeat=3):
     table = [list(row), ["first", "second", "third"]]
     out = io.StringIO()
@@ -385,6 +613,9 @@ run "cd kit; .venv/Scripts/ruff check csvtool.py check_csv.py make_people.py" st
 - An **RFC** has a **status** (RFC 4180 is Informational: it records practice), **key words** (MUST, SHOULD, MAY), numbered **rules** with examples, and often a **grammar**. Read all of them; where the English is unclear, the grammar decides.
 - **ABNF**: `name = definition`, `/` or, `*` any number, `[ ]` optional, `%x2C` a character by code. `escaped = DQUOTE *(TEXTDATA / COMMA / CR / LF / 2DQUOTE) DQUOTE` is three of CSV's rules in one line.
 - Splitting on commas can't read CSV, because whether a comma or line break ends a field depends on quotes before it. A **state machine** can, with one state per situation in the grammar.
+- Find a machine's states by asking which two pasts make the same next character mean different things.
+- A grammar can be run, as a machine that makes every allowed text. It's readable only if no text can be made in two ways.
+
 - Test against the **standard's own examples** and a **second implementation**. When they disagree (blank lines: `[]` or `['']`), go back to the standard, decide, and write the decision down.
 - Open CSV files with `newline=""` in Python, so that line breaks inside fields survive.
 
