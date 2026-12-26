@@ -240,6 +240,48 @@ missing kit-v0.2.0 -- Remove the worktree when you're done (git worktree remove 
 run "cd kit; git worktree list" without="kit-v0.2.0" -- Git should no longer list the worktree.
 ```
 
+## Why halving works {#why-halving-works}
+
+You could test the six commits one after another. With a thousand, you'd rather not. The idea that saves you is the one you used on a loop in 01-05-04. At any moment you know two things:
+
+- there is a **good** commit, somewhere to the left;
+- there is a **bad** one, somewhere to the right.
+
+So somewhere between them good turns into bad. Test the one in the middle. If it's good, it becomes your new good commit. If it's bad, it becomes your new bad one. Either way both facts are still true, and the gap is half as wide. When the two are side by side, there's nothing left between them, and the bad one is the first.
+
+```trace python Bisect, with numbers for commits
+first_bad = 617          # what we're looking for; the test knows, we don't
+def is_bad(commit):
+    return commit >= first_bad
+
+good, bad = 0, 1000
+tests = 0
+while bad - good > 1:
+    middle = (good + bad) // 2
+    tests += 1
+    if is_bad(middle):
+        bad = middle
+    else:
+        good = middle
+    print("test", tests, "commit", middle, "->", "between", good, "and", bad)
+print("first bad:", bad)
+> Change `first_bad` to 1, to 500, to 1000. How much does the number of tests vary?
+> Put 1000000 in place of 1000. How many more tests is that?
+```
+
+Each test asks one yes-or-no question, and no question with two answers can do better than cut the suspects in half. Ten such questions tell apart 2 × 2 × … × 2 = 1,024 cases. A thousand times as many commits costs only ten more tests.
+
+**Break it.** All of this rests on something nobody has said aloud: once it's bad, it *stays* bad. Suppose the bug came in at commit 300, was mended at 450 without anyone noticing, and came back at 900. In the trace, change `return commit >= first_bad` to `return 300 <= commit < 450 or commit >= 900`, and run it.
+
+```predict
+question: What does bisect report now?
+choice: 300, the first one that was ever bad
+choice: 900, a commit where good turned into bad, but not the first
+choice: An error
+answer: 900, a commit where good turned into bad, but not the first
+explain: The first test is 500, after the mending, so it's good, and everything before it is thrown away with the real beginning inside. The two facts only ever promised a place where good turns into bad. They never promised that there's only one.
+```
+
 ## Bisect
 
 You know a good commit (`v0.2.0`) and a bad one (`main`). **Bisect** checks out the commit halfway between them and asks you which it is. Whichever you answer, half the suspects are cleared. Six commits take at most three tests, and a thousand take about ten.
@@ -350,6 +392,14 @@ git blame -L "/def take_flag/,+8" kitargs.py
 ^21d4f30 (Your Name    2026-11-15 10:17:02 -0500 16)
 ```
 
+```predict
+question: Somebody ran a formatter over the whole of kitargs.py last week. What does git blame say about every line of it now?
+choice: The person who wrote it
+choice: The formatting commit
+answer: The formatting commit
+explain: Blame gives the last commit that changed a line, for any reason, including its spaces. The one you want is behind it. git blame -w ignores changes that are only spaces, and a formatting commit's id can be listed in a file for blame to skip. Another reason to format in a commit of its own.
+```
+
 Each line shows the commit, its author and date, and the line number. `^` marks the first commit of the history (yours has a different id). Blame answers "when did this line become this way, and in which commit?", and `git show 34ae6326` then gives the commit's message and its whole diff, which is where the reason is. The name says who to ask, which is not the same as who to blame. Here the message gives the reason: "Flags come first by convention… No behaviour change." The convention isn't one Kit follows (01-05-01 made `--json` work anywhere), and the "no behaviour change" claim is exactly the kind of claim 01-08-02 tests.
 
 The commit is shared (it's on `main`), so undo it with a revert (01-08-03), then confirm with the check:
@@ -412,6 +462,14 @@ git commit -m "Run every check before each commit"
 
 The commit runs the hook. Before Git's own `[main …]` line, you'll see `run_checks.py`'s output end with `9 of 9 passed`. `git config core.hooksPath` is a setting in your copy only (`.git/config`): a fresh clone has the hook file, but each person turns it on with this command. That's deliberate: Git never runs code from a repository just because you cloned it.
 
+```predict
+question: The hook prints "8 of 9 passed" and then ends with status 0. What does Git do?
+choice: It refuses the commit, because a check failed
+choice: It makes the commit
+answer: It makes the commit
+explain: Git doesn't read what a hook prints. It reads its exit status, and 0 means go ahead (01-06-01). This is why 01-06-06 made run_checks.py exit with 1, and why the hook ends with || exit 1.
+```
+
 Now see it refuse. Break something on purpose: in `count.py`, change `NEWLINE = 10` to `NEWLINE = 13`, and try to commit:
 
 ```
@@ -459,7 +517,25 @@ git show HEAD~1:settings.txt
 API_KEY=demo-1234-not-real
 ```
 
-The file is gone from the folder, and the key is still one command away, in the first commit, in every clone, and on every server the repository was ever pushed to. `git log -p -S API_KEY` finds every commit that added or removed the text. Automated tools search public repositories for keys in exactly this way, so a pushed key should be treated as found.
+The file is gone from the folder, and the key is still one command away, in the first commit, in every clone, and on every server the repository was ever pushed to. You can see why. "Remove the key" is a new commit, and its parent is still the one with the key:
+
+```figure
+name: git/Graph
+caption: A is "Add settings", with the key. B is "Remove the key". Is there any command here that makes A go away from origin?
+props: {"before": ["git commit -m \"Add settings\"", "git commit -m \"Remove the key\"", "git push"], "commands": ["git reset HEAD~1", "git commit -m \"Try again\"", "git push", "git push --force", "git log"]}
+```
+
+A commit leads to everything behind it, for ever. That's what makes a history worth having, and it's the reason a secret in it can't simply be taken out.
+
+```predict
+question: You pushed a key by mistake, noticed within a minute, and force-pushed a history without it. The key now appears nowhere on the server's page. Is it safe to go on using it?
+choice: Yes: it was only there for a minute
+choice: No: anyone may have copied it in that minute, so it has to be replaced
+answer: No: anyone may have copied it in that minute, so it has to be replaced
+explain: You can clean your copy, but you can't clean everyone's. Programs watch public pushes all day and try each key they see within seconds. The only thing you control is whether the key still opens anything.
+```
+
+`git log -p -S API_KEY` finds every commit that added or removed the text. Automated tools search public repositories for keys in exactly this way, so a pushed key should be treated as found.
 
 So when a real secret is committed, the order of what you do matters:
 
@@ -467,6 +543,14 @@ So when a real secret is committed, the order of what you do matters:
 2. **Then remove it from the history,** if the repository is shared. That means rewriting every commit since the one that added it, with a tool such as `git filter-repo` (installed separately; the old built-in `git filter-branch` is slow and its own documentation warns against it). Every commit after that point gets a new id (01-08-01).
 3. **Replace every copy.** The rewritten history has to be force-pushed, and everyone who has a clone must replace theirs. Hosting services may keep cached copies and forks; most have a way to ask for them to be purged.
 4. **Stop it happening again:** `.gitignore` for files that hold secrets (Kit's ignores `notes/demo_key`), and a check before each commit (your task).
+
+```predict
+question: You rewrote the history and force-pushed it. A teammate who was on holiday comes back, merges as usual from their old clone, and pushes. What is on the server now?
+choice: The clean history
+choice: The secret again, brought back by their old commits
+answer: The secret again, brought back by their old commits
+explain: Their clone still has the old commits, and a merge leads to both histories. That's why step 3 says that every clone must be replaced, and why it so rarely goes perfectly.
+```
 
 That's a lot of work and it's never complete, which is why step 1 comes first and step 4 matters most. Delete the demo when you're done, from the course folder (check the path first, 01-06-06):
 
@@ -541,6 +625,8 @@ run "cd kit; .venv/Scripts/python -c \"import subprocess; git = lambda *a: subpr
 ## What you can do now
 
 - **Bisect** finds the first bad commit between a good and a bad one, halving the suspects at each test; `git bisect run` drives it with any program that exits 0 for good and non-zero for bad (125 to skip). Always `git bisect reset`.
+- It works because two facts stay true: a good one on the left, a bad one on the right. If the bug came and went, it finds *a* place where good turned bad, not always the first.
+
 - **Blame** (`git blame -L`) gives the commit that last changed each line; `git show` gives its reason. It points at a commit, not a culprit.
 - A **worktree** (`git worktree add PATH COMMIT`) is a second folder on another commit of the same repository; `git worktree remove` when done.
 - A **pre-commit hook** runs before each commit and can refuse it. Keep hooks in the repository with `core.hooksPath`; know they can be skipped (`--no-verify`).

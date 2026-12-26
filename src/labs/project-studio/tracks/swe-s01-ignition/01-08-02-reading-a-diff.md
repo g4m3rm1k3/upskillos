@@ -145,6 +145,49 @@ run "cd kit; git log -1 --format=%an" stdout="Sam Teammate" -- The patch should 
 run "cd kit; git rev-list --count main..HEAD" stdout="1" -- The branch should be main plus Sam's one commit.
 ```
 
+## Break it: a patch that has lost its place {#break-it}
+
+A patch doesn't say "replace line 32". It says "find these lines, and put those in their place". Before you read the diff, see what that means when the place has changed. Make a branch from `main` where one line near the change is different:
+
+```
+git switch -c broken-patch main
+```
+
+In `count.py`, change `    in_word = state["in_word"]` in `feed` to `    in_word = bool(state["in_word"])`. It does the same job. Then:
+
+```
+git commit -am "Make in_word a bool"
+git am ../faster-count.patch
+```
+
+```
+error: patch failed: count.py:29
+error: count.py: patch does not apply
+Patch failed at 0001 Speed up count
+```
+
+```predict
+question: The patch doesn't touch the line you changed. Why does it fail?
+choice: The line numbers are wrong
+choice: Your line is one of the lines it uses to find its place, and it no longer matches
+answer: Your line is one of the lines it uses to find its place, and it no longer matches
+explain: Every hunk carries a few unchanged lines around the change. If those aren't there word for word, the patch can't be sure that this is the place its author meant, and refusing is safer than guessing. If only the line numbers had moved, because someone added ten lines at the top, it would have found the place and applied.
+```
+
+Put everything back: abandon the patch, go back to the review branch, and delete this one. `-D` is needed because its commit is on no other branch, and here that's what you want.
+
+```
+git am --abort
+git switch review-faster-count
+git branch -D broken-patch
+```
+
+```check
+missing kit/.git/rebase-apply -- No patch should be half applied (git am --abort).
+run "cd kit; git branch --show-current" stdout="review-faster-count" -- Go back to the review branch.
+run "cd kit; git rev-parse --verify --quiet refs/heads/broken-patch" exit=1 -- Delete the broken-patch branch (git branch -D broken-patch).
+```
+
 ## Reading a diff
 
 `git diff main` shows what your branch changes compared with `main`. Start with the summary:
@@ -162,6 +205,14 @@ git diff --stat main
 ```
 
 Each line is a file, with how many lines changed and a bar of `+` (added) and `-` (removed). The whole review starts here. A change called "Speed up count" touches four files, and one of them is a check.
+
+```predict
+question: The bar for count.py says 4 lines were added and 7 removed. Was the change made to 11 lines of the file?
+choice: Yes
+choice: Not necessarily: a changed line is counted twice, once as removed and once as added
+answer: Not necessarily: a changed line is counted twice, once as removed and once as added
+explain: A diff has only two marks. A line with one letter changed is shown as the old line gone and a new line come. So README.md's 3 is one line changed (one minus, one plus) and one line new.
+```
 
 Now one file in full:
 
@@ -227,6 +278,46 @@ explain: The old side is context plus removed lines; the new side is context plu
 
 ```check
 run "cd kit; git diff --stat main" stdout="4 files changed, 8 insertions(+), 9 deletions(-)" -- The branch should change exactly what Sam's commit changes.
+```
+
+## How a diff is made {#how-a-diff-is-made}
+
+Where is this diff stored? Nowhere. A commit holds the whole of each file (01-08-01), and nobody wrote down which lines Sam changed. Git works it out, each time you ask, from the two versions.
+
+It isn't obvious how. Compare line 1 with line 1, line 2 with line 2, and one new line at the top would make *every* line look changed. So turn the question round. Don't look for what changed. Look for the **most lines that can be kept, in the same order**. Whatever is left of the old file was removed, and whatever is left of the new one was added.
+
+```trace python The most lines that can be kept
+def keep(old, new):
+    if not old or not new:
+        return []
+    if old[0] == new[0]:
+        return [old[0]] + keep(old[1:], new[1:])
+    return max(keep(old[1:], new), keep(old, new[1:]), key=len)
+
+old = ["def feed", "words = 0", "for byte", "return"]
+new = ["def feed", "words = split", "return"]
+kept = keep(old, new)
+
+print("kept:   ", kept)
+print("removed:", [line for line in old if line not in kept])
+print("added:  ", [line for line in new if line not in kept])
+> When the first lines differ, one of them has to go, and it tries both. Which line of `keep` is that?
+> Swap the first two lines of `new`. Can both of them be kept? Why must the order hold?
+```
+
+Three things about diffs now make sense:
+
+- **A line that moved is shown twice**, as removed from one place and added in another. The kept lines must stay in order, so a moved one can't be kept.
+- **The diff can show an edit that nobody made.** It's the shortest story that leads from one file to the other, not a record of what the author typed.
+- **Reformatting drowns a review.** If a tool changes the spaces on every line, no line can be kept, and the one real change is hidden among a thousand. That's why formatting goes in a commit of its own (01-06-04).
+
+```predict
+question: Your file has the lines a b c d. The new version is a c b d. What does the diff show as removed and added?
+choice: Nothing: it has the same lines
+choice: One line removed, and the same line added elsewhere
+choice: Two removed and two added
+answer: One line removed, and the same line added elsewhere
+explain: The most you can keep in order is three: a b d, or a c d. Either way one line is left over in each version, and it's the same one.
 ```
 
 ## The review checklist
@@ -297,6 +388,23 @@ characters passed: 5 of 5
 longest passed: 6 of 6
 ```
 
+```trace python Counting words a piece at a time
+data = b"hello world"
+
+def count_in_pieces(size):
+    words = 0
+    for start in range(0, len(data), size):
+        piece = data[start:start + size]
+        words += len(piece.split())
+        print("  ", piece, len(piece.split()))
+    return words
+
+for size in (3, 11):
+    print("size", size, "gives", count_in_pieces(size))
+> Which pieces hold the first half of a word, and which the second?
+> Find a size other than 11 that gives the right answer by luck. What does that say about checking with one size?
+```
+
 Read the evidence. Each `got` list is the whole-data count, then the counts at piece sizes 1, 2, 3 and 4096 (01-01-04). For `hello`, fed one byte at a time, the new `feed` counts 5 words: each piece `h`, `e`, `l`, `l`, `o` is one word to `split()`, which can't know that the previous piece ended inside a word. In pairs it's 3 (`he`, `ll`, `o`). The whole data and size 4096 give the right answer, and those are the only two that `SIZES = [4096]` kept. Lines, characters and longest still pass, because Sam didn't touch their code.
 
 Was the small-size check slow, as the comment says? Time both versions in PowerShell with `Measure-Command { .venv/Scripts/python check_counts.py }`, or on macOS or Linux with `time .venv/bin/python check_counts.py`. On this lesson's machine both took about 0.2 seconds. The comment's reason isn't true.
@@ -324,6 +432,31 @@ Leave `check_counts.py` changed and uncommitted for now. The review comes first.
 contains kit/check_counts.py "SIZES = [1, 2, 3, 4096]" -- Put SIZES back to [1, 2, 3, 4096] in check_counts.py.
 run "cd kit; .venv/Scripts/python check_counts.py" exit=1 stdout="words passed: 3 of 8" -- With every piece size back, the check should fail on Sam's feed: that's the bug it was hiding.
 run "cd kit; .venv/Scripts/python -c \"import io, count; data = b'ab ' * 30000; print(count.count_stream(io.BytesIO(data), 'utf-8')['words'])\"" stdout="30001" -- On Sam's branch, a word across the 65536-byte boundary is counted twice.
+```
+
+## Why it isn't four times faster {#why-not-four-times}
+
+Sam may well have measured something that was four times faster: the word loop alone. Then why did the program gain so little? Because the word loop is only a part of what `count` does. Suppose a run takes 1.6 seconds, and 0.6 of them are the word loop:
+
+```trace python What a faster part does to the whole
+total = 1.6
+part = 0.6
+rest = total - part
+
+for times in (2, 4, 10, 1000):
+    now = rest + part / times
+    print(times, "times faster part:", round(now, 2), "seconds,",
+          round(total / now, 2), "times faster in all")
+> Make the part 1,000,000 times faster. What does the whole get close to, and why no closer?
+> What if the part had been 1.5 of the 1.6 seconds?
+```
+
+The rest still takes as long as it did. Even if the part took no time at all, you'd be left with the rest. This is called **Amdahl's law**, and it's the reason to measure before you make anything faster. The question isn't "how much faster can I make this?" but "how much of the time is this?"
+
+```predict
+question: A page takes 10 seconds: 9 waiting for the server and 1 drawing. Someone makes the drawing 10 times faster. How many seconds does the page take now?
+answer: 9.1
+explain: 9 + 1/10. A tenfold speed-up that nobody will notice. Halving the wait would have saved 4.5 seconds.
 ```
 
 ## Writing the review
@@ -399,6 +532,16 @@ To ../kit-remote.git
  * [new branch]      review-faster-count -> review-faster-count
 ```
 
+Here's the same thing as a picture. The purple labels are the remote's names, as your copy last heard them:
+
+```figure
+name: git/Graph
+caption: A push sends commits, and moves the shared name. Before the last push, say whether Git will accept it.
+props: {"before": ["git commit", "git switch -c review", "git commit"], "commands": ["git push origin main", "git push origin review", "git commit", "git push origin review", "git reset HEAD~2", "git commit", "git push origin review"]}
+```
+
+A push is refused when the shared name would have to go *backwards*, or sideways: to a commit that doesn't have the old one behind it. Someone may have built on the commits it would leave behind. So "rejected, non-fast-forward" isn't a fault to be forced through. It says: somebody has something that you haven't seen yet. Fetch it and look.
+
 `git ls-remote origin` lists the branches the remote has, with the commit each one names. They're the same ids as yours, because a commit's id comes from its contents (01-08-01). `git status` now begins `On branch review-faster-count` and `Your branch is up to date with 'origin/review-faster-count'`. `git fetch` downloads the remote's new commits without changing your branches. `git pull` fetches and then joins them into your branch, which is a merge (01-08-03).
 
 A **pull request** (GitLab calls it a *merge request*) isn't part of Git. It's a page on a hosting service such as GitHub, GitLab or Codeberg that asks for a pushed branch to be merged into another one, usually `main`. The page shows the same diff you just read. Reviewers comment on single lines, as in the review above, and finish with *approve* or *request changes*. The service can also run the checks itself and refuse to merge until they pass and someone has approved (module 8.9). When the author pushes more commits to the branch, the pull request updates, and the review continues on the new diff. Everything in this lesson is what a reviewer does on that page. The page only puts it in one place.
@@ -470,6 +613,9 @@ run "cd kit; .venv/Scripts/python -c \"import subprocess; git = lambda *a: subpr
 - **Patches** travel as `git format-patch` files and apply with `git am`, which keeps the **author** apart from the **committer**.
 - The **review checklist**: weakened tests, changed signatures, new dependencies, generated or large files, secrets, unrelated changes, TODOs, and the claims in the message. `git grep` searches only what Git tracks.
 - **Claims are tested**, not trusted: put the weakened check back and run it; build an input that crosses the boundary; time it.
+- A diff isn't stored. Git finds the most lines that can be kept in order, and shows the rest. A patch finds its place by the unchanged lines around it.
+- Making one part faster can't save more than the time that part took (**Amdahl's law**).
+
 - A **remote** is another copy of the repository (`git remote add`, `git push -u`, `git fetch`); a **pull request** is a hosting service's page for reviewing a pushed branch before it's merged.
 
 ```predict

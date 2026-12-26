@@ -45,6 +45,14 @@ git add README.md
 git commit -m "Say in the README that Kit's history is in Git"
 ```
 
+```predict
+question: You stash some work, then a day later stash some more. git stash pop brings back which?
+choice: The first one you put aside
+choice: The last one you put aside
+answer: The last one you put aside
+explain: It's a stack (01-05-02): last in, first out. stash@{0} is always the newest. This is why a stash is a bad place to keep things. The older ones sink.
+```
+
 `git stash pop` ends with `Dropped refs/stash@{0}`: the change is back in the folder and gone from the stack. A stash isn't a commit on any branch, so don't leave work there for long. `git stash list` is how you find a forgotten one.
 
 ```check
@@ -116,7 +124,17 @@ The rebase stopped at the first of the four commits, Sam's, because it changes l
 git rebase --abort
 ```
 
-The branch is back exactly as it was. Before you'd go on with a rebase, there's a deeper problem: **a rebase makes new commits.** Each replayed commit has a new parent, so it gets a new id (01-08-01: a commit's id covers its parents). The original commits are already on `origin`, and in a team someone may have fetched them or built on them. After a rebase, their copies and yours describe two different histories of the same work. The usual rule follows: **rebase only commits nobody else has.** A rebase keeps your own unpushed work tidy before you share it. Shared branches are joined by merging.
+The branch is back exactly as it was. Here's what a rebase does when nothing conflicts. Watch the two old commits:
+
+```figure
+name: git/Graph
+caption: Before git rebase main, say how many circles there'll be afterwards. Then see what the push says.
+props: {"before": ["git commit", "git switch -c review", "git commit", "git commit", "git push origin review", "git switch main", "git commit"], "commands": ["git switch review", "git rebase main", "git log", "git push origin review"]}
+```
+
+Nothing was moved. A commit can't be: its parent is part of its id (01-08-01). So "move my work on top of main" can only mean "make my work again, on top of main". B′ makes the same change as B, and is another commit. The old two are still there, and `origin/review` still leads to them.
+
+Before you'd go on with a rebase, there's a deeper problem: **a rebase makes new commits.** Each replayed commit has a new parent, so it gets a new id (01-08-01: a commit's id covers its parents). The original commits are already on `origin`, and in a team someone may have fetched them or built on them. After a rebase, their copies and yours describe two different histories of the same work. The usual rule follows: **rebase only commits nobody else has.** A rebase keeps your own unpushed work tidy before you share it. Shared branches are joined by merging.
 
 ```predict
 question: If you finished the rebase, what would happen to the id of the commit "Count a word that crosses two chunks once"?
@@ -129,6 +147,40 @@ explain: Its contents now have a different parent (the rebased "Speed up count",
 ```check
 missing kit/.git/rebase-merge -- No rebase should be in progress (git rebase --abort).
 run "cd kit; git log -1 --format=%s review-faster-count" stdout="Leave the README line for a change of its own" -- The review branch should be exactly as it was before the rebase.
+```
+
+## Why a merge needs three versions {#why-three-versions}
+
+You have two versions of a file, and one has a line that the other hasn't. Should the joined file have that line? From the two versions alone, you **can't know**. Perhaps one side added it. Perhaps the other side deleted it. The answers are opposite, and the two files look the same in both cases.
+
+What settles it is the version they both came from. If the line was in it, somebody deleted it. If it wasn't, somebody added it. That's why Git looks for the last commit both branches share, the **merge base**, and compares each side with that:
+
+```trace python One line, three versions
+def merge(base, mine, theirs):
+    if mine == theirs:
+        return mine
+    if mine == base:
+        return theirs
+    if theirs == base:
+        return mine
+    return "CONFLICT: " + mine + " or " + theirs
+
+print(merge("500", "500", "800"))
+print(merge("500", "300", "500"))
+print(merge("500", "300", "300"))
+print(merge("500", "300", "800"))
+> Say each of the four in words: who changed what?
+> Only one case needs a person. Could any clever rule replace the last line? What would it have to know?
+```
+
+The rule in one sentence: **if only one side changed it, take the change.** A side that left a line alone isn't voting for the old version. It simply had no opinion. Only when both sides had an opinion, and not the same one, does Git ask you.
+
+```predict
+question: On main, somebody deletes a function that nobody uses. On your branch you never touched that file. You merge. Is the function there afterwards?
+choice: Yes: your branch still has it
+choice: No: only one side changed it, and the change was to delete it
+answer: No: only one side changed it, and the change was to delete it
+explain: Your side equals the base, so theirs wins. That's right: your branch never said "keep this". With only two versions to look at, Git could have brought the function back from the dead.
 ```
 
 ## A merge, and a conflict
@@ -225,6 +277,16 @@ Two `parent` lines: `main`'s last commit and the review branch's. `git log --one
 
 Push `main`, so `origin` has the merge too: `git push`. The review branch's work is now part of `main`; `git branch -d review-faster-count` would delete its name, and Git allows it because the branch is merged. Keep it for now.
 
+**Find the fault.** Now a merge with no conflict at all. On `main`, somebody renames `count_words` to `words_in`, and changes the one place that calls it. On a branch, somebody else writes a new file that calls `count_words`. Git merges both without a word.
+
+```predict
+question: What is wrong with the merged program?
+choice: Nothing: there was no conflict
+choice: The new file calls a function that no longer has that name
+answer: The new file calls a function that no longer has that name
+explain: The two changes are in different lines, even in different files, so each line has only one opinion and Git takes both. Each side worked on its own. Together they don't. Git compares lines of text, and knows nothing about what they mean. "No conflicts" is a statement about text. Only running the checks says anything about the program.
+```
+
 A conflict is not an error. It means two people changed the same lines and Git won't choose between them. Read both sides, write the code that should be there, then test it. A merge with no conflicts can still be wrong, when each side is fine alone but they don't work together. Run the checks after every merge.
 
 ```check
@@ -239,7 +301,15 @@ run "cd kit; .venv/Scripts/python -c \"import subprocess; git = lambda *a: subpr
 
 ## Undo, three ways
 
-Three commands undo things, and they're easy to confuse. Each is for a different mistake.
+Three commands undo things, and they're easy to confuse. Each is for a different mistake. Two of them work on commits, and the picture shows how differently. First the shared commit B is undone, and then the private one:
+
+```figure
+name: git/Graph
+caption: revert adds, reset moves. After each, ask: is anyone who has the old history now wrong?
+props: {"before": ["git commit", "git commit", "git push"], "commands": ["git revert HEAD", "git push", "git commit", "git reset HEAD~1", "git reflog"]}
+```
+
+A commit that you've pushed is no longer only yours. You can take back what you *say*, by saying something new, but not what others have heard. That's the whole reason for having two commands.
 
 **Restore: throw away a change you haven't committed.** Delete a sample by accident:
 
@@ -306,6 +376,14 @@ git reset HEAD~1
 ```
 Unstaged changes after reset:
 M	count.py
+```
+
+```predict
+question: You run git reset HEAD~1 by mistake, instead of HEAD~0. Your last commit isn't in git log any more. What do you do?
+choice: Write the change again: it's lost
+choice: Look for its id in git reflog, and git reset to that id
+answer: Look for its id in git reflog, and git reset to that id
+explain: reset moved a name. The commit wasn't touched, and Git keeps a list of where HEAD has been. Moving the name forward again puts everything back.
 ```
 
 The branch has moved back one commit, and `git log` no longer shows "Read smaller chunks". The change itself is still in your folder, uncommitted. That's plain `reset` (called *mixed*): it moves the branch and keeps your files. Now that the change is uncommitted, `git restore count.py` throws it away. `git reset --hard HEAD~1` would have done both in one step, and like `restore`, it discards uncommitted changes with no way back. Use it carefully (01-06-06).
@@ -456,6 +534,8 @@ run "cd kit; .venv/Scripts/python -c \"import os, subprocess; os.chdir('../block
 
 - **Merge** joins two branches with a commit that has two parents; nothing existing changes. **Rebase** replays commits on a new base, making new ids, so rebase only what nobody else has.
 - A **conflict** is two changes to the same lines. Between `<<<<<<<`, `=======` and `>>>>>>>` are both sides; write the code that should be there, test it, `git add`, commit. `git merge --abort` and `git rebase --abort` go back.
+- A merge compares each side with the version they share. If only one side changed a line, that change wins. A merge with no conflict has joined the text, and says nothing about whether the program works.
+
 - **Restore** discards uncommitted changes to a file. **Revert** undoes a shared commit with a new one. **Reset** moves the branch back over commits only you have. **Reflog** finds commits no branch names.
 - **Stash** puts uncommitted work aside (`git stash`, `git stash pop`, `git stash list`).
 - An annotated **tag** (`git tag -a`) names a release for good; push it with `git push origin TAG`.

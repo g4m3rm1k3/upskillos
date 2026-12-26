@@ -63,6 +63,14 @@ Untracked files:
 
 **Untracked** means Git sees the file but isn't keeping it. Nothing is kept until you say so.
 
+```predict
+question: git status lists count.py as untracked. You delete count.py. Can Git bring it back?
+choice: Yes: this is a repository now
+choice: No: Git has never been asked to keep it
+answer: No: Git has never been asked to keep it
+explain: git init makes an empty history. It looks at your files, and saves none of them. What Git can give back is exactly what you have committed, so commit early.
+```
+
 One decision before going on: **one repository per project.** Kit and Blockfall get a repository each, not one for the whole course folder. Each project's history is then about that project only, and each can be shared, copied or deleted on its own, which is how real projects are kept.
 
 ```check
@@ -135,6 +143,32 @@ git status
 
 ```
 warning: in the working copy of 'alert.py', LF will be replaced by CRLF the next time Git touches it
+```
+
+**Why two steps, and not one?** Think of what you'd lose with only "save everything". You fix a bug, and while you're there you correct a spelling mistake in another file. Those are two changes. With one step they'd be one commit for ever, and anyone who wanted the fix without the rest couldn't have it. The staging area is where you choose. It's also a third copy of your files, with its own contents:
+
+```trace python Three copies of one file
+folder = {"count.py": "version 1"}
+staged = {}
+commits = []
+
+staged.update(folder)
+folder["count.py"] = "version 2"
+commits.append(dict(staged))
+
+print("in the folder:", folder["count.py"])
+print("staged:       ", staged["count.py"])
+print("in the commit:", commits[0]["count.py"])
+> `staged.update(folder)` is `git add`. What should be done, and where, to get version 2 into the commit?
+> `dict(staged)` makes a copy. What would go wrong with later commits if it didn't (01-04-01)?
+```
+
+```predict
+question: You run git add count.py, then notice a mistake, fix it in your editor and save. Then you run git commit. Does the commit have the fix?
+choice: Yes: the file in the folder is right
+choice: No: the commit has what was staged, which is the version with the mistake
+answer: No: the commit has what was staged, which is the version with the mistake
+explain: git add copies the file as it is at that moment. git status shows the file twice, once as staged and once as modified, which is how you notice. Add it again, then commit.
 ```
 
 Now save the draft, with a message saying what the commit is:
@@ -227,6 +261,43 @@ git hash-object samples/hello.txt
 ```
 
 (On Windows, `.venv/Scripts/python`.) Both print `5fb50d3c93474f139362304b663fe44e9d17a26e`. Try `count.py` too: both agree there as well.
+
+## Why a name made from the contents? {#why-content-names}
+
+Git could have numbered its files 1, 2, 3. Why take a hash of the bytes as the name? Try to build it yourself, and you'll see how much comes free. Here's a store that keeps things by the hash of what they are:
+
+```trace python A store that names things by their contents
+import hashlib
+
+store = {}
+def keep(text):
+    name = hashlib.sha1(text.encode()).hexdigest()[:7]
+    store[name] = text
+    return name
+
+monday = {"count.py": keep("print(1)"), "readme": keep("Kit")}
+tuesday = {"count.py": keep("print(2)"), "readme": keep("Kit")}
+print(monday)
+print(tuesday)
+print(len(store), "things stored for 2 days of 2 files")
+> `readme` was kept twice. How many copies are there, and which line of `keep` saw to that?
+> How would you find out which files changed between the two days, without comparing any contents?
+```
+
+- **Nothing is stored twice.** The same bytes have the same name, so they land in the same place. That's why each commit can record the *whole* project and a thousand commits still don't take a thousand times the space.
+- **Comparing is quick.** If two trees have the same id, everything under them is the same, however many files there are. Git doesn't look inside.
+- **Two people never need to agree on a number.** With 1, 2, 3, you and a teammate working apart would both make a number 57. With hashes you don't have to ask anyone.
+- **Damage shows.** If one bit on the disk changes, the contents no longer match their own name.
+
+**Why the header?** `blob 7` and a zero byte go in front of the data before it's hashed. It says what kind of thing this is. Without it, a file whose contents happened to be the text of a commit would have the same name as that commit, and the store would hold one thing with two meanings.
+
+```predict
+question: Two of your files, a.txt and notes/b.txt, have exactly the same contents. How many blobs does Git store for them?
+answer: 1
+explain: A blob is only contents. It doesn't know its file's name. The names are in the trees, and both tree entries give the same id. This is also how Git can notice that a file was only moved: a name disappeared, another appeared, and the id is the same.
+```
+
+## One change, all the way up {#all-the-way-up}
 
 Because ids come from contents, nothing in a commit can be changed without changing its id. Edit one byte of one file and its blob gets a new id; so the tree listing it changes, so its id changes; so the commit's text changes, so its id changes. An id is a fingerprint of the entire project at that moment.
 
@@ -415,6 +486,28 @@ run "cd kit; git rev-list --count HEAD" stdout="3" -- main should have three com
 run "cd kit; git cat-file -e HEAD:blob_id.py" -- Back on main, blob_id.py is in the commit again.
 ```
 
+## Names that move {#names-that-move}
+
+Nearly every confusion about Git is a confusion between two things: **commits**, which never change, and **names**, which move. Here they are apart. Circles are commits. Each arrow goes from a commit to its parent. The labels are names, and `HEAD →` marks the one you're on.
+
+```figure
+name: git/Graph
+caption: Before each command, say what will be new, and which label will move. Then make some commands of your own.
+props: {"before": ["git commit", "git commit"], "commands": ["git branch idea", "git commit", "git switch idea", "git commit", "git switch --detach HEAD~2", "git switch main"]}
+```
+
+Look at how little each command does. `git branch` made a second label, and copied nothing. `git commit` made one circle and moved one label. `git switch` moved only `HEAD`. A branch with ten thousand commits "in" it is still 41 bytes in a file: 40 for the id, and a line end.
+
+**Why do the arrows point backwards?** You might expect a commit to say what came next. It can't. Its id is made from its contents, so its contents must be finished when it's made, and the next commit doesn't exist yet. A parent is always older, so it can be written down. That one fact gives the graph its shape: no arrow can point forwards, so no path can ever come round in a circle.
+
+```predict
+question: You delete the branch idea, which has one commit that main doesn't have. What is deleted from the graph at that moment?
+choice: The commit
+choice: Only the name; the commit is still there, but no name leads to it
+answer: Only the name; the commit is still there, but no name leads to it
+explain: Try it above: git branch -D idea, from main. The circle goes pale. Git finds commits by starting at the names and following the arrows back, so a commit that no name leads to can't be found that way. After some weeks Git clears it out. Until then 01-08-03 shows how to get it back. This is 01-04-01 once more: an object that no name reaches.
+```
+
 ## Commits that each do one thing
 
 A history is only useful if you can read it. Three habits make it readable:
@@ -422,6 +515,21 @@ A history is only useful if you can read it. Three habits make it readable:
 - **One change per commit.** "Add a README" and "fix a bug in `filter`" are two commits, even if you did them in the same hour. Then each can be read, reviewed, and undone (01-08-03) on its own. The staging area exists for exactly this: `git add` the files for one change, commit, then the next.
 - **A summary line in the imperative,** short enough to read in a one-line log, about 50 characters: "Add a README saying what Kit is", as if finishing the sentence "This commit will…". Not "changes", not "stuff", not "fixed it".
 - **A body that says why,** when it isn't obvious. The diff shows *what* changed; only the message can say why. A second `-m` adds a paragraph.
+
+**Break it.** To see why the second habit matters, look at a history that has none:
+
+```
+9f31c02 fix
+4be0a77 more
+c18d5e9 stuff
+0a2b6f1 fix 2
+```
+
+```predict
+question: Someone reports that the word count has been wrong since last week. How many of these four commits must you open to find the one that touched counting?
+answer: 4
+explain: Any of them could be the one, and the messages rule out nothing. "Count a word that crosses two chunks once" would have been read, and either opened or skipped, in a second. You write a message once. It's read every time somebody looks for something.
+```
 
 Practise all three on a **branch**, the usual place for a change in progress. `git switch -c readme` creates a branch called `readme` at the current commit and switches to it:
 

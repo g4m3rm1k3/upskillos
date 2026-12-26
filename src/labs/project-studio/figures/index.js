@@ -3,6 +3,7 @@
 //
 //   aml/<Export>                     this folder's aml.jsx (Applied Machine Learning series)
 //   frontier/<Export>                this folder's frontier.jsx (Frontier series)
+//   git/<Export>                     this folder's git.jsx (commits, branches, merging, undoing)
 //   shell/<Export>                   this folder's shell.jsx (terminal, folders, PATH, environment)
 //   swe/<Export>                     this folder's swe.jsx (Software Engineering series)
 //   ml-lab/<lab folder>/<Export>     a Machine Learning Lab figure, e.g. ml-lab/l01-foundations/WeightedSum
@@ -11,6 +12,7 @@ const OWN = {
   dice: () => import('./dice.jsx'),
   'dice-start': () => import('./dicePreview.jsx'),
   frontier: () => import('./frontier.jsx'),
+  git: () => import('./git.jsx'),
   shell: () => import('./shell.jsx'),
   swe: () => import('./swe.jsx'),
 };

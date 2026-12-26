@@ -7,8 +7,36 @@ import { pathsTo, runNames } from './objectsModel.js';
 import { runCommand, searchPath, walkPath } from './shellModel.js';
 import { BitOps, ByteOrder, Bytes, NamesObjects, NumberWheel, PackUtf8, PieceFits, PlaceValue, StateMachine, Switches, TruthTable } from './swe.jsx';
 import { EnvironmentCopies, Folders, PathSearch } from './shell.jsx';
+import { ancestors, reachable, runAll } from './gitModel.js';
+import { Graph } from './git.jsx';
 
 const bytesOf = (text, encoding) => encode(text, encoding).flatMap(c => c.bytes);
+// Compared with real Git, command by command, when it was written: the shape after each command, and
+// what is refused.
+describe('the practice Git', () => {
+  const end = (...lines) => runAll(lines).at(-1);
+  const fork = ['git commit', 'git switch -c idea', 'git commit', 'git commit', 'git switch main', 'git commit'];
+  it('moves a name for a fast-forward, and makes a commit with two parents for a merge', () => {
+    const ff = end('git commit', 'git switch -c idea', 'git commit', 'git switch main', 'git merge idea').state;
+    expect([ff.commits.length, ff.branches]).toEqual([2, { main: 'B', idea: 'B' }]);
+    expect(end(...fork, 'git merge --ff-only idea').error).toContain('Not possible');
+    expect(end(...fork, 'git merge idea').state.commits.at(-1).parents).toEqual(['D', 'C']);
+  });
+  it('copies commits for a rebase, and leaves the old ones without a name', () => {
+    const { state } = end(...fork, 'git switch idea', 'git rebase main');
+    expect(state.commits.slice(4).map(c => [c.id, c.parents[0]])).toEqual([['B′', 'D'], ['C′', 'B′']]);
+    expect([...reachable(state)].sort()).toEqual(['A', 'B′', 'C′', 'D']);
+    expect(ancestors(state, state.branches.idea).has('D')).toBe(true);
+  });
+  it('undoes by moving back or by adding, and refuses a push that drops commits', () => {
+    const pushed = ['git commit', 'git commit', 'git push'];
+    expect(end(...pushed, 'git revert HEAD', 'git push').state.remote).toEqual({ 'origin/main': 'C' });
+    expect(end(...pushed, 'git reset HEAD~1', 'git commit', 'git push').error).toContain('Refused. origin/main names B');
+    expect(end('git commit', 'git commit', 'git reset HEAD~1').say).toContain('No name leads to B now');
+    expect(end('git commit', 'git switch -c idea', 'git commit', 'git switch main', 'git branch -d idea').error).toContain('Git refuses');
+  });
+});
+
 describe('bytes', () => {
   it('stores the same word as different bytes, and reads them back', () => {
     expect(bytesOf('hé', 'utf-8')).toEqual([104, 195, 169]);
@@ -218,6 +246,26 @@ describe('the figures', () => {
     expect(host.querySelectorAll('[data-changed="true"]')).toHaveLength(1);
     await click('Start again');
     expect(host.querySelectorAll('.swe-object')).toHaveLength(0);
+  });
+  it('Graph keeps the names in a row apart', async () => {
+    await show(<Graph before={['git commit', 'git switch -c review', 'git commit', 'git commit', 'git push origin review', 'git reset HEAD~2', 'git commit']} />);
+    const boxes = [...host.querySelectorAll('.git-name rect')].map(r => ['x', 'y', 'width'].map(k => Number(r.getAttribute(k))));
+    expect(boxes.length).toBeGreaterThan(2);
+    boxes.forEach(([x, y, w], i) => boxes.slice(i + 1).forEach(([x2, y2, w2]) => expect(y !== y2 || x + w <= x2 || x2 + w2 <= x).toBe(true)));
+  });
+  it('Graph runs a Git command at a time, and takes the learner’s own', async () => {
+    await show(<Graph />);
+    for (let i = 0; i < 6; i++) await click('Run the next command');
+    expect(host.textContent).toContain('A merge commit, E, with two parents, D and C. Git compared both with B');
+    expect(host.querySelectorAll('.git-graph circle')).toHaveLength(5);
+    expect(host.querySelectorAll('[data-lost="true"]')).toHaveLength(0);
+    const box = host.querySelector('form input');
+    await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(box, 'git reset HEAD~1'); box.dispatchEvent(new Event('input', { bubbles: true })); });
+    await click('Run it');
+    expect(host.textContent).toContain('No name leads to E now.');
+    expect(host.querySelectorAll('[data-lost="true"]')).toHaveLength(1);
+    await click('Start again');
+    expect(host.querySelectorAll('.git-graph circle')).toHaveLength(1);
   });
   it('NumberWheel says when it goes over the edge, which depends on how the bits are read', async () => {
     await show(<NumberWheel start={15} />);

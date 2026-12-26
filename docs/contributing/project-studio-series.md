@@ -193,6 +193,7 @@ These work in any series. Leave a prop out to get its default:
 | `swe/TruthTable` | A truth table filled in row by row; with `compare`, says whether the first and last columns mean the same, or the first row where they differ | `names`, `columns` (conditions in Python: names, `and`, `or`, `not`, `==`, `!=`, brackets), `compare`, `own` (a column the learner can retype) |
 | `swe/PieceFits` | A piece asking to move on a small board, and which squares `every` or `some` looks at before it stops | `test` (`every` or `some`), `choose` (show the rule menu), `rows`, `cols`, `filled`, `piece` |
 | `swe/StateMachine` | Input arriving in pieces, the state carried between them, the rule being used | `input`, `size`, `machine`, `counting`, `editable`, `forgetful` |
+| `git/Graph` | A practice Git: commits, their parents, and the names that point at them, after each command. The learner can type their own | `before` (commands already run), `commands`, `editable`. It knows `commit`, `branch`, `switch`, `merge`, `rebase`, `reset`, `revert`, `tag`, `push`, `log` and `reflog`; it has no files, so no conflicts |
 | `shell/Folders` | A practice terminal beside its folder tree | `tree`, `start`, `root`, `commands`, `goal` |
 | `shell/PathSearch` | How the shell finds a program: folder by folder along PATH | `folders`, `command`, `tries` |
 | `shell/EnvironmentCopies` | Settings, terminal and program each holding their own copy of a variable | `variable`, `value`, `program`, `fallback`, `saved` |

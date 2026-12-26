@@ -1,0 +1,17 @@
+/* git.jsx: commits, their parents, and the names that point at them. */
+.git-graph { display: block; }
+.git-graph text { text-anchor: middle; dominant-baseline: central; fill: var(--app-text); font: 600 13px 'Cascadia Mono', Consolas, monospace; }
+.git-graph circle { fill: color-mix(in srgb, var(--app-chart-blue) 18%, var(--app-panel)); stroke: var(--app-chart-blue); stroke-width: 1.6; }
+.git-graph .git-parent { fill: none; stroke: var(--app-muted); stroke-width: 1.6; }
+.git-graph marker path { fill: var(--app-muted); }
+.git-graph g[data-new="true"] circle { stroke: var(--app-chart-orange); stroke-width: 3; }
+.git-graph g[data-lost="true"] { opacity: .5; }
+.git-graph g[data-lost="true"] circle { stroke-dasharray: 4 3; }
+.git-name rect { fill: color-mix(in srgb, var(--app-chart-teal) 18%, var(--app-panel)); stroke: var(--app-chart-teal); }
+.git-name text { font-size: 11.5px; }
+.git-name[data-kind="head"] rect { stroke-width: 2.4; }
+.git-name[data-kind="remote"] rect { fill: color-mix(in srgb, var(--app-chart-purple) 18%, var(--app-panel)); stroke: var(--app-chart-purple); }
+.git-name[data-kind="tag"] rect { fill: var(--app-panel); stroke: var(--app-muted); stroke-dasharray: 3 2; }
+.git-name[data-moved="true"] rect { stroke: var(--app-chart-orange); stroke-width: 2.4; }
+.git-commands { max-height: 190px; overflow-y: auto; }
+.swe-controls form { display: inline-flex; gap: 6px; align-items: center; }

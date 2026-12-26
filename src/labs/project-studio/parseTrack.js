@@ -45,7 +45,8 @@ function parseFrontmatter(text) {
   for (const line of match[1].split('\n')) {
     const idx = line.indexOf(':');
     if (idx === -1) continue;
-    meta[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+    // A value may be in quotes, as YAML asks when it has a colon in it.
+    meta[line.slice(0, idx).trim()] = line.slice(idx + 1).trim().replace(/^"([^"]*)"$/, '$1');
   }
   return { meta, body: text.slice(match[0].length) };
 }
