@@ -87,6 +87,34 @@ Charlie: 85
 
 **CS lens:** `HashMap` is a real hash table: each key is hashed to a bucket index, and its value is stored in that bucket. Average O(1) `put`/`get`; worst case O(n) if many keys collide into the same bucket. Iteration order is not guaranteed — in the output above `Bob` prints before `Alice`, although `Alice` went in first. The order entries print in isn't the order they were inserted, and isn't required to stay consistent across runs. `LinkedHashMap` preserves insertion order; `TreeMap` keeps entries sorted by key — both real, standard alternatives when order actually matters.
 
+```check
+`Map<String, Integer> stock` doesn't contain `"pear"`. What does `int n = stock.get("pear");` do?
+- [ ] Sets `n` to 0 :: `get` returns `null` for a missing key, and `null` can't become an `int`.
+- [x] Throws `NullPointerException`: `get` returns `null`, and unboxing `null` into an `int` fails :: Use `stock.getOrDefault("pear", 0)`, or check `containsKey` first.
+- [ ] Doesn't compile :: The compiler allows the unboxing; it fails only when the program runs.
+```
+
+```check
+`List<Integer> list = new ArrayList<>(List.of(5, 9, 1));` What is `list` after `list.remove(1);`?
+- [x] `[5, 1]`: with an `int` argument, `remove` removes by **index**, and index 1 holds 9 :: To remove the value 1, pass an object: `list.remove(Integer.valueOf(1))`.
+- [ ] `[5, 9]` :: That would remove the value 1; an `int` argument picks the index version of `remove`.
+- [ ] `[9, 1]` :: Indexes start at 0, so index 1 is the second element.
+```
+
+```check
+`Map<String, Integer> stock` doesn't contain `"pear"`. What does `int n = stock.get("pear");` do?
+- [ ] Sets `n` to 0 :: `get` returns `null` for a missing key, and `null` can't become an `int`.
+- [x] Throws `NullPointerException`: `get` returns `null`, and unboxing `null` into an `int` fails :: Use `stock.getOrDefault("pear", 0)`, or check `containsKey` first.
+- [ ] Doesn't compile :: The compiler allows the unboxing; it fails only when the program runs.
+```
+
+```check
+`List<Integer> list = new ArrayList<>(List.of(5, 9, 1));` What is `list` after `list.remove(1);`?
+- [x] `[5, 1]`: with an `int` argument, `remove` removes by **index**, and index 1 holds 9 :: To remove the value 1, pass an object: `list.remove(Integer.valueOf(1))`.
+- [ ] `[5, 9]` :: That would remove the value 1; an `int` argument picks the index version of `remove`.
+- [ ] `[9, 1]` :: Indexes start at 0, so index 1 is the second element.
+```
+
 ## The Streams API
 
 ```java
@@ -137,25 +165,165 @@ Average: 83.7
 
 ## Challenge: word_frequency
 
-Given a `List<String>` of words, write a method `HashMap<String, Integer> wordFrequency(List<String> words)` that returns a map from each word to the number of times it appears. Use a loop and `getOrDefault`.
+Write two methods:
 
-`getOrDefault(key, defaultValue)` — returns the value for the key, or `defaultValue` if the key is absent.
+- `static Map<String, Integer> wordFrequency(List<String> words)`: how often each word appears. Count `"The"` and `"the"` as the same word: use the lower-case form as the key. Skip blank entries. Use a loop with `getOrDefault` (or `merge`).
+- `static List<String> mostCommon(Map<String, Integer> counts, int n)`: the `n` most frequent words, most frequent first. Words with the same count go in alphabetical order, so the answer is always the same. If `n` is more than the number of words, return them all.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`String key = w.toLowerCase(Locale.ROOT); counts.put(key, counts.getOrDefault(key, 0) + 1);` `counts.merge(key, 1, Integer::sum)` does the same in one call.
+---
+Sort the entries: `new ArrayList<>(counts.entrySet())`, then sort with a comparator that compares counts in reverse, and names when the counts are equal.
+---
+`Map.Entry.<String, Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey())`. Then take the first `Math.min(n, size)` keys.
+```
 
 ```challenge
-static HashMap<String, Integer> wordFrequency(List<String> words) {
+static Map<String, Integer> wordFrequency(List<String> words) {
     // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+
+static List<String> mostCommon(Map<String, Integer> counts, int n) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
 }
 ```
 
 ```test
-List<String> words = new ArrayList<>();
-words.add("the"); words.add("quick"); words.add("brown");
-words.add("fox"); words.add("the"); words.add("quick");
-words.add("the");
-HashMap<String, Integer> freq = wordFrequency(words);
-assert freq.get("the") == 3
-assert freq.get("quick") == 2
-assert freq.get("fox") == 1
-assert freq.get("brown") == 1
-assert freq.getOrDefault("missing", 0) == 0
+Map<String, Integer> freq = wordFrequency(List.of("The", "quick", "brown", "fox", "the", "QUICK", "the", " "));
+assert freq.get("the") == 3 && freq.get("quick") == 2 && freq.get("fox") == 1
+assert freq.size() == 4 && !freq.containsKey("The") && freq.getOrDefault(" ", 0) == 0
+assert mostCommon(freq, 2).equals(List.of("the", "quick")) && mostCommon(freq, 3).equals(List.of("the", "quick", "brown"))
+assert mostCommon(freq, 10).equals(List.of("the", "quick", "brown", "fox")) && mostCommon(Map.of(), 3).isEmpty()
+assert mostCommon(Map.of("b", 1, "a", 1, "c", 2), 3).equals(List.of("c", "a", "b")) && wordFrequency(List.of()).isEmpty()
+```
+
+```solution
+static Map<String, Integer> wordFrequency(List<String> words) {
+    Map<String, Integer> counts = new HashMap<>();
+    for (String w : words) {
+        if (w.isBlank()) continue;
+        String key = w.toLowerCase(Locale.ROOT);
+        counts.put(key, counts.getOrDefault(key, 0) + 1);
+    }
+    return counts;
+}
+
+static List<String> mostCommon(Map<String, Integer> counts, int n) {
+    List<Map.Entry<String, Integer>> entries = new ArrayList<>(counts.entrySet());
+    entries.sort(Map.Entry.<String, Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()));
+    List<String> result = new ArrayList<>();
+    for (int i = 0; i < Math.min(n, entries.size()); i++) result.add(entries.get(i).getKey());
+    return result;
+}
+```
+
+## Challenge: inventory
+
+A shop keeps stock as a `Map<String, Integer>` from item name to quantity. Write:
+
+- `static Map<String, Integer> restock(Map<String, Integer> stock, Map<String, Integer> delivery)`: a **new** map with the delivery added. Items in both are summed, and new items are added. Neither input changes.
+- `static List<String> lowStock(Map<String, Integer> stock, int limit)`: the names of items with fewer than `limit` left, in alphabetical order. The order of a `HashMap` is not something you can rely on, so sort before returning.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Copy first: `Map<String, Integer> result = new HashMap<>(stock);`. Then `result.merge(item, qty, Integer::sum)` for each delivery entry.
+---
+Loop over a map with `for (Map.Entry<String, Integer> e : delivery.entrySet())`, then use `e.getKey()` and `e.getValue()`.
+---
+`lowStock`: collect the keys whose value is `< limit`, then `Collections.sort(names)`.
+```
+
+```challenge
+static Map<String, Integer> restock(Map<String, Integer> stock, Map<String, Integer> delivery) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+
+static List<String> lowStock(Map<String, Integer> stock, int limit) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+```test
+Map<String, Integer> stock = new HashMap<>(Map.of("pen", 10, "ink", 2, "pad", 0, "cap", 5));
+Map<String, Integer> after = restock(stock, Map.of("ink", 8, "tape", 3));
+assert after.get("ink") == 10 && after.get("tape") == 3 && after.get("pen") == 10 && after.size() == 5
+assert stock.get("ink") == 2 && !stock.containsKey("tape") && after != stock
+assert lowStock(stock, 5).equals(List.of("ink", "pad")) && lowStock(stock, 6).equals(List.of("cap", "ink", "pad"))
+assert lowStock(after, 5).equals(List.of("pad", "tape")) && lowStock(stock, 0).isEmpty()
+assert restock(Map.of(), Map.of("x", 1)).equals(Map.of("x", 1)) && restock(Map.of("y", 2), Map.of()).equals(Map.of("y", 2))
+```
+
+```solution
+static Map<String, Integer> restock(Map<String, Integer> stock, Map<String, Integer> delivery) {
+    Map<String, Integer> result = new HashMap<>(stock);
+    for (Map.Entry<String, Integer> e : delivery.entrySet()) {
+        result.merge(e.getKey(), e.getValue(), Integer::sum);
+    }
+    return result;
+}
+
+static List<String> lowStock(Map<String, Integer> stock, int limit) {
+    List<String> names = new ArrayList<>();
+    for (Map.Entry<String, Integer> e : stock.entrySet()) {
+        if (e.getValue() < limit) names.add(e.getKey());
+    }
+    Collections.sort(names);
+    return names;
+}
+```
+
+## Challenge: remove_and_dedupe
+
+Two everyday list jobs that are easy to get wrong:
+
+- `static void removeShort(List<String> words, int minLength)`: removes, **from the list itself**, every word shorter than `minLength`. Calling `words.remove(w)` inside a for-each loop throws `ConcurrentModificationException`: the loop notices that the list changed under it. Use `words.removeIf(...)`, or an `Iterator` and its own `remove()`.
+- `static List<Integer> dedupe(List<Integer> items)`: a new list without repeats, keeping each value's **first** position. `[3, 1, 3, 2, 1]` → `[3, 1, 2]`. A `HashSet` forgets the order; a `LinkedHashSet` keeps it.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`removeShort` is one line: `words.removeIf(w -> w.length() < minLength);`.
+---
+`new LinkedHashSet<>(items)` drops the repeats and keeps the first-seen order. Wrap it: `return new ArrayList<>(new LinkedHashSet<>(items));`.
+---
+`removeShort` returns `void`: the caller sees the change because it passed in the list object itself, not a copy.
+```
+
+```challenge
+static void removeShort(List<String> words, int minLength) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+
+static List<Integer> dedupe(List<Integer> items) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+```test
+class Run { static List<String> after(int min, String... ws) { List<String> list = new ArrayList<>(List.of(ws)); removeShort(list, min); return list; } }
+assert Run.after(3, "a", "tree", "is", "big", "ox").equals(List.of("tree", "big"))
+assert Run.after(3, "to", "be", "or").isEmpty() && Run.after(1, "a", "b").equals(List.of("a", "b")) && Run.after(5, "short", "tiny", "longer").equals(List.of("short", "longer"))
+assert dedupe(List.of(3, 1, 3, 2, 1)).equals(List.of(3, 1, 2)) && dedupe(List.of()).isEmpty()
+assert dedupe(List.of(9, 8, 7, 9, 8, 7, 1)).equals(List.of(9, 8, 7, 1)) && dedupe(List.of(5, 5, 5)).equals(List.of(5))
+class Keep { static boolean inputKept() { List<Integer> in = new ArrayList<>(List.of(2, 2, 1)); List<Integer> out = dedupe(in); return in.equals(List.of(2, 2, 1)) && out.equals(List.of(2, 1)); } }
+assert Keep.inputKept()
+```
+
+```solution
+static void removeShort(List<String> words, int minLength) {
+    words.removeIf(w -> w.length() < minLength);
+}
+
+static List<Integer> dedupe(List<Integer> items) {
+    return new ArrayList<>(new LinkedHashSet<>(items));
+}
 ```

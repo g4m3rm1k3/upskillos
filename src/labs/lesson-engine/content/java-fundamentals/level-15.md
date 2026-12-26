@@ -77,6 +77,34 @@ Caught: min must be <= max
 
 `int span() { return max - min; }` — a record can add its own real methods too, exactly like an ordinary class, alongside the fields it auto-generates accessors for.
 
+```check
+`record Point(int x, int y) {}` and `Point p = new Point(1, 2);`. What does `p.x = 5;` do?
+- [ ] Changes `x` to 5 :: A record's fields are `private final`; they are fixed when the record is built.
+- [x] It doesn't compile: the field is private and final, and you read it through the accessor `p.x()` :: To get a changed copy, build a new record: `new Point(5, p.y())`.
+- [ ] Throws at run time :: The compiler stops it before the program runs.
+```
+
+```check
+Is `new Point(1, 2).equals(new Point(1, 2))` true for a record `Point`?
+- [x] Yes: a record gets `equals`, `hashCode` and `toString` built from its components :: That is why records work as map keys and set members with no extra code.
+- [ ] No: `equals` compares references unless you override it :: That is true of an ordinary class, but not of a record.
+- [ ] Only if you write a compact constructor :: The compact constructor validates; it has nothing to do with equality.
+```
+
+```check
+`record Point(int x, int y) {}` and `Point p = new Point(1, 2);`. What does `p.x = 5;` do?
+- [ ] Changes `x` to 5 :: A record's fields are `private final`; they are fixed when the record is built.
+- [x] It doesn't compile: the field is private and final, and you read it through the accessor `p.x()` :: To get a changed copy, build a new record: `new Point(5, p.y())`.
+- [ ] Throws at run time :: The compiler stops it before the program runs.
+```
+
+```check
+Is `new Point(1, 2).equals(new Point(1, 2))` true for a record `Point`?
+- [x] Yes: a record gets `equals`, `hashCode` and `toString` built from its components :: That is why records work as map keys and set members with no extra code.
+- [ ] No: `equals` compares references unless you override it :: That is true of an ordinary class, but not of a record.
+- [ ] Only if you write a compact constructor :: The compact constructor validates; it has nothing to do with equality.
+```
+
 ## instanceof Pattern Matching
 
 ```java
@@ -112,23 +140,179 @@ unknown
 
 ## Challenge: classify_value
 
-Write two records, `record Circle(double radius) {}` and `record Square(double side) {}`, and a `static String classifyValue(Object shape)` method using `instanceof` patterns:
-- If `shape` is a `Circle`, return `"circle with area " + <area formatted to 2 decimal places>` (area is `Math.PI * radius * radius`; use `String.format("%.2f", ...)`)
-- If `shape` is a `Square`, return `"square with area " + <area formatted to 2 decimal places>` (area is `side * side`)
-- Otherwise, return `"unknown shape"`
+Write three records, each validated in a **compact constructor** so a broken shape can't exist:
+
+- `record Circle(double radius)` and `record Square(double side)`: a negative size throws `IllegalArgumentException`.
+- `record Rectangle(double width, double height)`: the same rule for both sides.
+
+Then write `static String classifyValue(Object shape)` using `instanceof` patterns. It returns `"circle with area 12.57"`, `"square with area 9.00"` or `"rectangle with area 6.00"`, with the area to two decimals (use `Locale.ROOT`). For anything else, `null` included, it returns `"unknown shape"`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A compact constructor has no parameter list, and the fields are assigned after it runs: `record Circle(double radius) { Circle { if (radius < 0) throw new IllegalArgumentException("negative radius"); } }`.
+---
+`if (shape instanceof Circle c) return String.format(Locale.ROOT, "circle with area %.2f", Math.PI * c.radius() * c.radius());`. The pattern names the cast value `c` for you.
+---
+`null instanceof Circle` is `false`, so `null` falls through to `"unknown shape"` with no extra check.
+```
 
 ```challenge
 record Circle(double radius) {}
 record Square(double side) {}
+record Rectangle(double width, double height) {}
 
 static String classifyValue(Object shape) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+```test
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } }
+assert classifyValue(new Circle(2)).equals("circle with area 12.57") && classifyValue(new Circle(3)).equals("circle with area 28.27") && classifyValue(new Circle(0)).equals("circle with area 0.00")
+assert classifyValue(new Square(3)).equals("square with area 9.00") && classifyValue(new Square(1.5)).equals("square with area 2.25") && classifyValue(new Rectangle(2, 3)).equals("rectangle with area 6.00")
+assert classifyValue("not a shape").equals("unknown shape") && classifyValue(null).equals("unknown shape") && classifyValue(42).equals("unknown shape")
+assert Check.throwsA(IllegalArgumentException.class, () -> new Circle(-1)) && Check.throwsA(IllegalArgumentException.class, () -> new Square(-0.5))
+assert Check.throwsA(IllegalArgumentException.class, () -> new Rectangle(2, -3)) && Check.throwsA(IllegalArgumentException.class, () -> new Rectangle(-2, 3)) && new Rectangle(0, 0).width() == 0
+```
+
+```solution
+record Circle(double radius) {
+    Circle {
+        if (radius < 0) throw new IllegalArgumentException("negative radius");
+    }
+}
+
+record Square(double side) {
+    Square {
+        if (side < 0) throw new IllegalArgumentException("negative side");
+    }
+}
+
+record Rectangle(double width, double height) {
+    Rectangle {
+        if (width < 0 || height < 0) throw new IllegalArgumentException("negative side");
+    }
+}
+
+static String classifyValue(Object shape) {
+    if (shape instanceof Circle c) return String.format(Locale.ROOT, "circle with area %.2f", Math.PI * c.radius() * c.radius());
+    if (shape instanceof Square s) return String.format(Locale.ROOT, "square with area %.2f", s.side() * s.side());
+    if (shape instanceof Rectangle r) return String.format(Locale.ROOT, "rectangle with area %.2f", r.width() * r.height());
+    return "unknown shape";
+}
+```
+
+## Challenge: range_record
+
+Write `record Range(int low, int high)`, an inclusive range of whole numbers such as 1–5:
+
+- The compact constructor throws `IllegalArgumentException` when `low > high`. `new Range(3, 3)` is fine: it holds one number.
+- `int size()`: how many numbers it holds. `new Range(1, 5).size()` is 5.
+- `boolean contains(int n)`.
+- `boolean overlaps(Range other)`: whether the two share at least one number. Ranges that touch, like 1–5 and 5–9, overlap.
+- `Range merge(Range other)`: the smallest range covering both. If they don't overlap, throw `IllegalArgumentException`.
+
+The record gives you `equals` and `toString` (`"Range[low=1, high=5]"`) for free.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Methods go inside the record's braces, like in a class. Use `low` and `high` directly; they are the record's fields.
+---
+Two inclusive ranges overlap when each one starts no later than the other ends: `low <= other.high && other.low <= high`.
+---
+`merge`: check `overlaps` first, then `return new Range(Math.min(low, other.low), Math.max(high, other.high));`.
+```
+
+```challenge
+record Range(int low, int high) {
     // TODO
 }
 ```
 
 ```test
-assert classifyValue(new Circle(2)).equals("circle with area 12.57")
-assert classifyValue(new Square(3)).equals("square with area 9.00")
-assert classifyValue("not a shape").equals("unknown shape")
-assert classifyValue(new Circle(0)).equals("circle with area 0.00")
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } }
+assert new Range(1, 5).size() == 5 && new Range(3, 3).size() == 1 && new Range(-2, 2).size() == 5
+assert new Range(1, 5).contains(1) && new Range(1, 5).contains(5) && !new Range(1, 5).contains(6) && !new Range(1, 5).contains(0)
+assert new Range(1, 5).overlaps(new Range(5, 9)) && !new Range(1, 5).overlaps(new Range(6, 9)) && new Range(2, 3).overlaps(new Range(0, 10)) && new Range(0, 10).overlaps(new Range(2, 3))
+assert new Range(1, 5).merge(new Range(4, 9)).equals(new Range(1, 9)) && new Range(0, 10).merge(new Range(2, 3)).equals(new Range(0, 10)) && new Range(1, 5).toString().equals("Range[low=1, high=5]")
+assert Check.throwsA(IllegalArgumentException.class, () -> new Range(5, 1)) && Check.throwsA(IllegalArgumentException.class, () -> new Range(1, 2).merge(new Range(4, 5)))
+```
+
+```solution
+record Range(int low, int high) {
+    Range {
+        if (low > high) throw new IllegalArgumentException("low " + low + " is above high " + high);
+    }
+
+    int size() { return high - low + 1; }
+
+    boolean contains(int n) { return n >= low && n <= high; }
+
+    boolean overlaps(Range other) {
+        return low <= other.high && other.low <= high;
+    }
+
+    Range merge(Range other) {
+        if (!overlaps(other)) throw new IllegalArgumentException(this + " and " + other + " do not overlap");
+        return new Range(Math.min(low, other.low), Math.max(high, other.high));
+    }
+}
+```
+
+## Challenge: describe_object
+
+Code that receives an `Object` (from JSON, from a list of mixed things) has to find out what it holds. Write `static String describe(Object o)` with `instanceof` patterns and `record Point(int x, int y)`:
+
+- `null` → `"nothing"`
+- a `String` → `"text of length 5"`; but an empty or blank string → `"blank text"`
+- an `Integer` → `"even number 4"` or `"odd number -3"`
+- a `Point` → `"point at (2, 3)"`, or `"the origin"` for (0, 0)
+- a `List` → `"list of 3 items"` (test it with `instanceof List<?> l`)
+- anything else → `"something else"`
+
+The order of your checks matters where one case is a special version of another.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Put `null` first: `if (o == null) return "nothing";`. Every `instanceof` test is false for `null`, so it would otherwise reach `"something else"`.
+---
+A pattern variable can be used in the same condition: `if (o instanceof String s && s.isBlank()) return "blank text";`, checked before the general `String` case.
+---
+`-3 % 2` is `-1` in Java, not `1`. Test evenness with `n % 2 == 0`.
+```
+
+```challenge
+record Point(int x, int y) {}
+
+static String describe(Object o) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+```test
+assert describe(null).equals("nothing") && describe(3.5).equals("something else") && describe('c').equals("something else")
+assert describe("hello").equals("text of length 5") && describe("").equals("blank text") && describe("   ").equals("blank text")
+assert describe(4).equals("even number 4") && describe(-3).equals("odd number -3") && describe(0).equals("even number 0")
+assert describe(new Point(2, 3)).equals("point at (2, 3)") && describe(new Point(0, 0)).equals("the origin") && describe(new Point(0, -1)).equals("point at (0, -1)")
+assert describe(List.of(1, 2, 3)).equals("list of 3 items") && describe(new ArrayList<String>()).equals("list of 0 items")
+```
+
+```solution
+record Point(int x, int y) {}
+
+static String describe(Object o) {
+    if (o == null) return "nothing";
+    if (o instanceof String s && s.isBlank()) return "blank text";
+    if (o instanceof String s) return "text of length " + s.length();
+    if (o instanceof Integer n) return (n % 2 == 0 ? "even number " : "odd number ") + n;
+    if (o instanceof Point p && p.x() == 0 && p.y() == 0) return "the origin";
+    if (o instanceof Point p) return "point at (" + p.x() + ", " + p.y() + ")";
+    if (o instanceof List<?> l) return "list of " + l.size() + " items";
+    return "something else";
+}
 ```

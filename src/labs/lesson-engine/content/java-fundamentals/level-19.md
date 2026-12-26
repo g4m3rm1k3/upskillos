@@ -73,6 +73,34 @@ public class Main {
 
 `class NumberBox<T extends Number>` — the bound applies at the class level this time: `NumberBox<String>` would be a compile error, since `String` doesn't extend `Number`. `value.doubleValue()` — `doubleValue()` is a real method every `Number` subclass (`Integer`, `Double`, and others) provides, reachable here for the same reason `compareTo` was reachable above: the bound is a real, compiler-enforced promise about what `T` can do.
 
+```check
+A method `static <T> T larger(T a, T b)` tries `a.compareTo(b)`. What happens?
+- [ ] It works for any type :: The compiler only knows what every possible `T` has, which is just `Object`'s methods.
+- [x] It doesn't compile: without a bound, `T` might be a type with no `compareTo` :: `<T extends Comparable<T>>` promises that every `T` has `compareTo`, so the call is allowed.
+- [ ] It compiles, and fails for types that can't be compared :: Generics are checked by the compiler; the call is rejected up front.
+```
+
+```check
+`class Box<T extends Number>`. What does `new Box<String>()` do?
+- [x] It doesn't compile: `String` isn't a `Number`, so it breaks the bound :: The bound is what lets `Box` call `doubleValue()` on its contents.
+- [ ] It builds a `Box` that fails when used :: The compiler checks type arguments against the bound before anything runs.
+- [ ] It works, because generics are erased at run time :: Erasure happens after the compiler has already checked the bound.
+```
+
+```check
+A method `static <T> T larger(T a, T b)` tries `a.compareTo(b)`. What happens?
+- [ ] It works for any type :: The compiler only knows what every possible `T` has, which is just `Object`'s methods.
+- [x] It doesn't compile: without a bound, `T` might be a type with no `compareTo` :: `<T extends Comparable<T>>` promises that every `T` has `compareTo`, so the call is allowed.
+- [ ] It compiles, and fails for types that can't be compared :: Generics are checked by the compiler; the call is rejected up front.
+```
+
+```check
+`class Box<T extends Number>`. What does `new Box<String>()` do?
+- [x] It doesn't compile: `String` isn't a `Number`, so it breaks the bound :: The bound is what lets `Box` call `doubleValue()` on its contents.
+- [ ] It builds a `Box` that fails when used :: The compiler checks type arguments against the bound before anything runs.
+- [ ] It works, because generics are erased at run time :: Erasure happens after the compiler has already checked the bound.
+```
+
 ## Wildcards — Accepting a Range of Generic Types
 
 ```java
@@ -107,17 +135,174 @@ public class Main {
 
 ## Challenge: middle_value
 
-Write a `static <T extends Comparable<T>> T middleValue(T a, T b, T c)` method that returns whichever of the three arguments is the middle value when sorted (neither the minimum nor the maximum). Assume all three are distinct.
+Write two generic methods with the bound `<T extends Comparable<T>>`:
+
+- `static <T extends Comparable<T>> T middleValue(T a, T b, T c)`: the median of the three, the one that would be in the middle if they were sorted. Values may repeat: `middleValue(5, 5, 1)` is 5.
+- `static <T extends Comparable<T>> T clamp(T value, T low, T high)`: `low` if `value` is below it, `high` if it is above, otherwise `value`. If `low` is greater than `high`, throw `IllegalArgumentException`.
+
+Compare only with `compareTo`. Don't use `<` or `>`: those don't work on `String` or on other types that know how to compare themselves.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+The middle value is the one that is neither the smallest nor the largest. One way: `if ((a.compareTo(b) <= 0 && b.compareTo(c) <= 0) || (c.compareTo(b) <= 0 && b.compareTo(a) <= 0)) return b;`, then the same test for `a`, and otherwise `c`.
+---
+The shortest way: `List<T> three = new ArrayList<>(List.of(a, b, c)); Collections.sort(three); return three.get(1);`.
+---
+`clamp`: check `low.compareTo(high) > 0` first. Then `if (value.compareTo(low) < 0) return low; if (value.compareTo(high) > 0) return high; return value;`.
+```
 
 ```challenge
 static <T extends Comparable<T>> T middleValue(T a, T b, T c) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+
+static <T extends Comparable<T>> T clamp(T value, T low, T high) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+```test
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } }
+assert middleValue(3, 7, 5) == 5 && middleValue(10, 2, 6) == 6 && middleValue(1, 2, 3) == 2 && middleValue(9, 1, 4) == 4
+assert middleValue("apple", "cherry", "banana").equals("banana") && middleValue(5, 5, 1) == 5 && middleValue(1, 5, 1) == 1 && middleValue(2, 2, 2) == 2
+assert clamp(15, 0, 10) == 10 && clamp(-3, 0, 10) == 0 && clamp(7, 0, 10) == 7 && clamp(10, 0, 10) == 10
+assert clamp("m", "c", "k").equals("k") && clamp(2.5, 1.0, 3.0) == 2.5 && clamp(4, 4, 4) == 4
+assert Check.throwsA(IllegalArgumentException.class, () -> clamp(5, 10, 0))
+```
+
+```solution
+static <T extends Comparable<T>> T middleValue(T a, T b, T c) {
+    List<T> three = new ArrayList<>(List.of(a, b, c));
+    Collections.sort(three);
+    return three.get(1);
+}
+
+static <T extends Comparable<T>> T clamp(T value, T low, T high) {
+    if (low.compareTo(high) > 0) throw new IllegalArgumentException("low is above high");
+    if (value.compareTo(low) < 0) return low;
+    if (value.compareTo(high) > 0) return high;
+    return value;
+}
+```
+
+## Challenge: wildcard_sum
+
+`List<Integer>` is **not** a `List<Number>`, even though every `Integer` is a `Number`. If it were, you could add a `Double` to a list of integers through the `List<Number>` name. Wildcards say exactly what a method needs:
+
+- `static double sum(List<? extends Number> nums)`: reads numbers from a list of `Integer`s, `Double`s or any other `Number`. A method that only **reads** uses `extends`.
+- `static void fillCounting(List<? super Integer> target, int n)`: appends 1, 2, …, n to a `List<Integer>`, a `List<Number>` or a `List<Object>`. A method that only **writes** uses `super`. A negative `n` throws `IllegalArgumentException`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`for (Number x : nums) total += x.doubleValue();`. Every element is at least a `Number`, so `doubleValue()` is always there.
+---
+With `List<? super Integer>` you may `add` an `Integer`: whatever the real element type is, it can hold one.
+---
+"Producer extends, consumer super": a list that gives you values uses `extends`, and a list that takes values uses `super`.
+```
+
+```challenge
+static double sum(List<? extends Number> nums) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+
+static void fillCounting(List<? super Integer> target, int n) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+```test
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } }
+assert sum(List.of(1, 2, 3)) == 6 && sum(List.of(1.5, 2.5)) == 4 && sum(List.of()) == 0
+assert sum(List.<Number>of(1, 2.5, 3L)) == 6.5 && sum(List.of(-4, 4)) == 0
+class Run { static boolean objects() { List<Object> out = new ArrayList<>(List.of("start")); fillCounting(out, 3); return out.equals(List.of("start", 1, 2, 3)); } static boolean numbers() { List<Number> out = new ArrayList<>(); fillCounting(out, 2); fillCounting(out, 1); return out.equals(List.of(1, 2, 1)); } static boolean none() { List<Integer> out = new ArrayList<>(); fillCounting(out, 0); return out.isEmpty(); } }
+assert Run.objects() && Run.numbers()
+assert Run.none() && Check.throwsA(IllegalArgumentException.class, () -> fillCounting(new ArrayList<Integer>(), -1))
+```
+
+```solution
+static double sum(List<? extends Number> nums) {
+    double total = 0;
+    for (Number x : nums) total += x.doubleValue();
+    return total;
+}
+
+static void fillCounting(List<? super Integer> target, int n) {
+    if (n < 0) throw new IllegalArgumentException("n must not be negative");
+    for (int i = 1; i <= n; i++) target.add(i);
+}
+```
+
+## Challenge: number_stats
+
+A bound can list two requirements, joined with `&`: `<T extends Number & Comparable<T>>` means "a number that can also be compared". Write a generic class with that bound, `class Stats<T extends Number & Comparable<T>>`:
+
+- `void add(T value)`
+- `int count()`
+- `double mean()`: from `doubleValue()`. With nothing added, it throws `IllegalStateException`.
+- `T max()`: the largest value, with its own type. `Stats<Integer>` returns an `Integer`. With nothing added, it throws `IllegalStateException`.
+
+`Number` alone gives you `doubleValue()` but no way to compare; `Comparable` alone gives `compareTo` but no arithmetic. The class needs both.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep the values in a `private final List<T> values = new ArrayList<>();`.
+---
+`mean`: add up `v.doubleValue()` for each value and divide by `values.size()`, after checking that the list isn't empty.
+---
+`max`: start from `values.get(0)` and keep the larger with `compareTo`, or use `Collections.max(values)`. It works because `T` is `Comparable`.
+```
+
+```challenge
+class Stats<T extends Number & Comparable<T>> {
     // TODO
 }
 ```
 
 ```test
-assert middleValue(3, 7, 5) == 5
-assert middleValue(10, 2, 6) == 6
-assert middleValue("apple", "cherry", "banana").equals("banana")
-assert middleValue(1, 2, 3) == 2
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } }
+Stats<Integer> s = new Stats<>();
+s.add(4); s.add(9); s.add(2);
+assert s.count() == 3 && s.mean() == 5 && s.max() == 9
+Stats<Double> d = new Stats<>();
+d.add(-1.5); d.add(-0.5);
+assert d.mean() == -1 && d.max() == -0.5 && d.count() == 2
+assert Check.throwsA(IllegalStateException.class, () -> new Stats<Integer>().mean()) && Check.throwsA(IllegalStateException.class, () -> new Stats<Long>().max())
+class Run { static boolean single() { Stats<Long> l = new Stats<>(); l.add(7L); Long m = l.max(); return m == 7L && l.mean() == 7 && l.count() == 1; } }
+assert Run.single() && new Stats<Integer>().count() == 0
+```
+
+```solution
+class Stats<T extends Number & Comparable<T>> {
+    private final List<T> values = new ArrayList<>();
+
+    void add(T value) {
+        values.add(value);
+    }
+
+    int count() { return values.size(); }
+
+    double mean() {
+        if (values.isEmpty()) throw new IllegalStateException("no values");
+        double total = 0;
+        for (T v : values) total += v.doubleValue();
+        return total / values.size();
+    }
+
+    T max() {
+        if (values.isEmpty()) throw new IllegalStateException("no values");
+        T best = values.get(0);
+        for (T v : values) {
+            if (v.compareTo(best) > 0) best = v;
+        }
+        return best;
+    }
+}
 ```

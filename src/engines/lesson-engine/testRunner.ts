@@ -290,7 +290,8 @@ function buildJavaHarness(userCode: string, testCode: string): string {
     printStmt: expr => `System.out.println(${expr});`,
     excMessageExpr: v => `${v}.getMessage()`,
   })
-  return ['import java.util.*;', '', body].join('\n')
+  // java.util.function and java.util.stream too: lambdas and streams challenges (Function, Predicate, Collectors) need no fully qualified names.
+  return ['import java.util.*;', 'import java.util.function.*;', 'import java.util.stream.*;', '', body].join('\n')
 }
 
 // Kotlin, unlike Java/C#, allows top-level functions and classes directly at file
