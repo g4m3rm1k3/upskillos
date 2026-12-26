@@ -83,7 +83,39 @@ Adapter saved: alice@example.com, $79.99
 
 ```java
 public class Main {
-    // (OrderRepository, Order, OrderService, InMemoryOrderRepository as above)
+    // Repeated from above, so this example runs on its own:
+    interface OrderRepository {  // a PORT, defined BY the domain, FOR the domain's own use
+        void save(Order order);
+    }
+
+    static class Order {
+        String customerEmail;
+        double total;
+        Order(String customerEmail, double total) {
+            this.customerEmail = customerEmail;
+            this.total = total;
+        }
+    }
+
+    static class OrderService {  // pure domain logic — the actual business rule
+        private final OrderRepository repository;
+        OrderService(OrderRepository repository) { this.repository = repository; }
+    
+        Order placeOrder(String customerEmail, double total) {
+            if (total <= 0) throw new IllegalArgumentException("Order total must be positive");
+            Order order = new Order(customerEmail, total);
+            repository.save(order);
+            return order;
+        }
+    }
+
+    static class InMemoryOrderRepository implements OrderRepository {
+        @Override
+        public void save(Order order) {
+            System.out.println("Adapter saved: " + order.customerEmail + ", $" + order.total);
+        }
+    }
+
 
     // DRIVING ADAPTER 1: pretends to be an HTTP controller.
     static class HttpOrderController {

@@ -29,15 +29,17 @@ public class Main {
     }
 
     public static void main(String[] args) {
-        System.out.println("Total charged: " + charge("credit_card", 100.0));
+        System.out.println("Total charged: " + String.format(java.util.Locale.ROOT, "%.2f", charge("credit_card", 100.0)));
     }
 }
 ```
 
 ```text
 Charging credit card: $100.0 (2.9% + $0.30 fee)
-Total charged: 103.2
+Total charged: 103.20
 ```
+
+The total is printed with `String.format(Locale.ROOT, "%.2f", ...)`. Printed raw, it would show `103.19999999999999`: a `double` can't hold most decimal fractions exactly. Real payment code keeps money in whole cents or in `BigDecimal`. Here the examples just round the amount for display.
 
 **The problem, stated concretely:** every payment method's fee logic lives inside one method's branches, so adding Apple Pay means finding this method and inserting a fourth `else if` — the exact open/closed violation named in Level 0. Worse: there is no way to test "does the PayPal fee calculation work?" without also running the `if` chain that decides which branch it's in.
 
@@ -71,7 +73,7 @@ public class Main {
     static class PaymentProcessor {
         double process(PaymentStrategy strategy, double amount) {
             double charged = strategy.charge(amount);
-            System.out.println("Processed via " + strategy.describe() + ": $" + charged);
+            System.out.println("Processed via " + strategy.describe() + ": $" + String.format(java.util.Locale.ROOT, "%.2f", charged));
             return charged;
         }
     }
@@ -86,9 +88,9 @@ public class Main {
 ```
 
 ```text
-Processed via credit card (2.9% + $0.30): $103.2
-Processed via PayPal (3.5%): $103.5
-Processed via store credit (no fee): $100.0
+Processed via credit card (2.9% + $0.30): $103.20
+Processed via PayPal (3.5%): $103.50
+Processed via store credit (no fee): $100.00
 ```
 
 **Walkthrough:** `PaymentStrategy` declares the shape every payment method must have — `charge` and `describe` — with no bodies. Each concrete class (`CreditCardPayment`, `PayPalPayment`, `StoreCreditPayment`) implements that shape with its own fee math and nothing else. `PaymentProcessor.process` takes a `PaymentStrategy` as a parameter and calls `strategy.charge(amount)` — it never asks "which kind of strategy is this?" with an `if` or `instanceof`; it simply trusts the interface.
@@ -99,7 +101,20 @@ Processed via store credit (no fee): $100.0
 
 ```java
 public class Main {
-    // (PaymentStrategy, PaymentProcessor as above)
+    // Repeated from above, so this example runs on its own:
+    interface PaymentStrategy {
+        double charge(double amount);
+        String describe();
+    }
+
+    static class PaymentProcessor {
+        double process(PaymentStrategy strategy, double amount) {
+            double charged = strategy.charge(amount);
+            System.out.println("Processed via " + strategy.describe() + ": $" + String.format(java.util.Locale.ROOT, "%.2f", charged));
+            return charged;
+        }
+    }
+
 
     // NEW payment method. Notice: nothing above this line changes.
     static class ApplePayPayment implements PaymentStrategy {
@@ -115,7 +130,7 @@ public class Main {
 ```
 
 ```text
-Processed via Apple Pay (1.5%): $101.5
+Processed via Apple Pay (1.5%): $101.50
 ```
 
 **SE lens:** Adding Apple Pay required exactly one new class and zero edits to `PaymentProcessor`, `PaymentStrategy`, or any existing payment class. This is the open/closed principle, now satisfied rather than violated: the system is *open* to new payment strategies (write a new class) and *closed* to modification of existing ones (nothing already working had to be touched, retested, or re-reviewed). Compare this to Level 0's version, where the same feature required editing a method four other features already depended on.
@@ -142,7 +157,7 @@ public class Main {
     static class ShippingCalculator {
         double calculate(ShippingStrategy strategy, double weightKg) {
             double cost = strategy.cost(weightKg);
-            System.out.println(strategy.describe() + " for " + weightKg + "kg: $" + cost);
+            System.out.println(strategy.describe() + " for " + weightKg + "kg: $" + String.format(java.util.Locale.ROOT, "%.2f", cost));
             return cost;
         }
     }

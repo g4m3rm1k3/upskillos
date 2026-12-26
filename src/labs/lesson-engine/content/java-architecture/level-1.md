@@ -94,10 +94,46 @@ Orders stored: 1
 ## The Service layer: where the rules live
 
 ```java
+import java.util.ArrayList;
 import java.util.List;
 
 public class Main {
-    // (OrderLine, Order, OrderRepository as above)
+    // Repeated from above, so this example runs on its own:
+    static class OrderLine {
+        String productName;
+        int quantity;
+        double unitPrice;
+        OrderLine(String productName, int quantity, double unitPrice) {
+            this.productName = productName;
+            this.quantity = quantity;
+            this.unitPrice = unitPrice;
+        }
+    }
+
+    static class Order {
+        String customerEmail;
+        List<OrderLine> lines;
+        double total;
+        Order(String customerEmail, List<OrderLine> lines, double total) {
+            this.customerEmail = customerEmail;
+            this.lines = lines;
+            this.total = total;
+        }
+    }
+
+    static class OrderRepository {
+        private final List<Order> savedOrders = new ArrayList<>();
+    
+        void save(Order order) {
+            savedOrders.add(order);
+            System.out.println("Repository: saved order for " + order.customerEmail);
+        }
+    
+        int count() {
+            return savedOrders.size();
+        }
+    }
+
 
     // SERVICE: the ONLY class that decides anything.
     static class OrderService {
@@ -146,10 +182,69 @@ Placed order total: 79.99
 ## The Controller layer: the thin top
 
 ```java
+import java.util.ArrayList;
 import java.util.List;
 
 public class Main {
-    // (OrderLine, Order, OrderRepository, OrderService as above)
+    // Repeated from above, so this example runs on its own:
+    static class OrderLine {
+        String productName;
+        int quantity;
+        double unitPrice;
+        OrderLine(String productName, int quantity, double unitPrice) {
+            this.productName = productName;
+            this.quantity = quantity;
+            this.unitPrice = unitPrice;
+        }
+    }
+
+    static class Order {
+        String customerEmail;
+        List<OrderLine> lines;
+        double total;
+        Order(String customerEmail, List<OrderLine> lines, double total) {
+            this.customerEmail = customerEmail;
+            this.lines = lines;
+            this.total = total;
+        }
+    }
+
+    static class OrderRepository {
+        private final List<Order> savedOrders = new ArrayList<>();
+    
+        void save(Order order) {
+            savedOrders.add(order);
+            System.out.println("Repository: saved order for " + order.customerEmail);
+        }
+    
+        int count() {
+            return savedOrders.size();
+        }
+    }
+
+    static class OrderService {
+        private final OrderRepository repository;
+    
+        OrderService(OrderRepository repository) {
+            this.repository = repository;
+        }
+    
+        Order placeOrder(String customerEmail, List<OrderLine> lines) {
+            double total = calculateTotal(lines);
+            Order order = new Order(customerEmail, lines, total);
+            repository.save(order);
+            return order;
+        }
+    
+        private double calculateTotal(List<OrderLine> lines) {
+            double total = 0;
+            for (OrderLine line : lines) {
+                total += line.quantity * line.unitPrice;
+            }
+            return total;
+        }
+    }
+
 
     // CONTROLLER: receives a request, delegates immediately, has NO business logic.
     static class OrderController {

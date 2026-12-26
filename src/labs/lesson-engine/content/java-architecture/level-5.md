@@ -150,7 +150,61 @@ Rejected: Cannot cancel a shipped order
 
 ```java
 public class Main {
-    // (Order, OrderState, PlacedState, PaidState, ShippedState, CancelledState as above)
+    // Repeated from above, so this example runs on its own:
+    static class Order {
+        String customerEmail;
+        OrderState state;
+    
+        Order(String customerEmail) {
+            this.customerEmail = customerEmail;
+            this.state = new PlacedState();  // every order starts here
+        }
+    
+        void pay()   { state.pay(this); }
+        void ship()  { state.ship(this); }
+        void cancel(){ state.cancel(this); }
+    
+        void transitionTo(OrderState newState) {
+            System.out.println(customerEmail + ": " + state.name() + " -> " + newState.name());
+            this.state = newState;
+        }
+    }
+
+    interface OrderState {
+        String name();
+        void pay(Order order);
+        void ship(Order order);
+        void cancel(Order order);
+    }
+
+    static class PlacedState implements OrderState {
+        @Override public String name() { return "PLACED"; }
+        @Override public void pay(Order order)  { order.transitionTo(new PaidState()); }
+        @Override public void ship(Order order) { throw new IllegalStateException("Cannot ship an unpaid order"); }
+        @Override public void cancel(Order order) { order.transitionTo(new CancelledState()); }
+    }
+
+    static class PaidState implements OrderState {
+        @Override public String name() { return "PAID"; }
+        @Override public void pay(Order order)  { throw new IllegalStateException("Order is already paid"); }
+        @Override public void ship(Order order) { order.transitionTo(new ShippedState()); }
+        @Override public void cancel(Order order) { order.transitionTo(new CancelledState()); }
+    }
+
+    static class ShippedState implements OrderState {
+        @Override public String name() { return "SHIPPED"; }
+        @Override public void pay(Order order)  { throw new IllegalStateException("Order is already paid"); }
+        @Override public void ship(Order order) { throw new IllegalStateException("Order is already shipped"); }
+        @Override public void cancel(Order order) { throw new IllegalStateException("Cannot cancel a shipped order"); }
+    }
+
+    static class CancelledState implements OrderState {
+        @Override public String name() { return "CANCELLED"; }
+        @Override public void pay(Order order)  { throw new IllegalStateException("Order is cancelled"); }
+        @Override public void ship(Order order) { throw new IllegalStateException("Order is cancelled"); }
+        @Override public void cancel(Order order) { throw new IllegalStateException("Order is already cancelled"); }
+    }
+
 
     public static void main(String[] args) {
         Order order = new Order("carol@example.com");

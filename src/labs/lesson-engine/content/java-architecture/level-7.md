@@ -169,7 +169,6 @@ public class Main {
 
 ```text
 Domestic order, 2.0kg -> $5.99
-International order, 2.0kg, customs: Standard goods declaration
 International order, 2.0kg, customs: Standard goods declaration -> $28.99
 ```
 

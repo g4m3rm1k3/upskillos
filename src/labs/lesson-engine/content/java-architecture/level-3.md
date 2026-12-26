@@ -59,7 +59,27 @@ Saved order for alice@example.com
 
 ```java
 public class Main {
-    // (Order, OrderRepository, InMemoryOrderRepository as above)
+    // Repeated from above, so this example runs on its own:
+    static class Order {
+        String customerEmail;
+        double total;
+        Order(String customerEmail, double total) {
+            this.customerEmail = customerEmail;
+            this.total = total;
+        }
+    }
+
+    interface OrderRepository {
+        void save(Order order);
+    }
+
+    static class InMemoryOrderRepository implements OrderRepository {
+        @Override
+        public void save(Order order) {
+            System.out.println("Saved order for " + order.customerEmail);
+        }
+    }
+
 
     // OrderService now RECEIVES its dependency. It never writes "new InMemoryOrderRepository()".
     static class OrderService {
@@ -106,7 +126,39 @@ Saved order for alice@example.com
 
 ```java
 public class Main {
-    // (Order, OrderRepository, InMemoryOrderRepository, OrderService as above)
+    // Repeated from above, so this example runs on its own:
+    static class Order {
+        String customerEmail;
+        double total;
+        Order(String customerEmail, double total) {
+            this.customerEmail = customerEmail;
+            this.total = total;
+        }
+    }
+
+    interface OrderRepository {
+        void save(Order order);
+    }
+
+    static class InMemoryOrderRepository implements OrderRepository {
+        @Override
+        public void save(Order order) {
+            System.out.println("Saved order for " + order.customerEmail);
+        }
+    }
+
+    static class OrderService {
+        private final OrderRepository repository;
+    
+        OrderService(OrderRepository repository) {
+            this.repository = repository;
+        }
+    
+        void placeOrder(String customerEmail, double total) {
+            repository.save(new Order(customerEmail, total));
+        }
+    }
+
 
     static class OrderController {
         private final OrderService service;

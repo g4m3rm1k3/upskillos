@@ -116,7 +116,31 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Main {
-    // (OrderObserver, Order as above)
+    // Repeated from above, so this example runs on its own:
+    interface OrderObserver {
+        void onTransition(String customerEmail, String oldState, String newState);
+    }
+
+    static class Order {
+        String customerEmail;
+        String state = "PLACED";
+        private final List<OrderObserver> observers = new ArrayList<>();
+    
+        Order(String customerEmail) { this.customerEmail = customerEmail; }
+    
+        void addObserver(OrderObserver observer) {
+            observers.add(observer);
+        }
+    
+        void transitionTo(String newState) {
+            String oldState = this.state;
+            this.state = newState;
+            for (OrderObserver observer : observers) {
+                observer.onTransition(customerEmail, oldState, newState);
+            }
+        }
+    }
+
 
     public static void main(String[] args) {
         Order order = new Order("carol@example.com");

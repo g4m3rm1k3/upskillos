@@ -104,7 +104,7 @@ public class Main {
 
         Order placeOrder(String customerEmail, double subtotal) {
             double charged = paymentStrategy.charge(subtotal);
-            System.out.println("Charged via " + paymentStrategy.describe() + ": $" + charged);
+            System.out.println("Charged via " + paymentStrategy.describe() + ": $" + String.format(java.util.Locale.ROOT, "%.2f", charged));
 
             Order order = new Order.Builder()
                 .customerEmail(customerEmail)
@@ -154,7 +154,7 @@ public class Main {
 ```
 
 ```text
-Charged via credit card: $103.2
+Charged via credit card: $103.20
 Repository: saved order for alice@example.com
 [LOG] alice@example.com: PAID -> SHIPPED
 Rejected: Cannot cancel a shipped order
