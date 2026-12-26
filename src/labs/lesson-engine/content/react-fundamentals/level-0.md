@@ -2,256 +2,332 @@
 series: react-fundamentals
 level: 0
 title: What React Is and Why It Exists
-lang: javascript
+lang: jsx
 ---
 
 # What React Is and Why It Exists
 
-React is a JavaScript library for building user interfaces. Before understanding what React does, you need to understand what the problem was that made it necessary: the DOM is slow, stateful, and increasingly complex to manage directly.
+Every interactive page has the same chore: when the data changes, the screen has to change to match. With plain JavaScript you write that by hand. Find the element, change its text, add a row, remove a row, and remember every place that shows the same data. React's idea is to stop writing those updates. You describe **what the screen should look like for the current data**, and React works out what to change.
 
-React was created at Facebook in 2013 to solve a specific problem: as web applications became more dynamic (updating parts of the page in response to user actions without full page reloads), the code for keeping the UI in sync with the application's data became increasingly complex and error-prone. By the end of this lesson you will understand the core problem React solves, the virtual DOM model, the component mental model, and the two types of data in a React application.
+This course uses real React 18. Every example below runs: edit it and the preview updates. Challenges are graded by rendering your components and checking what appears on the page.
 
-## The problem: manual DOM synchronisation
+## The Problem: Keeping the Page in Sync by Hand
+
+Here is a counter and a list written the old way. Click the buttons in the preview, then read the code.
+
+```html
+<p id="count">Clicked 0 times</p>
+<button id="add">Click</button>
+<ul id="log"></ul>
+```
 
 ```javascript
-// WITHOUT REACT: you update the DOM manually to reflect data changes
-// (built as a detached container so this demo can run standalone —
-//  in a real page these elements would already exist in the document)
-const root = document.createElement('div')
-root.innerHTML = `
-  <span id="count-display"></span>
-  <button id="increment-btn"></button>
-  <span id="status"></span>
-`
-
-let count = 0
-
-function updateDisplay() {
-  // Every time data changes, you must manually find and update every DOM element
-  root.querySelector('#count-display').textContent = count
-  root.querySelector('#increment-btn').disabled = count >= 10
-  root.querySelector('#status').textContent = count === 10 ? 'Maximum reached' : ''
-  // As the app grows, this function grows without bound.
-  // Forget to update one element → it shows stale data.
-  // Data and DOM are two separate things you have to keep in sync by hand.
-}
-
-root.querySelector('#increment-btn').addEventListener('click', () => {
-  count++
-  updateDisplay()  // you must remember to call this
+let clicks = 0
+document.querySelector('#add').addEventListener('click', () => {
+  clicks++
+  // Every place that shows `clicks` must be updated by hand:
+  document.querySelector('#count').textContent = `Clicked ${clicks} times`
+  const li = document.createElement('li')
+  li.textContent = `Click number ${clicks}`
+  document.querySelector('#log').appendChild(li)
 })
-
-updateDisplay()    // and call it on initial render too
 ```
 
-```text
-THE DOM SYNCHRONISATION PROBLEM:
-  
-  As an app grows:
-  → More state (count, loading, error, user, selectedTab, isOpen, ...)
-  → More DOM elements that depend on that state
-  → Every state change must manually update every relevant DOM element
-  → Missing one update = UI shows wrong data
-  → Order of updates matters → bugs from stale reads
-  
-  Facebook's news feed had hundreds of pieces of state.
-  Each state change needed to update many parts of the UI.
-  Manual synchronisation led to bugs where the Like count showed different
-  values in different parts of the page after a click.
-  
-  ROOT CAUSE: data (application state) and display (DOM) are separate things
-  that must be manually kept in sync. As complexity grows, this doesn't scale.
-```
+**Walkthrough:**
 
-## React's solution: UI as a function of state
+- The data is one number, `clicks`. The page shows it in two places, and the click handler has to update both, step by step.
+- That is fine for one button. In a real app, the same data appears in many places, changes for many reasons (clicks, server replies, timers), and every handler must remember every place. Forget one, and the page shows something the data doesn't say.
+- The page has become a second copy of the data, and the code spends its effort keeping the two copies in step.
 
-React solves this by making the UI a **function of state**: `UI = f(state)`. You describe what the UI should look like for any given state. React figures out how to make the DOM match that description.
+## React's Answer: The UI Is a Function of the Data
 
-```javascript
-// WITH REACT: you describe the UI, React handles the DOM
-function Counter({ count }) {
-  // This is a description of what the UI should look like when count = N.
-  // It is NOT instructions for updating the DOM.
-  // React reads this and produces the correct DOM.
+```jsx
+import { createRoot } from 'react-dom/client'
+
+function ClickReport({ clicks }) {
+  const items = []
+  for (let i = 1; i <= clicks; i++) items.push(<li key={i}>Click number {i}</li>)
   return (
     <div>
-      <span>{count}</span>
-      <button disabled={count >= 10}>Increment</button>
-      {count === 10 && <p>Maximum reached</p>}
-    </div>
-  )
-}
-```
-
-```text
-UI = f(state) — the fundamental React model:
-
-  state        →  UI description (JSX)  →  React  →  DOM
-  { count: 5 }    <span>5</span>             ↓         <span>5</span>
-                  <button>Increment</button   ↓         <button>Increment</button>
-  
-  When state changes:
-  { count: 6 }    React re-runs f(state)
-                  Compares new description with previous
-                  Updates ONLY the parts of the DOM that changed
-                  → <span>6</span> updates; button is unchanged
-  
-  You no longer say "update the count display to 6."
-  You say "state is now { count: 6 }" and React handles the display.
-  
-  INVARIANT: at any point in time, the DOM reflects the current state.
-  You cannot forget to update a DOM element — there are no manual updates.
-```
-
-**CS lens:** The `UI = f(state)` model is **declarative programming** — you describe the desired outcome (what the UI should look like) not the steps to achieve it (update this element, then update that one). Imperative DOM manipulation describes the steps. React translates your declarative description into the imperative DOM operations, insulating you from the complexity. SQL is declarative for the same reason: you describe the desired rows, not the algorithm for retrieving them. The database optimises the algorithm. React optimises the DOM updates.
-
-## The virtual DOM
-
-React doesn't update the real DOM directly on every state change. It maintains a virtual DOM — a lightweight JavaScript representation of the DOM. When state changes, React:
-
-1. Runs `f(newState)` to get a new virtual DOM tree
-2. **Diffs** the new virtual DOM against the previous one (the reconciliation algorithm)
-3. Computes the minimal set of real DOM changes needed
-4. Applies only those changes to the real DOM
-
-```text
-WHY THE VIRTUAL DOM:
-
-  DIRECT DOM UPDATES ARE SLOW because:
-    → Every DOM read (offsetHeight, getComputedStyle) forces a layout recalculation
-    → Every DOM write triggers reflow (recalculate positions) and repaint (redraw pixels)
-    → Reading then writing triggers "layout thrashing" — reads and writes alternate,
-      each invalidating the last layout, causing cascading recalculations
-  
-  VIRTUAL DOM IS FAST because:
-    → Virtual DOM is plain JavaScript objects — reads and writes are instant
-    → React batches all changes, then applies them to the real DOM in one pass
-    → Only changed parts of the real DOM are updated — not the whole tree
-  
-  RECONCILIATION (the diff algorithm):
-    React compares trees by type and key:
-    → Same type, same position → update props/children if different
-    → Different type or missing → unmount old, mount new
-    → Lists: use the `key` prop to identify elements across renders
-```
-
-## Components
-
-React applications are built from **components**. A component is a function that takes data as input (called props) and returns a description of the UI (JSX).
-
-```javascript
-// A component is a function. By convention, component names are PascalCase.
-function UserCard({ name, email, role }) {
-  // props: data passed in from the parent component
-  return (
-    <div className="user-card">
-      <h2>{name}</h2>
-      <p>{email}</p>
-      <span className={`badge badge-${role}`}>{role}</span>
+      <p>Clicked {clicks} times</p>
+      <ul>{items}</ul>
     </div>
   )
 }
 
-// USAGE: components are used like HTML tags in JSX
-function UserList({ users }) {
+createRoot(document.getElementById('root')).render(<ClickReport clicks={3} />)
+```
+
+```output
+Clicked 3 times
+Click number 1
+Click number 2
+Click number 3
+```
+
+**Walkthrough:**
+
+- `ClickReport` is a **component**: a function that takes data and returns a description of the screen. It never touches the page. It just says "for 3 clicks, the page looks like this".
+- The HTML-like syntax is **JSX**. It is JavaScript: `<p>Clicked {clicks} times</p>` compiles to a function call that builds a description of a `<p>`. Anything inside `{ }` is a JavaScript expression.
+- `createRoot(...).render(<ClickReport clicks={3} />)` asks React to make the page match that description. Change `3` to `5` in the editor and watch: you only changed the data.
+- When the data changes, React calls the component again, compares the new description with the previous one, and makes only the changes needed on the real page. That comparison is what people mean by the **virtual DOM**. You never write "add one `<li>`": React works it out.
+
+```check
+In React, what does a component function return?
+- [ ] A reference to an element on the page that it has updated :: Components don't touch the page. That is React's job, done after the component returns.
+- [x] A description of what that part of the screen should look like for its current inputs :: React compares that description with the previous one and changes only what differs on the real page.
+- [ ] An HTML string that React pastes into the page :: JSX builds objects, not strings, so React can compare them and update in place, and text inside them is escaped.
+```
+
+## Components and Props
+
+Components are combined like HTML tags. The values written as attributes become the component's **props**: one object, usually unpacked straight away in the parameter list.
+
+```jsx
+function Avatar({ name, size = 40 }) {
+  const initials = name.split(' ').map(part => part[0]).join('')
+  return <span className="avatar" style={{ fontSize: size / 2 }}>{initials}</span>
+}
+
+function UserRow({ user }) {
   return (
-    <ul>
-      {users.map(user => (
-        <UserCard
-          key={user.id}           // key prop: required for lists (identifies elements)
-          name={user.name}
-          email={user.email}
-          role={user.role}
-        />
-      ))}
-    </ul>
+    <li>
+      <Avatar name={user.name} /> {user.name}
+      {user.admin && <strong> (admin)</strong>}
+    </li>
   )
+}
+
+export default function App() {
+  const users = [
+    { id: 7, name: 'Ada Lovelace', admin: true },
+    { id: 9, name: 'Alan Turing', admin: false },
+  ]
+  return <ul>{users.map(u => <UserRow key={u.id} user={u} />)}</ul>
 }
 ```
 
-```text
-COMPONENT MENTAL MODEL:
-  
-  A component is a function: props → JSX
-  Props are the component's inputs (like function arguments).
-  JSX is the component's output (the UI description).
-  
-  COMPONENT TREE:
-    App
-    ├── Header
-    │   └── NavLink (×3)
-    ├── UserList
-    │   └── UserCard (×N)
-    └── Footer
-  
-  Data flows DOWN: parent passes data to children via props.
-  Events flow UP: children call functions (passed as props) to notify parents.
-  This one-way data flow makes apps predictable: you always know where data comes from.
-  
-  COMPONENT REUSE:
-    A component is defined once, used anywhere.
-    <UserCard> can appear in search results, in a dropdown, in a modal.
-    All three show the same UI from the same logic.
-    Change UserCard once → all three update.
+```output
+AL Ada Lovelace (admin)
+AT Alan Turing
 ```
 
-## JSX
+**Walkthrough:**
 
-JSX is a syntax extension that looks like HTML but is actually JavaScript. Every JSX expression is a call to `React.createElement`.
+- A component's name must start with a **capital letter**. `<Avatar />` means "call my component"; `<avatar />` would mean an HTML tag called `avatar`.
+- `{ name, size = 40 }` unpacks the props object and gives `size` a default. Props are read-only: a component never changes its own props.
+- `{user.admin && <strong> (admin)</strong>}` shows the `<strong>` only when `user.admin` is true. `false`, `null` and `undefined` render nothing.
+- `users.map(u => <UserRow key={u.id} user={u} />)` turns an array of data into an array of elements. Each element of a list needs a **`key`** that is unique among its siblings and stays with its item, here the user's id. React uses the key to tell which item is which when the list changes. Without keys, React warns in the console.
+- In JSX, `class` is written `className`, and `style` takes an object, `{{ fontSize: 20 }}`: the outer braces mean "JavaScript here", the inner ones are the object.
 
-```javascript
-// This JSX:
-const element = <h1 className="title">Hello, {name}</h1>
+## JSX Rules That Trip People Up
 
-// Is compiled to this JavaScript:
-const element = React.createElement('h1', { className: 'title' }, 'Hello, ', name)
+Predict exactly what this page shows. One line is a famous React surprise.
 
-// JSX rules (differs from HTML):
-// className instead of class (class is a JS keyword)
-// htmlFor instead of for (for is a JS keyword)
-// Event names are camelCase: onClick not onclick, onChange not onchange
-// Self-closing tags must close: <img /> not <img>
-// JavaScript expressions in {}: { count }, { user.name }, { isLoggedIn && <Nav /> }
+```jsx
+function Inbox({ messages }) {
+  return (
+    <>
+      <h3>Inbox</h3>
+      {messages.length && <p>You have {messages.length} messages</p>}
+      {messages.length > 0 ? <p>Newest: {messages[0]}</p> : <p>Nothing new</p>}
+    </>
+  )
+}
+
+export default function App() {
+  return <Inbox messages={[]} />
+}
 ```
 
-**SE lens:** JSX is an application of the **principle of co-location**: the structure (JSX), style (className → CSS), and behaviour (onClick) of a component live in one file. This is the opposite of traditional web development where HTML, CSS, and JavaScript live in separate files. Co-location makes components self-contained: to understand or change a component, you read one file. Traditional separation of concerns by file type forces you to trace across three files to understand one UI element. React's component model is a different, more maintainable separation of concerns: by feature/component rather than by technology.
+```output
+Inbox
+0
+Nothing new
+```
 
-**Common mistakes:**
-- Thinking of components as objects — a component is a function, not an object. React calls it. You don't instantiate it with `new`. Each call with the same props returns the same JSX (for pure components). Thinking of it as an object leads to trying to call methods on it directly or mutate its properties.
-- Forgetting `key` for list items — rendering `items.map(item => <Item item={item} />)` without `key={item.id}` produces the React warning "Each child in a list should have a unique key prop." Without keys, React can't identify which list item corresponds to which DOM element across renders. If items reorder, React will render incorrect items because it can't track them.
-- Mutations in JSX — `{count++}` inside JSX runs on every render and is a side effect inside a pure function. JSX should be a pure description. Side effects (data fetching, timers, mutations) belong in `useEffect`.
+**Walkthrough:**
 
-**Debug tip:** React DevTools is a browser extension (available for Chrome and Firefox). Install it, then open DevTools → Components tab. You can inspect the component tree, see the current props and state of any component, and identify which component renders a particular DOM element. When a UI shows wrong data, use React DevTools to find the component responsible and inspect its props/state to locate where the wrong value came from.
+- A component returns **one** element. `<>...</>` is a **fragment**: it groups siblings without adding a wrapper `<div>` to the page.
+- `messages.length && <p>...</p>` with an empty array is `0 && ...`, which is `0`. React renders the number `0`, because only `false`, `null` and `undefined` render as nothing. That's why a stray "0" appears on the page. Write `messages.length > 0 && ...` so the left side is a real boolean.
+- `condition ? a : b` picks one of two elements, the usual way to show one thing or another.
+- Text inside `{ }` is escaped. If a message contained `<script>`, it would show as text, not run. That protection is one reason React builds objects instead of strings.
+
+```check
+Which of these renders nothing at all when `count` is `0`?
+- [ ] `{count && <Badge />}` :: `0 && x` is `0`, and React renders the number 0.
+- [x] `{count > 0 && <Badge />}` :: `count > 0` is `false`, and `false` renders nothing.
+- [ ] `{count || <Badge />}` :: `0 || x` is the `<Badge />`, so the badge renders: the opposite of what's wanted.
+```
 
 ## Challenge: jsxConceptCheck
 
-Verify understanding of the React model.
+Write `ProfileCard({ name, role, skills })`, which renders:
+
+- an `<h2>` with the name;
+- a `<p className="role">` with the role, or `Role not set` if `role` is missing or empty;
+- if `skills` has items, a `<ul>` with one `<li>` per skill, in order, each with a proper `key`;
+- if `skills` is empty or missing, a `<p className="empty">No skills listed</p>` instead of the list.
+
+Everything goes inside one `<article className="profile">`. The tests render your card with different props and read the page, including React's console warnings.
+
+```hint
+`function ProfileCard({ name, role, skills = [] })` gives `skills` a default, so a missing prop works like an empty array.
+---
+`{role || 'Role not set'}` covers both a missing and an empty role. For the list: `{skills.length > 0 ? <ul>...</ul> : <p className="empty">No skills listed</p>}`.
+---
+`skills.map(s => <li key={s}>{s}</li>)`. A skill name is unique within one card, so it works as the key.
+```
 
 ```challenge
-function reactConceptCheck(question) {
-  // Returns the correct answer string for each conceptual question.
-  //
-  // 'what-does-react-render-return'
-  //   → 'jsx'   (React components return JSX — a description of the UI)
-  //
-  // 'where-does-data-flow'
-  //   → 'down'  (Data flows down from parent to child via props)
-  //
-  // 'what-triggers-rerender'
-  //   → 'state-change'  (A re-render is triggered by a state change)
-  //
-  // 'purpose-of-key-prop'
-  //   → 'identity'  (The key prop identifies list elements across renders)
-  //
-  // 'what-is-jsx'
-  //   → 'syntax-sugar'  (JSX compiles to React.createElement calls)
+function ProfileCard({ name, role, skills }) {
+  return <article className="profile">TODO</article>
 }
 ```
 
 ```test
-assert reactConceptCheck('what-does-react-render-return') === 'jsx'
-assert reactConceptCheck('where-does-data-flow') === 'down'
-assert reactConceptCheck('what-triggers-rerender') === 'state-change'
-assert reactConceptCheck('purpose-of-key-prop') === 'identity'
-assert reactConceptCheck('what-is-jsx') === 'syntax-sugar'
+const warnings = []
+console.error = (...args) => warnings.push(args.join(' '))
+const a = render(<ProfileCard name="Grace Hopper" role="Admiral" skills={['COBOL', 'Compilers', 'Debugging']} />)
+assert textOf(a.querySelector('article.profile h2')) === 'Grace Hopper' && textOf(a.querySelector('p.role')) === 'Admiral'
+assert [...a.querySelectorAll('ul li')].map(li => li.textContent).join('|') === 'COBOL|Compilers|Debugging' && a.querySelector('p.empty') === null
+assert !warnings.some(w => /unique "key"/.test(w))
+const b = render(<ProfileCard name="New Hire" role="" skills={[]} />)
+assert textOf(b.querySelector('p.role')) === 'Role not set' && textOf(b.querySelector('p.empty')) === 'No skills listed' && b.querySelector('ul') === null
+const c = render(<ProfileCard name="Solo" />)
+assert textOf(c) === 'Solo Role not set No skills listed' && c.querySelectorAll('article').length === 1
+```
+
+```solution
+function ProfileCard({ name, role, skills = [] }) {
+  return (
+    <article className="profile">
+      <h2>{name}</h2>
+      <p className="role">{role || 'Role not set'}</p>
+      {skills.length > 0 ? (
+        <ul>
+          {skills.map(s => <li key={s}>{s}</li>)}
+        </ul>
+      ) : (
+        <p className="empty">No skills listed</p>
+      )}
+    </article>
+  )
+}
+```
+
+## Challenge: price_tag
+
+Write `PriceTag({ price, salePrice })`. Prices are numbers of dollars. Show them with two decimals and a dollar sign, such as `$12.50`; `price.toFixed(2)` gives the digits.
+
+- With no sale (no `salePrice`, or a `salePrice` that is not lower than `price`): render `<span className="price">$12.50</span>`.
+- On sale: render the old price in `<s className="was">`, the new one in `<span className="price sale">`, and a badge `<em className="badge">-25%</em>` with the discount rounded to a whole percent.
+
+Wrap it all in one `<span className="price-tag">`.
+
+```hint
+`const fmt = n => '$' + n.toFixed(2)`. The sale test is `salePrice != null && salePrice < price`, which also handles a missing `salePrice`.
+---
+The discount is `Math.round((1 - salePrice / price) * 100)`.
+---
+Two classes in one `className`: `className="price sale"`.
+```
+
+```challenge
+function PriceTag({ price, salePrice }) {
+  return <span className="price-tag">TODO</span>
+}
+```
+
+```test
+const a = render(<PriceTag price={12.5} />)
+assert a.querySelector('.price-tag .price').textContent === '$12.50' && a.querySelector('s') === null && a.querySelector('.badge') === null
+const b = render(<PriceTag price={40} salePrice={30} />)
+assert b.querySelector('s.was').textContent === '$40.00' && b.querySelector('.price.sale').textContent === '$30.00' && b.querySelector('em.badge').textContent === '-25%'
+const c = render(<PriceTag price={9.99} salePrice={6.66} />)
+assert c.querySelector('.badge').textContent === '-33%' && c.querySelector('.sale').textContent === '$6.66' && render(<PriceTag price={3} salePrice={1} />).querySelector('.badge').textContent === '-67%'
+const d = render(<PriceTag price={10} salePrice={12} />)
+assert d.querySelector('.sale') === null && d.querySelector('s') === null && d.querySelector('.price').textContent === '$10.00'
+assert render(<PriceTag price={5} salePrice={0} />).querySelector('.badge').textContent === '-100%' && render(<PriceTag price={3} salePrice={3} />).querySelectorAll('span').length === 2
+```
+
+```solution
+function PriceTag({ price, salePrice }) {
+  const fmt = n => '$' + n.toFixed(2)
+  const onSale = salePrice != null && salePrice < price
+  if (!onSale) {
+    return (
+      <span className="price-tag">
+        <span className="price">{fmt(price)}</span>
+      </span>
+    )
+  }
+  const off = Math.round((1 - salePrice / price) * 100)
+  return (
+    <span className="price-tag">
+      <s className="was">{fmt(price)}</s> <span className="price sale">{fmt(salePrice)}</span> <em className="badge">-{off}%</em>
+    </span>
+  )
+}
+```
+
+## Challenge: todo_summary
+
+Write `TodoSummary({ todos })`, where each todo is `{ id, text, done }`:
+
+- an `<h3>` saying `3 of 5 left` (the number not done, then the total);
+- a `<ul>` with one `<li>` per todo, in order, keyed by `id`. A done todo's `<li>` has `className="done"`; others have no class;
+- with no todos, the heading says `Nothing to do` and there is no `<ul>`;
+- when every todo is done, the heading says `All done!`.
+
+```hint
+`const left = todos.filter(t => !t.done).length`. Pick the heading with an if/else chain before the `return`.
+---
+`<li key={t.id} className={t.done ? 'done' : undefined}>`. Passing `undefined` leaves the attribute off entirely, whereas `''` would leave an empty `class=""`.
+---
+Return early for the empty case: `if (todos.length === 0) return <section><h3>Nothing to do</h3></section>`.
+```
+
+```challenge
+function TodoSummary({ todos }) {
+  return <section>TODO</section>
+}
+```
+
+```test
+const warnings = []
+console.error = (...args) => warnings.push(args.join(' '))
+const todos = [{ id: 1, text: 'Write', done: true }, { id: 2, text: 'Test', done: false }, { id: 3, text: 'Ship', done: false }]
+const a = render(<TodoSummary todos={todos} />)
+assert textOf(a.querySelector('h3')) === '2 of 3 left' && [...a.querySelectorAll('li')].map(li => li.textContent).join(',') === 'Write,Test,Ship'
+assert a.querySelectorAll('li.done').length === 1 && a.querySelector('li.done').textContent === 'Write' && !a.querySelectorAll('li')[1].hasAttribute('class')
+assert !warnings.some(w => /unique "key"/.test(w))
+const b = render(<TodoSummary todos={[]} />)
+assert textOf(b.querySelector('h3')) === 'Nothing to do' && b.querySelector('ul') === null
+const c = render(<TodoSummary todos={[{ id: 'x', text: 'Only', done: true }]} />)
+assert textOf(c.querySelector('h3')) === 'All done!' && c.querySelectorAll('li.done').length === 1
+```
+
+```solution
+function TodoSummary({ todos }) {
+  if (todos.length === 0) {
+    return (
+      <section>
+        <h3>Nothing to do</h3>
+      </section>
+    )
+  }
+  const left = todos.filter(t => !t.done).length
+  const heading = left === 0 ? 'All done!' : `${left} of ${todos.length} left`
+  return (
+    <section>
+      <h3>{heading}</h3>
+      <ul>
+        {todos.map(t => (
+          <li key={t.id} className={t.done ? 'done' : undefined}>{t.text}</li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 ```
