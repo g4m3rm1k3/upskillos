@@ -148,9 +148,26 @@ export const lesson = {
         '\n' +
         'const acts = [[0,6],[1,4],[3,5],[3,8],[4,7],[5,9],[6,10],[8,11]];\n' +
         'console.log(activitySelection(acts).length);',
+      solution: `function activitySelection(activities) {
+  const sorted = [...activities].sort((a, b) => a[1] - b[1]);
+  const selected = [sorted[0]];
+  let lastFinish = sorted[0][1];
+  for (const activity of sorted.slice(1)) {
+    if (activity[0] >= lastFinish) {
+      selected.push(activity);
+      lastFinish = activity[1];
+    }
+  }
+  return selected;
+}
+
+const acts = [[0,6],[1,4],[3,5],[3,8],[4,7],[5,9],[6,10],[8,11]];
+console.log(activitySelection(acts).length);`,
+      why: 'Taking the activity that finishes first always leaves the most time for the rest, so the greedy choice is never worse than any other. After that, an activity fits only if it starts once the last chosen one has finished. Sorted by finish time the list starts [1,4], so the scan takes [1,4], skips everything that starts before 4, takes [4,7], skips until a start of 7 or later, and takes [8,11]: 3 activities, and no 4 of them fit without overlapping.',
       hint: 'For each sorted activity after the first: if activity[0] >= lastFinish, push it and update lastFinish = activity[1].',
       validate: ({ logs }) => {
-        return logs.some(l => String(l).trim() === '4');
+        // [1,4], [4,7] and [8,11]: three activities fit, not four
+        return logs.some(l => String(l).trim() === '3');
       },
     },
     { type: 'checkpoint', id: 'cp-greedy' },
@@ -325,9 +342,33 @@ console.log(solver.solve(input));`,
         'const solver = new Solver(new ActivitySelectionStrategy());\n' +
         'const acts = [[0,6],[1,4],[3,5],[3,8],[4,7],[5,9],[6,10],[8,11]];\n' +
         'console.log(solver.solve({ activities: acts }));',
+      solution: `class ActivitySelectionStrategy {
+  solve({ activities }) {
+    const sorted = [...activities].sort((a, b) => a[1] - b[1]);
+    const result = [sorted[0]];
+    let last = sorted[0][1];
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i][0] >= last) {
+        result.push(sorted[i]);
+        last = sorted[i][1];
+      }
+    }
+    return result.length;
+  }
+}
+class Solver {
+  constructor(strategy) { this.strategy = strategy; }
+  solve(input) { return this.strategy.solve(input); }
+}
+
+const solver = new Solver(new ActivitySelectionStrategy());
+const acts = [[0,6],[1,4],[3,5],[3,8],[4,7],[5,9],[6,10],[8,11]];
+console.log(solver.solve({ activities: acts }));`,
+      why: 'The strategy holds the same greedy rule (earliest finish first, then take each activity that starts after the last chosen one ends), and Solver just calls it, so swapping in another strategy needs no change to Solver. The answer is the same 3: [1,4], [4,7] and [8,11].',
       hint: 'For i from 1 to sorted.length-1: if sorted[i][0] >= last, push to result and update last = sorted[i][1].',
       validate: ({ logs }) => {
-        return logs.some(l => String(l).trim() === '4');
+        // [1,4], [4,7] and [8,11]: three activities fit, not four
+        return logs.some(l => String(l).trim() === '3');
       },
     },
     { type: 'checkpoint', id: 'cp-strategy' },

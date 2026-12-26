@@ -158,6 +158,24 @@ export const lesson = {
         '\n' +
         'const grid = [[1,3,1],[1,5,1],[4,2,1]];\n' +
         'console.log(minCostPath(grid));',
+      solution: `function minCostPath(grid) {
+  const rows = grid.length;
+  const cols = grid[0].length;
+  const dp = Array.from({ length: rows }, () => new Array(cols).fill(0));
+  dp[0][0] = grid[0][0];
+  for (let j = 1; j < cols; j++) dp[0][j] = dp[0][j - 1] + grid[0][j];
+  for (let i = 1; i < rows; i++) dp[i][0] = dp[i - 1][0] + grid[i][0];
+  for (let i = 1; i < rows; i++) {
+    for (let j = 1; j < cols; j++) {
+      dp[i][j] = grid[i][j] + Math.min(dp[i - 1][j], dp[i][j - 1]);
+    }
+  }
+  return dp[rows - 1][cols - 1];
+}
+
+const grid = [[1,3,1],[1,5,1],[4,2,1]];
+console.log(minCostPath(grid));`,
+      why: 'You can only arrive at a cell from above or from the left, so its cheapest path is its own cost plus the cheaper of those two. Filling row by row means both are ready when you need them. The best route here is 1 → 3 → 1 → 1 → 1 = 7.',
       hint: 'For each cell (i,j) where i>0 and j>0: dp[i][j] = grid[i][j] + Math.min(dp[i-1][j], dp[i][j-1]). Return dp[rows-1][cols-1].',
       validate: ({ logs }) => {
         return logs.some(l => String(l).trim() === '7');
@@ -212,6 +230,18 @@ export const lesson = {
         '}\n' +
         '\n' +
         'console.log(uniquePaths(3, 3));',
+      solution: `function uniquePaths(rows, cols) {
+  const dp = Array.from({ length: rows }, () => new Array(cols).fill(1));
+  for (let i = 1; i < rows; i++) {
+    for (let j = 1; j < cols; j++) {
+      dp[i][j] = dp[i - 1][j] + dp[i][j - 1];
+    }
+  }
+  return dp[rows - 1][cols - 1];
+}
+
+console.log(uniquePaths(3, 3));`,
+      why: 'Every path into a cell comes from above or from the left, and those two groups of paths do not overlap, so their counts add. The first row and column have exactly one path each (straight along the edge). On a 3×3 grid that gives 6.',
       hint: 'dp[i][j] = dp[i-1][j] + dp[i][j-1] for i>0 and j>0. First row and column are already filled with 1.',
       validate: ({ logs }) => {
         return logs.some(l => String(l).trim() === '6');
@@ -263,6 +293,23 @@ export const lesson = {
         '\n' +
         'const g = [[0,0,0],[0,-1,0],[0,0,0]];\n' +
         'console.log(uniquePathsWithObstacles(g));',
+      solution: `function uniquePathsWithObstacles(grid) {
+  const rows = grid.length;
+  const cols = grid[0].length;
+  const dp = Array.from({ length: rows }, () => new Array(cols).fill(0));
+  for (let i = 0; i < rows; i++) { if (grid[i][0] === -1) break; dp[i][0] = 1; }
+  for (let j = 0; j < cols; j++) { if (grid[0][j] === -1) break; dp[0][j] = 1; }
+  for (let i = 1; i < rows; i++) {
+    for (let j = 1; j < cols; j++) {
+      dp[i][j] = grid[i][j] === -1 ? 0 : dp[i - 1][j] + dp[i][j - 1];
+    }
+  }
+  return dp[rows - 1][cols - 1];
+}
+
+const g = [[0,0,0],[0,-1,0],[0,0,0]];
+console.log(uniquePathsWithObstacles(g));`,
+      why: 'It is the same sum as unique paths, except that no path can pass through an obstacle, so that cell holds 0 and adds nothing to its neighbours. With the centre blocked only the two edge routes are left: 2.',
       hint: 'dp[i][j] = grid[i][j] === -1 ? 0 : dp[i-1][j] + dp[i][j-1]',
       validate: ({ logs }) => {
         return logs.some(l => String(l).trim() === '2');

@@ -158,11 +158,34 @@ console.log(lcs('ABC', 'AC'))           // length: 2, sequence: 'AC'`,
 console.log(lcs('ABCBDAB', 'BDCAB'))
 console.log(lcs('AGGTAB', 'GXTXAYB'))
 console.log(lcs('', 'ABC'))`,
+      solution: `function lcs(A, B) {
+  const m = A.length, n = B.length
+  const dp = Array.from({length:m+1}, () => new Array(n+1).fill(0))
+
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (A[i-1] === B[j-1]) dp[i][j] = dp[i-1][j-1] + 1
+      else dp[i][j] = Math.max(dp[i-1][j], dp[i][j-1])
+    }
+  }
+
+  // Backtrack to reconstruct the sequence
+  let result = '', i = m, j = n
+  while (i > 0 && j > 0) {
+    if (A[i-1] === B[j-1]) { result = A[i-1] + result; i--; j-- }
+    else if (dp[i-1][j] >= dp[i][j-1]) i--
+    else j--
+  }
+
+  return { length: dp[m][n], sequence: result }
+}
+
+console.log(lcs('ABCBDAB', 'BDCAB'))
+console.log(lcs('AGGTAB', 'GXTXAYB'))
+console.log(lcs('', 'ABC'))`,
+      why: 'dp[i][j] is the longest common subsequence of the first i letters of A and the first j of B. If the last letters match, that letter ends the best answer, so it is one more than dp[i-1][j-1]; if not, one of the two letters is unused, so the answer is the better of dropping either. Walking back from dp[m][n] retraces those choices, and each match is one letter of the sequence, read backwards.',
       hint: 'Fill: if A[i-1]===B[j-1], dp[i][j]=dp[i-1][j-1]+1, else dp[i][j]=Math.max(dp[i-1][j],dp[i][j-1]). Backtrack: if match, prepend A[i-1] and move i--,j--. Else move toward larger dp value.',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('4') && (flat.includes('BCAB') || flat.includes('BDAB') || flat.includes('GTAB'))
-      },
+      validate: ({ logs }) => logs.length === 3 && /"length":4/.test(logs[0]) && /"length":4/.test(logs[1]) && /"sequence":"BCAB"/.test(logs[0]) && /"sequence":"GTAB"/.test(logs[1]) && /"length":0/.test(logs[2]),
     },
 
     { type: 'checkpoint', id: 'cp-lcs' },
@@ -289,11 +312,29 @@ r.ops.forEach(op => console.log(' ', op))`,
 console.log('kitten→sitting:', editDistance('kitten', 'sitting').distance)
 console.log('sunday→saturday:', editDistance('sunday', 'saturday').distance)
 console.log('abc→abc:', editDistance('abc', 'abc').distance)`,
+      solution: `function editDistance(A, B) {
+  const m = A.length, n = B.length
+
+  const dp = Array.from({length:m+1}, (_, i) =>
+    Array.from({length:n+1}, (_, j) => i === 0 ? j : j === 0 ? i : 0)
+  )
+
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (A[i-1] === B[j-1]) dp[i][j] = dp[i-1][j-1]
+      else dp[i][j] = 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])
+    }
+  }
+
+  return { distance: dp[m][n] }
+}
+
+console.log('kitten→sitting:', editDistance('kitten', 'sitting').distance)
+console.log('sunday→saturday:', editDistance('sunday', 'saturday').distance)
+console.log('abc→abc:', editDistance('abc', 'abc').distance)`,
+      why: 'dp[i][j] is the fewest edits that turn the first i letters of A into the first j of B. Matching last letters cost nothing, so the answer is dp[i-1][j-1]. Otherwise the last step was a delete (dp[i-1][j]), an insert (dp[i][j-1]) or a replace (dp[i-1][j-1]), each costing one, and the cheapest wins. kitten→sitting needs k→s, e→i and an added g: 3.',
       hint: 'if A[i-1]===B[j-1]: dp[i][j]=dp[i-1][j-1]. else: dp[i][j]=1+Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]).',
-      validate: ({ logs }) => {
-        const nums = logs.map(l => String(l).match(/\d+/g)).filter(Boolean).flat().map(Number)
-        return nums.includes(3) && nums.includes(0)
-      },
+      validate: ({ logs }) => logs.join('|') === 'kitten→sitting: 3|sunday→saturday: 3|abc→abc: 0',
     },
 
     { type: 'checkpoint', id: 'cp-editdist' },
@@ -395,11 +436,30 @@ console.log(lisLength([10, 9, 2, 5, 3, 7, 101, 18]))  // 4
 console.log(lisLength([3, 10, 2, 1, 20]))              // 3
 console.log(lisLength([1]))                            // 1
 console.log(lisLength([]))                             // 0`,
+      solution: `function lisLength(nums) {
+  const piles = []
+
+  for (const num of nums) {
+    // Binary search for leftmost pile with top >= num
+    let lo = 0, hi = piles.length
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1
+      if (piles[mid] < num) lo = mid + 1
+      else hi = mid
+    }
+    piles[lo] = num
+  }
+
+  return piles.length
+}
+
+console.log(lisLength([10, 9, 2, 5, 3, 7, 101, 18]))  // 4
+console.log(lisLength([3, 10, 2, 1, 20]))              // 3
+console.log(lisLength([1]))                            // 1
+console.log(lisLength([]))                             // 0`,
+      why: 'piles[k] holds the smallest possible last number of an increasing run of length k + 1, so the piles are always sorted and binary search works. A number bigger than every top starts a longer run (lo lands past the end); otherwise it replaces the first top that is not smaller, keeping that run’s end as low as possible. The number of piles is the longest run.',
       hint: 'In the binary search: if (piles[mid] < num) lo = mid + 1; else hi = mid. After the loop, piles[lo] = num places the number in the correct position (or extends piles).',
-      validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim())).filter(n => !isNaN(n))
-        return nums.includes(4) && nums.includes(3) && nums.includes(1) && nums.includes(0)
-      },
+      validate: ({ logs }) => logs.map(l => String(l).trim()).join(',') === '4,3,1,0',
     },
 
     { type: 'checkpoint', id: 'cp-lis' },
@@ -480,11 +540,43 @@ const arr = [3, 1, 4, 1, 5, 9, 2, 6]
 
 // YOUR CODE HERE: call all three functions and log labelled results
 `,
+      solution: `function lcs(A, B) {
+  const m=A.length,n=B.length
+  const dp=Array.from({length:m+1},()=>new Array(n+1).fill(0))
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) if(A[i-1]===B[j-1])dp[i][j]=dp[i-1][j-1]+1;else dp[i][j]=Math.max(dp[i-1][j],dp[i][j-1])
+  let r='',i=m,j=n;while(i>0&&j>0){if(A[i-1]===B[j-1]){r=A[i-1]+r;i--;j--}else if(dp[i-1][j]>=dp[i][j-1])i--;else j--}
+  return{length:dp[m][n],sequence:r}
+}
+
+function editDistance(A, B) {
+  const m=A.length,n=B.length
+  const dp=Array.from({length:m+1},(_,i)=>Array.from({length:n+1},(_,j)=>i===0?j:j===0?i:0))
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) if(A[i-1]===B[j-1])dp[i][j]=dp[i-1][j-1];else dp[i][j]=1+Math.min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1])
+  return{distance:dp[m][n]}
+}
+
+function lisLength(nums) {
+  const p=[];for(const n of nums){let lo=0,hi=p.length;while(lo<hi){const m=(lo+hi)>>1;if(p[m]<n)lo=m+1;else hi=m}p[lo]=n}
+  return p.length
+}
+
+const s1 = 'AGTACGCA'
+const s2 = 'TATGC'
+const arr = [3, 1, 4, 1, 5, 9, 2, 6]
+
+const r1 = lcs(s1, s2)
+console.log('LCS:', r1.length, r1.sequence)
+console.log('Edit distance:', editDistance(s1, s2).distance)
+console.log('LIS:', lisLength(arr))
+`,
+      why: 'Each function is already correct, so the work is calling them with the right inputs. The LCS and the edit distance both compare s1 with s2, and the LIS reads the array: 1, 4, 5, 9 is one increasing run of length 4, and no run of 5 exists.',
       hint: 'const r1=lcs(s1,s2); console.log("LCS:",r1.length,r1.sequence); console.log("Edit dist:",editDistance(s1,s2).distance); console.log("LIS:",lisLength(arr));',
       validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        const nums = flat.match(/\d+/g)?.map(Number) || []
-        return nums.includes(4) && (flat.toLowerCase().includes('lcs') || flat.toLowerCase().includes('lis'))
+        // LCS of AGTACGCA and TATGC is ATGC (4), the edit distance is 4, and the LIS of the array is 4
+        const lines = logs.map(l => String(l).toLowerCase())
+        return lines.some(l => l.includes('lcs') && /\b4\b/.test(l) && l.includes('atgc'))
+          && lines.some(l => l.includes('edit') && /\b4\b/.test(l))
+          && lines.some(l => l.includes('lis') && /\b4\b/.test(l))
       },
     },
 

@@ -130,6 +130,19 @@ export const lesson = {
         '\n' +
         'const items = [{w:2,v:6},{w:2,v:10},{w:3,v:12}];\n' +
         'console.log(knapsack01(6, items));',
+      solution: `function knapsack01(capacity, items) {
+  const dp = new Array(capacity + 1).fill(0);
+  for (const { w, v } of items) {
+    for (let cap = capacity; cap >= w; cap--) {
+      dp[cap] = Math.max(dp[cap], dp[cap - w] + v);
+    }
+  }
+  return dp[capacity];
+}
+
+const items = [{w:2,v:6},{w:2,v:10},{w:3,v:12}];
+console.log(knapsack01(6, items));`,
+      why: 'dp[cap] is the best value with that much room. Going from the largest capacity down means dp[cap - w] still holds the value from before this item was considered, so the item is used at most once. Going upwards would let it be added again and again. The best pick is the items of weight 2 (value 10) and weight 3 (value 12): 22.',
       hint: 'Iterate cap from capacity down to w (inclusive). dp[cap] = Math.max(dp[cap], dp[cap - w] + v).',
       validate: ({ logs }) => {
         return logs.some(l => String(l).trim() === '22');
@@ -227,6 +240,39 @@ export const lesson = {
         'const items = [{w:2,v:6},{w:2,v:10},{w:3,v:12}];\n' +
         'const k = new Knapsack(true);\n' +
         'console.log(k.solve(6, items));',
+      solution: `class ZeroOneStrategy {
+  solve(capacity, items) {
+    const dp = new Array(capacity + 1).fill(0);
+    for (const { w, v } of items) {
+      for (let cap = capacity; cap >= w; cap--) dp[cap] = Math.max(dp[cap], dp[cap - w] + v);
+    }
+    return dp[capacity];
+  }
+}
+
+class UnboundedStrategy {
+  solve(capacity, items) {
+    const dp = new Array(capacity + 1).fill(0);
+    for (const { w, v } of items) {
+      for (let cap = w; cap <= capacity; cap++) dp[cap] = Math.max(dp[cap], dp[cap - w] + v);
+    }
+    return dp[capacity];
+  }
+}
+
+class Knapsack {
+  constructor(unbounded) {
+    this.strategy = unbounded ? new UnboundedStrategy() : new ZeroOneStrategy();
+  }
+  solve(capacity, items) {
+    return this.strategy.solve(capacity, items);
+  }
+}
+
+const items = [{w:2,v:6},{w:2,v:10},{w:3,v:12}];
+const k = new Knapsack(true);
+console.log(k.solve(6, items));`,
+      why: 'The Knapsack class picks its strategy once, in the constructor, and then hands every solve call to it, so it never needs an if inside solve. With unbounded items you can take the weight-2, value-10 item three times: 30.',
       hint: 'In the constructor: this.strategy = unbounded ? new UnboundedStrategy() : new ZeroOneStrategy(). In solve: return this.strategy.solve(capacity, items).',
       validate: ({ logs }) => {
         return logs.some(l => String(l).trim() === '30');
