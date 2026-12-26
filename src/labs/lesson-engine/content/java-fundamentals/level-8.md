@@ -103,6 +103,20 @@ Acme Corp
 
 Convention, not a language rule: constants like these are named in `ALL_CAPS_WITH_UNDERSCORES`, immediately visible as "this never changes" to anyone reading the code, the same way `Math.PI` (Level 0) already looked.
 
+```check
+A class has `static int count = 0;`, and its constructor runs `count++`. After `new Ticket()` three times, what is `t1.count`?
+- [ ] `1` :: That would be true of an instance field; every object would get its own copy.
+- [x] `3`: there is one `count` for the whole class, and all three constructors added to it :: Write it as `Ticket.count`. Reading a static field through an object hides the fact that it is shared.
+- [ ] It doesn't compile :: Java allows reading a static field through an instance; it just isn't good style.
+```
+
+```check
+Why can't a `static` method read an instance field such as `name` directly?
+- [x] A static method runs without any object, so there is no `this` whose `name` it could read :: Pass the object in (`static String label(Person p)`), or make the method an instance method.
+- [ ] Instance fields are always private :: Visibility has nothing to do with it; a public instance field still needs an object.
+- [ ] Static methods can only use constants :: A static method can use static fields, parameters and locals, constant or not.
+```
+
 ## final on a Local Variable
 
 ```java
@@ -124,19 +138,156 @@ public class Main {
 
 ## Challenge: format_currency
 
-Write a `static final String CURRENCY_SYMBOL` constant set to `"$"`, and a `static String formatCurrency(double amount)` method that returns `CURRENCY_SYMBOL` followed by `amount` formatted to exactly two decimal places (use `String.format("%.2f", amount)`).
+Write a `static final String CURRENCY_SYMBOL` set to `"$"`, and a `static String formatCurrency(double amount)` that returns the symbol, a thousands separator and exactly two decimals:
+
+- `formatCurrency(1234.5)` → `"$1,234.50"`
+- `formatCurrency(7)` → `"$7.00"`
+- A negative amount puts the minus sign before the symbol: `formatCurrency(-5)` → `"-$5.00"`, not `"$-5.00"`.
+
+Pass `Locale.ROOT` to `String.format`. Without it the output follows the computer's language settings, and in Germany `%,.2f` gives `1.234,50`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`String.format(Locale.ROOT, "%,.2f", amount)` gives `1,234.50`: the `,` flag turns on the thousands separator.
+---
+For a negative amount, format `Math.abs(amount)` and put `"-"` in front of the symbol yourself.
+---
+`return (amount < 0 ? "-" : "") + CURRENCY_SYMBOL + String.format(Locale.ROOT, "%,.2f", Math.abs(amount));`
+```
 
 ```challenge
 static final String CURRENCY_SYMBOL = "$";
 
 static String formatCurrency(double amount) {
     // TODO
+    throw new UnsupportedOperationException("TODO");
 }
 ```
 
 ```test
-assert formatCurrency(9.5).equals("$9.50")
-assert formatCurrency(100).equals("$100.00")
-assert formatCurrency(0).equals("$0.00")
-assert formatCurrency(19.999).equals("$20.00")
+assert CURRENCY_SYMBOL.equals("$")
+assert formatCurrency(1234.5).equals("$1,234.50") && formatCurrency(7).equals("$7.00")
+assert formatCurrency(-5).equals("-$5.00") && formatCurrency(-1999.999).equals("-$2,000.00")
+assert formatCurrency(0).equals("$0.00") && formatCurrency(1_000_000).equals("$1,000,000.00")
+assert formatCurrency(0.1 + 0.2).equals("$0.30") && formatCurrency(12.345678).equals("$12.35")
+```
+
+```solution
+static final String CURRENCY_SYMBOL = "$";
+
+static String formatCurrency(double amount) {
+    String sign = amount < 0 ? "-" : "";
+    return sign + CURRENCY_SYMBOL + String.format(Locale.ROOT, "%,.2f", Math.abs(amount));
+}
+```
+
+## Challenge: ticket_ids
+
+Write a `class Ticket` where every new ticket gets the next number, starting at 1:
+
+- A `private static int` counter that the constructor uses. It belongs to the class, so all tickets share it.
+- A `private final int id`, set in the constructor and never changed. `int getId()` returns it.
+- `static int issued()`: how many tickets have been created so far.
+- `String getLabel()`: the id padded to four digits, `"T-0001"`. `String.format("T-%04d", id)` does the padding.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`private static int next = 1;`. In the constructor: `id = next; next++;`, or in one step `id = next++;`.
+---
+`issued()` is `next - 1`. You could also keep a second static counter.
+---
+If you write `private int next` without `static`, every ticket gets its own counter and every ticket is number 1.
+```
+
+```challenge
+class Ticket {
+    // TODO
+}
+```
+
+```test
+Ticket t1 = new Ticket();
+Ticket t2 = new Ticket();
+Ticket t3 = new Ticket();
+assert t1.getId() == 1 && t2.getId() == 2 && t3.getId() == 3
+assert Ticket.issued() == 3 && t1.getId() == 1
+assert t1.getLabel().equals("T-0001") && t3.getLabel().equals("T-0003")
+assert new Ticket().getId() == 4 && Ticket.issued() == 4
+assert Arrays.stream(Ticket.class.getDeclaredFields()).anyMatch(f -> f.getName().equals("id") && java.lang.reflect.Modifier.isFinal(f.getModifiers()) && !java.lang.reflect.Modifier.isStatic(f.getModifiers())) && Arrays.stream(Ticket.class.getDeclaredFields()).anyMatch(f -> java.lang.reflect.Modifier.isStatic(f.getModifiers()))
+```
+
+```solution
+class Ticket {
+    private static int next = 1;
+    private final int id;
+
+    Ticket() {
+        id = next++;
+    }
+
+    int getId() { return id; }
+
+    static int issued() { return next - 1; }
+
+    String getLabel() { return String.format("T-%04d", id); }
+}
+```
+
+## Challenge: utility_class
+
+Some classes only group related static methods: `Math` is one, and nobody writes `new Math()`. Write a `final class Temperature` like that:
+
+- `static final double ABSOLUTE_ZERO_C = -273.15;`
+- `static double toKelvin(double celsius)` and `static double toFahrenheit(double celsius)` (`c * 9 / 5 + 32`). A temperature below absolute zero doesn't exist, so both throw `IllegalArgumentException` for one.
+- A `private` constructor, so `new Temperature()` doesn't compile outside the class.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`private Temperature() {}` is the whole constructor. Declaring it also stops Java from adding its public no-argument one.
+---
+Put the check in one private helper, `requirePhysical(double c)`, and call it from both conversions.
+---
+Kelvin is `celsius - ABSOLUTE_ZERO_C`, which is `celsius + 273.15`. Using the constant means the number is written in only one place.
+```
+
+```challenge
+final class Temperature {
+    static final double ABSOLUTE_ZERO_C = -273.15;
+
+    // TODO: private constructor, toKelvin, toFahrenheit
+}
+```
+
+```test
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } }
+assert Math.abs(Temperature.toKelvin(0) - 273.15) < 1e-9 && Math.abs(Temperature.toKelvin(-273.15)) < 1e-9
+assert Temperature.toFahrenheit(100) == 212 && Temperature.toFahrenheit(-40) == -40 && Math.abs(Temperature.toFahrenheit(37) - 98.6) < 1e-9
+assert Check.throwsA(IllegalArgumentException.class, () -> Temperature.toKelvin(-300)) && Check.throwsA(IllegalArgumentException.class, () -> Temperature.toFahrenheit(-273.16))
+assert Arrays.stream(Temperature.class.getDeclaredConstructors()).allMatch(c -> java.lang.reflect.Modifier.isPrivate(c.getModifiers()))
+assert java.lang.reflect.Modifier.isFinal(Temperature.class.getModifiers()) && Temperature.ABSOLUTE_ZERO_C == -273.15
+```
+
+```solution
+final class Temperature {
+    static final double ABSOLUTE_ZERO_C = -273.15;
+
+    private Temperature() {}
+
+    static double toKelvin(double celsius) {
+        requirePhysical(celsius);
+        return celsius - ABSOLUTE_ZERO_C;
+    }
+
+    static double toFahrenheit(double celsius) {
+        requirePhysical(celsius);
+        return celsius * 9 / 5 + 32;
+    }
+
+    private static void requirePhysical(double celsius) {
+        if (celsius < ABSOLUTE_ZERO_C) throw new IllegalArgumentException("below absolute zero: " + celsius);
+    }
+}
 ```

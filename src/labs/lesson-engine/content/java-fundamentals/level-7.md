@@ -86,6 +86,20 @@ public class Main {
 
 `this.width = width;` — `this` refers to the object the constructor is building. The parameter `width` and the field `width` share a name on purpose (a real, common convention); without the `this.` prefix, `width = width;` would just assign the parameter to itself, leaving the actual field untouched at its default `0.0`. `this.width` unambiguously means "the field," `width` alone means "the parameter" — the same object-vs-local-copy distinction Level 5 built.
 
+```check
+`Point a = new Point(1, 2); Point b = a; b.x = 9;` What is `a.x` now?
+- [x] `9`: `b = a` copies the reference, so both names point at the one object :: Only `new` makes a second object. To get an independent copy, construct one: `new Point(a.x, a.y)`.
+- [ ] `1` :: That would be true for two `int` variables; a class variable holds a reference, not the object itself.
+- [ ] It doesn't compile :: Assigning one variable of a class type to another is ordinary Java.
+```
+
+```check
+A class declares one constructor, `Point(int x, int y)`, and no other. What does `new Point()` do?
+- [ ] Builds a point at (0, 0) :: Java only supplies the no-argument constructor when a class declares no constructor at all.
+- [x] It doesn't compile: once you write any constructor, the free no-argument one is gone :: Declare `Point() { this(0, 0); }` yourself if callers really need it.
+- [ ] Throws `NullPointerException` when run :: The compiler rejects the call before anything runs.
+```
+
 ## this and Method Chaining
 
 ```java
@@ -171,27 +185,192 @@ false
 
 ## Challenge: stack
 
-Implement a `Stack` class that works with integers:
-- A private `int[]` field `items` with capacity `100` and a private `int` field `top` initialized to `-1`
-- `void push(int value)` — adds a value to the top
-- `int pop()` — removes and returns the top value (assume the stack is not empty)
-- `int peek()` — returns the top value without removing it
-- `int size()` — returns the number of elements
+Write a `class Stack` of `int`s backed by an array, with the array and the count kept `private`:
+
+- `Stack(int capacity)`: a capacity of 0 or less throws `IllegalArgumentException`.
+- `void push(int value)`: adds on top. Pushing onto a full stack throws `IllegalStateException`. Don't let it fail with `ArrayIndexOutOfBoundsException`, which tells the caller about your array instead of about the stack.
+- `int pop()`: removes and returns the top value. `int peek()` returns it without removing it. Both throw `IllegalStateException` on an empty stack.
+- `int size()` and `boolean isEmpty()`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Two fields are enough: `private final int[] items;` and `private int count;`. The next free slot is `items[count]`, and the top value is `items[count - 1]`.
+---
+`push`: `if (count == items.length) throw new IllegalStateException("stack is full"); items[count++] = value;`. `pop` runs the other way: check that `count > 0`, then `return items[--count];`.
+---
+`peek` is `pop` without the `--`. Write a private helper, `requireNotEmpty()`, so `pop` and `peek` share the same check and message.
+```
 
 ```challenge
 class Stack {
+    // TODO: private fields, constructor, push, pop, peek, size, isEmpty
+}
+```
+
+```test
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } }
+class Run { static boolean lifo() { Stack s = new Stack(3); s.push(10); s.push(20); s.push(30); return s.peek() == 30 && s.size() == 3 && s.pop() == 30 && s.pop() == 20 && s.size() == 1 && s.peek() == 10; } static boolean emptied() { Stack s = new Stack(2); s.push(1); s.pop(); return s.isEmpty() && s.size() == 0; } static boolean refill() { Stack s = new Stack(2); s.push(1); s.push(2); s.pop(); s.push(3); return s.pop() == 3 && s.pop() == 1 && s.isEmpty(); } }
+assert Run.lifo() && Run.refill()
+assert new Stack(1).isEmpty() && Run.emptied()
+assert Check.throwsA(IllegalStateException.class, () -> new Stack(2).pop()) && Check.throwsA(IllegalStateException.class, () -> new Stack(2).peek())
+assert Check.throwsA(IllegalStateException.class, () -> { Stack s = new Stack(1); s.push(1); s.push(2); }) && Check.throwsA(IllegalArgumentException.class, () -> new Stack(0))
+assert Arrays.stream(Stack.class.getDeclaredFields()).allMatch(f -> java.lang.reflect.Modifier.isPrivate(f.getModifiers()))
+```
+
+```solution
+class Stack {
+    private final int[] items;
+    private int count;
+
+    Stack(int capacity) {
+        if (capacity <= 0) throw new IllegalArgumentException("capacity must be positive");
+        items = new int[capacity];
+    }
+
+    void push(int value) {
+        if (count == items.length) throw new IllegalStateException("stack is full");
+        items[count++] = value;
+    }
+
+    int pop() {
+        requireNotEmpty();
+        return items[--count];
+    }
+
+    int peek() {
+        requireNotEmpty();
+        return items[count - 1];
+    }
+
+    int size() { return count; }
+
+    boolean isEmpty() { return count == 0; }
+
+    private void requireNotEmpty() {
+        if (count == 0) throw new IllegalStateException("stack is empty");
+    }
+}
+```
+
+## Challenge: bank_account
+
+Write a `class BankAccount` that keeps money in whole cents as a `long`. A `double` can't hold 0.10 exactly, and the errors add up over thousands of deposits.
+
+- `BankAccount(String owner)`: a `null` or blank owner throws `IllegalArgumentException`. The balance starts at 0.
+- `void deposit(long cents)`: an amount of 0 or less throws `IllegalArgumentException`.
+- `boolean withdraw(long cents)`: an amount of 0 or less throws `IllegalArgumentException`. If the balance is too small, return `false` and change nothing; otherwise take the money and return `true`.
+- `long getBalance()` and `String getOwner()`. There is no setter for the balance: the only way to change it is through the two methods that check their input.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Fields: `private final String owner;` and `private long balance;`. `final` on `owner` means it is set once, in the constructor.
+---
+`owner == null || owner.isBlank()` covers both bad cases. Check `null` first, because `isBlank()` on `null` throws `NullPointerException`.
+---
+In `withdraw`, check the amount, then `if (cents > balance) return false;`, then subtract and return `true`. Withdrawing exactly the whole balance is allowed.
+```
+
+```challenge
+class BankAccount {
     // TODO
 }
 ```
 
 ```test
-Stack s = new Stack();
-s.push(10);
-s.push(20);
-s.push(30);
-assert s.peek() == 30
-assert s.size() == 3
-assert s.pop() == 30
-assert s.size() == 2
-assert s.peek() == 20
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } }
+class Run { static boolean flow() { BankAccount a = new BankAccount("Ada"); a.deposit(10_000); boolean ok = a.withdraw(2_550); boolean no = a.withdraw(8_000); return ok && !no && a.getBalance() == 7_450; } static boolean exact() { BankAccount a = new BankAccount("Lin"); a.deposit(500); return a.withdraw(500) && a.getBalance() == 0 && !a.withdraw(1); } }
+assert new BankAccount("Ada").getBalance() == 0 && new BankAccount("Ada").getOwner().equals("Ada")
+assert Run.flow() && Run.exact()
+assert Check.throwsA(IllegalArgumentException.class, () -> new BankAccount("  ")) && Check.throwsA(IllegalArgumentException.class, () -> new BankAccount(null))
+assert Check.throwsA(IllegalArgumentException.class, () -> new BankAccount("A").deposit(0)) && Check.throwsA(IllegalArgumentException.class, () -> new BankAccount("A").withdraw(-5))
+assert Arrays.stream(BankAccount.class.getDeclaredFields()).allMatch(f -> java.lang.reflect.Modifier.isPrivate(f.getModifiers())) && Arrays.stream(BankAccount.class.getDeclaredMethods()).noneMatch(m -> m.getName().startsWith("set"))
+```
+
+```solution
+class BankAccount {
+    private final String owner;
+    private long balance;
+
+    BankAccount(String owner) {
+        if (owner == null || owner.isBlank()) throw new IllegalArgumentException("owner is required");
+        this.owner = owner;
+    }
+
+    void deposit(long cents) {
+        if (cents <= 0) throw new IllegalArgumentException("deposit must be positive");
+        balance += cents;
+    }
+
+    boolean withdraw(long cents) {
+        if (cents <= 0) throw new IllegalArgumentException("withdrawal must be positive");
+        if (cents > balance) return false;
+        balance -= cents;
+        return true;
+    }
+
+    long getBalance() { return balance; }
+
+    String getOwner() { return owner; }
+}
+```
+
+## Challenge: pizza_builder
+
+Write a `class Pizza` whose setters return `this`, so calls chain: `new Pizza().size("large").topping("ham").topping("olives")`.
+
+- The size starts as `"medium"`. `Pizza size(String size)` accepts only `"small"`, `"medium"` or `"large"`; anything else throws `IllegalArgumentException`.
+- `Pizza topping(String name)` adds a topping. Adding one that is already on the pizza does nothing.
+- `String describe()` returns `"large pizza with ham, olives"`, listing the toppings in the order they were added, or `"medium pizza with no toppings"`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep a `private String size = "medium";` and a `private final List<String> toppings = new ArrayList<>();`. `java.util` is already imported.
+---
+Each setter ends with `return this;`. That one line is what makes chaining work: the next call runs on the same object.
+---
+`if (!toppings.contains(name)) toppings.add(name);`. For `describe`: `String.join(", ", toppings)` joins the toppings, and `toppings.isEmpty()` picks the other wording.
+```
+
+```challenge
+class Pizza {
+    // TODO
+}
+```
+
+```test
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } }
+Pizza p = new Pizza();
+assert p.size("large") == p && p.topping("ham") == p
+assert new Pizza().describe().equals("medium pizza with no toppings")
+assert new Pizza().size("large").topping("ham").topping("olives").describe().equals("large pizza with ham, olives")
+assert new Pizza().topping("ham").topping("ham").topping("basil").size("small").describe().equals("small pizza with ham, basil")
+assert Check.throwsA(IllegalArgumentException.class, () -> new Pizza().size("huge"))
+```
+
+```solution
+class Pizza {
+    private String size = "medium";
+    private final List<String> toppings = new ArrayList<>();
+
+    Pizza size(String size) {
+        if (!size.equals("small") && !size.equals("medium") && !size.equals("large")) {
+            throw new IllegalArgumentException("unknown size: " + size);
+        }
+        this.size = size;
+        return this;
+    }
+
+    Pizza topping(String name) {
+        if (!toppings.contains(name)) toppings.add(name);
+        return this;
+    }
+
+    String describe() {
+        String what = toppings.isEmpty() ? "no toppings" : String.join(", ", toppings);
+        return size + " pizza with " + what;
+    }
+}
 ```
