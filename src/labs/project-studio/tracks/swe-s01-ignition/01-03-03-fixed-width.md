@@ -15,9 +15,15 @@ A weather station logs a temperature every hour, two bytes per reading. Its firs
 
 **You need:** 01-03-01 (place value, hex, `hexdump.py`) and 01-03-02 (bitwise operators, masks and shifts; it used JavaScript, and Python's operators use the same symbols). Commands run inside `kit`: `cd ../kit` if you're still in `blockfall`.
 
-This lesson uses Python, which is a strange choice at first sight: Python's integers never overflow, so you'll make every wraparound happen yourself, with a mask. That turns out to be the point. You see exactly which bits a fixed-width machine keeps. (C would show it natively, but would be a third language before module 1.4.)
+This lesson uses Python, which is a strange choice at first sight: Python's integers never overflow, so you'll make every wraparound happen yourself, with a mask. That turns out to be the point. You see exactly which bits a fixed-width machine keeps.
 
 ## A file of numbers
+
+```predict
+question: The station logs one reading an hour, 16 bits each. How many bytes does a full day of 24 readings take?
+answer: 48
+explain: 16 bits are two bytes, and 24 × 2 = 48. A fixed width makes that easy: you can also go straight to the reading for hour 10, at byte 20, without looking at the ones before it. That's the great advantage of a fixed width, and this lesson is about its price.
+```
 
 This script writes two small binary files: the station's eight readings, and two readings from a clock that this lesson needs later. Each byte is given in hex.
 
@@ -34,13 +40,13 @@ with open("samples/times.bin", "wb") as file:
     file.write(bytes([0xff, 0xff, 0xff, 0x7f, 0x00, 0x00, 0x00, 0x80]))
 ```
 
-Save it, run `.venv/bin/python make_values.py` (on Windows, `.venv\Scripts\python make_values.py`, as in every lesson so far), and dump the station's file with `.venv/bin/python hexdump.py samples/temps.bin`:
+Save it, run `.venv/bin/python make_values.py`, and dump the station's file with `.venv/bin/python hexdump.py samples/temps.bin`:
 
 ```
 00000000  38 01 00 01 b4 00 5f 00 14 00 fb ff dd ff c4 ff  8....._.........
 ```
 
-The text column is no help: these bytes aren't characters. Read the first eight readings the 01-01-01 way, two bytes at a time with the first counting 256s, and you get 14,337, then 1, then 46,080 (`b4 00` is 180 × 256). In tenths of a degree that's 1,433.7 °C, then 0.1 °C an hour later, then 4,608 °C. Something is wrong, and by the end of the lesson you'll be able to say exactly what from the numbers alone.
+The text column is no help: these bytes aren't characters. Read them the 01-01-01 way, the first byte of each pair counting 256s, and you get 14,337, then 1, then 46,080 (`b4 00` is 180 × 256). In tenths of a degree that's 1,433.7 °C, then 0.1 °C an hour later, then 4,608 °C. Something is wrong, and by the end of the lesson you'll be able to say exactly what from the numbers alone.
 
 ```check
 run "cd kit; .venv/Scripts/python make_values.py; .venv/Scripts/python hexdump.py samples/temps.bin" stdout="00000000  38 01 00 01 b4 00 5f 00 14 00 fb ff dd ff c4 ff" -- Run make_values.py; it writes samples/temps.bin, 16 bytes.
@@ -50,6 +56,14 @@ run "cd kit; .venv/Scripts/python hexdump.py samples/times.bin" stdout="ff ff ff
 ## Counting in a fixed width
 
 A car's odometer has, say, six wheels of digits. At 999,999 km, one more kilometre turns every wheel back to 0: the carry out of the leftmost wheel has nowhere to go. Hardware counts the same way. A computer adds numbers in registers of a fixed number of bits: 8, 16, 32 or 64. An 8-bit number holds 0 to 255. Add 1 to 255 (`1111 1111`) and the true answer, 256, is `1 0000 0000`: nine bits. The ninth is dropped, and the result is 0. This is **wraparound**, and a result that doesn't fit its width is an **overflow**.
+
+With 4 bits there are only sixteen patterns, so you can see them all. Bend the line of numbers into a wheel, and wraparound stops being strange:
+
+```figure
+name: swe/NumberWheel
+caption: Add 1 until you pass the top. Then take 1 away from 0.
+props: {"bits": 4, "start": 13, "choose": false}
+```
 
 (The odometer is a good picture of an unsigned counter, and only of that. It has no negative numbers, which this lesson needs next.)
 
@@ -78,13 +92,49 @@ verify: cd kit; .venv/Scripts/python -c "print((200 + 100) & 0xff)"
 run "cd kit; .venv/Scripts/python -c \"print(2**64, (255 + 1) & 0xff, (2**32 + 5) & 0xffff_ffff, (0 - 1) & 0xff, -1 % 256)\"" stdout="18446744073709551616 0 5 255 255" -- & 0xff keeps 8 bits, the same as % 256; Python's own int never overflows.
 ```
 
+## Wrapping in the middle {#wrapping-in-the-middle}
+
+If a sum wraps halfway through, is the final answer ruined? Try it on a clock. It's 10, and you add 5 hours: the clock says 3. Take 4 hours away: it says 11. And 10 + 5 − 4 is 11. The clock went over the top in the middle, and the answer is still right.
+
+It has to be. Wrapping an 8-bit number takes away 256, and only ever 256 or a multiple of it. Whatever you add or subtract later, the number is still wrong by a multiple of 256, and the last wrap removes exactly that. Multiplying is safe too: if a number is wrong by 256, then 3 times that number is wrong by 3 × 256, which is still a multiple.
+
+```predict
+question: An 8-bit counter holds 200. A program adds 100 and then takes away 150. The true result is 150. What does the counter hold?
+answer: 150
+explain: 200 + 100 wraps to 44. Then 44 − 150 is −106, which wraps to −106 + 256 = 150. It overflowed twice and ended up right, because the true result fits.
+verify: cd kit; .venv/Scripts/python -c "print(((200 + 100 & 0xff) - 150) & 0xff)"
+```
+
+```trace python Mask early, or mask at the end
+def low8(n):
+    return n & 0xff
+
+print(low8(low8(200 + 100) - 150), low8(200 + 100 - 150))
+print(low8(low8(200 + 100) * 7), low8((200 + 100) * 7))
+print(low8(200 + 100) // 2, low8((200 + 100) // 2))
+> The first two lines agree with themselves. Why doesn't the third?
+> Is `low8(200 + 100) > 200` the same as `200 + 100 > 200`?
+```
+
+Division and comparison are different. They look at how *large* a number is, and the size is exactly what the wrap threw away. So the rule for fixed-width arithmetic is: adding, subtracting and multiplying may wrap on the way if the final result fits. Before you divide or compare, the number itself must fit.
+
 ## Negative numbers in the same bits
 
 Four bits make sixteen patterns. Read as an unsigned number, they're 0 to 15. But the station's readings go below zero, so some patterns must mean negative numbers. Which?
 
 The obvious idea is to use the top bit as a sign and the other three as the size: `1101` would be −5. It's been used, and it has two problems. There are two zeros (`0000` and `1000`, "minus zero"). Worse, the adding circuit doesn't work any more: 5 + (−5) as bits is `0101 + 1101 = 1 0010`, which isn't zero. The hardware would need separate rules for signs.
 
-The idea every modern computer uses comes from the last experiment: in 8 bits, 0 − 1 wrapped to 255. So *let 255 mean −1*. Then adding 1 to it wraps to 0, which is exactly what −1 + 1 should give, and the same adding circuit works for negative numbers too. Carried through, this is **two's complement**: it keeps the place values of binary, except that the top place counts *minus* its usual worth. In 4 bits the places are −8, 4, 2, 1:
+The idea every modern computer uses comes from the last experiment: in 8 bits, 0 − 1 wrapped to 255. So *let 255 mean −1*. Then adding 1 to it wraps to 0, which is exactly what −1 + 1 should give, and the same adding circuit works for negative numbers too.
+
+On the wheel, nothing moves. Only the labels change: going backwards from 0, call the patterns −1, −2, −3, and so on.
+
+```figure
+name: swe/NumberWheel
+caption: Take 1 away from 0 a few times. Switch between unsigned and signed, and watch which labels change. Then find the edge of the signed numbers.
+props: {"bits": 4, "start": 0, "signed": true}
+```
+
+Carried through, this is **two's complement**: it keeps the place values of binary, except that the top place counts *minus* its usual worth. In 4 bits the places are −8, 4, 2, 1:
 
 | Bits | 0000 | 0001 | 0010 | 0011 | 0100 | 0101 | 0110 | 0111 | 1000 | 1001 | 1010 | 1011 | 1100 | 1101 | 1110 | 1111 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -171,9 +221,36 @@ run "cd kit; .venv/Scripts/python -c \"from hexdump import signed; print(signed(
 run "cd kit; .venv/Scripts/python hexdump.py samples/temps.bin" stdout="00000000  38 01 00 01" -- hexdump.py should still dump files.
 ```
 
+## Where the minus eight comes from {#where-minus-eight-comes-from}
+
+"The top place counts minus its usual worth" sounds like a rule somebody made up. You can work it out from one demand: **a number plus its opposite must be 0.**
+
+In 4 bits, "is 0" means "is 16, which wraps to 0". So the opposite of 5 has to be the pattern that adds up to 16 with it: 16 − 5 = 11, `1011`. The opposite of 1 is 15, and of 3 it's 13. Every negative number is stored as **16 more** than it is.
+
+To read one back, take the 16 away again. The patterns used for negative numbers all have the top bit set, so their unsigned reading is 8 + (the other three bits). Subtract 16:
+
+8 + rest − 16 = **−8** + rest
+
+That's the whole rule. Nobody decided that the top place should be −8. It's +8 with the 16 taken off.
+
+```predict
+question: What are the four bits of −6?
+choice: 0110
+choice: 1110
+choice: 1010
+choice: 1001
+answer: 1010
+explain: 16 − 6 = 10, which is `1010`. Check it by place value: −8 + 2 = −6. And 6 is `0110`; `0110 + 1010 = 1 0000`, which is 0 in four bits. `1110` is a sign bit with a 6 after it, the idea that didn't work.
+verify: cd kit; .venv/Scripts/python -c "print(format(-6 & 15, '04b'))"
+```
+
+**Why cut the wheel there?** You could put the cut anywhere. Patterns 13, 14 and 15 could be −3, −2 and −1, and the rest could be 0 to 12, and adding would still work. Cutting in half has two advantages. You get about as many negative numbers as positive ones. And one bit answers "is it negative?", so a processor needs to look at a single wire.
+
+**And subtraction comes free.** 7 − 5 is 7 plus the opposite of 5: `0111 + 1011 = 1 0010`, and without the fifth bit that's 2. So a processor doesn't need a subtracting circuit. It makes the opposite and adds.
+
 ## The edge of the range
 
-`signed(0x80, 8)` said 128. But the largest 8-bit signed number is `0111 1111`, 127: a signed byte *can't* hold 128. The output is impossible, which is how you know the function is wrong without knowing why yet.
+**Find the fault.** `signed(0x80, 8)` said 128. But the largest 8-bit signed number is `0111 1111`, 127: a signed byte *can't* hold 128. The output is impossible, which is how you know the function is wrong without knowing why yet.
 
 Now find why. 0x80 is `1000 0000`: its top bit is set, so it's negative, −128 + 0 = −128. The test `value > 1 << (bits - 1)` asks "is value more than 128?", and for 128 itself the answer is no. The test should ask whether the top bit is set, which for every value from 128 up is `value >= 128`. One character, and only one input in 256 shows it: this kind of bug lives at the **boundary** of a range, which is exactly where to test. Fix it:
 
@@ -291,7 +368,7 @@ It prints `-13 -13 -4 -1 127 -1`.
 question: In 8 bits, what is ~12 & 0xff, as a number from 0 to 255? And what is that byte read as a signed number?
 answer: 243
 explain: 12 is 0000 1100, and flipped in 8 bits it's 1111 0011, which is 128 + 64 + 32 + 16 + 2 + 1 = 243 unsigned. Signed, the top place is −128: −128 + 115 = −13, the same −13 as ~12, because ~x = −x − 1 holds in every width. The bits are the same; only the reading differs.
-verify: cd kit; .venv/Scripts/python -c "from hexdump import signed; print(~12 & 0xff, signed(~12 & 0xff, 8))"
+verify: cd kit; .venv/Scripts/python -c "print(~12 & 0xff)"
 ```
 
 ```check
@@ -304,6 +381,14 @@ Back to the station. A 16-bit number takes two bytes. 1000 is 0x03e8, so its byt
 
 - **Big-endian:** the byte worth the most first, `03 e8`, the way we write digits. 01-01-01's "first byte counts 256s" was big-endian.
 - **Little-endian:** the byte worth the least first, `e8 03`.
+
+Here are some of the station's bytes. Nothing in the file changes when you change the menus. Only the reading does:
+
+```figure
+name: swe/ByteOrder
+caption: Find the settings that turn these bytes into sensible temperatures, in tenths of a degree.
+props: {"bytes": [56, 1, 0, 1, 180, 0, 251, 255]}
+```
 
 Little-endian looks backwards, but it's what nearly every computer you'll use does in memory, including x86 and ARM machines (Python's `sys.byteorder` prints `little` on them). It puts the low byte at the lowest address, so the low 16 bits of a 32-bit number sit exactly where a 16-bit number would. Big-endian is the convention for network protocols (it's called **network byte order**), and file formats pick one and say so: PNG images are big-endian, WAV audio files little-endian. The names come from *Gulliver's Travels*, where two nations go to war over which end to crack an egg from. Danny Cohen borrowed them in a 1980 paper, to make the point that neither end is better as long as everyone agrees.
 
@@ -402,14 +487,126 @@ run "cd kit; .venv/Scripts/python -c \"from hexdump import unsigned; print(unsig
 run "cd kit; .venv/Scripts/python -c \"from hexdump import unsigned; print(all(unsigned(bytes([a, b]), o) == int.from_bytes(bytes([a, b]), o) for a in range(256) for b in range(256) for o in ('little', 'big')))\"" stdout="True" -- unsigned should agree with int.from_bytes for every pair of bytes, in both orders.
 ```
 
-## hexdump reads numbers
+## A name for each format {#a-name-for-each-format}
 
-Now give `hexdump` the formats. A format name says the three things the bytes don't: `s16le` is signed, 16 bits, little-endian, and `u32be` is unsigned, 32 bits, big-endian. (Many tools spell them this way; Rust calls the types `i16` and `u32` and has `from_le_bytes`, Python's `struct` module uses letter codes such as `<h`.) A dictionary maps each name to its three facts. `hexdump.py FILE FORMAT` will replace the text column with the numbers.
+Now give `hexdump` the formats. A format name says the three things the bytes don't: `s16le` is signed, 16 bits, little-endian, and `u32be` is unsigned, 32 bits, big-endian. (Many tools spell them this way; Rust calls the types `i16` and `u32` and has `from_le_bytes`, Python's `struct` module uses letter codes such as `<h`.) A dictionary maps each name to its three facts. In the next step, `hexdump.py FILE FORMAT` will replace the text column with the numbers. This step writes the part that turns one line of bytes into numbers.
 
-Four new pieces:
+Why a table, and not eight functions or a long `if`? Because the eight formats differ only in three facts. Put the facts in a table, and one piece of code serves all eight. A ninth format would be a new line in the table and no new code.
+
+Two new pieces:
 
 - `size, order, is_signed = FORMATS[fmt]` unpacks the dictionary's tuple into three names, the way a `for` loop over pairs unpacks each pair into two.
 - `values_line` steps through the line in jumps of `size` with `range(0, len(chunk) - size + 1, size)`. The `- size + 1` makes the last start leave room for a whole value: for 5 bytes and size 2, the starts are 0 and 2, not 4. Bytes left over at the end of a file get no number, rather than half a number.
+
+```python file=kit/hexdump.py
+import sys
+
+WIDTH = 16  # how many bytes to show on each line
+FIRST_PRINTABLE = 0x20  # the space, the first printable ASCII character
+LAST_PRINTABLE = 0x7E  # the tilde, ~, the last one
+
+# The ways hexdump can read bytes as numbers.
+# name: (bytes per value, byte order, signed)
+FORMATS = {
+    "u16le": (2, "little", False),
+    "u16be": (2, "big", False),
+    "s16le": (2, "little", True),
+    "s16be": (2, "big", True),
+    "u32le": (4, "little", False),
+    "u32be": (4, "big", False),
+    "s32le": (4, "little", True),
+    "s32be": (4, "big", True),
+}
+
+
+# One byte as the ASCII character it stands for, or a dot if it isn't printable.
+def shown(byte):
+    if FIRST_PRINTABLE <= byte <= LAST_PRINTABLE:
+        return chr(byte)
+    return "."
+
+
+# An unsigned value, `bits` wide, read as two's complement instead:
+# the top bit's place is worth minus its usual value.
+def signed(value, bits):
+    if value >= 1 << (bits - 1):
+        return value - (1 << bits)
+    return value
+
+
+# Several bytes as one unsigned number, in base 256. Big-endian puts
+# the byte worth the most first; little-endian puts it last.
+def unsigned(data, order):
+    if order == "little":
+        data = data[::-1]
+    value = 0
+    for byte in data:
+        value = (value << 8) | byte
+    return value
+
+
+# A line's bytes read as numbers in one of the FORMATS. Only whole values:
+# bytes left over at the end of a file get no number.
+def values_line(chunk, fmt):
+    size, order, is_signed = FORMATS[fmt]
+    values = []
+    for start in range(0, len(chunk) - size + 1, size):
+        value = unsigned(chunk[start:start + size], order)
+        if is_signed:
+            value = signed(value, size * 8)
+        values.append(str(value))
+    return " ".join(values)
+
+
+# One line of the dump: the offset of its first byte, its bytes in hex,
+# and the same bytes as text. A short last line is padded so the text lines up.
+def dump_line(offset, chunk):
+    digits = " ".join(format(byte, "02x") for byte in chunk)
+    text = "".join(shown(byte) for byte in chunk)
+    return format(offset, "08x") + "  " + digits.ljust(WIDTH * 3 - 1) + "  " + text
+
+
+# Read a stream sixteen bytes at a time, printing one line for each piece.
+def dump(stream):
+    offset = 0
+    while True:
+        chunk = stream.read(WIDTH)
+        if not chunk:
+            break
+        print(dump_line(offset, chunk))
+        offset += len(chunk)
+
+
+def main():
+    if len(sys.argv) > 1 and sys.argv[1] != "-":
+        with open(sys.argv[1], "rb") as file:
+            dump(file)
+    else:
+        dump(sys.stdin.buffer)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+```predict
+question: A line has 10 bytes and each value takes 4. At which positions does `range(0, 10 - 4 + 1, 4)` start a value?
+choice: 0, 4 and 8
+choice: 0 and 4
+choice: 0, 4, 8 and 12
+answer: 0 and 4
+explain: The range stops before 7, so it gives 0 and 4. A value starting at 8 would need bytes 8 to 11, and the line ends at 9. The last start that leaves room is 10 − 4 = 6, and since `range` leaves out its end, the end is one more, 7. That's what the `+ 1` is for.
+verify: cd kit; .venv/Scripts/python -c "print(' and '.join(str(i) for i in range(0, 10 - 4 + 1, 4)))"
+```
+
+```check
+run "cd kit; .venv/Scripts/python -c \"from hexdump import values_line; print(values_line(bytes([0x38, 0x01, 0xfb, 0xff]), 's16le'), values_line(bytes([0x03, 0xe8]), 'u16be'), values_line(bytes([1, 0, 2, 0, 3]), 'u16le') + '|')\"" stdout="312 -5 1000 1 2|" -- values_line should read whole values in the named format, and skip leftover bytes.
+```
+
+## hexdump reads numbers
+
+The numbers exist; now let the command line ask for them. Two changes:
+
 - `dump_line` and `dump` take the format as a third argument, `None` for the plain dump.
 - `" ".join(FORMATS)` joins the dictionary's keys, for the error message: iterating over a dictionary gives its keys.
 
@@ -519,7 +716,17 @@ Save it, and read the station's file the way its manual says, `.venv/bin/python 
 00000000  38 01 00 01 b4 00 5f 00 14 00 fb ff dd ff c4 ff  312 256 180 95 20 -5 -35 -60
 ```
 
-31.2, 25.6, 18.0, 9.5, 2.0, −0.5, −3.5, −6.0 °C: a desert night, cooling steadily. Without a format, `hexdump.py samples/temps.bin` still prints the text column, and `hexdump.py samples/temps.bin x16` stops with `unknown format x16; use one of: u16le u16be s16le s16be u32le u32be s32le s32be` and exit status 1.
+31.2, 25.6, 18.0, 9.5, 2.0, −0.5, −3.5, −6.0 °C: a desert night, cooling steadily.
+
+**Break it.** In `FORMATS`, change `s16le`'s `True` to `False`, so the table says that the format has no sign. Run the same command.
+
+```predict
+question: The sixth reading was -5. What does it print now?
+answer: 65531
+explain: The two bytes `fb ff` are the same as before, and unsigned they're 65,531. That's 65,536 − 5: a negative number is stored as 2¹⁶ more than it is, and nobody took the 2¹⁶ off. The first five readings don't change at all, so on a warm day you would never notice this mistake.
+```
+
+Put `True` back. Without a format, `hexdump.py samples/temps.bin` still prints the text column, and `hexdump.py samples/temps.bin x16` stops with `unknown format x16; use one of: u16le u16be s16le s16be u32le u32be s32le s32be` and exit status 1.
 
 **Reading the evidence of a wrong format.** Real files rarely come with a manual you trust, so learn the signatures of each mistake. Run the same file with the wrong formats:
 

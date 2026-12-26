@@ -126,6 +126,15 @@ export function quantify(rule, answers) {
   return { result: stop === -1 ? rule === 'every' : rule === 'some', looked: stop === -1 ? answers.length : stop + 1 };
 }
 
+// ── Fixed widths ─────────────────────────────────────────────────────────
+// A pattern of `bits` bits, given as an unsigned number, read as two's complement.
+export const asSigned = (value, bits) => (value >= 2 ** (bits - 1) ? value - 2 ** bits : value);
+
+// Bytes as one unsigned number, `order` saying whether the first is worth the most ('big') or the least.
+export const fromBytes = (bytes, order) => (order === 'little' ? [...bytes].reverse() : bytes).reduce((n, b) => n * 256 + b, 0);
+
+export const bitOp = (a, op, b) => ({ '&': a & b, '|': a | b, '^': a ^ b })[op];
+
 // ── State machine ────────────────────────────────────────────────────────
 // `rules`: [state, kind of input, next state, how many to count]. `kinds`: { name: 'characters' };
 // anything not listed is "anything else".

@@ -25,6 +25,12 @@ board[19] = [1, 1, 1, 1, 0, 0, 1, 1, 1, 1]
 
 Give each column a bit: column `c` is the bit worth 2ᶜ. Column 0 is the ones bit, column 1 the twos bit, column 9 the 512s bit. A filled square sets its bit. Row 18 has columns 0, 8 and 9 filled, so it's the number 1 + 256 + 512 = 769.
 
+```predict
+question: Another row has only columns 2 and 5 filled. Which number is it?
+answer: 36
+explain: Column 2 is worth 2² = 4 and column 5 is worth 2⁵ = 32, so 4 + 32 = 36. No other set of columns adds up to 36, because every number has exactly one spelling in binary (01-03-01). So the number loses nothing: you can always get the squares back.
+```
+
 Now write 769 in binary, as JavaScript would: `0b1100000001`. Read it left to right and it seems to say "columns 0, 1 and 9", which is wrong. Binary is written like decimal, with the ones place on the *right*, so the rightmost digit is column 0 and the leftmost is column 9. The written number is the row in a mirror. Only the order of writing is reversed: the value, and which bit means which column, are fixed.
 
 ```predict
@@ -58,6 +64,16 @@ page blockfall/index.html "[(769).toString(2), 0b1111001111].join(' ')" "1100000
 - `~a`, **NOT**: every bit flipped.
 - `a << n`, **shift left**: every bit moved `n` places to the left, with 0s coming in on the right. Each place left doubles a bit's worth, so `a << n` is `a × 2ⁿ`: `12 << 1` is 24, and `1 << c` is the number with only bit `c` set.
 - `a >> n`, **shift right**: every bit moved `n` places right; the bits that fall off the end are lost. `12 >> 2` is 3 (1100 becomes 11).
+
+Try the first three on bits you can change. Look at one column at a time, because that's what the operator does: no column ever looks at its neighbour. That is the difference from `+`, where columns carry.
+
+```figure
+name: swe/BitOps
+caption: Click any bit of x or m. Set m to 1111 and then 0000 under each operator, and see what happens to x.
+props: {"a": 12, "b": 10}
+```
+
+And the shifts? A place is worth twice the place on its right. Move every bit one place left and each is worth twice as much, so the whole sum doubles. That's multiplying by 2, with no multiplication done. Moving right halves each bit's worth, and the bit in the ones place falls off. So `13 >> 1` is 6, not 6.5: the lost bit was the remainder.
 
 ```predict
 question: In the console, what are 12 & 3 and 12 && 3?
@@ -110,6 +126,39 @@ explain: Shifting right by 6 moves the owner's bits down to the bottom: 0o755 >>
 
 ```check
 page blockfall/index.html "[769 & (1 << 4), 769 | (1 << 4), 769 & ~(1 << 0), 769 ^ (1 << 9), 0o755 & 0o100, (0o755 >> 6) & 7, (0x1e90ff >> 8) & 0xff].join(' ')" "0 785 768 257 64 7 144" -- Test with &, set with |, clear with & ~, flip with ^; read a field by shifting, then masking.
+```
+
+## Why the four recipes work {#why-the-recipes-work}
+
+Four recipes are a lot to remember. You needn't remember them if you know what each operator does to *one* bit, `x`, when the mask's bit is 0 and when it is 1:
+
+| Operator | Mask bit is 0 | Mask bit is 1 |
+|---|---|---|
+| `x & m` | always 0 | `x`, unchanged |
+| `x \| m` | `x`, unchanged | always 1 |
+| `x ^ m` | `x`, unchanged | the opposite of `x` |
+
+You can get every line from the truth tables. "x AND true" is x, and "x AND false" is false. "x OR false" is x, and "x OR true" is true. "x differs from false" is x itself, and "x differs from true" is not x.
+
+Each operator leaves `x` alone for one mask bit and does something for the other. So to change *some* bits and keep the rest, you put the "do something" bit where you want the change and the "leave alone" bit everywhere else:
+
+- **Set:** `|` acts on 1s. Put a 1 at bit `n`: `1 << n`.
+- **Flip:** `^` acts on 1s too, so the mask is the same.
+- **Clear:** `&` acts on *0s*. So the mask needs a 0 at bit `n` and 1s everywhere else, and that's `~(1 << n)`. The `~` isn't an extra trick to learn. It's there because `&` is the one that works the other way round.
+
+```figure
+name: swe/BitOps
+caption: x is 0110 1001. Build a mask that clears the bit worth 8 and changes nothing else. Then set the bit worth 16, and flip the bit worth 1.
+props: {"a": 105, "b": 255, "width": 8}
+```
+
+```predict
+question: Someone sets bit n with x + (1 << n) instead of x | (1 << n). When is that wrong?
+choice: Never: they always give the same number
+choice: When bit n was already 1
+choice: When bit n was 0
+answer: When bit n was already 1
+explain: Adding to a 0 gives a 1, the same as |. Adding to a bit that is already 1 gives 2 in that place, so the bit becomes 0 and a 1 is carried into the next column. That's a different set of switches. `|` can be repeated as often as you like and nothing more happens. You'll meet that again in this lesson's task.
 ```
 
 ## The board as numbers
@@ -234,6 +283,8 @@ board[row] & ((1 << col) === 0)
 ```
 
 `(1 << col) === 0` is `false`, because `1 << col` is never 0, and `board[row] & false` treats `false` as 0, so the result is always 0. Every square on the board is "not free". `draw` worked because its line has brackets: `(board[row] & (1 << col)) !== 0`. (Python orders these the other way, with comparisons after `&`, so `x & 1 == 0` does what it says there. Moving between languages is exactly when this bites.)
+
+Why would anyone choose that order? It's an accident of history. In the languages C grew out of, `&` also did the work of `&&`, so `a == b & c == d` had to compare first. When `&&` was added, the order of `&` stayed as it was so that existing programs would keep working, and JavaScript copied C. Python started later and put it right.
 
 The fix is the brackets. Change `isFree`'s last line:
 
@@ -363,7 +414,7 @@ page blockfall/index.html "canMove(piece, 0, -4)" false -- The walls should stil
 
 ## A full row is one comparison
 
-A full row has all ten bits set: `0b1111111111`, 1023. Rather than type ten 1s, build it: `1 << COLS` is a 1 followed by ten 0s, 1024, and subtracting 1 turns it into ten 1s, the way 1000 − 1 is 999. Then "is this row full?" is `board[row] === FULL`. The arrays needed `board[row].every((square) => square === 1)`, ten checks; this is one.
+A full row has all ten bits set: `0b1111111111`, 1023. Rather than type ten 1s, build it: `1 << COLS` is a 1 followed by ten 0s, 1024, and subtracting 1 turns it into ten 1s, the way 1000 − 1 is 999. That's 01-03-01's rule: the largest number in ten places is one less than the first that needs eleven. Then "is this row full?" is `board[row] === FULL`. The arrays needed `board[row].every((square) => square === 1)`, ten checks; this is one.
 
 `draw` now shows a full row in a lighter grey, so you can see it happen:
 
@@ -492,6 +543,19 @@ board[19] = board[19] | 0b110000; draw(); [board[19], isRowFull(19)]
 ```
 
 It shows `[1023, true]`, and the bottom row turns light grey. Reload to get the notch back.
+
+**Break it.** Take the brackets out of `FULL`: `const FULL = 1 << COLS - 1;`. Reload, and fill the notch from the console again.
+
+```predict
+question: What number is FULL now?
+choice: 1023, as before
+choice: 512
+choice: 1024
+answer: 512
+explain: Arithmetic goes before shifts, so it reads `1 << (COLS - 1)`, which is `1 << 9`, 512: only column 9. The full row is 1023, so `isRowFull(19)` is false and the row stays dark. No error, again. Worse, a row with just its last square filled now counts as full.
+```
+
+Put the brackets back.
 
 ```check
 page blockfall/index.html "[FULL, isRowFull(19), (() => { board[19] = board[19] | 0b110000; return isRowFull(19); })()].join(' ')" "1023 false true" errors=none -- FULL should be (1 << COLS) - 1, and isRowFull(row) should compare board[row] with it.
@@ -638,6 +702,22 @@ document.addEventListener("keydown", (event) => {
 draw();
 ```
 
+Step through the same loop on a small number:
+
+```trace javascript Counting the 1s in 13
+let n = 13;
+let count = 0;
+while (n !== 0) {
+  count += n & 1;
+  n = n >> 1;
+}
+console.log(count);
+> Watch `n`: 13, 6, 3, 1, 0. Which of those are odd, and what does `count` do then?
+> How many times does the loop run for 1024? And for 1023?
+```
+
+`n & 1` asks "is n odd?", since every place except the ones place is worth an even number. The shift is division by 2 without the remainder. So this is 01-03-01's repeated division in base 2, adding up the digits instead of writing them down.
+
 Save and reload. Row 18, 769, has three filled squares, so `countBits(769)` is `3` and `parity(769)` is `1`. Now play the corrupted cable: flip one bit with `^` and recount.
 
 ```predict
@@ -651,13 +731,45 @@ explain: Flipping one bit changes the count of 1s by one, from 3 to 4, so the pa
 
 Try both in the console. That limit is why parity is only the first step: error-correcting codes in memory and storage use several check bits, each covering a different group of bits, so they can find which bit flipped and flip it back.
 
-XOR has one more property worth knowing: `x ^ k ^ k` is `x` again, since flipping the same bits twice undoes them. `5 ^ 3 ^ 3` is `5`. Disk arrays use it: store the XOR of several disks on one more disk, and if any one disk dies, XORing the survivors with the parity disk rebuilds it.
-
 One warning about `countBits`: don't give it a negative number, such as `~0`. `>>` copies the top bit in as it shifts, so a negative number stays negative, never reaches 0, and the loop never ends; the tab freezes. 01-03-03 explains why negative numbers have a 1 at the top.
 
 ```check
 page blockfall/index.html "[countBits(769), parity(769), parity(769 ^ (1 << 4)), parity(769 ^ (1 << 4) ^ (1 << 7)), countBits(FULL), countBits(0)].join(' ')" "3 1 0 1 10 0" errors=none -- countBits should add n & 1 and shift n right until it's 0; parity is countBits(n) % 2.
 ```
+
+## Rebuild a lost disk {#rebuild-a-lost-disk}
+
+A parity bit can't say *which* bit flipped. But suppose you already know which one is missing. Then parity can do something surprising: it can bring the bit back.
+
+XOR is what makes it work. `x ^ k ^ k` is `x` again, because flipping the same bits twice undoes it. `5 ^ 3 ^ 3` is `5`. And XORing several bits together gives 1 exactly when an odd number of them are 1, so **XOR is parity**, worked out for every column at once.
+
+Take three disks, and keep the XOR of all three on a fourth. Then one of them dies:
+
+```trace javascript Three disks and a spare
+const a = 12;
+const b = 5;
+const c = 10;
+const spare = a ^ b ^ c;
+console.log(spare);
+
+const rebuilt = a ^ c ^ spare;
+console.log(rebuilt, rebuilt === b);
+> Pretend `a` died instead. Which three numbers do you XOR?
+> Change `b` to any number up to 15. Does the rebuild still find it?
+```
+
+Why does it work? Write out what `a ^ c ^ spare` is: `a ^ c ^ a ^ b ^ c`. The order doesn't matter to XOR, since it only counts whether the 1s are odd or even. So put equal ones side by side: `a ^ a` is 0, `c ^ c` is 0, and `b` is left.
+
+```predict
+question: Two of the four disks die at the same moment. What can the other two tell you?
+choice: Both lost disks
+choice: Only the XOR of the two lost disks
+choice: Nothing at all
+answer: Only the XOR of the two lost disks
+explain: XORing the survivors cancels them out of the total and leaves `lost1 ^ lost2`. Each column tells you whether the two missing bits are equal or different, but not which is which. One spare gives one fact for each column, and one fact settles one unknown. Systems that must survive two failures keep a second spare, computed in a different way.
+```
+
+This is how many servers store files (the scheme is called RAID 5). A disk can be pulled out and replaced while everything keeps running, and the cost is one extra disk, not a second copy of all of them.
 
 ## Your turn: lock the piece in place
 

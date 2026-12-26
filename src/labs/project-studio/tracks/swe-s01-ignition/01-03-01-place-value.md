@@ -26,6 +26,12 @@ In `4096`, the `4` isn't worth four. It's worth four *thousand*, because of wher
 
 4000 + 0 + 90 + 6 = 4096. Each place is worth ten times the place to its right, and each digit says how many of that place's worth to take. That's **positional notation**, and ten is its **base**. You've met it with another base already: 01-01-01 read the bytes 104 and 105 as one number, the first byte counting 256s and the second counting ones. That was base 256.
 
+```figure
+name: swe/PlaceValue
+caption: Count past the last digit and watch the carry. Then do the same with 2 and with 16.
+props: {"base": 10, "start": 8, "bases": [10, 2, 16]}
+```
+
 Nothing makes ten special except our ten fingers. In base 2, **binary**, there are two digits, 0 and 1, and each place is worth twice the place to its right: 1, 2, 4, 8, 16 and so on. A binary digit is a **bit**. Python writes a binary number with the prefix `0b`, so `0b1101` is the bits 1, 1, 0, 1.
 
 ```predict
@@ -47,9 +53,35 @@ It prints `13 15 255 True`. Python reads each literal and stores the number it s
 run "cd kit; .venv/Scripts/python -c \"print(0b1101, 0o17, 0xff, 0xff == 255)\"" stdout="13 15 255 True" -- 0b is binary, 0o octal, 0x hexadecimal; print shows each value in decimal.
 ```
 
+## One number, one spelling {#one-number-one-spelling}
+
+Why does base ten have the digits 0 to 9, and no more? Suppose there were a digit for ten, call it T. Then ten could be written `T` or `10`: two spellings for one number. And if you left out the 9, nine would have no spelling at all. With exactly as many digits as the base, every number has one spelling and none is missed.
+
+That leads to a rule you'll use all through this module. The largest number with three decimal digits is 999, because the next one, 1000, needs a fourth place. In binary the largest with three bits is `111`, and the next is `1000`, which is 8. So `111` is 8 − 1 = 7.
+
+**The largest number that fits in `n` places is baseⁿ − 1.** It's one less than the first number that doesn't fit.
+
+```predict
+question: A Blockfall row has ten squares, so ten bits. What is the largest number ten bits can hold? (2¹⁰ is 1024.)
+answer: 1023
+explain: The first number that needs an eleventh bit is 2¹⁰ = 1024, so the largest that fits is 1023, ten 1s in a row. The next lesson uses exactly this number to ask "is the row full?".
+verify: cd kit; .venv/Scripts/python -c "print(0b1111111111)"
+```
+
+You can see the same fact by adding up: 1 + 2 + 4 = 7, one less than 8. Add 8 and you get 15, one less than 16. Each new place is worth one more than *all the places to its right together*, so it's exactly the number they can't reach.
+
+**Why is the last place always worth 1?** The table wrote it as 10⁰, and "ten multiplied by itself no times" doesn't sound like 1. Walk the places from left to right: 1000, 100, 10. Each step divides by ten. One more step gives 10 ÷ 10 = 1. In binary, 8, 4, 2, and then 2 ÷ 2 = 1. Whatever the base, the step after "one base" is 1. That's why 10⁰, 2⁰ and 16⁰ are all 1.
+
 ## Sixteen digits, four bits
 
 Base 16 needs sixteen digits, and decimal only has ten. Hexadecimal borrows letters for the rest: `a` is 10, `b` 11, `c` 12, `d` 13, `e` 14 and `f` 15. (Upper and lower case mean the same.) So `0xff` is 15 sixteens and 15 ones: 240 + 15 = 255.
+
+```predict
+question: What is 0x2f in decimal?
+answer: 47
+explain: 2 sixteens and 15 ones: 32 + 15 = 47. The f is a single digit that happens to look like a letter.
+verify: cd kit; .venv/Scripts/python -c "print(0x2f)"
+```
 
 Why sixteen? Because 16 = 2⁴: one hex digit says exactly what four bits say. Here are all sixteen:
 
@@ -80,6 +112,34 @@ Check your grouping, and the octal claim, with `.venv/bin/python -c "print(forma
 
 ```check
 run "cd kit; .venv/Scripts/python -c \"print(format(0xe9, '08b'), 0o303, 0b11000011)\"" stdout="11101001 195 195" -- 0xe9 is 1110 1001; 0o303 and 0b11000011 are both 195.
+```
+
+## Why decimal won't line up {#why-decimal-wont-line-up}
+
+Each hex digit is its own four bits. Why can't you group bits like that to get decimal digits?
+
+Four bits count from `0000` to `1111`, which is 0 to 15. The next step makes them all 0 again and carries 1 into the next group. A hex digit also counts from 0 to 15 and then carries. Both go round at the same moment, every time, so the groups never drift apart.
+
+A decimal digit goes round after 10. Groups of bits go round after 2, 4, 8, 16 or 32. No power of 2 is 10, so the carries come at different moments, and the digits and the bits slide past one another.
+
+```trace python Where the carries fall
+for n in [8, 9, 10, 15, 16, 17]:
+    print(n, format(n, "05b"), format(n, "02x"))
+> At which step does the hex digit on the left change? What happens to the bits at that step?
+> At which step does decimal carry? Do the bits show anything there?
+```
+
+You can see what that costs when one bit is wrong. Take 195, `1100 0011`, and flip the bit worth 64, the second from the left.
+
+```predict
+question: 195 is 0xc3. After the bit worth 64 is switched off, what is it in hex?
+choice: c2
+choice: 83
+choice: 43
+choice: 131
+answer: 83
+explain: The left group 1100 becomes 1000, which is 8. The right group didn't change, so neither does its digit: 83. In decimal the number went from 195 to 131, and you can't tell from those digits that only one bit moved. That is why anybody who has to see bits writes hex.
+verify: cd kit; .venv/Scripts/python -c "print(format(195 - 64, 'x'))"
 ```
 
 ## Converting by hand
@@ -113,6 +173,41 @@ Python converts the other way with `int(text, base)`: `int("c8", 16)` is 200. Ch
 ```check
 run "cd kit; .venv/Scripts/python -c \"print(format(200, 'x'), int('c8', 16))\"" stdout="c8 200" -- format(n, 'x') spells n in hex; int(text, 16) reads hex text back as a number.
 ```
+
+## Reading digits from the left {#reading-from-the-left}
+
+"Multiply each digit by its place's worth" makes you find the largest place first. There's an easier way, and it's what programs do. Read from the left, and for each digit: **multiply what you have by the base, then add the digit.**
+
+For 4096: 4. Then 4 × 10 + 0 = 40. Then 40 × 10 + 9 = 409. Then 409 × 10 + 6 = 4096.
+
+Why does it work? When you've read `40` and a `9` arrives, everything read so far turns out to stand one place further left than you thought. One place left means worth ten times as much, so multiply it all by ten. The new digit stands in the ones place, so just add it.
+
+Now look at the numbers in between: 4, 40, 409, 4096. They're the ones repeated division gives, 4096, 409, 40, 4, in reverse. The two methods are one path walked in opposite directions. Dividing takes the last digit off; multiplying and adding puts one on.
+
+```trace python Off, and on again
+n = 195
+digits = []
+while n > 0:
+    digits.append(n % 16)
+    n = n // 16
+print(digits)
+
+value = 0
+for digit in reversed(digits):
+    value = value * 16 + digit
+print(value)
+> Watch `n` on the way down and `value` on the way up. Which numbers do they share?
+> Change both 16s to 2. How many digits are there now?
+```
+
+```predict
+question: You have read the bits 1, 1, 0 so far, and your value is 6. The next bit is 1. What is the value now?
+answer: 13
+explain: 6 × 2 + 1 = 13. The three bits you had moved one place left, which doubled them, and the new one is in the ones place. That's `0b1101`, from the start of the lesson.
+verify: cd kit; .venv/Scripts/python -c "print(6 * 2 + 1)"
+```
+
+You've used this before: 01-01-01 read two bytes as 104 × 256 + 105, the same rule in base 256. Lesson 01-03-03 uses it to read numbers out of files.
 
 ## A first hexdump
 
@@ -318,6 +413,16 @@ and the two hello files:
 
 The UTF-8 é shows as *two* dots. The text column shows bytes, one character per byte, not characters: it doesn't decode UTF-8, so it can't know that `c3 a9` together are one é. That's 01-01-01's "7 bytes, 6 characters" made visible.
 
+**Break it.** In `dump_line`, change `digits.ljust(WIDTH * 3 - 1)` to plain `digits`, and dump `samples/app.log` again.
+
+```predict
+question: The dump has 8 lines. On how many of them does the text column move?
+answer: 1
+explain: Seven lines hold 16 bytes, so their hex is already 47 characters and there's nothing to pad. Only the last line, with 10 bytes, is short: its text slides left. For `hello.txt` it's the only line, so there you might not even notice that something is wrong. A fault that shows only on the last, partly filled piece is one of the commonest there is.
+```
+
+Put `ljust` back.
+
 ```check
 run "cd kit; .venv/Scripts/python hexdump.py samples/app.log" stdout="00000070  6e 66 6f 3a 20 64 6f 6e 65 0a                    nfo: done." -- Pad the hex to WIDTH * 3 - 1 characters with ljust, then two spaces, then the text.
 run "cd kit; .venv/Scripts/python -c \"from hexdump import dump_line; print(dump_line(0, b'hi')[59:], dump_line(0, bytes([126, 32, 127, 31]))[59:])\"" stdout="hi ~ .." -- The text column should start at the same place on every line; bytes from 0x20 to 0x7e print as themselves, others as dots.
@@ -380,6 +485,40 @@ run "cd kit; .venv/Scripts/python hexdump.py samples/255.bin" stdout="00000000  
 | `data.hex(" ")` in Python | One line for a short value; no offsets, no text column |
 
 Writing one was the point: every column of `hexdump` is a place-value question, and from now on you can read any of these tools' output.
+
+## How ASCII was laid out {#how-ascii-was-laid-out}
+
+The digit `2` is the byte `32`, `5` is `35`. That looks like luck, and it isn't. The people who numbered the characters in the 1960s chose the places so that machines could work with them cheaply. Read the codes in hex and you can see their plan. (The whole table is in [Bytes and Text](#/look-up/bytes?at=ascii); keep it open.)
+
+**Digits start at `30`.** So the right-hand hex digit *is* the digit, and to turn a character into its number you take away `0x30`. With the multiply-and-add rule, that's all `int` has to do to read `255`:
+
+```trace python Reading 255 the way int does
+value = 0
+for byte in b"255":
+    digit = byte - 0x30
+    value = value * 10 + digit
+    print(byte, digit, value)
+> What does it give for `b"2x5"`? Is that a number you'd want? What should a careful program do there?
+> Make it read hex digits from 0 to 9, such as `b"41"` as base 16.
+```
+
+**Capital letters start at `41`, small letters at `61`.** A is letter number 1, so its code ends in 1, and B's ends in 2. The two alphabets are exactly `20` apart in hex, which is 32, a single bit:
+
+| | Hex | Bits |
+|---|---|---|
+| `A` | `41` | `0100 0001` |
+| `a` | `61` | `0110 0001` |
+
+So changing a letter between capital and small means changing one bit. There's no table to look up.
+
+```predict
+question: The letter g is 67 in hex. What is G, in hex?
+answer: 47
+explain: Take away `20`: 67 − 20 = 47, in hex. Only the left digit changes, from 6 (0110) to 4 (0100), and that's the one bit.
+verify: cd kit; .venv/Scripts/python -c "print(format(ord('G'), 'x'))"
+```
+
+**Everything below `20` is a control character.** The Ctrl key was made to reach them: it kept only the right-hand five bits of the letter. J is `4a`, so Ctrl+J is `0a`, the newline. C is `43`, so Ctrl+C is byte 3, and that's what a terminal still receives when you press it to stop a program.
 
 ## Your turn: conversion by repeated division
 

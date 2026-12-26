@@ -2,9 +2,9 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { WORDS, digitsIn, encode, evalCondition, packUtf8, powersIn, quantify, readSteps, runMachine, truthRows } from './sweModel.js';
+import { WORDS, asSigned, digitsIn, encode, evalCondition, fromBytes, packUtf8, powersIn, quantify, readSteps, runMachine, truthRows } from './sweModel.js';
 import { runCommand, searchPath, walkPath } from './shellModel.js';
-import { Bytes, PackUtf8, PieceFits, PlaceValue, StateMachine, Switches, TruthTable } from './swe.jsx';
+import { BitOps, ByteOrder, Bytes, NumberWheel, PackUtf8, PieceFits, PlaceValue, StateMachine, Switches, TruthTable } from './swe.jsx';
 import { EnvironmentCopies, Folders, PathSearch } from './shell.jsx';
 
 const bytesOf = (text, encoding) => encode(text, encoding).flatMap(c => c.bytes);
@@ -34,6 +34,11 @@ describe('bytes', () => {
     expect(() => at('(a', true, true)).toThrow('bracket');
     expect(() => at('a b', true, true)).toThrow("can't stand there");
     expect(truthRows(['a', 'b'], ['a != b']).map(r => r.results[0])).toEqual([false, true, true, false]);
+  });
+  it('reads bytes in both orders, signed and not, up to four bytes', () => {
+    expect(fromBytes([0xff, 0xff, 0xff, 0x7f], 'little')).toBe(2 ** 31 - 1);
+    expect(asSigned(fromBytes([0, 0, 0, 0x80], 'little'), 32)).toBe(-(2 ** 31));
+    expect([127, 128, 255].map(n => asSigned(n, 8))).toEqual([127, -128, -1]);
   });
   it('says how much of a list every and some look at', () => {
     expect(quantify('every', [true, false, true])).toEqual({ result: false, looked: 2 });
@@ -154,6 +159,29 @@ describe('the figures', () => {
     await type(host.querySelector('input'), 'not a or not b');
     await click('Use it'); await click('Show them all');
     expect(host.textContent).toContain('agree in every row');
+  });
+  it('BitOps works column by column, and a bit can be changed', async () => {
+    await show(<BitOps />);
+    expect(host.textContent).toContain('12 & 10 = 8');
+    await act(async () => host.querySelector('[aria-label="m, the bit worth 4"]').click());
+    expect(host.textContent).toContain('12 & 14 = 12. Every bit of x came through unchanged');
+  });
+  it('NumberWheel says when it goes over the edge, which depends on how the bits are read', async () => {
+    await show(<NumberWheel start={15} />);
+    await click('Add 1');
+    expect(host.textContent).toContain('15 + 1 gave 0');
+    await show(<NumberWheel key="s" start={7} signed />);
+    await click('Add 1');
+    expect(host.textContent).toContain('7 + 1 gave −8');
+    await click('Add 1');
+    expect(host.textContent).toContain('1001 read as a signed number are −7');
+  });
+  it('ByteOrder reads the same bytes in either order', async () => {
+    await show(<ByteOrder />);
+    expect(host.textContent).toContain('56 × 256 + 1 × 1 = 14,337');
+    await show(<ByteOrder key="l" order="little" signed />);
+    expect(host.textContent).toContain('56 × 1 + 1 × 256 = 312');
+    expect([...host.querySelectorAll('.swe-number')].map(cell => cell.textContent)).toEqual(['312', '256', '180', '−5']);
   });
   it('PieceFits stops at the first square that settles it', async () => {
     await show(<PieceFits />);

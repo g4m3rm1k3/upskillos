@@ -52,6 +52,17 @@
 .swe-board td[data-piece="true"] { background: var(--app-chart-blue); }
 .swe-board td[data-piece="true"][data-filled="true"] { background: var(--app-error); }
 
+.swe-wheel { display: block; width: 100%; max-width: 330px; margin: 0 auto; }
+.swe-wheel text { text-anchor: middle; dominant-baseline: central; fill: var(--app-text); font-family: 'Cascadia Mono', Consolas, monospace; }
+.swe-wheel circle { fill: var(--app-panel); stroke: var(--app-line-strong); }
+.swe-wheel .swe-wheel-number { font-size: 14px; font-weight: 600; }
+.swe-wheel .swe-wheel-bits { font-size: 11px; fill: var(--app-muted); }
+.swe-wheel .swe-wheel-now { font-size: 24px; font-weight: 700; }
+.swe-wheel g[data-negative="true"] circle { fill: color-mix(in srgb, var(--app-chart-red, var(--app-error)) 20%, var(--app-panel)); stroke: var(--app-error); }
+.swe-wheel g[data-now="true"] circle { stroke: var(--app-chart-orange, var(--app-accent)); stroke-width: 4; }
+.swe-wheel g[data-now="true"] .swe-wheel-bits { fill: var(--app-text); font-weight: 700; }
+.swe-bytes td.swe-number { font-size: 16px; font-weight: 700; color: var(--app-text); background: color-mix(in srgb, var(--app-chart-blue) 16%, var(--app-panel)); }
+
 .swe-stream { display: flex; flex-wrap: wrap; gap: 8px; }
 .swe-piece { display: inline-flex; border: 1px solid var(--app-line-strong); border-radius: 6px; overflow: hidden; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 14px; }
 .swe-piece > span { min-width: 22px; padding: 4px 2px; text-align: center; color: var(--app-chart-blue); }

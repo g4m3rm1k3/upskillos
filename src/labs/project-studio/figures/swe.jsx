@@ -1,7 +1,7 @@
 // Figures for the Software Engineering lessons (```figure name: swe/<Export>). One colour, one
 // meaning: blue is data, orange the decision being made, red a failure, green a finished result.
 import { Fragment, useId, useState } from 'react';
-import { WORDS, digitsIn, encode, evalCondition, hex, kindOf, packUtf8, powersIn, quantify, readSteps, runMachine, showChar, truthRows } from './sweModel.js';
+import { WORDS, asSigned, bitOp, digitsIn, encode, evalCondition, fromBytes, hex, kindOf, packUtf8, powersIn, quantify, readSteps, runMachine, showChar, truthRows } from './sweModel.js';
 import './swe.css';
 
 const NAMES = { 'utf-8': 'UTF-8', 'latin-1': 'Latin-1', number: 'two-byte numbers' };
@@ -238,6 +238,108 @@ export function PieceFits({ rows = 5, cols = 6, filled = [[3, 0], [4, 0], [4, 1]
         <button className="swe-main" onClick={() => ask('Down', 1, 0)}>Down</button>
         <button onClick={again}>Start again</button>
       </div>
+    </div>
+  );
+}
+
+// Two numbers as rows of bits, and what an operator makes of each column. Click a bit to change it.
+export function BitOps({ a = 12, b = 10, op = '&', width = 4, ops = ['&', '|', '^'] }) {
+  const [first, setFirst] = useState(a);
+  const [second, setSecond] = useState(b);
+  const [rule, setRule] = useState(op);
+  const result = bitOp(first, rule, second);
+  const places = Array.from({ length: width }, (_, i) => width - 1 - i);
+  const bit = (n, p) => Math.floor(n / 2 ** p) % 2;
+  const says = { '&': '1 where both have a 1', '|': '1 where at least one has a 1', '^': '1 where the two differ' };
+  const Row = ({ name, value, set }) => (
+    <tr><th scope="row">{name}</th>
+      {places.map(p => { const on = bit(value, p) === 1; return <td key={p} className="swe-switch"><button aria-pressed={on} aria-label={`${name}, the bit worth ${2 ** p}`} onClick={() => set(on ? value - 2 ** p : value + 2 ** p)}>{on ? 1 : 0}</button></td>; })}
+      <td className="swe-worth">{value}</td></tr>
+  );
+  return (
+    <div className="swe-fig">
+      <div className="swe-controls"><label>Operator <select value={rule} onChange={event => setRule(event.target.value)}>{ops.map(o => <option key={o} value={o}>{o}</option>)}</select></label><span>{says[rule]}</span></div>
+      <div className="swe-scroll">
+        <table className="swe-bytes swe-switches">
+          <tbody>
+            <tr><th scope="row">Worth</th>{places.map(p => <td key={p} className="swe-worth">{2 ** p}</td>)}<td className="swe-worth">number</td></tr>
+            {Row({ name: 'x', value: first, set: setFirst })}
+            {Row({ name: 'm', value: second, set: setSecond })}
+            <tr><th scope="row">{`x ${rule} m`}</th>{places.map(p => <td key={p} className="swe-truth" data-true={bit(result, p) === 1} data-active={bit(result, p) !== bit(first, p)}>{bit(result, p)}</td>)}<td className="swe-worth">{result}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="swe-say" aria-live="polite">{`${first} ${rule} ${second} = ${result}. `}{result === first ? 'Every bit of x came through unchanged.' : 'The outlined bits are the ones where the result is not the same as x.'}</p>
+    </div>
+  );
+}
+
+// Every pattern of a few bits round a wheel, with the number each stands for, unsigned or signed.
+export function NumberWheel({ bits = 4, start = 13, signed = false, choose = true }) {
+  const count = 2 ** bits;
+  const [at, setAt] = useState(start % count);
+  const [isSigned, setSigned] = useState(signed);
+  const [crossed, setCrossed] = useState('');
+  const read = n => (isSigned ? asSigned(n, bits) : n);
+  const show = n => String(n).replace('-', '−');
+  const move = by => {
+    const next = (at + by + count) % count;
+    setCrossed(read(next) - read(at) !== by ? `${show(read(at))} ${by > 0 ? '+' : '−'} 1 gave ${show(read(next))}: the wheel went over the edge of what ${bits} bits can hold.` : '');
+    setAt(next);
+  };
+  const spot = (n, r) => { const angle = (n / count) * 2 * Math.PI; return { x: 170 + r * Math.sin(angle), y: 170 - r * Math.cos(angle) }; };
+  const pattern = n => n.toString(2).padStart(bits, '0');
+  return (
+    <div className="swe-fig">
+      {choose && <div className="swe-controls"><label>Read the pattern as <select value={isSigned ? 'signed' : 'unsigned'} onChange={event => { setSigned(event.target.value === 'signed'); setCrossed(''); }}><option value="unsigned">unsigned</option><option value="signed">signed</option></select></label></div>}
+      <svg className="swe-wheel" viewBox="0 0 340 340" role="img" aria-label={`${count} patterns of ${bits} bits in a circle. Now at ${pattern(at)}, which is ${read(at)}`}>
+        {Array.from({ length: count }, (_, n) => {
+          const outer = spot(n, 140), inner = spot(n, 98);
+          return <g key={n} data-now={n === at} data-negative={read(n) < 0}>
+            <circle cx={outer.x} cy={outer.y} r="19" />
+            <text x={outer.x} y={outer.y} className="swe-wheel-number">{show(read(n))}</text>
+            <text x={inner.x} y={inner.y} className="swe-wheel-bits">{pattern(n)}</text>
+          </g>;
+        })}
+        <text x="170" y="160" className="swe-wheel-now">{pattern(at)}</text>
+        <text x="170" y="190" className="swe-wheel-now">{show(read(at))}</text>
+      </svg>
+      <p className="swe-say" aria-live="polite" data-bad={!!crossed}>{crossed || `The bits ${pattern(at)} read as ${isSigned ? 'a signed' : 'an unsigned'} number are ${show(read(at))}.`}</p>
+      <div className="swe-controls">
+        <button className="swe-main" onClick={() => move(1)}>Add 1</button>
+        <button className="swe-main" onClick={() => move(-1)}>Take away 1</button>
+      </div>
+    </div>
+  );
+}
+
+// The bytes of a file cut into numbers, under the three choices a file doesn't record.
+export function ByteOrder({ bytes = [0x38, 0x01, 0x00, 0x01, 0xb4, 0x00, 0xfb, 0xff], size = 2, order = 'big', signed = false, sizes = [2, 4] }) {
+  const [width, setWidth] = useState(size);
+  const [end, setEnd] = useState(order);
+  const [isSigned, setSigned] = useState(signed);
+  const groups = Array.from({ length: Math.floor(bytes.length / width) }, (_, g) => bytes.slice(g * width, (g + 1) * width));
+  const power = i => (end === 'big' ? width - 1 - i : i);
+  const value = group => { const n = fromBytes(group, end); return isSigned ? asSigned(n, width * 8) : n; };
+  const first = groups[0];
+  const comma = n => n.toLocaleString('en-US').replace('-', '−');
+  return (
+    <div className="swe-fig">
+      <div className="swe-controls">
+        {sizes.length > 1 && <label>Bytes in a number <select value={width} onChange={event => setWidth(Number(event.target.value))}>{sizes.map(s => <option key={s} value={s}>{s}</option>)}</select></label>}
+        <label>First byte is worth <select value={end} onChange={event => setEnd(event.target.value)}><option value="big">the most (big)</option><option value="little">the least (little)</option></select></label>
+        <label>Read as <select value={isSigned ? 's' : 'u'} onChange={event => setSigned(event.target.value === 's')}><option value="u">unsigned</option><option value="s">signed</option></select></label>
+      </div>
+      <div className="swe-scroll">
+        <table className="swe-bytes swe-order">
+          <tbody>
+            <tr><th scope="row">Byte in the file</th>{groups.map((g, k) => g.map((b, i) => <td key={`${k}-${i}`} data-kind={k % 2 ? 'later' : 'ascii'}>{b.toString(16).padStart(2, '0')}</td>))}</tr>
+            <tr><th scope="row">Worth</th>{groups.map((g, k) => g.map((_, i) => <td key={`${k}-${i}`} className="swe-worth">{power(i) === 0 ? '× 1' : power(i) === 1 ? '× 256' : `× 256${'²³'[power(i) - 2]}`}</td>))}</tr>
+            <tr><th scope="row">Number</th>{groups.map((g, k) => <td key={k} colSpan={width} className="swe-number">{comma(value(g))}</td>)}</tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="swe-say" aria-live="polite">{`First number: ${first.map((b, i) => `${b} × ${comma(256 ** power(i))}`).join(' + ')} = ${comma(fromBytes(first, end))}${isSigned && value(first) < 0 ? `, and its top bit is set, so signed it is ${comma(value(first))}` : ''}.`}</p>
     </div>
   );
 }
