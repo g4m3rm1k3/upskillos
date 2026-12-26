@@ -2,292 +2,458 @@
 series: go-fundamentals
 level: 2
 title: Error Handling and Packages
-lang: javascript
+lang: go
 ---
 
 # Error Handling and Packages
 
-Go has no exceptions. Functions that can fail return an error as their last return value — the caller is forced to decide what to do with it. This is not a limitation; it is a design: **explicit is better than implicit**. Every call site where an error is possible is a visible decision point in the code. Go packages are also designed for clarity: uppercase names are exported (part of the public API), lowercase names are unexported (internal). By the end of this lesson you will understand how Go's error model works, how to wrap errors to preserve context, and how Go's visibility rules create clean module boundaries.
+Go has no exceptions. A function that can fail returns an `error` as its last result, and the caller checks it right there, with `if err != nil`. That looks repetitive at first, and it is deliberate: every place a failure can happen is visible in the code, and handling it is a decision the reader can see. This level covers `error` values, wrapping errors with context, inspecting them with `errors.Is` and `errors.As`, your own error types, `defer`, the rare cases for `panic` and `recover`, and how packages decide what other code may use.
 
 ## Errors Are Values
 
-In Go, the `error` type is an interface with one method: `Error() string`. Any type that has an `Error() string` method is an `error`.
+```go
+package main
 
-```javascript
-// In real Go:
-//   type error interface { Error() string }
-//   func divide(a, b float64) (float64, error) {
-//     if b == 0 { return 0, errors.New("division by zero") }
-//     return a / b, nil
-//   }
-//   result, err := divide(10, 0)
-//   if err != nil { fmt.Println("error:", err) }
+import (
+    "errors"
+    "fmt"
+    "strconv"
+)
 
-// Simulating Go's multi-return + error pattern in JavaScript:
-function goError(message) {
-  return { Error: () => message, isError: true }
+func parseAge(s string) (int, error) {
+    n, err := strconv.Atoi(s)
+    if err != nil {
+        return 0, fmt.Errorf("age %q is not a number", s)
+    }
+    if n < 0 || n > 150 {
+        return 0, errors.New("age out of range")
+    }
+    return n, nil
 }
 
-const noError = null  // Go's nil
-
-function divide(a, b) {
-  if (b === 0) return [0, goError('division by zero')]
-  return [a / b, noError]
-}
-
-function parsePosInt(str) {
-  const n = parseInt(str, 10)
-  if (isNaN(n)) return [0, goError(`strconv: cannot parse "${str}" as integer`)]
-  if (n <= 0)   return [0, goError(`value must be positive, got ${n}`)]
-  return [n, noError]
-}
-
-// The Go pattern: check err immediately after every call
-const [result, err] = divide(10, 2)
-if (err !== noError) {
-  console.log('error:', err.Error())
-} else {
-  console.log('result:', result)
-}
-
-const [zero, err2] = divide(5, 0)
-if (err2 !== noError) {
-  console.log('error:', err2.Error())
-}
-
-const [n, err3] = parsePosInt('abc')
-if (err3 !== noError) {
-  console.log('parse error:', err3.Error())
+func main() {
+    for _, in := range []string{"42", "abc", "200"} {
+        age, err := parseAge(in)
+        if err != nil {
+            fmt.Println("error:", err)
+            continue
+        }
+        fmt.Println("age", age)
+    }
 }
 ```
 
 ```output
-result: 5
-error: division by zero
-parse error: strconv: cannot parse "abc" as integer
+age 42
+error: age "abc" is not a number
+error: age out of range
 ```
 
-Execution trace for `divide(5, 0)`:
-```text
-b === 0 → true
-return [0, goError('division by zero')]
-  → [0, { Error: () => 'division by zero' }]
-caller: err !== null → true → print 'division by zero'
-```
+**Walkthrough:**
 
-**CS lens:** In most languages, errors are handled by exceptions — a separate control flow mechanism that can be caught at any level up the call stack. The cost: any function can throw, the type of the exception is not in the signature, and callers may forget to catch. Go's `(value, error)` return type puts failure in the type signature. If you forget to check the error, you still have a `[value, error]` pair — you just chose not to use `error`. The compiler will warn if you ignore a return value entirely.
+- `error` is a built-in interface with one method, `Error() string`. Any type with that method is an error.
+- `errors.New("...")` makes a simple error; `fmt.Errorf` makes one from a template. `nil` means "no error".
+- The convention: an error is the **last** result, and when it isn't `nil`, the other results shouldn't be used (here they're `0`).
+- The caller checks immediately and decides: here, print and move on to the next input. Nothing propagates invisibly.
 
-## Error Wrapping — Preserving Context
+## Wrapping: Adding Context Without Losing the Cause
 
-Returning a bare error often loses context: "connection refused" doesn't tell you which operation failed, which server, or which line of code was involved.
+```go
+package main
 
-```javascript
-// In real Go:
-//   return fmt.Errorf("connectDB: %w", err)
-//   // wraps err with context, readable as "connectDB: original error"
-//   // errors.Unwrap(wrappedErr) retrieves the original
+import (
+    "errors"
+    "fmt"
+)
 
-function wrapError(context, err) {
-  const message = `${context}: ${err.Error()}`
-  return {
-    Error: () => message,
-    Unwrap: () => err,
-    isError: true,
-  }
+var ErrNotFound = errors.New("not found")
+
+func findUser(id int) (string, error) {
+    users := map[int]string{1: "ann", 2: "bo"}
+    name, ok := users[id]
+    if !ok {
+        return "", ErrNotFound
+    }
+    return name, nil
 }
 
-function errors_Is(err, target) {
-  // Walk the error chain looking for target
-  let current = err
-  while (current !== null && current !== undefined) {
-    if (current === target) return true
-    if (current.Error && target.Error && current.Error() === target.Error()) return true
-    current = current.Unwrap ? current.Unwrap() : null
-  }
-  return false
+func greet(id int) (string, error) {
+    name, err := findUser(id)
+    if err != nil {
+        return "", fmt.Errorf("greet user %d: %w", id, err)
+    }
+    return "hello " + name, nil
 }
 
-function unwrapAll(err) {
-  const chain = []
-  let current = err
-  while (current) {
-    chain.push(current.Error())
-    current = current.Unwrap ? current.Unwrap() : null
-  }
-  return chain
+func main() {
+    msg, _ := greet(2)
+    fmt.Println(msg)
+
+    _, err := greet(7)
+    fmt.Println(err)
+    fmt.Println(errors.Is(err, ErrNotFound))
+    fmt.Println(err == ErrNotFound)
 }
-
-// Simulate a chain of calls: each layer wraps the error with its context
-const rootErr = goError('connection refused')
-const dbErr   = wrapError('connectDB', rootErr)
-const apiErr  = wrapError('handleRequest', dbErr)
-
-console.log('full error:', apiErr.Error())
-console.log('is root error?', errors_Is(apiErr, rootErr))
-console.log('error chain:', unwrapAll(apiErr))
-```
-
-```text
-full error: handleRequest: connectDB: connection refused
-error: handleRequest: connectDB: connection refused
-is root error?: true
-error chain: [ 'handleRequest: connectDB: connection refused', 'connectDB: connection refused', 'connection refused' ]
-```
-
-Execution trace — reading the error chain:
-```text
-apiErr.Error() → 'handleRequest: connectDB: connection refused'
-  Unwrap() → dbErr.Error() → 'connectDB: connection refused'
-    Unwrap() → rootErr.Error() → 'connection refused'
-      Unwrap() → null (root cause, no more wrapping)
-```
-
-**SE lens:** Error wrapping is how you build **structured error chains** — the production-ready replacement for stack traces. A well-wrapped error tells you: what operation failed (layer by layer), in what context, with what root cause. `errors.Is(err, target)` lets callers check for specific error types without checking string contents — the wrapping preserves identity.
-
-## Package Visibility — Uppercase Exports
-
-Go's visibility system is simpler than any other language's: **uppercase first letter = exported (public); lowercase = unexported (package-private)**.
-
-```javascript
-// In real Go:
-//   package mypackage
-//
-//   type Server struct {           // exported: other packages can use Server
-//     host string                  // unexported: only this package sees host
-//     Port int                     // exported: other packages can set Port
-//   }
-//
-//   func NewServer(host string, port int) *Server {  // exported constructor
-//     return &Server{host: host, Port: port}          // accesses unexported field
-//   }
-//
-//   func (s *Server) Start() error {  // exported method
-//     return s.start()               // calls unexported helper
-//   }
-//   func (s *Server) start() error { ... }  // unexported: not in public API
-
-// Simulation: what's exported vs unexported in a package
-function simulatePackageVisibility() {
-  // "mypackage" internals (what the package sees)
-  const internalState = { connectionCount: 0 }  // unexported
-
-  function internalValidate(host) {             // unexported
-    return host.length > 0
-  }
-
-  // The exported API (what other packages see)
-  return {
-    // NewServer — exported: constructors are PascalCase in Go
-    NewServer(host, port) {
-      if (!internalValidate(host)) throw goError('host cannot be empty')
-      return {
-        Port: port,                    // exported: PascalCase
-        _host: host,                   // unexported in Go: lowercase
-        _connections: 0,               // unexported in Go: lowercase
-        // Start — exported method
-        Start() {
-          internalState.connectionCount = 0
-          return [true, noError]
-        },
-        // Stats — exported
-        Stats() {
-          return { port: this.Port, connections: this._connections }
-        },
-      }
-    },
-    // Version — exported constant
-    Version: '1.0.0',
-  }
-}
-
-const mypackage = simulatePackageVisibility()
-console.log('package version:', mypackage.Version)
-
-const [server, err] = (() => {
-  try { return [mypackage.NewServer('localhost', 8080), noError] }
-  catch (e) { return [null, e] }
-})()
-
-if (err) {
-  console.log('error:', err.Error())
-} else {
-  const [ok] = server.Start()
-  console.log('server started:', ok)
-  console.log('stats:', server.Stats())
-}
-```
-
-```text
-package version: 1.0.0
-server started: true
-stats: { port: 8080, connections: 0 }
-```
-
-**SE lens:** Go's visibility is enforced at the package level by the compiler — not at the file level (unlike C++ `private`). The rule is universal and mechanical: you can determine visibility by looking at the first letter. This reduces cognitive load: you never have to look up an access modifier. The tradeoff is granularity — you cannot make a field accessible within a directory but not outside, only package-internal or exported.
-
-## Common Mistakes
-
-```javascript
-function showCommonMistakes() {
-  // MISTAKE 1: Ignoring errors
-  // _, err := doSomething()
-  // fmt.Println("done")   // forgot to check err — Go will warn but not error
-  // FIX: always: if err != nil { return ..., err }
-  console.log('mistake 1: always check err immediately, never skip')
-
-  // MISTAKE 2: Returning errors without wrapping
-  // return err   // loses the calling context
-  // FIX: return fmt.Errorf("doSomething: %w", err)
-  console.log('mistake 2: wrap errors with context at every call boundary')
-
-  // MISTAKE 3: Using panic for normal errors
-  // panic("something went wrong")  // crashes the program
-  // FIX: return an error value; reserve panic for programmer mistakes (like nil pointer)
-  console.log('mistake 3: panic is for programming errors, not user/network errors')
-}
-
-showCommonMistakes()
 ```
 
 ```output
-mistake 1: always check err immediately, never skip
-mistake 2: wrap errors with context at every call boundary
-mistake 3: panic is for programming errors, not user/network errors
+hello bo
+greet user 7: not found
+true
+false
 ```
+
+**Walkthrough:**
+
+- `ErrNotFound` is a **sentinel error**: one error value, exported, that callers can test for. By convention its name starts with `Err`.
+- `fmt.Errorf("greet user %d: %w", id, err)` wraps `err`: the message gains context ("which user, doing what"), and `%w` keeps the original error inside. Each layer adds its own prefix, so a final message reads like a trail: `load page: greet user 7: not found`.
+- `errors.Is(err, ErrNotFound)` looks through every layer of wrapping for that value. Plain `==` compares only the outer error, which is now a different value, so it's `false`.
+- Use `%v` instead of `%w` when you deliberately want to hide the cause from callers.
+
+```check
+A function returns `fmt.Errorf("save order: %w", ErrDiskFull)`. How should a caller test for a full disk?
+- [ ] `err == ErrDiskFull` :: The wrapped error is a new value, so `==` is false.
+- [x] `errors.Is(err, ErrDiskFull)` :: It unwraps layer by layer, comparing each with the target, so it works however many layers of context were added.
+- [ ] `strings.Contains(err.Error(), "disk full")` :: Matching message text breaks as soon as someone rewords the message. `errors.Is` checks identity.
+```
+
+## Your Own Error Types
+
+When callers need details, not just "which kind", define a type.
+
+```go
+package main
+
+import (
+    "errors"
+    "fmt"
+)
+
+type ValidationError struct {
+    Field   string
+    Problem string
+}
+
+func (e *ValidationError) Error() string {
+    return e.Field + ": " + e.Problem
+}
+
+func validate(name string, age int) error {
+    if name == "" {
+        return &ValidationError{Field: "name", Problem: "must not be empty"}
+    }
+    if age < 0 {
+        return &ValidationError{Field: "age", Problem: "must not be negative"}
+    }
+    return nil
+}
+
+func main() {
+    err := fmt.Errorf("signup: %w", validate("", 30))
+    fmt.Println(err)
+
+    var ve *ValidationError
+    if errors.As(err, &ve) {
+        fmt.Println("bad field:", ve.Field)
+    }
+    fmt.Println(validate("ann", 30) == nil)
+}
+```
+
+```output
+signup: name: must not be empty
+bad field: name
+true
+```
+
+**Walkthrough:**
+
+- `*ValidationError` has an `Error() string` method, so it satisfies the `error` interface: Level 0's implicit interfaces at work.
+- `errors.As(err, &ve)` searches the wrap chain for an error of `ve`'s type. If it finds one, it stores it in `ve` and returns `true`, and the caller can read its fields. Use `Is` to ask "is it this value?" and `As` to ask "is it this type, and what does it say?".
+- The method has a pointer receiver and the function returns `&ValidationError{...}`. Keep that consistent: `errors.As` needs the exact type, here `*ValidationError`.
+
+## defer: Clean-Up That Always Runs
+
+```go
+package main
+
+import "fmt"
+
+func process(name string) {
+    fmt.Println("open", name)
+    defer fmt.Println("close", name) // runs when process returns
+    defer fmt.Println("flush", name) // deferred calls run last first
+    if name == "" {
+        fmt.Println("nothing to do")
+        return
+    }
+    fmt.Println("work on", name)
+}
+
+func main() {
+    process("report")
+    process("")
+}
+```
+
+```output
+open report
+work on report
+flush report
+close report
+open
+nothing to do
+flush
+close
+```
+
+**Walkthrough:** `defer` schedules a call to run when the surrounding function returns, by any path: the normal end, an early `return`, or a panic. Deferred calls run in reverse order, like Rust's drops. The idiom is to write the clean-up immediately after acquiring the resource, `f, err := os.Open(path)` followed by `defer f.Close()`, so the two can never drift apart. The arguments are evaluated when `defer` runs, not later: `name` here is fixed at that moment.
+
+## panic and recover
+
+```go
+package main
+
+import "fmt"
+
+func safeDivide(a, b int) (q int, err error) {
+    defer func() {
+        if r := recover(); r != nil {
+            err = fmt.Errorf("recovered: %v", r)
+        }
+    }()
+    return a / b, nil
+}
+
+func main() {
+    fmt.Println(safeDivide(10, 2))
+    fmt.Println(safeDivide(1, 0))
+}
+```
+
+```output
+5 <nil>
+0 recovered: runtime error: integer divide by zero
+```
+
+**Walkthrough:**
+
+- A **panic** stops normal execution: dividing by zero, indexing past the end of a slice, or calling `panic(value)` yourself. Deferred calls still run as the panic unwinds the stack, and if nothing stops it, the program crashes with a stack trace.
+- `recover()`, called inside a deferred function, stops the panic and returns its value. It returns `nil` when there's no panic.
+- `(q int, err error)` are **named results**: variables that the function returns. The deferred function can set `err` after the panic, which is the only way to turn a panic into a returned error.
+- Panics are for bugs and impossible states, not for expected failures. A web server recovers per request so one bug doesn't take down every user; ordinary code returns `error`.
+
+## Packages and Visibility
+
+A Go program is a **module** (one `go.mod` file naming it) made of **packages**, one per folder:
+
+```text
+shop/
+├── go.mod                 module example.com/shop
+├── main.go                package main; import "example.com/shop/inventory"
+└── inventory/
+    ├── inventory.go       package inventory
+    └── inventory_test.go  tests for it (Level 4)
+```
+
+Visibility is decided by the first letter of a name. `inventory.Item` and `inventory.New` (capital first letter) are **exported**, usable from other packages; `inventory.lowStock` (small letter) can only be used inside the `inventory` package. The same rule applies to struct fields: in `type Item struct { Name string; qty int }`, other packages can read `Name` but not `qty`. There is no `public` or `private` keyword: one glance at a name tells you its visibility. `go mod init`, `go build`, `go run .` and `go test ./...` are the everyday commands.
+
+**SE lens:** Explicit error handling makes the unhappy path part of the design rather than an afterthought: each `if err != nil` is a decision about what this layer knows and adds. Good Go code wraps errors with the context only that layer has (which user, which file), and decides at the top, once, how to report them.
 
 ## Challenge: error_chain
 
-Implement an error chain builder and inspector.
+Complete the order lookup:
 
-`createErrorChain()` — returns an object with:
-- `.wrap(context, err)` — wraps `err` with a context string; returns a new error object with `.message()` returning `"context: original.message()"`
-- `.unwrapAll(err)` — returns an array of all error messages from outermost to root
-- `.is(err, target)` — returns `true` if `target` appears anywhere in `err`'s chain
-- `.rootCause(err)` — returns the innermost error (the one with no further unwrapping)
+- `FindPrice(item)` returns the price from the `prices` map, or `ErrNotFound` (the sentinel itself, unwrapped) when the item isn't there.
+- `OrderTotal(items)` adds up the prices. For the first missing item it returns `0` and an error that wraps the cause with its position and name: `order item 2 (kiwi): not found`, built with `%w` so `errors.Is(err, ErrNotFound)` is still `true`.
 
-An "error" here is an object with `.message()` returning a string and optionally `.unwrap()` returning the wrapped error or `null`.
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`FindPrice`: `p, ok := prices[item]; if !ok { return 0, ErrNotFound }; return p, nil`.
+---
+`OrderTotal`: loop with `for i, item := range items`, call `FindPrice`, and on an error `return 0, fmt.Errorf("order item %d (%s): %w", i, item, err)`.
+---
+Add `import "fmt"` (the `errors` import is already there for `ErrNotFound`).
+```
 
 ```challenge
-function createErrorChain() {
-  return {
-    wrap(context, err) {
-      return { message: () => `${context}: ${err.message()}`, unwrap: () => err }
-    },
-    unwrapAll(err) { return [] },
-    is(err, target) { return false },
-    rootCause(err) { return null },
-  }
+import "errors"
+
+var ErrNotFound = errors.New("not found")
+
+var prices = map[string]int{"apple": 50, "pear": 120, "fig": 300}
+
+func FindPrice(item string) (int, error) {
+    panic("TODO")
+}
+
+func OrderTotal(items []string) (int, error) {
+    panic("TODO")
 }
 ```
 
 ```test
-const chain = createErrorChain()
-const root = { message: () => 'connection refused', unwrap: () => null }
-const db   = chain.wrap('connectDB', root)
-const api  = chain.wrap('handleRequest', db)
-assert api.message() === 'handleRequest: connectDB: connection refused'
-const all = chain.unwrapAll(api)
-assert all.length === 3 && all[2] === 'connection refused'
-assert chain.is(api, root) === true && chain.is(api, db) === true
-assert chain.rootCause(api).message() === 'connection refused'
+assert func() bool { p, err := FindPrice("pear"); return p == 120 && err == nil }()
+assert func() bool { p, err := FindPrice("kiwi"); return p == 0 && err == ErrNotFound }()
+assert func() bool { t, err := OrderTotal([]string{"apple", "fig", "apple"}); return t == 400 && err == nil }() && func() bool { t, err := OrderTotal(nil); return t == 0 && err == nil }()
+assert func() bool { t, err := OrderTotal([]string{"apple", "pear", "kiwi", "plum"}); return t == 0 && err != nil && err.Error() == "order item 2 (kiwi): not found" }()
+assert func() bool { _, err := OrderTotal([]string{"plum"}); return errors.Is(err, ErrNotFound) && err != ErrNotFound && err.Error() == "order item 0 (plum): not found" }()
+```
+
+```solution
+import (
+    "errors"
+    "fmt"
+)
+
+var ErrNotFound = errors.New("not found")
+
+var prices = map[string]int{"apple": 50, "pear": 120, "fig": 300}
+
+func FindPrice(item string) (int, error) {
+    p, ok := prices[item]
+    if !ok {
+        return 0, ErrNotFound
+    }
+    return p, nil
+}
+
+func OrderTotal(items []string) (int, error) {
+    total := 0
+    for i, item := range items {
+        p, err := FindPrice(item)
+        if err != nil {
+            return 0, fmt.Errorf("order item %d (%s): %w", i, item, err)
+        }
+        total += p
+    }
+    return total, nil
+}
+```
+
+## Challenge: field_errors
+
+Complete signup validation with a custom error type:
+
+- `*FieldError` is an error whose message is `FIELD: PROBLEM`.
+- `ValidateSignup(name, age)` returns `&FieldError{"name", "required"}` for an empty name (after trimming spaces), `&FieldError{"age", "must be at least 13"}` for an age under 13, and `nil` otherwise. Check the name first.
+- `Describe(err)` returns `"ok"` for `nil`; `"invalid FIELD: PROBLEM"` if a `*FieldError` is anywhere in the wrap chain (use `errors.As`); and `"error: " + err.Error()` for any other error.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`func (e *FieldError) Error() string { return e.Field + ": " + e.Problem }`.
+---
+`if strings.TrimSpace(name) == "" { return &FieldError{Field: "name", Problem: "required"} }`. Imports: `"errors"` and `"strings"`.
+---
+`Describe`: `if err == nil { return "ok" }; var fe *FieldError; if errors.As(err, &fe) { return "invalid " + fe.Field + ": " + fe.Problem }; return "error: " + err.Error()`.
+```
+
+```challenge
+type FieldError struct {
+    Field   string
+    Problem string
+}
+
+func (e *FieldError) Error() string {
+    panic("TODO")
+}
+
+func ValidateSignup(name string, age int) error {
+    panic("TODO")
+}
+
+func Describe(err error) string {
+    panic("TODO")
+}
+```
+
+```test
+assert ValidateSignup("ann", 20) == nil && Describe(ValidateSignup("bo", 13)) == "ok"
+assert func() bool { err := ValidateSignup("  ", 30); fe, ok := err.(*FieldError); return ok && fe.Field == "name" && fe.Problem == "required" && err.Error() == "name: required" }()
+assert func() bool { err := ValidateSignup("", 5); fe, ok := err.(*FieldError); return ok && fe.Field == "name" }() && Describe(ValidateSignup("cy", 12)) == "invalid age: must be at least 13"
+assert Describe(fmt.Errorf("signup failed: %w", ValidateSignup("", 40))) == "invalid name: required" && Describe(nil) == "ok"
+assert Describe(errors.New("disk full")) == "error: disk full" && Describe(fmt.Errorf("save: %w", errors.New("timeout"))) == "error: save: timeout"
+```
+
+```solution
+import (
+    "errors"
+    "strings"
+)
+
+type FieldError struct {
+    Field   string
+    Problem string
+}
+
+func (e *FieldError) Error() string {
+    return e.Field + ": " + e.Problem
+}
+
+func ValidateSignup(name string, age int) error {
+    if strings.TrimSpace(name) == "" {
+        return &FieldError{Field: "name", Problem: "required"}
+    }
+    if age < 13 {
+        return &FieldError{Field: "age", Problem: "must be at least 13"}
+    }
+    return nil
+}
+
+func Describe(err error) string {
+    if err == nil {
+        return "ok"
+    }
+    var fe *FieldError
+    if errors.As(err, &fe) {
+        return "invalid " + fe.Field + ": " + fe.Problem
+    }
+    return "error: " + err.Error()
+}
+```
+
+## Challenge: safe_call
+
+Write `func SafeCall(f func() int) (result int, err error)` that calls `f` and returns its result with a `nil` error, but if `f` panics, returns `0` and an error whose message is `panic: VALUE`, where VALUE is the panic value printed with `%v`.
+
+For example, a function that calls `panic("boom")` gives the error `panic: boom`, and one that divides by zero gives `panic: runtime error: integer divide by zero`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Named results let a deferred function change what is returned. Start with `defer func() { ... }()`.
+---
+Inside: `if r := recover(); r != nil { result = 0; err = fmt.Errorf("panic: %v", r) }`. Add `import "fmt"`.
+---
+After the `defer`, the body is just `return f(), nil`.
+```
+
+```challenge
+func SafeCall(f func() int) (result int, err error) {
+    panic("TODO")
+}
+```
+
+```test
+assert func() bool { r, err := SafeCall(func() int { return 42 }); return r == 42 && err == nil }()
+assert func() bool { r, err := SafeCall(func() int { panic("boom") }); return r == 0 && err != nil && err.Error() == "panic: boom" }()
+assert func() bool { zero := 0; r, err := SafeCall(func() int { return 10 / zero }); return r == 0 && err != nil && err.Error() == "panic: runtime error: integer divide by zero" }()
+assert func() bool { _, err := SafeCall(func() int { var s []int; return s[3] }); return err != nil && strings.HasPrefix(err.Error(), "panic: runtime error: index out of range") }()
+assert func() bool { r, err := SafeCall(func() int { panic(fmt.Sprintf("code %d", 7)) }); r2, err2 := SafeCall(func() int { return -1 }); return r == 0 && err.Error() == "panic: code 7" && r2 == -1 && err2 == nil }()
+```
+
+```solution
+import "fmt"
+
+func SafeCall(f func() int) (result int, err error) {
+    defer func() {
+        if r := recover(); r != nil {
+            result = 0
+            err = fmt.Errorf("panic: %v", r)
+        }
+    }()
+    return f(), nil
+}
 ```
