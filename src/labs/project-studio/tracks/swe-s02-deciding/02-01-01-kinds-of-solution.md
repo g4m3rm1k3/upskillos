@@ -22,7 +22,7 @@ Start from what the people need, in their words, not from a program:
 - They see, each month, where the money went, by category.
 - It keeps working for years, and neither of them is a programmer.
 
-Notice what's missing: screens, databases, phones, servers. Those are ways to meet the need, and choosing among them is the decision. Before any choice, a few questions decide which kinds of solution are even in the running. Who will use it, and how comfortable are they with tools? How much data, and how fast does it change? How long must it last, and who will look after it? What happens if it's wrong? 02-01-02 works through those questions. This lesson first lays out what there is to choose from.
+Notice what's missing: screens, databases, phones, servers. Those are ways to meet the need, and choosing among them is the decision. Before any choice, a few questions decide which kinds of solution are even in the running. Who will use it, and how comfortable are they with tools? How much data, and how fast does it change? How long must it last, and who will look after it? What happens if it's wrong? 02-01-02 works through those questions. First, what is there to choose from?
 
 ```predict
 question: An assistant is asked "build us an app to track our household budget". What's the most useful first thing it could do?
@@ -114,6 +114,34 @@ run "cd ledger; .venv/Scripts/python -c \"import csv; rows = list(csv.DictReader
 run "cd ledger; git cat-file -e HEAD:budget.csv" -- Commit the start of Ledger.
 ```
 
+## Why whole cents? {#why-whole-cents}
+
+`95000` is harder to read than `950.00`. What do you get for it? Pay ten cents, ten times:
+
+```trace python Ten cents, ten times
+as_dollars = 0.0
+as_cents = 0
+for payment in range(10):
+    as_dollars += 0.1
+    as_cents += 10
+print("dollars:", as_dollars, "| is it 1?", as_dollars == 1)
+print("cents:  ", as_cents, "| is it 100?", as_cents == 100)
+print("what 0.1 really holds:", format(0.1, ".20f"))
+> Use 0.25 and 25 instead, eight times. Why does that one come out right?
+> Which other amounts of cents would be exact as dollars?
+```
+
+A computer keeps fractions in halves, quarters, eighths and so on, as places after the point in base 2 (01-03-01). A tenth isn't a sum of those, however many you take, just as a third never ends in decimals: 0.333... So 0.1 is stored as the nearest number that can be. The mistake is tiny, and it adds up, and worse, `==` notices it at once.
+
+A whole number of cents has no such trouble. Whole numbers are exact. And nothing smaller than a cent is ever paid, so nothing is lost. The decimal point is only something to *show*, and belongs where the amount is printed.
+
+```predict
+question: How many of the 100 amounts from 0.00 to 0.99 dollars can be stored exactly as a float?
+answer: 4
+explain: 0.00, 0.25, 0.50 and 0.75. Going down in halves you reach a half and quarters, and an eighth is already 12.5 cents. The other 96 are stored as something very close.
+verify: python -c "print(sum(1 for c in range(100) if (c / 100).as_integer_ratio()[1] <= 4))"
+```
+
 ## The smallest solution: a script
 
 Before laying out the options, build the smallest one that meets part of the need: a script that totals the month by category. Create `total.py`:
@@ -163,6 +191,19 @@ git add total.py
 git commit -m "Total the month's spending by category"
 ```
 
+**Break it.** Open `budget.csv` and write the category of 7 November as `Groceries`, with a capital, as a person might. Run `total.py` again.
+
+```predict
+question: What happens to the groceries line, 229.30?
+choice: It stays 229.30, since it's the same word
+choice: It falls to 181.15, and a second line, Groceries, has 48.15
+choice: The program stops with an error
+answer: It falls to 181.15, and a second line, Groceries, has 48.15
+explain: To a program, two texts are equal or they aren't. The month's total is still right, so nothing looks broken, and the one number you wanted is wrong. Whoever builds a tool for people who type has to expect this. A script for yourself doesn't.
+```
+
+Put it back with `git restore budget.csv`.
+
 ```check
 run "cd ledger; .venv/Scripts/python total.py" stdout="total          1366.89" -- total.py should total the month: 1366.89.
 run "cd ledger; .venv/Scripts/python total.py" stdout="groceries       229.30" -- Groceries come to 229.30.
@@ -171,7 +212,17 @@ run "cd ledger; git cat-file -e HEAD:total.py" -- Commit total.py.
 
 ## The shapes software comes in
 
-The script is one shape. Here are the others, roughly from least to most to build and keep running:
+The script is one shape. Before you see the others, notice what a shape decides.
+
+```predict
+question: total.py gives the right totals. Alex would like to see them on a phone, on the bus. What has to change?
+choice: A few lines of total.py
+choice: The shape: something must run where the phone can reach it
+answer: The shape: something must run where the phone can reach it
+explain: The calculation stays as it is. But a script lives on one computer, and is started by somebody sitting at it. Who can reach a thing, and when, is settled by its shape and not by its code. That's why the shape comes first.
+```
+
+Here they are, roughly from least to most to build and keep running:
 
 | Kind | What it is | Good for |
 |---|---|---|
@@ -184,6 +235,20 @@ The script is one shape. Here are the others, roughly from least to most to buil
 | **Command-line tool** | A script made solid: arguments, errors, tests (Kit) | Tasks people run often, and other programs run too |
 | **Library** | Code for other code to call | Logic shared by several programs |
 | **Notebook** | Code, results and notes together | Exploring data and explaining analysis |
+
+```predict
+question: Thirty members of a club should each enter their own phone number once. Nobody wants to look after anything. Which shape fits?
+choice: A form that adds rows to a spreadsheet
+choice: A command-line tool
+choice: An API
+answer: A form that adds rows to a spreadsheet
+explain: Many people type a little, once, on whatever device they have, and one person reads the result. The form checks and collects, and the spreadsheet shows. A command-line tool would have to reach thirty computers first.
+```
+
+The ones so far are small, or run where you're sitting. The rest are for other people, other devices, or for running on their own:
+
+| Kind | What it is | Good for |
+|---|---|---|
 | **BI dashboard** | Charts over a database, built in a tool | Reporting on data that already exists |
 | **Web app, server-rendered** | Pages built on a server | Many users, any device, mostly forms and pages |
 | **Web app, single-page** | An app in the browser that talks to a server | Rich, interactive use in the browser |
@@ -198,6 +263,15 @@ The script is one shape. Here are the others, roughly from least to most to buil
 
 The further down the table, the more there is to build, secure, deploy and keep running, and the more people and devices it can serve. The shape follows from the need, never from what's fashionable or what the builder already knows.
 
+```predict
+question: A shop wants an e-mail every morning with the articles that are running low. The stock is already in a database. Which shape fits?
+choice: A mobile app
+choice: A batch job
+choice: A web app with accounts
+answer: A batch job
+explain: Read the need, not the wish behind it: something happens once a day, on a pile of data, and nobody has to press anything. So a small program started by a clock is enough, and the e-mail program that people already have is the screen.
+```
+
 ## Configure, buy, glue, build
 
 Across all those shapes, there are four kinds of effort:
@@ -207,11 +281,51 @@ Across all those shapes, there are four kinds of effort:
 - **Glue** existing pieces together: a bank's export, Kit's tools, a spreadsheet, an automation. Moderate work. Every joint can break when one of the pieces changes.
 - **Build** it: software you write and own. It does exactly what you need, and it's yours to maintain, test, secure and fix for as long as it's used.
 
+```predict
+question: Sam downloads the bank's file each month, runs a small script on it and pastes the result into a spreadsheet. Which kind of effort is that?
+choice: Buy
+choice: Glue
+choice: Build
+answer: Glue
+explain: Each piece exists already, and the work is in the joints. The joints are also where it will break: when the bank renames a column, neither the bank nor the spreadsheet has a fault, and Sam has an empty month.
+```
+
 For most of software's lifetime, the cost is that upkeep, not the first version: fixing, adapting, updating dependencies, explaining it to the next person. So "build" should win only when the need can't be met otherwise, or when owning it is worth the years of care.
 
 ```check
 run "cd ledger; .venv/Scripts/python -c \"import subprocess; r = subprocess.run(['git', 'status', '--porcelain'], capture_output=True, text=True); print('clean' if r.returncode == 0 and not r.stdout.strip() else r.stdout)\"" stdout="clean" -- Everything so far should be committed.
 ```
+
+## What the years cost {#what-the-years-cost}
+
+"Upkeep is most of the cost" is easy to nod at. Put in numbers for the same task done four ways. For each, the hours to get started, and the hours it takes every year after that, use included:
+
+```trace python Hours, added up
+ways = {
+    "by hand": (0, 26),
+    "spreadsheet": (2, 14),
+    "script": (6, 9),
+    "own app": (40, 12),
+}
+for years in (1, 3, 10):
+    costs = {name: start + each_year * years for name, (start, each_year) in ways.items()}
+    best = min(costs, key=costs.get)
+    print(years, "years", costs, "-> least:", best)
+> After how many years has your own app cost less than doing it by hand?
+> Will your own app ever cost less than the script, with these numbers? Look at the second column only.
+```
+
+Two numbers decide, and they do different things. The first is paid once. The second is paid for as long as the thing lives, so over enough years only the second counts. An app that takes 12 hours a year can never catch up with a script that takes 9, however long you wait.
+
+The rule for "is it worth automating?" comes straight out of this: **the start divided by what it saves each year** is how many years it takes to pay back.
+
+```predict
+question: A script takes 6 hours to write. By hand the task takes 26 hours a year, with the script 9 hours, upkeep included. After how many weeks has it paid for itself? (Take 52 weeks in a year, and round to a whole number.)
+answer: 18
+explain: It saves 26 - 9 = 17 hours a year. 6 / 17 is 0.353 of a year, and that's 18.4 weeks. Had it saved only one hour a year, the same script would need six years, and by then the need may be gone.
+```
+
+Hours aren't everything, of course. The numbers in the table are guesses, and learning, privacy or pleasure don't show in it at all. But it shows which guess matters most: the yearly one. That's usually the number nobody asks for.
 
 ## Your turn: lay out the options
 
@@ -287,6 +401,8 @@ run "cd ledger; .venv/Scripts/python -c \"import subprocess; git = lambda *a: su
 
 - Start from the **need**, in the users' words, not from a solution.
 - Software comes in many **shapes**, from a spreadsheet to a queue worker; each trades work and upkeep for reach.
+- Money is kept in whole cents: a tenth can't be written exactly in base 2, and a whole number always can.
+- What's paid once matters less each year; what's paid yearly decides. Payback is the start divided by the yearly saving.
 - Four kinds of **effort**: configure, buy, glue, build. Building means owning it for years, and **most of software's cost is upkeep**.
 - Lay out **several options side by side** (what each takes, gives and costs) before choosing.
 - **Ledger** has begun: a repository, made-up data in whole cents, and its first, smallest solution.

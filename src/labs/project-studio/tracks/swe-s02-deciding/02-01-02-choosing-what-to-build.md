@@ -17,6 +17,17 @@ Two households have the same need: record what they spend and see where it goes.
 
 ## Seven questions
 
+Go back to the two households, and to the cheapest idea of all: one spreadsheet file on one computer.
+
+```predict
+question: For which of the two does it fail, whatever you put into the spreadsheet?
+choice: For the two people who share a computer
+choice: For the five housemates with their phones
+choice: For neither
+answer: For the five housemates with their phones
+explain: They're never at that computer when they pay. No formula can mend that. The need was the same in both houses, and one fact about the people settled it. That's what the questions are for: finding such facts before anything is built.
+```
+
 These questions decide which options are even in the running. Each one has an answer for Ledger's household (Sam and Alex):
 
 1. **Users.** Who uses it, how many, where, and how comfortable are they with tools? *Two people, at home, sharing one computer. Comfortable with a spreadsheet, not with a terminal.*
@@ -82,6 +93,28 @@ run "cd ledger; .venv/Scripts/python estimate.py" stdout="7200 rows" -- estimate
 run "cd ledger; .venv/Scripts/python estimate.py" stdout="about 264 KB" -- At 36.7 bytes a row, that's about 264 KB.
 ```
 
+## How wrong may the guess be? {#how-wrong-may-the-guess-be}
+
+`per_month = 60` was a guess. Should you find out exactly? Try being badly wrong first, and see whether the answer to *your* question changes. The question isn't "how many kilobytes?" It's "does the size rule anything out?"
+
+```trace python Wrong by ten, wrong by a hundred
+row_bytes = 37
+limit = 100_000_000      # a spreadsheet gets slow long before 100 MB
+for per_month in (6, 60, 600, 6000, 60000):
+    size = per_month * 12 * 10 * row_bytes
+    print(per_month, "a month ->", round(size / 1_000_000, 2), "MB |", "fits easily" if size < limit else "look closer")
+> How many entries a month would it take before the size mattered?
+> Sam and Alex buy something 200 times a day. Is that likely? What does that say about measuring more exactly?
+```
+
+Ten times more, or a hundred, and the decision stays the same. So the guess is good enough, and an afternoon spent counting would have bought nothing. That's how to use an estimate: ask how far off it would have to be to change what you do. Only if the answer is "not far" is it worth making better.
+
+```predict
+question: At 60 entries a month, ten years are 7200 rows. A spreadsheet holds a little over a million rows (1,048,576). About how many years would fill it, to the nearest hundred?
+answer: 1500
+explain: 720 rows a year, and 1,048,576 / 720 is about 1456. Any answer in that region tells you the same thing: size isn't your problem.
+```
+
 ## Scoring the options
 
 Now compare the options against what matters to this household. A **weighted score** makes the comparison visible: list the criteria, give each a weight (how much it matters), score each option on each criterion, and add up. Create `score.py`:
@@ -145,6 +178,80 @@ That's the honest result, and it's common: for many needs, **configuring** a too
 ```check
 run "cd ledger; .venv/Scripts/python score.py" stdout="spreadsheet     47" -- score.py should rank the spreadsheet first, with 47 points.
 run "cd ledger; .venv/Scripts/python score.py" stdout="desktop app     42" -- The desktop app scores 42.
+```
+
+## What a weight means {#what-a-weight-means}
+
+Why multiply? A weight of 3 says "count this three times". Write the criterion on three lines instead of one, add everything up, and you get the same number:
+
+```trace python Three times is a weight of three
+criteria = ["easy", "ours", "checked", "upkeep", "cost"]
+weights = [3, 2, 2, 3, 1]
+spreadsheet = [5, 4, 2, 5, 5]
+
+by_lines = 0
+for name, weight, score in zip(criteria, weights, spreadsheet):
+    for _ in range(weight):
+        by_lines += score
+    print("after", name, by_lines)
+
+print("by multiplying:", sum(w * s for w, s in zip(weights, spreadsheet)))
+print("best possible: ", 5 * sum(weights))
+> Double every weight. What happens to the totals, and what to the order?
+> A new criterion on which all options score 3 comes in. Whose place changes?
+```
+
+So the weights say how you'd trade. With 3 for ease and 1 for cost, you're saying: "one more point of ease is worth three points of cost to us." Say it aloud like that, and you'll notice when a weight is wrong.
+
+Adding up hides something, too. A 5 in one place makes up for a 1 in another. For some criteria that's right. For others it isn't:
+
+```predict
+question: An option scores 5 on everything, except that it loses all data about once a year. What should the table do with it?
+choice: Give it 1 for safety, and let the total decide
+choice: Take it out before anything is added up
+answer: Take it out before anything is added up
+explain: With a 1 it might still win, since four fives make up for a lot. What you can't accept isn't a low score but a veto. So check the vetoes first, and score what's left. In the seven questions, "no rules forbid it" and "the data isn't lost" are of that kind.
+```
+
+```check
+run "cd ledger; .venv/Scripts/python -c \"import score; print(score.total([5, 4, 2, 5, 5], [3, 2, 2, 3, 1]))\"" stdout="47" -- total should weigh the spreadsheet's scores to 47.
+```
+
+## Never the best {#never-the-best}
+
+**Break it.** Try to make the *web app* win. Change `WEIGHTS` in `score.py` as you like, numbers from 0 up, and leave the scores alone. Give it a few minutes, then put the weights back.
+
+```predict
+question: Which weights make the web app come out alone at the top?
+choice: A high weight on checking what's typed
+choice: A high weight on ease
+choice: None
+answer: None
+explain: Put the web app's row under the desktop app's: 4 and 4, 3 and 5, 5 and 5, 1 and 2, 2 and 4. It's nowhere better. Whatever you count more, the desktop app gets at least as much. At best they tie.
+```
+
+An option that's nowhere better than another, and somewhere worse, is **dominated**. You can cross it out without agreeing on a single weight, which saves the longest arguments:
+
+```trace python Cross out what is never better
+scores = {
+    "spreadsheet": [5, 4, 2, 5, 5],
+    "budgeting app": [5, 1, 4, 5, 2],
+    "script": [1, 5, 1, 4, 5],
+    "desktop app": [4, 5, 5, 2, 4],
+    "web app": [4, 3, 5, 1, 2],
+}
+for name, mine in scores.items():
+    beaten_by = [other for other, theirs in scores.items()
+                 if other != name and all(t >= m for t, m in zip(theirs, mine))]
+    print(name, "| never better than:", beaten_by)
+> The script comes last with nearly any weights. Why isn't it crossed out?
+> What new criterion would bring the web app back?
+```
+
+The second question to try is the useful one. If you feel that a crossed-out option should still be in the race, there's something you care about that isn't in the table yet. For the web app it might be "use it from the phone".
+
+```check
+run "cd ledger; .venv/Scripts/python -c \"import score; print(score.WEIGHTS[:5], score.ranking()[0][0])\"" stdout="[3, 2, 2, 3, 1] spreadsheet" -- Put the weights back: 3, 2, 2, 3, 1.
 ```
 
 ## What the table hides
@@ -228,6 +335,32 @@ run "cd ledger; .venv/Scripts/python score.py" stdout="desktop app     57" -- Wi
 run "cd ledger; .venv/Scripts/python -c \"import subprocess; git = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True); print(git('cat-file', '-e', 'HEAD:score.py').returncode == 0, git('cat-file', '-e', 'HEAD:estimate.py').returncode == 0, git('status', '--porcelain').stdout.strip() == '')\"" stdout="True True True" -- Commit estimate.py and score.py.
 ```
 
+## Where does it tip? {#where-does-it-tip}
+
+Leaving a criterion out is a rough test: 3 or nothing. Turn the weight like a knob instead, and find the place where the winner changes. The desktop app gets 5 points for each unit of weight on "learning", and the spreadsheet 1:
+
+```trace python Turning one weight
+desktop, sheet = 42, 47        # without the learning criterion
+for weight in (0, 0.5, 1, 1.5, 2, 3):
+    a = desktop + 5 * weight
+    b = sheet + 1 * weight
+    print("weight", weight, "| desktop", a, "| spreadsheet", b, "|", "desktop" if a > b else "spreadsheet")
+
+gap = sheet - desktop
+gain = 5 - 1
+print("tips at", gap / gain)
+> Suppose learning were worth 4 for the spreadsheet as well. Where would it tip then?
+> Which would make you trust the result more: a tipping point at 1.25 or at 2.9?
+```
+
+The spreadsheet starts 5 points ahead, and each unit of weight brings the desktop app 4 points closer, so it tips at 5 / 4 = 1.25. Sam and Alex said 3. They'd have to care less than half as much for the answer to change. *That's* what makes a decision solid: not the 7 points, but the distance to the place where it would turn.
+
+```predict
+question: Weights here are whole numbers. What's the smallest whole weight for "learning to build" at which the desktop app wins?
+answer: 2
+explain: At 1 it's 47 to 48 for the spreadsheet, and at 2 it's 52 to 49 for the desktop app.
+```
+
 ## Prototype or product
 
 `total.py` meets part of the need, and it's a **prototype**: something built to answer a question ("is a total by category what we want to see?"), cheaply, with no promise that it handles anything else. A **product** is something people rely on. Watch the difference. Copy the month to a new file:
@@ -276,13 +409,49 @@ tkinter is old, plain-looking and very well understood. That's the point. Dan Mc
 
 Why does this matter so much for a ten-year lifespan? Because **most of software's cost is upkeep.** Say the first version of Ledger takes 40 hours. If keeping it working takes an hour a month (a Python upgrade, a fixed bug, a changed report), ten years of that is 120 hours, three times the first version. The first version is the cheap part. Every dependency you add is something that can change under you during those 120 hours.
 
+```predict
+question: Ledger takes 40 hours to build and one hour a month to keep. After how many months has keeping it cost as much as building it?
+answer: 40
+explain: A little over three years, a third of the way to the goal of ten. Halve the upkeep, by leaving out one thing that breaks, and you've saved 60 hours, more than the whole first version took.
+```
+
 ```check
 run "cd ledger; .venv/Scripts/python -c \"import tkinter; print(tkinter.TkVersion >= 8.6)\"" stdout="True" -- Ledger's Python should have tkinter 8.6 or later. On Linux, install the python3-tk package (or your distribution's equivalent).
 ```
 
+## What we knew {#what-we-knew}
+
+A decision kept in your head, or in a chat, is gone within months, and the next person (or you, later, or an AI agent asked to "add a feature to Ledger") has to guess it. Guessing it wrong is how a desktop app grows a login screen. A **decision record** holds the decision and, more importantly, its reasons, in the repository, next to the code. Begin with what you knew. Create `DECISION.md`:
+
+```markdown file=ledger/DECISION.md
+# Decision: how to keep the household budget
+
+Decided 2026-11-16, by Sam and Alex.
+
+### Context
+
+The need: two people record what they spend, see where the money goes each month, and keep doing it for years. Neither is a programmer. OPTIONS.md lays out the ways to meet it.
+
+### The questions
+
+- Users: two people, at home, sharing one computer. Comfortable with a spreadsheet, not with a terminal.
+- Data volume: about 60 entries a month. Ten years is about 7,200 rows, a few hundred kilobytes (estimate.py). Volume rules nothing out.
+- Rate of change: entries every few days; categories and reports change a few times a year.
+- Lifespan: years. Ten is the goal.
+- Who maintains it: we do. There is nobody else.
+- Compliance: no rules apply to a household budget, but it is private financial data. It leaves our computer only when we choose.
+- Cost of failure: a wrong total misleads us for a month; lost data loses years of history. Losing data is the worse failure.
+```
+
+These are facts, and somebody may find one of them wrong. That's the use of writing them apart from the decision: a later reader can see *which* fact has changed.
+
+```check
+run "cd ledger; .venv/Scripts/python -c \"import pathlib; t = pathlib.Path('DECISION.md').read_text(encoding='utf-8'); print('### Context' in t, t.split('### The questions')[1].split('###')[0].count('- ') >= 7)\"" stdout="True True" -- DECISION.md should have the context, and the seven questions with their answers.
+```
+
 ## Writing the decision down
 
-A decision kept in your head, or in a chat, is gone within months, and the next person (or you, later, or an AI agent asked to "add a feature to Ledger") has to guess it. Guessing it wrong is how a desktop app grows a login screen. A **decision record** holds the decision and, more importantly, its reasons, in the repository, next to the code. Create `DECISION.md`:
+Now what you made of them. This is the whole of `DECISION.md`; add what's new:
 
 ```markdown file=ledger/DECISION.md
 # Decision: how to keep the household budget
@@ -417,6 +586,9 @@ run "cd ledger; .venv/Scripts/python -c \"import subprocess; git = lambda *a: su
 - Seven questions decide what to build: **users, data volume, rate of change, lifespan, who maintains it, compliance, cost of failure**. A request that names a solution answers none of them, and whoever builds it answers them by guessing.
 - Put a **number** on data volume; it often rules nothing out, and that's worth knowing.
 - **Configure** when a tool you have can stretch, **buy** when a product already meets a common need, **build** when the need is yours alone or owning it is the point.
+- An estimate is good enough when being wrong by ten wouldn't change what you do.
+- A weight says how you'd trade one thing for another. What you can't accept isn't a low score but a **veto**. What's nowhere better than another option is **dominated**, and no weight can save it.
+- Ask where the decision **tips**: the distance to that place is how solid it is.
 - A **score table** makes judgements visible, but it can hide what a decision rests on. Remove each criterion in turn and see whether the winner changes.
 - A **prototype** answers a question; a **product** is relied on, and the difference is checks, errors, tests, backups and upkeep. Say which one you're asking for.
 - **Boring technology** fails in ways people already understand, and **most of software's cost is upkeep**.
