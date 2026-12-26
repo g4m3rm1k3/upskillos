@@ -151,6 +151,25 @@ console.log('fib(15) = ' + fib(15)); // 610
 calls = 0; fib(15);
 console.log('calls for fib(15): ' + calls); // > 1000
 `,
+      solution: `let calls = 0;
+
+// Write fib(n) with two base cases and one recursive case
+function fib(n) {
+  calls++;
+  if (n === 0) return 0;
+  if (n === 1) return 1;
+  return fib(n - 1) + fib(n - 2);
+}
+
+console.log('fib(10) = ' + fib(10)); // 55
+calls = 0; fib(10);
+console.log('calls for fib(10): ' + calls); // < 200
+
+console.log('fib(15) = ' + fib(15)); // 610
+calls = 0; fib(15);
+console.log('calls for fib(15): ' + calls); // > 1000
+`,
+      why: 'Each call above 1 makes two more, and both recompute the same smaller values again and again. The call count obeys the same rule as fib itself plus one, so it grows like fib: 177 calls for fib(10) and 1973 for fib(15). Five more steps multiplied the work by about 11.',
       hint: 'function fib(n) {\n  calls++;\n  if (n === 0) return 0;\n  if (n === 1) return 1;\n  return fib(n - 1) + fib(n - 2);\n}',
       validate: ({ code }) => {
         try {
@@ -339,10 +358,33 @@ console.log(ways_tree(3));  // 3
 console.log(ways_tree(4));  // 5
 console.log(ways_tree(5));  // 8
 `,
+      solution: `// Part A: tree-recursive version
+function ways_tree(n) {
+  if (n === 1) return 1;
+  if (n === 2) return 2;
+  return ways_tree(n - 1) + ways_tree(n - 2);
+}
+
+// Part B: iterative version (same structure as iterative fib)
+function ways_iter(n) {
+  function iter(a, b, count) {
+    if (count === 0) return b;
+    return iter(a + b, a, count - 1);
+  }
+  return iter(2, 1, n - 1);  // starts at fib(2)=2, fib(1)=1
+}
+
+console.log(ways_tree(1));  // 1
+console.log(ways_tree(2));  // 2
+console.log(ways_tree(3));  // 3
+console.log(ways_tree(4));  // 5
+console.log(ways_tree(5));  // 8
+`,
+      why: 'Your first move is 1 step or 2, which leaves n − 1 or n − 2 steps, so the ways add: ways(n) = ways(n − 1) + ways(n − 2). The iterative version keeps the last two answers in a and b and moves them forward one step per call, so it does n steps instead of exponentially many calls.',
       hint: 'function ways_tree(n) {\n  if (n === 1) return 1;\n  if (n === 2) return 2;\n  return ways_tree(n-1) + ways_tree(n-2);\n}\nfunction ways_iter(n) {\n  function iter(a, b, count) {\n    if (count === 0) return b;\n    return iter(a+b, a, count-1);\n  }\n  return iter(2, 1, n-1);\n}',
       validate: ({ code }) => {
         try {
-          const fn = new Function(`"use strict";\n${code}\nreturn typeof ways_tree === 'function' && ways_tree(1)===1 && ways_tree(5)===8`)
+          const fn = new Function(`"use strict";\n${code}\nreturn typeof ways_tree === 'function' && ways_tree(1)===1 && ways_tree(5)===8 && typeof ways_iter === 'function' && ways_iter(1)===1 && ways_iter(5)===8 && ways_iter(10)===89`)
           return fn() === true
         } catch { return false }
       },

@@ -169,6 +169,14 @@ const b = 4;
 
 console.log(hypotenuse);  // 5
 `,
+      solution: `const a = 3;
+const b = 4;
+// define hypotenuse using Math.sqrt, a, and b only
+const hypotenuse = Math.sqrt(a * a + b * b);
+
+console.log(hypotenuse);  // 5
+`,
+      why: 'A name stands for its value wherever it appears, so a * a + b * b is 3 × 3 + 4 × 4 = 25, and its square root is 5. Because the formula uses only names, changing a or b changes the answer without touching the formula.',
       hint: 'const hypotenuse = Math.sqrt(a * a + b * b);',
       validate: ({ logs, code }) => {
         if (logs.some(l => parseFloat(l) === 5)) return true
@@ -282,6 +290,16 @@ console.log(sum_of_squares(3, 4));`,
 console.log(cube(3));              // 27
 console.log(sum_of_cubes(2, 3));   // 35
 `,
+      solution: `// Define cube(x)
+function cube(x) { return x * x * x; }
+
+// Define sum_of_cubes(x, y) — use cube, not x*x*x
+function sum_of_cubes(x, y) { return cube(x) + cube(y); }
+
+console.log(cube(3));              // 27
+console.log(sum_of_cubes(2, 3));   // 35
+`,
+      why: 'cube names the idea "multiply a number by itself three times", so sum_of_cubes can be written in terms of that idea instead of repeating the arithmetic. To work out sum_of_cubes(2, 3), replace each call by its body: cube(2) + cube(3) = 8 + 27 = 35.',
       hint: 'function cube(x) { return x * x * x; }\nfunction sum_of_cubes(x, y) { return cube(x) + cube(y); }',
       validate: ({ code }) => {
         try {

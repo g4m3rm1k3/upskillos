@@ -119,13 +119,12 @@ for (const n of [10, 100, 1000]) {
     {
       type: 'challenge',
       id: 'challenge-predict-growth',
-      text: 'Before running, predict the order of growth (time and space) for each:\n  (a) length(lst) — count elements of a list recursively\n  (b) fast_power(b, n)\n  (c) fib_tree(n)\n\nThen run the doubling test for length: make lists of sizes 10, 20, 40 and count calls. Does the call count double when the list doubles?',
-      expectedOutput: 'calls double with list size',
+      text: 'Predict the time growth of three processes you have met, then test one prediction.\n  (a) length(lst): one call per element of the list.\n  (b) fast_power(b, n): halves n on every even step.\n  (c) fib_tree(n): every call makes two more calls.\n\nFill in growth with one of the words linear, logarithmic or exponential for each. Then run the doubling test: if length is linear, doubling the list should roughly double the calls.',
+      expectedOutput: 'length of 10-element list: 11 calls\nlength of 20-element list: 21 calls\nlength of 40-element list: 41 calls\n{"length":"linear","fast_power":"logarithmic","fib_tree":"exponential"}',
       startCode: `function pair(x,y){return[x,y];}
 function head(p){return p[0];}
 function tail(p){return p[1];}
 function is_null(x){return x===null;}
-function list(...a){return a.reduceRight((acc,x)=>pair(x,acc),null);}
 
 let calls = 0;
 
@@ -145,10 +144,53 @@ function make_list(n) {
   console.log(\`length of \${n}-element list: \${calls} calls\`);
 });
 
-console.log('calls double with list size');  // your prediction
+// Your predictions: write 'linear', 'logarithmic' or 'exponential' for each
+const growth = {
+  length: '',
+  fast_power: '',
+  fib_tree: '',
+};
+console.log(JSON.stringify(growth));
 `,
-      hint: 'length is Θ(n) time and Θ(n) space — the calls double because each element requires one recursive call.',
-      validate: ({ logs }) => logs.some(l => l.includes('doubles')),
+      hint: 'Ask what happens to the work when n doubles. length makes one more call per element, so the work doubles. fast_power halves n, so doubling n adds only about one step. fib_tree calls itself twice, so each extra 1 in n multiplies the work by about 1.6.',
+      solution: `function pair(x,y){return[x,y];}
+function head(p){return p[0];}
+function tail(p){return p[1];}
+function is_null(x){return x===null;}
+
+let calls = 0;
+
+function length(lst) {
+  calls++;
+  return is_null(lst) ? 0 : 1 + length(tail(lst));
+}
+
+function make_list(n) {
+  return Array.from({length:n},(_,i)=>i).reduceRight((acc,x)=>pair(x,acc),null);
+}
+
+// Doubling test for length
+[10, 20, 40].forEach(n => {
+  calls = 0;
+  length(make_list(n));
+  console.log(\`length of \${n}-element list: \${calls} calls\`);
+});
+
+// Your predictions: write 'linear', 'logarithmic' or 'exponential' for each
+const growth = {
+  length: 'linear',
+  fast_power: 'logarithmic',
+  fib_tree: 'exponential',
+};
+console.log(JSON.stringify(growth));
+`,
+      why: 'length makes one call per element plus one for the empty list, so 10, 20 and 40 elements take 11, 21 and 41 calls: the count doubles with the list, which is linear, Θ(n). fast_power halves n at least every second call, so the number of calls grows with the number of times n can be halved, Θ(log n). fib_tree(n) calls fib_tree(n − 1) and fib_tree(n − 2), so the work for n is the work for both smaller cases added, which grows like φⁿ ≈ 1.6ⁿ: exponential.',
+      validate: ({ logs }) => {
+        const counts = logs.map(l => /: (\d+) calls/.exec(String(l))).filter(Boolean).map(m => Number(m[1]))
+        let growth = null
+        try { growth = JSON.parse(logs[logs.length - 1]) } catch { return false }
+        return counts.join(',') === '11,21,41' && growth.length === 'linear' && growth.fast_power === 'logarithmic' && growth.fib_tree === 'exponential'
+      },
     },
   ],
 }

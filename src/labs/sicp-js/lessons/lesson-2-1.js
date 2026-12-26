@@ -214,6 +214,31 @@ print_rat(sub_rat(one_third, one_half));      // -1 / 6
 console.log(equal_rat(one_third, two_sixth)); // true
 console.log(equal_rat(one_third, one_half));  // false
 `,
+      solution: `function pair(x, y) { return [x, y]; }
+function head(p)    { return p[0]; }
+function tail(p)    { return p[1]; }
+function make_rat(n, d) { return pair(n, d); }
+function numer(x)       { return head(x); }
+function denom(x)       { return tail(x); }
+function print_rat(x)   { console.log(\`\${numer(x)} / \${denom(x)}\`); }
+
+// Write sub_rat(x, y) and equal_rat(x, y)
+function sub_rat(x, y) {
+  return make_rat(numer(x) * denom(y) - numer(y) * denom(x), denom(x) * denom(y));
+}
+function equal_rat(x, y) {
+  return numer(x) * denom(y) === numer(y) * denom(x);
+}
+
+const one_third = make_rat(1, 3);
+const one_half  = make_rat(1, 2);
+const two_sixth = make_rat(2, 6);
+
+print_rat(sub_rat(one_third, one_half));      // -1 / 6
+console.log(equal_rat(one_third, two_sixth)); // true
+console.log(equal_rat(one_third, one_half));  // false
+`,
+      why: 'To subtract fractions, write both over the common denominator d₁d₂: 1/3 − 1/2 = 2/6 − 3/6 = −1/6. Two fractions are equal when cross-multiplying gives the same number, which works even when they are not reduced: 1 × 6 = 2 × 3, so 1/3 equals 2/6. Using only make_rat, numer and denom means these still work if pairs change from arrays to something else.',
       hint: 'function sub_rat(x, y) {\n  return make_rat(numer(x)*denom(y) - numer(y)*denom(x), denom(x)*denom(y));\n}\nfunction equal_rat(x, y) {\n  return numer(x) * denom(y) === numer(y) * denom(x);\n}',
       validate: ({ code }) => {
         try {
@@ -387,6 +412,31 @@ console.log(x_point(origin));       // 0
 console.log(y_point(origin));       // 0
 console.log(distance(origin, p));   // 5
 `,
+      solution: `function pair(x, y) {
+  function dispatch(m) { return m === 0 ? x : y; }
+  return dispatch;
+}
+function head(z) { return z(0); }
+function tail(z) { return z(1); }
+
+function make_point(x, y) { return pair(x, y); }
+function x_point(p)       { return head(p); }
+function y_point(p)       { return tail(p); }
+
+// Write distance(p1, p2) using x_point and y_point
+function distance(p1, p2) {
+  const dx = x_point(p2) - x_point(p1);
+  const dy = y_point(p2) - y_point(p1);
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+const origin = make_point(0, 0);
+const p      = make_point(3, 4);
+console.log(x_point(origin));       // 0
+console.log(y_point(origin));       // 0
+console.log(distance(origin, p));   // 5
+`,
+      why: 'Here a pair is a function that hands back x when asked with 0 and y when asked with 1, so it is not an array and cannot be indexed. distance never needs to know that: it asks for coordinates through x_point and y_point. The gaps are 3 and 4, and √(9 + 16) = 5.',
       hint: 'function distance(p1, p2) {\n  const dx = x_point(p2) - x_point(p1);\n  const dy = y_point(p2) - y_point(p1);\n  return Math.sqrt(dx*dx + dy*dy);\n}',
       validate: ({ code }) => {
         try {

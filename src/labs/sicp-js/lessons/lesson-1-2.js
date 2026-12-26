@@ -149,6 +149,17 @@ console.log(sign(-5));  // -1
 console.log(sign(0));   // 0
 console.log(sign(7));   // 1
 `,
+      solution: `function sign(x) {
+  if (x < 0) return -1;
+  else if (x === 0) return 0;
+  else return 1;
+}
+
+console.log(sign(-5));  // -1
+console.log(sign(0));   // 0
+console.log(sign(7));   // 1
+`,
+      why: 'The conditions are tested in order and the first true one decides the answer. A number that is not negative and not zero must be positive, so the last case needs no test of its own.',
       hint: 'function sign(x) {\n  if (x < 0) return -1;\n  else if (x === 0) return 0;\n  else return 1;\n}',
       validate: ({ code }) => {
         try {
@@ -333,6 +344,20 @@ function sqrt(x)               { return sqrt_iter(1, x); }
 console.log(Math.round(hypotenuse(3, 4)));   // 5
 console.log(Math.round(hypotenuse(5, 12)));  // 13
 `,
+      solution: `function square(x) { return x * x; }
+function abs(x)    { return x < 0 ? -x : x; }
+function improve(guess, x)     { return (guess + x / guess) / 2; }
+function good_enough(guess, x) { return abs(square(guess) - x) < 0.001; }
+function sqrt_iter(guess, x)   { return good_enough(guess, x) ? guess : sqrt_iter(improve(guess, x), x); }
+function sqrt(x)               { return sqrt_iter(1, x); }
+
+// Write hypotenuse(a, b) using sqrt and square
+function hypotenuse(a, b) { return sqrt(square(a) + square(b)); }
+
+console.log(Math.round(hypotenuse(3, 4)));   // 5
+console.log(Math.round(hypotenuse(5, 12)));  // 13
+`,
+      why: 'hypotenuse only needs to know what sqrt and square do, not how: sqrt could be Newton’s method or a lookup table and hypotenuse would not change. sqrt(9 + 16) is about 5 and sqrt(25 + 144) about 13; Newton’s method stops within 0.001, so the answers are rounded.',
       hint: 'function hypotenuse(a, b) { return sqrt(square(a) + square(b)); }',
       validate: ({ code }) => {
         try {
@@ -450,6 +475,22 @@ function cube_root(x) {
 console.log(Math.round(cube_root(27)));  // 3
 console.log(Math.round(cube_root(8)));   // 2
 `,
+      solution: `// Write cube_root(x) with all helpers inside
+// improve(guess): (2 * guess + x / (guess * guess)) / 3
+// good_enough(g): Math.abs(g*g*g - x) < 0.001
+// iter(guess): good_enough(guess) ? guess : iter(improve(guess))
+
+function cube_root(x) {
+  function improve(guess)     { return (2 * guess + x / (guess * guess)) / 3; }
+  function good_enough(guess) { return Math.abs(guess * guess * guess - x) < 0.001; }
+  function iter(guess)        { return good_enough(guess) ? guess : iter(improve(guess)); }
+  return iter(1);
+}
+
+console.log(Math.round(cube_root(27)));  // 3
+console.log(Math.round(cube_root(8)));   // 2
+`,
+      why: 'Because the helpers are defined inside cube_root, they can use x directly instead of having it passed in, and nothing outside can call them by mistake. iter keeps improving the guess until its cube is within 0.001 of x; each improvement moves it toward the true root, so 27 gives about 3 and 8 about 2.',
       hint: 'function cube_root(x) {\n  function improve(g) { return (2*g + x/(g*g)) / 3; }\n  function ok(g)      { return Math.abs(g*g*g - x) < 0.001; }\n  function iter(g)    { return ok(g) ? g : iter(improve(g)); }\n  return iter(1);\n}',
       validate: ({ code }) => {
         try {

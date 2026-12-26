@@ -339,10 +339,30 @@ const sq = x => x * x;
 console.log(Math.round(smooth(sq)(2)));             // 4
 console.log(Math.round(n_fold_smooth(sq, 3)(2)));   // 4
 `,
+      solution: `const dx = 0.00001;
+
+function compose(f, g) { return x => f(g(x)); }
+function repeated(f, n) { return n === 1 ? f : compose(f, repeated(f, n-1)); }
+
+// smooth(f) returns x => (f(x-dx) + f(x) + f(x+dx)) / 3
+function smooth(f) {
+  return x => (f(x - dx) + f(x) + f(x + dx)) / 3;
+}
+
+// n_fold_smooth(f, n) applies smooth n times using repeated
+function n_fold_smooth(f, n) {
+  return repeated(smooth, n)(f);
+}
+
+const sq = x => x * x;
+console.log(Math.round(smooth(sq)(2)));             // 4
+console.log(Math.round(n_fold_smooth(sq, 3)(2)));   // 4
+`,
+      why: 'smooth takes a function and returns a new function, so it can be applied to its own result. repeated(smooth, n) is smooth applied n times, and giving it f produces the n-times-smoothed f. For x² the average of the three nearby values is x² + 2dx²/3, so with dx = 0.00001 the answer at 2 stays 4 to many decimal places.',
       hint: 'function smooth(f) {\n  return x => (f(x-dx) + f(x) + f(x+dx)) / 3;\n}\nfunction n_fold_smooth(f, n) {\n  return repeated(smooth, n)(f);\n}',
       validate: ({ code }) => {
         try {
-          const fn = new Function(`"use strict";\n${code}\nreturn typeof smooth === 'function' && Math.abs(smooth(x => x*x)(2) - 4) < 0.01`)
+          const fn = new Function(`"use strict";\n${code}\nreturn typeof smooth === 'function' && Math.abs(smooth(x => x*x)(2) - 4) < 0.01 && typeof n_fold_smooth === 'function' && (() => { const big = x => 1e12 * x * x; const twice = n_fold_smooth(big, 2)(2); return Math.abs(twice - smooth(smooth(big))(2)) < 1e-3 && twice - big(2) > 1 })()`)
           return fn() === true
         } catch { return false }
       },

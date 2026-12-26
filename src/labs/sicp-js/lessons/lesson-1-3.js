@@ -131,6 +131,19 @@ console.log(triangle(2));  // 3
 console.log(triangle(3));  // 6
 console.log(triangle(5));  // 15
 `,
+      solution: `// triangle(n) = n + triangle(n-1), base case: triangle(1) = 1
+
+function triangle(n) {
+  if (n === 1) return 1;
+  return n + triangle(n - 1);
+}
+
+console.log(triangle(1));  // 1
+console.log(triangle(2));  // 3
+console.log(triangle(3));  // 6
+console.log(triangle(5));  // 15
+`,
+      why: 'triangle(n) is n plus the sum of everything below it, and that sum is triangle(n − 1), the same question for a smaller n. The base case stops at 1. triangle(5) = 5 + 4 + 3 + 2 + 1 = 15, and each addition waits until the call below it returns, so this is a recursive process.',
       hint: 'function triangle(n) {\n  if (n === 1) return 1;\n  return n + triangle(n - 1);\n}',
       validate: ({ code }) => {
         try {
@@ -297,6 +310,22 @@ console.log(triangle_iter(2));  // 3
 console.log(triangle_iter(3));  // 6
 console.log(triangle_iter(5));  // 15
 `,
+      solution: `// Iterative triangle: total accumulates, k counts from 1 to n
+
+function triangle_iter(n) {
+  function iter(total, k) {
+    if (k > n) return total;
+    return iter(total + k, k + 1);
+  }
+  return iter(0, 1);
+}
+
+console.log(triangle_iter(1));  // 1
+console.log(triangle_iter(2));  // 3
+console.log(triangle_iter(3));  // 6
+console.log(triangle_iter(5));  // 15
+`,
+      why: 'total holds the sum so far and k the next number to add, so the two arguments are the whole state of the computation: nothing is left waiting. For n = 5 the states go (0,1), (1,2), (3,3), (6,4), (10,5), (15,6), and k > 5 returns 15.',
       hint: 'function triangle_iter(n) {\n  function iter(total, k) {\n    if (k > n) return total;\n    return iter(total + k, k + 1);\n  }\n  return iter(0, 1);\n}',
       validate: ({ code }) => {
         try {

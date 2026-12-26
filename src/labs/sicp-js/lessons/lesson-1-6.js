@@ -265,10 +265,32 @@ console.log(sum_squares(1, 4));  // 30
 console.log(sum_squares(1, 5));  // 55
 console.log(sum_odd(1, 9));      // 25
 `,
+      solution: `function sum(term, a, next, b) {
+  if (a > b) return 0;
+  return term(a) + sum(term, next(a), next, b);
+}
+
+// sum_squares: sum of squares from a to b
+function sum_squares(a, b) {
+  return sum(x => x * x, a, x => x + 1, b);
+}
+
+// sum_odd: sum of odd numbers from a to b
+// hint: next should skip by 2
+function sum_odd(a, b) {
+  const start = a % 2 === 0 ? a + 1 : a;
+  return sum(x => x, start, x => x + 2, b);
+}
+
+console.log(sum_squares(1, 4));  // 30
+console.log(sum_squares(1, 5));  // 55
+console.log(sum_odd(1, 9));      // 25
+`,
+      why: 'sum fixes the pattern "add term(a), move to next(a), stop past b", and the two functions you pass in fill the gaps. Squares use term x => x * x and step by one: 1 + 4 + 9 + 16 = 30. Odd numbers start at the first odd a and step by two, so even numbers are never visited: 1 + 3 + 5 + 7 + 9 = 25.',
       hint: 'function sum_squares(a, b) {\n  return sum(x => x * x, a, x => x + 1, b);\n}\nfunction sum_odd(a, b) {\n  // Make sure a starts odd\n  const start = a % 2 === 0 ? a + 1 : a;\n  return sum(x => x, start, x => x + 2, b);\n}',
       validate: ({ code }) => {
         try {
-          const fn = new Function(`"use strict";\n${code}\nreturn typeof sum_squares === 'function' && sum_squares(1,4) === 30 && sum_squares(1,5) === 55`)
+          const fn = new Function(`"use strict";\n${code}\nreturn typeof sum_squares === 'function' && sum_squares(1,4) === 30 && sum_squares(1,5) === 55 && typeof sum_odd === 'function' && sum_odd(1,9) === 25 && sum_odd(2,9) === 24`)
           return fn() === true
         } catch { return false }
       },
@@ -348,10 +370,21 @@ console.log(make_multiplier(3)(7));     // 21
 console.log(make_multiplier(5)(10));    // 50
 console.log(double_then_add(1)(5));     // 11  (5*2 + 1)
 `,
+      solution: `// make_multiplier(n) returns x => n * x
+const make_multiplier = n => x => n * x;
+
+// double_then_add(k) returns x => x * 2 + k
+const double_then_add = k => x => x * 2 + k;
+
+console.log(make_multiplier(3)(7));     // 21
+console.log(make_multiplier(5)(10));    // 50
+console.log(double_then_add(1)(5));     // 11  (5*2 + 1)
+`,
+      why: 'make_multiplier(3) returns a new function, and that function remembers the n = 3 it was made with even after make_multiplier has returned: that memory is the closure. Calling it with 7 gives 3 × 7 = 21. double_then_add(1) remembers k = 1, so applied to 5 it gives 5 × 2 + 1 = 11.',
       hint: 'const make_multiplier = n => x => n * x;\nconst double_then_add = k => x => x * 2 + k;',
       validate: ({ code }) => {
         try {
-          const fn = new Function(`"use strict";\n${code}\nreturn typeof make_multiplier === 'function' && make_multiplier(3)(7) === 21 && make_multiplier(5)(10) === 50`)
+          const fn = new Function(`"use strict";\n${code}\nreturn typeof make_multiplier === 'function' && make_multiplier(3)(7) === 21 && make_multiplier(5)(10) === 50 && typeof double_then_add === 'function' && double_then_add(1)(5) === 11 && double_then_add(-3)(4) === 5`)
           return fn() === true
         } catch { return false }
       },

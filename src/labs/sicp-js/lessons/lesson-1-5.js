@@ -392,6 +392,23 @@ console.log(gcd(48, 18));           // 6
 console.log(reduce_fraction(6, 9)); // [2, 3]
 console.log(reduce_fraction(3, 6)); // [1, 2]
 `,
+      solution: `// Write gcd(a, b) — Euclid's rule: gcd(b, a % b), base: b === 0 return a
+
+function gcd(a, b) {
+  if (b === 0) return a;
+  return gcd(b, a % b);
+}
+
+function reduce_fraction(n, d) {
+  const g = gcd(Math.abs(n), Math.abs(d));
+  return [n / g, d / g];
+}
+
+console.log(gcd(48, 18));           // 6
+console.log(reduce_fraction(6, 9)); // [2, 3]
+console.log(reduce_fraction(3, 6)); // [1, 2]
+`,
+      why: 'Any number that divides a and b also divides a − b, and so the remainder a % b; the reverse holds too, so gcd(a, b) = gcd(b, a % b). The remainder is always smaller than b, so the numbers shrink until b is 0, and then a is the answer: 48, 18 → 18, 12 → 12, 6 → 6, 0 gives 6. Dividing 6 and 9 by their gcd 3 gives 2/3.',
       hint: 'function gcd(a, b) {\n  if (b === 0) return a;\n  return gcd(b, a % b);\n}',
       validate: ({ code }) => {
         try {
@@ -653,6 +670,28 @@ function count_primes(limit) {
 console.log(count_primes(50));   // 15
 console.log(count_primes(100));  // 25
 `,
+      solution: `function square(x) { return x * x; }
+
+function find_divisor(n, test) {
+  if (square(test) > n) return n;
+  if (n % test === 0) return test;
+  return find_divisor(n, test + 1);
+}
+function smallest_divisor(n) { return find_divisor(n, 2); }
+function is_prime(n) { return n > 1 && smallest_divisor(n) === n; }
+
+function count_primes(limit) {
+  let count = 0;
+  for (let i = 2; i <= limit; i++) {
+    if (is_prime(i)) count++;
+  }
+  return count;
+}
+
+console.log(count_primes(50));   // 15
+console.log(count_primes(100));  // 25
+`,
+      why: 'If n = a × b, one of a and b is at most √n, so if nothing up to √n divides n, nothing else can, and n is its own smallest divisor: prime. That is why the search stops when test² > n. Counting the n from 2 to 50 that pass gives 15 primes, and up to 100 gives 25.',
       hint: 'function find_divisor(n, test) {\n  if (square(test) > n) return n;\n  if (n % test === 0) return test;\n  return find_divisor(n, test + 1);\n}\nfunction smallest_divisor(n) { return find_divisor(n, 2); }\nfunction is_prime(n) { return n > 1 && smallest_divisor(n) === n; }',
       validate: ({ code }) => {
         try {
