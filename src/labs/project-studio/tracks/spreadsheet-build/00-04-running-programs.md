@@ -113,6 +113,8 @@ PS C:\Users\you\Documents\spreadsheet> $LASTEXITCODE
   > 0 means it worked. It had nothing to tell you.
 ```
 
+Why is 0 the good one, when 0 usually means "no"? Because there's one way to succeed and there are many ways to fail. With 0 for success, all the other numbers are free to say *which* failure it was.
+
 You never see the exit code unless you ask, but other programs read it all the time. Later in this series, a robot will run your tests every time you push your code, and it will decide "passed" or "failed" from nothing but the test program's exit code.
 
 ## When a program fails
@@ -297,6 +299,33 @@ While a program runs, the shell is busy and there's no prompt. If you ever type 
 ```check
 file ticker.js
 ```
+
+## Where -1073741510 comes from {#where-that-number-comes-from}
+
+That number looks like garbage. It isn't. Windows keeps an exit code in 32 bits, and gives this ending the code `C000013A`, written in **hexadecimal**: base 16, where the digits go on after 9 with A to F, so one digit stands for exactly 4 bits. The same 32 bits can be read as a number in two ways:
+
+```trace python One pattern, two numbers
+code = 0xC000013A
+print("the bits:       ", f"{code:032b}")
+print("read as it is:  ", code)
+
+largest = 2**31 - 1
+print("biggest signed: ", largest)
+if code > largest:
+    print("read as signed: ", code - 2**32)
+> The first bit is 1. What would the signed number be if it were 0?
+> What do 32 ones in a row mean, read each way?
+```
+
+To have negative numbers too, half of the 2³² patterns are given to them: those that start with a 1. The rule is to subtract 2³². PowerShell shows the code the signed way, so you see −1073741510. Look the number up as `0xC000013A`, and you find its name: `STATUS_CONTROL_C_EXIT`.
+
+```predict
+question: A program on Windows ends with -1. Its 32 bits, read as a number without a sign, are 4294967296 minus how much?
+answer: 1
+explain: -1 is the pattern p with p - 4294967296 = -1, so p is 4294967295: 32 ones in a row. When you see 4294967295 somewhere, it's nearly always a -1 that was read the wrong way.
+```
+
+(On macOS, `echo $?` shows 130 after Ctrl+C: 128, plus 2, the number of the signal that Ctrl+C sends.)
 
 ## Your turn: choose your own exit code
 

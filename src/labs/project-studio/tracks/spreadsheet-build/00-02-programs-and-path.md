@@ -80,6 +80,42 @@ Two consequences you'll meet: **the order matters**, and **a folder that isn't i
 
 This is what *installing a command-line tool* means: the installer copies the program somewhere and adds that folder to PATH. When a tutorial says a tool "isn't on your PATH", it means the program exists but its folder isn't in this list.
 
+## The search as a program {#the-search-as-a-program}
+
+The list is one text, cut at each `;`. The search is a loop that stops at its first hit:
+
+```trace python Which python runs?
+disk = {
+    r"C:\Windows": ["notepad.exe"],
+    r"C:\Python39": ["python.exe"],
+    r"C:\Python313": ["python.exe", "pip.exe"],
+}
+PATH = r"C:\Windows;C:\Python39;C:\Python313"
+
+def find(command):
+    for folder in PATH.split(";"):
+        if command + ".exe" in disk[folder]:
+            return folder
+    return "not recognized"
+
+for command in ["python", "pip", "pyhton"]:
+    print(command, "->", find(command))
+> python and pip come from two different folders. What could go wrong when you run pip install?
+> Change the order in PATH so that they come from the same one.
+```
+
+The output shows a real trap: `python` is one version, and `pip` belongs to another. You install a library, and your script still can't find it. Both commands worked. They just weren't about the same Python. (`python -m pip install …` avoids it: it asks *this* Python for *its* pip.)
+
+Why `;` and not a comma or a space? The separator must be something that doesn't turn up inside a folder's name. `C:\Program Files` has a space in it. macOS uses `:`, and Windows can't, since every one of its paths has a `:` after the drive letter.
+
+```predict
+question: You write a program tool.exe and stand in its folder. In PowerShell you type tool. What happens?
+choice: It runs, because it's right there
+choice: Not recognized: this folder isn't on PATH
+answer: Not recognized: this folder isn't on PATH
+explain: PowerShell doesn't look in the current folder, and says so in its message. You have to write .\tool, a path. That's a protection: otherwise somebody could put a harmful program called git.exe into a folder you downloaded, and it would run when you typed git there.
+```
+
 ## Environment variables
 
 PATH is one **environment variable**: a named piece of text that the shell keeps and hands to every program it starts. There are many others. Try one:

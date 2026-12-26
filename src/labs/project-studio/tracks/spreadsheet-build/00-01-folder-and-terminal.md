@@ -209,6 +209,37 @@ caption: `report.py` does `open("data.csv")`. Look around with `ls` and `cd`.
 props: {"tree": {"Users": {"you": {"Documents": {"spreadsheet": {"tools": {"report.py": "", "data.csv": ""}}}}}}, "goal": {"say": "Your task: run cd until the shell is in a folder where open(\"data.csv\") would find the file.", "at": ["Users", "you", "Documents", "spreadsheet", "tools"], "done": "From here the relative path data.csv leads to the file. From spreadsheet, the script would have needed tools/data.csv."}}
 ```
 
+## Follow a path yourself {#follow-a-path-yourself}
+
+You've followed paths by hand. Here's the rule as a program, short enough to see all of it. The place you're in is a list of names. A name goes on the end, and `..` takes the last one off:
+
+```trace python How a path is followed
+def follow(start, path):
+    here = start.split("/")
+    for name in path.split("/"):
+        if name == "..":
+            here.pop()
+        elif name != ".":
+            here.append(name)
+        print("  ", name, "->", "/".join(here))
+    return "/".join(here)
+
+home = "you/Documents/spreadsheet"
+follow(home, "scratch")
+follow(home, "../photos/2026")
+follow(home, "scratch/../scratch/..")
+> Where does the last one end? Which parts of it did nothing?
+> Follow a path of your own that starts with ../..
+```
+
+So `..` isn't a folder called "two dots". It's an instruction: take one name off. And that gives you a way to count. To come back up from a place, you need one `..` for each name you went down.
+
+```predict
+question: The shell is in spreadsheet/app/src/cells. How many .. does the path back to spreadsheet need?
+answer: 3
+explain: Three names were added after spreadsheet (app, src and cells), so three have to come off again. The names themselves don't matter for the way up, only how many there are.
+```
+
 ## When the shell doesn't know a command
 
 Type this, misspelled on purpose:

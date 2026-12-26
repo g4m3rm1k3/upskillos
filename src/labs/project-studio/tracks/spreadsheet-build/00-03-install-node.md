@@ -167,6 +167,46 @@ Type `0.1 + 0.2`, then `.exit`.
 
 `0.1` is stored a tiny bit too big, and so is `0.2`. Added, the two errors add up, and the sum lands on a different stored number from the one `0.3` is stored as, slightly above it instead of slightly below. Node prints each number with just enough digits to tell it apart from every other stored number. For the stored `0.3`, that's `0.3`; for the sum, it takes all the digits of `0.30000000000000004`. Try `(0.1 + 0.2).toFixed(20)` yourself, and `0.1 + 0.2 === 0.3`, which is `false`.
 
+## Why 0.1 doesn't fit {#why-01-doesnt-fit}
+
+Why is 0.1 a problem, and 0.5 isn't? In decimal, the places after the point are tenths, hundredths, thousandths. In binary they're halves, quarters, eighths, and each place holds 0 or 1. To find the digits of a fraction, double it. If the result reaches 1, the next digit is 1, and you take that 1 away. Otherwise the digit is 0. Then go on with what's left:
+
+```trace python The binary digits of a fraction
+def digits(top, bottom, places):
+    found = "0."
+    for _ in range(places):
+        top = top * 2
+        if top >= bottom:
+            found += "1"
+            top = top - bottom
+        else:
+            found += "0"
+        if top == 0:
+            return found + "  (exact)"
+    return found + "..."
+
+print("1/2  =", digits(1, 2, 20))
+print("3/8  =", digits(3, 8, 20))
+print("1/10 =", digits(1, 10, 20))
+> For 1/10, write down what's left (top) after each doubling. When does a number come back?
+> Try 1/5, 1/3 and 1/16. Which are exact?
+```
+
+What's left of 1/10 goes 2, 4, 8, 6, 2, 4, 8, 6, … Once a number comes back, everything after it repeats, so the digits `0011` go on for ever. A computer keeps 53 of them and rounds the rest away. That's the tiny error.
+
+And it tells you which fractions *are* exact: those that become whole when you double them often enough. The bottom number must be made of 2s only: 1/2, 3/8, 5/64. Ten is 2 × 5, and doubling never gets rid of the 5.
+
+```predict
+question: Which of these can a computer store exactly?
+choice: 0.7
+choice: 0.75
+choice: 0.01
+answer: 0.75
+explain: 0.75 is 3/4, and 4 is 2 × 2. 0.7 is 7/10 and 0.01 is 1/100, and both 10 and 100 have a 5 in them. So one cent, as a part of a dollar, has no exact form. Most amounts of money don't.
+```
+
+## The errors add up {#the-errors-add-up}
+
 Python stores numbers the same way, so you can watch the errors grow in a language you know. This adds ten 10-cent coins.
 
 ```predict
