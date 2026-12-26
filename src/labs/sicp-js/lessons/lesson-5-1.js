@@ -344,6 +344,31 @@ const m = make_machine(['a', 'b', 't'], { rem: (a, b) => a % b });
 console.log(m.run_gcd(48, 18));   // 6
 console.log(m.run_gcd(100, 75));  // 25
 `,
+      solution: `function make_machine(reg_names, ops) {
+  const registers = {};
+  for (const name of reg_names) registers[name] = 0;
+  // ops is an object: { rem: (a,b) => a%b }
+
+  function run_gcd(a, b) {
+    registers.a = a;
+    registers.b = b;
+    // implement: while b !== 0: t = a%b, a = b, b = t
+    while (registers.b !== 0) {
+      registers.t = ops.rem(registers.a, registers.b);
+      registers.a = registers.b;
+      registers.b = registers.t;
+    }
+    return registers.a;
+  }
+
+  return { registers, run_gcd };
+}
+
+const m = make_machine(['a', 'b', 't'], { rem: (a, b) => a % b });
+console.log(m.run_gcd(48, 18));   // 6
+console.log(m.run_gcd(100, 75));  // 25
+`,
+      why: 'The register t is needed because the remainder must be worked out from the old a before a is overwritten. Nothing is left waiting between rounds, so the machine needs no stack. 48, 18 becomes 18, 12, then 12, 6, then 6, 0, and the answer 6 is in a.',
       hint: 'function run_gcd(a, b) {\n  registers.a = a; registers.b = b;\n  while (registers.b !== 0) {\n    const t = registers.a % registers.b;\n    registers.a = registers.b;\n    registers.b = t;\n  }\n  return registers.a;\n}',
       validate: ({ code }) => {
         try {
@@ -358,17 +383,31 @@ console.log(m.run_gcd(100, 75));  // 25
     {
       type: 'challenge',
       id: 'challenge-factorial-machine',
-      text: 'Extend the machine concept with a stack. Implement `make_factorial_machine()` that returns an object with a `run(n)` method. The machine must use explicit save/restore operations on a stack array to handle the recursive structure. run(5) should return 120.',
+      text: 'Build a factorial machine that keeps its unfinished work on its own stack, not in JavaScript function calls. The loop looks at label to decide what to do next; to jump, set label. Fill in the two blocks. At factorial-entry, if n is 1 the answer is known: set product to 1 and jump to the label held in continue. Otherwise save continue and n on the stack, lower n by one, set continue to after-call, and stay at factorial-entry. At after-call, restore n and continue, multiply product by n, and jump to continue. run(5) should return 120.',
       expectedOutput: '120\n6\n1',
       startCode: `function make_factorial_machine() {
   const stack = [];
-  // registers: n, product, continue
-  // implement recursive factorial using a stack
-  // save and restore should push/pop from the stack array
+  const reg = { n: 0, product: 0, continue: 'done' };
 
   function run(n) {
-    // your implementation
-    // return the factorial of n
+    reg.n = n;
+    reg.continue = 'done';
+    let label = 'factorial-entry';
+    let steps = 0;
+
+    while (label !== 'done') {
+      if (++steps > 1000) throw new Error('1000 steps and still not done: is label changing?');
+
+      if (label === 'factorial-entry') {
+        // n is 1: set product to 1, then jump to reg.continue
+        // otherwise: save continue, save n, lower n by 1,
+        //            set reg.continue to 'after-call' (label stays the same)
+      } else if (label === 'after-call') {
+        // restore n, then continue (last saved comes off first)
+        // multiply product by n, then jump to reg.continue
+      }
+    }
+    return reg.product;
   }
 
   return { run };
@@ -379,11 +418,57 @@ console.log(m.run(5));  // 120
 console.log(m.run(3));  // 6
 console.log(m.run(1));  // 1
 `,
-      hint: 'function run(n) {\n  const stack = [];\n  function fact(n) {\n    if (n === 1) return 1;\n    stack.push(n);\n    const sub = fact(n - 1);\n    const saved = stack.pop();\n    return saved * sub;\n  }\n  return fact(n);\n}',
+      solution: `function make_factorial_machine() {
+  const stack = [];
+  const reg = { n: 0, product: 0, continue: 'done' };
+
+  function run(n) {
+    reg.n = n;
+    reg.continue = 'done';
+    let label = 'factorial-entry';
+    let steps = 0;
+
+    while (label !== 'done') {
+      if (++steps > 1000) throw new Error('1000 steps and still not done: is label changing?');
+
+      if (label === 'factorial-entry') {
+        // n is 1: set product to 1, then jump to reg.continue
+        // otherwise: save continue, save n, lower n by 1,
+        //            set reg.continue to 'after-call' (label stays the same)
+        if (reg.n === 1) {
+          reg.product = 1;
+          label = reg.continue;
+        } else {
+          stack.push(reg.continue);
+          stack.push(reg.n);
+          reg.n = reg.n - 1;
+          reg.continue = 'after-call';
+        }
+      } else if (label === 'after-call') {
+        // restore n, then continue (last saved comes off first)
+        // multiply product by n, then jump to reg.continue
+        reg.n = stack.pop();
+        reg.continue = stack.pop();
+        reg.product = reg.n * reg.product;
+        label = reg.continue;
+      }
+    }
+    return reg.product;
+  }
+
+  return { run };
+}
+
+const m = make_factorial_machine();
+console.log(m.run(5));  // 120
+console.log(m.run(3));  // 6
+console.log(m.run(1));  // 1
+`,
+      why: 'There is only one n register, so its old value must be saved before n − 1 replaces it, and so must the label to go back to. On the way down the stack fills with 5, 4, 3 and 2. At n = 1 the product is 1, and each visit to after-call takes one number back and multiplies: 2, 6, 24, 120. The first continue saved was done, so it comes off last and stops the machine. This is what a function call does for you out of sight.',
+      hint: 'Save is stack.push(reg.n) and restore is reg.n = stack.pop(). If you push continue and then n, you must pop n and then continue. To jump to the label in the continue register, write label = reg.continue.',
       validate: ({ code }) => {
         try {
-          const fn = new Function('"use strict";\n' + code + '\nreturn typeof make_factorial_machine === "function" && make_factorial_machine().run(5) === 120 && make_factorial_machine().run(3) === 6')
-          return fn() === true
+          return new Function(`"use strict";\n${code}\nreturn (() => { const m = make_factorial_machine(); return m.run(5) === 120 && m.run(3) === 6 && m.run(1) === 1 && m.run(10) === 3628800 })()`)() === true
         } catch { return false }
       },
     },

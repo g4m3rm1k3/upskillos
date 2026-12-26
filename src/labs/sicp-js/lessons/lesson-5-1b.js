@@ -404,27 +404,102 @@ run_gcd_traced(12, 8);`,
     {
       type: 'challenge',
       id: 'challenge-simulator',
-      text: 'Implement a minimal register machine simulator. It must support: assign (from register or constant), test (equality to zero), branch (conditional goto), goto (unconditional). Build and run the GCD machine on two inputs to verify: gcd(48,18)=6 and gcd(100,75)=25.',
+      text: 'Write the heart of a register machine simulator: a loop that reads one controller instruction at a time and carries it out. pc is the position of the next instruction and flag holds the result of the last test. The loop has already moved pc to the next line, so only branch and goto need to change it. Two helpers are ready: compute(source) works out a value, such as compute([[\'op\', \'rem\'], [\'reg\', \'a\'], [\'reg\', \'b\']]), and find(label) gives the position of a label. Fill in the four instructions, then run the GCD program: gcd(48, 18) = 6 and gcd(100, 75) = 25.',
       expectedOutput: '6\n25',
-      startCode: `function make_sim() {
-  function run_gcd(a_val, b_val) {
-    // Use explicit registers: let a=a_val, b=b_val, t=0
-    // Implement the GCD loop using assign/test/branch/goto logic
-    // while b !== 0: t = a%b, a = b, b = t
-    // return a
+      startCode: `const gcd_controller = [
+  { label: 'loop' },
+  ['test',   ['op', 'equal_zero'], ['reg', 'b']],
+  ['branch', ['label', 'done']],
+  ['assign', 't', ['op', 'rem'], ['reg', 'a'], ['reg', 'b']],
+  ['assign', 'a', ['reg', 'b']],
+  ['assign', 'b', ['reg', 't']],
+  ['goto',   ['label', 'loop']],
+  { label: 'done' },
+];
+const ops = { rem: (a, b) => a % b, equal_zero: x => x === 0 };
+
+function run_machine(controller, registers) {
+  const value = ([kind, x]) => (kind === 'reg' ? registers[x] : x);
+  const compute = ([first, ...args]) =>
+    first[0] === 'op' ? ops[first[1]](...args.map(value)) : value(first);
+  const find = name => controller.findIndex(line => line.label === name);
+
+  let pc = 0, flag = false, steps = 0;
+  while (pc < controller.length) {
+    if (++steps > 10000) throw new Error('10000 steps and still running');
+    const inst = controller[pc];
+    pc = pc + 1;                          // go on to the next line, unless we jump
+    if (!Array.isArray(inst)) continue;   // a label does nothing by itself
+    const [type, ...rest] = inst;
+
+    // 'test':   rest is the source         -> put its value in flag
+    // 'branch': rest[0] is ['label', name] -> jump there only if flag is true
+    // 'goto':   rest[0] is ['label', name] -> jump there
+    // 'assign': rest is [register, ...source] -> store the source's value
   }
-  return { run_gcd };
+  return registers;
 }
 
-const sim = make_sim();
-console.log(sim.run_gcd(48, 18));    // 6
-console.log(sim.run_gcd(100, 75));   // 25
+console.log(run_machine(gcd_controller, { a: 48,  b: 18, t: 0 }).a);  // 6
+console.log(run_machine(gcd_controller, { a: 100, b: 75, t: 0 }).a);  // 25
 `,
-      hint: 'function run_gcd(a_val, b_val) {\n  let a = a_val, b = b_val;\n  while (b !== 0) { const t = a % b; a = b; b = t; }\n  return a;\n}',
+      solution: `const gcd_controller = [
+  { label: 'loop' },
+  ['test',   ['op', 'equal_zero'], ['reg', 'b']],
+  ['branch', ['label', 'done']],
+  ['assign', 't', ['op', 'rem'], ['reg', 'a'], ['reg', 'b']],
+  ['assign', 'a', ['reg', 'b']],
+  ['assign', 'b', ['reg', 't']],
+  ['goto',   ['label', 'loop']],
+  { label: 'done' },
+];
+const ops = { rem: (a, b) => a % b, equal_zero: x => x === 0 };
+
+function run_machine(controller, registers) {
+  const value = ([kind, x]) => (kind === 'reg' ? registers[x] : x);
+  const compute = ([first, ...args]) =>
+    first[0] === 'op' ? ops[first[1]](...args.map(value)) : value(first);
+  const find = name => controller.findIndex(line => line.label === name);
+
+  let pc = 0, flag = false, steps = 0;
+  while (pc < controller.length) {
+    if (++steps > 10000) throw new Error('10000 steps and still running');
+    const inst = controller[pc];
+    pc = pc + 1;                          // go on to the next line, unless we jump
+    if (!Array.isArray(inst)) continue;   // a label does nothing by itself
+    const [type, ...rest] = inst;
+
+    // 'test':   rest is the source         -> put its value in flag
+    // 'branch': rest[0] is ['label', name] -> jump there only if flag is true
+    // 'goto':   rest[0] is ['label', name] -> jump there
+    // 'assign': rest is [register, ...source] -> store the source's value
+    if (type === 'test') flag = compute(rest);
+    if (type === 'branch' && flag) pc = find(rest[0][1]);
+    if (type === 'goto') pc = find(rest[0][1]);
+    if (type === 'assign') {
+      const [name, ...source] = rest;
+      registers[name] = compute(source);
+    }
+  }
+  return registers;
+}
+
+console.log(run_machine(gcd_controller, { a: 48,  b: 18, t: 0 }).a);  // 6
+console.log(run_machine(gcd_controller, { a: 100, b: 75, t: 0 }).a);  // 25
+`,
+      why: 'The simulator knows nothing about GCD. It only knows four instructions, and the program is data it reads, which is why the check can run a different program on your loop. An assign or test leaves pc on the next line; a jump replaces it with the position of a label. The GCD loop ends when test finds b is 0, so branch jumps to done, the last line, and pc runs off the end.',
+      hint: 'Jumping means setting pc: pc = find(rest[0][1]). For assign, take the register name off the front first: const [name, ...source] = rest, then registers[name] = compute(source).',
       validate: ({ code }) => {
         try {
-          const fn = new Function('"use strict";\n' + code + '\nreturn typeof make_sim === "function" && make_sim().run_gcd(48,18) === 6 && make_sim().run_gcd(100,75) === 25')
-          return fn() === true
+          return new Function(`"use strict";\n${code}\nreturn (() => {
+  const gcd = (a, b) => run_machine(gcd_controller, { a, b, t: 0 }).a
+  // a different program: count b down to 0 in steps of one, adding 2 to a each time
+  ops.add = (x, y) => x + y
+  const twice = run_machine([{ label: 'top' }, ['test', ['op', 'equal_zero'], ['reg', 'b']], ['branch', ['label', 'end']],
+    ['assign', 'a', ['op', 'add'], ['reg', 'a'], ['const', 2]], ['assign', 'b', ['op', 'add'], ['reg', 'b'], ['const', -1]],
+    ['goto', ['label', 'top']], { label: 'end' }, ['assign', 't', ['const', 9]]], { a: 0, b: 4, t: 0 })
+  return gcd(48, 18) === 6 && gcd(100, 75) === 25 && twice.a === 8 && twice.t === 9
+})()`)() === true
         } catch { return false }
       },
     },

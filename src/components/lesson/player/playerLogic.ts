@@ -142,6 +142,8 @@ ${files.main}
 /** Checks a challenge. `detail` lists each test call when the lesson gives some. */
 export function checkChallenge(segment: Segment, files: Files, run: RunResult): { passed: boolean; detail: string | null } {
   const code = files.main
+  // Most lesson checks run the code again, without the loop guard: a loop that never ends would freeze the page.
+  if (run.error?.startsWith('A loop ran for')) return { passed: false, detail: null }
   try {
     if (segment.validate?.({ ...run, code, files })) return { passed: true, detail: null }
   } catch {

@@ -450,6 +450,55 @@ const expr3 = {type:'app', fn:{type:'var',name:'-'}, args:[{type:'lit',val:5},{t
 console.log(eceval.evaluate(expr3));  // 1
 `,
       hint: 'function dispatch() {\n  const exp = regs.exp;\n  if (exp.type === "lit") return exp.val;\n  if (exp.type === "var") return env[exp.name];\n  if (exp.type === "app") {\n    const fn = evaluate(exp.fn);\n    const args = exp.args.map(a => evaluate(a));\n    return fn(...args);\n  }\n}',
+      solution: `// Mini ECEval: evaluate AST nodes using explicit register tracking
+
+function make_eceval(env) {
+  // registers
+  const regs = { exp: null, val: null, continue: 'done', proc: null, argl: null };
+  const stack = [];
+
+  function evaluate(exp) {
+    regs.exp = exp;
+    return dispatch();
+  }
+
+  function dispatch() {
+    const exp = regs.exp;
+    // Handle: {type:'lit', val:n}  -> return n
+    // Handle: {type:'var', name:s} -> return env[s]
+    // Handle: {type:'app', fn:..., args:[...]} -> evaluate fn, evaluate args, call
+    if (exp.type === 'lit') return exp.val;
+    if (exp.type === 'var') return env[exp.name];
+    if (exp.type === 'app') {
+      const fn = evaluate(exp.fn);
+      const args = exp.args.map(a => evaluate(a));
+      return fn(...args);
+    }
+  }
+
+  return { evaluate };
+}
+
+const env = { '+': (a,b) => a+b, '*': (a,b) => a*b, '-': (a,b) => a-b };
+const eceval = make_eceval(env);
+
+// (2+3)*4 = 20
+const expr1 = { type:'app', fn:{type:'var',name:'*'},
+  args:[
+    {type:'app', fn:{type:'var',name:'+'}, args:[{type:'lit',val:2},{type:'lit',val:3}]},
+    {type:'lit',val:4}
+  ]};
+console.log(eceval.evaluate(expr1));  // 20
+
+// 3+4 = 7
+const expr2 = {type:'app', fn:{type:'var',name:'+'}, args:[{type:'lit',val:3},{type:'lit',val:4}]};
+console.log(eceval.evaluate(expr2));  // 7
+
+// 5-4 = 1
+const expr3 = {type:'app', fn:{type:'var',name:'-'}, args:[{type:'lit',val:5},{type:'lit',val:4}]};
+console.log(eceval.evaluate(expr3));  // 1
+`,
+      why: 'Each kind of expression has one rule. A literal is its own value, a variable is looked up, and an application evaluates the function, then each argument, then calls it. Notice const exp: evaluating the function overwrites regs.exp, so without this copy the arguments would be lost. JavaScript’s own call stack keeps the copy for you here; the label version earlier in this lesson had to push it by hand.',
       validate: ({ code }) => {
         try {
           const fn = new Function('"use strict";\n' + code + '\nconst e={"+": (a,b)=>a+b, "*":(a,b)=>a*b}; const ev=make_eceval(e); const ast={type:"app",fn:{type:"var",name:"*"},args:[{type:"app",fn:{type:"var",name:"+"},args:[{type:"lit",val:2},{type:"lit",val:3}]},{type:"lit",val:4}]}; return ev.evaluate(ast) === 20')

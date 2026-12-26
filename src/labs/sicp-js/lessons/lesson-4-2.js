@@ -466,6 +466,36 @@ function sieve(s) {
 
 console.log(stream_take(5, sieve(integers_from(2))).join(','));
 `,
+      solution: `const stream_cons = (h, t) => ({ head: h, tail: t });
+const stream_car  = s => s.head;
+const stream_cdr  = s => s.tail();
+const is_null     = s => s === null;
+function stream_take(n, s) {
+  if (n === 0 || is_null(s)) return [];
+  return [stream_car(s), ...stream_take(n - 1, stream_cdr(s))];
+}
+function integers_from(n) {
+  return stream_cons(n, () => integers_from(n + 1));
+}
+function stream_filter(pred, s) {
+  if (is_null(s)) return null;
+  if (pred(stream_car(s)))
+    return stream_cons(stream_car(s), () => stream_filter(pred, stream_cdr(s)));
+  return stream_filter(pred, stream_cdr(s));
+}
+
+// Implement sieve(s):
+// — let p = stream_car(s)  (this is prime)
+// — return a stream_cons of p with a tail thunk that:
+//     calls sieve on stream_filter(n => n % p !== 0, stream_cdr(s))
+function sieve(s) {
+  const p = stream_car(s);
+  return stream_cons(p, () => sieve(stream_filter(n => n % p !== 0, stream_cdr(s))));
+}
+
+console.log(stream_take(5, sieve(integers_from(2))).join(','));
+`,
+      why: 'Whatever is first in the stream has survived the filter of every smaller prime, so no smaller prime divides it: it is prime. Its multiples are then filtered out of the rest, and the same step repeats on what is left. The tail is a function that has not run yet, so only as much of the infinite stream is sieved as stream_take asks for.',
       hint: 'function sieve(s) {\n  const p = stream_car(s);\n  return stream_cons(\n    p,\n    () => sieve(stream_filter(n => n % p !== 0, stream_cdr(s)))\n  );\n}',
       validate: ({ code }) => {
         try {

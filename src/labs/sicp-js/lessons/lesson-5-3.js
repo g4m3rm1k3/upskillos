@@ -346,6 +346,40 @@ console.log(car(cdr(list_123)).val);  // 2
 console.log(is_pair(list_123));       // true
 console.log(is_null(cdr(cdr(cdr(list_123))))); // true
 `,
+      solution: `// Implement the tagged-value pair system
+const NULL_VAL = { type: 'null' };
+const the_heads = new Array(100);
+const the_tails = new Array(100);
+let free_ptr = 0;
+
+function make_num(n)  { return { type: 'number', val: n }; }
+function make_ptr(i)  { return { type: 'pair',   idx: i }; }
+function is_null(v)   { return v.type === 'null'; }
+function is_pair(v)   { return v.type === 'pair'; }
+
+function cons(x, y) {
+  const idx = free_ptr++;
+  the_heads[idx] = x;
+  the_tails[idx] = y;
+  return make_ptr(idx);
+}
+
+function car(p) {
+  return the_heads[p.idx];
+}
+
+function cdr(p) {
+  return the_tails[p.idx];
+}
+
+// Build list [1, 2, 3]
+const list_123 = cons(make_num(1), cons(make_num(2), cons(make_num(3), NULL_VAL)));
+
+console.log(car(cdr(list_123)).val);  // 2
+console.log(is_pair(list_123));       // true
+console.log(is_null(cdr(cdr(cdr(list_123))))); // true
+`,
+      why: 'A pair is only a position: its two parts sit at the same index in two arrays, and the pointer remembers that index. free_ptr++ gives the current index and then moves on, so every cons gets a new slot. cdr of the list follows its pointer to the pair holding 2, and car reads the 2. After three cdr steps you reach the null that ends the list.',
       hint: 'function cons(x, y) {\n  const idx = free_ptr++;\n  the_heads[idx] = x;\n  the_tails[idx] = y;\n  return make_ptr(idx);\n}\nfunction car(p) { return the_heads[p.idx]; }\nfunction cdr(p) { return the_tails[p.idx]; }',
       validate: ({ code }) => {
         try {
@@ -358,43 +392,78 @@ console.log(is_null(cdr(cdr(cdr(list_123))))); // true
     {
       type: 'challenge',
       id: 'challenge-gc',
-      text: 'Implement reachability analysis for the pair memory model. Given a set of root indices and the heads/tails arrays (where each entry is either a number or a pair index), return the Set of all reachable pair indices by following all pair pointers from the roots.',
+      text: 'Before a collector can throw garbage away, it must find what is still in use. Write find_reachable(roots, heads, tails): start from the root indices, follow every pointer, and return the Set of all pair indices you reach. Each cell holds a tagged value, so you can tell a pointer { type: \'pair\', idx: 2 } from the number 2; only pointers lead anywhere. Pairs can point back to pairs you have already visited, so check the set first or the search never ends.',
       expectedOutput: '3\ntrue\nfalse',
-      startCode: `// Reachability analysis: find all live pair indices
-// A cell value is either: a number (leaf), -1 (null/end), or >=0 (pair index pointer)
+      startCode: `const num = n => ({ type: 'number', val: n });
+const ptr = i => ({ type: 'pair',   idx: i });
+const NIL = { type: 'null' };
 
 function find_reachable(roots, heads, tails) {
   const visited = new Set();
 
   function visit(idx) {
-    if (idx === null || idx === -1 || typeof idx !== 'number' || idx < 0) return;
-    if (visited.has(idx)) return;
-    visited.add(idx);
-    // follow head pointer if it is a pair index
-    visit(heads[idx]);
-    // follow tail pointer if it is a pair index
-    visit(tails[idx]);
+    // already visited: stop
+    // otherwise: add idx to visited, then look at heads[idx] and tails[idx],
+    //            and visit the idx of each one that is a pair
   }
 
-  // your implementation: call visit for each root
-  // then return the visited set
-
+  // visit each root
+  return visited;
 }
 
-// Memory: chain 0->1->2->null, plus garbage at 3,4
-const heads = [10, 20, 30, 99, 88];
-const tails = [ 1,  2,  -1, -1,  3];  // idx 4 points to idx 3 but nothing points to 4
+// Live chain 0 -> 1 -> 2. Pairs 3 and 4 are garbage: 4 points to 3,
+// but nothing points to 4.
+const heads = [num(1), num(2), num(3), num(4), num(5)];
+const tails = [ptr(1), ptr(2), NIL,    NIL,    ptr(3)];
 
 const live = find_reachable([0], heads, tails);
-console.log(live.size);          // 3  (indices 0,1,2 are live)
-console.log(live.has(0));        // true
-console.log(live.has(3));        // false (garbage)
+console.log(live.size);    // 3  (pairs 0, 1 and 2 are live)
+console.log(live.has(0));  // true
+console.log(live.has(3));  // false (garbage)
 `,
-      hint: 'function find_reachable(roots, heads, tails) {\n  const visited = new Set();\n  function visit(idx) {\n    if (idx === null || idx < 0 || typeof idx !== "number") return;\n    if (visited.has(idx)) return;\n    visited.add(idx);\n    visit(heads[idx]);\n    visit(tails[idx]);\n  }\n  for (const r of roots) visit(r);\n  return visited;\n}',
+      solution: `const num = n => ({ type: 'number', val: n });
+const ptr = i => ({ type: 'pair',   idx: i });
+const NIL = { type: 'null' };
+
+function find_reachable(roots, heads, tails) {
+  const visited = new Set();
+
+  function visit(idx) {
+    // already visited: stop
+    // otherwise: add idx to visited, then look at heads[idx] and tails[idx],
+    //            and visit the idx of each one that is a pair
+    if (visited.has(idx)) return;
+    visited.add(idx);
+    for (const cell of [heads[idx], tails[idx]]) {
+      if (cell.type === 'pair') visit(cell.idx);
+    }
+  }
+
+  // visit each root
+  for (const root of roots) visit(root);
+  return visited;
+}
+
+// Live chain 0 -> 1 -> 2. Pairs 3 and 4 are garbage: 4 points to 3,
+// but nothing points to 4.
+const heads = [num(1), num(2), num(3), num(4), num(5)];
+const tails = [ptr(1), ptr(2), NIL,    NIL,    ptr(3)];
+
+const live = find_reachable([0], heads, tails);
+console.log(live.size);    // 3  (pairs 0, 1 and 2 are live)
+console.log(live.has(0));  // true
+console.log(live.has(3));  // false (garbage)
+`,
+      why: 'A program can only use a pair it can get to from a variable, so whatever this search does not reach can be reused safely. From 0 the pointers lead to 1 and 2. Pair 4 points to 3, but nothing leads to 4, so both are garbage: being pointed at is not enough if the pointer itself is garbage. Without the tags, the number 2 in a head would look like a pointer to pair 2 and keep garbage alive.',
+      hint: 'Inside visit, after adding idx: for (const cell of [heads[idx], tails[idx]]) if (cell.type === \'pair\') visit(cell.idx). At the end: roots.forEach(visit) — forEach also passes a position, which visit ignores.',
       validate: ({ code }) => {
         try {
-          const fn = new Function('"use strict";\n' + code + '\nconst heads=[10,20,30,99,88]; const tails=[1,2,-1,-1,3]; const live=find_reachable([0],heads,tails); return live.size===3 && live.has(0) && live.has(1) && live.has(2) && !live.has(3) && !live.has(4)')
-          return fn() === true
+          return new Function(`"use strict";\n${code}\nreturn (() => {
+  const found = (r, h, t) => [...find_reachable(r, h, t)].sort().join()
+  // a pointer in a head, and a loop 0 -> 1 -> 0
+  return found([0], heads, tails) === '0,1,2' && found([4], heads, tails) === '3,4' && found([], heads, tails) === ''
+    && found([0], [num(3), ptr(2), num(0), num(0)], [ptr(1), ptr(0), NIL, NIL]) === '0,1,2'
+})()`)() === true
         } catch { return false }
       },
     },

@@ -369,7 +369,7 @@ console.log('\\nSpeedup factor:', g.steps / o.steps + 'x');`,
 
 function compile_expr(exp) {
   // Returns an array of "instructions" — each instruction is a function
-  // that takes a register object and returns the next register state.
+  // that takes the registers object and changes it.
   // Supported: {type:'lit', val:n}, {type:'var', name:s}, {op:'+', left:..., right:...}
 
   if (exp.type === 'lit') {
@@ -400,11 +400,54 @@ console.log(compile_and_run({ op:'+', left:{type:'lit',val:3},  right:{type:'var
 console.log(compile_and_run({ op:'+', left:{type:'var',name:'y'}, right:{type:'lit',val:4}  }, env)); // 15
 console.log(compile_and_run({ op:'+', left:{type:'lit',val:0},  right:{type:'lit',val:0}  }, env)); // 0
 `,
-      hint: 'if (exp.type === "lit") return [regs => { regs.val = exp.val; }];\nif (exp.type === "var") return [regs => { regs.val = regs.env[exp.name]; }];\nif (exp.op === "+") {\n  const l = compile_expr(exp.left).map(f => regs => { f(regs); regs.arg1 = regs.val; });\n  const r = compile_expr(exp.right).map(f => regs => { f(regs); regs.arg2 = regs.val; });\n  return [...l, ...r, regs => { regs.val = regs.arg1 + regs.arg2; }];\n}',
+      hint: 'A literal compiles to one instruction: return [regs => { regs.val = exp.val; }]. For +, join lists of instructions with spread: the left side\'s instructions, one that copies val to arg1, the right side\'s instructions, one that copies val to arg2, and one that adds. Nothing is added while compiling; you are only building the list.',
+      solution: `// Mini-compiler: literals, variables, open-coded addition
+
+function compile_expr(exp) {
+  // Returns an array of "instructions" — each instruction is a function
+  // that takes the registers object and changes it.
+  // Supported: {type:'lit', val:n}, {type:'var', name:s}, {op:'+', left:..., right:...}
+
+  if (exp.type === 'lit') {
+    return [regs => { regs.val = exp.val; }];
+  }
+  if (exp.type === 'var') {
+    return [regs => { regs.val = regs.env[exp.name]; }];
+  }
+  if (exp.op === '+') {
+    return [
+      ...compile_expr(exp.left),
+      regs => { regs.arg1 = regs.val; },
+      ...compile_expr(exp.right),
+      regs => { regs.arg2 = regs.val; },
+      regs => { regs.val = regs.arg1 + regs.arg2; },
+    ];
+  }
+  return [];
+}
+
+function run_instructions(insts, env) {
+  const regs = { val: null, arg1: null, arg2: null, env };
+  for (const inst of insts) inst(regs);
+  return regs.val;
+}
+
+function compile_and_run(exp, env) {
+  const insts = compile_expr(exp);
+  return run_instructions(insts, env);
+}
+
+const env = { x: 4, y: 11 };
+console.log(compile_and_run({ op:'+', left:{type:'lit',val:3},  right:{type:'var',name:'x'} }, env)); // 7
+console.log(compile_and_run({ op:'+', left:{type:'var',name:'y'}, right:{type:'lit',val:4}  }, env)); // 15
+console.log(compile_and_run({ op:'+', left:{type:'lit',val:0},  right:{type:'lit',val:0}  }, env)); // 0
+`,
+      why: 'compile_expr looks at the expression once and returns a flat list of steps; running the list never looks at the expression again, which is where a compiler saves time. The variable step reads regs.env when it runs, not when it is compiled, so the same list works for any x. One weakness remains: if the right side is itself a sum, it overwrites arg1. The next challenge fixes that.',
       validate: ({ code }) => {
         try {
-          const fn = new Function('"use strict";\n' + code + '\nconst env={x:4,y:11}; return compile_and_run({op:"+",left:{type:"lit",val:3},right:{type:"var",name:"x"}},env)===7 && compile_and_run({op:"+",left:{type:"var",name:"y"},right:{type:"lit",val:4}},env)===15')
-          return fn() === true
+          return new Function(`"use strict";\n${code}\nreturn (() => { const e = { x: 4, y: 11 }, lit = val => ({ type: 'lit', val }), v = name => ({ type: 'var', name });
+  const go = (left, right) => compile_and_run({ op: '+', left, right }, e);
+  return Array.isArray(compile_expr(lit(1))) && compile_and_run(v('y'), e) === 11 && go(lit(3), v('x')) === 7 && go(v('y'), lit(4)) === 15 && go({ op: '+', left: lit(1), right: lit(2) }, lit(4)) === 7 })()`)() === true
         } catch { return false }
       },
     },
@@ -412,38 +455,33 @@ console.log(compile_and_run({ op:'+', left:{type:'lit',val:0},  right:{type:'lit
     {
       type: 'challenge',
       id: 'challenge-full-chain',
-      text: 'Connect all the pieces. Write a function `run_program(ast, env)` that compiles an AST to instruction functions, runs those instructions, and returns the result. Test it with the expression that computes 2*3 + 4*5 = 26. Use an AST with nested + and * nodes.',
+      text: 'Compile and run nested arithmetic: 2 * 3 + 4 * 5 = 26. There is a trap. If the left answer waits in a register, compiling 4 * 5 uses the same registers and overwrites it: 6 is lost and you get 24. So the left answer must wait on a stack while the right side runs. The five small instructions are written for you. Return them, together with left_insts and right_insts, in the right order.',
       expectedOutput: '26\n100\n1',
       startCode: `// Full chain: compile AST -> instruction functions -> execute -> result
 
 function compile_node(exp) {
-  // Handles: {type:'lit',val:n}, {type:'var',name:s},
-  //          {op:'+',left,right}, {op:'*',left,right}
-  if (exp.type === 'lit') {
-    return [regs => { regs.val = exp.val; }];
-  }
-  if (exp.type === 'var') {
-    return [regs => { regs.val = regs.env[exp.name]; }];
-  }
+  if (exp.type === 'lit') return [regs => { regs.val = exp.val; }];
+  if (exp.type === 'var') return [regs => { regs.val = regs.env[exp.name]; }];
+
   if (exp.op === '+' || exp.op === '*') {
-    const left_insts  = compile_node(exp.left);
-    const right_insts = compile_node(exp.right);
-    const save_left   = regs => { regs.arg1 = regs.val; };
-    const save_right  = regs => { regs.arg2 = regs.val; };
-    const apply       = exp.op === '+'
+    const left_insts  = compile_node(exp.left);    // leaves the left answer in val
+    const right_insts = compile_node(exp.right);   // leaves the right answer in val
+
+    const save_val     = regs => { regs.stack.push(regs.val); };
+    const restore_arg1 = regs => { regs.arg1 = regs.stack.pop(); };
+    const val_to_arg2  = regs => { regs.arg2 = regs.val; };
+    const apply = exp.op === '+'
       ? regs => { regs.val = regs.arg1 + regs.arg2; }
       : regs => { regs.val = regs.arg1 * regs.arg2; };
-    // compile left into val, save to arg1
-    // compile right into val, save to arg2
-    // apply op
-    // Note: need to handle nesting — save arg1 before compiling right
+
+    // return one list holding all of these, in the order they must run
   }
   return [];
 }
 
 function run_program(ast, env) {
   const insts = compile_node(ast);
-  const regs = { val: null, arg1: null, arg2: null, env };
+  const regs = { val: null, arg1: null, arg2: null, env, stack: [] };
   for (const inst of insts) inst(regs);
   return regs.val;
 }
@@ -463,11 +501,58 @@ console.log(run_program(ast2, {}));  // 100
 const ast3 = { op:'*', left:{type:'lit',val:1}, right:{type:'lit',val:1} };
 console.log(run_program(ast3, {}));  // 1
 `,
-      hint: 'For the op case, you need to save arg1 before compiling the right side:\nconst left_save = left_insts.concat([regs => { regs.arg1 = regs.val; }]);\nconst right_save = right_insts.concat([regs => { regs.arg2 = regs.val; }]);\nreturn [...left_save, ...right_save, apply];',
+      hint: 'Spread the two lists into one: [...left_insts, save_val, ...right_insts, and so on]. Ask of each instruction what must already be in place: the left answer must be saved before the right side runs, and brought back before apply.',
+      solution: `// Full chain: compile AST -> instruction functions -> execute -> result
+
+function compile_node(exp) {
+  if (exp.type === 'lit') return [regs => { regs.val = exp.val; }];
+  if (exp.type === 'var') return [regs => { regs.val = regs.env[exp.name]; }];
+
+  if (exp.op === '+' || exp.op === '*') {
+    const left_insts  = compile_node(exp.left);    // leaves the left answer in val
+    const right_insts = compile_node(exp.right);   // leaves the right answer in val
+
+    const save_val     = regs => { regs.stack.push(regs.val); };
+    const restore_arg1 = regs => { regs.arg1 = regs.stack.pop(); };
+    const val_to_arg2  = regs => { regs.arg2 = regs.val; };
+    const apply = exp.op === '+'
+      ? regs => { regs.val = regs.arg1 + regs.arg2; }
+      : regs => { regs.val = regs.arg1 * regs.arg2; };
+
+    // return one list holding all of these, in the order they must run
+    return [...left_insts, save_val, ...right_insts, val_to_arg2, restore_arg1, apply];
+  }
+  return [];
+}
+
+function run_program(ast, env) {
+  const insts = compile_node(ast);
+  const regs = { val: null, arg1: null, arg2: null, env, stack: [] };
+  for (const inst of insts) inst(regs);
+  return regs.val;
+}
+
+// 2*3 + 4*5 = 26
+const ast1 = { op:'+',
+  left:  { op:'*', left:{type:'lit',val:2}, right:{type:'lit',val:3} },
+  right: { op:'*', left:{type:'lit',val:4}, right:{type:'lit',val:5} }
+};
+console.log(run_program(ast1, {}));  // 26
+
+// 10*10 = 100
+const ast2 = { op:'*', left:{type:'lit',val:10}, right:{type:'lit',val:10} };
+console.log(run_program(ast2, {}));  // 100
+
+// 1*1 = 1
+const ast3 = { op:'*', left:{type:'lit',val:1}, right:{type:'lit',val:1} };
+console.log(run_program(ast3, {}));  // 1
+`,
+      why: 'The left side leaves 6 in val, and save_val puts it on the stack. The right side is then free to use every register to work out 20. Only after that is 6 brought back into arg1, and apply adds 6 + 20 = 26. Each nested operation takes back exactly what it saved, so the stack is always as the outer one left it, however deep the nesting goes.',
       validate: ({ code }) => {
         try {
-          const fn = new Function('"use strict";\n' + code + '\nconst ast={op:"+",left:{op:"*",left:{type:"lit",val:2},right:{type:"lit",val:3}},right:{op:"*",left:{type:"lit",val:4},right:{type:"lit",val:5}}}; return run_program(ast,{})===26')
-          return fn() === true
+          return new Function(`"use strict";\n${code}\nreturn (() => { const n = val => ({ type: 'lit', val }), op = (o, left, right) => ({ op: o, left, right });
+  return run_program(ast1, {}) === 26 && run_program(op('+', n(1), op('*', n(2), op('+', n(3), { type: 'var', name: 'x' }))), { x: 4 }) === 15
+    && run_program(op('*', op('+', n(1), n(2)), n(5)), {}) === 15 })()`)() === true
         } catch { return false }
       },
     },

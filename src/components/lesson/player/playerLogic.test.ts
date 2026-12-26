@@ -49,6 +49,14 @@ describe('running JavaScript', () => {
     expect(runJavaScript('let = ;').error).toMatch(/Unexpected|token/i)
   })
 
+  it('does not run a check on code whose loop never ended', () => {
+    let checked = false
+    const step = { type: 'challenge', id: 'c', validate: () => { checked = true; return true } } as Parameters<typeof checkChallenge>[0]
+    const main = 'while (true) {}'
+    expect(checkChallenge(step, { main }, runJavaScript(main))).toEqual({ passed: false, detail: null })
+    expect(checked).toBe(false)
+  })
+
   it('leaves statements alone, and keeps $& in the code', () => {
     expect(addImplicitReturn('const a = 1')).toBe('const a = 1')
     expect(addImplicitReturn("'$&'")).toBe("return ('$&')")

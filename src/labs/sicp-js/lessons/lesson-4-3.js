@@ -338,6 +338,25 @@ const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const result = find_all(nums, n => n % 3 === 0);
 console.log(result.join(','));
 `,
+      solution: `// Implement find_all(choices, test):
+// — iterate through choices
+// — for each choice, call test(choice)
+// — if test returns true, include the choice in the results
+// — if test returns false, skip it
+// — return the array of all passing choices
+function find_all(choices, test) {
+  const results = [];
+  for (const choice of choices) {
+    if (test(choice)) results.push(choice);
+  }
+  return results;
+}
+
+const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const result = find_all(nums, n => n % 3 === 0);
+console.log(result.join(','));
+`,
+      why: 'Instead of stopping at the first choice that works, the loop goes on to the end and keeps every choice that passes. A choice that fails is simply not added, and the search moves on. From 1 to 10, the numbers with remainder 0 when divided by 3 are 3, 6 and 9.',
       hint: 'function find_all(choices, test) {\n  return choices.filter(test);\n}',
       validate: ({ code }) => {
         try {
@@ -350,8 +369,15 @@ console.log(result.join(','));
     {
       type: 'challenge',
       id: 'challenge-puzzle',
-      text: 'Solve the logic puzzle: A, B, and C each pick a different number from 1 to 5. A\'s number is prime (2, 3, or 5). B\'s number is greater than A\'s. C\'s number is odd and less than B\'s. Find all valid assignments and count them. There should be exactly 4 solutions. Print the count.',
-      expectedOutput: 'solutions: 4',
+      text: 'Solve a logic puzzle by search. A, B and C each pick a number from 1 to 5, and no two pick the same. A\'s number is prime. B\'s number is greater than A\'s. C\'s number is odd and less than B\'s. The loops already try all 125 combinations. Your job is to write one require(...) for each rule: a combination that breaks a rule throws Failure and is skipped, and one that passes them all is kept. There are exactly 7 solutions.',
+      expectedOutput: `A=2 B=3 C=1
+A=2 B=4 C=1
+A=2 B=4 C=3
+A=2 B=5 C=1
+A=2 B=5 C=3
+A=3 B=4 C=1
+A=3 B=5 C=1
+solutions: 7`,
       startCode: `class Failure extends Error {}
 function require(cond) { if (!cond) throw new Failure(); }
 
@@ -363,27 +389,56 @@ for (const a of nums) {
   for (const b of nums) {
     for (const c of nums) {
       try {
-        // All different:
-        require(a !== b && b !== c && a !== c);
-        // A's number is prime:
-        require(primes.has(a));
-        // B's number is greater than A's:
-        require(b > a);
-        // C's number is odd and less than B's:
-        require(c % 2 === 1 && c < b);
+        // Write one require(...) for each rule:
+        // 1. a, b and c are all different
+        // 2. a is prime (use the primes set)
+        // 3. b is greater than a
+        // 4. c is odd and less than b
+
         solutions.push({ a, b, c });
       } catch (e) { if (!(e instanceof Failure)) throw e; }
     }
   }
 }
 
+solutions.forEach(s => console.log('A=' + s.a + ' B=' + s.b + ' C=' + s.c));
 console.log('solutions: ' + solutions.length);
 `,
-      hint: 'The four solutions arise from the small number of primes less than 5 (2, 3) and the constraints on B and C. Make sure all three distinct-number and ordering constraints are applied.',
+      solution: `class Failure extends Error {}
+function require(cond) { if (!cond) throw new Failure(); }
+
+const primes = new Set([2, 3, 5]);
+const nums = [1, 2, 3, 4, 5];
+const solutions = [];
+
+for (const a of nums) {
+  for (const b of nums) {
+    for (const c of nums) {
+      try {
+        // Write one require(...) for each rule:
+        // 1. a, b and c are all different
+        // 2. a is prime (use the primes set)
+        // 3. b is greater than a
+        // 4. c is odd and less than b
+        require(a !== b && b !== c && a !== c);
+        require(primes.has(a));
+        require(b > a);
+        require(c % 2 === 1 && c < b);
+
+        solutions.push({ a, b, c });
+      } catch (e) { if (!(e instanceof Failure)) throw e; }
+    }
+  }
+}
+
+solutions.forEach(s => console.log('A=' + s.a + ' B=' + s.b + ' C=' + s.c));
+console.log('solutions: ' + solutions.length);
+`,
+      why: 'You state the rules and the search does the work: a broken rule throws Failure, catch swallows it, and the loops try the next combination. Check it by hand. If A is 2, B can be 3 (C is 1), 4 (C is 1 or 3) or 5 (C is 1 or 3): 5 ways. If A is 3, B can be 4 or 5, and C can only be 1 because 3 is taken: 2 ways. If A is 5, nothing is greater. 5 + 2 = 7.',
+      hint: 'A rule with two parts joins them with &&, for example require(c % 2 === 1 && c < b). "All different" needs three comparisons: a with b, b with c, and a with c. Checking only two of them lets a and c be equal.',
       validate: ({ code }) => {
         try {
-          const fn = new Function('"use strict";\n' + code + '\nreturn solutions.length === 4')
-          return fn() === true
+          return new Function(`"use strict";\n${code}\nreturn solutions.map(s => '' + s.a + s.b + s.c).sort().join() === '231,241,243,251,253,341,351'`)() === true
         } catch { return false }
       },
     },

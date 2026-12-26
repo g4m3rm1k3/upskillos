@@ -35,4 +35,11 @@ describe('narrated series challenges', () => {
     const refused = withAnswer.filter(({ step }) => !passes(step, step.solution!)).map(({ where }) => where)
     expect(refused).toEqual([])
   }, 60000)
+
+  it('has an answer and a reason for every challenge of DSA Patterns and SICP', () => {
+    const bare = consoleChallenges
+      .filter(({ where, step }) => /^(patterns|sicp) /.test(where) && !(step.solution && step.why))
+      .map(({ where }) => where)
+    expect(bare).toEqual([])
+  })
 })
