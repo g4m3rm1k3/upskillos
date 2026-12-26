@@ -11,15 +11,41 @@ const NOT_APP_CODE = /node_modules|game-studio\/(examples|runtime)\/|project-stu
 const { config } = ts.readConfigFile('tsconfig.json', ts.sys.readFile)
 config.compilerOptions.lib = ['ESNext', 'DOM', 'DOM.Iterable']
 const { fileNames, options } = ts.parseJsonConfigFileContent(config, ts.sys, process.cwd())
-const program = ts.createProgram(fileNames, { ...options, checkJs: true, noEmit: true })
-const checked = program.getSourceFiles().filter(({ fileName }) => /\.jsx?$/.test(fileName) && !NOT_APP_CODE.test(fileName))
+const isChecked = name => /\.jsx?$/.test(name) && !NOT_APP_CODE.test(name)
+const checked = fileNames.filter(isChecked)
+// Files that add names every other file can use.
+const globals = fileNames.filter(name => name.endsWith('.d.ts') || (/\.tsx?$/.test(name) && /declare global/.test(ts.sys.readFile(name))))
 
-const found = checked.flatMap(file => program.getSemanticDiagnostics(file)
-  .filter(problem => CANNOT_FIND_NAME.has(problem.code))
-  .map(problem => {
-    const { line } = file.getLineAndCharacterOfPosition(problem.start)
-    return `${relative('', file.fileName).replaceAll('\\', '/')}:${line + 1}  ${ts.flattenDiagnosticMessageText(problem.messageText, ' ')}`
-  }))
+// `noResolve`: an imported name counts as defined without loading what it comes from. Following every
+// import also type-checked all the libraries, and one program for the whole app kept every file in
+// memory: over 5 GB and many minutes. Batches let each group of files go once it is checked.
+const batchOptions = { ...options, checkJs: true, noEmit: true, noResolve: true }
+const host = ts.createCompilerHost(batchOptions)
+const readSource = host.getSourceFile
+const shared = new Map() // the language's and browser's own types, parsed once
+host.getSourceFile = (name, ...rest) => {
+  if (!name.endsWith('.d.ts')) return readSource(name, ...rest)
+  if (!shared.has(name)) shared.set(name, readSource(name, ...rest))
+  return shared.get(name)
+}
+
+const BATCH = 200
+const TEST_FILE = /\.test\.jsx?$/ // Vitest supplies __dirname and __filename there
+const found = []
+for (let at = 0; at < checked.length; at += BATCH) {
+  const batch = checked.slice(at, at + BATCH)
+  const program = ts.createProgram([...globals, ...batch], batchOptions, host)
+  for (const name of batch) {
+    const file = program.getSourceFile(name)
+    for (const problem of program.getSemanticDiagnostics(file)) {
+      if (!CANNOT_FIND_NAME.has(problem.code)) continue
+      const message = ts.flattenDiagnosticMessageText(problem.messageText, ' ')
+      if (TEST_FILE.test(name) && /'__(dir|file)name'/.test(message)) continue
+      const { line } = file.getLineAndCharacterOfPosition(problem.start)
+      found.push(`${relative('', name).replaceAll('\\', '/')}:${line + 1}  ${message}`)
+    }
+  }
+}
 
 for (const problem of found) console.error(problem)
 console.log(`${checked.length} JavaScript files checked, ${found.length} undefined names`)

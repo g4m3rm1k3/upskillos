@@ -67,7 +67,7 @@ History and the reasoning behind the decisions: [agent-architecture-course-audit
 
 | Command | Must show |
 |---|---|
-| `npx vitest run src/labs/project-studio --exclude "**/*.desktop.test.js"` | All pass (a lesson that fails to parse fails `checks.test.js`) |
+| `npx vitest run src/labs/project-studio --project unit` | All pass (a lesson that fails to parse fails `checks.test.js`) |
 | `node scripts/audit-project-studio-lessons.mjs --write` then `--check` | Exit 0; the lesson has no errors (signals are a review queue) |
 | `npm run facts` then `npm run catalog:check` | Current |
 | `npm run typecheck` | Exit 0, if any `.js`/`.jsx`/`.ts` changed |

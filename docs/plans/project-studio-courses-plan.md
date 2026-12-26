@@ -83,7 +83,7 @@ The script measures the first group and prints pass or fail for each lesson. It 
 **Proven by running**
 - The lesson's walk passes: every check fails before its step and passes after it.
 - Every shown output is what the code printed.
-- `npx vitest run src/labs/project-studio --exclude "**/*.desktop.test.js"` passes.
+- `npx vitest run src/labs/project-studio --project unit` passes.
 - The lesson is opened in a browser, and each interactive piece is used.
 
 **Read once, by the session that did the work**

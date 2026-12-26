@@ -60,7 +60,7 @@ The full walkthrough (Chapters 0–1) now takes about 9½ minutes, longer than t
 - Non-desktop Project Studio tests (format and registration, about 30 s):
 
   ```powershell
-  npx vitest run src/labs/project-studio --exclude "**/*.desktop.test.js"
+  npx vitest run src/labs/project-studio --project unit
   ```
 
 - An `edit=<file> mode=replace` fence writes its code as the **whole** file. Frontier shows the whole file in a `file=` fence instead; the lint counts only the changed lines.

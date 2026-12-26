@@ -22,7 +22,7 @@ Every lesson matches [07-01-tokens.md](../../src/labs/project-studio/tracks/spre
 3. **Walkthrough entries** in `tracks/spreadsheet-build.walkthrough.js`: every step's wrong answers (that must fail named checks), every Your turn's right answer. Wrong answers never push.
 4. **Checks while writing:** `node scripts/check-bootcamp-teaching.mjs --from <NN>-01 --until <NN>-08` must report nothing missing.
 5. **Walk it** from the kept project: `SHEET_START=<kept> SHEET_FROM=spreadsheet-build/<NN>-01 SHEET_UNTIL=spreadsheet-build/<NN>-08 SHEET_KEEP=<new kept> npx vitest run src/labs/project-studio/spreadsheetBuild.desktop.test.js`, in the background. Fix and re-walk until green.
-6. **Then** `npx vitest run src/labs/project-studio --exclude "**/*.desktop.test.js"` and `npm run facts`, and update the tables here, in the plan and in the audit.
+6. **Then** `npx vitest run src/labs/project-studio --project unit` and `npm run facts`, and update the tables here, in the plan and in the audit.
 
 Never run git on this repository. Lessons teach git inside the learner's project only.
 
