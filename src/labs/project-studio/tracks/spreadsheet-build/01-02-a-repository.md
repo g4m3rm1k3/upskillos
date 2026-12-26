@@ -63,6 +63,45 @@ verify: if (-not (ls | Where-Object Name -eq '.git')) { 'Nothing new: the .git f
 git-repo -- Run git init in the terminal (in your spreadsheet folder).
 ```
 
+## How Git finds the repository {#how-git-finds-it}
+
+The message said "or any of the parent directories". So Git doesn't only look where you are. Here's the search:
+
+```trace python Where is the repository?
+folders_with_git = ["C:/Users/you/Documents/spreadsheet"]
+
+def find_repository(here):
+    while True:
+        if here in folders_with_git:
+            return here
+        if "/" not in here:
+            return "fatal: not a git repository"
+        here = here.rsplit("/", 1)[0]
+
+print(find_repository("C:/Users/you/Documents/spreadsheet/playground"))
+print(find_repository("C:/Users/you/Documents/photos"))
+> How many folders did the second search look into before it gave up?
+> Add "C:/Users/you" to folders_with_git. What happens to the photos?
+```
+
+It looks here, then takes one name off the end and looks again, until there are no names left. That's why every Git command works from inside `playground` too, and why one `.git` at the top is enough for all the folders below it. Try it:
+
+```powershell
+cd playground
+git rev-parse --show-toplevel
+cd ..
+```
+
+It prints the project folder: that's where the search ended.
+
+```predict
+question: You run git init in your user folder by mistake. Later you run git status in Documents/photos, which has no .git of its own. What happens?
+choice: fatal: not a git repository
+choice: Git reports on your whole user folder
+answer: Git reports on your whole user folder
+explain: The search climbs from photos to Documents to your user folder and finds a .git there. So suddenly every file you own is "untracked". If git status ever lists things that have nothing to do with your project, ask git rev-parse --show-toplevel which repository you're in.
+```
+
 ## The hidden .git folder
 
 `ls` doesn't show `.git`, and neither does the file tree, because it's a **hidden** folder. Ask `ls` to show everything with `-Force`:
@@ -95,6 +134,51 @@ Everything Git knows about your project lives inside `.git`: every snapshot, eve
 - **Don't edit anything inside `.git` by hand.** Git manages it; you use `git` commands.
 - **Deleting `.git` deletes the history.** Your current files stay, but every snapshot is gone. Copying the project folder *with* `.git` copies the history too.
 
+## What git init made {#what-init-made}
+
+Never editing `.git` doesn't mean never looking:
+
+```powershell
+ls .git
+cat .git/HEAD
+```
+
+```text
+PS C:\Users\you\Documents\spreadsheet> cat .git/HEAD
+ref: refs/heads/main
+```
+
+There's no database in there and no program running. It's files and folders. Three of them do nearly all the work:
+
+- **`objects`** will hold the snapshots. It's empty now, apart from two empty folders.
+- **`refs`** will hold names that point at snapshots, such as `main`.
+- **`HEAD`** is one line of text that says where you are.
+
+```predict
+question: HEAD says you're on refs/heads/main. Does the file .git/refs/heads/main exist yet?
+choice: Yes: git init created the branch
+choice: No: a branch points at a commit, and there isn't one
+answer: No: a branch points at a commit, and there isn't one
+explain: The folder .git/refs/heads is empty. HEAD already says which branch the first commit will go on, and that commit will create it. That's what "No commits yet" means underneath.
+verify: if (-not (Test-Path .git/refs/heads/main)) { "No: a branch points at a commit, and there isn't one" }
+```
+
+**Break it.** If the history is only a folder, then hiding that folder from Git should make it forget everything. Give it another name:
+
+```powershell
+Rename-Item .git .git-away
+git status
+```
+
+`fatal: not a git repository` again. Your files haven't changed. Now give the name back, and check that it's a repository again:
+
+```powershell
+Rename-Item .git-away .git
+git status
+```
+
+Git didn't notice that it was gone. It keeps no list of repositories anywhere: the folder *is* the repository. So you can move the project to another disk or copy it to a USB stick, and the history goes along.
+
 ## git status, again
 
 ```powershell
@@ -124,6 +208,34 @@ Line by line:
 - **No commits yet**: no snapshots have been recorded.
 - **Untracked files**: files Git can see in the folder but has never recorded. `playground/` with a `/` is a whole folder of untracked files, listed once. (The empty `terminal\deep\deeper` folders from lesson 0.1 aren't counted: Git tracks files, and a folder with no files in it is invisible to Git.) Git doesn't record a file until you tell it to, so that nothing ends up in your history by accident.
 - The lines in brackets are hints: the command that would act on what's listed.
+
+Where does the list of untracked files come from? Git compares two lists, the files it finds and the files it knows:
+
+```trace python What git status calls untracked
+found = ["exit-code.js", "greet.py", "hello.js", "playground/shout.py"]
+tracked = []
+
+def untracked():
+    names = []
+    for file in found:
+        if file not in tracked:
+            names.append(file)
+    return names
+
+print(untracked())
+tracked.append("hello.js")
+print(untracked())
+> A new empty folder: which line of found does it add?
+```
+
+The last question has the reason why Git doesn't see empty folders: the lists are lists of **files**. A folder is only the first part of a file's path, so a folder without files isn't on any list. (Teams that need an empty folder in a project put a small file in it, often called `.gitkeep`.)
+
+```predict
+question: A project has 12 files. Git tracks 9 of them, and you delete one of those 9 from the disk. How many files does git status call untracked?
+answer: 3
+explain: Untracked means found on the disk and not known to Git: 12 − 9 = 3. The one you deleted was known, so it isn't untracked; it's listed separately, as deleted. Two lists can differ in two directions, and each direction has its own name.
+verify: $d = Join-Path $env:TEMP ('try' + (Get-Random)); git init -q $d; 1..12 | ForEach-Object { Set-Content "$d/$_.txt" $_ }; 1..9 | ForEach-Object { git -C $d add "$_.txt" }; Remove-Item "$d/9.txt"; @(git -C $d status --porcelain | Select-String '^\?\?').Count; Remove-Item -Recurse -Force $d
+```
 
 `git status` is the command you'll run most. Whenever you're unsure what state the project is in, run it. It never changes anything.
 

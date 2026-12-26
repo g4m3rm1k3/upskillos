@@ -197,6 +197,19 @@ export const WALKTHROUGH = {
   },
 
   // ── 1.3 ──────────────────────────────────────────────────────────────────
+  // The steps without checks: each command ends by proving what the lesson says it shows.
+  'spreadsheet-build/01-02-a-repository#What git init made': {
+    run: [
+      'Rename-Item .git .git-away; $m = git status 2>&1 | Out-String; Rename-Item .git-away .git; if ($m -notmatch "not a git repository") { exit 1 } else { exit 0 }',
+      'if ((cat .git/HEAD) -ne "ref: refs/heads/main") { exit 1 }',
+    ],
+  },
+  'spreadsheet-build/01-03-first-commit#Where the hash comes from': {
+    run: ['if ((git hash-object hello.js) -ne "f85e032689e928df7c673904478a7810ce50fce7") { exit 1 }'],
+  },
+  'spreadsheet-build/01-03-first-commit#Break it: a commit of nothing': {
+    run: ['$m = git commit -m "Nothing at all" | Out-String; if ($LASTEXITCODE -ne 1 -or $m -notmatch "nothing added to commit") { exit 1 } else { exit 0 }'],
+  },
   'spreadsheet-build/01-03-first-commit#Commit': {
     run: ['git add hello.js', 'git commit -m "Add hello.js, a first JavaScript program"'],
     wrong: [
@@ -226,6 +239,11 @@ export const WALKTHROUGH = {
   },
 
   // ── 1.5 ──────────────────────────────────────────────────────────────────
+  'spreadsheet-build/01-04-seeing-changes#Break it: a change you can\'t see': {
+    run: [
+      '$t = [IO.File]::ReadAllText("$PWD/hello.js"); [IO.File]::WriteAllText("$PWD/hello.js", $t.Replace("sheet`";", "sheet`"; ")); $m = git diff --check | Out-String; [IO.File]::WriteAllText("$PWD/hello.js", $t); if ($m -notmatch "hello.js:1: trailing whitespace") { exit 1 } else { exit 0 }',
+    ],
+  },
   'spreadsheet-build/01-05-ignore-and-line-endings#A file with a secret': {
     wrong: [{ name: 'no .env file', fails: [0] }],
   },
@@ -260,6 +278,11 @@ export const WALKTHROUGH = {
     wrong: [
       { name: 'left the mess', fails: [0, 1] },
       { name: 'committed the broken file instead of restoring it', run: ['git commit -am "Broken"'], fails: [0] },
+    ],
+  },
+  'spreadsheet-build/01-06-undo-uncommitted#Which copy comes back?': {
+    run: [
+      'Remove-Item hello.js; if ((git status --short) -ne " D hello.js") { exit 1 }; git restore hello.js; if (-not (Test-Path hello.js)) { exit 1 }',
     ],
   },
   'spreadsheet-build/01-06-undo-uncommitted#Unstaging': {
@@ -300,12 +323,24 @@ export const WALKTHROUGH = {
   'spreadsheet-build/01-07-branches#Switch back and forth': {
     run: ['git switch main', 'git switch say-goodbye'],
   },
+  'spreadsheet-build/01-07-branches#Break it: switch with work on the table': {
+    run: [
+      '$t = [IO.File]::ReadAllText("$PWD/hello.js"); [IO.File]::WriteAllText("$PWD/hello.js", $t.Replace("Goodbye for now.", "See you.")); git switch main; if ($LASTEXITCODE -ne 1 -or (git branch --show-current) -ne "say-goodbye") { exit 1 }; git restore hello.js',
+    ],
+  },
   'spreadsheet-build/01-07-branches#Merge the branch into main': {
     run: ['git switch main', 'git merge say-goodbye', 'git branch -d say-goodbye'],
     wrong: [
       { name: 'merged but kept the branch', run: ['git switch main', 'git merge say-goodbye'], fails: [3] },
       { name: 'switched to main without merging', run: ['git switch main'], fails: [1, 3] },
       { name: 'stayed on the branch', fails: [0, 3] },
+    ],
+  },
+  'spreadsheet-build/01-07-branches#Lose a commit, and find it again': {
+    run: [
+      'git switch -c mistake; git commit --allow-empty -m "An idea worth keeping"; git switch main; exit 0',
+      'git branch -d mistake; if ($LASTEXITCODE -ne 1) { exit 1 }; git branch -D mistake',
+      '$h = ((git reflog -5) -match "An idea worth keeping")[0].Split(" ")[0]; git branch rescued $h; git log --oneline -1 rescued; git branch -D rescued',
     ],
   },
 
@@ -424,6 +459,15 @@ export const WALKTHROUGH = {
     // The merge stops with a conflict, so git exits with 1; the lesson expects that.
     run: ['git merge careful; exit 0'],
     wrong: [{ name: 'did not merge', fails: [0] }],
+  },
+  'spreadsheet-build/01-09-merge-conflicts#Why Git needs a third version': {
+    run: ['if ((git show :1:playground/motto.txt) -ne "Build it, then break it." -or (git show :3:playground/motto.txt) -ne "Build it, then test it.") { exit 1 }'],
+  },
+  'spreadsheet-build/01-09-merge-conflicts#Break it: walk away, and leave a marker': {
+    run: [
+      'git merge --abort; if ((cat playground/motto.txt) -ne "Build it, then ship it.") { exit 1 }',
+      'git merge careful; $m = git diff --check | Out-String; if ($m -notmatch "leftover conflict marker") { exit 1 } else { exit 0 }',
+    ],
   },
   'spreadsheet-build/01-09-merge-conflicts#Resolve it': {
     run: ['git add playground/motto.txt', 'git commit --no-edit', 'git branch -d careful'],

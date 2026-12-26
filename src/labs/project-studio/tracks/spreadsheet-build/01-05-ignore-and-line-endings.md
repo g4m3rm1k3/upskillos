@@ -115,6 +115,56 @@ git-untracked .env -- .env must never be committed. If you committed it, ask for
 git-tracked .gitignore -- Commit .gitignore: git add .gitignore, then git commit.
 ```
 
+## Break it: ignoring too late {#break-it}
+
+**Break it.** What if a file is committed first and ignored afterwards? Try that in a throwaway repository, outside your project. `Push-Location` goes to another folder and remembers the way back:
+
+```powershell
+Push-Location $env:TEMP
+git init ignore-test
+cd ignore-test
+Set-Content keys.txt "key=1234"
+git add keys.txt
+git commit -m "Add keys by accident"
+Set-Content .gitignore "keys.txt"
+Set-Content keys.txt "key=5678"
+git status --short
+```
+
+```predict
+question: keys.txt is tracked, and now it's also listed in .gitignore. You've just changed it. Does git status show the change?
+choice: Yes: Git goes on tracking it
+choice: No: it's ignored now
+answer: Yes: Git goes on tracking it
+explain: .gitignore only answers one question: which untracked files should I keep quiet about? A tracked file was never in that list. So the change shows up as M keys.txt, and the next git commit -a would record the new key as well.
+```
+
+To make Git let go of the file but leave it on the disk:
+
+```powershell
+git rm --cached keys.txt
+git commit -m "Stop tracking keys"
+git show HEAD~1:keys.txt
+```
+
+`HEAD~1` means "one commit before this one". The last command prints `key=1234`. The file isn't tracked any more, and the key is still there for everybody who has the repository, because a commit is never changed by the ones that follow.
+
+```predict
+question: You notice that you pushed a real key to GitHub yesterday. What do you do first?
+choice: Delete the file, commit and push
+choice: Make the key invalid and create a new one
+choice: Make the repository private
+answer: Make the key invalid and create a new one
+explain: Programs search GitHub for keys all day long and find a new one within minutes. You can't take back what others may have copied, but you can make it worthless. Cleaning the history comes afterwards, if at all.
+```
+
+Go back to your project, and delete the throwaway:
+
+```powershell
+Pop-Location
+Remove-Item -Recurse -Force $env:TEMP\ignore-test
+```
+
 ## Line endings, settled
 
 **What a line ending is.** A text file is a row of bytes, one number per character, and "the end of a line" is one or two of those numbers. A file holding the two lines `hi` and `ok` is stored as:
@@ -126,6 +176,36 @@ git-tracked .gitignore -- Commit .gitignore: git add .gitignore, then git commit
 
 `0A` is **LF**, *line feed*, written `\n` in Python and JavaScript strings. `0D` is **CR**, *carriage return*, `\r`, left over from typewriters, which needed two moves to start a line. The same two lines are 8 bytes one way and 6 the other. To Git, those are two different files, and a project edited on both kinds of computer would show every line as changed. You can see a file's bytes in PowerShell with `Format-Hex hello.js`.
 
+Why two characters each? A byte is a number from 0 to 255, which makes 256 values. Hexadecimal has 16 digits, `0` to `F`, and 16 × 16 = 256: two digits cover a byte exactly, with nothing left over. `0A` is 0 × 16 + 10 = 10, and `0D` is 13.
+
+Now count what the difference costs:
+
+```trace python The same two lines, two files
+text = ["hi", "ok"]
+
+def stored(lines, ending):
+    data = b""
+    for line in lines:
+        data += line.encode() + ending
+    return data
+
+windows = stored(text, b"\r\n")
+linux = stored(text, b"\n")
+print(len(windows), windows.hex(" "))
+print(len(linux), linux.hex(" "))
+print([a == b for a, b in zip(windows.split(b"\n"), linux.split(b"\n"))])
+> Add a third line. By how much do the two sizes differ now?
+```
+
+The last line is the point: cut both files at `\n`, as a comparison of lines does, and **no line is equal** to its partner, because each Windows line still has a `\r` on its end. (The final `True` is the empty rest after the last ending.) Think of the diff in lesson 1.4: nothing kept, everything deleted and written again. A one-word fix would be buried in a thousand changed lines.
+
+```predict
+question: hello.js was 78 bytes long with LF endings and had 2 lines. How long would it be with CRLF?
+answer: 80
+explain: One extra byte for each line ending, and there are 2 of them. That also tells you how to recognise the case: if a file grew by exactly its number of lines, its endings were converted.
+verify: python -c "text = (b'x' * 38 + b'\n') * 2; print(len(text.replace(b'\n', b'\r\n')))"
+```
+
 The warning you've seen on every `git add` comes from a setting Git for Windows makes for you (`core.autocrlf`). It converts line endings as files go in and out of the repository. That made sense when Windows tools needed Windows line endings, but today's editors, Node and Python all handle the single-character (LF) endings everywhere.
 
 The professional fix is to decide line endings for the project itself, in a file called **`.gitattributes`** that's committed with the code. Then every computer that checks the project out behaves the same, whatever its settings. This step opens `.gitattributes`; type:
@@ -133,6 +213,8 @@ The professional fix is to decide line endings for the project itself, in a file
 ```text file=.gitattributes
 * text=auto eol=lf
 ```
+
+Why must Git detect anything? Because a picture has bytes `0D` and `0A` in it as well, and there they're colours, not line endings. Converting them would destroy the picture. So Git looks for bytes that text doesn't have, above all the byte `00`, and leaves such a file alone.
 
 It reads: for every file (`*`), let Git detect whether it's text (`text=auto`), and give text files LF line endings (`eol=lf`), in the repository and in your folder.
 
@@ -149,6 +231,41 @@ One catch, so it doesn't puzzle you later: PowerShell's own file commands, like 
 git-tracked .gitattributes -- Commit .gitattributes.
 contains .gitattributes "eol=lf"
 git-clean -- Commit everything except .env (which is ignored); git status should say the working tree is clean.
+```
+
+## How the patterns are read {#how-patterns-are-read}
+
+A `.gitignore` can have many lines, and two of them may disagree. `!` in front of a pattern means "but not this one". Git goes through all the lines, and the last one that fits decides:
+
+```trace python Is this file ignored?
+from fnmatch import fnmatch
+
+rules = [".env", "*.tmp", "!keep.tmp"]
+
+def ignored(path):
+    name = path.split("/")[-1]
+    answer = False
+    for rule in rules:
+        if fnmatch(name, rule.lstrip("!")):
+            answer = not rule.startswith("!")
+    return answer
+
+for path in [".env", "a.tmp", "playground/b.tmp", "keep.tmp", "tmp.txt"]:
+    print(path, ignored(path))
+> Put "!keep.tmp" first in the list. What happens to keep.tmp, and why?
+> .env.local isn't ignored yet. Which rule would cover it too, and what else would that rule cover?
+```
+
+It's the rule from lesson 1.1 once more: the last word wins. So write the general rule first and the exceptions below it.
+
+A pattern without a `/` is compared with the file's **name**, wherever the file is. That's what the line with `split` does.
+
+```predict
+question: The .gitignore has two lines: first !keep.tmp, then *.tmp. Is keep.tmp ignored?
+choice: Yes
+choice: No
+answer: Yes
+explain: The first line says "don't ignore it", then the second line fits as well and says "ignore it". The last one that fits decides. The exception has to come after the rule it's an exception to.
 ```
 
 ## Your turn: ignore a whole kind of file

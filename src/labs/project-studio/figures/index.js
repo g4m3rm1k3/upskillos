@@ -6,6 +6,7 @@
 //   git/<Export>                     this folder's git.jsx (commits, branches, merging, undoing)
 //   shell/<Export>                   this folder's shell.jsx (terminal, folders, PATH, environment)
 //   swe/<Export>                     this folder's swe.jsx (Software Engineering series)
+//   web/<Export>                     this folder's web.jsx (boxes, rows, grids, colours, which rule wins)
 //   ml-lab/<lab folder>/<Export>     a Machine Learning Lab figure, e.g. ml-lab/l01-foundations/WeightedSum
 const OWN = {
   aml: () => import('./aml.jsx'),
@@ -15,6 +16,7 @@ const OWN = {
   git: () => import('./git.jsx'),
   shell: () => import('./shell.jsx'),
   swe: () => import('./swe.jsx'),
+  web: () => import('./web.jsx'),
 };
 const ML_LAB = import.meta.glob('../../ml-lab/labs/*/figures.jsx');
 

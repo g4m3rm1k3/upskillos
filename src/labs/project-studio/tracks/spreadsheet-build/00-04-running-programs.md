@@ -323,6 +323,7 @@ To have negative numbers too, half of the 2³² patterns are given to them: thos
 question: A program on Windows ends with -1. Its 32 bits, read as a number without a sign, are 4294967296 minus how much?
 answer: 1
 explain: -1 is the pattern p with p - 4294967296 = -1, so p is 4294967295: 32 ones in a row. When you see 4294967295 somewhere, it's nearly always a -1 that was read the wrong way.
+verify: 4294967296 - [BitConverter]::ToUInt32([BitConverter]::GetBytes([int]-1), 0)
 ```
 
 (On macOS, `echo $?` shows 130 after Ctrl+C: 128, plus 2, the number of the signal that Ctrl+C sends.)

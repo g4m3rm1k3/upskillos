@@ -1,0 +1,36 @@
+/* web.jsx: boxes, rows, grids and colours as a browser works them out. */
+.web-slider { display: inline-flex; align-items: center; gap: 6px; }
+.web-slider output { min-width: 44px; font-family: 'Cascadia Mono', Consolas, monospace; color: var(--app-chart-blue); }
+.web-margin { display: inline-block; border: 1px dashed var(--app-muted); background: color-mix(in srgb, var(--app-chart-orange) 14%, var(--app-panel)); }
+.web-padding { border: 0 solid var(--app-chart-purple); background: color-mix(in srgb, var(--app-chart-teal) 34%, var(--app-panel)); }
+.web-content { height: 54px; display: grid; place-items: center; background: color-mix(in srgb, var(--app-chart-blue) 30%, var(--app-panel)); color: var(--app-text); font: 600 14px 'Cascadia Mono', Consolas, monospace; overflow: hidden; }
+.web-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--app-muted); }
+.web-key i { width: 14px; height: 14px; border-radius: 3px; margin-left: 8px; border: 1px solid var(--app-line-strong); }
+.web-key i[data-part="content"] { background: color-mix(in srgb, var(--app-chart-blue) 30%, var(--app-panel)); margin-left: 0; }
+.web-key i[data-part="padding"] { background: color-mix(in srgb, var(--app-chart-teal) 34%, var(--app-panel)); }
+.web-key i[data-part="border"] { background: var(--app-chart-purple); }
+.web-key i[data-part="margin"] { background: color-mix(in srgb, var(--app-chart-orange) 14%, var(--app-panel)); }
+.web-stage { border: 1px solid var(--app-line); border-radius: 6px; padding: 8px; background: var(--app-sunk); overflow: hidden; }
+.web-row { position: relative; height: 56px; outline: 2px dashed var(--app-muted); outline-offset: 2px; }
+.web-item, .web-cell { display: grid; place-items: center; align-content: center; border: 1px solid var(--app-chart-blue); border-radius: 4px; background: color-mix(in srgb, var(--app-chart-blue) 20%, var(--app-panel)); color: var(--app-text); font-weight: 600; min-width: 0; overflow: hidden; }
+.web-item { position: absolute; top: 4px; bottom: 4px; }
+.web-item small { font-weight: 400; color: var(--app-muted); }
+.web-grid { display: grid; row-gap: 8px; outline: 2px dashed var(--app-muted); outline-offset: 2px; }
+.web-cell { height: 40px; }
+.web-cell[data-empty="true"] { border-style: dashed; border-color: var(--app-muted); background: none; color: var(--app-muted); font-weight: 400; font-size: 11px; }
+.web-numbers td { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 12px; }
+.web-numbers input[type="number"] { width: 52px; padding: 2px 4px; border: 1px solid var(--app-line-strong); border-radius: 4px; background: var(--app-bg); color: var(--app-text); font: inherit; }
+.web-cascade tr[data-off="true"] td { color: var(--app-muted); }
+.web-cascade code { background: none; padding: 0; }
+.web-sample { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--app-line-strong); border-radius: 6px; }
+.web-sample strong { font-size: 20px; }
+.web-sample span { font-size: 15px; }
+.swe-controls input[type="color"] { width: 34px; height: 24px; padding: 1px; border: 1px solid var(--app-line-strong); border-radius: 4px; background: var(--app-bg); }
+.web-plot { display: block; width: 100%; max-width: 560px; }
+.web-plot text { font-size: 10px; fill: var(--app-muted); text-anchor: middle; dominant-baseline: central; }
+.web-plot path { fill: none; }
+.web-axis { stroke: var(--app-line-strong); }
+.web-grid-line { stroke: var(--app-line); }
+.web-wanted { stroke: var(--app-muted); stroke-dasharray: 4 3; }
+.web-size { stroke: var(--app-chart-blue); stroke-width: 2.4; }
+.web-plot circle { fill: var(--app-chart-orange); }

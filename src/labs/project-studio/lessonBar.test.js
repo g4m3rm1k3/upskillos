@@ -58,6 +58,8 @@ const DONE = [
   'spreadsheet-build/00-02',
   'spreadsheet-build/00-03',
   'spreadsheet-build/00-04',
+  'spreadsheet-build/01-01', 'spreadsheet-build/01-02', 'spreadsheet-build/01-03', 'spreadsheet-build/01-04', 'spreadsheet-build/01-05',
+  'spreadsheet-build/01-06', 'spreadsheet-build/01-07', 'spreadsheet-build/01-08', 'spreadsheet-build/01-09',
 ];
 
 const words = (n) => Array(n).fill('word').join(' ');

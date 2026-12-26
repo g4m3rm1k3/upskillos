@@ -238,6 +238,7 @@ So `..` isn't a folder called "two dots". It's an instruction: take one name off
 question: The shell is in spreadsheet/app/src/cells. How many .. does the path back to spreadsheet need?
 answer: 3
 explain: Three names were added after spreadsheet (app, src and cells), so three have to come off again. The names themselves don't matter for the way up, only how many there are.
+verify: $n = 0; $p = 'spreadsheet/app/src/cells'; while ($p -ne 'spreadsheet') { $p = $p.Substring(0, $p.LastIndexOf('/')); $n++ }; $n
 ```
 
 ## When the shell doesn't know a command

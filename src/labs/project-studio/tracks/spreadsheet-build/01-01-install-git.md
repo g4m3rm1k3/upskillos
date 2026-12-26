@@ -76,6 +76,17 @@ Ada Lovelace
 
 `git config` reads and changes Git's settings. `--global` means "for every project on this computer", so you only do this once. Given a setting's name and a value it stores the value; given just the name it prints the current value.
 
+Notice what Git did *not* do: it didn't ask for a password, and it didn't check that you're Ada. It can't. Git was built to work with no server at all, so there's nobody to ask. Your name is text that gets written into each commit, nothing more.
+
+```predict
+question: Somebody sets user.name to your name on their own computer and makes a commit. What does Git do?
+choice: Refuses: the name belongs to somebody else
+choice: Records the commit under your name
+choice: Records it, but marks it as unverified
+answer: Records the commit under your name
+explain: The name is a claim, not a proof. When it matters who made a commit, people add a digital signature to it, and GitHub then shows it as Verified. GitHub does check who you are, but only when you push: that's about who may upload, not about whose name is in the commits.
+```
+
 **Your name and email become public** in every commit you push to GitHub (lesson 1.8). If you'd rather not publish your email, GitHub gives every account a private address of the form `12345+username@users.noreply.github.com`, shown under *Settings → Emails*. You can use that one here, now or later.
 
 ```check
@@ -95,7 +106,62 @@ git config --global init.defaultBranch main
 run "git config --global init.defaultBranch" stdout="main" label="new repositories start on a branch called main" -- Run git config --global init.defaultBranch main
 ```
 
-Git is installed and knows who you are. Next lesson, your project becomes a Git repository.
+## Two answers to one question {#two-answers}
+
+On Windows, you've just given a second answer to a question that had one already. Ask for all of them:
+
+```powershell
+git config --show-scope --get-all init.defaultBranch
+```
+
+```text
+PS C:\Users\you\Documents\spreadsheet> git config --show-scope --get-all init.defaultBranch
+system  master
+global  main
+```
+
+(If you chose `main` in the installer, both lines say `main`.) Git reads its settings from three places, always in this order:
+
+| scope | whose settings | where |
+|---|---|---|
+| **system** | everybody on this computer | Git's own installation folder |
+| **global** | yours, in every project | your user folder |
+| **local** | this one project's | inside the project |
+
+Here's the rule for which answer counts, as a program:
+
+```trace python Which setting wins?
+scopes = [
+    ("system", {"init.defaultBranch": "master", "core.autocrlf": "true"}),
+    ("global", {"init.defaultBranch": "main", "user.name": "Ada Lovelace"}),
+    ("local", {"user.name": "Ada at Work"}),
+]
+
+def setting(name):
+    answer = None
+    for scope, values in scopes:
+        if name in values:
+            answer = values[name]
+    return answer
+
+for name in ["init.defaultBranch", "user.name", "core.autocrlf"]:
+    print(name, "=", setting(name))
+> Turn the list round, so that system is read last. Which answers change?
+```
+
+There's no `break` in that loop. That's the whole rule: every file is read, and **the last one that says something wins**.
+
+Why this order, and not the other way round? It goes from the widest to the narrowest. A setting for one project was made by somebody who knew about that project, so it should beat a setting made for all of them. You'll meet the same order again and again: in the CSS of sprint 2, in VS Code's settings, in npm's.
+
+Compare it with PATH in lesson 0.2. That search stops at the **first** hit, because it needs one program to run. This one needs the most particular answer, so it goes on to the end.
+
+```predict
+question: At work you need another email address, but only in one project. Which command do you run inside that project?
+choice: git config --global user.email "ada@work.example"
+choice: git config user.email "ada@work.example"
+answer: git config user.email "ada@work.example"
+explain: Without --global, Git writes to the project's own file. That file is read last, so it wins there, and every other project keeps your usual address. With --global you'd have changed all of them.
+```
 
 ## An experiment: where settings live {#where-settings-live}
 
@@ -125,6 +191,34 @@ file:C:/Users/you/.gitconfig    init.defaultbranch=main
 
 `--show-origin` puts the file each setting came from in front of it. Open that file in Notepad (`notepad $HOME\.gitconfig`) and you'll see your settings as plain text, in sections like `[user]`. Close it without changing anything: `git config` is the safe way to edit it, because it can't leave a typo that breaks every Git command.
 
+## Break it: a setting nobody reads {#break-it}
+
+**Break it.** Misspell a setting's name on purpose:
+
+```powershell
+git config --global user.nmae "Ada"
+```
+
+```predict
+question: There is no setting called user.nmae. What does Git say?
+choice: An error: unknown setting
+choice: Did you mean user.name?
+choice: Nothing at all
+answer: Nothing at all
+explain: It stores the value and ends with exit code 0, success. No part of Git will ever read it.
+```
+
+Look for yourself, then take it out again:
+
+```powershell
+git config --global --list
+git config --global --unset user.nmae
+```
+
+Is that a bug in Git? Think about how it could tell. Other programs keep their settings in this file too, and in the next step you'll make up a name of your own. A program that lets you invent names can't also tell you that you misspelled one. So the check is left to you, and it's cheap: after you set something, **read it back**, as you did with `user.name`.
+
+That's worth remembering for every settings file you'll ever edit. When a setting seems to have no effect, the first question isn't "why is the program ignoring me?" It's "did I spell it the way the program does?"
+
 ## Your turn: a shortcut of your own
 
 `git log` (lesson 1.3) shows the history. You'll look at it constantly, and two options make it far more useful:
@@ -139,6 +233,25 @@ git config --global alias.<shortcut> "<the rest of a git command>"
 ```
 
 After that, `git <shortcut>` runs `git <the rest of a git command>`.
+
+What Git does with an alias is a replacement of one word. Here it is with another shortcut, `st`:
+
+```trace python What Git does with an alias
+aliases = {"st": "status --short"}
+
+def expand(typed):
+    git, first, *rest = typed.split()
+    if first in aliases:
+        first = aliases[first]
+    return " ".join([git, first, *rest])
+
+print(expand("git st"))
+print(expand("git st playground"))
+print(expand("git status"))
+> Why does "playground" end up after --short, and not before it?
+```
+
+Whatever you type after the shortcut stays on the end, so an alias can still take a file name or one more option.
 
 Make `git lg` show the log with both options. It won't have any commits to show until lesson 1.3; try it then.
 

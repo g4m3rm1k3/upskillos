@@ -60,6 +60,57 @@ run "node hello.js" stdout="It will have 2600 cells to start with." -- Run git r
 git-clean
 ```
 
+## Which copy comes back? {#which-copy}
+
+"Back to the last commit" is what people say about `git restore`. It isn't quite true. Here are the three places again, with both forms of the command:
+
+```trace python What restore copies
+commit = "good"
+box = "good"
+file = "good"
+
+def show(moment):
+    print(f"{moment:24} commit={commit} box={box} file={file}")
+
+file = "better"
+box = file
+show("edit, git add")
+file = "ruined"
+show("edit again")
+file = box
+show("git restore")
+box = commit
+show("git restore --staged")
+file = box
+show("git restore")
+> The first git restore brought back "better", not "good". Which line made that possible?
+```
+
+Each form takes its copy from **the neighbour on the left**: the file gets what's in the box, and with `--staged`, the box gets what's in the commit. When nothing is staged, the box equals the commit, and then it looks as if the commit came back.
+
+That makes `git add` useful as a safety net. When something works, stage it. If the next idea goes wrong, `git restore` takes you back to the version that worked, without a commit in between.
+
+```predict
+question: You stage a good version of hello.js, then ruin the file. What does git restore hello.js give you?
+choice: The version in the last commit
+choice: The version you staged
+choice: The ruined version
+answer: The version you staged
+explain: It copies from the staging area. To get the committed version you'd run git restore --staged hello.js first, so that the box holds it, and then git restore hello.js.
+```
+
+And why can't Git bring back what you never staged? It only has what it was given. `git add` and `git commit` hand it a copy; saving in the editor doesn't, because Git isn't running while you type. The line to remember: **anything that was staged or committed can usually be found again, and anything that wasn't can't.**
+
+A deleted file is only another change, by the way. Try it:
+
+```powershell
+Remove-Item hello.js
+git status --short
+git restore hello.js
+```
+
+`git status` says ` D hello.js`, D for deleted, and the restore brings it back.
+
 ## Unstaging
 
 The other half: you staged something with `git add` and want it out of the box, but keep the change in your file. Add a line to the end of `hello.js` first:
@@ -111,6 +162,48 @@ git restore hello.js
 ```check
 lacks hello.js "staged, then unstaged" -- Run git restore hello.js to throw the extra line away.
 git-clean
+```
+
+## Undoing something you've committed {#undo-a-commit}
+
+`git restore` is for changes you haven't committed. For a commit there are two ways back, and they're very different. The circles are commits, and the arrows point to the commit before:
+
+```figure
+name: git/Graph
+caption: C is a mistake. First add its opposite, then step back and move the name instead. Which way changes what others may already have?
+props: {"before": ["git commit", "git commit", "git commit"], "commands": ["git revert HEAD", "git reset HEAD~1", "git reset HEAD~1", "git commit"], "editable": false}
+```
+
+- **`git revert`** makes a *new* commit that does the opposite of the bad one: its `+` lines become `-` lines. The mistake stays in the history, with its correction after it.
+- **`git reset`** moves the name `main` back to an older commit, as if the later ones had never been made.
+
+Remember the chain of hashes from lesson 1.3: every commit has its parent's hash inside. If other people have your commits already, taking one away means your history and theirs no longer agree. `git revert` only adds, so it's always safe.
+
+```predict
+question: You pushed a commit an hour ago, and it broke something. Two people have it already. How do you undo it?
+choice: git reset, so nobody sees the mistake
+choice: git revert, and push the new commit
+choice: git restore on the files
+answer: git revert, and push the new commit
+explain: The others have the commit, and moving your own name back doesn't take it away from them. A revert is a normal new commit, so they get it like any other. git restore only knows changes that aren't committed.
+```
+
+To look at an old version without changing anything, name the commit and the file. `HEAD` is the commit you're on, and `~` counts steps back from it:
+
+```powershell
+git show HEAD:hello.js
+git log --oneline -- hello.js
+```
+
+The second command lists only the commits that touched `hello.js`. To bring one of those versions into your folder, there's `git restore --source <hash> hello.js`. It changes the file and nothing else, so you can look at it and throw it away again with `git restore hello.js`.
+
+```predict
+question: The history is A, B, C, D, E, and you're on E. Which one is HEAD~3?
+choice: A
+choice: B
+choice: C
+answer: B
+explain: HEAD itself is E, so count the steps and not the commits: one step back is D, two is C, three is B. HEAD~0 would be E.
 ```
 
 ## Your turn: break it, then get it back

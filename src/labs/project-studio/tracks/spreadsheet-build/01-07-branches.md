@@ -49,7 +49,30 @@ PS C:\Users\you\Documents\spreadsheet> git branch
 
 `git switch` moves you to a branch; `-c` creates it first. The new branch starts at the commit you were on. `git branch` lists branches, with `*` marking the one you're on.
 
-A branch is cheap: it's just a name pointing at a commit. Making one copies no files.
+A branch is cheap: it's just a name pointing at a commit. Making one copies no files. You can see that with your own eyes:
+
+```powershell
+cat .git/refs/heads/say-goodbye
+cat .git/refs/heads/main
+cat .git/HEAD
+```
+
+The first two print the same hash, and `HEAD` says `ref: refs/heads/say-goodbye`. That's the whole branch: a file with 40 digits and a line ending.
+
+```predict
+question: A project has 3,000 files, 500 MB in all. How many bytes does Git write into the file for a new branch?
+answer: 41
+explain: 40 hexadecimal digits and one line feed. The size of the project doesn't come into it, since a branch only says where to start reading. That's why people make a branch for an idea that may last ten minutes.
+verify: (Get-Item .git/refs/heads/main).Length
+```
+
+What happens to those names when you commit, switch and merge? Here's this whole lesson in small. Before each command, say which name will move:
+
+```figure
+name: git/Graph
+caption: Your next few steps. B is where main is now, C will be the goodbye. The name with HEAD is the one that moves when you commit.
+props: {"before": ["git commit", "git commit"], "commands": ["git switch -c say-goodbye", "git commit", "git switch main", "git merge say-goodbye", "git branch -d say-goodbye"]}
+```
 
 ```check
 git-branch say-goodbye -- Run git switch -c say-goodbye
@@ -133,6 +156,39 @@ Watch `hello.js` in the editor while you switch: the goodbye line disappears and
 
 That's why Git refuses to switch if you have uncommitted changes that would be overwritten. Commit (or `git restore`) first.
 
+## Break it: switch with work on the table {#break-it}
+
+**Break it.** You're on `say-goodbye`. Change the last line of `hello.js` to `console.log("See you.");`, save, and don't commit. Then try to leave:
+
+```powershell
+git switch main
+```
+
+```text
+error: Your local changes to the following files would be overwritten by checkout:
+        hello.js
+Please commit your changes or stash them before you switch branches.
+Aborting
+```
+
+Work it out with the three places from lesson 1.6. Switching has to put `main`'s `hello.js` into your folder. Your folder has a version that no commit and no box has. Writing over it would destroy the only copy, so Git stops *before* doing anything.
+
+```predict
+question: You've changed only greet.py, which is the same on both branches. Does git switch main work?
+choice: Yes, and the change to greet.py comes along
+choice: No: any uncommitted change stops it
+answer: Yes, and the change to greet.py comes along
+explain: The switch doesn't need to write greet.py at all, so nothing would be lost. Your change stays in the folder, and a commit made now would go to main. Look at git status after every switch: this is how work ends up on the wrong branch.
+```
+
+Throw the change away and carry on:
+
+```powershell
+git restore hello.js
+```
+
+(*Stash*, in the message, is a third way: `git stash` puts uncommitted changes aside, and `git stash pop` brings them back.)
+
 ## Merge the branch into main
 
 The goodbye works, so bring it into `main`. You merge *into* the branch you're on, so switch to `main` first:
@@ -151,6 +207,33 @@ Fast-forward
 ```
 
 **Fast-forward** is the simplest kind of merge: `main` hadn't moved since the branch started, so Git just moved the name `main` forward to the branch's commit. No new commit was needed. (When both branches have new commits, Git has to combine them; lesson 1.9 does that, conflicts and all.)
+
+How does Git know that moving the name is enough? It asks one question: **can I get from the other branch back to where `main` is, by following parents?**
+
+```trace python May the name just move?
+parent = {"363fc14": "5b0e7d1", "5b0e7d1": "7352ff0", "7352ff0": None, "c0ffee1": "5b0e7d1"}
+
+def behind(commit):
+    found = []
+    while commit:
+        found.append(commit)
+        commit = parent[commit]
+    return found
+
+def merge(main, other):
+    if other in behind(main):
+        return "Already up to date"
+    if main in behind(other):
+        return "Fast-forward to " + other
+    return "Two histories: a merge commit is needed"
+
+print(merge("5b0e7d1", "363fc14"))
+print(merge("363fc14", "5b0e7d1"))
+print(merge("c0ffee1", "363fc14"))
+> In the last one, which commit do both sides have?
+```
+
+If `main` is somewhere behind the other branch, that branch already contains everything `main` has. Moving the name forward loses nothing. If it isn't, each side has something the other lacks, and one name can't point to both.
 
 The branch has done its job. Delete the name:
 
@@ -171,6 +254,53 @@ contains hello.js "Goodbye for now." label="main has the goodbye line" -- Run gi
 git-clean
 git-no-branch say-goodbye -- Run git branch -d say-goodbye
 ```
+
+## Lose a commit, and find it again {#lose-a-commit}
+
+`-d` protects you. There's also `-D`, which doesn't. Lose something on purpose while nothing depends on it. `--allow-empty` makes a commit with no change in it, which is enough here:
+
+```powershell
+git switch -c mistake
+git commit --allow-empty -m "An idea worth keeping"
+git switch main
+git branch -d mistake
+git branch -D mistake
+```
+
+```text
+PS C:\Users\you\Documents\spreadsheet> git branch -d mistake
+error: the branch 'mistake' is not fully merged
+hint: If you are sure you want to delete it, run 'git branch -D mistake'
+hint: Disable this message with "git config advice.forceDeleteBranch false"
+PS C:\Users\you\Documents\spreadsheet> git branch -D mistake
+Deleted branch mistake (was 467d32e).
+```
+
+`-d` asked the same question as the merge: is `mistake` behind the branch I'm on? No, so it refused.
+
+```predict
+question: The branch is gone. Is the commit gone too?
+choice: Yes: it was only on that branch
+choice: No: only the name is gone
+answer: No: only the name is gone
+explain: A commit sits in .git/objects under its hash, and no name owns it. What you've lost is the way to find it, unless you know the hash.
+```
+
+Git keeps a diary of where `HEAD` has been, the **reflog**:
+
+```powershell
+git reflog -5
+```
+
+One line reads `467d32e HEAD@{1}: commit: An idea worth keeping` (with your own hash). Give that commit a name again, look at it, and delete it for good:
+
+```powershell
+git branch rescued <your hash>
+git log --oneline -1 rescued
+git branch -D rescued
+```
+
+Commits that no name leads to are cleaned away some day: after about 30 days, with the default settings. Until then a "lost" commit is one command away. Knowing that takes most of the fear out of Git: **commit early, and almost nothing can be lost.**
 
 ## Your turn: a branch of your own
 
