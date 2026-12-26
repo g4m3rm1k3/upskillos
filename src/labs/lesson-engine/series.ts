@@ -63,7 +63,7 @@ export const SERIES: SeriesMeta[] = [
     label: 'Data Structures & Algorithms in Python',
     lang: 'python',
     emoji: '🧮',
-    description: 'Master the core DSA patterns used in every technical interview and production codebase — lists, two pointers, hash maps, stacks, queues, linked lists, binary search, recursion, sorting, trees, and graphs.',
+    description: 'Choose the structure that makes a slow program fast, and build it yourself: lists, stacks, queues, hash tables, heaps, search trees, tries and graphs, with searching, sorting, backtracking and dynamic programming. Ends with a project in which you choose the structures.',
     levels: [
       { level: 0,  title: 'Lists & Indexing',      file: 'dsa-python/level-0.md'  },
       { level: 1,  title: 'Two Pointers',           file: 'dsa-python/level-1.md'  },
@@ -81,6 +81,11 @@ export const SERIES: SeriesMeta[] = [
       { level: 13, title: 'Heaps & Priority Queues', file: 'dsa-python/level-13.md' },
       { level: 14, title: 'Binary Search Trees', file: 'dsa-python/level-14.md' },
       { level: 15, title: 'Quicksort, Quickselect & Stability', file: 'dsa-python/level-15.md' },
+      { level: 16, title: 'Backtracking', file: 'dsa-python/level-16.md' },
+      { level: 17, title: 'Weighted Graphs & Order', file: 'dsa-python/level-17.md' },
+      { level: 18, title: 'Tries', file: 'dsa-python/level-18.md' },
+      { level: 19, title: 'Greedy Choices & Dynamic Programming', file: 'dsa-python/level-19.md' },
+      { level: 20, title: 'Final Project: The Delivery Desk', file: 'dsa-python/level-20.md' },
     ],
   },
   {
