@@ -126,11 +126,24 @@ console.log(climbStairs(3))   // 3
 console.log(climbStairs(4))   // 5
 console.log(climbStairs(5))   // 8
 console.log(climbStairs(10))  // 89`,
+      solution: `function climbStairs(n) {
+  if (n <= 2) return n
+  const ways = new Array(n + 1)
+  ways[1] = 1
+  ways[2] = 2
+  for (let i = 3; i <= n; i++) ways[i] = ways[i - 1] + ways[i - 2]
+  return ways[n]
+}
+
+console.log(climbStairs(1))   // 1
+console.log(climbStairs(2))   // 2
+console.log(climbStairs(3))   // 3
+console.log(climbStairs(4))   // 5
+console.log(climbStairs(5))   // 8
+console.log(climbStairs(10))  // 89`,
+      why: 'Every way to reach step i ends with a 1-step from i − 1 or a 2-step from i − 2, and those two groups do not overlap, so ways[i] = ways[i − 1] + ways[i − 2]; filling the table from the bottom computes each value once.',
       hint: 'const table = new Array(n+1); table[1]=1; table[2]=2; for(i=3 to n) table[i]=table[i-1]+table[i-2]; return table[n].',
-      validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim(), 10))
-        return nums.includes(8) && nums.includes(89)
-      },
+      validate: ({ logs }) => logs.join(',') === '1,2,3,5,8,89',
     },
 
     { type: 'checkpoint', id: 'cp-overlapping' },

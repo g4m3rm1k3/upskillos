@@ -183,11 +183,48 @@ console.log('0 and 3 connected:', uf.connected(0,3))   // false
 
 uf.union(2,3)
 console.log('0 and 5 connected:', uf.connected(0,5))   // true`,
+      solution: `class UnionFind {
+  constructor(elements) {
+    this.parent = {}
+    this.rank   = {}
+    for (const e of elements) {
+      this.parent[e] = e
+      this.rank[e]   = 0
+    }
+  }
+
+  find(x) {
+    if (this.parent[x] !== x) this.parent[x] = this.find(this.parent[x])
+    return this.parent[x]
+  }
+
+  union(x, y) {
+    const rx = this.find(x), ry = this.find(y)
+    if (rx === ry) return false
+    if (this.rank[rx] < this.rank[ry]) this.parent[rx] = ry
+    else if (this.rank[rx] > this.rank[ry]) this.parent[ry] = rx
+    else {
+      this.parent[ry] = rx
+      this.rank[rx]++
+    }
+    return true
+  }
+
+  connected(x, y) { return this.find(x) === this.find(y) }
+}
+
+const uf = new UnionFind([0,1,2,3,4,5])
+uf.union(0,1); uf.union(1,2)
+uf.union(3,4); uf.union(4,5)
+
+console.log('0 and 2 connected:', uf.connected(0,2))   // true
+console.log('0 and 3 connected:', uf.connected(0,3))   // false
+
+uf.union(2,3)
+console.log('0 and 5 connected:', uf.connected(0,5))   // true`,
+      why: 'Two elements are in the same set exactly when following parent links from each reaches the same root; path compression points every visited element straight at the root, and union by rank hangs the shorter tree under the taller, so the trees stay almost flat.',
       hint: 'find: if parent[x] !== x, parent[x] = find(parent[x]); return parent[x]. union: rx=find(x), ry=find(y); if rx===ry return false; attach shorter rank under taller; if equal, increment taller.',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('true') && flat.includes('false')
-      },
+      validate: ({ logs }) => logs.join('|') === '0 and 2 connected: true|0 and 3 connected: false|0 and 5 connected: true',
     },
 
     { type: 'checkpoint', id: 'cp-union-find' },
@@ -498,11 +535,34 @@ const cables = [
 ]
 
 compareStrategies(offices, cables)`,
+      solution: `class UnionFind{constructor(e){this.parent=Object.fromEntries(e.map(x=>[x,x]));this.rank=Object.fromEntries(e.map(x=>[x,0]))}find(x){if(this.parent[x]!==x)this.parent[x]=this.find(this.parent[x]);return this.parent[x]}union(x,y){const rx=this.find(x),ry=this.find(y);if(rx===ry)return false;if(this.rank[rx]<this.rank[ry])this.parent[rx]=ry;else if(this.rank[rx]>this.rank[ry])this.parent[ry]=rx;else{this.parent[ry]=rx;this.rank[rx]++};return true}}
+function createPQ(){const i=[];return{enqueue(n,c,d){i.push({node:n,cost:c,data:d});i.sort((a,b)=>a.cost-b.cost)},dequeue(){return i.shift()},isEmpty(){return!i.length}}}
+function kruskal(v,e){const s=[...e].sort((a,b)=>a.weight-b.weight);const uf=new UnionFind(v);const m=[];let tw=0;for(const x of s){if(uf.union(x.u,x.v)){m.push(x);tw+=x.weight;if(m.length===v.length-1)break}}return{mst:m,totalWeight:tw}}
+function prim(v,adj){const inM=new Set(),m=[],pq=createPQ();let tw=0;const s=v[0];inM.add(s);for(const{node,weight}of(adj[s]||[]))pq.enqueue(node,weight,{from:s,to:node,weight});while(!pq.isEmpty()&&inM.size<v.length){const{node,cost,data}=pq.dequeue();if(inM.has(node))continue;inM.add(node);m.push(data);tw+=cost;for(const{node:nb,weight}of(adj[node]||[]))if(!inM.has(nb))pq.enqueue(nb,weight,{from:node,to:nb,weight})}return{mst:m,totalWeight:tw}}
+
+function compareStrategies(vertices, edges) {
+  // Build adjacency list for Prim
+  const adj = Object.fromEntries(vertices.map(v => [v, []]))
+  for (const {u,v,weight} of edges) { adj[u].push({node:v,weight}); adj[v].push({node:u,weight}) }
+
+  const rK = kruskal(vertices, edges)
+  const rP = prim(vertices, adj)
+  console.log('Kruskal total:', rK.totalWeight)
+  console.log('Prim total:', rP.totalWeight)
+  console.log('Algorithms agree:', rK.totalWeight === rP.totalWeight)
+}
+
+const offices = ['HQ','Dev','Sales','HR','IT','Finance']
+const cables = [
+  {u:'HQ',v:'Dev',weight:5},{u:'HQ',v:'Sales',weight:10},{u:'Dev',v:'Sales',weight:3},
+  {u:'Dev',v:'HR',weight:8},{u:'Sales',v:'HR',weight:6},{u:'HR',v:'IT',weight:4},
+  {u:'IT',v:'Finance',weight:7},{u:'Sales',v:'Finance',weight:12},{u:'HQ',v:'IT',weight:15},
+]
+
+compareStrategies(offices, cables)`,
+      why: 'Kruskal adds the cheapest edge anywhere that joins two separate groups, and Prim grows one tree by its cheapest outgoing edge; both only ever add an edge that is the cheapest across some split of the offices, so both build a minimum spanning tree, of total 25.',
       hint: 'const rK = kruskal(vertices, edges); const rP = prim(vertices, adj); console.log("Kruskal total:", rK.totalWeight); console.log("Prim total:", rP.totalWeight); console.log("Algorithms agree:", rK.totalWeight === rP.totalWeight)',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('Kruskal') && flat.includes('Prim') && flat.includes('true')
-      },
+      validate: ({ logs }) => logs.includes('Kruskal total: 25') && logs.includes('Prim total: 25') && logs.includes('Algorithms agree: true'),
     },
 
     { type: 'checkpoint', id: 'cp-strategy' },

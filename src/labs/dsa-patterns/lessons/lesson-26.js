@@ -106,11 +106,26 @@ console.log(insertionSort([2, 1]))                   // [1, 2] — one swap`,
 }
 
 console.log(selectionSort([64, 25, 12, 22, 11]))`,
+      solution: `function selectionSort(arr) {
+  const a = [...arr]
+  for (let i = 0; i < a.length - 1; i++) {
+    // find the index of the minimum in a[i..end]
+    let minIdx = i
+    for (let j = i + 1; j < a.length; j++) {
+      if (a[j] < a[minIdx]) minIdx = j
+    }
+    // swap a[i] and a[minIdx]
+    if (minIdx !== i) {
+      [a[i], a[minIdx]] = [a[minIdx], a[i]]
+    }
+  }
+  return a
+}
+
+console.log(selectionSort([64, 25, 12, 22, 11]))`,
+      why: 'After pass i the smallest remaining value sits at position i, so the first i + 1 positions are sorted and final; the inner loop still compares every remaining pair, which is why the cost is O(n²) comparisons but at most n − 1 swaps.',
       hint: '[a[i], a[minIdx]] = [a[minIdx], a[i]]',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('11') && flat.includes('12') && flat.includes('64') && flat.indexOf('11') < flat.indexOf('64')
-      },
+      validate: ({ logs }) => logs[0] === '[11,12,22,25,64]',
     },
 
     { type: 'checkpoint', id: 'cp-slow' },

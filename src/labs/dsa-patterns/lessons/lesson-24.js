@@ -354,11 +354,43 @@ const g2edges = [{u:'A',v:'B',weight:1},{u:'B',v:'C',weight:-3},{u:'C',v:'A',wei
 const r2 = bellmanFordFull(g2edges, ['A','B','C'], 'A')
 console.log('cycle graph - has cycle:', r2.hasNegativeCycle)
 console.log('cycle nodes:', r2.cycleNodes)`,
+      solution: `function bellmanFordFull(edges, vertices, source) {
+  const dist = {}
+  for (const v of vertices) dist[v] = Infinity
+  dist[source] = 0
+
+  // V-1 relaxation passes
+  for (let pass = 0; pass < vertices.length - 1; pass++) {
+    for (const { u, v, weight } of edges) {
+      if (dist[u] === Infinity) continue
+      if (dist[u] + weight < dist[v]) dist[v] = dist[u] + weight
+    }
+  }
+
+  // V-th pass: detect negative cycle
+  const cycleNodes = new Set()
+  for (const { u, v, weight } of edges) {
+    if (dist[u] !== Infinity && dist[u] + weight < dist[v]) {
+      cycleNodes.add(u)
+      cycleNodes.add(v)
+    }
+  }
+
+  return { dist, hasNegativeCycle: cycleNodes.size > 0, cycleNodes: [...cycleNodes] }
+}
+
+const g1edges = [{u:'A',v:'B',weight:-2},{u:'A',v:'C',weight:3},{u:'B',v:'C',weight:1}]
+const r1 = bellmanFordFull(g1edges, ['A','B','C'], 'A')
+console.log('no cycle graph - has cycle:', r1.hasNegativeCycle)
+console.log('dist B:', r1.dist.B, 'dist C:', r1.dist.C)
+
+const g2edges = [{u:'A',v:'B',weight:1},{u:'B',v:'C',weight:-3},{u:'C',v:'A',weight:1}]
+const r2 = bellmanFordFull(g2edges, ['A','B','C'], 'A')
+console.log('cycle graph - has cycle:', r2.hasNegativeCycle)
+console.log('cycle nodes:', r2.cycleNodes)`,
+      why: 'A shortest path without a cycle uses at most V − 1 edges, so after V − 1 passes every distance is final; if one more pass can still shorten a distance, going round some cycle keeps lowering the cost, which only a negative cycle can do.',
       hint: 'In the V-th pass: if (dist[u] !== Infinity && dist[u] + weight < dist[v]) { cycleNodes.add(u); cycleNodes.add(v); }',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('true') && flat.includes('false')
-      },
+      validate: ({ logs }) => logs.includes('no cycle graph - has cycle: false') && logs.includes('dist B: -2 dist C: -1') && logs.includes('cycle graph - has cycle: true'),
     },
 
     { type: 'checkpoint', id: 'cp-bellman' },
@@ -604,11 +636,47 @@ analyzeGraph(['A','B','C'], [{u:'A',v:'B',weight:1},{u:'B',v:'C',weight:-3},{u:'
 
 analyzeAndReport(['A','B','C'],[{u:'A',v:'B',weight:-1},{u:'B',v:'C',weight:2}])
 analyzeAndReport(['X','Y','Z'],[{u:'X',v:'Y',weight:1},{u:'Y',v:'Z',weight:-3},{u:'Z',v:'X',weight:1}])`,
+      solution: `function analyzeAndReport(vertices, edges) {
+  const hasNeg = edges.some(e => e.weight < 0)
+
+  if (!hasNeg) {
+    console.log('Safe for Dijkstra')
+    return
+  }
+
+  // Run Bellman-Ford
+  const source = vertices[0]
+  const dist = {}
+  for (const v of vertices) dist[v] = Infinity
+  dist[source] = 0
+  for (let p = 0; p < vertices.length - 1; p++) {
+    for (const { u, v, weight } of edges) {
+      if (dist[u] === Infinity) continue
+      if (dist[u] + weight < dist[v]) dist[v] = dist[u] + weight
+    }
+  }
+
+  // Check for negative cycle
+  const cycleNodes = new Set()
+  for (const { u, v, weight } of edges) {
+    if (dist[u] !== Infinity && dist[u] + weight < dist[v]) {
+      cycleNodes.add(u)
+      cycleNodes.add(v)
+    }
+  }
+
+  if (cycleNodes.size > 0) {
+    console.log('Negative cycle found:', [...cycleNodes])
+  } else {
+    console.log('Use Bellman-Ford. Distances from', source + ':', dist)
+  }
+}
+
+analyzeAndReport(['A','B','C'],[{u:'A',v:'B',weight:-1},{u:'B',v:'C',weight:2}])
+analyzeAndReport(['X','Y','Z'],[{u:'X',v:'Y',weight:1},{u:'Y',v:'Z',weight:-3},{u:'Z',v:'X',weight:1}])`,
+      why: 'After V − 1 passes the distances are final unless a negative cycle exists, so an edge that can still lower a distance proves one; the first graph has a negative edge but no cycle, so Bellman-Ford gives correct distances there.',
       hint: 'cycleNodes check: if (dist[u] !== Infinity && dist[u] + weight < dist[v]) { cycleNodes.add(u); cycleNodes.add(v); }',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ').toLowerCase()
-        return flat.includes('bellman') && flat.includes('negative cycle')
-      },
+      validate: ({ logs }) => logs.some(l => String(l).startsWith('Use Bellman-Ford') && String(l).includes('"C":1')) && logs.some(l => String(l).startsWith('Negative cycle found:')),
     },
 
     { type: 'checkpoint', id: 'cp-negcycle' },
