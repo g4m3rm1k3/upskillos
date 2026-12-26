@@ -24,7 +24,7 @@ function StepRow({ stepId, status, isNext, onOpen, onKnown }) {
       {status !== 'complete' && (
         <label className="flex shrink-0 items-center gap-2 text-xs text-app-muted">
           <input type="checkbox" aria-label={`I know ${step.title}`} checked={status === 'known'} onChange={event => onKnown(event.target.checked)} />
-          <span className="max-sm:hidden">{step.kind === 'lab' ? 'Done' : 'I know this'}</span>
+          <span className="max-sm:hidden">{step.kind === 'lab' || step.kind === 'project' ? 'Done' : 'I know this'}</span>
         </label>
       )}
     </li>
@@ -71,6 +71,11 @@ export default function PathPage() {
               />
             ))}
           </ul>
+          {stage.checkpoint && (
+            <p className="mt-3 rounded-lg border border-app-line bg-app-sunk px-3 py-2 text-sm text-app-text">
+              <strong>Checkpoint, from memory:</strong> {stage.checkpoint}
+            </p>
+          )}
         </section>
       ))}
     </div>

@@ -14,6 +14,8 @@ import { GLASS_META } from '../../styles/courseColors.js'
 import LessonSourceEditor from '../../components/lesson-builder/blocks/LessonSourceEditor.jsx'
 import { useDesktop } from '../../components/desktop/DesktopProvider.jsx'
 import { sendToCodeLens } from '../codelens/handoff.js'
+import { useEntryLink } from '../../utils/entryLinks.js'
+import { writeLocalStorageKey } from '../../hooks/useLocalStorage.js'
 
 function getSeriesMeta(series: SeriesMeta) {
   const langColorMap: Record<string, keyof typeof GLASS_META> = {
@@ -1067,6 +1069,12 @@ function savedView(): View {
   } catch { return { kind: 'series-list' } }
 }
 
+// Announces the change, so an open learning path counts the level at once. Deferred: this runs inside
+// a state updater, where another component's state must not be set.
+function saveCompleted(done: Set<string>) {
+  queueMicrotask(() => writeLocalStorageKey(PROGRESS_KEY, [...done]))
+}
+
 export default function LessonEngineLab({ onBack }: Props) {
   const { themeStyles, studioTheme, typography } = useGlobalTheme()
   const ui = (themeStyles as any).ui
@@ -1077,6 +1085,11 @@ export default function LessonEngineLab({ onBack }: Props) {
       : { series: view.series.id, file: view.kind === 'lesson' ? view.series.levels.find(l => l.level === view.lesson.level)?.file : undefined }
     try { place ? localStorage.setItem(PLACE_KEY, JSON.stringify(place)) : localStorage.removeItem(PLACE_KEY) } catch { /* private window */ }
   }, [view])
+  // #/lab/lesson-engine?series=<id> opens that series: a learning path's step does this.
+  useEntryLink('lesson-engine', (search: string) => {
+    const series = SERIES.find(s => s.id === new URLSearchParams(search).get('series'))
+    if (series) setView(v => (v.kind !== 'series-list' && v.series.id === series.id ? v : { kind: 'level-list', series }))
+  })
   // "Trace in CodeLens" for C++ examples, on the desktop app only (CodeLens compiles C++ and steps
   // through it under GDB). The lab's window steps aside, keeping its place, until CodeLens's
   // "Back to Lesson Engine" reopens it.
@@ -1101,7 +1114,7 @@ export default function LessonEngineLab({ onBack }: Props) {
     setCompleted(prev => {
       const next = new Set(prev)
       next.add(key)
-      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify([...next])) } catch {}
+      saveCompleted(next)
       return next
     })
   }
@@ -1117,7 +1130,7 @@ export default function LessonEngineLab({ onBack }: Props) {
     const keep = (prev: Set<string>) => new Set([...prev].filter(k => !k.startsWith(`${seriesId}:`)))
     setCompleted(prev => {
       const next = keep(prev)
-      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify([...next])) } catch {}
+      saveCompleted(next)
       return next
     })
     setTestedOut(prev => {
@@ -1135,7 +1148,7 @@ export default function LessonEngineLab({ onBack }: Props) {
       const next = new Set(prev)
       const newlyOut = skipped.filter(k => !prev.has(k))
       skipped.forEach(k => next.add(k))
-      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify([...next])) } catch {}
+      saveCompleted(next)
       setTestedOut(out => {
         const n = new Set(out)
         newlyOut.forEach(k => n.add(k))

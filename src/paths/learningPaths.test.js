@@ -1,12 +1,15 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { mergeNewest } from '../context/progressMigration.ts'
 import { findStep, getPath, PATHS } from './learningPaths.ts'
-import { pathProgress, placeInPath, stepStatus } from './pathProgress.ts'
+import { pathProgress, placeInPath, seriesStatus, stepStatus } from './pathProgress.ts'
 
 describe.each(PATHS.map(path => [path.id, path]))('the path %s', (_, path) => {
   const steps = path.stages.flatMap(stage => stage.steps)
 
-  it('names only lessons and labs that exist, each once', () => {
+  it('names only lessons, labs, series and projects that exist, each once', () => {
+    const projects = steps.filter(step => step.startsWith('project:')).map(step => step.slice('project:'.length))
+    expect(projects.filter(key => !existsSync(`src/labs/project-studio/tracks/${key}`))).toEqual([])
     expect(steps.filter(step => !findStep(step))).toEqual([])
     expect(new Set(steps).size).toBe(steps.length)
   })
@@ -32,6 +35,12 @@ describe('progress along a path', () => {
   it('does not count a lesson that is only started, or a mark that was taken back', () => {
     expect(stepStatus('c::1', {}, statusFrom({ 'c::1': 'in-progress' }))).toBe('started')
     expect(stepStatus('c::1', { 'c::1': { known: false, at: 2 } }, statusFrom({}))).toBe('new')
+  })
+
+  it('counts a Lesson Engine series only when every level is done', () => {
+    expect(seriesStatus('go', [0, 1], ['go:0', 'golf:1'])).toBe('in-progress')
+    expect(seriesStatus('go', [0, 1], ['go:1', 'go:0'])).toBe('complete')
+    expect(seriesStatus('go', [0, 1], [])).toBe('not-started')
   })
 
   it('finds a step’s place and what follows it', () => {

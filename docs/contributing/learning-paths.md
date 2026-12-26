@@ -18,7 +18,10 @@ export default {
       steps: [
         'python::py-0-1',       // a lesson: <course folder>::<the lesson's id>
         'lab:project-studio',   // a lab: lab:<its folder in src/labs>
+        'series:clean-code',    // a Lesson Engine series: series:<its id in src/labs/lesson-engine/series.ts>
+        'project:cpp-graphics', // a Project Studio project: project:<its folder in src/labs/project-studio/tracks>
       ],
+      checkpoint: 'Write a program that turns minutes into hours and minutes.', // optional: made from memory before the next stage
     },
     // optional: true on a stage means it doesn't count towards finishing the path
   ],
@@ -30,12 +33,14 @@ export default {
 - **The goal is something the learner can do**, not a list of topics.
 - **It starts where it says it starts.** Nothing in a lesson should need something that comes later in the path.
 - **`why` gives the reason for the order**: what this stage makes possible, or why it has to come first.
-- **It is short.** Put anything the goal doesn't need in an optional last stage.
+- **It goes from zero to mastery.** Start with somebody who knows nothing of the subject, and end where they can do the work alone. Learners who know the beginning tick it off once, for every path.
+- **It has nothing extra.** Put anything the goal doesn't need in an optional last stage.
+- **Each stage ends with a `checkpoint`**: something to make or explain without looking back.
 - **It ends with making something.**
 
 ## Progress
 
-A lesson counts when it is complete, or when the learner ticks "I know this". That is saved for the lesson and not for the path, so it counts in every path with that lesson, and you can change a path without anybody losing progress.
+A lesson counts when it is complete, or when the learner ticks "I know this". That is saved for the lesson and not for the path, so it counts in every path with that lesson, and you can change a path without anybody losing progress. A Lesson Engine series counts when all its levels are complete.
 
 ## Check it
 

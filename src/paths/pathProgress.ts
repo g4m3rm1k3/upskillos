@@ -11,14 +11,21 @@ export type StepMarks = Record<string, { known: boolean; at: number }>
 
 export type StepStatus = 'complete' | 'known' | 'started' | 'new'
 
-/** A lesson's status from its saved progress: 'complete', 'in-progress' or 'not-started'. */
+/** A lesson's or a series' status from its saved progress: 'complete', 'in-progress' or 'not-started'. */
 type LessonStatus = (stepId: string) => string
 
 export function stepStatus(stepId: string, marks: StepMarks, lessonStatus: LessonStatus): StepStatus {
-  const status = stepId.startsWith('lab:') ? 'not-started' : lessonStatus(stepId)
+  const status = /^(lab|project):/.test(stepId) ? 'not-started' : lessonStatus(stepId)
   if (status === 'complete') return 'complete'
   if (marks[stepId]?.known) return 'known'
   return status === 'in-progress' ? 'started' : 'new'
+}
+
+/** A Lesson Engine series' status, from its level numbers and the saved "series:level" keys. */
+export function seriesStatus(seriesId: string, levels: number[], completed: string[]): string {
+  const done = levels.filter(level => completed.includes(`${seriesId}:${level}`)).length
+  if (done === 0) return 'not-started'
+  return done === levels.length ? 'complete' : 'in-progress'
 }
 
 const isDone = (status: StepStatus) => status === 'complete' || status === 'known'
