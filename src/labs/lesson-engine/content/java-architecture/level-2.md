@@ -121,11 +121,27 @@ Orders stored: 1
 ## Swapping the mechanism, with zero changes to OrderService
 
 ```java
+import java.util.ArrayList;
+import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 
 public class Main {
-    // (Order, OrderRepository interface as above)
+    // Repeated from above, so this example runs on its own:
+    static class Order {
+        String customerEmail;
+        double total;
+        Order(String customerEmail, double total) {
+            this.customerEmail = customerEmail;
+            this.total = total;
+        }
+    }
+
+    interface OrderRepository {
+        void save(Order order);
+        int count();
+    }
+
 
     // A SECOND implementation — indexed by email instead of a flat list.
     // OrderService will never notice the difference.
