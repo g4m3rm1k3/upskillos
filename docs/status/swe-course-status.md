@@ -2,7 +2,7 @@
 
 **Every session on this course starts here.** This file is the single source of truth for decisions, conventions, workflow and status. Update it before a session ends (section 9).
 
-> **Since 2026-12-26 the order of work is [apprenticeship-plan.md](../plans/apprenticeship-plan.md):** interface, three pilot lessons, the owner tries them, then one module per round. Its bar and its rule that finished lessons stay closed apply here. Sections 3 to 5 below still say how a lesson is built and checked.
+> **Since 2026-12-26 the order of work is [project-studio-courses-plan.md](../plans/project-studio-courses-plan.md):** the beginning of this course and of Build a Spreadsheet first, the owner tries them, then the two courses take turns. Its bar and its rule that finished lessons stay closed apply here. Sections 3 to 5 below still say how a lesson is built and checked.
 
 ## 1. Read, in this order
 

@@ -24,7 +24,7 @@ vi.mock('./useProjectFs.js', () => {
   const api = {
     read: async (rel) => ({ ok: true, content: disk.get(rel) ?? '', missing: !disk.has(rel) }),
     create: async (rel) => { disk.set(rel, ''); return { ok: true }; },
-    rename: async (from, to) => { disk.set(to, disk.get(from)); disk.delete(from); return { ok: true }; },
+    rename: async (from, to) => { for (const key of [...disk.keys()]) if (key === from || key.startsWith(`${from}/`)) { disk.set(to + key.slice(from.length), disk.get(key)); disk.delete(key); } return { ok: true }; },
   };
   const fs = { available: true, root: '/memory', entries: [], readFile, writeFile, refresh, remove, api, pick: () => {}, mkdir: async () => ({ ok: true }) };
   return { useProjectFs: () => fs };
@@ -43,6 +43,7 @@ vi.mock('./FileTree.jsx', () => ({
       <button onClick={() => onOpen('src/a.py')}>open a</button>
       <button onClick={() => onDelete('src')}>delete src</button>
       <button onClick={() => onRename('src/a.py', 'src/b.py')}>rename a</button>
+      <button onClick={() => onRename('src', 'lib/src')}>move src</button>
     </div>
   ),
 }));
@@ -137,6 +138,18 @@ it('does not write a deleted file back when its autosave was still waiting', asy
   await wait(500);
   expect(disk.has('src/a.py')).toBe(false);
   expect(host.textContent).not.toContain('changed outside the lab');
+});
+
+it('keeps open files open, with unsaved work, when their folder moves', async () => {
+  await type('new work\n');
+  await click('move src');
+  expect(tabs()).toContain('lib/src/a.py');
+  expect(tabs()).not.toContain('src/a.py');
+  expect(editor().dataset.file).toBe('lib/src/a.py');
+  await type('more work\n');
+  await wait(500);
+  expect(disk.get('lib/src/a.py')).toBe('more work\n');
+  expect(disk.has('src/a.py')).toBe(false);
 });
 
 it('moves the open tab when a file is renamed', async () => {

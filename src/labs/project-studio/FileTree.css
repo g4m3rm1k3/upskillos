@@ -1,0 +1,50 @@
+/* The Project Studio file explorer (FileTree.jsx). Colours come from the theme. */
+.ps-files { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--app-panel); color: var(--app-text); font-size: 13px; }
+.ps-files button { font: inherit; color: inherit; }
+.ps-files :focus-visible, .ps-menu :focus-visible { outline: 2px solid var(--app-accent); outline-offset: -2px; }
+
+.ps-files-head { padding: 8px; border-bottom: 1px solid var(--app-line); display: grid; gap: 6px; }
+.ps-files-title { display: flex; align-items: center; gap: 2px; }
+.ps-files-title strong { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-files .ps-icon { width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 5px; background: transparent; color: var(--app-muted); cursor: pointer; flex-shrink: 0; }
+.ps-files .ps-icon:hover:not(:disabled) { background: var(--app-sunk); color: var(--app-text); }
+.ps-files .ps-icon:disabled { opacity: .4; cursor: default; }
+.ps-files input, .ps-files select { font: inherit; width: 100%; min-width: 0; box-sizing: border-box; padding: 4px 7px; border-radius: 5px; border: 1px solid var(--app-line-strong); background: var(--app-bg); color: var(--app-text); }
+
+.ps-files-body { flex: 1; min-height: 0; overflow: auto; padding: 4px 0 12px; }
+.ps-files-section { padding: 4px 0 8px; border-bottom: 1px solid var(--app-line); max-height: 34%; overflow: auto; flex-shrink: 0; }
+.ps-files-section h3 { margin: 0; padding: 4px 10px; font-size: 11px; font-weight: 600; color: var(--app-muted); }
+.ps-files-empty { padding: 10px; margin: 0; font-size: 12px; line-height: 1.6; color: var(--app-muted); }
+
+.ps-row { display: flex; align-items: center; gap: 6px; height: 26px; padding-right: 4px; cursor: pointer; user-select: none; border-left: 2px solid transparent; }
+.ps-row:hover { background: var(--app-sunk); }
+.ps-row[aria-selected="true"], .ps-row[data-active="true"] { background: var(--app-accent-soft); border-left-color: var(--app-accent); font-weight: 600; }
+.ps-row[data-drop="true"], .ps-files-body[data-drop="true"] { background: var(--app-accent-soft); outline: 1px dashed var(--app-accent); outline-offset: -1px; }
+.ps-row svg { flex-shrink: 0; color: var(--app-muted); }
+.ps-row .ps-folder { color: var(--app-chart-orange); }
+.ps-chevron { transition: transform .12s; }
+.ps-chevron[data-open="true"] { transform: rotate(90deg); }
+.ps-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-name small { color: var(--app-muted); font-weight: 400; margin-left: 6px; }
+.ps-tag { flex-shrink: 0; font-size: 11px; font-weight: 400; color: var(--app-muted); padding-right: 6px; }
+.ps-row .ps-more { opacity: 0; }
+.ps-row:hover .ps-more, .ps-row:focus .ps-more, .ps-row:focus-within .ps-more, .ps-row[aria-selected="true"] .ps-more { opacity: 1; }
+
+.ps-form { padding: 6px 8px 8px; display: grid; gap: 6px; background: var(--app-sunk); }
+.ps-form label { display: grid; gap: 4px; font-size: 12px; color: var(--app-muted); }
+.ps-form p { margin: 0; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.ps-form [role="alert"] { color: var(--app-error); }
+.ps-form div { display: flex; gap: 6px; flex-wrap: wrap; }
+.ps-form button { padding: 4px 10px; border-radius: 5px; border: 1px solid var(--app-line-strong); background: var(--app-panel); cursor: pointer; font-size: 12px; }
+.ps-form button[type="submit"] { background: var(--app-accent); border-color: var(--app-accent); color: var(--app-on-accent); font-weight: 600; }
+.ps-form button:disabled { opacity: .5; cursor: default; }
+.ps-note { margin: 0; padding: 6px 10px; font-size: 12px; color: var(--app-error); border-bottom: 1px solid var(--app-line); }
+.ps-pick { margin: 0 10px; padding: 6px 12px; border: 0; border-radius: 6px; background: var(--app-accent); cursor: pointer; font-weight: 600; }
+.ps-files .ps-pick { color: var(--app-on-accent); }
+
+.ps-menu { position: fixed; z-index: 100000; min-width: 190px; padding: 4px; border-radius: 8px; border: 1px solid var(--app-line-strong); background: var(--app-panel); color: var(--app-text); box-shadow: 0 8px 24px rgb(0 0 0 / .28); font-size: 13px; }
+.ps-menu button { display: flex; width: 100%; justify-content: space-between; gap: 16px; padding: 5px 9px; border: 0; border-radius: 5px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ps-menu button:hover, .ps-menu button:focus { background: var(--app-accent-soft); }
+.ps-menu hr { margin: 4px 0; border: 0; border-top: 1px solid var(--app-line); }
+.ps-menu kbd { font: inherit; font-size: 11px; color: var(--app-muted); }
+.ps-menu .ps-danger { color: var(--app-error); }

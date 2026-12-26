@@ -431,7 +431,7 @@ export default function ProjectStudio() {
   if (!fs.root) {
     return (
       <StudioPanes explorerVisible={explorerVisible} C={C}
-        explorer={<FileTree entries={[]} root={null} onPick={pickProject} C={C} />}
+        explorer={<FileTree entries={[]} root={null} onPick={pickProject} />}
         editor={
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 12px', borderBottom: `1px solid ${C.border}`, background: C.surface }}>
@@ -447,6 +447,7 @@ export default function ProjectStudio() {
     );
   }
 
+  const lessonFiles = [...new Set((lesson?.steps ?? []).map(s => s.file).filter(Boolean))];
   const activeContent = activeFile ? (buffers[activeFile] ?? '') : '';
   const stepTarget = step?.file && step.file === activeFile ? step.target : null;
 
@@ -528,7 +529,10 @@ export default function ProjectStudio() {
             onNewFile={newFile}
             onNewFolder={newFolder}
             onPick={pickProject}
-            C={C}
+            onRefresh={fs.refresh}
+            onReveal={rel => fs.api.reveal(rel)}
+            lessonFiles={lessonFiles}
+            stepFile={step?.file ?? null}
           />
         } editor={<>
           <div style={{ flex: 1, minHeight: 0 }}>

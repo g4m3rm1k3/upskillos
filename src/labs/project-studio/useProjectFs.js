@@ -15,8 +15,8 @@ export function useProjectFs(scope) {
   const projectApi = useMemo(() => {
     const bridge = api();
     if (!bridge) return null;
-    return Object.fromEntries(['pick', 'get', 'tree', 'read', 'write', 'create', 'mkdir', 'remove', 'rename', 'run', 'check'].map(name => [name, (...args) => {
-      if (!bridge[name]) return Promise.resolve({ ok: false, reason: 'Restart the updated desktop app to enable file creation.' });
+    return Object.fromEntries(['pick', 'get', 'tree', 'read', 'write', 'create', 'mkdir', 'remove', 'removeForever', 'reveal', 'rename', 'run', 'check'].map(name => [name, (...args) => {
+      if (!bridge[name]) return Promise.resolve({ ok: false, reason: 'Close and reopen the desktop app to use this: it is still running an older version.' });
       return bridge[name](...args, scope);
     }]));
   }, [scope]);
@@ -97,10 +97,11 @@ export function useProjectFs(scope) {
     return res;
   }, [refresh, projectApi, scope]);
 
-  const remove = useCallback(async (rel) => {
+  // To the recycle bin, unless `forever` (asked for only where there is no recycle bin).
+  const remove = useCallback(async (rel, forever = false) => {
     const fs = projectApi;
     if (!fs) return { ok: false };
-    const res = await fs.remove(rel);
+    const res = await (forever ? fs.removeForever(rel) : fs.remove(rel));
     await refresh();
     return res;
   }, [refresh, projectApi, scope]);

@@ -16,7 +16,7 @@ const { promises: fs } = require('node:fs')
 const path = require('node:path')
 const { spawn } = require('node:child_process')
 const { killTree } = require('./process-tree.cjs')
-const { dialog } = require('electron')
+const { dialog, shell } = require('electron')
 
 // Directories that would swamp the tree and that nobody is editing by
 // hand in a lesson.
@@ -179,7 +179,25 @@ async function mkdir(app, relPath, scope) {
   }
 }
 
+// Deleting goes to the recycle bin (Trash), so a wrong click can be undone. A drive without one
+// (some USB sticks and network shares) says so, and the page asks again before a permanent delete.
 async function remove(app, relPath, scope) {
+  const { root } = await getProject(app, scope)
+  try {
+    const abs = resolveInRoot(root, relPath)
+    if (abs === root) return { ok: false, reason: 'Refusing to delete the project root' }
+    if (!(await pathExists(abs))) return { ok: true }
+    if (!shell?.trashItem) return { ok: false, noTrash: true, reason: 'There is no recycle bin here.' }
+    try { await shell.trashItem(abs) } catch (e) {
+      return { ok: false, noTrash: true, reason: `Could not move it to the recycle bin (${e?.message ?? e}).` }
+    }
+    return { ok: true, trashed: true }
+  } catch (e) {
+    return { ok: false, reason: String(e?.message ?? e) }
+  }
+}
+
+async function removeForever(app, relPath, scope) {
   const { root } = await getProject(app, scope)
   try {
     const abs = resolveInRoot(root, relPath)
@@ -191,13 +209,46 @@ async function remove(app, relPath, scope) {
   }
 }
 
+// Shows a file or folder in the system's file manager; '' opens the project folder itself.
+async function reveal(app, relPath, scope) {
+  const { root } = await getProject(app, scope)
+  try {
+    const abs = resolveInRoot(root, relPath)
+    if (!(await pathExists(abs))) return { ok: false, reason: `${relPath} doesn't exist yet` }
+    if (abs === root) {
+      const problem = await shell.openPath(abs)
+      return problem ? { ok: false, reason: problem } : { ok: true }
+    }
+    shell.showItemInFolder(abs)
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, reason: String(e?.message ?? e) }
+  }
+}
+
+// Renames or moves a file or folder. Never replaces anything that is already there.
 async function rename(app, fromRel, toRel, scope) {
   const { root } = await getProject(app, scope)
   try {
     const absFrom = resolveInRoot(root, fromRel)
     const absTo = resolveInRoot(root, toRel)
     if (absFrom === absTo) return { ok: true }
-    if (!(await fs.stat(absFrom)).isFile()) return { ok: false, reason: 'Rename currently supports files only' }
+    if (absFrom === root || absTo === root) return { ok: false, reason: 'The project folder itself can\'t be renamed here' }
+    const from = await fs.stat(absFrom, { bigint: true })
+    // On Windows and macOS "Main.py" and "main.py" are one file, so changing only the capitals
+    // finds the name taken by the file itself.
+    const target = await fs.stat(absTo, { bigint: true }).catch(() => null)
+    if (target && target.ino === from.ino && target.dev === from.dev && absFrom.toLowerCase() === absTo.toLowerCase()) {
+      await fs.rename(absFrom, absTo)
+      return { ok: true }
+    }
+    if (from.isDirectory()) {
+      if (absTo.startsWith(absFrom + path.sep)) return { ok: false, reason: 'A folder can\'t be moved into itself.' }
+      if (target) throw Object.assign(new Error('exists'), { code: 'EEXIST' })
+      await fs.mkdir(path.dirname(absTo), { recursive: true })
+      await fs.rename(absFrom, absTo)
+      return { ok: true }
+    }
     await fs.mkdir(path.dirname(absTo), { recursive: true })
     // Exclusive link creation avoids rename() overwriting an existing target.
     try {
@@ -215,7 +266,9 @@ async function rename(app, fromRel, toRel, scope) {
     catch (error) { await fs.unlink(absTo).catch(() => {}); throw error }
     return { ok: true }
   } catch (e) {
-    return { ok: false, reason: e.code === 'EEXIST' ? `${toRel} already exists. Existing work was not changed.` : String(e?.message ?? e) }
+    if (e.code === 'EEXIST') return { ok: false, reason: `${toRel} already exists. Existing work was not changed.` }
+    if (['EPERM', 'EBUSY', 'EACCES'].includes(e.code)) return { ok: false, reason: `${fromRel} is in use. Close programs and terminals that are working in it, then try again.` }
+    return { ok: false, reason: String(e?.message ?? e) }
   }
 }
 
@@ -288,6 +341,6 @@ function killProjectRun(runId) {
 }
 
 module.exports = {
-  pickFolder, getProject, tree, readFile, writeFile, createFile, mkdir, remove, rename,
+  pickFolder, getProject, tree, readFile, writeFile, createFile, mkdir, remove, removeForever, reveal, rename,
   runProjectFile, killProjectRun, killAllProjectRuns, resolveInRoot,
 }

@@ -1,191 +1,334 @@
-// FileTree.jsx
-// Real project files, from project:tree. Structurally this follows
-// FullPageIDE.jsx's FileTreeNode/FileExplorer (src/tools/js-playground),
-// but that one renders an in-memory Record<path,string> with no
-// persistence — this renders actual directory entries off disk, so it
-// carries folders, nesting, and create/delete against real paths.
-import { useEffect, useState } from 'react';
+// The file explorer: the learner's real project folder (project:tree), plus the files this
+// lesson uses. Every action is on a row's menu (⋯, right click or the menu key), and the common
+// ones have keys. fileTreeModel.js holds the logic; the page's file actions are useStudioFiles.js.
+//
+// Nothing here uses window.confirm or prompt: after a native dialog closes, Electron can leave
+// text fields and terminals ignoring the keyboard until the window loses and regains focus, which
+// looks like the whole app freezing. Names and questions are asked in a small form at the row.
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ChevronRight, ChevronsDownUp, File, FilePlus, FileCode, FileText, Folder, FolderOpen, FolderPlus, MoreHorizontal, RefreshCw } from 'lucide-react';
+import { canMove, findFiles, flatten, joinRel, moveTargets, nameOf, nameProblem, parentOf, visibleRows } from './fileTreeModel.js';
+import './FileTree.css';
 
-function Node({ node, depth, activeFile, onOpen, onDelete, onRename, C }) {
-  const [open, setOpen] = useState(depth < 2);
-  const isActive = node.type === 'file' && node.rel === activeFile;
+const CODE = /\.(py|js|jsx|ts|tsx|cpp|c|h|hpp|cs|java|go|rs|html|css|sql|sh|ps1|vue)$/i;
+const TEXT = /\.(md|txt|csv|json|toml|ya?ml|xml|log)$/i;
+function FileIcon({ name }) {
+  const Icon = CODE.test(name) ? FileCode : TEXT.test(name) ? FileText : File;
+  return <Icon size={15} aria-hidden />;
+}
 
-  const row = (label, onClick, extra) => (
-    <div
-      onClick={onClick}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 6,
-        padding: '3px 8px',
-        paddingLeft: 8 + depth * 12,
-        fontSize: 12,
-        cursor: 'pointer',
-        color: isActive ? '#fff' : C.text,
-        background: isActive ? C.blue : 'transparent',
-        borderRadius: 4,
-        userSelect: 'none',
-      }}
-      className="group"
-    >
-      {label}
-      {extra}
-    </div>
-  );
+const openKey = root => `project-studio:open-folders:${root}`;
+const savedOpen = root => {
+  try { return JSON.parse(localStorage.getItem(openKey(root))) ?? {}; } catch { return {}; }
+};
 
-  if (node.type === 'dir') {
-    return (
-      <div>
-        {row(
-          <>
-            <span style={{ color: C.hint, fontSize: 10, width: 10 }}>{open ? '▾' : '▸'}</span>
-            <span style={{ color: C.amber ?? C.hint }}>📁</span>
-            <span style={{ flex: 1 }}>{node.name}</span>
-          </>,
-          () => setOpen((o) => !o),
-        )}
-        {open && node.children?.map((child) => (
-          <Node key={child.rel} node={child} depth={depth + 1} activeFile={activeFile} onOpen={onOpen} onDelete={onDelete} onRename={onRename} C={C} />
-        ))}
+export default function FileTree({
+  entries, root, activeFile, onOpen, onDelete, onRename, onNewFile, onNewFolder, onPick,
+  onRefresh, onReveal, lessonFiles = [], stepFile = null,
+}) {
+  const [choices, setChoices] = useState(() => savedOpen(root)); // folder -> opened or closed by the learner
+  const [filter, setFilter] = useState('');
+  const [asking, setAsking] = useState(null); // { kind, rel } or { kind, folder }
+  const [menu, setMenu] = useState(null); // { rel, x, y }
+  const [focused, setFocused] = useState(null);
+  const [dropOn, setDropOn] = useState(null);
+  const [note, setNote] = useState(null);
+  const dragging = useRef(null);
+  const tree = useRef(null);
+
+  useEffect(() => { setChoices(savedOpen(root)); setAsking(null); setMenu(null); setFilter(''); setNote(null); setFocused(null); }, [root]);
+  const changeChoices = change => setChoices(prev => {
+    const next = { ...prev, ...change };
+    if (root) try { localStorage.setItem(openKey(root), JSON.stringify(next)); } catch { /* not remembered */ }
+    return next;
+  });
+  const openFolders = folder => {
+    const change = {};
+    for (let at = folder; at; at = parentOf(at)) change[at] = true;
+    changeChoices(change);
+  };
+  // The open file is always findable: the folders around it open when it becomes the active one.
+  useEffect(() => { if (activeFile && parentOf(activeFile)) openFolders(parentOf(activeFile)); }, [activeFile, root]);
+
+  const all = flatten(entries);
+  const byRel = new Map(all.map(node => [node.rel, node]));
+  const rows = visibleRows(entries, choices);
+  const current = rows.some(row => row.node.rel === focused) ? focused
+    : rows.some(row => row.node.rel === activeFile) ? activeFile : rows[0]?.node.rel;
+  const found = filter.trim() ? findFiles(entries, filter) : null;
+
+  const rowElement = rel => [...(tree.current?.querySelectorAll('[role="treeitem"]') ?? [])].find(el => el.dataset.rel === rel);
+  const focusRow = rel => { setFocused(rel); rowElement(rel)?.focus(); };
+  const ask = (kind, detail) => {
+    setMenu(null); setNote(null); setFilter('');
+    if (detail.folder) openFolders(detail.folder);
+    setAsking({ kind, ...detail });
+  };
+  const stopAsking = rel => { setAsking(null); if (rel) setTimeout(() => rowElement(rel)?.focus()); };
+  const move = async (rel, folder) => {
+    if (!canMove(rel, folder)) return;
+    setNote(null);
+    const result = await onRename(rel, joinRel(folder, nameOf(rel)));
+    if (!result?.ok) setNote(result?.reason || `Could not move ${nameOf(rel)}.`);
+    else if (folder) openFolders(folder);
+  };
+  const reveal = async rel => {
+    setMenu(null); setNote(null);
+    const result = await onReveal(rel);
+    if (result?.ok === false) setNote(result.reason);
+  };
+
+  const onTreeKey = event => {
+    if (event.target.getAttribute('role') !== 'treeitem') return;
+    const at = rows.findIndex(row => row.node.rel === event.target.dataset.rel);
+    const row = rows[at];
+    if (!row) return;
+    const { node } = row;
+    const go = index => rows[index] && focusRow(rows[index].node.rel);
+    const keys = {
+      ArrowDown: () => go(at + 1),
+      ArrowUp: () => go(at - 1),
+      Home: () => go(0),
+      End: () => go(rows.length - 1),
+      ArrowRight: () => (node.type !== 'dir' ? null : row.open ? node.children?.length && go(at + 1) : changeChoices({ [node.rel]: true })),
+      ArrowLeft: () => (row.open ? changeChoices({ [node.rel]: false }) : parentOf(node.rel) && focusRow(parentOf(node.rel))),
+      Enter: () => activate(row),
+      ' ': () => activate(row),
+      F2: () => ask('rename', { rel: node.rel }),
+      Delete: () => ask('delete', { rel: node.rel }),
+      ContextMenu: () => openMenu(node.rel, event.target),
+    };
+    const action = event.key === 'F10' && event.shiftKey ? keys.ContextMenu : keys[event.key];
+    if (!action || event.ctrlKey || event.altKey || event.metaKey) return;
+    event.preventDefault();
+    action();
+  };
+  const activate = ({ node, open }) => (node.type === 'dir' ? changeChoices({ [node.rel]: !open }) : onOpen(node.rel));
+  const openMenu = (rel, element) => {
+    const box = element.getBoundingClientRect();
+    setFocused(rel);
+    setMenu({ rel, x: box.right - 24, y: box.bottom });
+  };
+
+  const dropProps = folder => ({
+    onDragOver: event => {
+      event.stopPropagation();
+      if (dragging.current == null || !canMove(dragging.current, folder)) { setDropOn(null); return; }
+      event.preventDefault();
+      setDropOn(folder);
+    },
+    onDrop: event => {
+      event.preventDefault(); event.stopPropagation();
+      const rel = dragging.current;
+      dragging.current = null; setDropOn(null);
+      if (rel != null) void move(rel, folder);
+    },
+  });
+
+  const form = asking && <AskForm key={`${asking.kind}:${asking.rel ?? asking.folder}`} asking={asking}
+    node={byRel.get(asking.rel)} entries={entries} onDone={stopAsking}
+    act={{ onDelete, onRename, onNewFile, onNewFolder }} />;
+  const formAfter = rel => asking && (asking.rel ?? asking.folder) === rel;
+
+  return (
+    <div className="ps-files">
+      <div className="ps-files-head">
+        <div className="ps-files-title">
+          <strong title={root || undefined}>{root ? nameOf(root.replace(/\\/g, '/').replace(/\/+$/, '')) : 'Files'}</strong>
+          <button className="ps-icon" onClick={() => ask('file', { folder: '' })} disabled={!root} title="New file" aria-label="New file"><FilePlus size={16} /></button>
+          <button className="ps-icon" onClick={() => ask('folder', { folder: '' })} disabled={!root} title="New folder" aria-label="New folder"><FolderPlus size={16} /></button>
+          <button className="ps-icon" onClick={() => changeChoices(Object.fromEntries(all.filter(n => n.type === 'dir').map(n => [n.rel, false])))} disabled={!root}
+            title="Close all folders" aria-label="Close all folders"><ChevronsDownUp size={16} /></button>
+          <button className="ps-icon" onClick={event => { const box = event.currentTarget.getBoundingClientRect(); setMenu({ rel: '', x: box.right - 190, y: box.bottom }); }} disabled={!root}
+            title="Project folder" aria-label="Project folder menu" aria-haspopup="menu"><MoreHorizontal size={16} /></button>
+        </div>
+        {root && <input type="search" value={filter} onChange={event => setFilter(event.target.value)} placeholder="Find a file" aria-label="Find a file"
+          onKeyDown={event => {
+            if (event.key === 'Escape') setFilter('');
+            if (event.key === 'Enter' && found?.length) { onOpen(found[0].rel); setFilter(''); }
+          }} />}
       </div>
-    );
-  }
 
-  return row(
-    <>
-      <span style={{ width: 10 }} />
-      <span style={{ opacity: 0.8 }}>📄</span>
-      <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{node.name}</span>
-      <button onClick={event => { event.stopPropagation(); onRename(node.rel); }} title={`Rename ${node.name}`} aria-label={`Rename ${node.name}`} style={{ border: 'none', background: 'transparent', color: isActive ? '#fff' : C.text, cursor: 'pointer', fontSize: 11 }}>Rename</button>
-      <button
-        onClick={(e) => { e.stopPropagation(); onDelete(node.rel); }}
-        title={`Delete ${node.name}`}
-        aria-label={`Delete ${node.name}`}
-        style={{
-          border: 'none', background: 'transparent', cursor: 'pointer',
-          color: isActive ? '#fff' : C.hint, fontSize: 11, padding: '0 2px', opacity: 0.5,
-        }}
-      >
-        ✕
-      </button>
-    </>,
-    () => onOpen(node.rel),
+      {note && <p className="ps-note" role="alert">{note}</p>}
+
+      {!found && lessonFiles.length > 0 && root && (
+        <section className="ps-files-section" aria-label="Files in this lesson">
+          <h3>In this lesson</h3>
+          {lessonFiles.map(rel => (
+            <div key={rel} className="ps-row" role="button" tabIndex={0} data-active={rel === activeFile} style={{ paddingLeft: 10 }} title={rel}
+              onClick={() => onOpen(rel)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpen(rel); } }}>
+              <FileIcon name={rel} />
+              <span className="ps-name">{nameOf(rel)}{parentOf(rel) && <small>{parentOf(rel)}</small>}</span>
+              {!byRel.has(rel) ? <span className="ps-tag">not made yet</span> : rel === stepFile ? <span className="ps-tag">this step</span> : null}
+            </div>
+          ))}
+        </section>
+      )}
+
+      <div className="ps-files-body" ref={tree} data-drop={dropOn === ''} {...(root ? dropProps('') : {})} onDragLeave={() => setDropOn(null)}>
+        {!root && <>
+          <p className="ps-files-empty">No folder selected for this chapter. Choose its project folder to see your files.</p>
+          <button className="ps-pick" onClick={onPick}>Choose folder…</button>
+        </>}
+        {root && formAfter('') && form}
+        {root && !entries.length && !asking && <p className="ps-files-empty">Empty project. The first step creates its file for you, or make one with the buttons above.</p>}
+
+        {found && (found.length ? found.map(node => (
+          <div key={node.rel} className="ps-row" role="button" tabIndex={0} data-active={node.rel === activeFile} title={node.rel} style={{ paddingLeft: 10 }}
+            onClick={() => onOpen(node.rel)} onKeyDown={event => { if (event.key === 'Enter') onOpen(node.rel); }}>
+            <FileIcon name={node.name} />
+            <span className="ps-name">{node.name}{parentOf(node.rel) && <small>{parentOf(node.rel)}</small>}</span>
+          </div>
+        )) : <p className="ps-files-empty">No file matches “{filter.trim()}”.</p>)}
+
+        {!found && rows.length > 0 && (
+          <div role="tree" aria-label="Project files" onKeyDown={onTreeKey}>
+            {rows.map(row => {
+              const { node, depth, open } = row;
+              const dir = node.type === 'dir';
+              return (
+                <div key={node.rel} role="none">
+                  <div className="ps-row" role="treeitem" data-rel={node.rel} aria-level={depth + 1} aria-expanded={dir ? open : undefined}
+                    aria-selected={node.rel === activeFile} aria-label={node.name} tabIndex={node.rel === current ? 0 : -1} title={node.rel}
+                    style={{ paddingLeft: 6 + depth * 14 }} data-drop={dir && dropOn === node.rel}
+                    onClick={() => { setFocused(node.rel); activate(row); }}
+                    onContextMenu={event => { event.preventDefault(); setFocused(node.rel); setMenu({ rel: node.rel, x: event.clientX, y: event.clientY }); }}
+                    draggable onDragStart={event => { dragging.current = node.rel; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', node.rel); }}
+                    onDragEnd={() => { dragging.current = null; setDropOn(null); }}
+                    {...dropProps(dir ? node.rel : parentOf(node.rel))}>
+                    {dir ? <ChevronRight className="ps-chevron" data-open={open} size={14} aria-hidden /> : <span style={{ width: 14, flexShrink: 0 }} />}
+                    {dir ? (open ? <FolderOpen className="ps-folder" size={15} aria-hidden /> : <Folder className="ps-folder" size={15} aria-hidden />) : <FileIcon name={node.name} />}
+                    <span className="ps-name">{node.name}</span>
+                    <button className="ps-icon ps-more" tabIndex={-1} aria-label={`Actions for ${node.name}`} title="Rename, move, delete…"
+                      onClick={event => { event.stopPropagation(); openMenu(node.rel, event.currentTarget); }}><MoreHorizontal size={15} /></button>
+                  </div>
+                  {formAfter(node.rel) && form}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {menu && createPortal(
+        <Menu at={menu} onClose={refocus => { setMenu(null); if (refocus && menu.rel) rowElement(menu.rel)?.focus(); }}
+          items={menuItems(menu.rel, byRel.get(menu.rel), { ask, reveal, onPick, onRefresh, onReveal, close: () => setMenu(null) })} />,
+        document.body,
+      )}
+    </div>
   );
 }
 
-export default function FileTree({ entries, root, activeFile, onOpen, onDelete, onRename, onNewFile, onNewFolder, onPick, C }) {
-  const [creating, setCreating] = useState(null);
-  const [name, setName] = useState('');
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [renameFrom, setRenameFrom] = useState(null);
-  useEffect(() => { setCreating(null); setName(''); setError(null); }, [root]);
-  const begin = kind => { setCreating(kind); setName(''); setError(null); };
-  const beginRename = rel => { if (busy) return; setRenameFrom(rel); setCreating('rename'); setName(rel); setError(null); };
-  // Deleting asks here, in the page, not with window.confirm: after a native dialog closes,
-  // Electron can leave text fields and terminals ignoring the keyboard until the window loses
-  // and regains focus, which looks like the whole app freezing.
-  const beginDelete = rel => { if (busy) return; setRenameFrom(rel); setCreating('delete'); setName(rel); setError(null); };
-  const submit = async event => {
-    event.preventDefault();
-    if (!name.trim() || busy) return;
-    setBusy(true); setError(null);
-    try {
-      const result = creating === 'delete' ? await onDelete(renameFrom)
-        : creating === 'rename' ? await onRename(renameFrom, name.trim())
-          : await (creating === 'file' ? onNewFile : onNewFolder)(name.trim());
-      if (!result?.ok) throw new Error(result?.reason || 'Could not create the item.');
-      setCreating(null); setName('');
-    } catch (failure) { setError(failure.message); }
-    finally { setBusy(false); }
+function menuItems(rel, node, { ask, reveal, onPick, onRefresh, onReveal, close }) {
+  const copy = { label: 'Copy path', run: () => { close(); void navigator.clipboard?.writeText(rel).catch(() => {}); } };
+  if (!rel) {
+    return [
+      onReveal && { label: 'Open in the file manager', run: () => reveal('') },
+      onRefresh && { label: 'Refresh', icon: RefreshCw, run: () => { close(); void onRefresh(); } },
+      '-',
+      { label: 'Use another folder…', run: () => { close(); onPick(); } },
+    ].filter(Boolean);
+  }
+  const folder = node?.type === 'dir' ? rel : parentOf(rel);
+  return [
+    { label: 'New file here', run: () => ask('file', { folder }) },
+    { label: 'New folder here', run: () => ask('folder', { folder }) },
+    '-',
+    { label: 'Rename', keys: 'F2', run: () => ask('rename', { rel }) },
+    { label: 'Move to…', run: () => ask('move', { rel }) },
+    copy,
+    onReveal && { label: 'Show in the file manager', run: () => reveal(rel) },
+    '-',
+    { label: 'Delete', keys: 'Del', danger: true, run: () => ask('delete', { rel }) },
+  ].filter(Boolean);
+}
+
+function Menu({ at, items, onClose }) {
+  const box = useRef(null);
+  const [place, setPlace] = useState({ left: at.x, top: at.y });
+  useEffect(() => {
+    const { width, height } = box.current.getBoundingClientRect();
+    setPlace({ left: Math.max(4, Math.min(at.x, window.innerWidth - width - 4)), top: Math.max(4, Math.min(at.y, window.innerHeight - height - 4)) });
+    box.current.querySelector('button')?.focus();
+    const away = event => { if (!box.current?.contains(event.target)) onClose(false); };
+    document.addEventListener('pointerdown', away, true);
+    return () => document.removeEventListener('pointerdown', away, true);
+  }, [at]);
+  const onKey = event => {
+    const buttons = [...box.current.querySelectorAll('button')];
+    const index = buttons.indexOf(document.activeElement);
+    if (event.key === 'Escape' || event.key === 'Tab') { event.preventDefault(); event.stopPropagation(); onClose(true); }
+    else if (event.key === 'ArrowDown') { event.preventDefault(); buttons[(index + 1) % buttons.length].focus(); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); buttons[(index - 1 + buttons.length) % buttons.length].focus(); }
   };
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-      <div
-        style={{
-          padding: '6px 8px',
-          borderBottom: `1px solid ${C.border}`,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 6,
-        }}
-      >
-        <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: C.muted, flex: 1 }}>
-          Explorer
-        </span>
-        <button onClick={() => begin('file')} disabled={!root || busy} title="New file" aria-label="New file" style={iconBtn(C)}>＋</button>
-        <button onClick={() => begin('folder')} disabled={!root || busy} title="New folder" aria-label="New folder" style={iconBtn(C)}>📁</button>
-      </div>
-
-      {creating === 'delete' && (
-        <form onSubmit={submit} style={{ padding: 8, borderBottom: `1px solid ${C.border}` }}>
-          <p style={{ margin: 0, fontSize: 12, color: C.text }}>Delete <code>{renameFrom}</code>? This removes it from disk.</p>
-          <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-            <button type="submit" autoFocus disabled={busy} style={{ padding: '4px 8px', borderRadius: 4, border: `1px solid ${C.border}`, background: C.surface2, color: C.text }}>{busy ? 'Working…' : 'Delete'}</button>
-            <button type="button" disabled={busy} onClick={() => setCreating(null)} onKeyDown={event => { if (event.key === 'Escape') setCreating(null); }} style={{ padding: '4px 8px', borderRadius: 4, border: `1px solid ${C.border}`, background: C.surface2, color: C.text }}>Cancel</button>
-          </div>
-          {error && <p role="alert" style={{ fontSize: 12, color: C.amber }}>{error}</p>}
-        </form>
-      )}
-
-      {creating && creating !== 'delete' && (
-        <form onSubmit={submit} style={{ padding: 8, borderBottom: `1px solid ${C.border}` }}>
-          <label style={{ display: 'block', fontSize: 12, color: C.text }}>
-            {creating === 'rename' ? `Rename ${renameFrom}` : creating === 'file' ? 'New file name' : 'New folder name'}
-            <input autoFocus value={name} disabled={busy} onChange={event => setName(event.target.value)}
-              onKeyDown={event => { if (event.key === 'Escape' && !busy) setCreating(null); }}
-              placeholder={creating === 'file' ? 'main.cpp or src/player.cpp' : 'src'}
-              style={{ width: '100%', boxSizing: 'border-box', marginTop: 4, padding: 6, borderRadius: 4, background: C.surface2, color: C.text, border: `1px solid ${C.border}` }} />
-          </label>
-          <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-            <button type="submit" disabled={busy || !name.trim()} style={{ padding: '4px 8px', borderRadius: 4, border: `1px solid ${C.border}`, background: C.surface2, color: C.text }}>{busy ? 'Working…' : creating === 'rename' ? 'Rename' : 'Create'}</button>
-            <button type="button" disabled={busy} onClick={() => setCreating(null)} style={{ padding: '4px 8px', borderRadius: 4, border: `1px solid ${C.border}`, background: C.surface2, color: C.text }}>Cancel</button>
-          </div>
-          {error && <p role="alert" style={{ fontSize: 12, color: C.amber }}>{error}</p>}
-        </form>
-      )}
-
-      <div
-        onClick={onPick}
-        title={root || 'Choose a project folder'}
-        style={{
-          padding: '4px 8px',
-          fontSize: 10,
-          fontFamily: 'monospace',
-          color: C.hint,
-          borderBottom: `1px solid ${C.border}`,
-          cursor: 'pointer',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          direction: 'rtl', // keep the deepest folder visible when it's too long
-          textAlign: 'left',
-        }}
-      >
-        {root || 'Choose a folder…'}
-      </div>
-
-      <div style={{ flex: 1, overflowY: 'auto', padding: 4 }}>
-        {entries.length === 0 && (
-          <p style={{ fontSize: 11, color: C.hint, padding: 8, lineHeight: 1.6 }}>
-            {root ? 'Empty project. The first step will create its file for you, or use ＋ above.' : 'No folder selected for this chapter. Choose its project folder to see your files.'}
-          </p>
-        )}
-        {entries.map((node) => (
-          <Node key={node.rel} node={node} depth={0} activeFile={activeFile} onOpen={onOpen} onDelete={beginDelete} onRename={beginRename} C={C} />
-        ))}
-      </div>
+    <div ref={box} className="ps-menu" role="menu" style={place} onKeyDown={onKey}>
+      {items.map((item, index) => (item === '-' ? <hr key={index} />
+        : <button key={item.label} role="menuitem" className={item.danger ? 'ps-danger' : undefined} onClick={item.run}>
+          <span>{item.label}</span>{item.keys && <kbd>{item.keys}</kbd>}
+        </button>))}
     </div>
   );
 }
 
-function iconBtn(C) {
-  return {
-    border: 'none',
-    background: 'transparent',
-    cursor: 'pointer',
-    color: C.hint,
-    fontSize: 12,
-    padding: '0 3px',
+function AskForm({ asking, node, entries, onDone, act }) {
+  const { kind, rel, folder } = asking;
+  const targets = kind === 'move' ? moveTargets(entries, rel) : [];
+  const [value, setValue] = useState(kind === 'rename' ? nameOf(rel) : kind === 'move' ? targets[0] ?? '' : '');
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [forever, setForever] = useState(false);
+  const field = useRef(null);
+  useEffect(() => {
+    field.current?.focus();
+    field.current?.closest('form').scrollIntoView?.({ block: 'nearest' });
+    // Renaming usually keeps the extension, so only the part before it is selected.
+    if (kind === 'rename') field.current.setSelectionRange(0, value.lastIndexOf('.') > 0 ? value.lastIndexOf('.') : value.length);
+  }, []);
+  const text = {
+    file: ['Create', folder ? `New file in ${folder}` : 'New file'],
+    folder: ['Create', folder ? `New folder in ${folder}` : 'New folder'],
+    rename: ['Rename', 'New name'],
+    move: ['Move', `Move ${rel && nameOf(rel)} to`],
+    delete: [forever ? 'Delete permanently' : 'Delete'],
+  }[kind];
+
+  const submit = async event => {
+    event.preventDefault();
+    if (busy) return;
+    const name = value.trim();
+    const problem = ['file', 'folder'].includes(kind) ? nameProblem(name, { allowFolders: true }) : kind === 'rename' ? nameProblem(name) : null;
+    if (problem) { setError(problem); return; }
+    setBusy(true); setError(null);
+    const to = kind === 'rename' ? joinRel(parentOf(rel), name) : kind === 'move' ? joinRel(value, nameOf(rel)) : kind === 'delete' ? null : joinRel(folder, name);
+    try {
+      const result = kind === 'delete' ? await act.onDelete(rel, forever)
+        : kind === 'file' ? await act.onNewFile(to)
+          : kind === 'folder' ? await act.onNewFolder(to) : await act.onRename(rel, to);
+      if (result?.ok) { onDone(to); return; }
+      if (result?.noTrash) setForever(true);
+      setError(result?.reason || 'That didn’t work.');
+    } catch (failure) { setError(failure.message); }
+    setBusy(false);
   };
+  const isDir = node?.type === 'dir';
+  const inside = isDir ? flatten(node.children ?? []).filter(n => n.type === 'file').length : 0;
+
+  return (
+    <form className="ps-form" onSubmit={submit} onKeyDown={event => { if (event.key === 'Escape' && !busy) { event.stopPropagation(); onDone(rel); } }}>
+      {kind === 'delete' && <p>Delete <strong>{nameOf(rel)}</strong>{isDir ? ` and the ${inside} ${inside === 1 ? 'file' : 'files'} in it` : ''}? {forever ? 'This can’t be undone.' : 'It goes to the recycle bin.'}</p>}
+      {kind === 'move' && (targets.length ? <label>{text[1]}
+        <select ref={field} value={value} disabled={busy} onChange={event => setValue(event.target.value)}>
+          {targets.map(target => <option key={target} value={target}>{target || 'the project folder'}</option>)}
+        </select></label> : <p>There is no other folder to move it to. Make one first.</p>)}
+      {['file', 'folder', 'rename'].includes(kind) && <label>{text[1]}
+        <input ref={field} value={value} disabled={busy} spellCheck={false} onChange={event => { setValue(event.target.value); setError(null); }} /></label>}
+      {error && <p role="alert">{error}</p>}
+      <div>
+        {!(kind === 'move' && !targets.length) && <button type="submit" ref={kind === 'delete' ? field : undefined} disabled={busy}>{busy ? 'Working…' : text[0]}</button>}
+        <button type="button" disabled={busy} onClick={() => onDone(rel)}>Cancel</button>
+      </div>
+    </form>
+  );
 }

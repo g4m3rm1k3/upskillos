@@ -10,10 +10,12 @@ const folders = ['pong', 'sheet'].map(name => { const p = path.join(tmp, name); 
 const data = path.join(tmp, 'data'); fs.mkdirSync(data);
 const app = { getPath: () => data };
 let selected;
+const trashed = [];
+const shell = { trashItem: async file => { if (file.includes('no-bin')) throw new Error('no recycle bin'); trashed.push(file); fs.rmSync(file, { recursive: true }); } };
 const module = { exports: {} };
 vm.runInNewContext(fs.readFileSync(require.resolve('../../../desktop/app/project-fs.cjs'), 'utf8'), {
   module, process, console,
-  require: name => name === 'electron' ? { dialog: { showOpenDialog: async () => ({ filePaths: [selected] }) } } : name.startsWith('./') ? require('../../../desktop/app/' + name.slice(2)) : require(name),
+  require: name => name === 'electron' ? { dialog: { showOpenDialog: async () => ({ filePaths: [selected] }) }, shell } : name.startsWith('./') ? require('../../../desktop/app/' + name.slice(2)) : require(name),
 });
 const project = module.exports;
 let hasPython = true;
@@ -71,6 +73,34 @@ describe('Project Studio track folder isolation', () => {
     expect((await project.readFile(app, 'correct.cpp', 'cpp-game')).content).toBe('int main() {}');
     expect((await project.readFile(app, 'taken.cpp', 'cpp-game')).content).toBe('existing work');
     expect((await project.rename(app, 'correct.cpp', '../sheet/correct.cpp', 'cpp-game')).ok).toBe(false);
+  });
+
+  it('renames and moves folders with everything in them, never over another or into themselves', async () => {
+    await project.writeFile(app, 'game/core/rules.js', 'rules', 'cpp-game');
+    await project.writeFile(app, 'other/keep.js', 'keep', 'cpp-game');
+    expect((await project.rename(app, 'game', 'blockfall', 'cpp-game')).ok).toBe(true);
+    expect((await project.readFile(app, 'blockfall/core/rules.js', 'cpp-game')).content).toBe('rules');
+    expect((await project.rename(app, 'blockfall', 'other', 'cpp-game')).reason).toContain('already exists');
+    expect((await project.rename(app, 'blockfall', 'blockfall/core/in', 'cpp-game')).ok).toBe(false);
+    expect((await project.rename(app, 'blockfall', '../sheet/blockfall', 'cpp-game')).ok).toBe(false);
+    expect((await project.rename(app, '', 'x', 'cpp-game')).ok).toBe(false);
+    expect((await project.rename(app, 'blockfall/core/rules.js', 'blockfall/core/Rules.js', 'cpp-game')).ok).toBe(true);
+    expect(fs.readdirSync(path.join(folders[0], 'blockfall', 'core'))).toEqual(['Rules.js']);
+    expect((await project.readFile(app, 'other/keep.js', 'cpp-game')).content).toBe('keep');
+  });
+  it('deletes to the recycle bin, and permanently only when asked', async () => {
+    await project.writeFile(app, 'bin-me/a.txt', 'a', 'cpp-game');
+    expect((await project.remove(app, 'bin-me', 'cpp-game')).ok).toBe(true);
+    expect(trashed).toEqual([path.join(folders[0], 'bin-me')]);
+    await project.writeFile(app, 'no-bin/a.txt', 'a', 'cpp-game');
+    expect(await project.remove(app, 'no-bin', 'cpp-game')).toMatchObject({ ok: false, noTrash: true });
+    expect(fs.existsSync(path.join(folders[0], 'no-bin', 'a.txt'))).toBe(true);
+    expect((await project.removeForever(app, 'no-bin', 'cpp-game')).ok).toBe(true);
+    expect(fs.existsSync(path.join(folders[0], 'no-bin'))).toBe(false);
+    for (const bad of ['', '../sheet']) {
+      expect((await project.remove(app, bad, 'cpp-game')).ok).toBe(false);
+      expect((await project.removeForever(app, bad, 'cpp-game')).ok).toBe(false);
+    }
   });
 
   // Measured 2026-10-04 on Windows: a Node program's own children die with it, but a child

@@ -1,8 +1,23 @@
-# The engineering apprenticeship: plan
+# Software Engineering and Build a Spreadsheet: plan
 
-Owner direction, 2026-12-26: make one engineering apprenticeship the centrepiece of the desktop app. Build a Spreadsheet is the workplace, Software Engineering the mentor and theory, From Codes Up the "why, down to the hardware". Every lesson must teach, and be something you do, not only read and type. The owner hasn't started any of the lessons yet: the interface has to be good first.
+Owner direction, 2026-12-26: make these two Project Studio courses exceptional. **Software Engineering** teaches how to think and decide. **Build a Spreadsheet** teaches how to build, from a terminal to a full product. Every lesson must teach, and be something you do, not only read and type. Neither course has been started by the owner, who has nine days off from 2026-12-26, will start at the beginning, and will improve the interface with us while going.
+
+The separate apprenticeship is **postponed**. Don't build a new course, a simulated company or an apprenticeship mode.
 
 The queue is section S of [lesson-engine-overhaul-status.md](../status/lesson-engine-overhaul-status.md). This file holds the decisions behind it. A new session reads both, then does the first unchecked item. It does not start with another audit.
+
+## What was taken from the owner's GPT brief
+
+The owner wrote a long brief with GPT and asked for it to be taken with a grain of salt.
+
+**Taken:** the two courses and their different jobs; one shared set of interactive blocks; figures beside the text they explain; "build it, show the problem, show the mechanism, then name it"; commands explained part by part, for PowerShell and macOS; broken programs to diagnose; guidance that fades until the learner works alone; checks that accept other right answers.
+
+**Changed:**
+- *Audit everything first, against 25 criteria.* No. Repeated audits are what kept sending us back. Each lesson is checked once, when it is upgraded.
+- *Its lists of about 200 visualisations.* A menu, not a to-do list. A figure is built when a lesson needs it.
+- *Seventeen-part lessons and five depth levels.* The bar below is shorter, and the course's own depth tiers stay.
+- *A notebook of commands and notes.* Useful, but after the first lessons are good. It is in the ideas list.
+- *"Do not commit or push unless instructed."* The owner has asked for commits and pushes after each verified round.
 
 ## Why earlier sessions kept going back
 
@@ -12,7 +27,7 @@ The queue is section S of [lesson-engine-overhaul-status.md](../status/lesson-en
 
 ## Rules that stop it
 
-1. **Interface first, then three pilot lessons, then the rest.** The format is settled on the pilots, where changing it is cheap.
+1. **The beginning of both courses first.** The format is settled on a few pilot lessons, where changing it is cheap. Interface work before them is only what they need.
 2. **The owner tries the pilots before any other lesson is changed.** This is the one planned stop. Their notes change the interface, the shared blocks or the bar below, once. Then the format is frozen.
 3. **The bar is a script.** A lesson that passes it and its walk is done, and is marked done in the queue with its date.
 4. **Done lessons stay closed.** A later session reopens one only for a named fault: a wrong fact, a check that passes or fails wrongly, broken code, or a note from the owner. "I would have written it differently" is not a fault. New ideas go in the list at the end of this file.
@@ -21,22 +36,22 @@ The queue is section S of [lesson-engine-overhaul-status.md](../status/lesson-en
 
 ## Findings from the first look (2026-12-26)
 
-Read closely: 01-01-01, 01-04-04 and the first part of 03-02-01. Measured: all 72.
+Read closely in Software Engineering: 01-01-01, 01-04-04 and the first part of 03-02-01. Measured: all 72 of its lessons and all 92 of Build a Spreadsheet.
 
 - The explanations are sound and start from a real problem in a real project. Keep them. This is an upgrade, not a rewrite.
 - No lesson has a figure, quiz, ordering exercise, matching exercise or CodeLens link. The studio already supports the first four.
 - Lessons average about 4,300 words; the longest is 7,901. Predictions fall from about six per lesson in modules 1.1 to 1.3 to about two later on.
 - Many steps ask the learner to add a large finished block of code, with the explanation in front of it. That is the "read and type" problem.
+- Build a Spreadsheet has 92 lessons averaging about 1,100 words. It has 98 predictions, and no figures, quizzes, ordering or matching exercises, or CodeLens links.
 - Small examples in the text can't be run where they stand. The CodeLens button works on the open project file only, and not on JavaScript, though CodeLens accepts JavaScript.
 
-## Phase 1: the interface
+## Phase 1: the interface, light for now
 
-- **Reading room.** Each step picks its layout: *read* (lesson wide, editor hidden), *build* (lesson beside editor) or *explore* (one large interactive block). The learner can always override it, and the choice is remembered.
-- **Course home.** One "Continue" action, the stages as a map, what each project can do so far, and lesson length shown honestly.
-- **Lesson flow.** Clear step progress, one main action per step, results beside the thing that was checked, and long steps shown in parts.
-- **Look.** Theme colours, one type scale and Linear Algebra Lab as the model. Desktop only, dark and light, 1440×900 and 1280×760, keyboard included.
+- **Files (done 2026-12-26).** The explorer finds, creates, renames, moves and deletes files and folders, shows the files a lesson uses, and deletes to the recycle bin.
+- **Room for the lesson.** The lesson can take most of the window for reading or for a large interactive block, and go back beside the editor for building.
+- **Header.** Course, chapter and lesson easy to see and change, without taking two rows.
 
-Every Project Studio series uses these screens, so their tests run after each change and one lesson from another series is opened too.
+Everything else about the interface waits for the owner's experience of using it. Every Project Studio series uses these screens, so their tests run after each change. Check in dark and light, at 1440×900 and 1280×760, with the keyboard.
 
 ## Phase 2: blocks that make a lesson something you do
 
@@ -47,7 +62,9 @@ Every Project Studio series uses these screens, so their tests run after each ch
 | `quiz`, `order`, `match`, `predict` | Commits to an answer and gets a reason for each one | already there |
 | Break it (a use of `check`) | Breaks working code on purpose, predicts the damage, then repairs it | already there |
 
-First figures, each driven by settings in the lesson so that many lessons share it: bytes and decoding; bits and fixed width; names pointing at objects; call stack; state machine; truth table; commit graph; which part depends on which; steps of a process.
+A figure for the start of Build a Spreadsheet: a terminal with its folder tree beside it, showing the current folder, what a command changes, and how PATH finds a program.
+
+Figures for Software Engineering, each driven by settings in the lesson so that many lessons share it: bytes and decoding; bits and fixed width; names pointing at objects; call stack; state machine; truth table; commit graph; which part depends on which; steps of a process.
 
 Rules taken from From Codes Up: show the mechanism before naming it, step one event at a time, and give each colour one meaning (blue data, orange decision, red failure, green done).
 
@@ -77,24 +94,23 @@ The numbers are a first setting. The pilots may change them; after that they are
 
 ## Phase 3: lessons, in rounds
 
-Pilots: **01-01-01** (bytes and meaning), **01-04-04** (invariants, in the browser game) and **01-08-01** (commits as a graph). They cover Python, JavaScript and Git. Then the owner tries them.
+**Pilots:**
+- Software Engineering module 1.1: 01-01-01 to 01-01-04.
+- Build a Spreadsheet sprint 0: 00-01 to 00-04 (folders and the terminal, programs and PATH, installing Node, running programs).
 
-After that, one module per round in course order: the rest of 1.1 to 1.12, then 2.1 to 2.11, then 3.1 and 3.2. New lessons follow from 03-02-03 on, written to the frozen format from the start.
+Then the owner starts, and their notes settle the format.
+
+**After that, the two courses take turns,** one module or sprint per round, in course order, staying ahead of where the owner is. When the written lessons are done, new ones follow: Software Engineering from 03-02-03, and the spreadsheet's planned sprints from [its curriculum](spreadsheet-build-curriculum-improved.md) and [the bootcamp plan](bootcamp-series-plan.md).
+
+**The courses link to each other** where one helps the other, and each still works alone.
 
 Lesson ids and existing step positions never change, because saved progress depends on them. An added step uses `## Title {#key}`.
-
-## Phase 4: the workplace
-
-Build a Spreadsheet gets the same upgrade, sprint by sprint, then its planned sprints are written. A sprint opens the theory lesson it needs and returns to the same place.
-
-## Phase 5: apprenticeship mode
-
-- **An assignment** has a client message, an investigation with the mentor, the spreadsheet work, the theory, the "why" down to the hardware, and a professional delivery: tests, commit, review, an explanation for the client and a notebook entry.
-- **Around it:** a competency map, an engineering notebook, reviews, incidents, and rotations such as a customer API, a Linux server, a data migration, performance and support.
-- **First version:** three assignments, start to finish, using lessons that are already done. The owner tries it, and only then does it become the first screen of the desktop app.
-
-It links existing lessons. It does not copy them into a new course.
 
 ## Ideas for later
 
 Add ideas here instead of acting on them during a round.
+
+- A notebook in Project Studio: saved commands and notes, searchable, linked to the lesson they came from.
+- One flagship figure for the formula language: characters, tokens, tree and result in step with each other.
+- The dependency graph beside a live sheet, recalculating one cell at a time.
+- Apprenticeship mode (postponed by the owner).

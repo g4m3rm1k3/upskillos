@@ -48,6 +48,8 @@ contextBridge.exposeInMainWorld('openCalcDesktop', {
     create: (relPath, scope) => ipcRenderer.invoke('project:create', relPath, scope),
     mkdir:  (relPath, scope) => ipcRenderer.invoke('project:mkdir', relPath, scope),
     remove: (relPath, scope) => ipcRenderer.invoke('project:delete', relPath, scope),
+    removeForever: (relPath, scope) => ipcRenderer.invoke('project:delete-forever', relPath, scope),
+    reveal: (relPath, scope) => ipcRenderer.invoke('project:reveal', relPath, scope),
     rename: (fromRel, toRel, scope) => ipcRenderer.invoke('project:rename', fromRel, toRel, scope),
     run:    (runtime, relPath, scope) => ipcRenderer.invoke('project:run', runtime, relPath, scope),
     check:  (checks, scope) => ipcRenderer.invoke('project:check', checks, scope),

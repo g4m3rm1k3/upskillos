@@ -213,8 +213,8 @@ export function useStudioFiles({ fs, projectKey, trackKey, stepFile, editorKind,
 
   // The file tree has already asked the learner to confirm (FileTree.jsx explains why it doesn't
   // use window.confirm).
-  const deleteEntry = useCallback(async (rel) => {
-    const result = await fs.remove(rel);
+  const deleteEntry = useCallback(async (rel, forever = false) => {
+    const result = await fs.remove(rel, forever);
     if (result && result.ok === false) return result;
     // `rel` may be a folder: everything under it is gone too. Its waiting autosaves are
     // cancelled, or they would write the deleted files back.
@@ -252,11 +252,16 @@ export function useStudioFiles({ fs, projectKey, trackKey, stepFile, editorKind,
     const result = await fs.api.rename(from, to);
     if (!result.ok) return result;
     if (identity !== projectIdentityRef.current) return result;
-    clearTimeout(saveTimers.current[from]);
-    if (loadedRef.current[from] !== undefined) { loadedRef.current[to] = loadedRef.current[from]; delete loadedRef.current[from]; }
-    setBuffers(prev => { const next = { ...prev }; if (from in next) { next[to] = next[from]; delete next[from]; } return next; });
-    setOpenFiles(prev => [...new Set(prev.map(file => file === from ? to : file))]);
-    setActiveFile(prev => prev === from ? to : prev);
+    // `from` may be a folder: every open file under it moves too.
+    const moved = file => (file === from ? to : file?.startsWith(`${from}/`) ? to + file.slice(from.length) : file);
+    for (const file of Object.keys(saveTimers.current).filter(file => moved(file) !== file)) {
+      clearTimeout(saveTimers.current[file]);
+      delete saveTimers.current[file];
+    }
+    loadedRef.current = Object.fromEntries(Object.entries(loadedRef.current).map(([file, text]) => [moved(file), text]));
+    setBuffers(prev => Object.fromEntries(Object.entries(prev).map(([file, text]) => [moved(file), text])));
+    setOpenFiles(prev => [...new Set(prev.map(moved))]);
+    setActiveFile(moved);
     void fs.refresh().catch(error => onError(error.message));
     return result;
   }, [flushProject, fs, onError]);

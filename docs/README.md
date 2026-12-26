@@ -51,7 +51,7 @@ When you add, move or remove a document, update this page. `npm run docs:check` 
 
 Software engineering and languages:
 
-- [Engineering apprenticeship](plans/apprenticeship-plan.md): interface, interactive lessons and the order of work
+- [Software Engineering and Build a Spreadsheet](plans/project-studio-courses-plan.md): the plan for making both Project Studio courses interactive, and the order of work
 - [Software engineering curriculum](plans/software-engineering-curriculum.md), [software engineering with Java](plans/java-software-engineering-curriculum.md)
 - [Bootcamp](plans/bootcamp-series-plan.md), [backend bootcamp](plans/backend-bootcamp-curriculum.md), [frontend bootcamp](plans/frontend-bootcamp-curriculum.md), [backend learning paths](plans/backend-learning-paths.md)
 - [Build a spreadsheet](plans/spreadsheet-build-curriculum-improved.md), [MEAN stack](plans/mean-stack-curriculum.md) and [its scope](plans/mean-stack-mastery-scope.md), [CSS mastery](plans/css-mastery-series-plan.md), [WinForms to React](plans/winforms-react-project-studio.md)

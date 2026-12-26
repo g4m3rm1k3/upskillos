@@ -338,6 +338,8 @@ ipcMain.handle('project:write', async (_event, relPath, content, scope) => proje
 ipcMain.handle('project:create', async (_event, relPath, scope) => projectFs.createFile(app, relPath, scope))
 ipcMain.handle('project:mkdir', async (_event, relPath, scope) => projectFs.mkdir(app, relPath, scope))
 ipcMain.handle('project:delete', async (_event, relPath, scope) => projectFs.remove(app, relPath, scope))
+ipcMain.handle('project:delete-forever', async (_event, relPath, scope) => projectFs.removeForever(app, relPath, scope))
+ipcMain.handle('project:reveal', async (_event, relPath, scope) => projectFs.reveal(app, relPath, scope))
 ipcMain.handle('project:rename', async (_event, fromRel, toRel, scope) => projectFs.rename(app, fromRel, toRel, scope))
 
 ipcMain.handle('project:run', async (_event, runtime, relPath, scope) => {
