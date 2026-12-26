@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LESSONS } from './curriculum.js'
 import { DRILLS } from './lessons/drills/index.js'
 import { Drills } from './Drills.jsx'
+import { Predict } from './Study.jsx'
 import { isMastered, masteryOf, workOf } from './mastery.js'
 import { runPython } from './python.js'
 
@@ -47,4 +48,13 @@ describe('the drills page', () => {
     render(<Drills lesson={lesson} solved={[`${lesson.id}:0`]} onSolve={() => {}} onDraft={() => {}} />)
     expect(screen.getByRole('button', { name: new RegExp(drills[1].title), pressed: true })).toBeTruthy()
   })
+})
+
+it('shows the answer to a prediction only after a guess', () => {
+  render(<Predict item={{ question: 'Which is larger?', answer: 'The mean.' }} />)
+  const compare = screen.getByRole('button', { name: 'Compare' })
+  expect(compare.disabled).toBe(true)
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'the mean' } })
+  fireEvent.click(compare)
+  expect(screen.getByText('The mean.')).toBeTruthy()
 })

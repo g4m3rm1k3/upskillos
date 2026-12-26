@@ -8,7 +8,7 @@ import { EXTERNAL_WRITE_EVENT } from '../../hooks/useLocalStorage.js'
 import { KEY, readProgress, saveProgress } from './storage.js'
 import { runPython } from './python.js'
 import { CodeView, Output, PyEditor } from './Code.jsx'
-import { ByHand, Md, Notation, QuickCheck, UseIt } from './Study.jsx'
+import { ByHand, Md, Notation, Predict, QuickCheck, UseIt } from './Study.jsx'
 import { YourTurn } from './YourTurn.jsx'
 import { LookInside } from './LookInside.jsx'
 import { WhyItWorks } from './Why.jsx'
@@ -37,6 +37,8 @@ const PLAYGROUNDS = {
   anova: AnovaPlay, tukey: TukeyPlay, chisq: ChiPlay,
 }
 const TABS = [['learn', 'Learn & run'], ['maths', 'The maths'], ['play', 'Playground'], ['practice', 'Practice']]
+// The Learn tab, one short part at a time.
+const PARTS = [['idea', 'The idea'], ['run', 'Run it'], ['use', 'Where it is used'], ['check', 'Can you recall it?']]
 const pad = n => String(n).padStart(2, '0')
 const hueOf = lesson => ({ '--mod': moduleOf(lesson)?.hue })
 
@@ -75,6 +77,7 @@ export default function StatisticsLab() {
   const example = useRef(null)
   const [store, setStore] = useState(readProgress)
   const [tab, setTab] = useState('learn')
+  const [part, setPart] = useState('idea')
   const [menu, setMenu] = useState(false)
   const [saved, setSaved] = useState(true)
   const [result, setResult] = useState(null)
@@ -109,14 +112,16 @@ export default function StatisticsLab() {
   function go(next) {
     runToken.current++
     update(s => ({ ...s, current: next.id, view: 'lesson' })); setMenu(false)
-    setResult(null); setRunning(false); setHints(0); setTab('learn')
+    setResult(null); setRunning(false); setHints(0); setTab('learn'); setPart('idea')
     main.current?.scrollTo?.({ top: 0 })
   }
   function show(view, extra) { runToken.current++; setRunning(false); setResult(null); update(s => ({ ...s, view, ...extra })); setMenu(false); main.current?.scrollTo?.({ top: 0 }) }
+  const parts = useRef(null)
+  function openPart(next) { setPart(next); setTimeout(() => parts.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), 30) }
   function switchTab(next) { runToken.current++; setRunning(false); setResult(null); setTab(next); main.current?.scrollTo?.({ top: 0 }) }
   function edit(field, code) { setResult(null); update(s => ({ ...s, [field]: { ...s[field], [lesson.id]: code } })) }
   // Put a block's code into the worked-example editor and bring it into view; "Restore the example" undoes it.
-  function tryCode(code) { switchTab('learn'); edit('demos', code); setTimeout(() => example.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), 60) }
+  function tryCode(code) { switchTab('learn'); setPart('run'); edit('demos', code); setTimeout(() => example.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), 60) }
   async function run(practice) {
     const token = ++runToken.current
     setRunning(true); setResult(null)
@@ -171,7 +176,7 @@ export default function StatisticsLab() {
           <h1>{lesson.title}</h1><p>{lesson.objective}</p>
           <div className="st-mastery" role="group" aria-label="Your progress in this lesson">
             <strong>{isMastered(lesson, store) ? '★ Mastered' : `${Math.round(100 * masteryOf(lesson, store))}% mastered`}</strong>
-            {workOf(lesson, store).map(w => <button key={w.key} type="button" className={w.have >= w.of ? 'is-done' : undefined} onClick={() => switchTab(w.tab)}>{w.have >= w.of ? '✓ ' : ''}{w.label}{w.of > 1 && w.have < w.of && <small>{w.have}/{w.of}</small>}</button>)}
+            {workOf(lesson, store).map(w => <button key={w.key} type="button" className={w.have >= w.of ? 'is-done' : undefined} onClick={() => { switchTab(w.tab); if (w.key === 'quiz') openPart('check') }}>{w.have >= w.of ? '✓ ' : ''}{w.label}{w.of > 1 && w.have < w.of && <small>{w.have}/{w.of}</small>}</button>)}
           </div>
           {done[lesson.id]?.assisted && <p className="st-muted">You passed this challenge after viewing the solution. Try it again from memory some day.</p>}
         </section>
@@ -182,13 +187,14 @@ export default function StatisticsLab() {
         }}><span>{pad(position + 1)}</span>{label}</button>)}</div>
         <div role="tabpanel" id={`${instance}-panel-${tab}`} aria-labelledby={`${instance}-tab-${tab}`} key={`${lesson.id}-${tab}`}>
           {tab === 'learn' && <>
+            <div className="st-parts" role="group" aria-label="Parts of this lesson" ref={parts}>{PARTS.map(([id, label], i) => <button key={id} type="button" aria-pressed={part === id} onClick={() => openPart(id)}><span>{i + 1}</span>{label}</button>)}</div>
+            {part === 'idea' && <>
             <section className="st-card st-why"><div className="st-eyebrow">Why it matters</div><h2>{lesson.why.title}</h2><Md className="st-prose">{lesson.why.story}</Md></section>
+            <Predict key={lesson.id} item={lesson.prediction} />
             <section className="st-card st-reading"><div className="st-eyebrow">The idea</div>{lesson.prose.map((p, i) => <Md key={i}>{p}</Md>)}</section>
             {lesson.history && <section className="st-card st-history st-compact"><div className="st-eyebrow">Where it came from</div><Md>{lesson.history}</Md></section>}
-            <div className="st-pair">
-              <section className="st-card st-procedure st-compact"><div className="st-eyebrow">A procedure to keep</div><ol>{lesson.procedure.map((step, i) => <li key={i}><Md>{step}</Md></li>)}</ol></section>
-              <section className="st-card st-compact"><div className="st-eyebrow">Pause and predict</div><Md>{lesson.prediction.question}</Md><details className="st-details"><summary>Compare your reasoning</summary><Md>{lesson.prediction.answer}</Md></details></section>
-            </div>
+            </>}
+            {part === 'run' && <>
             <section className="st-card" ref={example}><div className="st-section-title"><div><div className="st-eyebrow">Worked example</div><h2>Read it. Change it. Run it.</h2></div><span className="st-badge">Python</span></div>
               <p className="st-muted">The example is yours to edit. Change one thing, predict what it will print, then run it. Every run starts fresh, with ebikes.csv ready to read.</p>
               <div className="st-workbench">
@@ -200,9 +206,12 @@ export default function StatisticsLab() {
               {demo !== lesson.demo.code && <p className="st-muted">These notes explain the lesson's own example. The editor holds other code now: “Restore the example” brings it back.</p>}
               <dl className="st-explain">{lesson.demo.explain.map((line, i) => <div key={i}><dt><CodeView code={line.code} inline /></dt><dd><Md className="st-compact">{line.meaning}</Md></dd></div>)}</dl>
             </section>
-            <UseIt work={lesson.atWork} ml={lesson.ml} onTry={tryCode} />
-            <QuickCheck key={lesson.id} lesson={lesson} answered={store.quiz?.[lesson.id]} onAnswer={answer} />
-            <div className="st-next"><p>Now the maths: work one out by hand, and find out why it works.</p><button type="button" className="st-primary" onClick={() => switchTab('maths')}>Do the maths →</button></div>
+            <section className="st-card st-procedure st-compact"><div className="st-eyebrow">A procedure to keep</div><ol>{lesson.procedure.map((step, i) => <li key={i}><Md>{step}</Md></li>)}</ol></section>
+            </>}
+            {part === 'use' && <UseIt work={lesson.atWork} ml={lesson.ml} onTry={tryCode} />}
+            {part === 'check' && <QuickCheck key={lesson.id} lesson={lesson} answered={store.quiz?.[lesson.id]} onAnswer={answer} />}
+            {part === 'check' ? <div className="st-next"><p>Now the maths: work one out by hand, and find out why it works.</p><button type="button" className="st-primary" onClick={() => switchTab('maths')}>Do the maths →</button></div>
+              : <div className="st-next"><p>{{ idea: 'Now see it in Python: change the code and run it.', run: 'Now see where this helps you decide something.', use: 'Now close the page in your mind, and see what stayed.' }[part]}</p><button type="button" className="st-primary" onClick={() => openPart(PARTS[PARTS.findIndex(([id]) => id === part) + 1][0])}>{PARTS[PARTS.findIndex(([id]) => id === part) + 1][1]} →</button></div>}
           </>}
           {tab === 'maths' && <>
             <Notation items={lesson.notation} />

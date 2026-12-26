@@ -1,6 +1,6 @@
 // Lesson blocks: prose with maths, notation, multiple-choice questions, and the "predict, then break
 // it" tasks that sit beside a playground.
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
 import MarkdownProse from '../../components/math/MarkdownProse.jsx'
@@ -134,6 +134,19 @@ export function Choice({ item, seed, onAnswer, answered = false, label }) {
     })}</div>
     {settled && <div className={`st-feedback ${picked === item.answer ? 'st-good' : 'st-bad'}`} role="status"><strong>{picked === item.answer ? 'Right.' : 'Not quite.'}</strong> <Md>{item.why}</Md></div>}
   </div>
+}
+
+/** A question to answer in your own words before the reading; the answer opens once a guess is written. */
+export function Predict({ item }) {
+  const id = useId()
+  const [guess, setGuess] = useState('')
+  const [open, setOpen] = useState(false)
+  return <section className="st-card st-compact st-predict"><div className="st-eyebrow">Predict first</div>
+    <div id={id}><Md>{item.question}</Md></div>
+    <textarea rows={2} aria-labelledby={id} placeholder="Your guess, in a few words. A wrong guess helps too: you will notice what surprised you." value={guess} readOnly={open} onChange={e => setGuess(e.target.value)} />
+    {open ? <div className="st-feedback st-good" role="status"><strong>Compare it with yours.</strong> <Md>{item.answer}</Md></div>
+      : <button type="button" disabled={!guess.trim()} onClick={() => setOpen(true)}>Compare</button>}
+  </section>
 }
 
 export function QuickCheck({ lesson, answered, onAnswer }) {
