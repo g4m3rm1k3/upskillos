@@ -14,6 +14,7 @@ import { E, normalScores, pairedData, pairedVsIndependent, twoMeans, twoProps } 
 import { BEST_ADJ, FIT_Y, bandData, bands, fitByEye, multiModel, residualModel } from './playgrounds/regression.jsx'
 import { CHI_START, anovaModel, chiModel, familyRisk, tukeyModel } from './playgrounds/anova.jsx'
 import { REPAIRS, SAVED, START_A, START_B, bootInterval, drawFrom, qqModel, rankModel, sampleOf, signedModel } from './playgrounds/assumptions.jsx'
+import { CHIPPED, logisticModel, twoWayModel } from './playgrounds/models.jsx'
 
 const goal = (lessonId, taskId) => LESSONS.find(l => l.id === lessonId).tasks.find(t => t.id === taskId).goal
 const spreadState = values => ({ values, n: values.length, range: Math.max(...values) - Math.min(...values), iqr: quantile(values, 0.75) - quantile(values, 0.25), var0: variance(values, 0), var1: variance(values, 1) })
@@ -316,5 +317,24 @@ describe('break-it tasks are solvable', () => {
     expect(width(mean, 4) / wide).toBeLessThan(0.58)
     expect(sampleOf(4)).toHaveLength(4 * REPAIRS.length)
     expect(goal('stat-bootstrap', 'bootstrap-n')({ copies: 4, stat: 'mean', count: 1000 })).toBe(true)
+  })
+  it('two-way ANOVA: parallel lines, a hidden X, and noise that buries it', () => {
+    const at = o => twoWayModel({ glue: 1, heat: 1, twist: 1, sd: 2, n: 4, ...o }).state, g = id => goal('stat-two-way', id)
+    expect([g('twoway-parallel'), g('twoway-hidden'), g('twoway-noise')].map(f => f(at({})))).toEqual([false, false, false])
+    expect(g('twoway-parallel')(at({ glue: 4, heat: 3, twist: 0 }))).toBe(true)
+    expect(g('twoway-hidden')(at({ glue: 0, heat: 0, twist: 3 }))).toBe(true)
+    expect(at({ twist: 2 }).pAB).toBeLessThan(0.05)
+    expect(g('twoway-noise')(at({ twist: 2, sd: 4 }))).toBe(true)
+  })
+  it('logistic regression: the line leaves 0 to 1, a low cutoff misses nothing, and perfect separation has no fit', () => {
+    const at = o => logisticModel({ y: CHIPPED, cutoff: 0.5, ask: 7, showLine: false, ...o }).state, g = id => goal('stat-logistic', id)
+    expect([g('logistic-line'), g('logistic-cutoff'), g('logistic-perfect')].map(f => f(at({})))).toEqual([false, false, false])
+    expect(g('logistic-line')(at({ showLine: true, ask: 15 }))).toBe(true)
+    expect(at({}).missed).toBeGreaterThan(0)
+    expect(g('logistic-cutoff')(at({ cutoff: 0.1 }))).toBe(true)
+    const split = at({ y: CHIPPED.map((_, i) => +(i >= 5)) })
+    expect(split.fits).toBe(false)
+    expect(g('logistic-perfect')(split)).toBe(true)
+    expect(at({ y: CHIPPED.map(() => 0) }).perfect).toBe(false)
   })
 })

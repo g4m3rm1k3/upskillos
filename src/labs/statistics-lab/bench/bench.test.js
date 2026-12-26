@@ -7,6 +7,7 @@ import {
   pairedT, regression, sizeForMean, sizeForProportion, tukeyHSD, twoProportion, twoSampleT,
 } from './inference.js'
 import { kruskalWallis, mannWhitney, shapiroWilk, signedRank, signTest } from './ranks.js'
+import { logistic, twoWayAnova } from './models.js'
 
 let py
 beforeAll(async () => {
@@ -224,5 +225,33 @@ json.dumps([float(a.statistic), float(a.pvalue), float(b.statistic), float(b.pva
       const out = await run(`r = stats.kruskal(*${JSON.stringify(g)})\njson.dumps([float(r.statistic), float(r.pvalue)])`)
       close(r.stat, out[0]); close(r.p, out[1])
     }
+  })
+})
+
+describe('two-way ANOVA and logistic regression match statsmodels', () => {
+  it('two-way ANOVA, balanced and not', async () => {
+    const full = [['a', 'x', 14.1], ['a', 'x', 15], ['a', 'y', 18.2], ['a', 'y', 17.5], ['a', 'z', 21.9], ['a', 'z', 22.6], ['b', 'x', 17.8], ['b', 'x', 18.5], ['b', 'y', 20.2], ['b', 'y', 19.6], ['b', 'z', 16], ['b', 'z', 15.1]]
+    for (const rows of [full, [...full, ['a', 'x', 13.2], ['b', 'z', 17.7], ['a', 'y', 19.9]]]) {
+      const out = await run(`import pandas as pd, statsmodels.api as sm
+from statsmodels.formula.api import ols
+d = pd.DataFrame(${JSON.stringify(rows)}, columns=['a', 'b', 'v'])
+t = sm.stats.anova_lm(ols('v ~ C(a) * C(b)', data=d).fit(), typ=2)
+json.dumps([[float(v) for v in t[c]] for c in ['sum_sq', 'df', 'F', 'PR(>F)']])`)
+      const r = twoWayAnova(rows)
+      ;[0, 1, 2, 3].forEach(i => { close(r.table[i].ss, out[0][i], 6); expect(r.table[i].df).toBe(out[1][i]); if (i < 3) { close(r.table[i].F, out[2][i], 5); close(r.table[i].p, out[3][i]) } })
+    }
+    expect(twoWayAnova(full.slice(0, 10))).toBeNull()
+  })
+  it('logistic regression, one and two predictors, and perfect separation', async () => {
+    const x = [150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200, 205, 210, 215, 220, 225], y = [0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1], w = x.map((_, i) => Math.sin(i * 2) * 3)
+    for (const xs of [[x], [x, w]]) {
+      const out = await run(`import statsmodels.api as sm
+m = sm.Logit(${JSON.stringify(y)}, sm.add_constant(np.column_stack(${JSON.stringify(xs)}))).fit(disp=0)
+json.dumps([m.params.tolist(), m.bse.tolist(), m.pvalues.tolist(), np.exp(m.conf_int()[:, 1]).tolist(), [m.llf, m.llr_pvalue, m.prsquared]])`)
+      const r = logistic(y, xs, xs.map((_, i) => `x${i}`))
+      r.coefficients.forEach((c, i) => { close(c.coef, out[0][i], 5); close(c.se, out[1][i], 5); close(c.p, out[2][i], 5); expect(c.high / out[3][i]).toBeCloseTo(1, 4) })
+      close(r.ll, out[4][0], 5); close(r.pModel, out[4][1], 6); close(r.pseudoR2, out[4][2], 6)
+    }
+    expect(logistic([0, 0, 0, 1, 1], [[1, 2, 3, 4, 5]], ['x'])).toBeNull()
   })
 })

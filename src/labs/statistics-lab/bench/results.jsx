@@ -423,6 +423,49 @@ function SizeView({ r }) {
   </>
 }
 
+/** Two-way ANOVA: a line of cell means for each level of the first factor. Parallel lines mean no interaction. */
+export function InteractionPlot({ r }) {
+  const all = r.cells.flat(2), [lo, hi] = padded(all, 0.1), y = scale([lo, hi], [H - M.b, M.t])
+  const x = j => M.l + (j + 0.5) * (W - M.l - M.r) / r.bs.length
+  return <Frame label={`Mean ${r.name}: ${r.as.map((a, i) => `${a}: ${r.bs.map((b, j) => `${b} ${num(r.means[i][j], 2)}`).join(', ')}`).join('; ')}`}>
+    <YAxis y={y} x={M.l} lo={lo} hi={hi} grid width={W - M.l - M.r} label={r.name} />
+    {r.as.map((a, i) => <g key={a} style={{ '--c': colorOf(i) }}>
+      {r.cells[i].map((c, j) => c.map((v, k) => <circle key={`${j}-${k}`} className="sb-dot sb-faint" cx={x(j) + (i - (r.as.length - 1) / 2) * 9} cy={y(v)} r="3" />))}
+      <polyline className="sb-means" points={r.means[i].map((m, j) => `${x(j)},${y(m)}`).join(' ')} />
+      {r.means[i].map((m, j) => <circle key={j} className="sb-dot" cx={x(j)} cy={y(m)} r="5.5" />)}
+      <text className="sb-tag sb-means-name" x={x(0) - 12} y={y(r.means[i][0])} dy="0.32em" textAnchor="end">{a}</text>
+    </g>)}
+    {r.bs.map((b, j) => <text key={b} className="sb-tag" x={x(j)} y={H - M.b + 18} textAnchor="middle">{b}</text>)}
+  </Frame>
+}
+export function TwoWayTable({ r }) {
+  return <div className="st-table-wrap"><table className="st-table sb-twoway"><thead><tr><th className="st-text">source</th><th>SS</th><th>df</th><th>MS</th><th>F</th><th>p</th></tr></thead>
+    <tbody>{r.table.map(t => <tr key={t.source} className={t.p < 0.05 ? 'st-hi' : ''}><th className="st-text">{t.source}</th><td>{num(t.ss, 3)}</td><td>{t.df}</td><td>{t.ms === undefined ? '' : num(t.ms, 3)}</td><td>{t.F === undefined ? '' : num(t.F, 3)}</td><td>{t.p === undefined ? '' : pval(t.p)}</td></tr>)}</tbody></table></div>
+}
+function TwoWayView({ r }) {
+  const [a, b, both] = r.table
+  return <><InteractionPlot r={r} /><TwoWayTable r={r} />
+    <p className="sb-verdict">{both.p < 0.05 ? `The interaction is significant (p = ${pval(both.p)}): the effect of ${r.by[0]} depends on ${r.by[1]}. Compare the cell means, not the overall averages.` : `No clear interaction (p = ${pval(both.p)}), so each factor can be read on its own: ${r.by[0]} p = ${pval(a.p)}, ${r.by[1]} p = ${pval(b.p)}.`}</p>
+    <p className="sb-note">Lines that stay the same distance apart mean no interaction. Large dots are cell means, small dots the values.</p></>
+}
+
+function LogisticView({ r }) {
+  const one = r.xs.length === 1, xs = r.points.map(p => p[0]), [x0, x1] = padded(xs, 0.06), [b0, b1] = r.coefficients.map(c => c.coef)
+  const x = scale([x0, x1], [M.l, W - M.r]), y = scale([-0.05, 1.05], [H - M.b, M.t]), chance = v => 1 / (1 + Math.exp(-(b0 + b1 * v)))
+  return <>
+    {one && <Frame label={`Chance that ${r.name} as ${r.xs[0]} changes: ${num(chance(x0), 2)} at ${num(x0, 1)}, ${num(chance(x1), 2)} at ${num(x1, 1)}`}>
+      <YAxis y={y} x={M.l} lo={0} hi={1} grid width={W - M.l - M.r} label={`chance of ${r.name}`} />
+      {r.points.map(([a, v], i) => <circle key={i} className="sb-point" cx={x(a)} cy={y(v) + ((i * 5) % 9) - 4} r="3.5" />)}
+      <path className="sb-fit" fill="none" d={Array.from({ length: 101 }, (_, i) => { const v = x0 + (x1 - x0) * i / 100; return `${i ? 'L' : 'M'}${x(v)},${y(chance(v))}` }).join('')} />
+      <XAxis x={x} y={H - M.b} lo={x0} hi={x1} label={r.xs[0]} />
+    </Frame>}
+    <div className="sb-keys"><div><span>rows</span><strong>{r.n}</strong></div><div className={r.pModel < 0.05 ? 'sb-key-hot' : ''}><span>p, whole model</span><strong>{pval(r.pModel)}</strong></div>
+      {one && <div><span>50% chance at {r.xs[0]} =</span><strong>{num(-b0 / b1, 4)}</strong></div>}<div><span>pseudo R²</span><strong>{num(r.pseudoR2, 4)}</strong></div></div>
+    <div className="st-table-wrap"><table className="st-table"><thead><tr><th className="st-text">term</th><th>coefficient</th><th>SE</th><th>z</th><th>p</th><th>odds ratio</th><th>from</th><th>to</th></tr></thead>
+      <tbody>{r.coefficients.map(c => <tr key={c.name}><th className="st-text">{c.name}</th><td>{num(c.coef, 4)}</td><td>{num(c.se, 4)}</td><td>{num(c.z, 3)}</td><td>{pval(c.p)}</td>{c.name === 'Intercept' ? <><td /><td /><td /></> : <><td>{num(c.odds, 4)}</td><td>{num(c.low, 4)}</td><td>{num(c.high, 4)}</td></>}</tr>)}</tbody></table></div>
+    <p className="sb-note">An odds ratio of 2 means that one more unit doubles the odds of “{r.name}”. An interval that includes 1 means that the direction is not settled.</p></>
+}
+
 // ── The formula behind each tool, in general form ────────────────────────────────────────────
 
 export const FORMULAS = {
@@ -436,6 +479,8 @@ export const FORMULAS = {
   gof: '\\chi^2 = \\sum \\frac{(O - E)^2}{E},\\ df = k - 1',
   independence: '\\chi^2 = \\sum \\frac{(O - E)^2}{E},\\ E = \\frac{\\text{row} \\times \\text{column}}{\\text{total}},\\ df = (r - 1)(c - 1)',
   anova: 'F = \\frac{MS_{\\text{between}}}{MS_{\\text{within}}} = \\frac{SSB/(k - 1)}{SSW/(N - k)}',
+  'two-way': 'F_{AB} = \\frac{SS_{AB} / ((a - 1)(b - 1))}{SSE / (N - ab)}',
+  logistic: 'P(\\text{yes}) = \\frac{1}{1 + e^{-(b_0 + b_1 x_1 + \\dots)}}',
   shapiro: 'W = \\frac{\\left(\\sum a_i\\, x_{(i)}\\right)^2}{\\sum (x_i - \\bar x)^2}',
   'signed-rank': 'W^+ = \\sum_{d_i > 0} \\text{rank}(|d_i|)',
   'rank-sum': 'U = R_1 - \\frac{n_1(n_1 + 1)}{2}',
@@ -455,6 +500,8 @@ export function Result({ r, onChange }) {
     case 'test': return <TestView r={r} />
     case 'chi': return <ChiView r={r} />
     case 'anova': return <AnovaView r={r} />
+    case 'twoway': return <TwoWayView r={r} />
+    case 'logistic': return <LogisticView r={r} />
     case 'regression': return <RegressionView r={r} />
     case 'summary': return <SummaryView r={r} />
     case 'frequency': return <FrequencyView r={r} />

@@ -71,6 +71,8 @@ export const FUNCTIONS = {
   // NumPy
   'numpy.array': f('Makes a list into an array. Arithmetic on an array happens to every value at once, so no loop is needed.'),
   'numpy.sqrt': f('The square root, of one number or of every number in an array.'),
+  'numpy.exp': f('e to this power, where e is about 2.718. It undoes a natural logarithm.'),
+  'numpy.linspace': f('Evenly spaced numbers from the first to the second. The third says how many.'),
   'numpy.log': f('The natural logarithm of every value. It pulls in very large values, which evens out a long right tail.'),
   'numpy.mean': f('The average of all the values.'),
   'numpy.median': f('The middle value once they are in order.'),
@@ -137,6 +139,7 @@ export const FUNCTIONS = {
   'scipy.stats.wilcoxon': f('Wilcoxon signed-rank test: are these differences centred on 0? It uses the order of their sizes, so one wild value cannot take over.', 'Two-sided, the statistic is the smaller of the two rank sums.'),
   'scipy.stats.mannwhitneyu': f('Mann–Whitney: does one group tend to have larger values? The statistic counts the pairs that the first group wins.'),
   'scipy.stats.kruskal': f('Kruskal–Wallis: ANOVA done on ranks, for two or more groups. Gives H and the p-value.'),
+  'scipy.stats.f.sf': f('The share of an F curve above this value: the p-value of an F test. The two numbers after it are the degrees of freedom.'),
   'scipy.stats.f_oneway': f('One-way ANOVA: do these groups all have the same mean? Gives F and the p-value.'),
   'scipy.stats.tukey_hsd': f('Compares every pair of groups while keeping the overall false-alarm rate where you set it.'),
   'scipy.stats.chi2_contingency': f('Tests whether two categories are linked, from a table of counts. It works out the expected counts for you.'),
@@ -146,6 +149,9 @@ export const FUNCTIONS = {
 
   // Models (statsmodels)
   'statsmodels.formula.api.ols': f('Describes a regression in words. "y ~ x1 + x2" means: predict y from x1 and x2. It adds the intercept for you.', 'Nothing is calculated until .fit().'),
+  'statsmodels.api.Logit': f('Describes a logistic regression: the yes/no outcomes as 1 and 0 first, then the predictors.', 'Like OLS, it does not add an intercept. Use add_constant for that.'),
+  predict: f('Uses the fitted model on these x values. With nothing in the brackets, it uses the data the model was fitted on.', 'For a logistic regression you get chances between 0 and 1.'),
+  conf_int: f('The 95% interval for each coefficient, one row each.'),
   'statsmodels.api.OLS': f('Describes a regression from the numbers themselves: y first, then the predictors.', 'This one does not add an intercept. Use add_constant.'),
   'statsmodels.api.add_constant': f('Adds a column of 1s, which lets the line have an intercept instead of being forced through zero.'),
   'statsmodels.api.stats.anova_lm': f('Prints the ANOVA table of a fitted model: sums of squares, degrees of freedom, F and p.'),
@@ -206,6 +212,7 @@ export const OPTIONS = {
   popmean: 'The mean claimed by the null hypothesis.',
   alternative: 'Which way counts as evidence: \'two-sided\', \'greater\' or \'less\'. Choose it before you look at the data.',
   'scipy.stats.probplot.plot': 'Which chart to draw on.',
+  disp: 'Whether to print a report of the search. 0 keeps it quiet.',
   equal_var: 'False is Welch\'s test, which lets the two groups have different spreads. True pools them.',
   correction: 'False switches off Yates\' correction, so the answer matches the formula worked by hand.',
   f_exp: 'The counts you expected.', data: 'The table that holds the columns named in the formula.',
@@ -217,7 +224,7 @@ export const OPTIONS = {
 
 export const ATTRIBUTES = {
   shape: 'How big the table is: (rows, columns).', dtypes: 'The kind of values in each column.', dtype: 'The kind of values it holds.',
-  index: 'The row labels.', columns: 'The column names.', values: 'The values on their own, without labels.',
+  size: 'How many values there are in all.', index: 'The row labels.', columns: 'The column names.', values: 'The values on their own, without labels.',
   iloc: 'Picks by position, counting from 0.', loc: 'Picks by label: the row name, then the column name.',
   plot: 'The drawing tools of a table or column.', T: 'The table turned on its side.',
   statistic: 'The test statistic: how far the data is from what H₀ says, in standard errors (or as F or chi-square).',

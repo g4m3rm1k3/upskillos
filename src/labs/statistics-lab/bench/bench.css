@@ -138,3 +138,5 @@ fieldset.sb-field { border: 0; padding: 0; margin: 0; }
 .sb-inline-bar { display: inline-block; height: 9px; border-radius: 3px; background: var(--c-data); opacity: .7; vertical-align: middle; }
 .sb-equation { font: 600 14px var(--mono); background: var(--sunk); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; overflow-x: auto; }
 .sb-h4 { font-size: 14px; font-weight: 700; margin: 18px 0 8px; }
+.sb-means { fill: none; stroke: var(--c); stroke-width: 2.5; }
+.sb-means-name { fill: var(--c); }

@@ -18,20 +18,22 @@ import { regressionWhys } from './lessons/regressionWhys.js'
 import { anovaLessons as anovaOnly } from './lessons/anova.js'
 import { anovaTurns } from './lessons/anovaTurns.js'
 import { anovaWhys } from './lessons/anovaWhys.js'
+import { twoWayLesson, twoWayTurn, twoWayWhy } from './lessons/twoWay.js'
+import { logisticLesson, logisticTurn, logisticWhy } from './lessons/logistic.js'
 import { assumptionsLessons as assumptionsOnly } from './lessons/assumptions.js'
 import { assumptionsTurns } from './lessons/assumptionsTurns.js'
 import { assumptionsWhys } from './lessons/assumptionsWhys.js'
 
 // Each lesson's "Your turn, by hand" exercise lives beside it, keyed by lesson id.
 // Lessons whose maths is worked out step by step (Why.jsx).
-const WHYS = { ...describeWhys, ...probabilityWhys, ...inferenceWhys, ...twoGroupsWhys, ...regressionWhys, ...anovaWhys, ...assumptionsWhys }
+const WHYS = { ...describeWhys, ...probabilityWhys, ...inferenceWhys, ...twoGroupsWhys, ...regressionWhys, ...anovaWhys, ...assumptionsWhys, 'stat-two-way': twoWayWhy, 'stat-logistic': logisticWhy }
 const withTurns = (lessons, turns) => lessons.map(l => ({ ...l, ...(turns[l.id] && { yourTurn: turns[l.id] }), ...(WHYS[l.id] && { whyItWorks: WHYS[l.id] }) }))
 const describeLessons = withTurns(describeOnly, describeTurns)
 const probabilityLessons = withTurns(probabilityOnly, probabilityTurns)
 const inferenceLessons = withTurns(inferenceOnly, inferenceTurns)
 const twoGroupsLessons = withTurns(twoGroupsOnly, twoGroupsTurns)
-const regressionLessons = withTurns(regressionOnly, regressionTurns)
-const anovaLessons = withTurns(anovaOnly, anovaTurns)
+const regressionLessons = withTurns([...regressionOnly, logisticLesson], { ...regressionTurns, 'stat-logistic': logisticTurn })
+const anovaLessons = withTurns([...anovaOnly, twoWayLesson], { ...anovaTurns, 'stat-two-way': twoWayTurn })
 const assumptionsLessons = withTurns(assumptionsOnly, assumptionsTurns)
 
 export const MODULES = [

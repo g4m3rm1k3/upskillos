@@ -536,3 +536,16 @@
 .st-check { display: flex; gap: 8px; align-items: center; font-weight: 600; }
 .st-why-wins { margin-bottom: 12px; } .st-why-picture .st-why-wins .is-win { background: color-mix(in srgb, var(--ok) 20%, var(--paper)); font-weight: 700; }
 @container st-col (max-width: 620px) { .st-m7-data { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+/* Two-way ANOVA and logistic regression. */
+.st-stage > .sb-chart { min-width: 0; }
+.st-table.sb-twoway th.st-text { white-space: normal; } .st-table.sb-twoway th, .st-table.sb-twoway td { padding-inline: 7px; }
+.st-why-lines { stroke-width: 2.5; }
+.st-why-key { font-weight: 700; } .st-why-picture .st-why-key-low { fill: var(--c-mean); } .st-why-picture .st-why-key-high { fill: var(--c-data); }
+.st-m8-outside { fill: var(--c-spread); fill-opacity: .07; }
+.st-m8-cutoff { stroke: var(--c-mean); stroke-width: 2; stroke-dasharray: 7 5; }
+.st-m8-line { stroke: var(--c-spread); stroke-width: 2; }
+.st-m8-ask { fill: var(--c-fit); stroke: var(--paper); stroke-width: 2; }
+.st-m8-drill { fill: var(--c-data); cursor: pointer; } .st-m8-drill.is-bad { fill: var(--c-mean); }
+.st-m8-drill.is-wrong { stroke: var(--ink); stroke-width: 3; }
+.st-m8-drill:focus-visible { outline: none; stroke: var(--accent); stroke-width: 4; }

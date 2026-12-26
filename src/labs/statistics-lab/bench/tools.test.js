@@ -59,6 +59,11 @@ describe.each(cases)('%s · %s', (_, __, d, t) => {
       if (t.excel) expect(t.excel(table, o).every(([label, f]) => typeof label === 'string' && typeof f === 'string')).toBe(true)
       ran++
     }
-    if (!['anova', 'rank-sum', 'kruskal', 'two-means', 'two-props', 'paired', 'independence', 'gof', 'one-prop', 'bar', 'pie', 'boxplot'].includes(t.id)) expect(ran).toBeGreaterThan(0)
+    if (!['anova', 'two-way', 'logistic', 'rank-sum', 'kruskal', 'two-means', 'two-props', 'paired', 'independence', 'gof', 'one-prop', 'bar', 'pie', 'boxplot'].includes(t.id)) expect(ran).toBeGreaterThan(0)
   }, 120000)
+})
+
+it('two-way ANOVA starts with columns that work, where a data set has them', () => {
+  const t = TOOLS.find(x => x.id === 'two-way'), works = DATASETS.filter(d => d.id !== 'empty' && runTool(t, d.make(), t.defaults(d.make())).kind === 'twoway').map(d => d.id)
+  expect(works).toContain('coffee')
 })

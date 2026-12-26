@@ -326,4 +326,27 @@ function Resamples() {
     <p className="st-why-read">27 resamples; their {stat}s run from <b>{show(Math.min(...all.map(f)), 1)}</b> to <b>{show(Math.max(...all.map(f)), 1)}</b>, and average {show(middle)}</p></div>
 }
 
-export const PICTURES = { zeroOne: ZeroOne, guess: Guess, everySample: EverySample, fences: Fences, bins: Bins, powers: Powers, products: Products, cut: Cut, biasLuck: BiasLuck, dice: Dice, flags: Flags, teams: Teams, sequences: Sequences, slices: Slices, stretch: Stretch, tails: Tails, diceMean: DiceMean, reach: Reach, coinRule: CoinRule, pairs: Pairs, fit: Fit, lever: Lever, groups: Groups, alarms: Alarms, fillTable: FillTable, slices5: Slices5, signSums: SignSums, wins: Wins, resamples: Resamples }
+/** Two lines of cell means: the twist tilts them against each other and leaves every average alone. */
+function Crossing() {
+  const [twist, setTwist] = useState(-2)
+  const m = [[13 + twist, 13 - twist], [17 - twist, 17 + twist]], names = ['low speed', 'high speed'], x = j => 150 + j * 170, y = v => 150 - (v - 8) * 9.5
+  return <div><svg viewBox="0 0 470 185" role="img" aria-label={`Low speed: steel ${show(m[0][0])}, brass ${show(m[0][1])}. High speed: steel ${show(m[1][0])}, brass ${show(m[1][1])}.`}>
+    {m.map((r, i) => <g key={i}><line x1={x(0)} x2={x(1)} y1={y(r[0])} y2={y(r[1])} className="st-why-lines" style={{ stroke: i ? 'var(--c-data)' : 'var(--c-mean)' }} />{r.map((v, j) => <g key={j}><circle cx={x(j)} cy={y(v)} r="6" className={i ? 'st-why-dot' : 'st-why-dot-on'} /><text x={x(j) + (j ? 12 : -12)} y={y(v) + 4} textAnchor={j ? 'start' : 'end'}>{show(v)}</text></g>)}<text x="8" y={24 + (1 - i) * 22} className={`st-why-key ${i ? 'st-why-key-high' : 'st-why-key-low'}`}>● {names[i]}</text></g>)}
+    <text x={x(0)} y="178" textAnchor="middle">steel</text><text x={x(1)} y="178" textAnchor="middle">brass</text></svg>
+    <Slider label={`Twist: ${show(twist)}`} value={twist} min={-4} max={4} step={0.5} onChange={setTwist} />
+    <p className="st-why-read">row averages <b>{show(avg(m[0]))}</b> and <b>{show(avg(m[1]))}</b>; column averages <b>{show((m[0][0] + m[1][0]) / 2)}</b> and <b>{show((m[0][1] + m[1][1]) / 2)}</b></p></div>
+}
+
+/** One chance on three scales: 0 to 1, 0 upwards, and both ways from 0. */
+function Odds() {
+  const [p, setP] = useState(80)
+  const q = p / 100, odds = q / (1 - q), log = Math.log(odds), at = (v, lo, hi) => 120 + 320 * (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)
+  const rows = [['chance', q, 0, 1, [0, 0.5, 1]], ['odds', odds, 0, 20, [0, 1, 5, 10, 20]], ['log-odds', log, -5, 5, [-4, -2, 0, 2, 4]]]
+  return <div><svg viewBox="0 0 470 185" role="img" aria-label={`Chance ${show(q)}, odds ${show(odds)}, log-odds ${show(log)}`}>
+    {rows.map(([name, v, lo, hi, marks], i) => <g key={name}><text x="8" y={34 + i * 58}>{name}</text><line x1="120" x2="440" y1={30 + i * 58} y2={30 + i * 58} className="st-why-axis" />
+      {marks.map(t => <text key={t} x={at(t, lo, hi)} y={52 + i * 58} textAnchor="middle">{show(t)}</text>)}<circle cx={at(v, lo, hi)} cy={30 + i * 58} r="8" className="st-why-dot-on st-why-dot" /></g>)}</svg>
+    <Slider label={`Chance: ${p}%`} value={p} min={1} max={99} step={1} onChange={setP} />
+    <p className="st-why-read">odds <b>{show(odds)}</b>, log-odds <b>{show(log)}</b>{odds > 20 && <small>(off the end of the odds scale)</small>}</p></div>
+}
+
+export const PICTURES = { zeroOne: ZeroOne, guess: Guess, everySample: EverySample, fences: Fences, bins: Bins, powers: Powers, products: Products, cut: Cut, biasLuck: BiasLuck, dice: Dice, flags: Flags, teams: Teams, sequences: Sequences, slices: Slices, stretch: Stretch, tails: Tails, diceMean: DiceMean, reach: Reach, coinRule: CoinRule, pairs: Pairs, fit: Fit, lever: Lever, groups: Groups, alarms: Alarms, fillTable: FillTable, slices5: Slices5, signSums: SignSums, wins: Wins, resamples: Resamples, crossing: Crossing, odds: Odds }

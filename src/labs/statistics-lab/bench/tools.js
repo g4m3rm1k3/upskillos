@@ -12,6 +12,7 @@ import {
   pairedT, regression, sizeForMean, sizeForProportion, tukeyHSD, twoProportion, twoSampleT, twoSampleTStats,
 } from './inference.js'
 import { kruskalWallis, mannWhitney, shapiroWilk, signedRank } from './ranks.js'
+import { logistic, twoWayAnova } from './models.js'
 import { FILE, categoryColumns, col, groupColumns, completeRows, crosstab, groups, isNumeric, levels, numbers, numericColumns, values } from './table.js'
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────
@@ -432,6 +433,27 @@ export const TOOLS = [
     excel: () => [['p-value from F', '=F.DIST.RT(F, k - 1, N - k)'], ['(the full table: Data Analysis → Anova: Single Factor)', '']],
   },
   {
+    id: 'two-way', group: 'Tests', label: 'Two-way ANOVA with interaction',
+    blurb: 'Two causes at once: does each matter, and does the effect of one depend on the other?',
+    fields: [{ key: 'col', label: 'Numeric column', type: 'num' }, { key: 'a', label: 'First group column', type: 'cat' }, { key: 'b', label: 'Second group column', type: 'cat' }],
+    // Start with the first pair of columns whose every combination has two or more rows, if there is one.
+    defaults: t => {
+      const g = groupColumns(t), pairs = g.flatMap((a, i) => g.slice(i + 1).map(b => [a, b]))
+      const full = ([a, b]) => crosstab(t, a, b).counts.flat().every(n => n >= 2)
+      const [a = first(g, 0), b = first(g, 1)] = pairs.find(full) ?? []
+      return { col: first(numericColumns(t).filter(c => c !== a && c !== b)), a, b }
+    },
+    run(t, o) {
+      need(new Set([o.col, o.a, o.b]).size === 3, 'Pick a numeric column and two different group columns.')
+      const at = [o.a, o.b, o.col].map(c => t.columns.indexOf(c))
+      const rows = t.rows.map(r => at.map(i => r[i])).filter(r => r.every(v => v !== null) && typeof r[2] === 'number').map(([a, b, v]) => [String(a), String(b), v])
+      const m = twoWayAnova(rows, [o.a, o.b])
+      need(m, 'Every combination of the two groups needs a value, and some need two or more. To see one that works, load “Coffee cart days” and compare weekend with promo.')
+      return { kind: 'twoway', ...m, name: o.col, by: [o.a, o.b] }
+    },
+    python: o => `${head('import statsmodels.api as sm', 'from statsmodels.formula.api import ols')}\nmodel = ols(${q(`${term(o.col)} ~ C(${term(o.a)}) * C(${term(o.b)})`)}, data=df).fit()   # * means both, and their interaction\nprint(sm.stats.anova_lm(model, typ=2))\nprint(df.groupby([${q(o.a)}, ${q(o.b)}])[${q(o.col)}].mean().unstack())       # the cell means`,
+  },
+  {
     id: 'shapiro', group: 'Tests', label: 'Shapiro–Wilk: is it normal?',
     blurb: 'Could these values have come from a bell curve? Read it beside the Q–Q plot, never on its own.',
     fields: [{ key: 'col', label: 'Column', type: 'num' }],
@@ -514,6 +536,23 @@ export const TOOLS = [
     },
     python: o => `${head('from statsmodels.formula.api import ols')}\nmodel = ols(${q(`${term(o.y)} ~ ${o.xs.map(term).join(' + ')}`)}, data=df).fit()\nprint(model.summary())     # coefficients, t tests, R², adjusted R², F\n${parseList(o.at).length === o.xs.length ? `\nnew = pd.DataFrame({${o.xs.map((x, i) => `${q(x)}: [${parseList(o.at)[i]}]`).join(', ')}})\n# mean_ci: interval for the mean response; obs_ci: prediction interval for one new case\nprint(model.get_prediction(new).summary_frame(alpha=${+(1 - o.conf).toFixed(4)}))\n` : ''}\n# residuals against fitted values: look for no pattern\nimport matplotlib.pyplot as plt\nplt.scatter(model.fittedvalues, model.resid)\nplt.axhline(0)\nplt.xlabel('fitted')\nplt.ylabel('residual')\nplt.show()`,
     excel: (t, o) => [['slope, intercept and their statistics', `=LINEST(${range(t, o.y)}, ${o.xs.length === 1 ? range(t, o.xs[0]) : '(predictor columns side by side)'}, TRUE, TRUE)`], ['R²', o.xs.length === 1 ? `=RSQ(${range(t, o.y)}, ${range(t, o.xs[0])})` : 'third row, first column of LINEST'], ...(o.xs.length === 1 ? [['a prediction', `=FORECAST.LINEAR(x, ${range(t, o.y)}, ${range(t, o.xs[0])})`]] : [])],
+  },
+  {
+    id: 'logistic', group: 'Regression', label: 'Logistic regression (yes or no)',
+    blurb: 'The chance of a yes/no outcome as one or more predictors change: coefficients, odds ratios and predicted chances.',
+    fields: [{ key: 'y', label: 'Outcome column', type: 'cat' }, { key: 'level', label: 'Counts as “yes”', type: 'level', of: 'y' }, { key: 'xs', label: 'Predictors x', type: 'nums' }, CONF],
+    defaults: t => { const g = groupColumns(t), y = g.find(c => levels(t, c).length === 2) ?? first(g); return { y, level: y ? first(levels(t, y), 1) : '', xs: numericColumns(t).filter(c => c !== y).slice(0, 1), conf: 0.95 } },
+    run(t, o) {
+      need(o.y && o.xs?.length && !o.xs.includes(o.y), 'Pick an outcome, and one or more predictors other than it.')
+      const at = [o.y, ...o.xs].map(c => t.columns.indexOf(c))
+      const rows = t.rows.map(r => at.map(i => r[i])).filter(r => r[0] !== null && r.slice(1).every(v => typeof v === 'number'))
+      const y = rows.map(r => +(String(r[0]) === o.level))
+      need(y.includes(1) && y.includes(0), 'The outcome needs rows with “yes” and rows without.')
+      const m = logistic(y, o.xs.map((_, j) => rows.map(r => r[j + 1])), o.xs, o.conf)
+      need(m, 'No finite answer: the predictors separate the two outcomes perfectly, or one predictor repeats another.')
+      return { kind: 'logistic', ...m, name: `${o.y} = ${o.level}`, xs: o.xs, points: rows.map((r, i) => [r[1], y[i]]) }
+    },
+    python: o => `${head('import numpy as np', 'import statsmodels.api as sm')}\nrows = df[[${[o.y, ...o.xs].map(q).join(', ')}]].dropna()\nyes = (rows[${q(o.y)}].astype(str) == ${q(o.level)}).astype(int)\nmodel = sm.Logit(yes, sm.add_constant(rows[[${o.xs.map(q).join(', ')}]])).fit(disp=0)\nprint(model.summary())\nprint(np.exp(model.params))                       # odds ratios\nprint(np.exp(model.conf_int(${+(1 - o.conf).toFixed(4)})))              # and their intervals`,
   },
 
   // Simulate and plan ─────────────────────────────────────────────────────────────────────────
