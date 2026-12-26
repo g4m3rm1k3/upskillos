@@ -45,6 +45,13 @@ Whiskers says Meow
 
 **SE lens:** Josh Bloch's *Effective Java* — one of the most influential Java books ever written — has a whole item titled "Design and document for inheritance or else prohibit it," arguing that most classes are never actually designed to be safely subclassed, and allowing it by accident invites bugs. Kotlin's inverted default (`final` unless `open`) makes that advice the language's own enforced behavior: a class author has to make an active, visible decision — "yes, this can be extended" — rather than subclassing being a silent side effect of forgetting one keyword.
 
+```check
+`class Animal(val name: String)` and then `class Dog(name: String) : Animal(name)`. Why doesn't it compile?
+- [x] Kotlin classes are closed (`final`) by default; `Animal` has to be declared `open` before anything can extend it :: Kotlin makes "designed for inheritance" a choice the author states. Methods are closed too, until marked `open`.
+- [ ] `Dog` must repeat `val` :: Passing `name` on to `Animal(name)` is right; `Dog` doesn't redeclare it.
+- [ ] Kotlin has no inheritance :: It does, for classes marked `open` or `abstract`.
+```
+
 ## Interfaces
 
 ```kotlin
@@ -106,6 +113,13 @@ Swimming
 
 **Walkthrough:** `class Duck : Flyable, Swimmable` implements two interfaces at once, separated by a comma — Kotlin, like Java, allows a class to implement any number of interfaces (though it can only ever extend one class, since multiple *class* inheritance is what both languages deliberately forbid, for the classic diamond-inheritance ambiguity reasons `java-fundamentals`' interfaces lesson covers). `Duck` needs no body at all here — both `fly()` and `swim()` come entirely from the interfaces' own default implementations, with nothing left to override.
 
+```check
+Two interfaces both give `describe()` a default body, and a class implements both. What must the class do?
+- [ ] Nothing: the first interface listed wins :: Kotlin refuses to guess.
+- [x] Override `describe()` itself. It can still call either version as `super<A>.describe()` or `super<B>.describe()` :: This is the diamond problem, solved by making the class say what it means. A challenge below uses exactly this.
+- [ ] Remove one interface :: Implementing both is fine once the conflict is settled.
+```
+
 ## Recognition
 
 ```text
@@ -121,7 +135,23 @@ default methods included.
 
 ## Challenge: employee_hierarchy
 
-Write `open class Employee(val name: String, protected val baseSalary: Double)` with `open fun calculatePay(): Double = baseSalary`. Then write `class Manager(name: String, baseSalary: Double, private val bonus: Double) : Employee(name, baseSalary)` overriding `calculatePay()` to return `baseSalary + bonus`.
+Write an open base class and two subclasses:
+
+- `open class Employee(val name: String, protected val baseSalary: Double)` with `open fun calculatePay(): Double = baseSalary`;
+- `class Manager(name: String, baseSalary: Double, private val bonus: Double) : Employee(name, baseSalary)`, whose pay is `baseSalary + bonus`. A negative bonus throws `IllegalArgumentException`;
+- `class Contractor(name: String, private val hourlyRate: Double, private val hours: Double) : Employee(name, 0.0)`, paid by the hour, with hours over 40 paid at 1.5 times the rate.
+
+Finally `fun payroll(staff: List<Employee>): Double`, the total pay of everyone. It must call `calculatePay()` and never check which subclass it has: the tests pass in an `Employee` subclass of their own.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`override fun calculatePay() = baseSalary + bonus`. `baseSalary` is `protected`, so subclasses can read it but outside code can't.
+---
+`Contractor`: `val overtime = maxOf(0.0, hours - 40); return (hours - overtime) * hourlyRate + overtime * hourlyRate * 1.5`.
+---
+`payroll` is `staff.sumOf { it.calculatePay() }`. The right `calculatePay` runs for each element (dynamic dispatch).
+```
 
 ```challenge
 open class Employee(val name: String, protected val baseSalary: Double) {
@@ -131,17 +161,182 @@ open class Employee(val name: String, protected val baseSalary: Double) {
 class Manager(name: String, baseSalary: Double, private val bonus: Double) : Employee(name, baseSalary) {
     // TODO
 }
+
+class Contractor(name: String, private val hourlyRate: Double, private val hours: Double) : Employee(name, 0.0) {
+    // TODO
+}
+
+fun payroll(staff: List<Employee>): Double = TODO()
 ```
 
 ```test
-val employee = Employee("Alice", 50000.0)
-assert employee.calculatePay() == 50000.0
+fun throws(kind: Class<out Throwable>, action: () -> Unit): Boolean = try { action(); false } catch (e: Throwable) { kind.isInstance(e) }
+val alice = Employee("Alice", 50000.0); val bob = Manager("Bob", 60000.0, 15000.0)
+assert alice.calculatePay() == 50000.0 && bob.calculatePay() == 75000.0 && bob.name == "Bob"
+assert Contractor("Cy", 50.0, 30.0).calculatePay() == 1500.0 && Contractor("Cy", 50.0, 40.0).calculatePay() == 2000.0 && Contractor("Cy", 50.0, 44.0).calculatePay() == 2300.0
+class Intern(name: String) : Employee(name, 1000.0) { override fun calculatePay() = baseSalary / 2 }
+assert payroll(listOf(alice, bob, Intern("Dee"))) == 125500.0 && payroll(listOf()) == 0.0
+assert throws(IllegalArgumentException::class.java) { Manager("Eve", 1.0, -5.0) } && Manager("Fay", 1.0, 0.0).calculatePay() == 1.0
+```
 
-val manager = Manager("Bob", 60000.0, 15000.0)
-assert manager.calculatePay() == 75000.0
-assert manager.name == "Bob"
+```solution
+open class Employee(val name: String, protected val baseSalary: Double) {
+    open fun calculatePay(): Double = baseSalary
+}
 
-val staff: List<Employee> = listOf(employee, manager)
-assert staff.map { it.calculatePay() } == listOf(50000.0, 75000.0)
-assert staff[1] is Manager
+class Manager(name: String, baseSalary: Double, private val bonus: Double) : Employee(name, baseSalary) {
+    init {
+        require(bonus >= 0) { "bonus can't be negative" }
+    }
+
+    override fun calculatePay(): Double = baseSalary + bonus
+}
+
+class Contractor(name: String, private val hourlyRate: Double, private val hours: Double) : Employee(name, 0.0) {
+    override fun calculatePay(): Double {
+        val overtime = maxOf(0.0, hours - 40)
+        return (hours - overtime) * hourlyRate + overtime * hourlyRate * 1.5
+    }
+}
+
+fun payroll(staff: List<Employee>): Double = staff.sumOf { it.calculatePay() }
+```
+
+## Challenge: shape_interface
+
+Write `interface Shape` with a property `val name: String`, a function `fun area(): Double`, and a default function `fun describe(): String` that returns `"circle with area 3.14"`: the name, then the area to two decimals (`String.format(java.util.Locale.ROOT, "%.2f", area())`).
+
+Then `class Circle(val radius: Double)` and `class Rect(val width: Double, val height: Double)`, both implementing `Shape` (names `"circle"` and `"rectangle"`), and `fun largest(shapes: List<Shape>): Shape?`, which returns the shape with the biggest area, or `null` for an empty list.
+
+An interface can declare a property; each class provides it, for example with `override val name = "circle"`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+In the interface: `val name: String`, `fun area(): Double`, and `fun describe(): String = "$name with area " + String.format(java.util.Locale.ROOT, "%.2f", area())`.
+---
+`class Circle(val radius: Double) : Shape { override val name = "circle"; override fun area() = Math.PI * radius * radius }`.
+---
+`fun largest(shapes: List<Shape>): Shape? = shapes.maxByOrNull { it.area() }`.
+```
+
+```challenge
+interface Shape {
+    val name: String
+    fun area(): Double
+    fun describe(): String = TODO("name, then the area to two decimals")
+}
+
+class Circle(val radius: Double) : Shape {
+    override val name = "circle"
+    override fun area(): Double = TODO()
+}
+
+class Rect(val width: Double, val height: Double) : Shape {
+    override val name = "rectangle"
+    override fun area(): Double = TODO()
+}
+
+fun largest(shapes: List<Shape>): Shape? = TODO()
+```
+
+```test
+assert Circle(1.0).describe() == "circle with area 3.14" && Rect(2.0, 3.5).describe() == "rectangle with area 7.00"
+assert Rect(2.0, 3.0).area() == 6.0 && Circle(2.0).name == "circle"
+class Tri(val b: Double, val h: Double) : Shape { override val name = "triangle"; override fun area() = b * h / 2 }
+assert Tri(4.0, 5.0).describe() == "triangle with area 10.00"
+assert largest(listOf(Rect(1.0, 1.0), Tri(10.0, 10.0), Circle(2.0))) is Tri && largest(listOf(Circle(1.0), Rect(1.0, 3.0)))?.name == "circle" && largest(listOf()) == null
+```
+
+```solution
+interface Shape {
+    val name: String
+    fun area(): Double
+    fun describe(): String = "$name with area " + String.format(java.util.Locale.ROOT, "%.2f", area())
+}
+
+class Circle(val radius: Double) : Shape {
+    override val name = "circle"
+    override fun area() = Math.PI * radius * radius
+}
+
+class Rect(val width: Double, val height: Double) : Shape {
+    override val name = "rectangle"
+    override fun area() = width * height
+}
+
+fun largest(shapes: List<Shape>): Shape? = shapes.maxByOrNull { it.area() }
+```
+
+## Challenge: document_roles
+
+A class can implement several interfaces, and when two of them give the same function a default body, the class must decide. The starter has three interfaces:
+
+- `Printable` with `fun print(): String`;
+- `Saveable` with `fun save(): String` and a default `fun describe() = "saveable"`;
+- `Shareable` with a default `fun describe() = "shareable"` and a default `fun shareLink(id: Int) = "https://docs.example/$id"`.
+
+Write `class Document(val title: String, val id: Int) : Printable, Saveable, Shareable`: `print()` returns `"Printing: TITLE"`, `save()` returns `"Saved TITLE as #ID"`, and `describe()` returns `"Document 'TITLE': saveable, shareable"` by calling both interfaces' versions. `shareLink` keeps its default.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`override fun print() = "Printing: $title"`.
+---
+Call a particular interface's default with `super<Saveable>.describe()`.
+---
+`override fun describe() = "Document '$title': ${super<Saveable>.describe()}, ${super<Shareable>.describe()}"`.
+```
+
+```challenge
+interface Printable {
+    fun print(): String
+}
+
+interface Saveable {
+    fun save(): String
+    fun describe() = "saveable"
+}
+
+interface Shareable {
+    fun describe() = "shareable"
+    fun shareLink(id: Int) = "https://docs.example/$id"
+}
+
+class Document(val title: String, val id: Int) : Printable, Saveable, Shareable {
+    override fun print(): String = TODO()
+    override fun save(): String = TODO()
+    override fun describe(): String = TODO("call both interfaces' versions")
+}
+```
+
+```test
+val d = Document("Plan", 7)
+assert d.print() == "Printing: Plan" && d.save() == "Saved Plan as #7"
+assert d.describe() == "Document 'Plan': saveable, shareable"
+assert d.shareLink(d.id) == "https://docs.example/7"
+val asSaveable: Saveable = d; val asShareable: Shareable = d
+assert asSaveable.describe() == asShareable.describe() && (d as Printable).print() == "Printing: Plan" && Document("Q", 1).describe() == "Document 'Q': saveable, shareable"
+```
+
+```solution
+interface Printable {
+    fun print(): String
+}
+
+interface Saveable {
+    fun save(): String
+    fun describe() = "saveable"
+}
+
+interface Shareable {
+    fun describe() = "shareable"
+    fun shareLink(id: Int) = "https://docs.example/$id"
+}
+
+class Document(val title: String, val id: Int) : Printable, Saveable, Shareable {
+    override fun print(): String = "Printing: $title"
+    override fun save(): String = "Saved $title as #$id"
+    override fun describe(): String = "Document '$title': ${super<Saveable>.describe()}, ${super<Shareable>.describe()}"
+}
 ```
