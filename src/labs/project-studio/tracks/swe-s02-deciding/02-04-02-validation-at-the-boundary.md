@@ -58,9 +58,76 @@ One more surprise from the same function: Python 3.11 made `fromisoformat` accep
 
 prints `2026-11-07 2026-11-07`. If a bank's file said `20261107`, that's probably a format change you want to hear about, not accept quietly. So Ledger's parser checks the shape *and* parses: shape first, so only `YYYY-MM-DD` is accepted, then the parse, so only real dates are.
 
+## How much a type rules out {#how-much-a-type-rules-out}
+
+The regular expression let through the 31st of November. How much else? Count, for one year: every text of the right shape, and every day that exists.
+
+```trace python Right shape, real day
+days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]    # 2026, month by month
+
+shaped = 0
+real = 0
+for month in range(100):              # \d\d takes 00 to 99
+    shaped += 100                     # and so does the second \d\d
+    if 1 <= month <= 12:
+        real += days[month - 1]
+print(shaped, "texts look like 2026-dd-dd")
+print(real, "of them are days")
+print("nonsense:", 100 - round(100 * real / shaped, 2), "percent")
+> A better pattern allows months 01 to 12 and days 01 to 31. How many texts are left, and how many are still wrong?
+> Which question can no pattern answer without knowing the year?
+```
+
+9,635 of the 10,000 texts are nonsense, and a function that receives *text* has to live with all of them. A function that receives a `datetime.date` lives with none: there is no way to make a wrong one. So the type isn't a label on the value. It's a promise about it that has been kept already, and the computer won't let anyone break it later.
+
+That's the difference in one line: a validator answers "yes" and hands back the same text, so what it found out is lost at once. A parser hands back what it found out.
+
+```predict
+question: A function takes the text of a percentage. Its author checks at the top that it's a number from 0 to 100. The text is passed on to 6 other functions. How many of the 7 have to check it to be safe?
+answer: 7
+explain: Each of them receives a text, and a text can be anything, whoever checked it before. If the first turns it into a Percent value and passes that on, the answer is 1.
+```
+
 ## A statement from the bank
 
-Make two statements as a bank would export them, the second with five rows a person or a bank might really get wrong. Create `make_bank.py`:
+Now Ledger's own boundary. First, a statement as a bank would export it. Create `make_bank.py`:
+
+```python file=ledger/make_bank.py
+import csv
+import os
+
+# Made-up statements as a bank exports them: dates, descriptions, and
+# amounts in currency units, a minus for money going out.
+OCTOBER = [
+    ("2026-10-16", "COFFEE CORNER", "-4.50"),
+    ("2026-10-20", "CITY TRANSPORT", "-30.00"),
+    ("2026-10-28", "MARKET", "-48.15"),
+    ("2026-11-01", "RENT", "-950.00"),
+    ("2026-11-02", "MARKET", "-64.20"),
+    ("2026-11-07", "COFFEE CORNER", "-4.50"),
+    ("2026-11-07", "COFFEE CORNER", "-4.50"),
+    ("2026-11-12", "POWER CO", "-71.30"),
+]
+
+os.makedirs("bank", exist_ok=True)
+for name, rows in [("2026-10", OCTOBER)]:
+    with open(f"bank/{name}.csv", "w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow(["date", "description", "amount"])
+        writer.writerows(rows)
+```
+
+It's October as in 02-03-01, with the two coffees on the 7th. Save it and run it:
+
+```
+.venv/bin/python make_bank.py
+```
+
+It writes `bank/2026-10.csv`.
+
+## A statement with mistakes {#a-statement-with-mistakes}
+
+November's has five rows that a person or a bank might really get wrong. Replace `make_bank.py` with:
 
 ```python file=ledger/make_bank.py
 import csv
@@ -103,7 +170,7 @@ for name, rows in [("2026-10", OCTOBER), ("2026-11", NOVEMBER)]:
         writer.writerows(rows)
 ```
 
-The five problems in November: a comma for the decimal point (`-4,50`, as many countries write it), a date in day/month/year order, an empty description, the 31st of November, and an amount with one decimal (`18.8`). Save it and run it:
+The five problems in November: a comma for the decimal point (`-4,50`, as many countries write it), a date in day/month/year order, an empty description, the 31st of November, and an amount with one decimal (`18.8`). Look for all five, then save it and run it again:
 
 ```
 .venv/bin/python make_bank.py
@@ -115,9 +182,9 @@ It writes `bank/2026-10.csv` and `bank/2026-11.csv`.
 run "cd ledger; .venv/Scripts/python -c \"import csv; print([len(list(csv.reader(open(f'bank/2026-{m}.csv', newline='', encoding='utf-8')))) - 1 for m in ['10', '11']])\"" stdout="[8, 13]" -- make_bank.py should write October's statement (8 rows) and November's (13 rows, five of them bad).
 ```
 
-## Parse, don't validate
+## What comes out {#what-comes-out}
 
-The boundary is one module, `bank.py`. It knows the bank's format, and nothing else in Ledger needs to. Create `bank.py`:
+The boundary is one module, `bank.py`. It knows the bank's format, and nothing else in Ledger needs to. Begin with what comes *out*: a type for one good row, and the first parser. Create `bank.py`:
 
 ```python file=ledger/bank.py
 import csv
@@ -155,6 +222,36 @@ def parse_date(text):
         except ValueError:
             pass
     raise RowError(f"date {text!r} isn't a real date written YYYY-MM-DD")
+```
+
+`BankRow` is a `dataclass`: a class whose fields are declared, with `__init__` and `==` written for you. `frozen=True` means that its fields can't be changed after it's made (01-04-04), so it can go into a set or a `Counter` (02-03-01). `parse_date` takes text and returns a date, or raises `RowError` with a reason written for the person who'll mend the file.
+
+```
+.venv/bin/python -c "import bank; print(repr(bank.parse_date('2026-11-07'))); bank.parse_date('2026-11-31')"
+```
+
+It prints `datetime.date(2026, 11, 7)`, and then stops with `bank.RowError: date '2026-11-31' isn't a real date written YYYY-MM-DD`.
+
+## The minus sign {#the-minus-sign}
+
+Amounts look easy: take the whole part times 100, and add the cents. **Find the fault** in this version, which is what most people write first:
+
+```trace python A first try at cents
+def parse(text):
+    whole, part = text.split(".")
+    return int(whole) * 100 + int(part)
+
+for text in ["18.80", "950.00", "-950.00", "-4.50", "-0.05"]:
+    print(text, "->", parse(text))
+> -4.50 gives -350. Work out by hand how it gets there.
+> And -0.05? What does int("-0") give, and where did the minus go?
+```
+
+The test with rent passes, because its cents are 00. With `-4.50` the 50 is added to -400, although it should take the amount further down. The minus belongs to the *whole* amount, both parts of it. And in `-0.05` it's lost entirely, because there's no number "minus zero" among the integers.
+
+So: take the sign off, make the cents from the digits, put the sign back on. Add this to the end of `bank.py`:
+
+```python edit=ledger/bank.py mode=append
 
 
 # "-4.50" is -450 cents: digits, a point, exactly two digits, and a minus
@@ -177,6 +274,32 @@ def parse_row(raw):
     if not description:
         raise RowError("description is empty")
     return BankRow(parse_date(raw["date"]), description, parse_amount(raw["amount"]))
+```
+
+`parse_row` first checks that the row has exactly the fields it should. `csv.DictReader` doesn't complain about a short or a long row: it fills in `None`, or keeps the extras under the key `None`.
+
+```
+.venv/bin/python -c "import bank; print([bank.parse_amount(t) for t in ['18.80', '-950.00', '-4.50', '-0.05']])"
+```
+
+```
+[1880, -95000, -450, -5]
+```
+
+```predict
+question: Which test amounts would have found the fault in the first try?
+choice: Any negative amount
+choice: A negative amount whose cents aren't 00
+choice: Any amount with cents
+answer: A negative amount whose cents aren't 00
+explain: Two things have to come together, a minus and some cents. -950.00 and 18.80 each have one of them, and both pass. When a rule has two parts, the test that matters is where they meet.
+```
+
+## Parse, don't validate
+
+What's left is the whole file. One bad row must not hide the others, nor stop the good ones. Add the last function to `bank.py`:
+
+```python edit=ledger/bank.py mode=append
 
 
 # The statement's good rows as BankRows, and (line, reason) for each bad one.
@@ -192,7 +315,7 @@ def read_statement(path):
     return rows, problems
 ```
 
-`BankRow` is the type the boundary produces: a `dataclass` (a class whose fields are declared, with `__init__` and `==` written for you), `frozen=True` so its fields can't be changed after it's made (01-04-04) and so it can be hashed, in a set or a `Counter`. Each `parse_` function takes text and returns a value, or raises `RowError` with a reason written for the person who'll fix the file. `parse_amount` makes cents from the digits with integer arithmetic, never through a float. `parse_row` first checks the row has exactly the fields it should, since `csv.DictReader` doesn't complain about a short or long row: it fills in `None`, or keeps the extras under the key `None`. `read_statement` collects every good row and every problem, with the line number `reader.line_num` reports, so one bad row doesn't hide the others. Save it, and parse November:
+`read_statement` collects every good row and every problem, with the line number that `reader.line_num` reports. An error is caught here, and only here: inside `parse_row` it stops the row at the first thing that's wrong, and outside it nobody has to know that errors were ever raised. Save it, and parse November:
 
 ```
 .venv/bin/python -c "import bank; rows, problems = bank.read_statement('bank/2026-11.csv'); print(len(rows), rows[0]); [print(p) for p in problems]"
@@ -214,9 +337,9 @@ run "cd ledger; .venv/Scripts/python -c \"import bank; rows, problems = bank.rea
 run "cd ledger; .venv/Scripts/python -c \"import bank; print(bank.parse_amount('-0.05'), type(bank.parse_date('2026-11-07')).__name__)\"" stdout="-5 date" -- Amounts should become whole cents and dates real dates.
 ```
 
-## Into the inbox
+## The inbox and its lock {#the-inbox-and-its-lock}
 
-The importer writes what `bank.py` accepts into `data/inbox.csv`: transactions in, not yet given an account and a category. It must keep `IMPORT.md`'s second promise, never counting a transaction twice, and `DATA.md`'s rule, holding `data/.lock` while it writes. Create `importer.py`:
+The importer writes what `bank.py` accepts into `data/inbox.csv`: transactions in, not yet given an account and a category. It must keep two promises: `DATA.md`'s, to hold `data/.lock` while it writes, and `IMPORT.md`'s, never to count a transaction twice. The lock and the reading come first. Create `importer.py`:
 
 ```python file=ledger/importer.py
 import collections
@@ -252,6 +375,21 @@ def read_inbox():
     with open(INBOX, newline="", encoding="utf-8") as file:
         return [BankRow(datetime.date.fromisoformat(r["date"]), r["description"], int(r["cents"]))
                 for r in csv.DictReader(file)]
+```
+
+`take_lock` uses the lock file from 02-02-03. As `DATA.md` promised, it doesn't wait if the lock is there: it says what's going on and what to do. An inbox that doesn't exist yet is an empty one.
+
+```
+.venv/bin/python -c "import importer; print(importer.read_inbox())"
+```
+
+It prints `[]`.
+
+## Twice is once {#twice-is-once}
+
+Somebody will import the same file twice. The importer has to give the same inbox as if they'd done it once. Add to the end of `importer.py`:
+
+```python edit=ledger/importer.py mode=append
 
 
 # What the statement has more of than the inbox, in the statement's order.
@@ -265,6 +403,43 @@ def new_rows(inbox, statement):
             extra[row] -= 1
             found.append(row)
     return found
+```
+
+It's `extra` from 02-03-01: what the statement has more of than the inbox already holds. Here's why that rule makes repeating harmless, with only the counts:
+
+```trace python Import, import again
+def simply_add(inbox, statement):
+    return inbox + statement
+
+def only_new(inbox, statement):
+    return inbox + max(0, statement - inbox)
+
+for rule in (simply_add, only_new):
+    coffees = 0                             # in the inbox
+    print(rule.__name__)
+    for statement in (2, 2, 2):             # the same file, three times
+        coffees = rule(coffees, statement)
+        print("  after an import:", coffees)
+> Inbox 1, statement 2: what does each rule give?
+> Two files, 2 coffees in one and 1 in the other. Does the order of importing matter under only_new?
+```
+
+After the first import the inbox holds at least as many as the statement, so there's nothing left to add. An action that changes nothing the second time is called **idempotent**. It's worth more than it looks: a person who isn't sure whether the import went through can simply do it again. Lifts work like that. You may press the button five times.
+
+```predict
+question: The bank corrects a description: MARKET becomes MARKET SQUARE for the same payment. The November file is imported once more. What does the inbox hold for that payment?
+choice: One row, with the new name
+choice: Two rows
+choice: One row, with the old name
+answer: Two rows
+explain: Whole rows are compared, and the two are different rows. So the promise "never twice" holds only as long as the bank writes the same payment the same way. An id from the bank would mend it. Without one, it's a limit to know about, and to write down.
+```
+
+## Into the inbox
+
+Now `main`. Add it to the end:
+
+```python edit=ledger/importer.py mode=append
 
 
 def main():
@@ -295,7 +470,7 @@ if __name__ == "__main__":
     main()
 ```
 
-`new_rows` is 02-03-01's multiset idea: what the statement has more of than the inbox already holds. Importing the same file again adds nothing; importing two overlapping months adds the overlap once; and the two real coffees on the 7th stay two. `take_lock` uses the lock file from 02-02-03, and, as `DATA.md` promised, it doesn't wait if the lock is there: it says what's going on and what to do. The `try`/`finally` removes the lock even if writing fails. The good rows are imported even when some are rejected, and the exit status is 1 when anything was rejected, so a script running the importer can tell. Save it, and import October, then November, then November again:
+The good rows are imported even when some are rejected, and the exit status is 1 when anything was rejected, so a script running the importer can tell. The `try`/`finally` removes the lock even if writing fails. Notice where the lock is taken: *before* reading the inbox, because what's new is worked out from what's there, and nobody may come between (02-02-03). Save it, and import October, then November, then November again:
 
 ```
 .venv/bin/python importer.py bank/2026-10.csv
@@ -327,7 +502,7 @@ bank/2026-11.csv line 14: amount '18.8' isn't written like -12.34 (a minus for m
 
 Read the last lines: `3 added`, then `0 added … 8 already there`. Each rejected row has its line and its reason, written so someone can fix the file and import it again; when they do, only the corrected rows will be new. Notice the inbox's amounts are negative, as the bank signs them: the comment in `importer.py` records that Ledger's transactions count spending as positive, so moving rows across must flip the sign. A **sign convention** is part of a number's unit, and mixing two is as bad as mixing dollars and cents.
 
-Try the lock, too. Make a `data/.lock` as a crashed program might leave it, and import:
+**Break it**: make a `data/.lock` as a crashed program might leave it, and import:
 
 ```
 .venv/bin/python -c "open('data/.lock', 'w').close()"
@@ -383,6 +558,21 @@ def test_amounts_not_written_like_the_bank_are_refused(text):
 def test_only_real_dates_written_yyyy_mm_dd_are_accepted(text):
     with pytest.raises(RowError):
         parse_date(text)
+```
+
+These are lists of inputs, through `pytest.mark.parametrize` (01-09-01): amounts that must become cents, `-0.05` among them; amounts that must be refused, each a real way of writing money (a comma, one decimal, three, none, scientific notation, a space, a plus); and dates that must be refused, including the two 3.11 forms.
+
+```
+.venv/bin/python -m pytest -q tests
+```
+
+`18 passed`: one for each input.
+
+## Tests for whole rows {#tests-for-whole-rows}
+
+Then the rows, and the importer's promise. Add to the end:
+
+```python edit=ledger/tests/test_bank.py mode=append
 
 
 def test_a_good_row_becomes_a_bank_row():
@@ -408,7 +598,7 @@ def test_only_what_the_statement_has_more_of_is_new():
     assert new_rows([COFFEE], [COFFEE, COFFEE, RENT]) == [COFFEE, RENT]
 ```
 
-Most of these tests are lists of inputs, through `pytest.mark.parametrize` (01-09-01): amounts that must become cents, amounts that must be refused (each a real way of writing money: a comma, one decimal, three, no decimals, scientific notation, a space, a plus), dates that must be refused (including the two 3.11 forms), rows with a missing or an extra field. The last two tests pin down the importer's promise about duplicates. Run them, from inside `ledger`:
+A row with a missing or an extra field must be refused, and the last two tests pin down the promise about duplicates. Run them, from inside `ledger`:
 
 ```
 .venv/bin/python -m pytest -q tests
@@ -449,6 +639,14 @@ run "cd ledger; .venv/Scripts/python -c \"import subprocess; git = lambda *a: su
   It's a validator, not a parser: the result is still JSON with a string in it. And in the 2020-12 version, `"format": "date"` is only an annotation unless the validator is told to enforce it, which is the regex trap again, in a standard.
 - **OpenAPI** describes an HTTP API: its paths, and JSON Schemas for each request and response. One file is the contract that client code, servers and documentation can all be generated from (stage 7).
 - **Protocol Buffers** (02-04-01) describe messages in `.proto` files, with a type for every field; the generated code parses bytes into typed objects. That's "parse, don't validate" built into the format.
+
+```predict
+question: The schema above is applied to a row whose date is "2026-11-31", by a validator with its normal settings. What does it say?
+choice: Valid
+choice: Not valid: no such day
+answer: Valid
+explain: It's a string, which is all that "type" asks, and "format" is only a note. A schema is as strict as the program that applies it, so a boundary needs a test with a bad value of each kind, whoever wrote the rules.
+```
 
 The rest of the boundary's decisions are about meaning:
 

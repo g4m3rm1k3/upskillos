@@ -27,7 +27,18 @@ Here's one transaction, written in five text formats:
 | **TOML** | `[[rows]]` / `date = 2026-11-07` / `description = "COFFEE CORNER"` / `amount = "-4.50"` |
 | **XML** | `<transaction date="2026-11-07"><description>COFFEE CORNER</description><amount>-4.50</amount></transaction>` |
 
-They look interchangeable, and they aren't, because each has a different set of things it can say:
+They look interchangeable, and they aren't, because each has a different set of things it can say.
+
+```predict
+question: In four of the five, the amount is written "-4.50", with quotes or inside a tag. In which of them could the reader tell "-4.50" the text from -4.50 the number?
+choice: In all of them
+choice: In JSON, YAML and TOML
+choice: Only in CSV
+answer: In JSON, YAML and TOML
+explain: Those three write text in quotes and numbers without, so the difference is on the page. CSV has only text, and XML only text between tags: there, whether something is a number is an agreement between people, outside the file.
+```
+
+That's what the second column is about:
 
 | Format | Types it has | Good for | Watch out for |
 |---|---|---|---|
@@ -36,6 +47,15 @@ They look interchangeable, and they aren't, because each has a different set of 
 | **YAML** | JSON's, plus dates and more, guessed from how values look | Hand-written configuration | Guessing: in YAML 1.1, `no` is false and `1:30` a number of seconds |
 | **TOML** | Text, numbers, booleans, dates and times, arrays, tables | Configuration (`pyproject.toml`) | The top must be a table, not a list |
 | **XML** | Text, with elements, attributes and namespaces | Documents, older enterprise systems | Verbose; elements vs attributes is a choice every time |
+
+```predict
+question: A settings file is edited by hand, and one setting is a date. Which format can hold the date as a date, without guessing?
+choice: JSON
+choice: CSV
+choice: TOML
+answer: TOML
+explain: TOML has dates as a type of their own: date = 2026-11-07, without quotes, is a date and nothing else. In JSON it would be text that everyone agrees to read as a date. YAML has them too, but decides by how a value looks, which is the next question.
+```
 
 And four **binary** formats, which write values as bytes rather than characters (01-01-01, 01-03-03):
 
@@ -57,9 +77,17 @@ answer: Two strings and false
 explain: YAML 1.1 reads no, yes, on and off, unquoted, as booleans, so Norway's code NO becomes false. YAML 1.2 dropped most of that guessing, but many libraries still default to 1.1 rules. The general lesson: a format that guesses types from how values look will one day guess wrong, so quote anything that must stay text, or use a format that doesn't guess.
 ```
 
-## convert, first try
+## One table in the middle {#one-table-in-the-middle}
 
-Kit's `convert` reads a table from one format and writes it in another, choosing both from the file names. A table in memory is a list of records, each a dictionary from column name to value. This first version also does what many converters do: values that look like numbers become numbers, so the JSON has real numbers in it. Create `convert.py`:
+Kit's `convert` will read a table from one format and write it in another. How many pieces does that take? With a converter for each pair, three formats need CSV to JSON, JSON to CSV, CSV to TOML, and so on.
+
+```predict
+question: How many one-way converters do 10 formats need, if each pair gets its own, in both directions?
+answer: 90
+explain: Each of the 10 goes to 9 others: 10 × 9. With one shape in the middle, each format needs a reader into it and a writer out of it: 20. For 3 formats it's 6 either way, so there it isn't the number that decides. It's that each format's rules stand in one place.
+```
+
+The shape in the middle is a list of records, each a dictionary from column name to value. So the program is made of readers that give this shape and writers that take it. Start with CSV. This first version also does what many converters do: values that look like numbers become numbers. Create `convert.py`:
 
 ```python file=kit/convert.py
 import json
@@ -75,13 +103,6 @@ USAGE = "IN OUT  (each .csv, .json or .toml)"
 # A table in any of the three formats becomes one thing in memory: a list of
 # records, each a dict from column name to value. Values that look like
 # numbers become numbers, so that the JSON and TOML have real numbers in them.
-
-
-def kind_of(name):
-    kind = name.rsplit(".", 1)[-1].lower()
-    if kind not in READERS:
-        fail(f"{name}: can't tell the format; use a name ending .csv, .json or .toml")
-    return kind
 
 
 # Every record must have as many fields as the header: zip would silently
@@ -105,6 +126,25 @@ def guess(value):
         except ValueError:
             pass
     return value
+```
+
+`read_csv` uses Kit's own `parse_csv`, and refuses a record with more or fewer fields than the header, since `zip` would quietly drop the extras. `guess` is the helpful part: it tries `int`, then `float`, and leaves the value as text only if both fail. (Some of the imports are for the next steps.) Try it:
+
+```
+.venv/bin/python -c "from convert import read_csv; print(read_csv('test', 'date,shop,amount\r\n2026-11-07,MARKET,-4.50\r\n'))"
+```
+
+(On Windows, `.venv/Scripts/python`.)
+
+```
+[{'date': '2026-11-07', 'shop': 'MARKET', 'amount': -4.5}]
+```
+
+## Reading the others, writing CSV {#reading-the-others}
+
+JSON and TOML come with readers in Python. What's left is to say which file is at fault when one can't be read. Writing CSV is ours. Add this to the end of `convert.py`:
+
+```python edit=kit/convert.py mode=append
 
 
 def read_json(name, text):
@@ -137,6 +177,23 @@ def csv_field(value):
     if any(c in value for c in ',"\r\n'):
         return '"' + value.replace('"', '""') + '"'
     return value
+```
+
+TOML needs a table at the top and not a list, so our records stand under the name `rows`: each `[[rows]]` heading starts one. `csv_field` follows RFC 4180 (01-07-02): a field with a comma, a quote or a line break is put in quotes, because otherwise the reader would take the comma for the end of the field.
+
+```
+.venv/bin/python -c "from convert import read_toml, csv_field; print(read_toml('test', '[[rows]]\na = 1\n[[rows]]\na = 2\n'), csv_field('Smith, Sam'))"
+```
+
+```
+[{'a': 1}, {'a': 2}] "Smith, Sam"
+```
+
+## Writing JSON and TOML {#writing-json-and-toml}
+
+Add the other two writers to the end:
+
+```python edit=kit/convert.py mode=append
 
 
 def write_json(table):
@@ -162,10 +219,42 @@ def toml_key(key):
 
 def toml_string(value):
     return json.dumps(value, ensure_ascii=False).replace("\x7f", "\\u007f")
+```
+
+Python can read TOML but not write it, so `write_toml` does. A TOML string may contain nearly everything a JSON string may, with the same escapes, so `json.dumps` writes it. The exception is the odd character DEL, which the tests come back to.
+
+```
+.venv/bin/python -c "from convert import write_json, write_toml; table = [{'name': 'Zoë', 'code': 'A1'}]; print(write_json(table) + write_toml(table))"
+```
+
+```
+[
+  {
+    "name": "Zoë",
+    "code": "A1"
+  }
+]
+[[rows]]
+name = "Zoë"
+code = "A1"
+```
+
+## Choosing, and checking the shape {#choosing-and-checking}
+
+Two dictionaries say which function belongs to which ending: a function as a value (01-05-03), looked up by key (02-03-02). Adding a fourth format will mean two functions and one entry in each. Add to the end:
+
+```python edit=kit/convert.py mode=append
 
 
 READERS = {"csv": read_csv, "json": read_json, "toml": read_toml}
 WRITERS = {"csv": write_csv, "json": write_json, "toml": write_toml}
+
+
+def kind_of(name):
+    kind = name.rsplit(".", 1)[-1].lower()
+    if kind not in READERS:
+        fail(f"{name}: can't tell the format; use a name ending .csv, .json or .toml")
+    return kind
 
 
 # The shape every format must give: a list of records, each with the same
@@ -182,6 +271,24 @@ def table_problem(table):
             if not isinstance(value, (str, int, float)):
                 return f"record {number}: {key} is {json.dumps(value)}, not text or a number"
     return None
+```
+
+Why check the shape at all? A CSV file always gives a list of equal records. A JSON file may hold anything: one number, or records with different names. `table_problem` checks what the middle promises, once, so that no writer has to.
+
+```predict
+question: A JSON file holds [{"a": "1"}, {"b": "2"}]. Without table_problem, what would write_csv do with it?
+choice: Write a table with two columns
+choice: Stop with KeyError: 'a'
+choice: Leave the second record out
+answer: Stop with KeyError: 'a'
+explain: It takes the columns from the first record, and looks for "a" in the second. The message would be true and useless. table_problem says instead: record 2 has columns ['b'], not ['a'].
+```
+
+## convert, first try
+
+Now `main`, which puts them together. Add it to the end:
+
+```python edit=kit/convert.py mode=append
 
 
 def main():
@@ -208,7 +315,7 @@ if __name__ == "__main__":
     main()
 ```
 
-The program is a set of small readers and writers, picked from two dictionaries by the files' extensions: a function as a value (01-05-03), looked up by key (02-03-02). `read_csv` uses Kit's own `parse_csv`, and refuses a record with more or fewer fields than the header, since `zip` would quietly drop the extras. `write_csv` follows RFC 4180, quoting a field with a comma, quote or line break. TOML needs a table at the top, so a list of records is written as an **array of tables**, each record under a `[[rows]]` heading. `table_problem` checks the shape every reader must produce. `guess` is the helpful part: it tries `int`, then `float`, and leaves the value as text only if both fail.
+`main` reads one text, turns it into the table, checks it, and writes the table as another text. It knows none of the formats.
 
 Save it, and convert November's statement to JSON and back to CSV:
 
@@ -217,8 +324,6 @@ Save it, and convert November's statement to JSON and back to CSV:
 .venv/bin/python convert.py nov.json nov-back.csv
 .venv/bin/python diff.py samples/november.csv nov-back.csv
 ```
-
-(On Windows, `.venv/Scripts/python`.)
 
 ```predict
 question: How many of November's 8 transactions come back from the round trip exactly as they were?
@@ -255,6 +360,41 @@ run "cd kit; .venv/Scripts/python -c \"import json, os, subprocess, sys, tempfil
 missing kit/nov.json -- Delete nov.json and nov-back.csv after the experiment.
 ```
 
+## What a guess forgets {#what-a-guess-forgets}
+
+Why can't the last step put the zero back? Look at what `guess` does to several texts:
+
+```trace python Different texts, one number
+def guess(value):
+    for number in (int, float):
+        try:
+            return number(value)
+        except ValueError:
+            pass
+    return value
+
+came_from = {}
+for value in ["4.5", "4.50", "04.5", "45e-1", "1234", "01234", "1_234", "A1", "nan"]:
+    came_from.setdefault(guess(value), []).append(value)
+for result, values in came_from.items():
+    print(repr(result), "<-", values)
+> Which results have only one text behind them?
+> A shop sells the article "nan", and another called "1e5". What happens to them?
+```
+
+Four different texts arrive at 4.5. From there no program can say which of them it was. It isn't a fault in the writing: the information isn't there any more. In 02-03-02's words, `guess` isn't injective, so it has no inverse.
+
+That gives the test for every conversion, of any kind: **it can be undone only if no two different inputs give the same output.** Text that stays text passes the test by itself. Everything cleverer has to be checked.
+
+```predict
+question: A converter writes dates like 07/11/26, with two digits for the year. Which two different dates give the same text?
+choice: 7 November 1926 and 7 November 2026
+choice: 7 November 2026 and 11 July 2026
+choice: None: every date has its own text
+answer: 7 November 1926 and 7 November 2026
+explain: Two dates, one text: it can't be undone. (07/11/26 is also read as 11 July by some readers, but that's a second fault: the reader and the writer disagree. The first can't be mended even by the best reader.)
+```
+
 ## Text stays text
 
 The fix is to stop guessing. A converter's job is to move values from one notation to another without changing them; deciding that `-4.50` is an amount of money, and what to do with it, belongs to the program that knows what the data means (02-04-02 does exactly that for Ledger's imports). Replace `convert.py` with:
@@ -274,13 +414,6 @@ USAGE = "IN OUT  (each .csv, .json or .toml)"
 # records, each a dict from column name to text. Every value stays text:
 # whether "-4.50" is a number, or "01234" isn't, is for the program that uses
 # the data to decide, not for the converter to guess.
-
-
-def kind_of(name):
-    kind = name.rsplit(".", 1)[-1].lower()
-    if kind not in READERS:
-        fail(f"{name}: can't tell the format; use a name ending .csv, .json or .toml")
-    return kind
 
 
 # Every record must have as many fields as the header: zip would silently
@@ -356,6 +489,13 @@ READERS = {"csv": read_csv, "json": read_json, "toml": read_toml}
 WRITERS = {"csv": write_csv, "json": write_json, "toml": write_toml}
 
 
+def kind_of(name):
+    kind = name.rsplit(".", 1)[-1].lower()
+    if kind not in READERS:
+        fail(f"{name}: can't tell the format; use a name ending .csv, .json or .toml")
+    return kind
+
+
 # The shape every format must give: a list of records, each with the same
 # column names, and every value text.
 def table_problem(table):
@@ -396,7 +536,7 @@ if __name__ == "__main__":
     main()
 ```
 
-Three things changed: `guess` is gone, `read_csv` builds each record with `dict(zip(header, row))`, and `table_problem` now requires every value to be text, so a JSON or TOML file that does contain a number is refused with a message saying which record and column, rather than converted into something else. The comment at the top states the rule. Save it, and take the statement around all three formats:
+Look at the few lines that differ. Three things changed: `guess` is gone, `read_csv` builds each record with `dict(zip(header, row))`, and `table_problem` now requires every value to be text, so a JSON or TOML file that does contain a number is refused with a message saying which record and column, rather than converted into something else. The comment at the top states the rule. Save it, and take the statement around all three formats:
 
 ```
 .venv/bin/python convert.py samples/november.csv nov.json
@@ -491,15 +631,26 @@ def test_converting_through_another_format_changes_nothing(first, second):
     assert back == TRICKY
 ```
 
-`TRICKY` holds a comma and quotes (CSV must quote them), a line break (CSV must quote it; JSON and TOML must escape it), a letter outside ASCII, a leading zero, an empty value, and `"\x7f"`, the DEL character: JSON, written with `ensure_ascii=False`, leaves it as it is, and TOML forbids it unescaped, which is why `toml_string` replaces it with `\u007f`. The first test takes each format there and back; the second goes through every ordered pair of formats (`itertools.permutations`), six in all. Save it, run it, and commit:
+`TRICKY` holds a comma and quotes (CSV must quote them), a line break (CSV must quote it; JSON and TOML must escape it), a letter outside ASCII, a leading zero, an empty value, and `"\x7f"`, the DEL character: JSON, written with `ensure_ascii=False`, leaves it as it is, and TOML forbids it unescaped, which is why `toml_string` replaces it with `\u007f`. The first test takes each format there and back; the second goes through every ordered pair of formats (`itertools.permutations`), six in all. Save it, and run it:
 
 ```
 .venv/bin/python -m pytest -q tests/test_convert.py
+```
+
+`9 passed`. **Break it** to see what the oddest line in `convert.py` is for: take `.replace("\x7f", "\\u007f")` out of `toml_string`, and run the tests again.
+
+```predict
+question: How many of the nine tests fail now? Count the ones in which a TOML text is written and read.
+answer: 5
+explain: TOML's own round trip is one. Of the six ordered pairs, TOML is one of the two formats in four: csv-toml, toml-csv, json-toml, toml-json. Each ends with TOMLDecodeError: Illegal character. The other four never touch TOML. If you can say beforehand how many tests will fail, you know what each of them is about.
+```
+
+Put it back, and commit:
+
+```
 git add convert.py pyproject.toml tests/test_convert.py
 git commit -m "Add convert between CSV, JSON and TOML, keeping every value as text"
 ```
-
-`9 passed`. (Take the `.replace("\x7f", "\\u007f")` out of `toml_string` and run the tests again, if you'd like to see what it's for: five of them fail with `TOMLDecodeError: Illegal character '\x7f'`. Put it back before committing.)
 
 ```check
 run "cd kit; .venv/Scripts/python -m pytest -q tests/test_convert.py" stdout="9 passed" -- The nine round-trip tests should pass.
@@ -520,7 +671,7 @@ Three classic ways serialization goes wrong, each in one line.
 0.30000000000000004 False -4.5
 ```
 
-That's why Ledger keeps money in whole cents (02-01-01), and why `convert` leaves amounts as text.
+That's why Ledger keeps money in whole cents (02-01-01), and why `convert` leaves amounts as text. The next two steps show where both limits come from.
 
 **Large integers depend on the reader.** JSON's specification doesn't limit numbers; programs do. Python reads integers exactly. JavaScript reads every JSON number as a 64-bit float, exact only up to 2⁵³:
 
@@ -548,6 +699,66 @@ this ran while loading
 run "cd kit; .venv/Scripts/python -c \"import json; print(json.loads('9007199254740993'), 0.1 + 0.2 == 0.3)\"" stdout="9007199254740993 False" -- Python reads the large integer exactly, and 0.1 + 0.2 isn't 0.3.
 ```
 
+## Why a tenth doesn't fit {#why-a-tenth-doesnt-fit}
+
+In decimal, 1/3 never ends: 0.333… In binary, the same happens to 1/10. Divide by hand, the way you learned at school, only with 2 in place of 10: double what's left, and write down whether a whole one fits.
+
+```trace python One tenth, digit by digit
+def binary(top, bottom, digits=16):
+    text = "0."
+    left = top
+    for _ in range(digits):
+        left *= 2
+        text += str(left // bottom)
+        left %= bottom
+        if left == 0:
+            return text + "  (ends)"
+    return text + "..."
+
+print("1/2  =", binary(1, 2))
+print("3/4  =", binary(3, 4))
+print("1/10 =", binary(1, 10))
+print("1/5  =", binary(1, 5))
+print("1/8  =", binary(1, 8))
+> Step through 1/10 and watch left. After which value does it start to repeat?
+> Which of 1/16, 1/25 and 3/8 will end? Decide first, then add them.
+```
+
+A division ends only if the bottom can be made from the base's own factors. For ten those are 2 and 5, so tenths end. For two there's only 2, so only halves, quarters, eighths and so on end. A tenth goes on forever, and a float has room for 53 digits. It's cut off there.
+
+```predict
+question: Prices go from 0.00 to 0.99. How many of these 100 are exact as a float?
+answer: 4
+explain: 0.00, 0.25, 0.50 and 0.75. A number of hundredths ends in binary only if it can be written in quarters, because 100 = 4 × 25 and the 25 has to cancel out. The other 96 are off by a tiny bit, and adding thousands of them adds up the bits.
+```
+
+## Where whole numbers run out {#where-whole-numbers-run-out}
+
+The same 53 digits set the other limit. With 53 binary digits you can write 2⁵³ different whole numbers. The next one needs a 54th digit, and the float drops its last:
+
+```trace python Past the last exact number
+limit = 2 ** 53
+print("limit:", limit)
+for n in range(limit - 2, limit + 7):
+    stored = int(float(n))
+    print(n, "->", stored, "" if stored == n else "changed")
+> Which numbers survive after the limit, and what do they have in common?
+> Try the same around 2 ** 54. How far apart are the survivors now?
+```
+
+After the limit only every second number exists. The odd ones are moved to a neighbour, without a word. Beyond 2⁵⁴ it's every fourth.
+
+An order number like 9007199254740993 isn't a quantity: nobody adds two of them. So the rule is easy to remember: **what you don't calculate with is text**, however much it looks like a number. Order numbers, telephone numbers, postcodes.
+
+```predict
+question: Two orders have the numbers 9007199254740992 and 9007199254740993. A web page reads both as numbers and looks up the second. What can happen?
+choice: It shows the first customer's order
+choice: It stops with an error
+choice: Nothing, both are exact
+answer: It shows the first customer's order
+explain: Both become 9007199254740992. Two keys have become one, which is the injective rule again, and this time the result is a stranger's order on the screen.
+```
+
 ## Canonical forms
 
 Two JSON texts can hold the same data and still be different bytes: keys in another order, other spacing.
@@ -561,6 +772,12 @@ Two JSON texts can hold the same data and still be different bytes: keys in anot
 ```
 
 Equal as data, different as text. That matters whenever something compares bytes: Git's diffs, a hash that identifies the data (01-08-01's blob ids), a signature, a cache key, a test that compares files. A **canonical form** is one agreed way of writing each value, so equal data always gives equal bytes: for JSON, keys sorted, no optional spaces, one fixed way to write strings and numbers (RFC 8785, the JSON Canonicalization Scheme, defines one exactly). `json.dumps(…, sort_keys=True, separators=(",", ":"))` gets most of the way; this lesson's task uses it.
+
+```predict
+question: An object has the 3 keys date, shop and amount. In how many orders can they be written?
+answer: 6
+explain: 3 choices for the first, 2 for the second, 1 for the last: 3 × 2 × 1. Each of the 6 can be written with or without spaces, and so on. All mean the same. A comparison of bytes sees as many different files.
+```
 
 **What else, and why not.** You could let each program pick its own representation and compare data only after parsing: that works inside one program, but Git, hashes and caches compare bytes. You could use a binary format with a schema (Protocol Buffers), which settles types once, for every reader; that's the right choice between services you control, and 02-04-03 looks at how such schemas evolve. You could convert with a spreadsheet: it's the most common way data loses leading zeros, long numbers and dates.
 
