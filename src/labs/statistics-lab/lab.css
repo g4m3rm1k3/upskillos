@@ -96,6 +96,17 @@
 .st-lesson-header > h1 { margin: 12px 0 10px; }
 .st-lesson-header > p { color: var(--muted); max-width: 760px; font-size: 16.5px; line-height: 1.6; }
 .st-earned { display: inline-block; margin-top: 4px; font-size: 12.5px; font-weight: 650; color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); padding: 4px 10px; border-radius: 8px; }
+.st-status.st-ring { border-color: transparent; background: radial-gradient(closest-side, var(--paper) 82%, transparent 84%), conic-gradient(var(--accent) calc(var(--part) * 360deg), var(--line-strong) 0); }
+.st-mastery { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.st-mastery strong { font-size: 13px; color: var(--accent); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.st-lab .st-mastery button { padding: 4px 10px; border-radius: 999px; font-size: 12px; color: var(--muted); }
+.st-mastery small { margin-left: 6px; font-variant-numeric: tabular-nums; }
+.st-lab .st-mastery button.is-done { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); background: color-mix(in srgb, var(--ok) 10%, var(--paper)); font-weight: 650; }
+.st-drill-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.st-lab .st-drill-list button { display: flex; align-items: center; gap: 8px; }
+.st-lab .st-drill-list button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--paper)); font-weight: 650; }
+.st-drill .st-workbench .st-code { margin: 0 0 10px; }
+.st-drill h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .st-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin: 24px 0; border-radius: 12px; background: var(--sunk); border: 1px solid var(--line); width: fit-content; max-width: 100%; }
 .st-lab .st-tabs button { border: 0; background: transparent; border-radius: 9px; padding: 8px 14px; color: var(--muted); font-size: 13px; font-weight: 600; }
 .st-tabs button > span { opacity: .55; font-size: 11px; margin-right: 7px; font-variant-numeric: tabular-nums; }

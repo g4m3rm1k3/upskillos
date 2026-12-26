@@ -456,6 +456,7 @@ export function mergeStatisticsLab(local: StatisticsProgress | null | undefined,
     tasks: union(local.tasks, remote.tasks),
     hand: union(local.hand, remote.hand),
     maths: union(local.maths, remote.maths),
+    drills: union(local.drills, remote.drills),
   }
 }
 

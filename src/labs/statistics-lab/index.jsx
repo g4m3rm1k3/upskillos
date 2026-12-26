@@ -12,6 +12,8 @@ import { ByHand, Md, Notation, QuickCheck, UseIt } from './Study.jsx'
 import { YourTurn } from './YourTurn.jsx'
 import { LookInside } from './LookInside.jsx'
 import { WhyItWorks } from './Why.jsx'
+import { Drills } from './Drills.jsx'
+import { isMastered, masteryOf, workOf } from './mastery.js'
 import { BoxPlay, CenterPlay, SpreadPlay, TablePlay } from './playgrounds/describe.jsx'
 import { HistPlay, ShapePlay } from './playgrounds/shape.jsx'
 import { ChartsPlay, SamplingPlay, ScatterPlay } from './playgrounds/relate.jsx'
@@ -81,6 +83,7 @@ export default function StatisticsLab() {
   const index = LESSONS.indexOf(lesson)
   const done = store.done ?? {}
   const doneCount = LESSONS.filter(l => done[l.id]).length
+  const mastered = LESSONS.filter(l => isMastered(l, store)).length
   const demo = store.demos?.[lesson.id] ?? lesson.demo.code
   const draft = store.drafts?.[lesson.id] ?? lesson.challenge.starter
   const Playground = PLAYGROUNDS[lesson.playground]
@@ -95,7 +98,7 @@ export default function StatisticsLab() {
   }, [])
   // Send finished work to the account straight away. Declared after the save, so it sends the new copy.
   const { pushNow } = useAuth() ?? {}
-  const finished = doneCount + (store.tasks?.length ?? 0) + (store.hand?.length ?? 0) + (store.maths?.length ?? 0) + Object.values(store.quiz ?? {}).flat().length
+  const finished = doneCount + (store.tasks?.length ?? 0) + (store.hand?.length ?? 0) + (store.maths?.length ?? 0) + (store.drills?.length ?? 0) + Object.values(store.quiz ?? {}).flat().length
   const sent = useRef(finished)
   useEffect(() => { if (finished > sent.current) pushNow?.(); sent.current = finished }, [finished, pushNow])
 
@@ -131,16 +134,16 @@ export default function StatisticsLab() {
   return <div className="st-lab" style={hueOf(lesson)}>
     <aside className={`st-sidebar ${menu ? 'st-open' : ''}`} aria-label="Curriculum">
       <div className="st-brand"><svg className="st-brand-icon" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="16" width="5" height="10" rx="1" /><rect x="8" y="8" width="5" height="18" rx="1" /><rect x="14" y="4" width="5" height="22" rx="1" /><rect x="20" y="12" width="5" height="14" rx="1" /></svg><div>Statistics Lab<small>Python · pandas · matplotlib</small></div></div>
-      <div className="st-progress"><div><strong>{doneCount} / {LESSONS.length}</strong><span>challenges passed</span></div><div className="st-bar-track"><i style={{ width: `${(100 * doneCount) / LESSONS.length}%` }} /></div><progress className="st-sr" aria-label="Challenges passed" max={LESSONS.length} value={doneCount} /><small>{(store.tasks ?? []).length} break-it tasks solved</small></div>
+      <div className="st-progress"><div><strong>{mastered} / {LESSONS.length}</strong><span>lessons mastered</span></div><div className="st-bar-track"><i style={{ width: `${100 * LESSONS.reduce((a, l) => a + masteryOf(l, store), 0) / LESSONS.length}%` }} /></div><progress className="st-sr" aria-label="Lessons mastered" max={LESSONS.length} value={mastered} /><small>{doneCount} challenges · {(store.drills ?? []).length} drills · {(store.tasks ?? []).length} break-it tasks</small></div>
       <button type="button" className="st-bench-link" aria-current={onBench ? 'page' : undefined} onClick={() => { update(s => ({ ...s, view: 'bench' })); setMenu(false); main.current?.scrollTo?.({ top: 0 }) }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /></svg>
         <span><strong>Data Bench</strong><small>Your data, every tool: describe, graph, test, model</small></span>
       </button>
       <nav aria-label="Modules and lessons">{MODULES.map((m, mi) => {
-        const items = LESSONS.filter(l => l.module === m.name), finished = items.filter(l => done[l.id]).length
+        const items = LESSONS.filter(l => l.module === m.name), finished = items.filter(l => isMastered(l, store)).length
         return <details key={m.name} className="st-module" style={{ '--mod': m.hue }} open={lesson.module === m.name || undefined}>
           <summary><span className="st-module-num">{pad(mi + 1)}</span><span className="st-module-name">{m.name}</span>{items.length ? <span className="st-module-count">{finished}/{items.length}</span> : <span className="st-soon">next</span>}</summary>
-          <ol>{items.length ? items.map(l => <li key={l.id}><button type="button" aria-current={l.id === lesson.id ? 'step' : undefined} onClick={() => go(l)}><span className={done[l.id] ? 'st-status st-complete' : 'st-status'}>{done[l.id] ? '✓' : pad(LESSONS.indexOf(l) + 1)}</span>{l.title}</button></li>)
+          <ol>{items.length ? items.map(l => <li key={l.id}><button type="button" aria-current={l.id === lesson.id ? 'step' : undefined} onClick={() => go(l)}><span className={isMastered(l, store) ? 'st-status st-complete' : 'st-status st-ring'} style={{ '--part': masteryOf(l, store) }} title={`${Math.round(100 * masteryOf(l, store))}% mastered`}>{isMastered(l, store) ? '✓' : pad(LESSONS.indexOf(l) + 1)}</span>{l.title}</button></li>)
             : m.planned.map(t => <li key={t} className="st-planned">{t}</li>)}</ol>
         </details>
       })}</nav>
@@ -154,7 +157,11 @@ export default function StatisticsLab() {
         <section className="st-lesson-header">
           <div className="st-meta"><span className="st-chip">{lesson.module}</span><span>Lesson {pad(index + 1)} of {LESSONS.length}</span><span>about {lesson.minutes} min</span>{lesson.course && <span title="The matching section of an Applied Statistics for STEM course">Course section {lesson.course}</span>}</div>
           <h1>{lesson.title}</h1><p>{lesson.objective}</p>
-          {done[lesson.id] && <span className="st-earned">✓ {done[lesson.id].assisted ? 'Challenge passed after viewing the solution' : 'Challenge passed'}</span>}
+          <div className="st-mastery" role="group" aria-label="Your progress in this lesson">
+            <strong>{isMastered(lesson, store) ? '★ Mastered' : `${Math.round(100 * masteryOf(lesson, store))}% mastered`}</strong>
+            {workOf(lesson, store).map(w => <button key={w.key} type="button" className={w.have >= w.of ? 'is-done' : undefined} onClick={() => switchTab(w.tab)}>{w.have >= w.of ? '✓ ' : ''}{w.label}{w.of > 1 && w.have < w.of && <small>{w.have}/{w.of}</small>}</button>)}
+          </div>
+          {done[lesson.id]?.assisted && <p className="st-muted">You passed this challenge after viewing the solution. Try it again from memory some day.</p>}
         </section>
         <div className="st-tabs" role="tablist" aria-label="Lesson activities">{TABS.map(([id, label], position) => <button key={id} ref={el => { tabButtons.current[id] = el }} id={`${instance}-tab-${id}`} type="button" role="tab" tabIndex={tab === id ? 0 : -1} aria-selected={tab === id} aria-controls={`${instance}-panel-${id}`} onClick={() => switchTab(id)} onKeyDown={event => {
           const ids = TABS.map(([key]) => key)
@@ -194,9 +201,9 @@ export default function StatisticsLab() {
           </>}
           {tab === 'play' && <>
             <Playground tasks={lesson.tasks} solved={store.tasks ?? []} onSolve={solveTask} />
-            <div className="st-next"><p>Now write it yourself, checked against the real answer.</p><button type="button" className="st-primary" onClick={() => switchTab('practice')}>Try the challenge →</button></div>
+            <div className="st-next"><p>Now write it yourself, checked against the real answer.</p><button type="button" className="st-primary" onClick={() => switchTab('practice')}>Write the code →</button></div>
           </>}
-          {tab === 'practice' && <section className="st-card">
+          {tab === 'practice' && <><Drills key={lesson.id} lesson={lesson} solved={store.drills} drafts={store.drafts} onDraft={(id, code) => update(s => ({ ...s, drafts: { ...s.drafts, [id]: code } }))} onSolve={id => finish('drills', id)} /><section className="st-card">
             <div className="st-eyebrow">Build it yourself</div><h2>Your challenge</h2><Md>{lesson.challenge.prompt}</Md>
             <div className="st-workbench">
               <div><PyEditor label="Your code" code={draft} onChange={code => edit('drafts', code)} onRun={() => run(true)} disabled={running} />{runButtons(true, 'Run and check')}
@@ -209,7 +216,7 @@ export default function StatisticsLab() {
             <button type="button" disabled={hints >= lesson.challenge.hints.length} onClick={() => setHints(h => h + 1)}>{hints ? 'Next hint' : 'First hint'}</button>
             <details className="st-details" style={{ marginTop: 16 }} onToggle={event => { if (event.currentTarget.open) update(s => ({ ...s, viewed: { ...s.viewed, [lesson.id]: true } })) }}><summary>Show a solution (the lesson then counts as passed with help)</summary><CodeView code={lesson.challenge.solution} label="A solution" /><LookInside code={lesson.challenge.solution} /></details>
             <h3>Take it further</h3><Md>{lesson.challenge.transfer}</Md>
-          </section>}
+          </section></>}
         </div>
         <footer className="st-footer">
           <button type="button" disabled={index === 0} onClick={() => go(LESSONS[index - 1])}>← Previous</button>

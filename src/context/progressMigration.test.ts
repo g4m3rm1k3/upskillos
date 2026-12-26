@@ -358,13 +358,14 @@ describe('Statistics Lab progress from two devices', () => {
   it('keeps finished work from both, prefers a challenge passed without help, and keeps this device\'s place', async () => {
     const { mergeStatisticsLab } = await import('./progressMigration.ts')
     const here = { current: 'b', done: { a: { at: '2', assisted: true }, b: { at: '3', assisted: false } }, quiz: { a: [0, 1] }, tasks: ['t1'], drafts: { a: 'mine' } }
-    const there = { current: 'a', done: { a: { at: '1', assisted: false }, c: { at: '1', assisted: false } }, quiz: { a: [1, 2], c: [0] }, tasks: ['t2'], hand: ['a'], drafts: { a: 'theirs', c: 'x' } }
+    const there = { current: 'a', done: { a: { at: '1', assisted: false }, c: { at: '1', assisted: false } }, quiz: { a: [1, 2], c: [0] }, tasks: ['t2'], hand: ['a'], drills: ['a:0'], drafts: { a: 'theirs', c: 'x' } }
     const both = mergeStatisticsLab(here, there)
     expect(both.current).toBe('b')
     expect(both.done).toEqual({ a: { at: '1', assisted: false }, b: { at: '3', assisted: false }, c: { at: '1', assisted: false } })
     expect(both.quiz.a.sort()).toEqual([0, 1, 2])
     expect(both.tasks.sort()).toEqual(['t1', 't2'])
     expect(both.hand).toEqual(['a'])
+    expect(both.drills).toEqual(['a:0'])
     expect(both.drafts).toEqual({ a: 'mine', c: 'x' })
     expect(mergeStatisticsLab(null, there)).toBe(there)
     expect(mergeStatisticsLab(here, undefined)).toBe(here)

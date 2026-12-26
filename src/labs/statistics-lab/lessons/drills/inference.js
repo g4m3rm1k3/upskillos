@@ -1,0 +1,61 @@
+// Coding drills for module 3. The format is described at the top of describe.js.
+import { int, pick } from '../handwork.js'
+import { NP, STATS, array, readings } from './make.js'
+
+export const inferenceDrills = {
+  'stat-sampling-dist': [
+    { title: 'How unusual is this average?', given: rng => { const sd = int(rng, 3, 9), n = pick(rng, [9, 16, 25, 36]); return `${STATS}\n\nmu = ${int(rng, 50, 120)}\nsigma = ${sd}\nn = ${n}\naverage = mu + ${Math.round(100 * sd / Math.sqrt(n) * (0.5 + 1.8 * rng())) / 100}` },
+      ask: 'Store the standard error in `se`, and the chance of a sample average **this high or higher** in `p_above`.', wants: ['se', 'p_above'],
+      start: 'se = None\np_above = None', solution: 'se = sigma / n ** 0.5\np_above = stats.norm.sf(average, mu, se)', hint: '`stats.norm.sf(value, mean, sd)` is the area to the right. The sd of an **average** is the standard error.', why: 'With `sigma` in place of `se` you would answer a question about one single part.' },
+    { title: 'Averages that wobble too little', fix: true, given: rng => `sigma = ${int(rng, 3, 12)}\nn = ${int(rng, 10, 60)}`,
+      ask: 'This claims that averages hardly vary at all. Fix the standard error.', wants: ['se'],
+      start: 'se = sigma / n', solution: 'se = sigma / n ** 0.5', hint: 'The total grows by √n, and then you divide by n. What is left?', why: 'The spread falls with the **square root** of n: four times the data for half the wobble.' },
+    { title: 'Buy precision', given: rng => `import math\n\nsigma = ${pick(rng, [3.1, 4.3, 5.3, 6.1])}\ntarget = ${pick(rng, [0.3, 0.4, 0.6])}   # the standard error you want`,
+      ask: 'Store the smallest sample size that brings the standard error down to `target` or less in `n`.', wants: ['n'],
+      start: 'n = None', solution: 'n = math.ceil((sigma / target) ** 2)', hint: 'Turn σ ÷ √n = target round: √n = σ ÷ target. Then round **up** with `math.ceil`.', why: 'Rounding down would miss the target by a little.' },
+  ],
+  'stat-confidence': [
+    { title: 'A t interval by hand', given: rng => `${NP}\n${STATS}\n\n${array('x', readings(rng, int(rng, 6, 12), 50, 3))}`,
+      ask: 'Store the ends of the 95% t interval for the mean in `low` and `high`.', wants: ['low', 'high'],
+      start: 'low = None\nhigh = None', solution: 'se = x.std(ddof=1) / len(x) ** 0.5\nreach = stats.t.ppf(0.975, len(x) - 1) * se\nlow, high = x.mean() - reach, x.mean() + reach', hint: 'You need the sample sd (`ddof=1`), the standard error, and `stats.t.ppf(0.975, n - 1)`.', why: 'An estimate, minus and plus a cutoff times a standard error. Nearly every interval in this lab has that form.' },
+    { title: 'Too sure of itself', fix: true, given: rng => `${NP}\n${STATS}\n\n${array('x', readings(rng, int(rng, 5, 8), 20, 2))}`,
+      ask: 'For a sample this small, the interval is too narrow: it uses z and the wrong standard deviation. Fix **both** mistakes.', wants: ['low', 'high'],
+      start: 'se = x.std() / len(x) ** 0.5\ncut = stats.norm.ppf(0.975)\nlow, high = x.mean() - cut * se, x.mean() + cut * se', solution: 'se = x.std(ddof=1) / len(x) ** 0.5\ncut = stats.t.ppf(0.975, len(x) - 1)\nlow, high = x.mean() - cut * se, x.mean() + cut * se', hint: 'A sample needs `ddof=1`, and an estimated s needs `stats.t` with n − 1 degrees of freedom.', why: 'Both mistakes make the interval narrower. Such a “95%” interval misses the truth far more often than 1 time in 20.' },
+    { title: 'Does the claim hold up?', given: rng => { const n = int(rng, 200, 500); return `n = ${n}\ndefects = ${Math.round(n * int(rng, 3, 9) / 100)}\nclaimed = ${pick(rng, [0.02, 0.05, 0.06])}` },
+      ask: 'Store the 95% z interval for the defect rate in `low` and `high` (use 1.96), and True in `fits` if the claimed rate is inside it.', wants: ['low', 'high', 'fits'],
+      start: 'low = None\nhigh = None\nfits = None', solution: 'rate = defects / n\nse = (rate * (1 - rate) / n) ** 0.5\nlow, high = rate - 1.96 * se, rate + 1.96 * se\nfits = low <= claimed <= high', hint: 'The standard error of a share is √(rate × (1 − rate) ÷ n). Python lets you write `low <= claimed <= high`.', why: '“Inside” means that the data does not rule the claim out. It does not prove the claim.' },
+  ],
+  'stat-hypothesis': [
+    { title: 'A z test from scratch', given: rng => { const n = pick(rng, [9, 16, 25]), sd = int(rng, 2, 6); return `${STATS}\n\nclaimed = 100\nsigma = ${sd}\nn = ${n}\naverage = ${(100 + pick(rng, [-1, 1]) * sd / Math.sqrt(n) * (0.8 + 2 * rng())).toFixed(2)}` },
+      ask: 'Store z in `z`, the **two-sided** p-value in `p`, and True in `reject` if p is below 0.05.', wants: ['z', 'p', 'reject'],
+      start: 'z = None\np = None\nreject = None', solution: 'z = (average - claimed) / (sigma / n ** 0.5)\np = 2 * stats.norm.sf(abs(z))\nreject = p < 0.05', hint: 'Gap ÷ standard error gives z. `stats.norm.sf(abs(z))` is one tail.', why: 'Three lines: how far, how often by luck, and what you decide.' },
+    { title: 'The wrong tail', fix: true, given: rng => `${STATS}\n\nz = ${(1 + 2 * rng()).toFixed(2)}   # you suspect that the mean went UP`,
+      ask: 'The alternative is “greater than”. This p-value is close to 1 even when the evidence is strong. Fix it.', wants: ['p'],
+      start: 'p = stats.norm.cdf(z)', solution: 'p = stats.norm.sf(z)', hint: '“At least this extreme” means this far **up** or further.', why: '`cdf` looks left and `sf` looks right. If strong evidence gives a p near 1, you are looking at the wrong tail.' },
+    { title: 'No bell curve needed', given: rng => { const n = int(rng, 12, 20); return `${STATS}\n\nflips = ${n}\nheads = ${Math.ceil(n * (0.62 + 0.25 * rng()))}` },
+      ask: 'Store the exact chance that a **fair** coin gives this many heads **or more** in `p`.', wants: ['p'],
+      start: 'p = None', solution: 'p = stats.binom.sf(heads - 1, flips, 0.5)', hint: '`stats.binom.sf(k, n, p)` is the chance of **more than** k, so use `heads - 1`.', why: 'It is the counting you did by hand, for any number of flips.' },
+  ],
+  'stat-errors': [
+    { title: 'How often will the check notice?', given: rng => { const s = int(rng, 3, 6); return `${STATS}\n\nclaimed = 500\nsigma = ${s}\nn = ${pick(rng, [9, 16, 25])}\ntruth = ${500 - int(rng, 1, 3)}` },
+      ask: 'You test at α = 0.05 whether the mean is **below** 500. Store the average below which you reject in `cutoff`, and the chance of rejecting when `truth` is the real mean in `power`.', wants: ['cutoff', 'power'],
+      start: 'cutoff = None\npower = None', solution: 'se = sigma / n ** 0.5\ncutoff = stats.norm.ppf(0.05, claimed, se)\npower = stats.norm.cdf(cutoff, truth, se)', hint: 'The cutoff has 5% to its left on the curve centred on `claimed`. For the power, use the same cutoff on the curve centred on `truth`.', why: 'Two curves and one line. The first curve places the line, and the second tells you how often you cross it.' },
+    { title: 'A sample far too small', fix: true, given: rng => `import math\n${STATS}\n\nsigma = ${pick(rng, [3.1, 4.3, 5.7])}\ndifference = ${pick(rng, [1, 1.5, 2])}\nz_alpha = stats.norm.ppf(0.95)\nz_power = stats.norm.ppf(0.90)`,
+      ask: 'The plan asks for only a few parts. Something is missing from the formula. Fix it.', wants: ['n'],
+      start: 'n = math.ceil((z_alpha + z_power) * sigma / difference)', solution: 'n = math.ceil(((z_alpha + z_power) * sigma / difference) ** 2)', hint: 'What stands there now equals √n, not n.', why: 'Forgetting the square is the most expensive typing mistake in planning: you run the whole study and find nothing.' },
+    { title: 'Many tests, one false alarm', given: rng => `tests = ${int(rng, 3, 30)}\nalpha = ${pick(rng, [0.01, 0.05])}`,
+      ask: 'Nothing is really wrong, and the tests are independent. Store the expected number of false alarms in `expected`, and the chance of **at least one** in `any_alarm`.', wants: ['expected', 'any_alarm'],
+      start: 'expected = None\nany_alarm = None', solution: 'expected = tests * alpha\nany_alarm = 1 - (1 - alpha) ** tests', hint: '“At least one” = 1 − “none at all”.', why: 'A dashboard with 20 checks at 5% raises one false alarm every time you look, on average.' },
+  ],
+  'stat-one-sample': [
+    { title: 'One mean, both ways', given: rng => `${NP}\n${STATS}\n\n${array('cycle', readings(rng, int(rng, 7, 12), 61, 2))}\nclaimed = 60`,
+      ask: 'Work out t **by hand** in `t`, then store the two-sided p-value from `stats.ttest_1samp` in `p`.', wants: ['t', 'p'],
+      start: 't = None\np = None', solution: 't = (cycle.mean() - claimed) / (cycle.std(ddof=1) / len(cycle) ** 0.5)\np = stats.ttest_1samp(cycle, claimed).pvalue', hint: '`stats.ttest_1samp(cycle, claimed)` gives a result with `.statistic` and `.pvalue`.', why: 'The `.statistic` that it returns is your t. Now you know what is inside the box.' },
+    { title: 'Assume the claim', fix: true, given: rng => { const n = pick(rng, [150, 200, 300]); return `n = ${n}\npassed = ${Math.round(n * (0.93 + 0.05 * rng()))}\nclaimed = 0.9` },
+      ask: 'The z statistic of a test should assume that the claim is true. This one uses the sample’s own rate in the standard error. Fix it.', wants: ['z'],
+      start: 'rate = passed / n\nz = (rate - claimed) / (rate * (1 - rate) / n) ** 0.5', solution: 'rate = passed / n\nz = (rate - claimed) / (claimed * (1 - claimed) / n) ** 0.5', hint: 'Only the standard error changes: which rate would be true under the null hypothesis?', why: 'The test asks “if the claim were true, how far off would samples be?”, so the claim sets the wobble.' },
+    { title: 'Real, but does it matter?', given: rng => `${NP}\n${STATS}\n\n${array('gap', readings(rng, pick(rng, [8, 25]), pick(rng, [0.2, 0.5, 1.1]), 0.35, 2))}   # mm away from the target\nworth_fixing = 0.4   # smaller gaps do no harm`,
+      ask: 'Store True in `real` if the mean gap differs from 0 at α = 0.05 (two-sided t test), and True in `act` only if it is real **and** the mean gap is larger than `worth_fixing`.', wants: ['real', 'act'],
+      start: 'real = None\nact = None', solution: 'real = stats.ttest_1samp(gap, 0).pvalue < 0.05\nact = real and gap.mean() > worth_fixing', hint: 'Two questions, joined with `and`: is the p-value below 0.05, and is the mean gap big enough?', why: 'A p-value can’t tell you what is worth doing. You have to bring the size that matters.' },
+  ],
+}

@@ -7,6 +7,7 @@
 //     tasks: [taskId]                              break-it tasks solved
 //     hand: [lessonId]                             "Your turn, by hand" finished
 //     maths: [lessonId]                            "Work out why" finished
+//     drills: ['lessonId:index']                   coding drills solved (their code is in drafts, by the same id)
 //     quiz: { [lessonId]: [question index] } }     quick-check questions answered right
 import { mergeStatisticsLab } from '../../context/progressMigration.ts'
 

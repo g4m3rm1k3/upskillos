@@ -8,6 +8,8 @@ import { XRAY } from './xray.js'
 import { explain } from './pyguide.js'
 import { openLines, question } from './xraySteps.js'
 import { LESSONS } from './curriculum.js'
+import { DRILLS } from './lessons/drills/index.js'
+import { seeded } from './lessons/handwork.js'
 
 let py
 beforeAll(async () => {
@@ -23,7 +25,7 @@ async function look(code) {
     return JSON.parse(py.runPython(`_xray(${JSON.stringify(code)})`, { globals: scope }))
   } finally { scope.destroy() }
 }
-const programs = l => [['worked example', l.demo.code], ['by hand', l.byHand.code], ['at work', l.atWork.code], ['answer', l.challenge.solution]]
+const programs = l => [['worked example', l.demo.code], ['by hand', l.byHand.code], ['at work', l.atWork.code], ['answer', l.challenge.solution], ...DRILLS[l.id].map(d => [`drill: ${d.title}`, `${d.given(seeded(1))}\n\n${d.solution}`])]
 
 describe.each(LESSONS.map(l => [l.id, l]))('%s', (id, lesson) => {
   it('opens every line and explains every piece', async () => {

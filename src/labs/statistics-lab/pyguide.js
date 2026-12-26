@@ -104,6 +104,19 @@ export const FUNCTIONS = {
   cdf: f('The area to the left: the chance of this value or less.'),
   sf: f('The area to the right: the chance of more than this value. It is 1 − cdf.', 'For counts, "at least 3" is sf(2), because sf leaves out the number itself.'),
   ppf: f('cdf backwards: you give the area to the left and it gives the value. ppf(0.975) on a normal curve is 1.96.'),
+  append: f('Puts one more item at the end of the list. It changes the list itself.'),
+  idxmax: f('The name (label) of the largest value, not the value itself.', '.max() gives the value.'),
+  drop: f('A copy without the row or column that you name. The original stays as it was.'),
+  'numpy.abs': f('Drops the minus sign from every value.'),
+  'numpy.diff': f('The step from each value to the next: second minus first, third minus second, and so on.', 'There is one step fewer than there are values.'),
+  'numpy.percentile': f('The values that sit a given percentage of the way through the sorted data. 25 and 75 give the quartiles, 50 the median.'),
+  'scipy.stats.skew': f('How lopsided the data is: positive for a long right tail, negative for a long left tail, near 0 when it is even.'),
+  'scipy.stats.t.sf': f('The share of the t curve above this value. The second number is the degrees of freedom.', 'Double it for a two-sided p-value.'),
+  'scipy.stats.t.ppf': f('Goes from an area to a cutoff on the t curve. 0.975 leaves 2.5% above. The second number is the degrees of freedom.'),
+  'scipy.stats.chi2.sf': f('The share of the chi-square curve above this value: the p-value of a chi-square test. The second number is the degrees of freedom.'),
+  'scipy.stats.binom.cdf': f('The chance of this many successes or fewer. After the count come the number of tries and the chance of each.', 'To get "k or more", take the chance of k − 1 or fewer away from 1.'),
+  'scipy.stats.binom.sf': f('The chance of more than this many successes. After the count come the number of tries and the chance of each.', 'It leaves out the count itself, so for "k or more" give it k − 1.'),
+  'scipy.stats.poisson.pmf': f('The chance of exactly this many events. The second number is the average rate.'),
   'scipy.stats.norm.ppf': f('Goes from an area to a z-score. 0.975 of the curve is below 1.96, so ppf(0.975) is 1.96.'),
   'scipy.stats.norm.cdf': f('The share of the bell curve below this z-score.'),
   'scipy.stats.norm.sf': f('The share of the bell curve above this z-score.', 'Double it for a two-sided p-value.'),
@@ -159,6 +172,7 @@ export const FUNCTIONS = {
 }
 
 export const OPTIONS = {
+  'numpy.histogram.range': 'The lowest and highest edge. The bins divide this stretch equally.',
   ddof: 'What to subtract from n before dividing. 1 divides by n − 1 (a sample), 0 divides by n (a whole population).',
   axis: 'Which way to work along a grid. 0 goes down each column, 1 goes across each row.',
   keepdims: 'Keep the result as a grid with one row or column, so it lines up with the original when you divide.',
@@ -265,6 +279,7 @@ export function explainLine(line, text) {
   }
   if (line.kind === 'FunctionDef') return 'Defines a function: the lines inside run each time it is called, not now.'
   if (line.kind === 'For') return 'A loop: the indented lines run once for each item.'
+  if (line.kind === 'While') return 'A loop: the indented lines run again and again, for as long as the test is True.'
   if (line.kind === 'If') return 'The indented lines run only if the test is True.'
   if (line.stores?.length) return `Stores a value under the name ${line.stores.join(', ')}.`
   return 'There is nothing to open in this line.'
