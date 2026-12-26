@@ -34,7 +34,7 @@ const loadSaved = (starter: string) => {
 function toMonacoLang(lang: string): string {
   const n = lang.toLowerCase().replace(/-program$/, '')
   if (n === 'py') return 'python'
-  if (n === 'js') return 'javascript'
+  if (n === 'js' || n === 'jsx' || n === 'react') return 'javascript'
   if (n === 'ts') return 'typescript'
   if (n === 'cpp' || n === 'c++') return 'cpp'
   if (n === 'csharp' || n === 'cs') return 'csharp'
@@ -151,6 +151,12 @@ export default function ChallengeStep({ step, executor, ui, onTrace, onSeek, onR
       if (isPage && onOutput) {
         onOutput([{ text: pageDocument(withPart(pageParts, learnerPart(lang), code)), kind: 'preview' }])
         return
+      }
+
+      // A React challenge that defines App shows it in the preview, so the learner sees what they built.
+      if (isJSXChallenge && onOutput && /\bfunction\s+App\b|\b(?:const|let)\s+App\s*=/.test(code)) {
+        const { buildReactPreview } = await import('./reactRuntime')
+        onOutput([{ text: await buildReactPreview(code), kind: 'preview' }])
       }
 
       // For CSS challenges: emit a live DOM preview so the DOM tab shows the result
