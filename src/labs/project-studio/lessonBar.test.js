@@ -11,6 +11,10 @@ const DONE = [
   'swe-s01-ignition/01-01-02',
   'swe-s01-ignition/01-01-03',
   'swe-s01-ignition/01-01-04',
+  'spreadsheet-build/00-01',
+  'spreadsheet-build/00-02',
+  'spreadsheet-build/00-03',
+  'spreadsheet-build/00-04',
 ];
 
 const words = (n) => Array(n).fill('word').join(' ');

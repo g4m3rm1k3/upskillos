@@ -39,6 +39,14 @@ If Node is installed, you get a version number, like `v24.12.0`. Skip to the ste
 
 If it isn't, you get the error from lesson 0.1, now with `node` in it: *The term 'node' is not recognized…* You know what that means now: no folder on your PATH holds a `node.exe`. Installing Node fixes that.
 
+An installer does two jobs: it copies the program onto the disk, and it adds the program's folder to PATH. Here only the first has been done:
+
+```figure
+name: shell/PathSearch
+caption: Search for `node`. Then do the installer's second job: tick the `nodejs` folder, and search again.
+props: {"command": "node", "tries": ["node", "python"]}
+```
+
 ## Install Node
 
 1. Open **https://nodejs.org** in your web browser.
@@ -49,7 +57,19 @@ The installer copies `node.exe` into a folder (on Windows, usually `C:\Program F
 
 ## Check both programs
 
-The terminal below started before Node was installed, so its PATH is out of date (lesson 0.2 explained why). Press **Restart** above the terminal to get a new one, then type:
+The terminal below started before Node was installed, so its PATH is out of date (lesson 0.2 explained why). **Find the fault.**
+
+```quiz
+? A friend installed Node a minute ago. In the terminal they had open, `node --version` is *not recognized*. In a new terminal it prints `v24.12.0`. What is wrong?
+- The installation failed
+  > The new terminal ran Node, so the program is on the disk and its folder is on PATH.
+* The first terminal still has the PATH it was given when it started
+  > It got its copy before the installer added the `nodejs` folder, and later changes don't reach it. Restarting it is the whole repair.
+- They typed the name wrong
+  > The same command worked in the new terminal.
+```
+
+You are in the same position. Press **Restart** above the terminal to get a new one, then type:
 
 ```powershell
 node --version
@@ -102,6 +122,22 @@ PS C:\Users\you\Documents\spreadsheet>
 
 That's JavaScript, and it looks a lot like Python: `+` adds numbers and joins strings. One difference already: JavaScript has no `//` operator for whole-number division, because in JavaScript `//` starts a comment. `Math.floor(7 / 2)` rounds down instead, giving `3` like Python's `7 // 2`.
 
+```predict
+question: What does `Math.floor(-7 / 2)` give? Decide first, then try it.
+answer: -4
+explain: -7 / 2 is -3.5, and *down* means towards the smaller number, so -4, not -3. Python's `-7 // 2` gives -4 too.
+verify: node -p "Math.floor(-7 / 2)"
+```
+
+**Break it.** Leave out the last bracket and press Enter:
+
+```text
+> Math.floor(7 / 2
+|
+```
+
+No error, and no answer. The `|` (three dots in older versions) means Node is waiting, because the line isn't finished. Type `)` and press Enter, and it answers `3`. If you ever get stuck there, press **Ctrl+C** once: it throws the unfinished line away and brings back the `>`.
+
 `.exit` leaves Node's prompt and returns you to PowerShell; the `PS` prompt comes back. (Pressing **Ctrl+C** twice does the same.)
 
 ## A number that surprises everyone
@@ -130,6 +166,27 @@ Type `0.1 + 0.2`, then `.exit`.
 | `0.3` | 0.299999999999999988**90** |
 
 `0.1` is stored a tiny bit too big, and so is `0.2`. Added, the two errors add up, and the sum lands on a different stored number from the one `0.3` is stored as, slightly above it instead of slightly below. Node prints each number with just enough digits to tell it apart from every other stored number. For the stored `0.3`, that's `0.3`; for the sum, it takes all the digits of `0.30000000000000004`. Try `(0.1 + 0.2).toFixed(20)` yourself, and `0.1 + 0.2 === 0.3`, which is `false`.
+
+Python stores numbers the same way, so you can watch the errors grow in a language you know. This adds ten 10-cent coins.
+
+```predict
+question: Ten times 0.1 is 1. Will `total == 1` be True after the loop?
+choice: True: the errors are too small to matter
+choice: False: the errors have been adding up
+answer: False: the errors have been adding up
+explain: `total` ends as 0.9999999999999999. The difference is tiny, but `==` asks whether two numbers are exactly the same. That is why programs don't compare decimals with `==`, and don't keep money in them.
+```
+
+```trace python Ten coins of 0.1
+total = 0
+for coin in range(10):
+    total = total + 0.1
+print(total, total == 1)
+> Step through it. After how many coins does `total` first look wrong?
+> Count in whole cents instead: add 10 each time, and compare with 100.
+```
+
+Counting whole cents is how programs that handle money avoid this. Whole numbers of that size are stored exactly.
 
 ## Your turn: experiment in the REPL
 

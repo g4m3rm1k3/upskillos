@@ -100,6 +100,19 @@ PS C:\Users\you\Documents\spreadsheet> $LASTEXITCODE
 
 (On macOS: `echo $?`.)
 
+```quiz
+? A program prints `Saved 12 rows` and ends with exit code 1. Did it work?
+- Yes, it says so
+  > It printed that line before it ended. Something after it went wrong, and the message can't tell you.
+* No, something went wrong
+  > Any code but 0 means failure. The output is for people; the exit code is the program's own answer to "did it work?"
+? A program prints nothing at all and ends with exit code 0. Did it work?
+- No, there is no output
+  > Many programs say nothing when all is well, as `Remove-Item` and `cd` do.
+* Yes
+  > 0 means it worked. It had nothing to tell you.
+```
+
 You never see the exit code unless you ask, but other programs read it all the time. Later in this series, a robot will run your tests every time you push your code, and it will decide "passed" or "failed" from nothing but the test program's exit code.
 
 ## When a program fails
@@ -141,6 +154,18 @@ PS C:\Users\you\Documents\spreadsheet> $LASTEXITCODE
 ```
 
 You've probably seen a traceback like this. Read it from the **bottom**: the last line says what went wrong (`ZeroDivisionError`). The lines above it say where: the file, line 2, and the code on that line, with `~~^~~` pointing at the exact operation. The program stopped there, so `never printed` never was, and the exit code is `1`.
+
+Real failures are rarely on the line that caused them. Step through this one:
+
+```trace python The line that fails, and the line at fault
+total = 30
+count = 0
+print("starting")
+average = total / count
+print("average:", average)
+> Which line does the error name? Which line would you change?
+> Change that line so that the program finishes.
+```
 
 ```check
 file broken.py
@@ -196,9 +221,37 @@ Node prints the same information in a different order. **Read from the top** thi
 
 The habit that matters: find the line that names **your** file, and look there first.
 
+A stack trace gets longer when functions call functions. Here is one in Python, which you can read. Step until it fails, and watch which calls are still unfinished at that moment:
+
+```trace python A call inside a call
+def price(cells):
+    return cells * rate
+
+def order(cells):
+    return price(cells) + 5
+
+print(order(3))
+> Two functions were still running when it failed. In what order were they called?
+> Add `rate = 2` as the first line. What does it print?
+```
+
+**Break it.** Open `hello.js` again and add a third line, `name = "budget";`. In Python, giving a variable a new value is fine.
+
+```predict
+question: `name` was made with `const`. What does `node hello.js` do now?
+choice: Prints the greeting and ends normally
+choice: Prints the greeting, then stops with an error
+choice: Stops with an error before printing anything
+answer: Prints the greeting, then stops with an error
+explain: `const` means this variable never gets another value, so line 3 fails with `TypeError: Assignment to constant variable.` Lines 1 and 2 had already run, as in broken.js.
+```
+
+Run it and find the line of the error that names your file. Then delete the third line, and run it once more to see that it's repaired.
+
 ```check
 file broken.js
 run "node broken.js" exit=1 stderr="ReferenceError: missingName is not defined" label="broken.js fails with a ReferenceError"
+run "node hello.js" exit=0 stdout="Hello from Node, building a spreadsheet" label="hello.js is repaired" -- Delete the third line you added to hello.js.
 ```
 
 ## Stopping a program that doesn't end
@@ -234,6 +287,13 @@ PS C:\Users\you\Documents\spreadsheet> $LASTEXITCODE
 
 While a program runs, the shell is busy and there's no prompt. If you ever type a command and nothing happens, check whether the last program is still running.
 
+```match Match each ending to its exit code
+`node hello.js` prints its greeting and finishes = `0`
+`python broken.py` divides by zero = `1`
+`node ticker.js` is stopped with Ctrl+C on Windows = `-1073741510`
+> 0 is the only code that means "it worked". What the others mean is up to each program, and the last one comes from Windows.
+```
+
 ```check
 file ticker.js
 ```
@@ -247,7 +307,7 @@ You need one thing you haven't seen: `process.exit(3)` ends a Node program immed
 Run it, and confirm with `$LASTEXITCODE` that the shell got 3.
 
 ```check
-file exit-code.js -- Create a file named exit-code.js (use the + button above the file tree).
+file exit-code.js -- Create a file named exit-code.js (use the New file button above the files).
 run "node exit-code.js" exit=3 stdout="checking the spreadsheet..." label="`node exit-code.js` prints the message and exits with code 3"
 ```
 

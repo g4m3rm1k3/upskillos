@@ -59,18 +59,24 @@ C:\Users\you\AppData\Local\Microsoft\WindowsApps
 
 Find the folder from the previous step (the one holding `python.exe`). It's in the list, which is why `python` works. `pyhton` failed because no folder in the list has a `pyhton.exe`.
 
-**The search, one folder at a time.** When you type `python`, the shell goes down the list in order, and in each folder asks "is there a program called `python` here?" (On Windows, a program file ends in `.exe`, so it's looking for `python.exe`.) With the list above:
+**The search, one folder at a time.** When you type `python`, the shell goes down the list in order, and in each folder asks "is there a program called `python` here?" (On Windows, a program file ends in `.exe`, so it's looking for `python.exe`.) Be the shell:
 
-| folder | has `python.exe`? | so |
-|---|---|---|
-| `C:\Windows\system32` | no | try the next |
-| `C:\Windows` | no | try the next |
-| `C:\Windows\System32\WindowsPowerShell\v1.0` | no | try the next |
-| `C:\Program Files\Git\cmd` | no | try the next |
-| `C:\Program Files\dotnet` | no | try the next |
-| `C:\Users\you\AppData\Local\Microsoft\WindowsApps` | **yes** | run it, and stop looking |
+```figure
+name: shell/PathSearch
+caption: Search for `python`, then `pyhton`, then `node`. A ticked folder is on PATH.
+props: {"command": "python"}
+```
 
-For `pyhton`, every row says no, the list runs out, and the shell gives up with *not recognized*. Two consequences you'll meet: **the order matters** (if two folders both had a `python.exe`, the earlier one wins, which is how you can end up running a different Python from the one you just installed), and **a folder that isn't in the list is never searched**, however many programs it holds.
+```predict
+question: Two folders on PATH each hold a `python.exe`. You type `python`. Which one runs?
+choice: The newer version
+choice: The one in the folder nearer the top of the list
+choice: Neither: the shell reports a conflict
+answer: The one in the folder nearer the top of the list
+explain: The shell stops at the first match and never looks at the rest, so it doesn't know there is a second one. That is how you can install a new Python and still run the old one. In the figure, move `C:\Python39` to the top with its arrow and search again.
+```
+
+Two consequences you'll meet: **the order matters**, and **a folder that isn't in the list is never searched**, however many programs it holds. For `pyhton`, no folder says yes, the list runs out, and the shell gives up with *not recognized*.
 
 This is what *installing a command-line tool* means: the installer copies the program somewhere and adds that folder to PATH. When a tutorial says a tool "isn't on your PATH", it means the program exists but its folder isn't in this list.
 
@@ -146,7 +152,37 @@ verify: python greet.py
 
 Press **Restart** and run `python greet.py` again: it's back to `Hello, stranger`.
 
+Who holds which copy is the whole story, so play it through:
+
+```figure
+name: shell/EnvironmentCopies
+caption: Set it, run the script, then restart the terminal and run it again. How could a new terminal ever have the variable? Use the button that saves it.
+props: {"saved": true}
+```
+
 That's also why, after you install a new tool, an old terminal can't find it: it's still using the PATH it was given when it started. Opening a new terminal (here: **Restart**) fixes it. You'll need that in the next lesson.
+
+**Break it.** PATH is a variable like any other, and this terminal has its own copy. So you can empty it and do no lasting harm:
+
+```powershell
+$env:Path = ""
+python --version
+pwd
+```
+
+(On macOS: `PATH=""`.)
+
+```predict
+question: With PATH empty, which of the two commands still works?
+choice: Both
+choice: python --version
+choice: pwd
+choice: Neither
+answer: pwd
+explain: `python` is a file on the disk, and the shell now has no folders to look in, so it's *not recognized*, though Python is still installed. `pwd` isn't a separate program. It's built into the shell, so there's nothing to search for.
+```
+
+Now repair it. You don't need to type the old list back in: press **Restart**. The new shell gets a fresh copy of the computer's PATH, and `python --version` works again.
 
 ```check
 run "$env:GREETING_NAME = 'Ada'; python greet.py" stdout="Hello, Ada" os=windows label="greet.py reads GREETING_NAME"
@@ -160,6 +196,17 @@ Later in this series your server will need a secret: a key for signing links tha
 
 The same script, configured from outside without editing it: that's what environment variables are for.
 
+```quiz
+? You run `$env:API_KEY = "abc"` in one terminal. A server that was already running in another terminal reads `API_KEY`. What does it find?
+- abc
+  > That would need all programs to share one set of variables. Each has its own copy.
+* Whatever it was given when it started
+  > Its copy was made when it started, from its own terminal's copy. Nothing you set later, anywhere, reaches it.
+- An error, because two terminals can't use the same name
+  > Names can repeat freely. The two copies have nothing to do with each other.
+> So after changing a server's settings, you restart the server.
+```
+
 ## Your turn: a script configured from outside
 
 Write `playground/shout.py`. It reads an environment variable called `SHOUT_TEXT` and prints it in capital letters. When `SHOUT_TEXT` isn't set, it prints `NOTHING TO SHOUT`.
@@ -167,7 +214,7 @@ Write `playground/shout.py`. It reads an environment variable called `SHOUT_TEXT
 Try it both ways in the terminal: once as it is, and once after setting `$env:SHOUT_TEXT = "hello"`.
 
 ```check
-file playground/shout.py -- Create shout.py inside the playground folder (+ button above the file tree, or type the path).
+file playground/shout.py -- Create shout.py inside the playground folder (the New file button above the files, or right-click playground).
 run "python playground/shout.py" stdout="NOTHING TO SHOUT" os=windows label="with SHOUT_TEXT unset, it prints NOTHING TO SHOUT"
 run "python3 playground/shout.py" stdout="NOTHING TO SHOUT" os=mac label="with SHOUT_TEXT unset, it prints NOTHING TO SHOUT"
 run "python3 playground/shout.py" stdout="NOTHING TO SHOUT" os=linux label="with SHOUT_TEXT unset, it prints NOTHING TO SHOUT"

@@ -7,13 +7,13 @@ experiments: Move around; When the shell doesn't know a command
 teaches: terminal, current directory, paths, relative paths, mkdir, cd, ls, remove-item, playground
 ---
 
-This is the first lesson of a bootcamp: the road from writing scripts that work to working as a professional full-stack software engineer. You'll learn the everyday tools, TypeScript and later C#, testing, databases, security, how software is shipped and run, how teams work from a client's requirements, and finally how to get through the interviews.
+This is the first lesson of a bootcamp: the road from writing scripts that work to building software as a professional does. You'll learn the everyday tools, TypeScript and later C#, testing, databases, security, how software is shipped and run, and how teams work from a client's requirements.
 
-Every subject goes the same way. You **learn** it. You **experiment** with it in a playground folder, where breaking things is the point. Then you see **how it's used in the real world**, on one project that grows through the whole bootcamp: a spreadsheet, the kind of program Excel is. A spreadsheet is a good place to practise because it needs nearly everything professionals build: an interface people use, a programming language inside it (formulas), and later a server, a database, accounts and live collaboration. Later still, clients arrive with requests of their own for it.
+Every subject goes the same way. You **learn** it. You **experiment** with it in a playground folder, where breaking things is the point. Then you **use** it on one project that grows through the whole bootcamp: a spreadsheet, the kind of program Excel is. It needs nearly everything professionals build: an interface, a programming language inside it (formulas), and later a server, a database and accounts.
 
-You know how to write Python scripts. That's all this bootcamp assumes. Everything else, starting with the terminal in this lesson, is explained when it first appears. If you've hacked around in a terminal before, this first sprint goes quickly: the checks are the same either way.
+You know how to write Python scripts. That's all this bootcamp assumes. Everything else is explained when it first appears.
 
-This window has four parts. The **lesson** is on the right (you're reading it). The **file tree** on the left lists the files in your project folder. The **editor** in the middle is where you type code. The **terminal** at the bottom is where you run programs. Only this lesson exists until you choose a folder.
+At the top of this window, choose **Lesson + editor**. The **files** of your project are then on the left, the **editor** is in the middle, the **terminal** is under it, and this **lesson** is on the right. Choose **Lesson** when you'd rather read at full width; the terminal keeps running behind it.
 
 ### What this lesson builds
 
@@ -28,21 +28,11 @@ Documents
                 └── deeper         made in the Your turn, by typing, not clicking
 ```
 
-And you'll have used the five commands every later lesson takes for granted:
-
-| command | what it does | Python's version |
-|---|---|---|
-| `pwd` | shows which folder the shell is in | `os.getcwd()` |
-| `ls` | lists what's in it | `os.listdir()` |
-| `mkdir name` | makes a folder | `os.mkdir("name")` |
-| `cd name` | moves into a folder (`cd ..` moves out) | `os.chdir("name")` |
-| `Remove-Item name` | deletes, with no Recycle Bin | `os.remove`, `shutil.rmtree` |
-
 ## Make the project's folder
 
 A program you build is a folder of files. Everything in this series lives in one folder, which you're about to make.
 
-1. Click **Choose folder…** in the middle of this window.
+1. Click **Choose folder…** (choose **Lesson + editor** first if you don't see it).
 2. In the window that opens, go to your **Documents** folder.
 3. Click **New folder**, name it `spreadsheet`, and press Enter.
 4. Select the new `spreadsheet` folder and click **Select Folder**.
@@ -54,6 +44,16 @@ C:\Users\you\Documents\spreadsheet
 ```
 
 Read it left to right: the drive `C:`, then the folder `Users`, then your user's folder, then `Documents`, then `spreadsheet`. Each `\` means "go inside". (On macOS paths use `/` and start with `/`, like `/Users/you/Documents/spreadsheet`.)
+
+```quiz
+? In `C:\Users\you\Documents\spreadsheet`, which folder is `spreadsheet` inside?
+- `you`
+  > `you` is two levels up. It holds `Documents`, and `Documents` holds `spreadsheet`.
+* `Documents`
+  > Each `\` goes one level in, so the name just before `spreadsheet` is the folder it is inside.
+- `C:`
+  > `C:` is the drive, the top of the whole path. `spreadsheet` is four levels below it.
+```
 
 This folder is yours, not the app's. You can open it in File Explorer or any other editor, and it stays when you close this app.
 
@@ -126,7 +126,7 @@ d-----         10/2/2026   7:28 PM                scratch
 
 `mkdir` means "make directory", and *directory* is another word for folder. PowerShell describes what it made: `Mode` starting with `d` means it's a directory. (On macOS, `mkdir` prints nothing when it works. Silence means success there.)
 
-Look at the file tree on the left: `scratch` is there. The terminal and the file tree look at the same real folder on your disk.
+Look at the files on the left: `scratch` is there. The terminal and the file tree look at the same real folder on your disk.
 
 ```check
 dir scratch -- Type mkdir scratch in the terminal and press Enter.
@@ -183,7 +183,31 @@ PS C:\Users\you\Documents\spreadsheet>
 
 The same relative path can mean different folders: `cd ..` from `scratch` lands in `spreadsheet`, and from `spreadsheet` in `Documents`. An absolute path never changes meaning.
 
+Try it on a pretend computer, where nothing you type can do damage. The folder marked *you are here* is the shell's current directory.
+
+```figure
+name: shell/Folders
+caption: Run the commands on the button one at a time. After each, say where the shell will be before you look. Then type some of your own.
+props: {"tree": {"Users": {"you": {"Documents": {"spreadsheet": {"scratch": {}}, "photos": {"2026": {}}}}}}, "commands": ["cd scratch", "cd ..", "cd ..", "cd spreadsheet/scratch", "cd ../../photos"]}
+```
+
+```predict
+question: The shell is in `spreadsheet\scratch`. You type `mkdir notes`. Where is the new folder?
+choice: In spreadsheet
+choice: In spreadsheet\scratch
+choice: In Documents
+answer: In spreadsheet\scratch
+explain: `notes` is a relative path with one name in it, so the shell starts at the current directory and makes `notes` there. Every command that takes a path works this way, not only `cd`. A folder that "went missing" was usually made while the shell was somewhere else.
+verify: cd scratch; $made = (mkdir notes).Parent; Remove-Item notes; "In $($made.Parent.Name)\$($made.Name)"
+```
+
 This explains a Python mystery you may have met already. `open("data.csv")` uses a relative path, so Python looks for `data.csv` in the current directory: the folder the terminal was in when you ran the script, *not* the folder the script is in. Run the same script from a different folder and it "can't find" a file that's sitting right next to it.
+
+```figure
+name: shell/Folders
+caption: `report.py` does `open("data.csv")`. Look around with `ls` and `cd`.
+props: {"tree": {"Users": {"you": {"Documents": {"spreadsheet": {"tools": {"report.py": "", "data.csv": ""}}}}}}, "goal": {"say": "Your task: run cd until the shell is in a folder where open(\"data.csv\") would find the file.", "at": ["Users", "you", "Documents", "spreadsheet", "tools"], "done": "From here the relative path data.csv leads to the file. From spreadsheet, the script would have needed tools/data.csv."}}
+```
 
 ## When the shell doesn't know a command
 
@@ -220,6 +244,22 @@ Python 3.13.14
 
 (Your version number may be different.) The shell found the Python you already use to run your scripts. *How* it finds programs by name is the next lesson.
 
+**Break it.** Now two more mistakes, on purpose. Type each one and read its first line:
+
+```powershell
+cd scrach
+cdscratch
+```
+
+They look alike and mean different things. One names a folder that isn't there. The other names a program that isn't there.
+
+```match Match each message to what went wrong
+Cannot find path '…\spreadsheet\scrach' because it does not exist = `cd` ran, but the folder name is misspelled
+The term 'cdscratch' is not recognized = The space is missing, so the shell looked for one program with that name
+An item with the specified name …\scratch already exists = `mkdir` was told to make a folder that is already there
+> The first question for any error is: did my command run and fail, or was it never found? "Not recognized" always means never found.
+```
+
 ## Delete the scratch folder
 
 Type:
@@ -240,11 +280,28 @@ to continue?
 [Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "Y"):
 ```
 
-Typing `n` and Enter cancels. Read the question before pressing Enter: the default answer is Yes.
+```predict
+question: PowerShell is showing that question. You press Enter without typing anything. What happens?
+choice: Nothing is deleted, because you didn't say yes
+choice: The folder and everything in it are deleted
+choice: It asks again
+answer: The folder and everything in it are deleted
+explain: The end of the message says `(default is "Y")`: Enter on its own means Yes. Typing `n` and Enter cancels. Read a question like this to its end before you press anything.
+```
 
 ```check
 missing scratch -- Type Remove-Item scratch in the terminal and press Enter.
 ```
+
+You have now used the five commands every later lesson takes for granted:
+
+| command | what it does | Python's version |
+|---|---|---|
+| `pwd` | shows which folder the shell is in | `os.getcwd()` |
+| `ls` | lists what's in it | `os.listdir()` |
+| `mkdir name` | makes a folder | `os.mkdir("name")` |
+| `cd name` | moves into a folder (`cd ..` moves out) | `os.chdir("name")` |
+| `Remove-Item name` | deletes, with no Recycle Bin | `os.remove`, `shutil.rmtree` |
 
 Two habits that save a lot of typing: press **↑** to bring back the previous command, and press **Tab** while typing a file or folder name to have the shell finish it for you.
 
