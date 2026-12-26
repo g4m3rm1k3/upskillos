@@ -60,7 +60,7 @@ plt.xlabel("t"); plt.legend(fontsize=7, ncol=2); plt.title("step responses, wn =
   2.0      4.114         0.00       0.00           7.44         1.00
 ```
 
-The measured overshoot matches exp(−πζ/√(1 − ζ²)) for every underdamped case: 73% at ζ = 0.1, 16% at ζ = 0.5, under 5% at ζ = 0.7. The settling-time formula 4/(ζωn) is a good guide for light damping, where the envelope dominates, and poor for heavy damping, where one of the two real poles moves close to zero and the response crawls: at ζ = 2 settling takes far longer than 4/(ζωn) suggests. The fastest settling is not at ζ = 1, which has no overshoot, but near ζ = 0.7–0.8, which overshoots by a few per cent and enters the 2% band early. That is why ζ ≈ 0.7 is the usual design target: a little overshoot buys a much faster response. Faster rise always costs overshoot at a fixed ωn; to get both, ωn must rise, which means more actuator effort.
+The measured overshoot matches exp(−πζ/√(1 − ζ²)) for every underdamped case: 73% at ζ = 0.1, 16% at ζ = 0.5, under 5% at ζ = 0.7. The settling-time formula 4/(ζωn) is an envelope bound, so for light damping it is a safe overestimate (14.9 s measured against 20 at ζ = 0.1, because the oscillation can be near a zero crossing when the envelope enters the band). For heavy damping it fails badly: one of the two real poles moves close to zero and the response crawls, so at ζ = 2 settling takes 7.4 s, not 1. The fastest settling is not at ζ = 1, which has no overshoot and needs 2.9 s, but at ζ = 0.8, which overshoots by 1.5% and is inside the 2% band after 1.9 s. That is why ζ ≈ 0.7–0.8 is the usual design target: a little overshoot buys a much faster response. Faster rise always costs overshoot at a fixed ωn; to get both, ωn must rise, which means more actuator effort.
 
 ::: challenge Overshoot from damping [easy]
 Write `percent_overshoot(zeta)` returning 100·exp(−πζ/√(1 − ζ²)) for 0 < ζ < 1 and 0.0 for ζ ≥ 1.
@@ -129,7 +129,7 @@ pole at -10.0             20.0         16.2      8.17
  zero at -5.0             10.0         16.7      7.89
 ```
 
-An extra real pole acts like a lag on the input: it smooths and slows the response and lowers the overshoot. A pole at −0.5, as slow as the dominant pair's decay, wipes out most of the overshoot and changes the settling time completely; the pair is no longer dominant. At −5, ten times farther out than the pair's real part, the overshoot and settling time are within a few per cent of the bare pair's, and at −10 the difference is barely visible. Zeros do the opposite. A zero at −0.5 more than doubles the overshoot, because it adds twice the derivative of the response, which is large early on. At −5 its effect is small. When a design calls for a quick estimate, find the dominant pair, check that everything else is several times farther from the imaginary axis, and use the formulas from section 1.
+An extra real pole acts like a lag on the input: it smooths and slows the response and lowers the overshoot. A pole at −0.5, as slow as the dominant pair's decay, removes the overshoot entirely and changes the settling time; the pair is no longer dominant. At −5, ten times farther out than the pair's real part, the overshoot (15.9% against 16.3%) and settling time are within a few per cent of the bare pair's, and at −10 the difference is barely visible. Zeros do the opposite. A zero at −0.5 more than quadruples the overshoot, to 70%, because it adds twice the derivative of the response, which is large early on. At −5 its effect is small. When a design calls for a quick estimate, find the dominant pair, check that everything else is several times farther from the imaginary axis, and use the formulas from section 1.
 
 ## 3. Bode plots from straight lines
 
@@ -172,7 +172,7 @@ w =    1000: exact  -80.01 dB, sketch  -80.00 dB, phase  -176.6 deg
 largest error -3.17 dB at w = 50.12 rad/s
 ```
 
-The straight lines track the exact gain everywhere except near the corners. Below 1 rad/s the integrator dominates and the gain falls at 20 dB per decade; the zero at 1 cancels that slope, so the plot is flat between 1 and 10; the poles at 10 and 50 bend it down to −20 and then −40 dB per decade. The worst error is about 3 dB, at a corner, just as each first-order factor predicts, and the errors of corners far apart do not add up. The phase follows the same logic: −90° from the integrator at low frequency, pulled back towards 0° by the zero, then down to −180° as the two poles take effect. This is why engineers sketch Bode plots by hand in a few seconds: every factor is a ruler line, and the exact curve can be drawn by smoothing the corners.
+The straight lines track the exact gain everywhere except near the corners. Below 1 rad/s the integrator dominates and the gain falls at 20 dB per decade; the zero at 1 cancels that slope, so the plot is flat between 1 and 10; the poles at 10 and 50 bend it down to −20 and then −40 dB per decade. The worst error is about 3 dB at each corner, just as each first-order factor predicts: +3.0 dB at the zero, −3.1 dB at 10 and −3.2 dB at 50, where the neighbouring corner adds a little. Corners far apart barely affect each other's errors. The phase follows the same logic: −90° from the integrator at low frequency, pulled back towards 0° by the zero, then down to −180° as the two poles take effect. This is why engineers sketch Bode plots by hand in a few seconds: every factor is a ruler line, and the exact curve can be drawn by smoothing the corners.
 
 ::: challenge Gain in decibels [easy]
 Write `gain_db(num, den, w)` returning 20·log₁₀|H(iω)| for the transfer function num/den (highest power first) at an array of angular frequencies w.
@@ -237,7 +237,7 @@ phase crosses -180 deg at w = 1.7321 rad/s (sqrt(3) = 1.7321)
 10.0          1.2    12.0         1.579                 4.6                 0.05         82.9              0.05
 ```
 
-The phase of L reaches −180° at √3 rad/s whatever K is, because K only scales the gain, and K times the gain margin is always 12, the critical gain found from the root locus in the previous lesson. Raising K moves the crossover frequency up, where the poles have added more lag, so the phase margin shrinks and the overshoot grows. At K = 1 the margin is large and the response hardly overshoots; at K = 10 only a few degrees of margin are left, the overshoot is huge, and a delay of a fraction of a second would destabilise the loop. Read the overshoot column against the ζ ≈ PM/100 estimate and the overshoot formula of section 1: for moderate margins the estimate is close, which is why designers specify a phase margin of 45–60°. The margins also explain the delay result of the feedback lesson: a delay is pure phase lag, and it eats the phase margin.
+The phase of L reaches −180° at √3 rad/s whatever K is, because K only scales the gain, and K times the gain margin is always 12, the critical gain found from the root locus in the previous lesson. Raising K moves the crossover frequency up, where the poles have added more lag, so the phase margin shrinks and the overshoot grows. At K = 1 the margin is large and the response hardly overshoots; at K = 10 only 4.6° of margin is left, the overshoot is 83%, and a delay of a twentieth of a second would destabilise the loop. Check the ζ ≈ PM/100 column with the overshoot formula of section 1: ζ = 0.50 predicts 16% against 18% measured at K = 2, and ζ = 0.30 predicts 37% against 43% at K = 4. For moderate margins the estimate is close, which is why designers specify a phase margin of 45–60°. The margins also explain the delay result of the feedback lesson: a delay is pure phase lag, and it eats the phase margin.
 
 ## 5. Measuring a frequency response
 
@@ -248,7 +248,7 @@ When the model is unknown, the frequency response can be measured: drive the mac
 In code: a hidden system with ωn = 3, ζ = 0.15 and gain 2 is driven by sin ωt at 15 frequencies and its output is corrupted by noise with standard deviation 0.5; measure amplitude and phase with the correlation method, then fit gain, ωn and ζ to the complex measurements by least squares.
 :::
 
-Predict before running: the noise is as large as a quarter of the output's typical size. How close will the fitted damping ratio be to 0.15?
+Predict before running: at the highest frequencies the output's amplitude is below 0.1, much smaller than the noise. How close will the fitted damping ratio be to 0.15?
 
 ```python type
 rng = np.random.default_rng(7)
@@ -303,11 +303,11 @@ fitted gain 2.000, wn 3.000, zeta 0.1501  (true 2, 3, 0.15)
 resonant peak predicted from fit: 6.74 (true 6.74)
 ```
 
-Even though each single output sample is badly corrupted, the measured gains and phases follow the true ones closely, because each one averages the noise over forty periods. The phase passes through −90° at the natural frequency of 3 rad/s and approaches −180° above it, and the gain peaks there at several times the static gain of 2. The least-squares fit recovers the gain, ωn and ζ to within a few per cent, and with them the resonance peak, from which the whole step response can be predicted. This is how machine-tool and vehicle engineers identify a structure: a shaker or an instrumented hammer supplies the input, correlation removes the noise, and a fitted model of a few poles and zeros replaces the unknown physics. The next lesson uses such a model to design the most common controller there is, the PID controller.
+Even though each single output sample is badly corrupted, the measured gains and phases follow the true ones closely, because each one averages the noise over forty periods. The worst readings are at the top frequencies, where the output is a sixth of the noise's standard deviation: there the phase is off by a degree or two, and at 15 rad/s by 8° (175.6° is the same angle as −184.4°). The phase passes through −90° at the natural frequency of 3 rad/s and approaches −180° above it, and the gain peaks there at several times the static gain of 2. The least-squares fit recovers the gain, ωn and ζ to three or four digits, since it pools all fifteen measurements, and with them the resonance peak, from which the whole step response can be predicted. This is how machine-tool and vehicle engineers identify a structure: a shaker or an instrumented hammer supplies the input, correlation removes the noise, and a fitted model of a few poles and zeros replaces the unknown physics. The next lesson uses such a model to design the most common controller there is, the PID controller.
 
 ## Reference: step response and Bode plots
 
-- Second-order step: overshoot exp(−πζ/√(1 − ζ²)), peak time π/(ωn√(1 − ζ²)), 2% settling ≈ 4/(ζωn); ζ ≈ 0.7 settles fastest.
+- Second-order step: overshoot exp(−πζ/√(1 − ζ²)), peak time π/(ωn√(1 − ζ²)), 2% settling ≈ 4/(ζωn); ζ ≈ 0.7–0.8 settles fastest.
 - Dominant poles: poles and zeros more than about five times farther from the axis can be dropped; extra poles reduce overshoot, nearby zeros increase it.
 - Bode: gain in dB = 20 log₁₀|H(iω)|; each pole −20 dB/decade after its corner, each zero +20; −3 dB and −45° at a single pole's corner.
 - Gain margin = 1/|L| where the phase is −180°; phase margin = 180° + ∠L where |L| = 1; largest tolerated delay = PM/ωc; ζ ≈ PM/100.
