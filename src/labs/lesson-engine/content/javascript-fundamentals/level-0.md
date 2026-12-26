@@ -13,7 +13,7 @@ This lesson teaches what JavaScript values are, how to store them in variables, 
 
 ## Values and Their Types
 
-JavaScript has six primitive value types. Each type stores a fundamentally different kind of data:
+JavaScript has seven primitive value types. Each type stores a fundamentally different kind of data. These are the five you will use every day (the other two, `bigint` and `symbol`, are for special cases):
 
 ```text
 "Ada Lovelace"   → string   — text, zero or more characters

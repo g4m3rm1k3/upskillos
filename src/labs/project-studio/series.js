@@ -6,7 +6,7 @@
 // automatically (before `insertBefore`, when that chapter exists, else at the end).
 import { learningProfile } from './learningProfile.js';
 
-const SERIES = [
+export const SERIES = [
   {
     key: 'winforms',
     label: 'WinForms to React — Practical Forms from Zero C#',
