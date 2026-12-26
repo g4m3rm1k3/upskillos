@@ -26,7 +26,8 @@ function getSeriesMeta(series: SeriesMeta) {
     java: 'red',
     typescript: 'blue',
     sql: 'teal',
-    bash: 'slate'
+    bash: 'slate',
+    rust: 'orange'
   }
 
   if (series.id === 'dsa-python') return GLASS_META['indigo'];
@@ -524,6 +525,8 @@ import rustLevel4 from './content/rust-fundamentals/level-4.md?raw'
 import rustLevel5 from './content/rust-fundamentals/level-5.md?raw'
 import rustLevel6 from './content/rust-fundamentals/level-6.md?raw'
 import rustLevel7 from './content/rust-fundamentals/level-7.md?raw'
+import rustLevel8 from './content/rust-fundamentals/level-8.md?raw'
+import rustLevel9 from './content/rust-fundamentals/level-9.md?raw'
 
 import goLevel0 from './content/go-fundamentals/level-0.md?raw'
 import goLevel1 from './content/go-fundamentals/level-1.md?raw'
@@ -993,6 +996,8 @@ const LESSON_FILES: Record<string, string> = {
   'rust-fundamentals/level-5.md': rustLevel5,
   'rust-fundamentals/level-6.md': rustLevel6,
   'rust-fundamentals/level-7.md': rustLevel7,
+  'rust-fundamentals/level-8.md': rustLevel8,
+  'rust-fundamentals/level-9.md': rustLevel9,
   'go-fundamentals/level-0.md': goLevel0,
   'go-fundamentals/level-1.md': goLevel1,
   'go-fundamentals/level-2.md': goLevel2,

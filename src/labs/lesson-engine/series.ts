@@ -844,9 +844,9 @@ export const SERIES: SeriesMeta[] = [
   {
     id: 'rust-fundamentals',
     label: 'Rust Fundamentals',
-    lang: 'javascript',
+    lang: 'rust',
     emoji: '🦀',
-    description: 'Learn Rust\'s ownership model through simulation in JavaScript: ownership and move semantics, borrowing and references, structs and enums with pattern matching, error handling with Result, and traits with generics.',
+    description: 'Real Rust, compiled and graded by running it: ownership and moves, borrowing and slices, structs, enums and match, Result and ?, traits and generics, collections and strings, closures and iterators, lifetimes, smart pointers, modules and tests, and a capstone.',
     levels: [
       { level: 0, title: 'Ownership — Why Rust Exists',      file: 'rust-fundamentals/level-0.md' },
       { level: 1, title: 'Borrowing and References',          file: 'rust-fundamentals/level-1.md' },
@@ -856,6 +856,8 @@ export const SERIES: SeriesMeta[] = [
       { level: 5, title: 'Collections and Strings',           file: 'rust-fundamentals/level-5.md' },
       { level: 6, title: 'Closures and Iterators',            file: 'rust-fundamentals/level-6.md' },
       { level: 7, title: 'Lifetimes',                         file: 'rust-fundamentals/level-7.md' },
+      { level: 8, title: 'Smart Pointers — Box, Rc and RefCell', file: 'rust-fundamentals/level-8.md' },
+      { level: 9, title: 'Modules, Tests and a Capstone',     file: 'rust-fundamentals/level-9.md' },
     ],
   },
   {
