@@ -1,0 +1,58 @@
+# The two Project Studio courses: start here
+
+Software Engineering and Build a Spreadsheet. Last updated 2026-12-26. Read this page, then only what the lesson you are writing needs.
+
+## Where they stand
+
+| Course | Written, to the bar, walked and pushed | Next |
+|---|---|---|
+| Software Engineering | stage 1, stage 2, and 03-01-01 to 03-02-02 (72 lessons) | **03-02-03 Injection and ports**, then 03-03-01 onwards. Stage 3 is mapped: 26 of its 30 lessons are left |
+| Build a Spreadsheet | sprints 0 to 11 (92 lessons) | sprint 12, after Software Engineering stage 3 |
+
+The owner is working through the written lessons from 2026-12-26 to 2027-01-04. Don't change those except for a fault they name. No new audits. The format and the interface are approved and frozen.
+
+## What to read for the next lesson
+
+1. This page.
+2. [swe-course-status.md](swe-course-status.md): sections 3 to 5, the lesson's row in section 6, the state of its projects in section 8 (Framework after 03-01-02, Ledger after 03-02-02). Don't read the rest of it.
+3. The module's entry in [software-engineering-curriculum.md](../plans/software-engineering-curriculum.md).
+4. One finished lesson as the model: `03-02-02-layers-and-direction.md`.
+
+## What a lesson has to do
+
+Every rule, number and formula says why it holds, with a small program to step through, a question before the answer, and something to break. `node scripts/check-lesson-bar.mjs <track>/<lesson>` measures the rest: 350 words at most between things to do, two traces or figures, four questions, a "Break it", 25 new lines at most in a step, a "Your turn" with hints. Add the lesson's id to `DONE` in `src/labs/project-studio/lessonBar.test.js`.
+
+## How to work
+
+- One or two lessons per session, whole: write, check, walk, look, push, update the table above.
+- Put the first lesson through on its own. Its walk is short, since it starts from the kept project.
+- One heavy run at a time (walk, unit tests, build).
+- No subagents, no reports per lesson in the chat.
+
+## Tools
+
+In the build folder, `Documents/swe-course-build/tools/lesson/`:
+
+| Command | Does |
+|---|---|
+| `bash bartr.sh <track> "03-02-03"` | the bar, every Python trace's output, number questions without a check |
+| `node jsone.mjs <track> "03-02-03"` | JavaScript traces, the app's stepper compared with Node ("DIFFERS" is a fault) |
+| `python dup.py` | step titles that appear twice, and empty steps |
+| `python checksmoved.py` | steps whose checks moved to another step |
+| `node look.mjs <name> <track>/<file name>:<step>` | screenshots of steps in the app, light and dark; needs Vite on port 5199 |
+| `bash shipf.sh "<message>" <paths>` | docs check and tests, then commits exactly those paths and pushes |
+
+Walks: `node walks/walk-module.mjs <module>` in the build folder for Software Engineering (it starts from `versions/after-<module before>`; the latest is `after-03-02`). For the spreadsheet, start from the kept project instead of from lesson 0.1:
+
+```text
+SHEET_START=<Documents>/bootcamp-sheet/after-sprint-11
+SHEET_FROM=spreadsheet-build/12-01  SHEET_UNTIL=spreadsheet-build/<full lesson id>
+npx vitest run src/labs/project-studio/spreadsheetBuild.desktop.test.js --project desktop
+```
+
+## Easy to get wrong
+
+- Run Vitest from `C:/Users/...` with a capital C.
+- A short `SHEET_UNTIL` skips every lesson and still says passed. Use the full id.
+- The app's terminal is Windows PowerShell 5.1, which removes double quotes inside a quoted `node -e` command.
+- Don't commit `docs/porject studio lessons.md`, `docs/plans/cmm-lab-plan.md`, `docs/status/grapher-discrete-status.md` or `scripts/.gitprobe.tmp.ts`. They belong to other work.

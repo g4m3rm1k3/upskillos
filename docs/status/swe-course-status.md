@@ -1,6 +1,6 @@
 # Software Engineering course: handoff
 
-**Every session on this course starts here.** This file is the single source of truth for decisions, conventions, workflow and status. Update it before a session ends (section 9).
+**Start with [project-studio-courses-handoff.md](project-studio-courses-handoff.md); it says which parts of this file you need.** This file is the single source of truth for decisions, conventions, workflow and status. Update it before a session ends (section 9).
 
 > **Since 2026-12-26 the order of work is [project-studio-courses-plan.md](../plans/project-studio-courses-plan.md):** the beginning of this course and of Build a Spreadsheet first, the owner tries them, then the two courses take turns. Its bar and its rule that finished lessons stay closed apply here. Sections 3 to 5 below still say how a lesson is built and checked.
 
