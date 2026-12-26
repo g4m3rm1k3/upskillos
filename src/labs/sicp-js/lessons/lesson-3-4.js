@@ -457,6 +457,7 @@ safe_exchange(account_1, account_2, 60).then(() => {
 });
 `,
       hint: 'async function safe_exchange(account_a, account_b, amount) {\n  // Lower ID first to prevent deadlock\n  const [first, second] = account_a.id < account_b.id\n    ? [account_a, account_b] : [account_b, account_a];\n  // (In a real system, hold first\'s serializer while acquiring second\'s)\n  await account_a.withdraw(amount);\n  await account_b.deposit(amount);\n}',
+      why: 'Deadlock needs a circle: one transfer holds account 1 and waits for 2, while another holds 2 and waits for 1. If everyone takes the lower ID first, no one can hold 2 while waiting for 1, so the circle cannot form. The order only affects which account is handled first; the money still moves from a to b: 200 − 60 = 140 and 100 + 60 = 160.',
       validate: ({ code }) => {
         // The balances are logged after a promise, too late for the check, so read the code instead
         // (without its comments): it must order by id and move the money.

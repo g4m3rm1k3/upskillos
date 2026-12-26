@@ -229,6 +229,7 @@ console.log(power(2, 64));   // 18446744073709551616
 console.log('calls: ' + calls); // should be ≤ 20
 `,
       hint: 'function power(b, n) {\n  calls++;\n  if (n === 0) return 1;\n  if (n % 2 === 0) return square(power(b, n / 2));\n  return b * power(b, n - 1);\n}',
+      why: 'b⁶⁴ is (b³²)², so one multiplication does the work of 32. Each even step halves n, and an odd step only takes 1 off, making it even. From 64 the calls are 64, 32, 16, 8, 4, 2, 1, 0: 8 calls instead of 65.',
       validate: ({ code }) => {
         try {
           const fn = new Function('console', `"use strict";\n${code}\nconst fewCalls = calls <= 20;\nreturn fewCalls && power(3, 5) === 243 && power(2, 0) === 1`);

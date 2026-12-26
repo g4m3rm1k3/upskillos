@@ -349,6 +349,7 @@ printQueue.dequeue()
 console.log(printQueue.items.length)
 console.log(printQueue.items[0].document)`,
       hint: 'After adding 3 and removing 1, length should be 2 and the next document should be Invoice.pdf.',
+      why: 'A queue is first in, first out, so dequeue removes the job that was added first, Report.pdf. Two jobs are left, and the one now at the front is the second one added, Invoice.pdf. The factory builds every job the same way, so the queue never has to know how a job is made.',
       validate: ({ logs }) => {
         const flat = logs.join(' ')
         return flat.includes('2') && (flat.toLowerCase().includes('invoice') || flat.toLowerCase().includes('.pdf'))

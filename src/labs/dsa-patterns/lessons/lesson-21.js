@@ -489,6 +489,7 @@ exploreGraph(g, 'a', dfsStrategy)
 exploreGraph(g, 'a', bfsStrategy)
 exploreGraph(g, 'a', randomStrategy)`,
       hint: 'randomStrategy = { name: "Random", traverse(g, s) { const s2 = Math.random() < 0.5 ? dfsStrategy : bfsStrategy; return s2.traverse(g, s) } }',
+      why: 'randomStrategy has the same traverse(graph, start) as the others, so exploreGraph cannot tell it apart and needs no change. Inside, it picks one of the real strategies and hands the work over. The order may differ between runs, but both visit every reachable node.',
       validate: ({ logs }) => logs.filter((l) => String(l).includes("→")).length >= 3,
     },
 

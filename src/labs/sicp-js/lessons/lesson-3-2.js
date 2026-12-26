@@ -207,7 +207,8 @@ console.log(add5(3));    // 8
 console.log(add12(3));   // 15
 console.log(add5(-2));   // 3
 `,
-      hint: 'The structure is already correct — just trace the environment chain: inner frame {x:3} → middle frame {n:5} → outer frame {} → global.',
+      hint: 'You need three functions, one inside the other: the factory returns a function of n, which returns a function of x, which returns n + x.',
+      why: 'Each call makes a new frame that points to the place where the function was written. When n + x runs, x = 3 is in the innermost frame. n is not there, so the search follows the pointer outward and finds n = 5. That frame still exists after its call has returned because the inner function still points to it. 5 + 3 = 8.',
       validate: ({ logs }) => logs.map((l) => String(l).trim()).join(",") === "8,15,3",
     },
   ],

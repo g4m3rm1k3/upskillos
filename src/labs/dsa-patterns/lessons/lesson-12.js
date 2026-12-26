@@ -301,7 +301,8 @@ const result = analyseTable(entries)
 console.log(result.size)           // 12
 console.log(result.loadFactor)     // 1.5
 console.log(result.maxChainLength) // > 1`,
-      hint: 'The function body is mostly written — just fill in the CHT and return the analysis object.',
+      hint: 'Make a CHT with capacity 8 and call set for every [key, value]. The load factor is the size divided by the capacity. For the longest chain, take the length of every bucket in ht.b and use Math.max.',
+      why: 'The load factor is entries divided by buckets: 12 / 8 = 1.5, the average chain length. The longest chain must be at least 2, because 12 entries cannot fit into 8 buckets with one each. It matters because a lookup may have to walk the whole of the longest chain.',
       validate: ({ logs }) => {
         const nums = logs.map(l => parseFloat(String(l).trim()))
         return nums[0] === 12 && nums[1] === 1.5 && nums[2] > 1

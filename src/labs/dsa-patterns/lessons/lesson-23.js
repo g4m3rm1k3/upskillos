@@ -613,6 +613,7 @@ finder.addStrategy('scenic', { edgeCost: e => e.toll * -1 + e.km * 0.001, priori
   console.log(strategy + ':', r.path.join('→'), 'cost:', Math.round(r.cost * 100) / 100)
 })`,
       hint: 'scenic edgeCost: e.toll * -1 + e.km * 0.001. This makes low-toll, long-distance roads preferred (more negative = better). But note: Dijkstra requires non-negative weights — for scenic to work correctly, shift values so all are positive, e.g. (10 - e.toll) + e.km * 0.001.',
+      why: 'Dijkstra never needs to know what cost means: it asks the strategy for a number per road, so a new rule is a new function and nothing else changes. Be careful with scenic. Its costs can be negative, and Dijkstra assumes a finished node can never get cheaper, which negative costs break. Its answer is only guaranteed if you shift the costs above zero, for example (10 − toll) + km × 0.001.',
       validate: ({ logs }) => {
         const line = (name) => logs.find((l) => String(l).startsWith(name + ":")) ?? "";
         return line("toll") === "toll: A→C→D cost: 3" && /cost: -?\d/.test(line("scenic")) && !/cost: 0$/.test(line("scenic"));

@@ -235,6 +235,7 @@ const board = [
 const domains = initDomains(board);
 console.log(JSON.stringify([...domains["0,2"]].sort((a,b)=>a-b)));`,
       hint: 'For row r: for k in 0..8, add board[r][k] if nonzero. For col c: add board[k][c] if nonzero. For the box: br=floor(r/3)*3, bc=floor(c/3)*3, add board[br+i][bc+j] for i,j in 0..2.',
+      why: 'A digit is possible in a cell only if it is missing from the row, the column and the 3×3 box, so you collect all three into one set and keep what is left. r − r % 3 rounds down to 0, 3 or 6, the top row of the box. Empty cells add 0 to the set, which does no harm because 0 is never a candidate.',
       validate: ({ logs }) => logs.some((l) => String(l).trim() === "[1,2,4]"),
     },
     { type: 'checkpoint', id: 'cp-domains' },

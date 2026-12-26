@@ -288,7 +288,8 @@ const input = { coins: [1,3,4], amount: 6 };
 console.log(solver.solve(input));
 solver.setStrategy(new DPCoinStrategy());
 console.log(solver.solve(input));`,
-      hint: 'The code is complete. Run it and verify: greedy returns 3, DP returns 2.',
+      hint: 'Greedy: while the coin still fits, subtract it and count one. DP: for each amount a and each coin that fits, dp[a] is the smaller of dp[a] and dp[a - coin] + 1.',
+      why: 'Greedy takes the 4 because it is biggest, and then needs 1 + 1: three coins. It never reconsiders. DP works out the fewest coins for every smaller amount first, so for 6 it can compare using a 1, a 3 or a 4 last. Ending with a 3 leaves 3, which takes one coin: two in all.',
       validate: ({ logs }) => logs.map((l) => String(l).trim()).join(",") === "3,2",
     },
     { type: 'checkpoint', id: 'cp-activity' },

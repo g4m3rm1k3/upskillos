@@ -188,6 +188,7 @@ const s5 = reservoirSample(stream, 5)
 console.log('length is 5:', s5.length === 5)
 `,
       hint: 'const j=Math.floor(Math.random()*(i+1)); if(j<k) reservoir[j]=stream[i];',
+      why: 'The first k items fill the sample. When item number i + 1 arrives, it gets in with chance k / (i + 1), and replaces a random member. That keeps every item seen so far equally likely to be in the sample, even though you never know how long the stream is and only ever store k items.',
       validate: ({ code }) => {
         // Over many runs a fair sample must sometimes take items from past the first k.
         try {

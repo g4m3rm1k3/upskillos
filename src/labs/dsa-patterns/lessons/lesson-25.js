@@ -461,7 +461,8 @@ const rP = prim(vertices, adjList)
 console.log("Kruskal total:", rK.totalWeight)
 console.log("Prim total:", rP.totalWeight)
 console.log("Match:", rK.totalWeight === rP.totalWeight)`,
-      hint: 'The code is complete — run it and observe that both algorithms output the same total weight. The MST for this graph has total weight 15.',
+      hint: 'kruskal takes (vertices, edges) and prim takes (vertices, adjList). Each returns an object with totalWeight. Log both totals, then log whether they are equal.',
+      why: 'Both follow the same fact: the cheapest road joining two separate groups is always safe to take. Kruskal takes the cheapest road anywhere that joins two groups; Prim takes the cheapest one leaving its single growing group. They may choose in a different order, but the lowest possible total is one number, so they must agree on it.',
       validate: ({ logs }) => {
         const flat = logs.join(" ");
         return /Kruskal total: 15/.test(flat) && /Prim total: 15/.test(flat) && /Match: true/.test(flat);

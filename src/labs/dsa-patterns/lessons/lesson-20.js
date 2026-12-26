@@ -433,7 +433,8 @@ bfsWithObserver(graph, 'A', (event, data) => {
 
 console.log('levels:', JSON.stringify(levels))
 console.log('total visited:', totalVisited)`,
-      hint: 'The code is mostly done — just run it as-is and verify levels logs all nodes grouped by distance. The observer pattern is already shown: a callback receives (event, data) and branches on event name.',
+      hint: 'Call the observer three times: observer("discover", { node, level }) when you first see a node, observer("level", { level, nodes }) once a whole level has been handled, and observer("done", { visited: visited.size }) at the end.',
+      why: 'BFS finishes everything at one distance before it starts the next, so the nodes found in one round of the loop are exactly one level. The search only announces what happens; the observer decides what to do with it, so the same BFS could draw a picture or count nodes without being changed.',
       validate: ({ logs }) => {
         const flat = logs.join(" ");
         return flat.includes('levels: [["A"],["B","C"],["D","E","F"]]') && flat.includes("total visited: 6");

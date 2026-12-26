@@ -268,7 +268,8 @@ console.log(maxProfit([1, 2]))                 // 1`,
 console.log(maxProfit([7, 1, 5, 3, 6, 4]))   // 5 (buy@1 sell@6)
 console.log(maxProfit([7, 6, 4, 3, 1]))       // 0 (prices only fall)
 console.log(maxProfit([1, 2]))                 // 1`,
-      hint: 'The solution is already written — run it and observe the DP pattern: minPrice is the "optimal subproblem" carried forward.',
+      hint: 'On each day do two things in this order: work out prices[i] − minPrice and keep it if it is the best so far, then lower minPrice if today is cheaper.',
+      why: 'The best sale on any day buys at the lowest price before it, so that one number is all you need to remember about the past. For 7, 1, 5, 3, 6, 4 the lowest becomes 1 on day two, and the profits after that are 4, 2, 5 and 3. The best is 5, found in one pass instead of trying every pair.',
       validate: ({ logs }) => logs.map((l) => String(l).trim()).join(",") === "5,0,1",
     },
 
@@ -405,7 +406,8 @@ const items = [
 console.log(knapsack(items, 8))    // 10 (items[0]+items[1]+? check it)
 console.log(knapsack(items, 5))    // 7  (items[0]+items[1])
 console.log(knapsack(items, 10))   // 13`,
-      hint: 'The solution is complete — run it and trace through the table to understand how each item is considered.',
+      hint: 'Start with the value from the row above, which means leaving item i out. If w <= cap, compare it with table[i − 1][cap − w] + v and keep the larger.',
+      why: 'Each cell answers one question: the best value using the first i items with this much room. There are two choices. Leave the item, and the answer is the row above; or take it, and add its value to the best for the room that is left, also in the row above so the item is used only once. With room for 8, weights 3 and 5 fit exactly: 4 + 6 = 10.',
       validate: ({ logs }) => logs.map((l) => String(l).trim()).join(",") === "10,7,13",
     },
 

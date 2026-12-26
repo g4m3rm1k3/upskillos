@@ -274,7 +274,8 @@ const tasks = [
 
 const sorted = mergeSort(tasks, (a, b) => a.dueDate - b.dueDate)
 sorted.forEach(t => console.log(t.name))`,
-      hint: 'The compareFn is already wired in — just run the code as written.',
+      hint: 'Pass mergeSort the tasks and a compare function. It must return a negative number when a should come first; subtracting the due dates does that.',
+      why: 'mergeSort only ever asks one question: which of these two comes first? compareFn answers it, so the same sort works on numbers, tasks or anything else. a.dueDate − b.dueDate is negative when a is due sooner, which puts a first: call, meeting, report, email.',
       validate: ({ logs }) => logs.map((l) => String(l).trim()).join(",") === "call,meeting,report,email",
     },
 
@@ -383,7 +384,8 @@ const people = [
 
 const sortPeople = createSorter(sortByMultiple('name', 'age'))
 sortPeople(people).forEach(p => console.log(p.name, p.age))`,
-      hint: 'The sortByMultiple and createSorter are already correct — just run the code.',
+      hint: 'Return a function of (a, b). Loop over fields: compare strings with localeCompare and numbers by subtracting. As soon as the result is not 0, return it. After the loop, return 0.',
+      why: 'The comparison goes through the fields in order and stops at the first one that differs, so age only matters when the names are equal. If every field ties it returns 0. Names need localeCompare because subtracting two strings gives NaN, which is not an answer.',
       validate: ({ logs }) => logs.map((l) => String(l).trim()).join(",") === "Alice 25,Alice 30,Bob 25,Bob 30",
     },
 

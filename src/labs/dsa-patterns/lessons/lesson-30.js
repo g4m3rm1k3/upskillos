@@ -371,7 +371,8 @@ const k = new Knapsack(new ZeroOneStrategy());
 console.log(k.solve(6, items));
 k.setStrategy(new UnboundedStrategy());
 console.log(k.solve(6, items));`,
-      hint: 'The code is nearly complete. Just call k.solve twice and verify the output is 22 then 30.',
+      hint: 'Both loops contain the same line: dp[cap] = Math.max(dp[cap], dp[cap - w] + v). For 0/1, cap goes from capacity down to w. For unbounded, it goes from w up to capacity.',
+      why: 'The two strategies differ only in the direction of the inner loop. Going down, dp[cap − w] has not been updated for this item yet, so the item is used at most once: 10 + 12 = 22. Going up, it may already include this item, so it can be used again: three of the value-10 item give 30.',
       validate: ({ logs }) => {
         const strs = logs.map(l => String(l).trim());
         return strs.includes('22') && strs.includes('30');

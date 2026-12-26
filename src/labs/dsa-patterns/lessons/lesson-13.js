@@ -167,7 +167,8 @@ double(4)   // evicts oldest
 console.log(double(1))   // recomputed (was evicted)
 console.log(double(2))   // still cached
 console.log(double(3))   // still cached`,
-      hint: 'The eviction logic is already in the scaffold. Call cache.keys().next().value to get the Map\'s oldest key.',
+      hint: 'Before storing a new result, check whether cache.size has reached maxSize. If it has, cache.keys().next().value is the oldest key: delete it.',
+      why: 'A Map remembers the order its keys were added, so the first key is always the oldest. Removing it before adding the new one keeps the cache at maxSize. After 1, 2 and 3 the cache is full; calling with 4 drops the result for 1, so the size is still 3.',
       validate: ({ code }) => {
         // Eviction can't be seen in the values (a pure function gives the same answer either way),
         // so count how often the wrapped function really runs.
@@ -294,7 +295,8 @@ triple(1); triple(1); triple(2); triple(2); triple(3)
 console.log(triple.stats.calls)   // 5
 console.log(triple.stats.hits)    // 2
 console.log(triple.stats.misses)  // 3`,
-      hint: 'The scaffold is complete — run it and verify the counts are correct.',
+      hint: 'Count the call first. Turn the arguments into a key with JSON.stringify(args). If the cache has the key, count a hit and return the stored value; otherwise call fn, store the result and return it.',
+      why: 'The proxy stands in front of the function with the same way of calling it, so the caller cannot tell the difference. Every call is counted; a call whose arguments are already in the cache is a hit and never reaches the function. For 1, 1, 2, 2, 3 the second 1 and the second 2 are hits: 5 calls, 2 hits, 3 misses.',
       validate: ({ logs }) => {
         const nums = logs.map(l => parseInt(String(l).trim(), 10))
         return nums[0] === 5 && nums[1] === 2 && nums[2] === 3

@@ -298,7 +298,8 @@ const encoded = message.flatMap(s => encode_symbol(s, tree));
 console.log('total bits: ' + encoded.length);
 console.log('3-bit fixed would need: ' + 3 * message.length + ' bits');
 `,
-      hint: 'The tree structure already works. Just run it and observe the compression.',
+      hint: 'While more than one node is left: sort by weight, take the first two, join them with make_code_tree, and put the new tree back with the rest.',
+      why: 'Every merge pushes the symbols inside it one level deeper, so each costs one more bit. Merging the two lightest first gives the long codes to the rarest symbols. The message here uses each letter once, so it hides the real gain: that comes when letters appear as often as their weights say, and a is much more common than e.',
       validate: ({ logs }) => logs.some((l) => String(l).includes("total bits: 14")),
     },
   ],

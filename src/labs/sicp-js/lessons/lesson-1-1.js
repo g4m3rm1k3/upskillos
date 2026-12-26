@@ -108,6 +108,7 @@ console.log((3 * (2 + 4)) * (7 - (1 + 2)));  // verify your prediction
 console.log((2 + 3) * (4 * 5));
 `,
       hint: '2+4=6, so 3×6=18.  1+2=3, so 7-3=4.  18×4=72.\nFor 100: try (5*4)*5  or  (10*10)  or  (25*4) — many right answers.',
+      why: 'An expression is worked out from the inside: each part must become a number before the operator around it can use it. 2 + 4 = 6 and 3 × 6 = 18; 1 + 2 = 3 and 7 − 3 = 4; then 18 × 4 = 72. For 100 there are many answers; (2 + 3) × (4 × 5) is 5 × 20.',
       validate: ({ logs }) => logs.some((l) => String(l).includes("72")) && logs.some((l) => String(l).trim() === "100"),
     },
     { type: 'checkpoint', id: 'cp-expressions' },
@@ -406,6 +407,7 @@ function f(x)                 { return sum_of_squares(x + 1, x * 2); }
 console.log(f(5));   // verify your prediction
 `,
       hint: 'f(5) = sum_of_squares(6, 10) = square(6) + square(10) = 36 + 100 = 136.',
+      why: 'Replace each call with its body, putting the actual numbers in place of the names. f(5) needs 5 + 1 = 6 and 5 × 2 = 10, which are two operations. square(6) and square(10) are two more, and adding 36 and 100 is the fifth: 136 from 5 operations.',
       validate: ({ logs, code }) => logs.some((l) => String(l).includes("136")) && /→\s*136/.test(code) && !code.includes("???"),
     },
     { type: 'checkpoint', id: 'cp-substitution' },

@@ -336,6 +336,7 @@ console.log(bubble.sort(input).join(','))   // 1,1,3,4,5,9
 const native = new Sorter(nativeSort)
 console.log(native.sort(input).join(','))   // 1,1,3,4,5,9`,
       hint: 'Bubble sort outer loop: for i 0 to n-1; inner loop: for j 0 to n-i-2; if a[j] > a[j+1] swap them. Sorter.sort: return this.strategy.sort(arr).',
+      why: 'Sorter only knows that its strategy has a sort method, so either object works without changing Sorter. In bubble sort each pass carries the largest remaining value to the end, which is why the inner loop can stop i places earlier each time. Copying the array first keeps the original unchanged.',
       validate: ({ logs }) => logs.length === 2 && logs.every((l) => String(l).trim() === "1,1,3,4,5,9"),
     },
 

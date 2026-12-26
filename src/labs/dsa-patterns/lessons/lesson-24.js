@@ -215,6 +215,7 @@ console.log('dist from USD:', dist)
 console.log('USD to GBP:', dist.GBP)
 console.log('USD to AUD:', dist.AUD)`,
       hint: 'Inside the pass loop: for (const {u, v, weight} of edges) { if (dist[u] === Infinity) continue; const c = dist[u] + weight; if (c < dist[v]) dist[v] = c; }',
+      why: 'After one pass, every best path using one edge is right; after two passes, every one using two edges, and so on. A shortest path with no negative cycle never repeats a vertex, so it has at most V − 1 edges, and V − 1 passes are enough. Unlike Dijkstra, no vertex is ever treated as finished, so negative costs are safe.',
       validate: ({ logs }) => {
         const value = (name) => parseFloat(String(logs.find((l) => String(l).startsWith("USD to " + name)) ?? "").split(":")[1]);
         return Math.abs(value("GBP") + 0.3) < 1e-9 && Math.abs(value("AUD")) < 1e-9;
@@ -543,6 +544,7 @@ for (const u of cities) {
 }
 console.log('most central city:', mostCentral, 'with eccentricity:', minEcc)`,
       hint: 'The three nested loops: for each k, for each i, for each j: if dist[i][k] + dist[k][j] < dist[i][j], set dist[i][j] = dist[i][k] + dist[k][j].',
+      why: 'After round k, dist[i][j] is the shortest route that may only pass through the first k cities. Allowing one more city gives just two choices: keep the old route, or go i to k and then k to j. That is why k must be the outer loop: both of those parts must already be the best possible with the earlier cities.',
       validate: ({ logs }) => logs.some((l) => String(l).trim() === "diameter: 10") && logs.some((l) => String(l).trim() === "most central city: A with eccentricity: 8"),
     },
 

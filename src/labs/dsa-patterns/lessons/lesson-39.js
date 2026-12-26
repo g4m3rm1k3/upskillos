@@ -337,6 +337,7 @@ console.log('satisfiable result:', bruteForceSAT(satisfiable, 3))
 console.log('unsatisfiable result:', bruteForceSAT(unsatisfiable, 1))
 `,
       hint: 'assignment[i] = Boolean(mask & (1 << (i-1)))',
+      why: 'Each number from 0 to 2ⁿ − 1 is a different pattern of n bits, so reading bit i as true or false for variable i gives every assignment exactly once. Three variables mean 8 tries. x1 and not-x1 cannot both hold, so the second test runs out of tries and returns null. Each extra variable doubles the work.',
       validate: ({ code }) => {
         try {
           const check = new Function('console', code + `

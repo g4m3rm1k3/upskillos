@@ -252,7 +252,8 @@ for (const v of [5,3,7,1,4,6,8,2]) root = ins(root, v)
 
 console.log(inorder(root).join(','))   // '1,2,3,4,5,6,7,8'
 console.log('height:', root.h)         // 3`,
-      hint: 'Just run the provided code — the AVL insert handles balancing automatically.',
+      hint: 'ins returns the new top of the tree, because a rotation can change it. So write root = ins(root, v) for each value, then log the inorder values joined with commas, then root.h.',
+      why: 'Inorder visits everything smaller, then the node, then everything larger, so a sorted result shows that the search-tree rule still holds. A rotation changes which node is on top but never the left-to-right order, which is why balancing cannot break it.',
       validate: ({ logs }) => {
         const strs = logs.map(l => String(l).trim())
         return strs[0] === '1,2,3,4,5,6,7,8'
@@ -325,7 +326,8 @@ for (const v of [10,5,15,3,7,12,20]) root = ins(root, v)
 
 console.log(countNodes(root))   // 7
 console.log(root.h)             // ≤ 3`,
-      hint: 'countNodes is already written. Just run and verify.',
+      hint: 'What is the count of an empty tree? For any other tree, count the root as 1 and add the counts of its left and right subtrees.',
+      why: 'An empty tree has 0 nodes. Any other tree has 1 for its root plus however many are on the left and on the right, which are two smaller versions of the same question. Seven values give 7, and seven nodes can just fill a tree three levels deep.',
       validate: ({ logs }) => {
         const nums = logs.map(l=>parseInt(String(l).trim(),10))
         return nums[0] === 7 && nums[1] <= 3
