@@ -73,7 +73,7 @@ def corr_interval(r, n, conf=0.95):
 ```
 ```python test
 _lo, _hi = corr_interval(0.5, 28)
-assert abs(_lo - 0.1590) < 1e-3 and abs(_hi - 0.7360) < 1e-3, "r = 0.5 from 28 pairs."
+assert abs(_lo - 0.1560) < 1e-3 and abs(_hi - 0.7358) < 1e-3, "r = 0.5 from 28 pairs."
 assert corr_interval(0.9, 50)[1] < 1, "The interval stays below 1."
 assert corr_interval(0.3, 103, 0.99)[0] < corr_interval(0.3, 103, 0.95)[0], "99% intervals are wider."
 "SUCCESS: You built a Fisher interval."
