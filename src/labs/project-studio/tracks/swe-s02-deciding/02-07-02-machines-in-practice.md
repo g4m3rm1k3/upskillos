@@ -23,14 +23,119 @@ answer: 8
 explain: Three flags give 2 × 2 × 2 = 8 combinations, and only 4 of them are real: none set (pending), cleared, cleared and reconciled, void. The other four, such as reconciled but not cleared, or void and reconciled, can be stored, and every reader of the flags must decide what they mean. Each flag added doubles the combinations; the real states grow by one.
 ```
 
-That doubling is **state explosion**: describe a thing with independent parts, and the number of combinations is their product. It happens with flags, and it happens with state machines themselves. Blockfall has five game states; add "sound on or off" and a machine that tracks both has ten; add a two-player mode and it has twenty. Two cures:
+That doubling is **state explosion**: describe a thing with several parts, and the number of combinations is their product. The first cure is to **make illegal states unrepresentable** (02-06-02): store *one* value from a fixed set. Four statuses, four values, and nothing else can be written down.
 
-- **Make illegal states unrepresentable**: store *one* value from a fixed set, so only the real states can be stored at all. Four statuses, four values.
-- **Hierarchy**: states inside states. David Harel's **statecharts** (1987) let a superstate hold behaviour its substates share, and let independent parts run side by side as separate regions, instead of multiplying into one flat machine. Ledger's lifecycle uses the first idea: pending and cleared are both **open**, and whatever an open transaction may do, both may do.
+## When parts multiply {#when-parts-multiply}
+
+State machines explode too, and there the combinations can all be real. Blockfall has five game states. Let the sound be on or off, and the language one of three:
+
+```trace python Multiply, or stand side by side?
+from itertools import product
+
+game = ["menu", "playing", "paused", "clearing", "over"]
+sound = ["on", "off"]
+language = ["en", "fr", "de"]
+
+flat = list(product(game, sound, language))
+print("one flat machine:", len(flat), "states, such as", "/".join(flat[7]))
+print("side by side:", len(game) + len(sound) + len(language), "states in 3 machines")
+
+# "m" turns the sound on or off, whatever else is going on.
+rows_flat = len(game) * len(sound) * len(language)
+rows_apart = len(sound)
+print("rows for the key m:", rows_flat, "or", rows_apart)
+> Add a difficulty with four levels. What do both numbers of states become?
+> Does pausing the game depend on the language? What would you do if it did?
+```
+
+All 30 combinations make sense, so an enum with 30 values wouldn't be wrong, only hopeless. The parts don't affect each other, so keep them apart: three small machines, 10 states, and the key m needs two rows instead of 30. **Independent parts add when they stand side by side, and multiply when they're forced into one.** When two parts do depend on each other, such as cleared and reconciled, they belong in one machine.
+
+The other cure is **hierarchy**: states inside states. David Harel's **statecharts** (1987) have both: regions that run side by side, and a **superstate** that holds what its substates share. In Ledger's lifecycle, pending and cleared are both **open**, and whatever an open transaction may do, both may do.
+
+```predict
+question: A machine has 6 states, and from every one of them the event "quit" leads to "closed". How many rows does that take, and how many with a superstate around the six?
+choice: 6, and 1
+choice: 6, and 6
+choice: 36, and 6
+answer: 6, and 1
+explain: Without a superstate, each state needs its own row, and a seventh state needs a seventh: forget it, and that's the state you can't quit from. On the superstate the rule is written once, and a new state inside gets it for nothing.
+```
+
+## Four values {#four-values}
+
+Why an enum, and not simply text? Text can be anything. Watch what a typing mistake does with each:
+
+```trace python One letter missing
+import enum
+
+class Status(enum.Enum):
+    PENDING = "pending"
+    CLEARED = "cleared"
+
+stored = "cleared"
+print("text:", stored == "cleard")
+
+status = Status("cleared")
+print("enum:", status is Status.CLEARED)
+for attempt in ["Status.CLEARD", "Status('cleard')"]:
+    try:
+        print(eval(attempt))
+    except (AttributeError, ValueError) as error:
+        print(type(error).__name__ + ":", error)
+> Which of the two mistakes would you notice today, and which one next year?
+```
+
+Comparing with misspelled text is a perfectly good question with the answer `False`. So the program goes on, down the wrong branch. The enum has nothing with that name, and stops on the line with the mistake. `Status("cleared")` is also the boundary for stored text (02-04-02): either one of the four comes out, or a `ValueError`.
+
+Create `lifecycle.py`, with the values and the table:
+
+```python file=ledger/lifecycle.py
+import enum
+
+
+# A transaction's lifecycle. pending: seen, not yet on a statement (a card
+# transaction the bank hasn't settled). cleared: on a statement. reconciled:
+# checked against the statement and agreed, so it isn't edited any more.
+# void: a pending one that never cleared (a hotel's hold, released).
+class Status(enum.Enum):
+    PENDING = "pending"
+    CLEARED = "cleared"
+    RECONCILED = "reconciled"
+    VOID = "void"
+
+
+# A superstate: pending and cleared are both "open", and whatever open
+# allows, each of them allows. A statechart's hierarchy, in one dictionary.
+PARENT = {Status.PENDING: "open", Status.CLEARED: "open"}
+
+# (state or superstate, event, guard, next state). A next state of None
+# means the transaction stays where it is: the event's action happens, and
+# the state doesn't change.
+TRANSITIONS = [
+    (Status.PENDING, "clear", None, Status.CLEARED),
+    (Status.PENDING, "void", None, Status.VOID),
+    (Status.CLEARED, "reconcile", "matches_statement", Status.RECONCILED),
+    (Status.RECONCILED, "reopen", "has_reason", Status.CLEARED),
+    ("open", "edit", None, None),
+]
+EVENTS = sorted({event for _, event, _, _ in TRANSITIONS})
+```
+
+`Status` is an **enum** (`enum.Enum`): a type whose only values are the four listed, so a status can't be `"done"` or misspelled `"cleard"`, and comparing two is comparing members, not strings. `PARENT` is the hierarchy: pending and cleared have the superstate `"open"`. `TRANSITIONS` is the same shape as Blockfall's table, with two guards, `matches_statement` (reconciling needs the amount to agree with the statement) and `has_reason` (reopening a reconciled transaction needs a reason, since reconciled is meant to be final). The last row is an **internal transition**: `edit` on an open transaction changes it without changing its status, and it's written once, on the superstate, for both substates.
+
+Look at which cell of the table leads to `RECONCILED`: one row only, and it starts at `CLEARED`.
+
+```predict
+question: Can a transaction ever be reconciled without having been cleared before?
+choice: Yes, by an unusual series of events
+choice: No, and the table proves it
+answer: No, and the table proves it
+explain: Whatever the history was, the last step into RECONCILED used a row that leads there. There's one such row, and it starts from CLEARED. So the moment before, it was cleared. You don't need to try long histories: the rows settle it. With the two flags of the old design, no line of code could tell you that.
+```
 
 ## One status, from a list
 
-Create `lifecycle.py`:
+Now the function that reads the table. It has to answer when nothing matches, too. The whole file:
 
 ```python file=ledger/lifecycle.py
 import enum
@@ -84,7 +189,7 @@ def next_status(status, event, facts=None):
     raise Refused(f"a {status.value} transaction can't {event}")
 ```
 
-`Status` is an **enum** (`enum.Enum`): a type whose only values are the four listed, so a status can't be `"done"` or misspelled `"cleard"`, and comparing two is comparing members, not strings. `PARENT` is the hierarchy: pending and cleared have the superstate `"open"`. `TRANSITIONS` is the same shape as Blockfall's table, with two guards, `matches_statement` (reconciling needs the amount to agree with the statement) and `has_reason` (reopening a reconciled transaction needs a reason, since reconciled is meant to be final). The last row is an **internal transition**: `edit` on an open transaction changes it without changing its status, and it's written once, on the superstate, for both substates. `next_status` looks in the status's own rows, then its parent's, and refuses anything else, saying which guard blocked it when one did, because "can't" without "why" is the least helpful message a program can give (01-10-01). Save it, and try a few moves:
+`next_status` looks in the status's own rows, then its parent's, and refuses anything else, saying which guard blocked it when one did, because "can't" without "why" is the least helpful message a program can give (01-10-01). Save it, and try a few moves:
 
 ```
 .venv/bin/python -c "from lifecycle import *; print(next_status(Status.PENDING, 'edit'), next_status(Status.CLEARED, 'reconcile', {'matches_statement': True}))"
@@ -101,9 +206,89 @@ run "cd ledger; .venv/Scripts/python -c \"from lifecycle import *; next_status(S
 run "cd ledger; .venv/Scripts/python vocab.py" stdout="0 avoided words" -- lifecycle.py should use the vocabulary's words.
 ```
 
+## Why pairs are enough {#why-pairs-are-enough}
+
+A transaction can have a long history: cleared, edited, reconciled, reopened, edited again. There's no end to the histories, so you can't test them all. Do you have to?
+
+`next_status` gets the current status and an event. It isn't told how the transaction got there. So two transactions with the same status behave the same from now on, whatever happened before, and **every history is a chain of single steps, each one a pair of status and event**. If every pair is right, every chain is. That's the argument of 02-06-01's loop again: start right, and let every step keep it right.
+
+```trace python Count pairs and histories
+from itertools import product
+
+statuses = ["pending", "cleared", "reconciled", "void"]
+events = ["clear", "edit", "reconcile", "reopen", "void"]
+
+print("pairs:", len(list(product(statuses, events))))
+for length in [1, 2, 5, 10]:
+    print("histories of", length, "events:", len(events) ** length)
+> next_status gets a third argument, facts, with two guards. How many different calls are there then?
+```
+
+Twenty pairs stand for ten million histories and more. That's what one status buys. If the code also looked at "was it ever reopened?", that would be a part of the state too, whether you call it one or not, and pairs of status and event would no longer be enough.
+
+So test them all. Each of the twenty is a decision: either the event moves the transaction somewhere, or it's refused. Examples (02-05-02) tend to cover the pairs people think of, which are the ones that lead somewhere.
+
+```predict
+question: In the lifecycle, some of the 20 pairs are allowed and the rest are refused. Count from the table, with "open" standing for two statuses. How many are refused?
+answer: 14
+explain: Allowed: pending can clear, void and edit; cleared can reconcile and edit; reconciled can reopen. That's 6, so 14 are refused. More than two thirds of the behaviour is "no", and it's the part that nobody writes an example for.
+```
+
+## The matrix {#the-matrix}
+
+Write the whole behaviour out by hand, one row for each status and one column for each event. Create `tests/test_lifecycle.py`:
+
+```python file=ledger/tests/test_lifecycle.py
+import pytest
+
+from lifecycle import EVENTS, Refused, Status, next_status
+
+# The lifecycle's whole behaviour, written out by hand: for every status and
+# every event, where it leads (None: refused), with every guard true. The
+# table in lifecycle.py is the implementation; this is the specification.
+EXPECTED = {
+    #                    clear      edit       reconcile     reopen     void
+    Status.PENDING:    ["cleared", "pending", None,         None,      "void"],
+    Status.CLEARED:    [None,      "cleared", "reconciled", None,      None],
+    Status.RECONCILED: [None,      None,      None,         "cleared", None],
+    Status.VOID:       [None,      None,      None,         None,      None],
+}
+ALL_TRUE = {"matches_statement": True, "has_reason": True}
+
+
+def outcome(status, event, facts):
+    try:
+        return next_status(status, event, facts).value
+    except Refused:
+        return None
+
+
+def test_the_events_are_the_ones_the_specification_lists():
+    assert EVENTS == ["clear", "edit", "reconcile", "reopen", "void"]
+
+
+# Every pair of status and event: 4 statuses times 5 events.
+@pytest.mark.parametrize("status", list(Status))
+@pytest.mark.parametrize("event", EVENTS)
+def test_every_status_and_event(status, event):
+    assert outcome(status, event, ALL_TRUE) == EXPECTED[status][EVENTS.index(event)]
+```
+
+`EXPECTED` is the whole lifecycle written out by hand, as a matrix: one row per status, one column per event, the result or `None` for refused, with every guard true. It's the specification; the table in `lifecycle.py` is the implementation; the test says they agree everywhere. Two stacked `parametrize` decorators make the **Cartesian product** (02-03-01): every status with every event, 20 tests. The first test checks that the events are the ones the matrix's columns assume, so adding an event without deciding its column fails loudly. Run it:
+
+```
+.venv/bin/python -m pytest -q tests/test_lifecycle.py
+```
+
+`21 passed`. If both had the same mistake, the test wouldn't see it. That's why the matrix is written by hand and never worked out from the table: two descriptions, made in two different ways (01-09-02).
+
+```check
+run "cd ledger; .venv/Scripts/python -m pytest -q tests/test_lifecycle.py -k every" stdout="20 passed" -- All 20 pairs of status and event should match the matrix.
+```
+
 ## Every pair, tested
 
-A machine with four states and five events has twenty pairs, and every one of them is a decision: either the event moves the transaction somewhere, or it's refused. A bug in a state machine is almost always one wrong pair, and examples (02-05-02) tend to test the pairs people think of. Test them all. Create `tests/test_lifecycle.py`:
+With every guard true, the guards themselves aren't tested. Two more tests do that: each guard false, and the refusal must say which one it was. The whole file:
 
 ```python file=ledger/tests/test_lifecycle.py
 import pytest
@@ -151,13 +336,13 @@ def test_reopening_needs_a_reason():
         next_status(Status.RECONCILED, "reopen", {})
 ```
 
-`EXPECTED` is the whole lifecycle written out by hand, as a matrix: one row per status, one column per event, the result or `None` for refused, with every guard true. It's the specification; the table in `lifecycle.py` is the implementation; the test says they agree everywhere. Two stacked `parametrize` decorators make the **Cartesian product** (02-03-01): every status with every event, 20 tests. The first test checks that the events are the ones the matrix's columns assume, so adding an event without deciding its column fails loudly. The last two check that the guards really block. Save it and run it:
+Save it and run it:
 
 ```
 .venv/bin/python -m pytest -q tests/test_lifecycle.py
 ```
 
-`23 passed`. Now make the kind of change that looks harmless. In `lifecycle.py`, add a row after the reconcile row, as a shortcut ("if the statement matches, why wait for it to clear?"):
+`23 passed`. **Break it**, with the kind of change that looks harmless. In `lifecycle.py`, add a row after the reconcile row, as a shortcut ("if the statement matches, why wait for it to clear?"):
 
 ```
     (Status.PENDING, "reconcile", "matches_statement", Status.RECONCILED),
@@ -175,7 +360,7 @@ FAILED tests/test_lifecycle.py::test_every_status_and_event[reconcile-Status.PEN
 1 failed, 22 passed in 0.10s
 ```
 
-Read the evidence. Exactly one pair is wrong, and the test's name says which: `reconcile` from `PENDING`, which should be refused and now reconciles. A pending transaction hasn't appeared on any statement yet, so there's nothing to reconcile it against; the shortcut would let unchecked amounts become final. No example test would have tried that pair, because nobody writing examples thinks of the move they didn't intend. Delete the line you added, run the tests (`23 passed`), and commit:
+Exactly one pair is wrong, and the test's name says which: `reconcile` from `PENDING`, which should be refused and now reconciles. A pending transaction hasn't appeared on any statement yet, so there's nothing to reconcile it against; the shortcut would let unchecked amounts become final. No example test would have tried that pair, because nobody writing examples thinks of the move they didn't intend. Delete the line you added, run the tests (`23 passed`), and commit:
 
 ```
 git add lifecycle.py tests/test_lifecycle.py
@@ -186,6 +371,24 @@ git commit -m "Give transactions a lifecycle, with every move tested"
 run "cd ledger; .venv/Scripts/python -m pytest -q tests/test_lifecycle.py" stdout="23 passed" -- With the shortcut removed, all 23 lifecycle tests should pass.
 run "cd ledger; .venv/Scripts/python -c \"import subprocess; git = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True); t = git('show', 'HEAD:lifecycle.py').stdout; print('class Status' in t, '(Status.PENDING, ' + chr(34) + 'reconcile' not in t, git('status', '--porcelain').stdout.strip() == '')\"" stdout="True True True" -- Commit lifecycle.py and the tests, without the shortcut.
 ```
+
+## No, unless the table says yes {#no-unless-the-table-says-yes}
+
+`next_status` refuses whatever the table doesn't list. You could do it the other way round: allow everything except what's listed as forbidden. The two look alike until something new turns up:
+
+```trace python A new status arrives
+def ships_unless(status):
+    return status not in ["cancelled", "pending"]
+
+def ships_only_if(status):
+    return status in ["paid"]
+
+for status in ["pending", "paid", "cancelled", "refunded"]:
+    print(f"{status:<10} unless: {ships_unless(status)!s:<6} only if: {ships_only_if(status)}")
+> refunded is new. Which function has an opinion on it that nobody ever wrote down?
+```
+
+Both functions were right on the day they were written. Then `refunded` came, and the first one ships goods to people who got their money back. A list of what's forbidden is only complete for the world you knew. **Refuse by default**, and a forgotten case shows up as a complaint ("why can't I?") instead of as damage. Firewalls, file permissions and parsers (02-04-02) work by the same rule.
 
 ## Tables, patterns and protocols
 

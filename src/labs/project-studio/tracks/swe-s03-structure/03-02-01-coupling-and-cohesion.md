@@ -355,10 +355,12 @@ class Game {
 
   // Put the falling piece in the hold slot, and bring in the held shape (or,
   // with the slot empty, the next shape in turn) new at the top. Once per
-  // piece: after holding, c does nothing until the piece locks.
+  // piece: after holding, c does nothing until the piece locks. Nor does it
+  // when the incoming piece has no room at the top.
   hold() {
-    if (this.#canHold) {
-      const incoming = this.#held ?? nextShape(this.#shape);
+    const incoming = this.#held ?? nextShape(this.#shape);
+    const fits = newPiece(incoming).every((cell) => isFree(this.#board, cell.row, cell.col));
+    if (this.#canHold && fits) {
       this.#held = this.#shape;
       this.#shape = incoming;
       this.#piece = newPiece(incoming);

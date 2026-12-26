@@ -47,6 +47,7 @@ const DONE = [
   'swe-s02-deciding/02-04-01', 'swe-s02-deciding/02-04-02', 'swe-s02-deciding/02-04-03',
   'swe-s02-deciding/02-05-01', 'swe-s02-deciding/02-05-02',
   'swe-s02-deciding/02-06-01', 'swe-s02-deciding/02-06-02',
+  'swe-s02-deciding/02-07-01', 'swe-s02-deciding/02-07-02',
   'spreadsheet-build/00-01',
   'spreadsheet-build/00-02',
   'spreadsheet-build/00-03',
@@ -118,6 +119,9 @@ describe('lesson bar', () => {
     // moved into a function: the same lines, further in
     const moved = lesson(step(1, `def main():\n${code(60).replace(/^/gm, '    ')}`));
     expect(big(measureLessons([a, b, moved])[2])).toEqual([]);
+    // moved to another place in the file: the last 30 lines first
+    const turned = lesson(step(1, code(60).split('\n').map((_, i, all) => all[(i + 30) % 60]).join('\n')));
+    expect(big(measureLessons([a, b, turned])[2])).toEqual([]);
     // written by the learner in the task before
     const task = lesson(`## Your turn: x\nDo it.\n${F}hints\nnudge: Look.\nanswer: So:\n~~~python\n${code(40)}\n~~~\n${F}\n`);
     expect(big(measureLessons([task, lesson(step(1, code(60)))])[1])).toEqual([]);

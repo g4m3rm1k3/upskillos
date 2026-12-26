@@ -524,9 +524,8 @@ class Interpreter {
 
   _evalForOf(node, env) {
     const iterable = this._evalExpr(node.right, env)
-    const items = this._toIterable(iterable)
     let iter = 0
-    for (const item of items) {
+    for (const item of this._eachItem(iterable)) {
       this._emit(EventType.LOOP_ITERATION, node, env, { loopType: 'for-of', iteration: ++iter })
       const loopEnv = env.extend('block')
       this._assignLoopVar(node.left, item, loopEnv)
@@ -534,6 +533,16 @@ class Interpreter {
       if (r instanceof BreakSignal && r.label === null) break
       if (r instanceof ReturnSignal || r instanceof ThrowSignal) return r
     }
+  }
+
+  // What a for...of visits. An array is read as the loop goes, so items that
+  // the loop's own body adds are visited too, as in JavaScript.
+  *_eachItem(value) {
+    if (!isRef(value) || this.heap.get(value, 'length') === undefined) {
+      yield* this._toIterable(value)
+      return
+    }
+    for (let i = 0; i < this.heap.get(value, 'length'); i++) yield this.heap.get(value, String(i))
   }
 
   _evalLabeled(node, env) {

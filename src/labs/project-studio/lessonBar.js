@@ -44,11 +44,20 @@ function pieces(text) {
   return out;
 }
 
-// New lines a step asks for: added lines that have something on them. A line that only moved in or
-// out is not new, so indentation is ignored.
+// New lines a step asks for: added lines that have something on them. A line that only moved is not
+// new: neither one that moved in or out, so indentation is ignored, nor one that left one place in
+// the file and turned up in another.
 function newLines(before, after, known = new Set()) {
   const flat = (text) => String(text ?? '').split('\n').map((line) => line.trim()).join('\n');
-  return diffLines(flat(before), flat(after)).filter((op) => op.type === 'add' && op.line.trim() && !known.has(op.line.trim())).length;
+  const ops = diffLines(flat(before), flat(after)).filter((op) => op.line.trim());
+  const left = new Map();
+  for (const op of ops) if (op.type === 'remove') left.set(op.line, (left.get(op.line) ?? 0) + 1);
+  return ops.filter((op) => {
+    if (op.type !== 'add' || known.has(op.line.trim())) return false;
+    if (!left.get(op.line)) return true;
+    left.set(op.line, left.get(op.line) - 1);
+    return false;
+  }).length;
 }
 
 const KNOWN = Symbol('lines from task answers');

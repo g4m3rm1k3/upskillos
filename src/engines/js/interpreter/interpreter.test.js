@@ -267,3 +267,11 @@ describe('numbers as object keys', () => {
     expect(result.output).toEqual(['none two three 0,2,3'])
   })
 })
+
+describe('for...of over an array that changes', () => {
+  it('visits what the loop adds, and not what it takes away', () => {
+    const result = run('const a = [1, 2];\nfor (const n of a) if (n < 5) a.push(n + 2);\nconst b = [1, 2, 3];\nlet seen = 0;\nfor (const n of b) { seen++; b.pop(); }\nconsole.log(a.join(), seen);')
+    expect(result.error).toBeNull()
+    expect(result.output).toEqual(['1,2,3,4,5,6 2'])
+  })
+})
