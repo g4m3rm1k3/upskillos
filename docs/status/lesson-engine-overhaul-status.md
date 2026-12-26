@@ -37,12 +37,21 @@ The plan is [docs/plans/lesson-engine-overhaul-plan.md](../plans/lesson-engine-o
 
 ### S. The engineering apprenticeship, before everything below (owner, 2026-12-26: "next I would like to make this the center piece of the exe"; "start with swe ... make sure each lesson teaches, build them out completely and then I want to tweak the UI, and I want you to make it more interactive like the grapher lab and [from] codes up etc. not just read and type but code lens links and examples")
 Idea: one apprenticeship in Project Studio. Build a Spreadsheet is the workplace, Software Engineering the mentor and theory, From Codes Up the "why, down to the hardware". No new competing course. Files outside Lesson Engine are in scope for this section. Rules for the lessons: docs/status/swe-course-status.md (read it first; lesson ids and `##` step positions never change).
-- [ ] S1 Look before writing: which interactive blocks the Grapher Lab and From Codes Up use, which of them Project Studio lessons can already show (figures, predictions, quizzes, arrange, CodeLens hand-off), and what is missing. Read three software engineering lessons as a learner. Write down here what makes them read-and-type, and split S2 and S3 into rounds.
-- [ ] S2 Software Engineering, the 72 written lessons: does each one teach? Fix what doesn't, add interaction and CodeLens links
-- [ ] S3 Software Engineering, the lessons still to be written (stage 3 from 03-03 on, then the later stages of the map)
-- [ ] S4 Build a Spreadsheet: the same check and interaction for the written sprints, then the planned ones
-- [ ] S5 Apprenticeship mode: plan first (docs/plans/apprenticeship-plan.md): assignments with a client message, a mentor who leads from the spreadsheet to the theory and the hardware and back, competency map, engineering notebook, reviews, incidents, rotations. Then build it, and make it the first thing the desktop app shows
-- [ ] S6 UI changes with the owner (they want to tweak it after the lessons are complete)
+**Read [apprenticeship-plan.md](../plans/apprenticeship-plan.md) first: it holds the decisions, the bar and the rules that keep finished lessons closed. Don't start with another audit.** Order changed 2026-12-26: the owner hasn't started any lesson because the interface needs work, so the interface comes first.
+- [x] S1 Look before writing. **Done 2026-12-26:** all 72 lessons measured, two read closely and a third in part; findings, reusable parts and the round split are in the plan. No lesson or code was changed.
+- [ ] S2a Interface: layouts per step (read, build, explore) and the lesson flow in Project Studio
+- [ ] S2b Interface: the Software Engineering course home (continue, stage map, what each project can do so far)
+- [ ] S2c Blocks: `trace` (run, edit, step, open in CodeLens and come back to the same step; Python and JavaScript)
+- [ ] S2d Blocks: `figures/swe.jsx`, first the figures the three pilots need, then the rest of the plan's list
+- [ ] S2e The bar as a script, with tests; record the numbers for all 72 lessons as the starting point
+- [ ] S2f Pilot lessons 01-01-01, 01-04-04 and 01-08-01 brought to the bar
+- [ ] S2g **Planned stop:** end the loop and ask the owner to try the three pilots. Put their notes into the interface, the blocks or the bar, then freeze the format. Don't change other lessons before this
+- [ ] S2h Stage 1, one module per round: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 1.12 (list each here as it is done)
+- [ ] S2i Stage 2, one module per round: 2.1 to 2.11
+- [ ] S2j Stage 3, the four written lessons: 3.1 and 3.2
+- [ ] S3 New lessons from 03-02-03 on, one module per round, in the order of the module map
+- [ ] S4 Build a Spreadsheet: the same upgrade for the written sprints, then the planned ones
+- [ ] S5 Apprenticeship mode, first version: three assignments start to finish. The owner tries it before it becomes the desktop app's first screen
 
 ### P. Learning paths, before the rest of D (owner, 2026-12-26: "a path from junior to senior, and dynamic programming, and machine learning, and... graphics programming, all paths are from 0 to mastery, interactive and engaging and interesting")
 - [x] P1 New paths: junior-to-senior, machine-learning, graphics-programming, algorithms, dynamic-programming, build-with-language-models. **Done 2026-12-26:** each starts from no programming and ends in work the learner does alone; every required stage has a from-memory checkpoint (new optional `checkpoint` field). New step kinds: `series:<id>` opens a Lesson Engine series and counts when all its levels are done, `project:<track>` opens a Project Studio project. Verified: path tests 34 passed, typecheck clean, docs:check; in the browser (1440x900): junior-to-senior in dark with a series step opened and its status going Started to Complete, graphics-programming opening its C++ renderer project, the list of paths in light.
