@@ -1,0 +1,25 @@
+/* The one-row Project Studio header (StudioHeader.jsx). Colours come from the theme. */
+.ps-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--app-line); background: var(--app-panel); color: var(--app-text); font-size: 13px; flex-shrink: 0; }
+.ps-head-place { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+.ps-head-place > svg { flex-shrink: 0; color: var(--app-muted); }
+.ps-head select { font: inherit; color: inherit; height: 28px; min-width: 0; flex: 0 1 auto; max-width: 230px; padding: 0 4px; border: 1px solid transparent; border-radius: 6px; background: var(--app-panel); text-overflow: ellipsis; cursor: pointer; }
+.ps-head select:hover { border-color: var(--app-line-strong); }
+.ps-head select.ps-head-lesson { max-width: 420px; font-weight: 600; }
+.ps-head button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--app-line-strong); border-radius: 6px; background: var(--app-panel); color: var(--app-text); font: inherit; font-size: 12px; white-space: nowrap; flex-shrink: 0; cursor: pointer; }
+.ps-head button:hover:not(:disabled) { background: var(--app-sunk); }
+.ps-head button:disabled { opacity: .5; cursor: default; }
+.ps-head button[aria-pressed="true"] { background: var(--app-accent-soft); border-color: var(--app-accent); }
+.ps-head button.ps-head-main { background: var(--app-accent); border-color: var(--app-accent); color: var(--app-on-accent); font-weight: 600; max-width: 220px; }
+.ps-head button.ps-head-main span { overflow: hidden; text-overflow: ellipsis; }
+.ps-head :focus-visible { outline: 2px solid var(--app-accent); outline-offset: 1px; }
+.ps-head-group { display: flex; flex-shrink: 0; }
+.ps-head-group button:first-child { border-radius: 6px 0 0 6px; }
+.ps-head-group button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+.ps-head-group button[aria-pressed="true"] { position: relative; z-index: 1; }
+
+.ps-head-course { position: relative; flex-shrink: 0; }
+.ps-head button.ps-head-icon { width: 28px; padding: 0; justify-content: center; border-color: transparent; color: var(--app-muted); }
+.ps-head-popover { position: absolute; z-index: 50; top: 34px; right: 0; width: 340px; padding: 12px 14px; display: grid; gap: 8px; border: 1px solid var(--app-line-strong); border-radius: 8px; background: var(--app-panel); box-shadow: 0 8px 24px rgb(0 0 0 / .28); line-height: 1.55; }
+.ps-head-popover p { margin: 0; }
+.ps-head-popover .ps-head-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.ps-head-alert { margin: 0; padding: 6px 12px; font-size: 12px; color: var(--app-error); background: var(--app-panel); border-bottom: 1px solid var(--app-line); }

@@ -18,11 +18,11 @@ it('shows grouped C++ chapters, keeps explorer available without a folder, and c
   await act(async()=>root.render(<ProjectStudio/>));
   const series=host.querySelector('[aria-label="Series"]');expect(series.value).toBe('cpp-mastery');
   expect(host.querySelector('[data-pane="explorer"]').textContent).toContain('No folder selected for this chapter');
-  await act(async()=>[...host.querySelectorAll('button')].find(b=>b.textContent==='Hide explorer').click());
+  await act(async()=>host.querySelector('[title="Hide the file explorer"]').click());
   expect(host.querySelector('[data-pane="explorer"]')).toBeNull();
   const chapter=host.querySelector('[aria-label="Chapter"]');await act(async()=>{chapter.value='cpp-memory';chapter.dispatchEvent(new Event('change',{bubbles:true}));});
   expect(host.querySelector('[aria-label="Series"]').value).toBe('cpp-mastery');
-  await act(async()=>[...host.querySelectorAll('button')].find(b=>b.textContent==='Show explorer').click());
+  await act(async()=>host.querySelector('[title="Show the file explorer"]').click());
   expect(host.querySelector('[data-pane="explorer"]')).not.toBeNull();
   const terminal=[...host.querySelectorAll('div')].find(el=>el.textContent==='Terminal'&&el.children.length===0);
   expect(terminal.parentElement.style.overflow).toBe('hidden');expect(terminal.parentElement.style.position).toBe('relative');
@@ -32,5 +32,18 @@ it('shows grouped C++ chapters, keeps explorer available without a folder, and c
   expect(host.textContent).toContain('Launch Circuit Clash');
   await act(async()=>setEntryLink('project-studio','?track=missing-track'));
   expect(host.querySelector('[aria-label="Series"]').value).toBe('circuit-clash');
+  // The lesson can take the whole window; the editor stays mounted behind it.
+  const layout=name=>[...host.querySelectorAll('[aria-label="Layout"] button')].find(b=>b.textContent.trim()===name);
+  await act(async()=>layout('Lesson').click());
+  expect(host.querySelector('[data-pane="editor"]').style.display).toBe('none');
+  expect(host.querySelector('[data-pane="editor"]').textContent).toContain('Terminal');
+  expect(host.querySelector('[data-pane="explorer"]')).toBeNull();
+  await act(async()=>layout('Lesson + editor').click());
+  expect(host.querySelector('[data-pane="editor"]').style.display).toBe('flex');
+  expect(host.querySelector('[data-pane="explorer"]')).not.toBeNull();
+  // The lesson is chosen in the header, beside its course.
+  const lesson=host.querySelector('header [aria-label="Lesson"]');const second=lesson.options[1].value;
+  await act(async()=>{lesson.value=second;lesson.dispatchEvent(new Event('change',{bubbles:true}));});
+  expect(host.querySelector('header [aria-label="Lesson"]').value).toBe(second);
  }finally{await act(async()=>root.unmount());host.remove();delete window.openCalcDesktop;delete globalThis.IS_REACT_ACT_ENVIRONMENT;localStorage.clear();}
 });

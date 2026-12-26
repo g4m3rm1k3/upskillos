@@ -24,6 +24,7 @@ import { TRACKS, TRACK_KEYS, trackTitle, getSupportFiles } from './trackLoader.j
 import { createProvidedFiles, isPracticeFile } from './providedFiles.js';
 import FileTree from './FileTree.jsx';
 import StudioPanes from './StudioPanes.jsx';
+import StudioHeader from './StudioHeader.jsx';
 import { studioSeries, nextSeriesLesson, projectKeyFor } from './series.js';
 import { useDrafts, draftSupportFiles } from './drafts.js';
 import { usePrivateLessons, privateSupportFiles } from './privateLessons.js';
@@ -105,6 +106,10 @@ export default function ProjectStudio() {
   const [explorerVisible, setExplorerVisible] = useState(() => {
     try { return localStorage.getItem('project-studio:explorer-visible') !== 'false'; } catch { return true; }
   });
+  const [wide, setWide] = useState(() => {
+    try { return localStorage.getItem('project-studio:lesson-wide') === 'true'; } catch { return false; }
+  });
+  useEffect(() => { try { localStorage.setItem('project-studio:lesson-wide', String(wide)); } catch {} }, [wide]);
   useEffect(() => { try { localStorage.setItem('project-studio:explorer-visible', String(explorerVisible)); } catch {} }, [explorerVisible]);
   useEffect(() => { try { localStorage.setItem('project-studio:editor', editorKind); } catch {} }, [editorKind]);
 
@@ -324,52 +329,42 @@ export default function ProjectStudio() {
     if (continuation.trackKey !== trackKey) await selectTrack(continuation.trackKey);
     else { setLessonId(continuation.lesson.id); setStepIndex(0); }
   };
-  const pickerStyle = { fontSize: 11, padding: '3px 6px', borderRadius: 5, background: C.surface2, color: C.text, border: `1px solid ${C.border}`, maxWidth: 270 };
-  const explorerToggle = <button onClick={() => setExplorerVisible(value => !value)} aria-expanded={explorerVisible}
-    style={{ padding: '5px 10px', fontSize: 12, borderRadius: 6, border: `1px solid ${C.border}`, background: C.surface2, color: C.text, cursor: 'pointer' }}>
-    {explorerVisible ? 'Hide explorer' : 'Show explorer'}
-  </button>;
-  const trackPicker = series && (
-    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-      <label style={{ fontSize: 11 }}>Series <select aria-label="Series" value={series.key} style={pickerStyle}
-        onChange={event => selectTrack(allSeries.find(item => item.key === event.target.value).chapters[0].key)}>
-        {allSeries.map(item => <option key={item.key} value={item.key}>{item.label} · {item.level}{item.recommended ? ' · Recommended start' : ''}{item.maturity === 'in-development' ? ' · In development' : ' · Review pending'}</option>)}
-      </select></label>
-      {series.chapters.length > 1 && <label style={{ fontSize: 11 }}>Chapter <select aria-label="Chapter"
-      value={trackKey}
-      onChange={(e) => selectTrack(e.target.value)}
-      style={pickerStyle}
-    >
-      {series.chapters.map((chapter, index) => <option key={chapter.key} value={chapter.key}>{index + 1}. {chapter.label}</option>)}
-    </select></label>}
-      {drafts.available && <button onClick={drafts.open} style={{ ...pickerStyle, cursor: 'pointer' }}
+  const chapterAudience = series?.chapters.find(chapter => chapter.key === trackKey)?.audience;
+  const fallbackTrack = SERIES.find(item => item.recommended)?.chapters[0]?.key ?? TRACK_KEYS[0];
+  const course = series && <>
+    <strong>{series.label} · {series.level}</strong>
+    <p>{series.audience}</p>
+    {/* A chapter's note is shown only when it adds something to the series' own. */}
+    {series.chapters.length > 1 && chapterAudience && chapterAudience !== series.audience && <p>This chapter: {chapterAudience}</p>}
+    <p>{series.maturity === 'in-development' ? 'This course is still being written.' : 'This course is written and waiting for its final review.'}</p>
+    {(drafts.available || privateLessons.available) && <div className="ps-head-actions">
+      {drafts.available && <button onClick={drafts.open}
         title={drafts.folder ? `Lessons in ${drafts.folder} appear under Drafts. Saved changes show up when you switch back to UpSkillOS.` : 'Open the folder for draft lessons'}>
         Open drafts folder
       </button>}
-      {series.key === 'drafts' && <button onClick={drafts.reload} style={{ ...pickerStyle, cursor: 'pointer' }}>Reload drafts</button>}
-      {privateLessons.available && <button style={{ ...pickerStyle, cursor: 'pointer' }}
+      {series.key === 'drafts' && <button onClick={drafts.reload}>Reload drafts</button>}
+      {privateLessons.available && <button
         title="Choose a folder of lessons on this computer (for an app that isn't open source). It opens as a course, and stays in the Series list."
         onClick={async () => { const added = await privateLessons.add(); if (added) selectTrack(added.chapters[0].key); }}>
         Open private lessons…
       </button>}
-      {series.privateId && <button onClick={() => privateLessons.open(series.privateId)} style={{ ...pickerStyle, cursor: 'pointer' }}>Show folder</button>}
-      {series.privateId && <button style={{ ...pickerStyle, cursor: 'pointer' }} title="Take this course out of the Series list. Its folder and files are left as they are."
-        onClick={async () => { await privateLessons.remove(series.privateId); const fallback = SERIES.find(item => item.recommended)?.chapters[0]?.key ?? TRACK_KEYS[0]; if (fallback) selectTrack(fallback); }}>
+      {series.privateId && <button onClick={() => privateLessons.open(series.privateId)}>Show folder</button>}
+      {series.privateId && <button title="Take this course out of the Series list. Its folder and files are left as they are."
+        onClick={async () => { await privateLessons.remove(series.privateId); if (fallbackTrack) selectTrack(fallbackTrack); }}>
         Remove from list
       </button>}
-      {privateLessons.error && <span role="alert" style={{ fontSize: 11, color: C.amber }}>{privateLessons.error}</span>}
-      {drafts.error && <span role="alert" style={{ fontSize: 11, color: C.amber }}>{drafts.error}</span>}
-      <p style={{ flexBasis: '100%', margin: '4px 0', fontSize: 12, color: C.text }}>
-        {series.audience}
-        {(() => {
-          // A chapter's note is shown only when it adds something to the series' own.
-          const chapterAudience = series.chapters.find(chapter => chapter.key === trackKey)?.audience;
-          return series.chapters.length > 1 && chapterAudience && chapterAudience !== series.audience
-            ? <span> Chapter: {chapterAudience}</span> : null;
-        })()}
-      </p>
-    </div>
-  );
+    </div>}
+  </>;
+  // The lesson fills the window for reading; the editor and terminal stay running behind it.
+  const showWide = fs.available && wide;
+  const header = actions => series && <>
+    <StudioHeader allSeries={allSeries} series={series} trackKey={trackKey} lessons={lessons} lesson={lesson} isLessonDone={isLessonDone}
+      onSelectTrack={selectTrack} onSelectLesson={selectLesson} course={course}
+      wide={showWide} onWide={fs.available ? setWide : null} explorerVisible={explorerVisible} onExplorer={fs.available ? setExplorerVisible : null}>
+      {actions}
+    </StudioHeader>
+    {[privateLessons.error, drafts.error].filter(Boolean).map(error => <p key={error} role="alert" className="ps-head-alert">{error}</p>)}
+  </>;
 
   const referencePreview = step?.diffBefore != null && (!fs.available || !fs.root);
   const lessonPanel = lesson && step && (
@@ -389,7 +384,7 @@ export default function ProjectStudio() {
       onCover={() => progress.markCovered(step.id)}
       onPrev={goPrev}
       onNext={goNext}
-      onSelectLesson={selectLesson}
+      onShowEditor={showWide ? () => { setWide(false); if (step.file && fs.root) void openFile(step.file); } : null}
       continuationLabel={continuation ? `${continuation.trackKey === trackKey ? 'Continue to lesson' : 'Continue to chapter'}: ${continuation.trackKey === trackKey ? continuation.lesson.title : series.chapters.find(chapter => chapter.key === continuation.trackKey).label}` : null}
       onContinue={continueSeries}
       seriesNote={series?.planned}
@@ -407,21 +402,14 @@ export default function ProjectStudio() {
   if (!fs.available) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, background: C.bg, color: C.text }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 12px', borderBottom: `1px solid ${C.border}`, background: C.surface }}>
-          <strong style={{ fontSize: 13 }}>Project Studio</strong>
-          {trackPicker}
-        </div>
+        {header()}
         <div style={{ padding: '8px 14px', fontSize: 12, lineHeight: 1.6, color: C.text, background: C.amberBg, borderBottom: `1px solid ${C.border}` }}>
           You're reading this in a browser. Every step can be followed with your own editor and terminal; the
           built-in editor, terminal and <strong>Check my work</strong> need the desktop app, because a browser tab isn't
           allowed to read your files or run programs.{' '}
           <button onClick={askForStudio} style={{ marginLeft: 6, fontSize: 12, fontWeight: 600, padding: '4px 12px', borderRadius: 6, border: 'none', background: C.teal, color: 'var(--app-on-accent)', cursor: 'pointer' }}>Get the desktop app</button>
         </div>
-        <div style={{ flex: 1, minHeight: 0, display: 'flex', justifyContent: 'center' }}>
-          <div style={{ width: '100%', maxWidth: 760, borderLeft: `1px solid ${C.border}`, borderRight: `1px solid ${C.border}` }}>
-            {lessonPanel}
-          </div>
-        </div>
+        <div style={{ flex: 1, minHeight: 0 }}>{lessonPanel}</div>
       </div>
     );
   }
@@ -430,20 +418,13 @@ export default function ProjectStudio() {
   // the folder is the first thing a new track's first lesson explains.
   if (!fs.root) {
     return (
-      <StudioPanes explorerVisible={explorerVisible} C={C}
-        explorer={<FileTree entries={[]} root={null} onPick={pickProject} />}
-        editor={
-        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 12px', borderBottom: `1px solid ${C.border}`, background: C.surface }}>
-            <strong style={{ fontSize: 13 }}>Project Studio</strong>
-            {trackPicker}
-            {explorerToggle}
-          </div>
-          <div style={{ flex: 1, minHeight: 0 }}>
-            <ChooseFolder fs={fs} C={C} />
-          </div>
-        </div>
-        } lesson={lessonPanel} />
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, background: C.bg, color: C.text }}>
+        {header()}
+        <StudioPanes explorerVisible={explorerVisible} wide={showWide} C={C}
+          explorer={<FileTree entries={[]} root={null} onPick={pickProject} />}
+          editor={<div style={{ flex: 1, minHeight: 0 }}><ChooseFolder fs={fs} C={C} /></div>}
+          lesson={lessonPanel} />
+      </div>
     );
   }
 
@@ -453,45 +434,24 @@ export default function ProjectStudio() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, background: C.bg, color: C.text }}>
-      <div
-        style={{
-          display: 'flex', alignItems: 'center', gap: 10,
-          padding: '6px 12px', borderBottom: `1px solid ${C.border}`, background: C.surface,
-        }}
-      >
-        <strong style={{ fontSize: 13 }}>Project Studio</strong>
-        {trackPicker}
-        <div style={{ flex: 1 }} />
-        {explorerToggle}
-        {lesson?.run && (
-          <button
-            onClick={runProject}
-            disabled={running}
-            style={{
-              fontSize: 12, fontWeight: 600, padding: '5px 14px', borderRadius: 6, border: 'none',
-              background: C.teal, color: 'var(--app-on-accent)', cursor: running ? 'default' : 'pointer', opacity: running ? 0.5 : 1,
-            }}
-          >
-            {running ? 'Running…' : `▶ Run ${lesson.run}`}
-          </button>
-        )}
+      {header(<>
         {canTrace(lesson, activeFile) && (
           <button
             onClick={traceInCodeLens}
             title={traceLang(activeFile) === 'py'
               ? 'Step through this file line by line in CodeLens: every variable and the call stack at each step. Traces this one .py file.'
               : 'Step through this file line by line in CodeLens: variables, the call stack and the heap at every step. Needs GDB. Traces one .cpp file (its own headers are included).'}
-            style={{ fontSize: 12, padding: '5px 12px', borderRadius: 6, border: `1px solid ${C.border}`, background: C.surface2, color: C.text, cursor: 'pointer' }}
           >
-            🔬 Trace in CodeLens
+            Trace in CodeLens
           </button>
         )}
-        {running && (
-          <button onClick={stopProject} style={{ fontSize: 12, padding: '5px 14px', borderRadius: 6, border: `1px solid ${C.border}`, background: C.surface2, color: C.text }}>
-            ■ Stop
+        {lesson?.run && (
+          <button className="ps-head-main" onClick={() => { setWide(false); void runProject(); }} disabled={running} title={`Run ${lesson.run}`}>
+            <span>{running ? 'Running…' : `▶ Run ${lesson.run}`}</span>
           </button>
         )}
-      </div>
+        {running && <button onClick={stopProject}>■ Stop</button>}
+      </>)}
 
       {lesson?.runtime === 'cpp' && <CppProjectRuntime C={C} />}
       {fs.root && fs.error && <p role="alert" style={{ padding: '6px 12px', color: C.amber }}>{fs.error}</p>}
@@ -518,7 +478,7 @@ export default function ProjectStudio() {
         </div>
       )}
 
-      <StudioPanes explorerVisible={explorerVisible} C={C} explorer={
+      <StudioPanes explorerVisible={explorerVisible} wide={showWide} C={C} explorer={
           <FileTree
             entries={fs.entries}
             root={fs.root}

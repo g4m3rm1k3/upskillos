@@ -29,13 +29,15 @@ function Divider({ label, value, min, max, direction, onChange, C }) {
     style={{ width: 7, flexShrink: 0, cursor: 'col-resize', touchAction: 'none', background: C.border, outlineOffset: -2 }} />;
 }
 
-export default function StudioPanes({ explorer, editor, lesson, explorerVisible, C }) {
+export default function StudioPanes({ explorer, editor, lesson, explorerVisible: explorerWanted, wide = false, C }) {
+  // `wide`: the lesson has the whole width. The editor stays mounted, so its terminal keeps running.
+  const explorerVisible = explorerWanted && !wide;
   const host = useRef(null);
   const [width, setWidth] = useState(1000);
   const [explorerWidth, setExplorerWidth] = useState(() => remembered('project-studio:explorer-width', 210));
   const [lessonWidth, setLessonWidth] = useState(() => remembered('project-studio:lesson-width', 440));
   useEffect(() => {
-    const measure = () => setWidth(host.current.getBoundingClientRect().width || 1000);
+    const measure = () => setWidth(host.current?.getBoundingClientRect().width || 1000);
     measure(); const observer = new ResizeObserver(measure); observer.observe(host.current);
     return () => observer.disconnect();
   }, []);
@@ -51,10 +53,10 @@ export default function StudioPanes({ explorer, editor, lesson, explorerVisible,
       <div data-pane="explorer" style={{ width: left, flexShrink: 0, minHeight: 0, overflow: 'hidden', background: C.surface }}>{explorer}</div>
       <Divider label="Resize file explorer" value={left} min={minimumExplorer} max={Math.max(minimumExplorer, width - minimumEditor - right - (lesson ? 14 : 7))} direction={1} onChange={setExplorerWidth} C={C} />
     </>}
-    <div data-pane="editor" style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>{editor}</div>
+    <div data-pane="editor" style={{ flex: 1, minWidth: 0, minHeight: 0, display: wide ? 'none' : 'flex', flexDirection: 'column' }}>{editor}</div>
     {lesson && <>
-      <Divider label="Resize lesson" value={right} min={minimumLesson} max={maxLesson} direction={-1} onChange={setLessonWidth} C={C} />
-      <div data-pane="lesson" style={{ width: right, flexShrink: 0, minHeight: 0, overflow: 'hidden' }}>{lesson}</div>
+      {!wide && <Divider label="Resize lesson" value={right} min={minimumLesson} max={maxLesson} direction={-1} onChange={setLessonWidth} C={C} />}
+      <div data-pane="lesson" style={{ width: wide ? '100%' : right, flexShrink: 0, minHeight: 0, overflow: 'hidden' }}>{lesson}</div>
     </>}
   </div>;
 }

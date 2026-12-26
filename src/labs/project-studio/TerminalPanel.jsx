@@ -258,8 +258,8 @@ export function TerminalSession({ root, projectKey, visible, onStatus, startOpts
   return (
     <div style={{ position: 'absolute', inset: 0, display: visible ? 'flex' : 'none', flexDirection: 'column' }}>
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, padding: '3px 8px 0' }}>
-        {showClear && <button onClick={() => termRef.current?.clear()} style={smallBtn(C)} title="Clear the screen (the shell keeps running)">Clear</button>}
-        <button onClick={() => setGeneration((g) => g + 1)} style={smallBtn(C)} title={restartTitle ?? 'Close this shell and open a new one in the project folder'}>Restart</button>
+        {showClear && <button onClick={() => termRef.current?.clear()} style={onScreenBtn} title="Clear the screen (the shell keeps running)">Clear</button>}
+        <button onClick={() => setGeneration((g) => g + 1)} style={onScreenBtn} title={restartTitle ?? 'Close this shell and open a new one in the project folder'}>Restart</button>
       </div>
       {error && <div style={{ padding: '8px 12px', fontSize: 12, color: C.amber }}>{error}</div>}
       <div ref={hostRef} style={{ flex: 1, minHeight: 0, padding: '2px 0 0 6px' }} />
@@ -273,6 +273,9 @@ function shellName(file) {
   if (base.toLowerCase() === 'pwsh') return 'PowerShell';
   return base;
 }
+
+// Clear and Restart sit on the terminal's own black screen, whatever the theme.
+const onScreenBtn = { fontSize: 11, padding: '1px 8px', borderRadius: 4, cursor: 'pointer', border: '1px solid #555555', background: 'transparent', color: '#cccccc' };
 
 function smallBtn(C) {
   return {

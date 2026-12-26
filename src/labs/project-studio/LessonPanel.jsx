@@ -2,7 +2,7 @@
 // The current step: prose, the diffed target code, the explanation, and the step's checks.
 // Prose/explanation go through MarkdownProse (the same renderer the
 // courses use), so bold/inline-code/lists all behave as they do elsewhere.
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import MarkdownProse from '../../components/math/MarkdownProse.jsx';
 import { KeyHint, expandKeyHints, lessonRef } from './keyHints.jsx';
 import { isPracticeFile } from './providedFiles.js';
@@ -34,13 +34,15 @@ const COMPACT_PROSE =
 
 export default function LessonPanel({
   lesson, lessons, stepIndex, step, currentContent, referencePreview = false,
-  onPrev, onNext, onSelectLesson, C,
+  onPrev, onNext, onShowEditor, C,
   checkState, onCheck, canCheck, isStepDone, isLessonDone,
   onCreateProvided, providedError,
   continuationLabel, onContinue, seriesNote, seriesLessons,
   onSelectStep, onDefer, challengeStatus, isCovered, onCover,
 }) {
   const atFirst = stepIndex === 0;
+  const body = useRef(null);
+  useEffect(() => { if (body.current) body.current.scrollTop = 0; }, [step.id]);
   // {{key:…}} hints in the prose show keys in full until this lesson is past the one teaching them.
   const hintComponents = useMemo(() => {
     const current = lessonRef(lesson);
@@ -55,22 +57,6 @@ export default function LessonPanel({
 
   return (
     <div className="project-studio-lesson" style={{ display: 'flex', flexDirection: 'column', height: '100%', minWidth: 0, overflow: 'hidden', background: C.surface }}>
-      <div style={{ padding: '6px 10px', borderBottom: `1px solid ${C.border}`, display: 'flex', gap: 6, alignItems: 'center' }}>
-        <select
-          aria-label="Lesson"
-          value={lesson.id}
-          onChange={(e) => onSelectLesson(e.target.value)}
-          style={{
-            flex: 1, minWidth: 0, fontSize: 11, padding: '3px 6px', borderRadius: 5,
-            background: C.surface2, color: C.text, border: `1px solid ${C.border}`,
-          }}
-        >
-          {lessons.map((l) => (
-            <option key={l.id} value={l.id}>{isLessonDone?.(l) ? '✓ ' : ''}{l.title}</option>
-          ))}
-        </select>
-      </div>
-
       {lesson.meta?.pedagogy === 'typed' && (
         <div style={{ padding: '8px 12px', fontSize: 12, borderBottom: `1px solid ${C.border}` }}>
           <p style={{ margin: '0 0 6px' }}>Material covered: {teaching.filter(s => isCovered?.(s.id)).length}/{teaching.length} steps.
@@ -85,7 +71,7 @@ export default function LessonPanel({
           </details>
         </div>
       )}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '12px 14px' }}>
+      <div ref={body} className="ps-lesson-scroll" style={{ flex: 1, overflowY: 'auto', padding: '12px 14px' }}><div className="ps-lesson-column">
         {atFirst && <LessonCompanions lesson={lesson} seriesLessons={seriesLessons} isStepDone={isStepDone} C={C} />}
         {atFirst && lesson.intro && (
           <div style={{ color: C.text, marginBottom: 12, paddingBottom: 8, borderBottom: `1px solid ${C.border}` }}>
@@ -95,14 +81,16 @@ export default function LessonPanel({
 
         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 6 }}>
           {lesson.steps.map((s, i) => (
-            <span
+            <button
               key={s.id}
-              title={s.title}
-              style={{
-                width: 18, height: 4, borderRadius: 2,
-                background: isStepDone?.(s) ? C.teal : i === stepIndex ? C.blue : C.border,
-              }}
-            />
+              className="ps-step-dot"
+              title={`${i + 1}. ${s.title}`}
+              aria-label={`Step ${i + 1}: ${s.title}${isStepDone?.(s) ? ' (done)' : ''}`}
+              aria-current={i === stepIndex ? 'step' : undefined}
+              onClick={() => onSelectStep?.(lesson.id, i)}
+            >
+              <span style={{ background: isStepDone?.(s) ? C.teal : i === stepIndex ? C.blue : C.border }} />
+            </button>
           ))}
         </div>
         <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: C.blue, marginBottom: 4 }}>
@@ -167,14 +155,15 @@ export default function LessonPanel({
         )}
         {lesson.meta?.pedagogy === 'typed' && !step.optional && <button onClick={onCover} style={navBtn(C, false)}>{isCovered?.(step.id) ? 'Material covered' : 'Mark material covered'}</button>}
         {atLast && seriesNote && <p style={{ fontSize: 12, color: C.hint }}>{seriesNote}</p>}
-      </div>
+      </div></div>
 
-      <div style={{ display: 'flex', gap: 8, padding: '8px 10px', borderTop: `1px solid ${C.border}` }}>
+      <div style={{ padding: '8px 10px', borderTop: `1px solid ${C.border}` }}><div className="ps-lesson-nav">
+        {onShowEditor && (step.file || hasChecks) && <button onClick={onShowEditor} style={navBtn(C, false)}>{step.file ? `Work on ${step.file.split('/').pop()}` : 'Work beside the lesson'}</button>}
         <button onClick={onPrev} disabled={atFirst} style={navBtn(C, atFirst)}>← Back</button>
         {atLast && continuationLabel
           ? <button onClick={onContinue} style={navBtn(C, false, true)}>{continuationLabel} →</button>
           : <button onClick={onNext} disabled={atLast} style={navBtn(C, atLast, true)}>Next step →</button>}
-      </div>
+      </div></div>
     </div>
   );
 }

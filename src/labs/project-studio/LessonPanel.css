@@ -12,3 +12,19 @@
   white-space: inherit;
   overflow-wrap: inherit;
 }
+
+/* Step marks: small bars with a comfortable click area. */
+.ps-step-dot { padding: 6px 0; border: 0; background: none; cursor: pointer; line-height: 0; }
+.ps-step-dot span { display: block; width: 18px; height: 4px; border-radius: 2px; }
+.ps-step-dot[aria-current] span { height: 6px; }
+.ps-step-dot:focus-visible { outline: 2px solid var(--app-accent); }
+
+/* Given the whole window, the lesson is read like a page: larger, in a centred column. Text keeps
+   a readable line; figures, code and exercises use the whole column. */
+.project-studio-lesson { container: ps-lesson / inline-size; }
+.ps-lesson-nav { display: flex; gap: 8px; }
+@container ps-lesson (min-width: 700px) {
+  .ps-lesson-nav { max-width: 875px; margin: 0 auto; }
+  .ps-lesson-column { zoom: 1.25; max-width: 700px; margin: 0 auto; }
+  .ps-lesson-scroll { padding-top: 24px !important; padding-bottom: 48px !important; }
+}
