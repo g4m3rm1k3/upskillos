@@ -213,11 +213,61 @@ console.log('London→Edinburgh cost:', r1.cost)
 const r2 = dijkstraPath(roads, 'London', 'Cardiff')
 console.log('London→Cardiff path:', r2.path)
 console.log('London→Cardiff cost:', r2.cost)`,
+      solution: `function createPQ() {
+  const items = []
+  return {
+    enqueue(node, cost) { items.push({node,cost}); items.sort((a,b)=>a.cost-b.cost) },
+    dequeue() { return items.shift() },
+    isEmpty() { return items.length === 0 },
+  }
+}
+
+function dijkstraPath(graph, source, target) {
+  const dist = {}, prev = {}, visited = new Set()
+  for (const n of Object.keys(graph)) { dist[n] = Infinity; prev[n] = null }
+  dist[source] = 0
+  const pq = createPQ()
+  pq.enqueue(source, 0)
+
+  while (!pq.isEmpty()) {
+    const { node, cost } = pq.dequeue()
+    if (visited.has(node)) continue
+    visited.add(node)
+    for (const { node: next, weight } of graph[node]) {
+      if (visited.has(next)) continue
+      const candidate = cost + weight
+      if (candidate < dist[next]) {
+        dist[next] = candidate
+        prev[next] = node
+        pq.enqueue(next, candidate)
+      }
+    }
+  }
+
+  const path = []
+  for (let at = target; at !== null; at = prev[at]) path.unshift(at)
+  return { path, cost: dist[target] }
+}
+
+const roads = {
+  London:       [{node:'Birmingham',weight:120},{node:'Bristol',weight:115}],
+  Birmingham:   [{node:'Manchester',weight:90},{node:'Cardiff',weight:110}],
+  Bristol:      [{node:'Cardiff',weight:45},{node:'Birmingham',weight:90}],
+  Manchester:   [{node:'Edinburgh',weight:220}],
+  Cardiff:      [],
+  Edinburgh:    [],
+}
+
+const r1 = dijkstraPath(roads, 'London', 'Edinburgh')
+console.log('London→Edinburgh path:', r1.path)
+console.log('London→Edinburgh cost:', r1.cost)
+
+const r2 = dijkstraPath(roads, 'London', 'Cardiff')
+console.log('London→Cardiff path:', r2.path)
+console.log('London→Cardiff cost:', r2.cost)`,
+      why: 'The queue always hands back the unvisited town with the smallest known time, and with no negative times no later route can beat it, so its time is final; prev remembers the town each best time came from, so following it back gives the route.',
       hint: 'For each {node:nb, weight} in graph[node]: if !visited, candidate=cost+weight, if candidate < dist[nb] update dist[nb], prev[nb]=node, pq.enqueue(nb, candidate). Then follow prev from target back.',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('Edinburgh') && flat.includes('Cardiff') && flat.includes('London')
-      },
+      validate: ({ logs }) => logs.includes('London→Edinburgh path: ["London","Birmingham","Manchester","Edinburgh"]') && logs.includes('London→Edinburgh cost: 430') && logs.includes('London→Cardiff path: ["London","Bristol","Cardiff"]') && logs.includes('London→Cardiff cost: 160'),
     },
 
     { type: 'checkpoint', id: 'cp-dijkstra' },
@@ -417,11 +467,51 @@ const r1 = dijkstraStrategy(graph, 'A', 'D', timeStrategy)
 const r2 = dijkstraStrategy(graph, 'A', 'D', fuelStrategy)
 console.log('fastest path:', r1.path, 'time:', r1.cost)
 console.log('fuel path:', r2.path, 'fuel:', r2.cost)`,
+      solution: `function createPQ(){const i=[];return{enqueue(n,c){i.push({node:n,cost:c});i.sort((a,b)=>a.cost-b.cost)},dequeue(){return i.shift()},isEmpty(){return!i.length}}}
+function dijkstraStrategy(graph,source,target,strategy){
+  const dist={},prev={},visited=new Set()
+  for(const n of Object.keys(graph)){dist[n]=Infinity;prev[n]=null}
+  dist[source]=0
+  const pq=createPQ()
+  pq.enqueue(source,0)
+  while(!pq.isEmpty()){
+    const{node,cost}=pq.dequeue()
+    if(visited.has(node))continue
+    visited.add(node)
+    if(node===target)break
+    for(const edge of(graph[node]||[])){
+      if(visited.has(edge.node))continue
+      const ec=strategy.edgeCost(edge)
+      const cand=dist[node]+ec
+      if(cand<dist[edge.node]){dist[edge.node]=cand;prev[edge.node]=node;pq.enqueue(edge.node,cand)}
+    }
+  }
+  if(dist[target]===Infinity)return null
+  const path=[];let cur=target;while(cur){path.unshift(cur);cur=prev[cur]}
+  return{path,cost:dist[target]}
+}
+
+const graph = {
+  A: [{node:'B',time:30,fuel:10},{node:'C',time:50,fuel:5}],
+  B: [{node:'D',time:20,fuel:15}],
+  C: [{node:'D',time:10,fuel:8}],
+  D: [],
+}
+
+// Define timeStrategy and fuelStrategy
+const timeStrategy = { edgeCost: (edge) => edge.time, priority: (n, c) => c }
+const fuelStrategy = {
+  edgeCost: (edge) => edge.fuel,
+  priority: (n, c) => c,
+}
+
+const r1 = dijkstraStrategy(graph, 'A', 'D', timeStrategy)
+const r2 = dijkstraStrategy(graph, 'A', 'D', fuelStrategy)
+console.log('fastest path:', r1.path, 'time:', r1.cost)
+console.log('fuel path:', r2.path, 'fuel:', r2.cost)`,
+      why: 'Dijkstra\'s algorithm only asks the strategy what an edge costs, so swapping time for fuel changes which route is cheapest without changing the algorithm: 30 + 20 minutes via B, but 5 + 8 fuel via C.',
       hint: 'fuelStrategy = { edgeCost: (edge) => edge.fuel, priority: (n, c) => c }. The fuel-optimal path should go through C (5+8=13 fuel) not B (10+15=25 fuel).',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('A') && flat.includes('D') && flat.includes('fuel')
-      },
+      validate: ({ logs }) => logs.includes('fastest path: ["A","B","D"] time: 50') && logs.includes('fuel path: ["A","C","D"] fuel: 13'),
     },
 
     { type: 'checkpoint', id: 'cp-strategy' },

@@ -182,11 +182,44 @@ console.log('has cycle:', r1.hasCycle)
 const cyclic = [['A','B'],['B','C'],['C','A']]
 const r2 = kahnSort(cyclic)
 console.log('cycle graph - has cycle:', r2.hasCycle)`,
+      solution: `function kahnSort(edges) {
+  const adj = new Map(), inDeg = new Map()
+  for (const [f, t] of edges) {
+    if (!adj.has(f)) adj.set(f, [])
+    if (!adj.has(t)) adj.set(t, [])
+    if (!inDeg.has(f)) inDeg.set(f, 0)
+    if (!inDeg.has(t)) inDeg.set(t, 0)
+    adj.get(f).push(t)
+    inDeg.set(t, inDeg.get(t) + 1)
+  }
+
+  const queue = [], result = []
+  for (const [n, d] of inDeg) if (d === 0) queue.push(n)
+
+  while (queue.length) {
+    const node = queue.shift()
+    result.push(node)
+    for (const next of adj.get(node)) {
+      inDeg.set(next, inDeg.get(next) - 1)
+      if (inDeg.get(next) === 0) queue.push(next)
+    }
+  }
+
+  const hasCycle = result.length < inDeg.size
+  return { order: result, hasCycle }
+}
+
+const courses = [['CS101','CS201'],['CS101','MATH101'],['CS201','CS301'],['MATH101','CS301'],['CS301','CS401']]
+const r1 = kahnSort(courses)
+console.log('order:', r1.order)
+console.log('has cycle:', r1.hasCycle)
+
+const cyclic = [['A','B'],['B','C'],['C','A']]
+const r2 = kahnSort(cyclic)
+console.log('cycle graph - has cycle:', r2.hasCycle)`,
+      why: 'A node joins the queue only when every node it depends on has been output, so the order respects all dependencies; in a cycle no node ever reaches in-degree 0, so fewer nodes come out than went in, which is how the cycle is detected.',
       hint: 'Inside the while loop: shift from queue, push to result, then for each neighbour decrement inDeg and if it reaches 0, push to queue.',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('true') && flat.includes('false') && flat.includes('CS401')
-      },
+      validate: ({ logs }) => logs.includes('order: ["CS101","CS201","MATH101","CS301","CS401"]') && logs.includes('has cycle: false') && logs.includes('cycle graph - has cycle: true'),
     },
 
     { type: 'checkpoint', id: 'cp-topo' },
@@ -328,11 +361,48 @@ class TimeTrackingProcessor extends TopologicalProcessor {
 
 const courses = [['CS101','CS201'],['CS101','MATH101'],['CS201','CS301'],['MATH101','CS301']]
 new TimeTrackingProcessor().run(courses)`,
+      solution: `function buildDAG(edges){const adj=new Map(),inDeg=new Map();for(const[f,t]of edges){if(!adj.has(f))adj.set(f,[]);if(!adj.has(t))adj.set(t,[]);if(!inDeg.has(f))inDeg.set(f,0);if(!inDeg.has(t))inDeg.set(t,0);adj.get(f).push(t);inDeg.set(t,inDeg.get(t)+1)}return{adj,inDeg}}
+
+class TopologicalProcessor {
+  run(edges) {
+    const { adj, inDeg } = buildDAG(edges)
+    const queue = []
+    for (const [n, d] of inDeg) if (d === 0) queue.push(n)
+    this.onStart(inDeg.size)
+    while (queue.length) {
+      const node = queue.shift()
+      this.processNode(node)
+      for (const nb of (adj.get(node)||[])) { const nd=inDeg.get(nb)-1; inDeg.set(nb,nd); if(nd===0)queue.push(nb) }
+    }
+    this.onDone()
+  }
+  onStart(count) {}
+  onDone() {}
+  processNode(node) { throw new Error('override me') }
+}
+
+class TimeTrackingProcessor extends TopologicalProcessor {
+  constructor() {
+    super()
+    this.schedule = new Map()
+    this.time = 0
+  }
+
+  processNode(node) {
+    this.schedule.set(node, this.time++)
+  }
+
+  onDone() {
+    console.log('Schedule:')
+    for (const [node, time] of this.schedule) console.log(node, 'at t=' + time)
+  }
+}
+
+const courses = [['CS101','CS201'],['CS101','MATH101'],['CS201','CS301'],['MATH101','CS301']]
+new TimeTrackingProcessor().run(courses)`,
+      why: 'The base class decides the order, visiting each course only after its prerequisites, and calls processNode and onDone at the right moments; the subclass fills in only those two steps, which is the Template Method pattern.',
       hint: 'processNode: this.schedule.set(node, this.time++). onDone: console.log("Schedule:"); then for each [node,time] of this.schedule, console.log(node, "at t="+time).',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('Schedule') && flat.includes('CS101') && flat.includes('CS301')
-      },
+      validate: ({ logs }) => logs.some(l => /schedule/i.test(String(l))) && [['CS101', 0], ['CS201', 1], ['MATH101', 2], ['CS301', 3]].every(([n, t]) => logs.some(l => String(l).includes(n) && new RegExp('\\b' + t + '\\b').test(String(l).replace(n, '')))),
     },
 
     { type: 'checkpoint', id: 'cp-template' },
@@ -413,11 +483,36 @@ class DependencyAuditProcessor extends TopologicalProcessor {
 
 const build = [['lint','test'],['lint','types'],['types','test'],['test','deploy'],['lint','deploy']]
 new DependencyAuditProcessor().run(build)`,
+      solution: `function buildDAG(edges){const adj=new Map(),inDeg=new Map();for(const[f,t]of edges){if(!adj.has(f))adj.set(f,[]);if(!adj.has(t))adj.set(t,[]);if(!inDeg.has(f))inDeg.set(f,0);if(!inDeg.has(t))inDeg.set(t,0);adj.get(f).push(t);inDeg.set(t,inDeg.get(t)+1)}return{adj,inDeg}}
+
+class TopologicalProcessor {
+  run(edges){const{adj,inDeg}=buildDAG(edges);const q=[];for(const[n,d]of inDeg)if(d===0)q.push(n);this.onStart();while(q.length){const n=q.shift();this.processNode(n);for(const nb of(adj.get(n)||[])){const nd=inDeg.get(nb)-1;inDeg.set(nb,nd);if(nd===0)q.push(nb)}}this.onDone()}
+  onStart(){}
+  onDone(){}
+  processNode(n){throw new Error('override')}
+}
+
+class DependencyAuditProcessor extends TopologicalProcessor {
+  constructor() {
+    super()
+    this.audited = []
+  }
+
+  processNode(node) {
+    console.log('audit:', node)
+    this.audited.push(node)
+  }
+
+  onDone() {
+    console.log('Audit complete:', this.audited.length, 'tasks audited')
+  }
+}
+
+const build = [['lint','test'],['lint','types'],['types','test'],['test','deploy'],['lint','deploy']]
+new DependencyAuditProcessor().run(build)`,
+      why: 'run() visits the tasks in dependency order, lint before types before test before deploy, and calls the subclass\'s processNode for each, so the audit lines appear in an order that could safely be executed.',
       hint: 'processNode: console.log("audit:", node); this.audited.push(node). onDone: console.log("Audit complete:", this.audited.length, "tasks audited").',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ').toLowerCase()
-        return flat.includes('audit') && flat.includes('deploy') && flat.includes('lint')
-      },
+      validate: ({ logs }) => logs.filter(l => /^audit:/i.test(String(l))).map(l => String(l).split(/\s+/).pop()).join(',') === 'lint,types,test,deploy' && logs.some(l => /complete\D*4\b/i.test(String(l))),
     },
 
     { type: 'checkpoint', id: 'cp-together' },

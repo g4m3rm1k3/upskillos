@@ -109,6 +109,26 @@ console.log('all vertices:',     g.vertices())`,
 const g = createGraph()
 // add vertices and edges
 // log neighbour counts for alice and dave`,
+      solution: `function createGraph() {
+  const adj = new Map()
+  return {
+    addVertex(v)    { if(!adj.has(v)) adj.set(v, []) },
+    addEdge(v1, v2) { adj.get(v1).push(v2); adj.get(v2).push(v1) },
+    getNeighbours(v){ return adj.get(v) ?? [] },
+  }
+}
+
+const g = createGraph()
+;['alice', 'bob', 'carol', 'dave', 'eve'].forEach(v => g.addVertex(v))
+g.addEdge('alice', 'bob')
+g.addEdge('alice', 'carol')
+g.addEdge('bob', 'dave')
+g.addEdge('carol', 'dave')
+g.addEdge('dave', 'eve')
+
+console.log(g.getNeighbours('alice').length)
+console.log(g.getNeighbours('dave').length)`,
+      why: 'addEdge puts each endpoint in the other\'s list, so a vertex\'s list has one entry per edge touching it: alice touches 2 edges and dave touches 3.',
       hint: 'After adding all vertices and edges: console.log(g.getNeighbours("alice").length) and g.getNeighbours("dave").length.',
       validate: ({ logs }) => {
         const nums = logs.map(l => parseInt(String(l).trim(), 10))
@@ -287,11 +307,41 @@ g.addEdge('x','y')                        // component 2 — separate
 
 console.log(isConnected(g, 'a', 'c'))    // true
 console.log(isConnected(g, 'a', 'x'))    // false`,
+      solution: `function createGraph() {
+  const adj = new Map()
+  return {
+    addVertex(v)    { if(!adj.has(v)) adj.set(v, []) },
+    addEdge(v1, v2) { adj.get(v1).push(v2); adj.get(v2).push(v1) },
+    getNeighbours(v){ return adj.get(v) ?? [] },
+  }
+}
+
+function isConnected(graph, v1, v2) {
+  const visited = new Set([v1])
+  const stack = [v1]
+  while (stack.length) {
+    const v = stack.pop()
+    if (v === v2) return true
+    for (const n of graph.getNeighbours(v)) {
+      if (!visited.has(n)) {
+        visited.add(n)
+        stack.push(n)
+      }
+    }
+  }
+  return false
+}
+
+const g = createGraph()
+;['a','b','c','x','y'].forEach(v => g.addVertex(v))
+g.addEdge('a','b'); g.addEdge('b','c')   // component 1
+g.addEdge('x','y')                        // component 2 — separate
+
+console.log(isConnected(g, 'a', 'c'))    // true
+console.log(isConnected(g, 'a', 'x'))    // false`,
+      why: 'A search from v1 visits every vertex that can be reached by some path and nothing else, so v2 turns up exactly when the two are connected; x lies in a separate component, so the search from a never reaches it.',
       hint: 'Run BFS/DFS from v1. If v2 appears in the visited set at the end, return true.',
-      validate: ({ logs }) => {
-        const flat = logs.map(l => String(l).toLowerCase())
-        return flat.some(l => l.includes('true')) && flat.some(l => l.includes('false'))
-      },
+      validate: ({ logs }) => logs[0] === 'true' && logs[1] === 'false',
     },
 
     { type: 'checkpoint', id: 'cp-traverse' },
