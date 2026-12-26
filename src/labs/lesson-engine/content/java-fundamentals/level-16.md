@@ -76,8 +76,8 @@ public class Main {
 ```text
 92
 false
-Alice: 92
 Bob: 80
+Alice: 92
 Charlie: 85
 ```
 
@@ -85,7 +85,7 @@ Charlie: 85
 
 `scores.entrySet()` — returns a `Set<Map.Entry<K,V>>`; each entry exposes `.getKey()` and `.getValue()`. `var entry` — Java infers `entry`'s real type (`Map.Entry<String, Integer>`) from the loop's own source, the same inference the diamond operator already relied on.
 
-**CS lens:** `HashMap` is a real hash table: each key is hashed to a bucket index, and its value is stored in that bucket. Average O(1) `put`/`get`; worst case O(n) if many keys collide into the same bucket. Iteration order is not guaranteed — the order entries print in isn't the order they were inserted, and isn't required to stay consistent across runs. `LinkedHashMap` preserves insertion order; `TreeMap` keeps entries sorted by key — both real, standard alternatives when order actually matters.
+**CS lens:** `HashMap` is a real hash table: each key is hashed to a bucket index, and its value is stored in that bucket. Average O(1) `put`/`get`; worst case O(n) if many keys collide into the same bucket. Iteration order is not guaranteed — in the output above `Bob` prints before `Alice`, although `Alice` went in first. The order entries print in isn't the order they were inserted, and isn't required to stay consistent across runs. `LinkedHashMap` preserves insertion order; `TreeMap` keeps entries sorted by key — both real, standard alternatives when order actually matters.
 
 ## The Streams API
 

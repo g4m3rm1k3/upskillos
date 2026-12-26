@@ -70,6 +70,20 @@ false
 
 **CS lens:** Immutability is why `String` is safe to share freely — if ten different parts of a program all hold a reference to the same `String`, none of them can ever corrupt it for the others, because none of them can change it at all. This is also *why* string-building methods return new objects instead of mutating in place — the next section's `StringBuilder` exists specifically for the situation where that becomes genuinely expensive.
 
+```check
+`String s = "java"; s.toUpperCase();` What is `s` now?
+- [x] Still `"java"`: strings are immutable, and `toUpperCase()` returns a new string that was thrown away :: Write `s = s.toUpperCase();` to keep it.
+- [ ] `"JAVA"` :: The method can't change the string it was called on.
+- [ ] It doesn't compile :: Ignoring a return value is allowed.
+```
+
+```check
+`new String("hi") == "hi"`: true or false?
+- [ ] True: same characters :: `==` on objects compares references.
+- [x] False: `new String` makes a separate object, and `==` asks "the same object?" :: Compare text with `equals`, always.
+- [ ] It depends on the computer :: For `new String` it's always false.
+```
+
 ## StringBuilder — Building Strings Efficiently
 
 ```java
@@ -150,17 +164,161 @@ true
 
 ## Challenge: reverse_words
 
-Write a `static String reverseWords(String s)` method that reverses the *order* of the words in `s` (splitting on single spaces), without reversing the letters inside each word.
+Write `static String reverseWords(String s)` that reverses the **order** of the words, not the letters inside them: `"hello world"` → `"world hello"`.
+
+Real input is messy: ignore spaces at the start and end, and treat several spaces in a row as one separator, so `"  hello   world "` → `"world hello"`. An empty or all-spaces string gives `""`. Build the result with a `StringBuilder`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`s.trim()` removes the outer spaces. Then `split(" +")` splits on runs of one or more spaces; a plain `split(" ")` would produce empty "words" between double spaces.
+---
+`"".split(" +")` still gives one empty word, so return `""` early when the trimmed string is empty.
+---
+Walk the words backwards: `for (int i = words.length - 1; i >= 0; i--) { sb.append(words[i]); if (i > 0) sb.append(' '); }`.
+```
 
 ```challenge
 static String reverseWords(String s) {
     // TODO
+    throw new UnsupportedOperationException("TODO");
 }
 ```
 
 ```test
-assert reverseWords("hello world").equals("world hello")
-assert reverseWords("a b c").equals("c b a")
-assert reverseWords("single").equals("single")
+assert reverseWords("hello world").equals("world hello") && reverseWords("a b c").equals("c b a") && reverseWords("single").equals("single")
 assert reverseWords("one two three four").equals("four three two one")
+assert reverseWords("  hello   world ").equals("world hello") && reverseWords("x  y").equals("y x")
+assert reverseWords("").equals("") && reverseWords("   ").equals("")
+```
+
+```solution
+static String reverseWords(String s) {
+    String trimmed = s.trim();
+    if (trimmed.isEmpty()) return "";
+    String[] words = trimmed.split(" +");
+    StringBuilder sb = new StringBuilder();
+    for (int i = words.length - 1; i >= 0; i--) {
+        sb.append(words[i]);
+        if (i > 0) sb.append(' ');
+    }
+    return sb.toString();
+}
+```
+
+## Challenge: palindrome_and_capitalize
+
+Write two string methods:
+
+- `static boolean isPalindrome(String s)`: whether `s` reads the same backwards, counting only letters and digits and ignoring case: `"A man, a plan, a canal: Panama"` is one.
+- `static String capitalizeWords(String s)`: each word starts with a capital and continues in lower case; spaces stay exactly as they were: `"hello wORLD  java"` → `"Hello World  Java"`.
+
+Careful with `StringBuilder.reverse()`: unlike `String` methods, it **changes the builder itself** (and returns it). Read the forward text out before you reverse.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep only letters and digits: `if (Character.isLetterOrDigit(ch)) cleaned.append(Character.toLowerCase(ch));`.
+---
+`String forward = cleaned.toString(); return forward.equals(cleaned.reverse().toString());`. Swap those two steps round and you'd compare the reversed text with itself.
+---
+For `capitalizeWords`, remember whether the next letter starts a word: `startOfWord` is true at the beginning and after every space.
+```
+
+```challenge
+static boolean isPalindrome(String s) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+
+static String capitalizeWords(String s) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+```test
+assert isPalindrome("A man, a plan, a canal: Panama") && isPalindrome("No 'x' in Nixon") && isPalindrome("") && isPalindrome("12321")
+assert !isPalindrome("hello") && !isPalindrome("ab") && !isPalindrome("race a car")
+assert capitalizeWords("hello wORLD  java").equals("Hello World  Java") && capitalizeWords("a").equals("A") && capitalizeWords("").equals("")
+assert capitalizeWords(" leading space").equals(" Leading Space") && capitalizeWords("ALL CAPS").equals("All Caps")
+```
+
+```solution
+static boolean isPalindrome(String s) {
+    StringBuilder cleaned = new StringBuilder();
+    for (char ch : s.toCharArray()) {
+        if (Character.isLetterOrDigit(ch)) cleaned.append(Character.toLowerCase(ch));
+    }
+    String forward = cleaned.toString();
+    return forward.equals(cleaned.reverse().toString());
+}
+
+static String capitalizeWords(String s) {
+    StringBuilder sb = new StringBuilder(s.length());
+    boolean startOfWord = true;
+    for (char ch : s.toCharArray()) {
+        if (ch == ' ') {
+            startOfWord = true;
+            sb.append(ch);
+        } else {
+            sb.append(startOfWord ? Character.toUpperCase(ch) : Character.toLowerCase(ch));
+            startOfWord = false;
+        }
+    }
+    return sb.toString();
+}
+```
+
+## Challenge: string_compare
+
+Write two methods that compare text the right way:
+
+- `static boolean safeEquals(String a, String b)`: whether two strings have the same text, where either may be `null` (two nulls count as equal). `a.equals(b)` throws when `a` is null, and `a == b` compares objects, not text.
+- `static int countWord(String text, String word)`: how many times `word` appears in `text` as a **whole word**, ignoring case: in `"The cat sat; the CAT ran. Category!"`, `"cat"` appears twice (`Category` doesn't count).
+
+Lower-case with `toLowerCase(Locale.ROOT)`: with no locale, a Turkish computer turns `"I"` into a dotless `ı`, and words stop matching.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`safeEquals`: `return a == null ? b == null : a.equals(b);`. Or use `Objects.equals(a, b)`, which does exactly that.
+---
+Split the text on anything that isn't a letter or digit: `text.toLowerCase(Locale.ROOT).split("[^a-z0-9]+")`.
+---
+Then count the pieces that equal the lower-cased word. A text starting with punctuation gives an empty first piece, which simply never matches.
+```
+
+```challenge
+static boolean safeEquals(String a, String b) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+
+static int countWord(String text, String word) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+```test
+assert safeEquals(new String("hi"), "hi") && safeEquals(null, null) && !safeEquals(null, "x") && !safeEquals("x", null) && !safeEquals("Hi", "hi")
+assert countWord("The cat sat; the CAT ran. Category!", "cat") == 2 && countWord("The cat sat; the CAT ran. Category!", "the") == 2
+assert countWord("", "cat") == 0 && countWord("...cat...", "CAT") == 1 && countWord("concatenate", "cat") == 0
+assert countWord("one-two one", "one") == 2
+```
+
+```solution
+static boolean safeEquals(String a, String b) {
+    return a == null ? b == null : a.equals(b);
+}
+
+static int countWord(String text, String word) {
+    String target = word.toLowerCase(Locale.ROOT);
+    int count = 0;
+    for (String piece : text.toLowerCase(Locale.ROOT).split("[^a-z0-9]+")) {
+        if (piece.equals(target)) count++;
+    }
+    return count;
+}
 ```

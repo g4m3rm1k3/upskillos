@@ -50,6 +50,20 @@ Alice
 
 `double getBalance() { return balance; }` — no modifier either, so this method is also package-private, not truly `public`; only classes in the same package could call it. A real library exposing this to outside callers would mark it `public` explicitly.
 
+```check
+Inside class `Account`, a method reads `other.balance` where `balance` is `private` and `other` is a different `Account` object. Does it compile?
+- [x] Yes: `private` means "only code in this class", and the method is in the class; it's not "only this object" :: That's how `equals` methods compare private fields of two instances.
+- [ ] No: each object can only see its own private fields :: Access is decided per class, not per object.
+- [ ] Only if `other` is `final` :: `final` has nothing to do with access.
+```
+
+```check
+A field has no access modifier at all. Who can use it?
+- [ ] Everyone :: That's `public`.
+- [x] Code in the same package only, sometimes called "package-private" :: Subclasses in other packages can't see it either.
+- [ ] Only the class itself :: That's `private`.
+```
+
 ## protected — Package Access, Plus Subclasses Elsewhere
 
 ```java
@@ -129,19 +143,212 @@ This sandbox always compiles a single file with no `package` statement of its ow
 
 ## Challenge: can_access
 
-Write a `static boolean canAccess(String modifier, String context)` method. `modifier` is one of `"public"`, `"protected"`, `"default"`, or `"private"`. `context` is one of `"same-class"`, `"same-package"`, `"subclass-other-package"`, or `"unrelated-other-package"`. Return whether that modifier permits access from that context, following the table above.
+Write `static boolean canAccess(String modifier, String context)` that applies Java's access table.
+
+- `modifier`: `"public"`, `"protected"`, `"default"` (no modifier written) or `"private"`.
+- `context`, where the code trying to use the member lives: `"same-class"`, `"same-package"`, `"subclass-other-package"` or `"unrelated-other-package"`.
+
+An unknown modifier or context throws `IllegalArgumentException`.
+
+The four contexts are in order of distance, and each modifier reaches a little further than the one before it. Turn the context into a number and the whole table is four comparisons.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Map the context to a distance: `int reach = switch (context) { case "same-class" -> 0; case "same-package" -> 1; case "subclass-other-package" -> 2; case "unrelated-other-package" -> 3; default -> throw ...; };`.
+---
+Then: `private` reaches 0, `default` reaches up to 1, `protected` up to 2, `public` everything.
+---
+Note that `protected` includes the same package: a non-subclass in the same package *can* use a protected member.
+```
 
 ```challenge
 static boolean canAccess(String modifier, String context) {
     // TODO
+    throw new UnsupportedOperationException("TODO");
 }
 ```
 
 ```test
-assert canAccess("public", "unrelated-other-package") == true
-assert canAccess("private", "same-class") == true
-assert canAccess("private", "same-package") == false
-assert canAccess("protected", "subclass-other-package") == true
-assert canAccess("protected", "unrelated-other-package") == false
-assert canAccess("default", "same-package") == true
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } }
+assert canAccess("public", "unrelated-other-package") && canAccess("private", "same-class") && !canAccess("private", "same-package") && canAccess("public", "same-class")
+assert canAccess("protected", "subclass-other-package") && !canAccess("protected", "unrelated-other-package") && canAccess("protected", "same-package")
+assert canAccess("default", "same-package") && !canAccess("default", "subclass-other-package") && !canAccess("default", "unrelated-other-package") && canAccess("default", "same-class")
+assert !canAccess("private", "subclass-other-package") && canAccess("public", "subclass-other-package")
+assert Check.throwsA(IllegalArgumentException.class, () -> canAccess("internal", "same-class")) && Check.throwsA(IllegalArgumentException.class, () -> canAccess("public", "elsewhere"))
+```
+
+```solution
+static boolean canAccess(String modifier, String context) {
+    int reach = switch (context) {
+        case "same-class" -> 0;
+        case "same-package" -> 1;
+        case "subclass-other-package" -> 2;
+        case "unrelated-other-package" -> 3;
+        default -> throw new IllegalArgumentException("unknown context: " + context);
+    };
+    return switch (modifier) {
+        case "private" -> reach == 0;
+        case "default" -> reach <= 1;
+        case "protected" -> reach <= 2;
+        case "public" -> true;
+        default -> throw new IllegalArgumentException("unknown modifier: " + modifier);
+    };
+}
+```
+
+## Challenge: thermostat
+
+Encapsulation means the object guards its own rules. Write a `Thermostat` class:
+
+- Private fields only. The tests check every field with reflection.
+- A constructor `Thermostat(double min, double max)`: `min` must be below `max`, or it throws `IllegalArgumentException`. The target starts at `min`. `min` and `max` never change afterwards, so make them `final`.
+- `boolean setTarget(double value)`: within `min..max` (inclusive), stores it and returns `true`; outside, changes nothing and returns `false`.
+- `double getTarget()`.
+
+With a public `target` field, any code could write `t.target = 500;` and the range rule would mean nothing.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`private final double min;` can be assigned once, in the constructor, and never again.
+---
+In the constructor, check first: `if (min >= max) throw new IllegalArgumentException("min must be below max");`, then `this.min = min;` and so on. `this.` tells the field apart from the parameter with the same name.
+---
+`setTarget`: `if (value < min || value > max) return false; target = value; return true;`.
+```
+
+```challenge
+class Thermostat {
+    double min, max, target; // TODO: private; min and max fixed once set
+
+    Thermostat(double min, double max) {
+        // TODO: refuse min >= max; start the target at min
+    }
+
+    boolean setTarget(double value) {
+        // TODO
+        return false;
+    }
+
+    double getTarget() {
+        return target;
+    }
+}
+```
+
+```test
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } }
+class Run { static boolean flow() { Thermostat t = new Thermostat(10, 30); boolean ok = t.setTarget(21.5); boolean bad = t.setTarget(31); return ok && !bad && t.getTarget() == 21.5; } static boolean edges() { Thermostat t = new Thermostat(10, 30); return t.setTarget(30) && t.getTarget() == 30 && t.setTarget(10) && !t.setTarget(9.99) && t.getTarget() == 10; } }
+assert new Thermostat(10, 30).getTarget() == 10 && Run.flow()
+assert Run.edges()
+assert Check.throwsA(IllegalArgumentException.class, () -> new Thermostat(30, 10)) && Check.throwsA(IllegalArgumentException.class, () -> new Thermostat(5, 5))
+assert Thermostat.class.getDeclaredFields().length >= 3 && Arrays.stream(Thermostat.class.getDeclaredFields()).allMatch(f -> java.lang.reflect.Modifier.isPrivate(f.getModifiers()))
+```
+
+```solution
+class Thermostat {
+    private final double min;
+    private final double max;
+    private double target;
+
+    Thermostat(double min, double max) {
+        if (min >= max) throw new IllegalArgumentException("min must be below max");
+        this.min = min;
+        this.max = max;
+        this.target = min;
+    }
+
+    boolean setTarget(double value) {
+        if (value < min || value > max) return false;
+        target = value;
+        return true;
+    }
+
+    double getTarget() {
+        return target;
+    }
+}
+```
+
+## Challenge: immutable_point
+
+An **immutable** object can never change after it's built, so it can be shared freely: no one holding it can alter it behind your back. `String` works this way. Write an immutable `Point`:
+
+- `final class Point`, so no subclass can add mutable state.
+- `private final int x, y`, set by a constructor `Point(int x, int y)`; read with `getX()` and `getY()`.
+- `Point withX(int newX)` and `Point translate(int dx, int dy)` return **new** points; the original is untouched.
+- `toString()` gives `"(x, y)"`.
+
+The tests check with reflection that the class and every field are `final` and the fields `private`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Every "change" builds a new object: `return new Point(newX, y);`.
+---
+`final` on the class: `final class Point { ... }`. `final` on a field: it must be assigned exactly once, in the constructor.
+---
+`@Override public String toString() { return "(" + x + ", " + y + ")"; }`. `toString` is public in `Object`, so the override must be public too.
+```
+
+```challenge
+class Point { // TODO: make the class and its fields immutable
+    int x, y;
+
+    Point(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    int getX() { return x; }
+    int getY() { return y; }
+
+    Point withX(int newX) {
+        x = newX; // TODO: don't change this point
+        return this;
+    }
+
+    Point translate(int dx, int dy) {
+        // TODO
+        throw new UnsupportedOperationException("TODO");
+    }
+}
+```
+
+```test
+class Run { static boolean unchanged() { Point p = new Point(1, 2); Point q = p.withX(5); return p.getX() == 1 && q.getX() == 5 && q.getY() == 2 && p != q; } static boolean moved() { Point p = new Point(1, 2); Point q = p.translate(3, -4); return q.getX() == 4 && q.getY() == -2 && p.getX() == 1 && p.getY() == 2; } }
+assert Run.unchanged()
+assert Run.moved()
+assert new Point(3, -7).toString().equals("(3, -7)") && new Point(0, 0).withX(9).toString().equals("(9, 0)")
+assert java.lang.reflect.Modifier.isFinal(Point.class.getModifiers())
+assert Arrays.stream(Point.class.getDeclaredFields()).allMatch(f -> java.lang.reflect.Modifier.isPrivate(f.getModifiers()) && java.lang.reflect.Modifier.isFinal(f.getModifiers()))
+```
+
+```solution
+final class Point {
+    private final int x;
+    private final int y;
+
+    Point(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    int getX() { return x; }
+    int getY() { return y; }
+
+    Point withX(int newX) {
+        return new Point(newX, y);
+    }
+
+    Point translate(int dx, int dy) {
+        return new Point(x + dx, y + dy);
+    }
+
+    @Override
+    public String toString() {
+        return "(" + x + ", " + y + ")";
+    }
+}
 ```
