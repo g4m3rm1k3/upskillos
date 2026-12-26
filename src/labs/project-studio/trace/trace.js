@@ -54,7 +54,7 @@ export function stepsFromEvents(result) {
     const frames = (event.stackSnapshot ?? []).map((frame, depth) => ({
       name: frame.name === '__global__' ? '' : frame.name,
       vars: Object.fromEntries(Object.entries(frame.locals ?? {})
-        .filter(([, value]) => !(typeof value === 'string' && /^\[(Function|class|Class)/.test(value)))
+        .filter(([name, value]) => !(name === 'this' && value === undefined) && !(typeof value === 'string' && /^\[(Function|class|Class)/.test(value)))
         .map(([name, value]) => [name, showJs(value, depth === 0 ? !!event.heapBindings?.[name] : LOOKS_LIKE_OBJECT.test(value))])),
     }));
     const step = { line: last ? null : event.sourceLocation?.line ?? null, frames, out: ends[Math.min(event.outputCount ?? 0, output.length)] };

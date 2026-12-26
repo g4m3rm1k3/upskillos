@@ -157,6 +157,42 @@ Like the header, this step is a little over 15 lines, for the interface's own li
 run "npx tsc" label="the project type-checks"
 ```
 
+## Which way the arrows point {#arrows}
+
+"The engine knows nothing about React" is easily said. You can check it, because each `import` is an arrow from one file to another. Here are the project's arrows, and the search from 8.3 that follows them:
+
+```trace javascript What each file pulls in
+const imports = {
+  "main.tsx": ["react-dom", "App.tsx", "workbook.ts"],
+  "App.tsx": ["react", "Grid.tsx"],
+  "Grid.tsx": ["react", "columns.ts", "address.ts", "compute.ts"],
+  "workbook.ts": ["address.ts", "compute.ts"],
+  "compute.ts": ["address.ts"],
+};
+
+function reaches(file, target) {
+  if (file === target) return true;
+  return (imports[file] ?? []).some((next) => reaches(next, target));
+}
+
+for (const file of ["main.tsx", "App.tsx", "Grid.tsx", "workbook.ts", "compute.ts"]) {
+  console.log(file.padEnd(12), reaches(file, "react") ? "needs React" : "works without React");
+}
+> Let compute.ts import Grid.tsx. Which files can no longer do without React?
+```
+
+The page knows the engine, and the engine doesn't know the page. That one direction is worth a lot: your tests run in Node, without a browser. The engine could do its work on a server. And when a better way to draw pages comes along, you replace two files, as you're doing right now.
+
+With a single arrow the other way, all of it would be gone. If the workbook called something in `Grid` to redraw a cell, you couldn't even load it without React.
+
+```predict
+question: A colleague wants book.set to show a message on the page if a formula is wrong. Where does the message belong?
+choice: In book.set: that's where the mistake is noticed
+choice: In the page: book.set reports the mistake, and the page shows it
+answer: In the page: book.set reports the mistake, and the page shows it
+explain: The engine gives back facts, as it does with #CYCLE! and with the names of the changed cells. What a person sees of them is the page's business. Then the test for the fact needs no page.
+```
+
 ## Starting React {#main}
 
 `src/main.tsx` is the new entry point: it makes the workbook and hands it to `App`. This step creates it:
@@ -201,6 +237,39 @@ run "npx tsc" label="the project type-checks"
 ```check
 page index.html "[document.querySelectorAll('thead th').length, document.querySelectorAll('tbody tr').length, [...document.querySelectorAll('thead th')].slice(1, 4).map((th) => th.textContent).join(','), document.querySelector('tbody th').textContent].join('|')" "27|100|A,B,C|1" server=vite errors=none label="React draws the grid: a corner and 26 column names, and 100 rows, numbered from 1"
 ```
+
+## How big is the description? {#size}
+
+`Grid` returns one description of the whole table. How many elements is that? Count them for a small sheet first, the way the two `map`s make them:
+
+```trace javascript Counting the elements
+function elements(columns, rows) {
+  let count = 1;
+  count += 1 + 1 + 1 + columns;
+  count += 1;
+  for (let r = 0; r < rows; r++) {
+    count += 1 + 1;
+    for (let c = 0; c < columns; c++) count += 1;
+  }
+  return count;
+}
+
+console.log("1 × 1:", elements(1, 1));
+console.log("2 × 2:", elements(2, 2));
+console.log("3 × 3:", elements(3, 3));
+> Name each number: which 1 is the table, which is the corner, which is the row number?
+```
+
+The table is 1. The head has a `<thead>`, a row, the corner, and a `<th>` for each column. Then the `<tbody>`, and for each row a `<tr>`, its number and its cells.
+
+```predict
+question: How many elements does Grid describe for 26 columns and 100 rows, the table itself included?
+answer: 2831
+explain: 1 table + 3 + 26 for the head + 1 tbody + 100 × (2 + 26). Nearly all of it is cells: 26 × 100 = 2,600.
+verify: page index.html "document.querySelectorAll('#grid, #grid *').length" server=vite
+```
+
+Now look at the keys. The column headers have the keys 0 to 25, and the rows have 0 to 99. Doesn't that clash? No: a key has to be different from its **siblings** only, the elements in the same list. React asks "which of *these* is it?", and the headers and the rows are in different lists.
 
 ## What noticed the page was gone? {#experiment}
 
@@ -342,6 +411,61 @@ Now run `npx tsc`. It reports that `App` doesn't pass `selected` and `onSelect`:
 run "npx tsc" exit=1 stdout="App.tsx" label="TypeScript points at App, which doesn't pass the new props yet"
 ```
 
+## Two addresses, one cell {#same-cell}
+
+Why does the code compare column **and** row, and not simply `address === selected`? You've met the reason in 11.3: with objects, `===` asks "is it the same object?".
+
+```trace javascript Same content, other object
+const selected = { column: 1, row: 1 };
+let marked = 0;
+let same = 0;
+for (let r = 0; r < 3; r++) {
+  for (let c = 0; c < 3; c++) {
+    const address = { column: c, row: r };
+    if (address === selected) same++;
+    if (address.column === selected.column && address.row === selected.row) marked++;
+  }
+}
+console.log("same object:", same);
+console.log("same column and row:", marked);
+> What would formatAddress(address) === formatAddress(selected) give, and why does that work?
+```
+
+Each `map` makes new address objects, on each render. None of them can ever be the one in the state, even if both say B2.
+
+## Break it: called too early {#too-early}
+
+Look at `onClick={() => onSelect(address)}` again. Why isn't it simply `onClick={onSelect(address)}`? It's shorter, and it reads just as well.
+
+```trace javascript Now or later?
+const log = [];
+const onSelect = (name) => { log.push(name); };
+
+const early = ["A1", "B1", "C1"].map((name) => ({ name, onClick: onSelect(name) }));
+console.log("while drawing:", log.length, "calls");
+console.log("B1 has:", early[1].onClick);
+
+log.length = 0;
+const later = ["A1", "B1", "C1"].map((name) => ({ name, onClick: () => onSelect(name) }));
+console.log("while drawing:", log.length, "calls");
+later[1].onClick();
+console.log("after a click on B1:", log.join());
+> What if onSelect returned a function? When would the short form be right?
+```
+
+`onSelect(address)` **is a call**. It happens while the description is being made, once per cell, before anybody has clicked. What's left for `onClick` is what the call returned: nothing. The arrow function wraps the call up, and somebody else can make it later.
+
+In React it's worse than a dead click. Each of those calls sets the state, setting the state renders, and rendering calls `onSelect` for each cell again. It never comes to an end.
+
+Try it in `Grid.tsx`: change the line and run `npx tsc`. TypeScript stops you before the browser does: *Type 'void' is not assignable to type 'MouseEventHandler…'*. "Nothing" isn't something you can click on. Then put the arrow back.
+
+```predict
+question: The sheet has 26 × 100 cells, and onClick={onSelect(address)} is in there. How many calls are made in the first drawing alone?
+answer: 2600
+explain: One per cell, without a single click.
+verify: node -e "let calls = 0; const onSelect = () => { calls++; }; for (let r = 0; r < 100; r++) for (let c = 0; c < 26; c++) onSelect(); console.log(calls)"
+```
+
 ## The selection's state {#selection}
 
 `App` owns the selection, because the formula bar and the name box will need it too (11.4's lifting state up). This step adds it:
@@ -378,6 +502,21 @@ Click a cell, and the outline moves: React re-renders `App`, then `Grid`, and ch
 run "npx tsc" label="the project type-checks"
 page index.html "(async () => { const tds = () => document.querySelectorAll('tbody td'); tds()[27].click(); await new Promise((r) => setTimeout(r, 50)); return [...tds()].filter((td) => td.className === 'selected').length + '|' + tds()[27].className + '|' + tds()[0].className + '|'; })()" "1|selected||" server=vite errors=none label="clicking B2 selects it, and A1 is no longer selected"
 ```
+
+## What one click changes {#one-click}
+
+A click on B2 sets the state. `App` is called, then `Grid`, and `Grid` describes 2,831 elements. Now the comparison. How much of it reaches the page?
+
+```predict
+question: A1 is selected, and you click B2. How many changes does React make to the table on the page?
+answer: 2
+explain: The class of A1 goes from "selected" to "", and the class of B2 the other way round. The other 2,829 elements are described exactly as before, so nothing is done.
+verify: page index.html "(async () => { let n = 0; new MutationObserver((list) => { n += list.length; }).observe(document.querySelector('#grid'), { subtree: true, childList: true, attributes: true, characterData: true }); document.querySelectorAll('tbody td')[27].click(); await new Promise((r) => setTimeout(r, 100)); return String(n); })()" server=vite
+```
+
+The browser has a `MutationObserver`, which reports each change to the page. The check above uses it to count, so this isn't just a claim.
+
+You wrote neither of the two changes. `grid.ts` had a line that took the class from the old cell, and one that gave it to the new one. Leave the first one out, and there are two selected cells. Here that can't happen: the description says for each cell whether it's selected, and exactly one is.
 
 ## Commit
 

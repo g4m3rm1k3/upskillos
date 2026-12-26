@@ -80,6 +80,42 @@ Why bother? Because now the text is state like any other: React can check it, cl
 page playground/react/list.html "(async () => { const type = async (text) => { const i = document.querySelector('#item'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, text); i.dispatchEvent(new Event('input', { bubbles: true })); await new Promise((r) => setTimeout(r, 50)); }; const add = async (text) => { await type(text); document.querySelector('#add').click(); await new Promise((r) => setTimeout(r, 50)); }; await add('sugar'); return document.querySelector('#count').textContent + '|' + [...document.querySelectorAll('#list li')].map((x) => x.textContent).join(','); })()" "4 items|flour,butter,eggs,sugar" server=vite errors=none label="typing sugar and clicking Add adds it"
 ```
 
+## The circle a key press goes through {#circle}
+
+"React holds the text" sounds as if nothing had changed. Look at the way one letter takes. The browser puts it into the input, React reports it, your state changes, and the state is written back to the input:
+
+```trace javascript From the key to the page
+function type(text, onChange) {
+  let draft = "";
+  for (const key of text) {
+    const inInput = draft + key;
+    draft = onChange(inInput, draft);
+    console.log(key, "| browser:", inInput.padEnd(5), "| state:", draft);
+  }
+  return draft;
+}
+
+console.log("as in the lesson:");
+type("a1b2", (typed, old) => typed);
+console.log("only digits:");
+type("a1b2", (typed, old) => (/^[0-9]*$/.test(typed) ? typed : old));
+console.log("forgotten setDraft:");
+type("a1b2", (typed, old) => old);
+> Write a rule that allows at most three characters.
+```
+
+The state has the last word. That's what "controlled" means. In the second version letters simply can't get in, and you didn't have to delete anything from the page.
+
+**Break it.** The third version is the most frequent mistake with inputs: `value={draft}`, and nobody calls `setDraft`. The input is on the page, the cursor blinks, and no key does anything. It isn't broken. It shows what the state says, and the state says "". When an input won't take your letters, look for the missing `onChange` first.
+
+```predict
+question: An input has value="flour" in JSX and no onChange. You type an s. What does the input show?
+choice: flour
+choice: flours
+answer: flour
+explain: React writes the described value back. The description is the text "flour", for ever. React also warns in the console: a value without an onChange makes the field read-only.
+```
+
 ## Typing re-renders {#experiment}
 
 `draft` is `OrderList`'s state, and every keystroke sets it. Before you open the page, predict:
@@ -92,6 +128,35 @@ explain: Once when the page opens, then once per letter: every `setDraft` re-ren
 ```
 
 Open the page, type in the input, and watch the title count. Here it's cheap: three items. The spreadsheet's grid is 2,600 cells, and the formula bar is typed into all day.
+
+## Who is described again? {#who}
+
+When a state changes, React calls the component that owns it. That component returns a description with other components in it, so those are called as well, and the ones inside them. Never the ones above or beside it: their descriptions contain nothing that could have changed.
+
+Type a few letters. Then keep the draft in the other component, and type again:
+
+```figure
+name: react/Rerender
+caption: The order list. Choose where the draft is kept, and type.
+props: {"tree":{"name":"OrderList","children":[{"name":"Item","times":3},{"name":"AddItem"}]},"owners":["OrderList","AddItem"]}
+```
+
+And now the spreadsheet, with 26 × 100 cells:
+
+```figure
+name: react/Rerender
+caption: The sheet. A formula like =SUM(A1:A9) has 11 characters.
+props: {"tree":{"name":"App","children":[{"name":"FormulaBar"},{"name":"Grid","children":[{"name":"cell","times":2600}]}]},"owners":["App","FormulaBar"]}
+```
+
+```predict
+question: The draft is kept in App, and you type =SUM(A1:A9), 11 characters. How many cells are described?
+answer: 28600
+explain: 11 × 2,600. Not one of them changes, so React changes nothing on the page for all that work. But it has to look first.
+verify: node -e "console.log('=SUM(A1:A9)'.length * 26 * 100)"
+```
+
+Describing isn't the same as changing the page, and it's much cheaper. Still, it isn't free: with 2,600 cells, one round took 20 to 80 milliseconds on the laptop this was written on, in the development version. A screen shows 60 pictures a second, which leaves 16 milliseconds for each. So the letters would lag behind your fingers.
 
 ## State where it's used {#colocate}
 
@@ -162,6 +227,7 @@ if (root !== null) {
 
 - **The draft is `AddItem`'s state now.** Typing re-renders `AddItem`, and nothing above it: `OrderList` renders once while you type `flour`, and again only when Add changes the items.
 - **`setDraft("")` after `onAdd(draft)`** empties the input for the next item.
+- **`onAdd(draft)` still has the text**, even though the draft is about to be emptied: `draft` is a constant of this render (11.3's photo).
 - **Keep state as close as possible to where it's used**, and move it up only as far as the components that need it share a parent. That second half is called **lifting state up**: `items` lives in `OrderList` because both the list and the Add button need it.
 
 ```check
@@ -175,6 +241,42 @@ Encountered two children with the same key, `flour`. Keys should be unique so th
 ```
 
 Two `Item`s now claim the same identity (11.2's keys), so React can't tell which is which. Your turn below fixes it at the source.
+
+## How far up? {#how-far}
+
+Too high, and too much is described again. Too low, and somebody who needs the state can't get it: data only goes down. So there's exactly one right place, and you can work it out. Write down the way from the top to each component that needs the state, and take the last one that both ways share:
+
+```trace javascript The closest shared parent
+const parent = { Toolbar: "App", Grid: "App", NameBox: "Toolbar", FormulaBar: "Toolbar", Cell: "Grid" };
+
+function way(name) {
+  const names = [name];
+  while (parent[names[0]] !== undefined) names.unshift(parent[names[0]]);
+  return names;
+}
+
+function owner(...users) {
+  const ways = users.map(way);
+  let last = null;
+  for (let i = 0; ways.every((w) => w[i] !== undefined && w[i] === ways[0][i]); i++) last = ways[0][i];
+  return last;
+}
+
+console.log("the draft:", owner("FormulaBar"));
+console.log("the selected cell's name:", owner("NameBox", "FormulaBar"));
+console.log("the selection:", owner("NameBox", "Cell"));
+> Where would the status line's text live, if Toolbar and Grid both showed it?
+```
+
+The draft has one user, so it lives there. The selection is needed by the name box and by the cells, and the first component above both is `App`. That's where you'll put it in the next lesson.
+
+```predict
+question: Only the bar uses the draft today. Tomorrow the status line, which is directly in App, should show how long it is. What happens to the draft?
+choice: The status line reads it from the bar
+choice: It moves up into App
+answer: It moves up into App
+explain: Data doesn't go sideways. The closest parent of the two is App, so the draft must live there, and each letter then describes the whole app again. That's the price of the wish, and it's worth asking whether the status line needs it.
+```
 
 ## Focus when the page opens {#focus}
 
@@ -253,6 +355,47 @@ if (root !== null) {
 ```check
 page playground/react/list.html "document.activeElement === null ? 'nothing' : document.activeElement.id" "item" server=vite errors=none label="the input has focus as soon as the page opens"
 ```
+
+## When does an effect run? {#when}
+
+The `[]` at the end looks like a detail, and it decides everything. After each render React compares the list with the one from last time. Is there a difference? Then the effect runs. No list at all means: don't compare, always run.
+
+```trace javascript Three effects
+const last = {};
+function useEffect(name, dependencies) {
+  const before = last[name];
+  const same = before !== undefined && dependencies !== undefined
+    && dependencies.every((value, i) => value === before[i]);
+  last[name] = dependencies;
+  return same ? "" : name;
+}
+
+function render(draft, count) {
+  const ran = [
+    useEffect("always"),
+    useEffect("[]", []),
+    useEffect("[draft]", [draft]),
+  ];
+  console.log("draft", JSON.stringify(draft), "count", count, "→", ran.filter(Boolean).join(", "));
+}
+
+render("", 3);
+render("f", 3);
+render("fl", 3);
+render("fl", 4);
+> Which effect belongs to "save the draft two seconds after the last key"?
+```
+
+Look at the second one. An empty list has nothing in it that could differ, so it's never different: it runs once. That isn't a special rule. It follows from the comparison.
+
+```predict
+question: useEffect(fn) stands there without a list. The page opens, and you type flour. How often does fn run?
+answer: 6
+explain: After each render: one when the page opens, one for each of the five letters. With [] it's 1, with [draft] it's 6 as well, since each letter changes the draft.
+verify: node -e "console.log(1 + 'flour'.length)"
+```
+
+If you leave something out that the effect uses, it goes on working with the old photo. So the list isn't a choice of when it should run. It's a list of what the effect reads.
 
 ## Commit
 

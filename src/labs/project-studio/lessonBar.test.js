@@ -64,6 +64,13 @@ const DONE = [
   'spreadsheet-build/02-02', 'spreadsheet-build/02-03', 'spreadsheet-build/02-04', 'spreadsheet-build/02-05', 'spreadsheet-build/02-06',
   'spreadsheet-build/03-01', 'spreadsheet-build/03-02', 'spreadsheet-build/03-03', 'spreadsheet-build/03-04', 'spreadsheet-build/03-05', 'spreadsheet-build/03-06', 'spreadsheet-build/03-07',
   'spreadsheet-build/04-01', 'spreadsheet-build/04-02', 'spreadsheet-build/04-03', 'spreadsheet-build/04-04', 'spreadsheet-build/04-05', 'spreadsheet-build/04-06',
+  'spreadsheet-build/05-01', 'spreadsheet-build/05-02', 'spreadsheet-build/05-03', 'spreadsheet-build/05-04', 'spreadsheet-build/05-05',
+  'spreadsheet-build/06-01', 'spreadsheet-build/06-02', 'spreadsheet-build/06-03', 'spreadsheet-build/06-04', 'spreadsheet-build/06-05', 'spreadsheet-build/06-06', 'spreadsheet-build/06-07', 'spreadsheet-build/06-08',
+  'spreadsheet-build/07-01', 'spreadsheet-build/07-02', 'spreadsheet-build/07-03', 'spreadsheet-build/07-04', 'spreadsheet-build/07-05', 'spreadsheet-build/07-06', 'spreadsheet-build/07-07', 'spreadsheet-build/07-08',
+  'spreadsheet-build/08-01', 'spreadsheet-build/08-02', 'spreadsheet-build/08-03', 'spreadsheet-build/08-04', 'spreadsheet-build/08-05', 'spreadsheet-build/08-06', 'spreadsheet-build/08-07', 'spreadsheet-build/08-08',
+  'spreadsheet-build/09-01', 'spreadsheet-build/09-02', 'spreadsheet-build/09-03', 'spreadsheet-build/09-04', 'spreadsheet-build/09-05', 'spreadsheet-build/09-06', 'spreadsheet-build/09-07', 'spreadsheet-build/09-08',
+  'spreadsheet-build/10-01', 'spreadsheet-build/10-02', 'spreadsheet-build/10-03', 'spreadsheet-build/10-04', 'spreadsheet-build/10-05', 'spreadsheet-build/10-06', 'spreadsheet-build/10-07', 'spreadsheet-build/10-08',
+  'spreadsheet-build/11-01', 'spreadsheet-build/11-02', 'spreadsheet-build/11-03', 'spreadsheet-build/11-04', 'spreadsheet-build/11-05', 'spreadsheet-build/11-06', 'spreadsheet-build/11-07', 'spreadsheet-build/11-08',
 ];
 
 const words = (n) => Array(n).fill('word').join(' ');
@@ -94,6 +101,10 @@ describe('lesson bar', () => {
     expect(bare).toContain('0 of 4 questions');
     expect(bare).toContain('no "Break it"');
     expect(bare).toContain('no "Your turn"');
+  });
+
+  it('notices a title that was pasted twice, which leaves an empty step', () => {
+    expect(measureLesson(lesson(good.replace('## One\n', '## One\n\n## One\n'))).problems).toEqual(['two steps in a row are called "One"']);
   });
 
   it('measures reading between things to do, across steps and inside cards', () => {

@@ -41,6 +41,15 @@ Here's a sheet small enough to hold in your head:
 
 Draw an arrow from a cell to every cell that reads it: A1 → B1 (B1's formula names A1), B1 → C1, and A1 → C1. That's the picture above. When A1 changes, you can follow the arrows out of it to find every cell that has to be worked out again: B1 and C1. When C1 changes, no arrows leave it: nothing else needs work.
 
+```predict
+question: B1's formula changes. Which of the other two cells has to be worked out again?
+choice: A1
+choice: C1
+choice: Both
+answer: C1
+explain: Only the arrows that leave B1 matter, and there's one, to C1. A1 is behind the arrow, not in front of it. B1 reads A1, but A1 knows nothing about B1.
+```
+
 Pictures like this are called **graphs**, and they're one of the most useful ideas in computing. The words:
 
 - Each dot (here, each cell) is a **node**.
@@ -49,6 +58,27 @@ Pictures like this are called **graphs**, and they're one of the most useful ide
 - A path that comes back to where it started is a **cycle**. Put `=B1+1` in A1 and A1 → B1 → A1 is a cycle: lesson 7.6's `#CYCLE!`, seen as a picture.
 
 The same picture describes things that have nothing to do with spreadsheets. Courses and their prerequisites. Tasks and what must be done before them. npm packages and the packages they depend on (lesson 4.2). Roads between towns. Learn to work with graphs once, and you can work with all of them, which is why the next few lessons practise each idea on a graph of courses first.
+
+## Which way does an arrow point? {#direction}
+
+For one fact, "B1 reads A1", there are two arrows that you could draw:
+
+| you draw | it says | it answers quickly |
+|---|---|---|
+| A1 → B1 | the value flows from A1 to B1 | "A1 changed. Who's next?" |
+| B1 → A1 | B1 needs A1 | "I want B1. What do I need first?" |
+
+Neither is more right. They hold the same facts, and turning every arrow round takes you from one to the other. But if two people on a team mean different directions and don't say so, every sentence about "before" and "after" gets misunderstood. So this course decides once: **an arrow goes the way the value flows.** Before comes what is read, after comes who reads it.
+
+A formula, though, tells you the other one. `=B1+A1` in C1 names what C1 **needs**. Nothing in A1 says that C1 reads it. That's why this lesson gets the needs out of a formula, and the next one has to turn them round.
+
+```predict
+question: You draw npm packages with the same rule, "what's needed comes first". vite needs rollup. Which arrow do you draw?
+choice: vite → rollup
+choice: rollup → vite
+answer: rollup → vite
+explain: rollup has to be there first, so it stands at the start of the arrow. Most drawings of packages on the web point the other way, "vite depends on rollup". Look for the rule before you read a drawing.
+```
 
 ## A graph in code {#courses}
 
@@ -78,11 +108,68 @@ Drawn out, the whole graph is:
    Databases ───────▶ Web Apps     Discrete Maths
 ```
 
+```predict
+question: How many edges does this graph have?
+answer: 7
+explain: Count the names inside the inner lists: 0 + 0 + 1 + 1 + 2 + 2 + 1 = 7. Every name in a list is one arrow.
+verify: node -e "import('./playground/graphs/courses.mjs').then(({ needs }) => console.log([...needs.values()].flat().length))"
+```
+
 Try it in Node's prompt, from the project folder: `const { needs } = await import("./playground/graphs/courses.mjs")`, then `needs.get("Web Apps")`, and `needs.size` (seven nodes). Count the edges by hand from the picture before the check below counts them in code.
 
 ```check
 run "node -e \"import('./playground/graphs/courses.mjs').then(({ needs }) => console.log(needs.size, [...needs.values()].reduce((sum, list) => sum + list.length, 0)))\"" stdout="7 7" label="seven courses, joined by seven edges" -- Each course is one entry; each name in a course's array is one edge.
 ```
+
+## Why lists, and not a big table {#size}
+
+There's a second way to store a graph: a table with a row and a column for each node, and a 1 where there's an arrow.
+
+```text
+needs:          P1  DM  P2  DB  Al  WA  Co
+Programming 2    1   .   .   .   .   .   .
+Databases        1   .   .   .   .   .   .
+Algorithms       .   1   1   .   .   .   .
+…
+```
+
+Asking "does X need Y?" is one look into the table. So why not always? Because of its size. It has a place for every **possible** arrow, and there are nodes × nodes of those. The lists only hold the arrows that exist.
+
+| graph | places in the table | entries in the lists |
+|---|---|---|
+| 7 courses, 7 arrows | 49 | 7 |
+| 2,600 cells, each reading 2 | 6,760,000 | 5,200 |
+| a million cells, each reading 2 | 1,000,000,000,000 | 2,000,000 |
+
+A formula reads a few cells, however big the sheet gets. Such a graph is called **sparse**, and for a sparse graph you take lists. Roads, friends, web pages and packages are sparse too.
+
+**A rule that holds for every graph.** Count the arrows by where they arrive, then count them by where they start:
+
+```trace javascript Counting the same arrows twice
+const needs = {
+  "Programming 1": [],
+  "Discrete Maths": [],
+  "Programming 2": ["Programming 1"],
+  "Databases": ["Programming 1"],
+  "Algorithms": ["Programming 2", "Discrete Maths"],
+};
+
+const leaving = {};
+let arriving = 0;
+for (const course in needs) {
+  arriving += needs[course].length;
+  for (const need of needs[course]) {
+    leaving[need] = (leaving[need] ?? 0) + 1;
+  }
+}
+
+console.log("arriving:", arriving);
+console.log("leaving:", Object.values(leaving).reduce((a, b) => a + b, 0));
+console.log(leaving);
+> Add "Web Apps": ["Programming 2", "Databases"]. Both totals grow by the same number. Why must they?
+```
+
+They're always equal, since each arrow has exactly one start and one end. It sounds like nothing. But it means that a program which looks at each node once, and at each arrow once, has work for **nodes + arrows** and no more. You'll use this to say why recalculating is quick (8.4).
 
 ## The tests {#tests}
 
@@ -228,6 +315,50 @@ verify: node -e "Promise.all([import('./src/parser.ts'), import('./src/reference
 ```check
 run "npx vitest run references" stdout="5 passed" label="the 5 references tests pass"
 run "npx tsc" label="the project type-checks"
+```
+
+## Break it: forget the dots {#dots}
+
+Take the dots away, and nothing complains in plain JavaScript:
+
+```trace javascript With and without the dots
+const tree = {
+  kind: "binary",
+  left: { kind: "cell", name: "A1" },
+  right: {
+    kind: "binary",
+    left: { kind: "cell", name: "B2" },
+    right: { kind: "cell", name: "C3" },
+  },
+};
+
+function flat(e) {
+  if (e.kind === "cell") return [e.name];
+  return [...flat(e.left), ...flat(e.right)];
+}
+
+function nested(e) {
+  if (e.kind === "cell") return [e.name];
+  return [nested(e.left), nested(e.right)];
+}
+
+console.log(JSON.stringify(flat(tree)), flat(tree).length);
+console.log(JSON.stringify(nested(tree)), nested(tree).length);
+> Put one more level into the tree. How long is each list now?
+```
+
+The nested one gives a list of 2 things, neither of them a cell name. The tree's shape is still in there, brackets for branches. Spreading removes one level at each branch, and because every branch does it, nothing is left of the shape at the top.
+
+Try it in `references.ts` too: remove the two `...`, and run `npx tsc`. The return type says `Address[]`, so TypeScript refuses before any test runs. Put the dots back.
+
+**Why not search the text?** A cell name is a letter and a number, so a search through the formula's text for that pattern would find `A1` and `B2` with no tree at all. It works today. It stops working when a formula can hold a text in quotes, as in `="Room B2"`, and that comes in sprint 9. A function called `LOG10`, which real spreadsheets have, would trip it too. The parser already knows what's a cell and what isn't, and it's tested. Asking it keeps that knowledge in one place.
+
+```predict
+question: You search the text of ="Room B2" for cell names. What goes wrong on the page?
+choice: The cell shows an error
+choice: The cell is worked out again whenever B2 changes, for nothing
+answer: The cell is worked out again whenever B2 changes, for nothing
+explain: The value stays right, so no user and no ordinary test would notice. There's an arrow in the graph that doesn't exist in the sheet. And if B2 holds a formula that reads this cell, you'd get #CYCLE! where there's no circle: now it's a wrong answer.
 ```
 
 ## Commit

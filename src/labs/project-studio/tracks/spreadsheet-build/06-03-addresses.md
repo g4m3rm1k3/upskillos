@@ -107,6 +107,35 @@ file address.test.ts
 run "npx vitest run" exit=1 stderr="address.ts" label="the address tests fail: address.ts doesn't exist yet (red)"
 ```
 
+## The same thing, or the same contents? {#same-or-equal}
+
+That answer deserves a closer look, because it will come back all through this project. A variable doesn't hold an object. It holds **where the object is**:
+
+```trace javascript Two names for one object
+const a = { column: 1, row: 2 };
+const b = { column: 1, row: 2 };
+const c = a;
+
+console.log(a === b);
+console.log(a === c);
+
+c.row = 9;
+console.log(a.row, b.row);
+> You changed c. Why did a change, and b not?
+```
+
+`===` asks whether both lead to the same place, and so does `toBe`. For numbers and text there's nothing to follow, so `===` compares what you'd expect. For objects and lists it doesn't.
+
+```predict
+question: c was made with const, and yet c.row = 9 is allowed. Why?
+choice: const only works for numbers and text
+choice: const fixes where c leads, not what's in the object there
+answer: const fixes where c leads, not what's in the object there
+explain: c = b would be refused, because then c would lead to another object. The object itself can still change, and everyone who leads to it sees the change. When something changes and you didn't touch it, look for a second name for the same object.
+```
+
+`toEqual` goes through the parts one by one, and compares those. That's more work, and it's nearly always what a test means.
+
 ## address.ts
 
 This step opens `address.ts`. Start with the type, and writing an address as text:
@@ -237,6 +266,69 @@ run "npx vitest run" stdout="11 passed" label="all 11 tests pass"
 run "npx tsc" label="the project type-checks"
 page index.html "(async () => { const { parseAddress, formatAddress } = await import('/address.ts'); return JSON.stringify([parseAddress('C7'), parseAddress('zz10'), parseAddress('A01'), parseAddress('A 1'), formatAddress({ column: 51, row: 4 })]); })()" "[{\"column\":2,\"row\":6},{\"column\":701,\"row\":9},null,null,\"AZ5\"]" server=vite label="parseAddress and formatAddress handle C7, zz10, A01, A 1 and AZ5"
 ```
+
+## The pattern, done by hand {#by-hand}
+
+A regular expression is a small program in a very short language. This one reads from left to right and never goes back. Here it is in the long language:
+
+```trace javascript Letters, then digits, then the end
+function read(text) {
+  let i = 0;
+  while (text[i] >= "A" && text[i] <= "Z") {
+    i = i + 1;
+  }
+  const letters = text.slice(0, i);
+  if (letters === "") {
+    return "no: it must start with a letter";
+  }
+  if (!(text[i] >= "1" && text[i] <= "9")) {
+    return "no: a digit from 1 to 9 must follow";
+  }
+  while (text[i] >= "0" && text[i] <= "9") {
+    i = i + 1;
+  }
+  if (i < text.length) {
+    return "no: something comes after it";
+  }
+  return "yes: " + letters + " and " + text.slice(letters.length);
+}
+
+for (const text of ["AB10", "3B", "B0", "B3 "]) {
+  console.log(text, read(text));
+}
+> Which part of /^([A-Z]+)([1-9][0-9]*)$/ is each if, and which part is each while?
+```
+
+```predict
+question: What does the pattern make of "A1B2"?
+choice: It finds A1 and leaves the rest
+choice: No match
+answer: No match
+explain: After the letters and the digits, $ asks for the end of the text, and there's a B. In a formula like A1+B2 you'll want the other behaviour: find the address where it stands, and go on after it. That needs a pattern without the $.
+verify: node -e "console.log(/^([A-Z]+)([1-9][0-9]*)$/.exec('A1B2') === null ? 'No match' : 'A match')"
+```
+
+Twenty lines against one. The pattern is shorter to write, and the long version can say **why** it refused. You'll need that when the program reads whole formulas, in the next sprint.
+
+## Find the fault: a hole in the tests {#a-hole}
+
+**Break it.** Take the `$` out of the pattern in `address.ts` and run the tests. One fails, as it should: `"B3 "` is accepted now. Put the `$` back, and take out the `^` instead.
+
+```predict
+question: Which test fails without the ^?
+choice: The one that rejects text that isn't an address
+choice: None
+answer: None
+explain: Without the ^ the pattern may start anywhere, so "3B3" is read as B3. That's wrong, but no test tries it. All the rejected texts in the tests fail for some other reason. The tests pass, and the code is broken.
+```
+
+**Find the fault.** It's in the tests: they never ask about something **in front of** an address. Add this line to the test that rejects text, and watch it fail:
+
+```typescript
+    expect(parseAddress("3B3")).toBeNull();
+```
+
+Now put the `^` back, and everything passes. You just did what professionals call **mutation testing**: change the code on purpose, and see whether any test notices. A change that nobody notices shows you which test is missing.
 
 ## Commit
 

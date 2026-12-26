@@ -39,6 +39,14 @@ A **user story** is one thing a user wants, in one sentence of three parts:
 
 A story isn't a specification. It's small enough to fit on a card, and it's a promise to have a conversation about the details, which is what the next lesson's acceptance criteria record.
 
+```predict
+question: "As Priya, I want a button that opens the scaling dialog, so that I can scale." What's wrong with it?
+choice: It names a solution, and the reason only says the same thing again
+choice: Nothing, it has all three parts
+answer: It names a solution, and the reason only says the same thing again
+explain: Priya doesn't want a button. She wants to know how much flour to weigh out. With the button in the story, nobody asks whether typing a number into a cell would be better. Ask "why?" until the answer is about her morning, and not about the app.
+```
+
 Good stories have six properties, remembered as **INVEST**:
 
 | letter | means | a story that fails it |
@@ -144,6 +152,40 @@ Run it: `node playground/requirements/stories.mjs playground/requirements/exampl
 run "node playground/requirements/stories.mjs playground/requirements/examples.md" stdout="[4 stories, 2 problems]" label="the linter finds two of the four problems"
 ```
 
+## Break it: what the linter believes {#linter-limits}
+
+The linter takes `" and "` for a sign of two stories. How good a sign is it?
+
+```trace javascript Two words are not a meaning
+const checks = [
+  ["recipes to scale and warnings when stock is low", true],
+  ["the amounts of flour and butter for a batch", false],
+  ["to type the counts, plus print them", true],
+  ["my old files brought in", false],
+];
+
+let right = 0;
+for (const [want, reallyTwo] of checks) {
+  const flagged = want.includes(" and ");
+  if (flagged === reallyTwo) right++;
+  console.log(flagged ? "flagged" : "passed ", reallyTwo ? "two" : "one", "-", want);
+}
+console.log(right, "of", checks.length, "right");
+> Write a rule that gets all four right. Then write a fifth story that breaks it.
+```
+
+It goes wrong in both directions. "Flour and butter" is one thing, and gets flagged: a **false alarm**. "Plus print them" is a second thing, and gets through: a **miss**.
+
+Every check that looks at the outside has both kinds of error, and usually you can only trade one for the other. Which one is worse? For a linter, a false alarm costs you ten seconds of reading. But if there are too many of them, people stop reading. So a good linter only complains when it's nearly sure, and leaves the rest to a person.
+
+```predict
+question: The linter says 0 problems. What do you know now?
+choice: The stories are good
+choice: The stories have the right shape
+answer: The stories have the right shape
+explain: The Database story passed as well. Green says that the thing it checks is in order, and nothing about what it doesn't check. The same goes for tests, for tsc and for the bar at the top of a form.
+```
+
 ## Splitting stories {#splitting}
 
 "Our old files brought over" is too big for one story: forty files, two units, three shops. Big stories are split, and **how** matters:
@@ -156,6 +198,42 @@ run "node playground/requirements/stories.mjs playground/requirements/examples.m
 | by what's needed now | this year's stock counts first, four years of history later | yes, and ask: is the history needed at all? |
 
 The good splits are **vertical**: each slice goes all the way through the app, so it can be shown, tested and used.
+
+## Why small ones, and in which order {#order}
+
+Three stories take 5, 3 and 2 days. All of the work together is 10 days, however you cut it. So what does splitting give you?
+
+```trace javascript When does each user get something?
+function finish(days) {
+  let day = 0;
+  let waiting = 0;
+  const done = [];
+  for (const d of days) {
+    day += d;
+    done.push(day);
+    waiting += day;
+  }
+  return "done on day " + done.join(", ") + "  waiting together: " + waiting;
+}
+
+console.log("one big release:", 10 + 10 + 10);
+console.log("5, 3, 2:", finish([5, 3, 2]));
+console.log("2, 3, 5:", finish([2, 3, 5]));
+> Find the order with the least waiting for 1, 8, 2, 4.
+```
+
+In one big release, all three wait 10 days: 30 together. One after the other, big ones first, it's 23. Small ones first, it's 17. **The same work, and nobody worked faster.**
+
+Why small ones first? Take two stories that come one after the other, a and b days long. With a first, they're done after a and after a + b: together 2a + b. With b first: 2b + a. The first is less exactly when a is smaller than b. So whenever a longer one stands right in front of a shorter one, swapping them helps, and you can go on swapping until they're sorted.
+
+That's when all of them are worth the same. They aren't: Maya said that recipes come first. Then what counts is **worth per day**, and a big story goes first if it's worth enough. The size alone never decides, and neither does the worth alone.
+
+```predict
+question: Story A takes 1 day, story B takes 4. How much waiting, added up, does A before B save against B before A?
+answer: 3
+explain: A first: 1 + 5 = 6. B first: 4 + 5 = 9. The last day is the same, 5. Only the first one to finish makes the difference: 4 − 1 = 3.
+verify: node -e "console.log((4 + 5) - (1 + 5))"
+```
 
 ## Your turn: the backlog
 

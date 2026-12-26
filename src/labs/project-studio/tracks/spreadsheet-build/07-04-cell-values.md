@@ -11,7 +11,16 @@ uses: tests, vitest, recursion, dependency injection, custom errors, try catch, 
 All three stages work now, on formula text:
 
 ```text
- "B2*C2"  ──tokenize (7.1)──▶  tokens  ──parse (7.3)──▶  a tree  ──evaluate (7.2)──▶  7
+ "B2*C2"
+   │  tokenize (7.1)
+   ▼
+ tokens
+   │  parse (7.3)
+   ▼
+ a tree
+   │  evaluate (7.2)
+   ▼
+ 7
 ```
 
 `evaluate` needs one more thing: `valueAt`, a function that gives the value of any cell the formula names. 7.2's tests made up their own. And the sheet from sprint 6 doesn't hold values at all. `sheet.get(address)` gives back the **text** that was typed: `"Coffee"`, `"3.50"`, `"=B2*C2"`.
@@ -98,6 +107,15 @@ describe("display", () => {
 });
 ```
 
+```predict
+question: A3 holds =A2*2, and A2 holds the text Coffee. What should A3 show?
+choice: 0
+choice: #VALUE!
+choice: Coffee
+answer: #VALUE!
+explain: The formula can be read, so it isn't #ERROR!. But text can't be doubled. The two errors tell the user different things: "repair the formula" and "repair a cell that it uses".
+```
+
 ### Two helpers that make the tests readable
 
 - **`at("B2")`** turns text into an `Address` with sprint 6's `parseAddress`. Writing `{ column: 1, row: 1 }` everywhere would hide what the test means.
@@ -173,6 +191,14 @@ For a cell without a formula, it's one decision, made on the text:
 | `""` | false | (not asked) | `""` |
 | `"   "` | false | (not asked) | `"   "` |
 
+```predict
+question: A2 is empty, and A3 holds =A2+1. What does A3 show?
+choice: 1
+choice: #VALUE!
+answer: 1
+explain: cellValue gives "" for the empty cell, and toNumber (lesson 7.2) counts "" as 0. The cell itself still shows nothing. If cellValue made it 0, every empty cell on the page would show a 0.
+```
+
 `Number(text)` gives the number, or `NaN` if the text isn't one. The `trim()` check (Python's `strip()`) is there because `Number("")` and `Number("   ")` are **0**: JavaScript treats blank text as zero. Without the check, every empty cell would become the number 0.
 
 - **`sheet.get(address)`** gives the text typed in the cell, `""` when nothing was (lesson 6.4).
@@ -215,6 +241,30 @@ For a cell starting with `=`, `cellValue` parses the rest (`text.slice(1)` drops
 ```
 
 "To find another cell's value, ask `cellValue`." So `cellValue(A3)` evaluates `=A2+A1`; the evaluator asks for A2, which calls `cellValue(A2)`, which evaluates `=A1*10`, which asks for A1, which calls `cellValue(A1)`: `"2"`, a number, a base case. The values come back up: `A1` is 2, `A2` is 20, `A3` is 22.
+
+Follow the chain:
+
+```trace javascript From cell to cell, and back
+const typed = { A1: "2", A2: "=A1*10", A3: "=A2+A1" };
+
+function cellValue(name, depth) {
+  const text = typed[name];
+  console.log("  ".repeat(depth) + name + " holds " + text);
+  if (!text.startsWith("=")) {
+    return Number(text);
+  }
+  const op = text.includes("*") ? "*" : "+";
+  const parts = text.slice(1).split(op);
+  const values = parts.map((part) =>
+    part in typed ? cellValue(part, depth + 1) : Number(part));
+  return op === "*" ? values[0] * values[1] : values[0] + values[1];
+}
+
+console.log("A3 is", cellValue("A3", 0));
+> How often is A1 asked for? Add A4: "=A3+A2" and count again.
+```
+
+A1 is asked for twice, once by A2 and once by A3 itself. Nothing is remembered between the two. For a small sheet that's fine, and sprint 8 comes back to it.
 
 That's recursion again, but through three functions (`cellValue` → `evaluate` → `valueAt` → `cellValue`) and through the **sheet**, not one tree. It ends when every chain reaches cells without formulas. Notice "when": lesson 7.5 shows a sheet where a chain never reaches one.
 
@@ -260,7 +310,31 @@ export function cellValue(sheet: Sheet, address: Address): Value {
 
 The lexer and the parser throw a `FormulaError` when the **formula** is wrong. That's the user's mistake, and the right response is an error value in the cell. Any **other** error means there's a bug in the program, a mistake of ours. Catching everything and showing `#ERROR!` would hide our bugs inside the user's cells, where nobody would ever look for them. So other errors are thrown on (**re-thrown**), to the Console, where they belong. This is exactly why lesson 7.1 made `FormulaError` a class of its own.
 
-Try it: put `throw new Error("a bug of ours");` as the first line inside the `try`, and run `npx vitest run compute`. The bug isn't turned into `#ERROR!`: every formula test fails, with the message and the line it came from. Take the line out.
+```trace javascript Whose mistake is it?
+class FormulaError extends Error {}
+
+function show(work) {
+  try {
+    return work();
+  } catch (error) {
+    if (error instanceof FormulaError) {
+      return "#ERROR!";
+    }
+    throw error;
+  }
+}
+
+console.log(show(() => 7));
+console.log(show(() => { throw new FormulaError("ends too early"); }));
+try {
+  show(() => undefined.length);
+} catch (error) {
+  console.log("not hidden: " + error.name);
+}
+> Take the line "throw error" out. What does the third call do now, and who would ever find out?
+```
+
+**Break it.** Put `throw new Error("a bug of ours");` as the first line inside the `try`, and run `npx vitest run compute`. The bug isn't turned into `#ERROR!`: every formula test fails, with the message and the line it came from. Take the line out.
 
 ```check
 run "npx vitest run compute" exit=1 stdout="4 passed" label="four of the five compute tests pass: broken formulas show #ERROR!" -- Wrap the parse and evaluate in try; in catch, return { error: "#ERROR!" } for a FormulaError, and throw anything else on.
@@ -349,7 +423,17 @@ git-clean
 
 A client tries the sheet and types `=0.1+0.2`. Once lesson 7.5 shows values on the page, they'll see `0.30000000000000004` (lesson 0.3's floating point), and they'll file it as a bug. They're right: the value is as close as a computer can get, but showing all 17 digits is a choice, and a poor one.
 
-Spreadsheets show at most **15 significant digits**, and so should `display`. First add a line to the `display` test in `src/compute.test.ts` that says `display(0.1 + 0.2)` is `"0.3"`, and see it fail. Then change how `display` turns a number into text, so the test passes, `1/3` shows `0.333333333333333`, and large numbers like `123456789012` stay exactly as they are. Commit on the `formulas` branch.
+Spreadsheets show at most **15 significant digits**, and so should `display`. First add a line to the `display` test in `src/compute.test.ts` that says `display(0.1 + 0.2)` is `"0.3"`, and see it fail. Before you do, think about where the rounding belongs:
+
+```predict
+question: Should the 15 digits be cut in cellValue or in display?
+choice: In cellValue, so that every formula gets a clean number
+choice: In display, so that only the text is shortened
+answer: In display, so that only the text is shortened
+explain: If each cell rounded its value, every step of a long calculation would add a small error of its own. Keep the best number you have for calculating, and round once, at the end, for the eyes.
+```
+
+Then change how `display` turns a number into text, so the test passes, `1/3` shows `0.333333333333333`, and large numbers like `123456789012` stay exactly as they are. Commit on the `formulas` branch.
 
 ```hints
 nudge: The number is right; only its text is wrong. Look up `Number.prototype.toPrecision` on MDN.

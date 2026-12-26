@@ -85,6 +85,36 @@ contains package.json "\"build\": \"tsc && vite build\"" -- Make the build scrip
 run "npm run build" stdout="built in" label="`npm run build` type-checks and builds"
 ```
 
+## Why && is a gate {#gate}
+
+Every program ends with a number, and 0 means that it went well. `&&` looks at nothing else:
+
+```trace javascript Commands joined with &&
+function run(commands) {
+  for (const command of commands) {
+    console.log("run " + command.name);
+    if (command.exit !== 0) {
+      return command.exit;
+    }
+  }
+  return 0;
+}
+
+console.log("ends with", run([{ name: "tsc", exit: 0 }, { name: "vite build", exit: 0 }]));
+console.log("ends with", run([{ name: "tsc", exit: 1 }, { name: "vite build", exit: 0 }]));
+> Swap the two commands in the second list. What would be in dist when tsc finds an error?
+```
+
+The order matters. The cheap question comes first, and the step that produces something comes last. And the whole script ends with the exit code of the command that failed, so whoever called it can stop as well. A chain of gates is all that an automatic release is.
+
+```predict
+question: There's a type error in grid.ts, and you run npx vite build instead of npm run build. What happens?
+choice: Vite refuses
+choice: Vite builds, and the error goes along
+answer: Vite builds, and the error goes along
+explain: Vite never looks at types. The gate is in the script, not in Vite. It only protects people who go through it, which is why a team agrees on one command and its robots use the same one.
+```
+
 ## What it catches
 
 Make the typo from lesson 3.1 again, in `grid.ts`: change `r < rows` in the body loop to `r < rws`. Then:
@@ -150,6 +180,45 @@ page index.html "(() => { document.querySelectorAll('tbody tr')[2].querySelector
 run "npm run check" label="the project type-checks"
 ```
 
+## Find the fault: give the numbers a meaning {#meaning}
+
+`column` and `row` are both `number`, so the checker can't tell them apart. If each value carried its meaning with it, a check would be possible:
+
+```trace javascript Numbers that know what they are
+function column(value) {
+  return { is: "column", value: value };
+}
+
+function row(value) {
+  return { is: "row", value: value };
+}
+
+function select(c, r) {
+  if (c.is !== "column" || r.is !== "row") {
+    return "refused: " + c.is + ", " + r.is;
+  }
+  return "column " + c.value + ", row " + r.value;
+}
+
+console.log(select(column(1), row(2)));
+console.log(select(row(2), column(1)));
+> This check happens while the program runs. What would be better about a check by tsc?
+```
+
+A kind that says more catches more. "Number" says little: a column, a row, a price and an age all fit. The Your turn below uses this idea in the way that TypeScript programs usually do.
+
+**Find the fault.** Four mistakes got into the spreadsheet. Three of them pass `npm run check`:
+
+```predict
+question: Which one does the type check find?
+choice: The grid has 25 columns because a loop starts at 1
+choice: The formula bar's text is given to a function that wants a number
+choice: The row number is one too small
+choice: Enter moves up instead of down
+answer: The formula bar's text is given to a function that wants a number
+explain: Text and number are different kinds. In the other three, a number is wrong but it's a number. Ask of any mistake "is it the wrong kind, or the wrong one of the right kind?", and you know whether types will help.
+```
+
 ## Merge the sprint and push
 
 ```powershell
@@ -184,7 +253,17 @@ const column = 1;
 console.log(cellName(row, column));
 ```
 
-Change `cellName` so that it takes **one object**, `{ column, row }`, instead of two numbers, and update the call. Then a swap would have to be written out as `{ column: row, row: column }`, where anyone reading it would see it. The program should print `B3`, and pass `npx tsc --noEmit --strict --ignoreConfig playground/ts/swap.ts`. Commit it.
+Change `cellName` so that it takes **one object**, `{ column, row }`, instead of two numbers, and update the call. Then a swap would have to be written out as `{ column: row, row: column }`, where anyone reading it would see it. Before you do:
+
+```predict
+question: The function takes { column, row }. A call passes { row: 2, column: 1 }, in the other order. Is that a mistake?
+choice: Yes: column has to come first
+choice: No: the parts are found by name
+answer: No: the parts are found by name
+explain: Arguments are matched by position, and parts of an object by name. So the order can't be wrong any more, and that was the only mistake there was to make.
+```
+
+The program should print `B3`, and pass `npx tsc --noEmit --strict --ignoreConfig playground/ts/swap.ts`. Commit it.
 
 ```check
 run "node playground/ts/swap.ts" stdout="B3" label="it prints B3"

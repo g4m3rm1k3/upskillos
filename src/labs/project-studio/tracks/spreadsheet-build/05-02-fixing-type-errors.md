@@ -58,7 +58,7 @@ contains columns.ts "): string" -- Annotate the return type: ): string
 
 ## A missing element: the find helper
 
-Five of the errors say *'table' is possibly 'null'*, or something like it. `document.querySelector("#grid")` gives the element, or **`null`** if no element matches, for example if the `id` were misspelled. JavaScript would carry on until `table.appendChild` failed with *Cannot read properties of null*. TypeScript makes you decide what should happen instead.
+Seven of the errors say *'table' is possibly 'null'*, or something like it. `document.querySelector("#grid")` gives the element, or **`null`** if no element matches, for example if the `id` were misspelled. JavaScript would carry on until `table.appendChild` failed with *Cannot read properties of null*. TypeScript makes you decide what should happen instead.
 
 The answer here is a small function, `find`, used for all three lookups:
 
@@ -163,6 +163,24 @@ answer: Yes
 explain: Now that TypeScript knows `formulaBar` is an input, it knows that a `"keydown"` listener on it receives a keyboard event, and keyboard events have a `key`. One precise type fixed an error several lines away.
 verify: if (-not (npx tsc --pretty false | Select-String "Property 'key'")) { 'Yes' } else { 'No' }; exit 0
 ```
+
+## What the type argument promises {#a-promise}
+
+Run `npx tsc` and count. There were 24 errors, then 23 after `columnName`, and now there are 12. One helper took away eleven: seven that said "possibly null", and four about `value`, `focus` and `key`.
+
+But look closely at what you did for the last four. You **told** TypeScript that `#formula-bar` is an input. Did it check that?
+
+```predict
+question: You write find<HTMLInputElement>("#grid"), but #grid is a table. What does npx tsc say?
+choice: An error: #grid isn't an input
+choice: Nothing
+answer: Nothing
+explain: The compiler reads your .ts files. It never opens index.html, so it has no way to know what #grid is. It takes your word for it, and .value would be undefined when the page runs.
+```
+
+So a type argument like this one is a **promise that you make**, not something that was checked. The `null` check in `find` is different: it's a real `if`, and it runs. If you want to be sure of the kind as well, you have to test that while the program runs too.
+
+Try to keep the two apart in every line of TypeScript that you read. A `: number`, a `<T>` or an `as` is something said to the checker. An `if` is something done by the program.
 
 ## Text, not a number {#text-not-numbers}
 
@@ -332,6 +350,36 @@ select(0, 0);
 
 `selected` starts as `null` and later holds a cell, so its type is "a table cell **or** null". The **`|`** builds a **union type**: one of several types. TypeScript then insists that any code using `selected` first checks which one it has. That's why the Enter listener now says `&& selected !== null`: before the check, `selected` might be `null`; after it, TypeScript knows it's a cell. Checking narrows the type, and that's called **narrowing**.
 
+## A type is a set of possibilities {#sets}
+
+There's a simple picture behind unions and narrowing. A type is the **set** of what a value could be. `|` makes the set larger. A check makes it smaller, in the part of the code that comes after it:
+
+```trace javascript Narrow a set of possibilities
+let possible = ["cell", "null", "undefined"];
+
+function rule(name, keep) {
+  possible = possible.filter(keep);
+  console.log(name + ": " + possible.join(" | "));
+}
+
+console.log("at first: " + possible.join(" | "));
+rule("after if (x === undefined) return", (kind) => kind !== "undefined");
+rule("after if (x === null) return", (kind) => kind !== "null");
+> Do the two checks in the other order. Is the end the same?
+```
+
+When only `cell` is left, `x.classList` is allowed. Before that it isn't, because one of the possibilities has no `classList`. An operation is allowed when it works for **everything** in the set.
+
+```predict
+question: Which of these can be assigned to a variable of type cell | null?
+choice: A value of type cell
+choice: A value of type cell | undefined
+answer: A value of type cell
+explain: Everything the value could be must be allowed by the variable. cell is in the set cell | null. But undefined isn't, so the second one is refused. It's the next error in your list: Type 'HTMLTableCellElement | undefined' is not assignable to type 'HTMLTableCellElement | null'.
+```
+
+This is also why `strict` found so much. Without it, `null` and `undefined` are quietly left out of every set, as if they never happened.
+
 ## Off the edge of the grid {#off-the-edge}
 
 The last errors say *Object is possibly 'undefined'*, and they're the bug from lesson 3.5. Predict first:
@@ -431,6 +479,55 @@ select(0, 0);
 - **`body.rows[row]?.cells[column + 1]`**: **`?.`** means "if what's on the left is `undefined` or `null`, stop and give `undefined`; otherwise carry on". So `cellAt` returns a cell, or `undefined` for a position off the grid, and its return type says exactly that: `HTMLTableCellElement | undefined`.
 - **`select`** checks for `undefined` first and does nothing for a position that doesn't exist, instead of crashing. Selecting off the edge of the grid is now harmless, wherever it comes from.
 - **`: void`** says `select` returns nothing.
+
+## Follow undefined through {#follow-undefined}
+
+Here are both functions with a small body of two rows, so that you can watch what `?.` saves:
+
+```trace javascript Off the edge, with and without the check
+const rows = [["A1", "B1"], ["A2", "B2"]];
+
+function cellAt(column, row) {
+  const cells = rows[row];
+  if (cells === undefined) {
+    return undefined;
+  }
+  return cells[column];
+}
+
+function select(column, row) {
+  const cell = cellAt(column, row);
+  if (cell === undefined) {
+    return "nothing to select";
+  }
+  return "selected " + cell;
+}
+
+console.log(select(1, 1));
+console.log(select(1, 2));
+console.log(select(2, 0));
+> Which of the two checks stops select(1, 2), and which one stops select(2, 0)?
+```
+
+The `if` in `cellAt` is what `?.` does: stop here, and the answer is `undefined`. It's needed because reading a position of `undefined` crashes. Reading a missing position of a row that exists doesn't: it gives `undefined` by itself.
+
+## Break it: make the checker quiet {#quiet}
+
+**Break it.** In `grid.ts`, change the line with `selected` to this, and take `&& selected !== null` out of the Enter listener:
+
+```typescript
+let selected: any = null;
+```
+
+```predict
+question: What does npx tsc say now?
+choice: An error: selected could be null in the listener
+choice: Nothing at all
+answer: Nothing at all
+explain: any switched the check off for this variable, everywhere. With the real type, the same change gives an error, 'selected' is possibly 'null'. The danger is the same in both. Only one of them tells you.
+```
+
+It's tempting, because it always works: one word, and the error is gone. That's why `any` in a change is worth a question, whoever wrote it. Undo both changes before you go on.
 
 ## Zero errors
 

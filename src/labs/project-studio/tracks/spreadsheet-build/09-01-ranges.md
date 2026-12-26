@@ -94,6 +94,75 @@ Run it: both lines print the same six cells, `(0,0) (1,0) (0,1) (1,1) (0,2) (1,2
 run "node -e \"import('./playground/js/rectangle.mjs').then(({ rectangle }) => console.log('[' + rectangle({ column: 2, row: 3 }, { column: 1, row: 1 }).join(' ') + ']'))\"" stdout="[(1,1) (2,1) (1,2) (2,2) (1,3) (2,3)]" label="corners in either order give the same cells, row by row" -- Loop rows from the smaller row to the larger, and columns the same way, inside.
 ```
 
+## The + 1, once and for all {#plus-one}
+
+From row 1 to row 3 it's 3 rows, and 3 − 1 is 2. Where does the missing one go?
+
+A subtraction counts **steps**. From 1 to 3 you take two steps: 1 → 2 → 3. A range counts the **places you stand on**, and there's one more of those than steps, because you're standing somewhere before the first step. A fence of 3 panels has 4 posts, for the same reason.
+
+```text
+row:     1 ──── 2 ──── 3
+steps:      1      2          3 − 1 = 2
+places:  ■      ■      ■      2 + 1 = 3
+```
+
+So: **both ends included, add 1.** And if one end is left out, the + 1 disappears by itself. That's why `slice(2, 5)` gives 5 − 2 = 3 characters, and why loops over a list use `<` and not `<=`: the end is left out.
+
+**Break it.** One loop with `<=`, and one with `<`:
+
+```trace javascript The last row is gone
+function rows(from, to, inclusive) {
+  const found = [];
+  for (let row = from; inclusive ? row <= to : row < to; row++) {
+    found.push(row);
+  }
+  return found;
+}
+
+console.log("<= :", rows(1, 3, true).join(" "));
+console.log("<  :", rows(1, 3, false).join(" "));
+console.log("one cell with < :", rows(5, 5, false).length);
+> Which single-cell range would you use as a test, to catch this mistake at once?
+```
+
+A range of one cell, `A5:A5`, is the sharpest test: with `<` it's empty. With a big range you'd lose one row out of a thousand, and a total that's slightly too low looks fine.
+
+```predict
+question: How many cells does B2:D11 hold?
+answer: 30
+explain: B to D is 4 − 2 + 1 = 3 columns, and 2 to 11 is 11 − 2 + 1 = 10 rows. 3 × 10 = 30.
+verify: node -e "import('./playground/js/rectangle.mjs').then(({ rectangle }) => console.log(rectangle({ column: 1, row: 1 }, { column: 3, row: 10 }).length))"
+```
+
+## A cell's number in the rectangle {#numbering}
+
+The rectangle becomes a flat list, row by row. Which place in the list does a cell get? In a rectangle that's 3 columns wide, there are 3 cells in each full row before it, and then the ones to its left:
+
+```text
+place = rows above × width + columns to the left
+```
+
+And back again: dividing by the width gives the row, and the remainder is the column.
+
+```trace javascript There and back again
+const width = 3;
+for (const [row, column] of [[0, 0], [0, 2], [1, 0], [2, 1]]) {
+  const place = row * width + column;
+  const back = [Math.floor(place / width), place % width];
+  console.log("row", row, "column", column, "-> place", place, "-> back to", back.join(","));
+}
+> Take a width of 10, and look at place 47. Why can you read off the row and the column?
+```
+
+With a width of 10 it's plain to see: 47 is row 4, column 7. A place in a rectangle is a two-digit number, whose digits are the row and the column. It's the thought behind `readingOrder` (8.8), bytes (6 × 256 + 5) and the way that a picture's pixels lie in memory. You'll need it at the end of this sprint, when two ranges have to be matched cell by cell.
+
+```predict
+question: A range 4 columns wide becomes a flat list. In which row of the range is place 10 (counting rows and places from 0)?
+answer: 2
+explain: Math.floor(10 / 4) = 2, and the remainder 2 is the column. Rows 0 and 1 hold places 0 to 7, so 8 to 11 are in row 2.
+verify: node -e "console.log(Math.floor(10 / 4))"
+```
+
 ## The tests {#tests}
 
 The ranges' tests are supplied: click **Create provided src/ranges.test.ts** and read them:
@@ -484,6 +553,44 @@ export function references(expression: Expression): Address[] {
 ```check
 run "npx tsc --noEmit --strict --ignoreConfig --allowImportingTsExtensions src/references.ts" label="references.ts type-checks on its own"
 run "npx vitest run ranges -t \"every cell in a range\"" stdout="1 passed" label="a range reads every cell in it" -- references gives cellsIn(from, to) for a range.
+```
+
+## What an edge per cell costs {#edge-cost}
+
+It's simple, and it's right. But simple has a price, so work it out. A **running total** is one of the most common columns there is: next to each amount stands the sum of everything so far.
+
+```text
+B1  =SUM(A1:A1)      1 edge
+B2  =SUM(A1:A2)      2 edges
+B3  =SUM(A1:A3)      3 edges
+…
+B1000 =SUM(A1:A1000) 1,000 edges
+```
+
+```predict
+question: How many edges does a running total over 1,000 rows put into the graph?
+answer: 500500
+explain: 1 + 2 + … + 1,000 = 1,000 × 1,001 ÷ 2. The staircase from lesson 8.1, now in memory instead of in time.
+verify: node -e "let edges = 0; for (let row = 1; row <= 1000; row++) edges += row; console.log(edges)"
+```
+
+A thousand formulas and half a million edges. On the computer this lesson was written on, building that sheet takes about a third of a second and an edit to A1 about 70 ms. That's fine. With 10,000 rows it would be 100 times as much, and it wouldn't be fine.
+
+There are two ways out, and it's good to know both:
+
+| | how | the price |
+|---|---|---|
+| in the program | give a range one node of its own: A1 to A1000 lead to the range, and the range leads to the formulas | overlapping ranges have to be found quickly, which needs a cleverer structure than a `Map` |
+| in the sheet | write `=B1+A2` in B2, `=B2+A3` in B3: 2 edges each | none. It's also easier to read |
+
+Large spreadsheet programs do the first. Anybody can do the second today. You leave it as it is here, and you know where its limit is: that's a decision, and not an oversight.
+
+```predict
+question: Why does the second way need only two edges per row?
+choice: Because it adds fewer numbers in the end
+choice: Because B2 already holds the sum of everything above, so nobody adds it up again
+answer: Because B2 already holds the sum of everything above, so nobody adds it up again
+explain: Each cell in B keeps an answer that the next one uses. It's the cache from 8.5, written by the user, in cells.
 ```
 
 ## A range on its own {#meaning}

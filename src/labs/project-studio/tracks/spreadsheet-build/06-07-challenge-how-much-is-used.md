@@ -76,6 +76,74 @@ describe("Sheet.used", () => {
 
 Work on a branch, `used-range`; merge it and push when every check passes.
 
+## Before you write any code {#before}
+
+First be sure that you understand the question. Work these out on paper:
+
+```predict
+question: Only C5 and E3 have something in them. What is from, the top-left corner?
+choice: C5
+choice: C3
+choice: E3
+answer: C3
+explain: The column comes from one cell and the row from the other: the furthest left is C, and the highest is row 3. C3 itself is empty. A corner of the rectangle doesn't have to be a cell with something in it.
+```
+
+```predict
+question: Why does the spec ask for null for an empty sheet, and not for A1 to A1?
+choice: null is shorter
+choice: A1 to A1 already means something else
+answer: A1 to A1 already means something else
+explain: It's the answer for a sheet with something in A1 and nowhere else. If both gave the same answer, nobody could tell them apart, and printing an empty sheet would print one cell. A special case deserves an answer that no normal case can give.
+```
+
+Now the last test. Why isn't "check every position" just a bit slower? Because the number of positions grows in two directions at once:
+
+```trace javascript Positions to check, for two cells
+let size = 100;
+while (size <= 1000000) {
+  const positions = size * size;
+  const seconds = positions / 100000000;
+  console.log(size + " x " + size, positions, seconds + " s");
+  size = size * 10;
+}
+> Each line is 10 times as wide as the one before. How many times as long does it take?
+```
+
+(It counts on 100 million checks a second, which is quick.) At 1,000 by 1,000 nobody would notice anything, and that's the size people try things out with. At the largest, it takes nearly three hours.
+
+```predict
+question: The two cells move twice as far apart, in both directions. How many times the positions are there?
+answer: 4
+explain: Twice as wide and twice as high is 2 × 2 = 4 times the area. But there are still only two cells. That's your clue to what the work should depend on.
+verify: node -e "console.log(2 * 2)"
+```
+
+## Find the fault: the first and the last {#first-and-last}
+
+**Find the fault.** A colleague has an idea: "A map keeps its keys in order. So the first key is the top-left, and the last key is the bottom-right." They tried it on a sheet that was filled in from top to bottom, and it was right.
+
+```trace javascript The first and the last key
+function used(cells) {
+  const keys = [...cells.keys()];
+  return keys[0] + " to " + keys[keys.length - 1];
+}
+
+const tidy = new Map([["A1", "Item"], ["B1", "Price"], ["B2", "3.5"]]);
+const real = new Map([["C5", "x"], ["B2", "y"], ["E3", "z"]]);
+console.log(used(tidy));
+console.log(used(real));
+> What should the second line say?
+```
+
+```predict
+question: What kind of order does a map keep?
+choice: From small to large
+choice: The order in which the keys were put in
+answer: The order in which the keys were put in
+explain: It's the order of typing. People often fill in a sheet from top to bottom, so the idea works in most tries, and fails for the first person who goes back up. Agreeing with your examples isn't the same as being right.
+```
+
 ## Your turn: build it to the tests
 
 ```check

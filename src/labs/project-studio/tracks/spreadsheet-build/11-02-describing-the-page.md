@@ -152,6 +152,48 @@ object false
 run "node playground/react/elements.mjs" stdout="object false" label="a React element is a plain object, not a DOM node"
 ```
 
+## Write createElement yourself {#own}
+
+There's no magic in it. Here's a `createElement` of your own in three lines, and a function that turns descriptions into text:
+
+```trace javascript A small React
+function createElement(type, props, ...children) {
+  return { type, props: props ?? {}, children };
+}
+
+function Item({ name }) {
+  return createElement("li", null, name);
+}
+
+function toHtml(element) {
+  if (typeof element === "string") return element;
+  if (typeof element.type === "function") return toHtml(element.type(element.props));
+  const inside = element.children.map(toHtml).join("");
+  return "<" + element.type + ">" + inside + "</" + element.type + ">";
+}
+
+const list = createElement("ul", null,
+  createElement(Item, { name: "flour" }),
+  createElement(Item, { name: "eggs" }));
+console.log(typeof list.children[0].type);
+console.log(toHtml(list));
+> Step to the line that calls element.type(element.props). Who calls Item, you or toHtml?
+```
+
+Three things in here explain most of what follows:
+
+- **It's a tree, and you know those.** `toHtml` walks down it and calls itself for each child, like `evaluate` did with a formula in Sprint 7.
+- **A component is called by React, not by you.** You write `createElement(Item, …)`, which only puts the function into the description. Somebody else calls it later. So React can also call it a second time, or not at all.
+- **The capital letter decides.** `<li>` becomes `createElement("li", …)`, with a text. `<Item>` becomes `createElement(Item, …)`, with the function itself. JSX tells them apart by the first letter, and by nothing else.
+
+```predict
+question: You name the component item, with a small i, and write <item name="flour" />. What does React do?
+choice: It calls your function item
+choice: It makes an HTML element called item, which no browser knows
+answer: It makes an HTML element called item, which no browser knows
+explain: A small letter means a text: createElement("item", …). Your function is never called, and nothing says "flour". React prints a warning in the console that names a component should start with a capital letter.
+```
+
 ## A page for the list {#html}
 
 The page is almost empty: React fills `#root`. This step creates `playground/react/list.html`:
@@ -258,6 +300,94 @@ if (root !== null) {
 
 ```check
 page playground/react/list.html "[document.querySelector('#count').textContent, [...document.querySelectorAll('#list li')].map((li) => li.textContent).join(',')].join('|')" "3 items|flour,butter,eggs" server=vite errors=none label="an Item for every name, in order"
+```
+
+## Comparing two descriptions {#compare}
+
+Butter is removed. React calls `OrderList` again and has two descriptions: the old one, which is what's on the page, and the new one. Now it looks for the differences. First the simple way: compare the first with the first, the second with the second.
+
+```trace javascript Line by line
+const before = ["flour", "butter", "eggs", "milk"];
+const after = ["butter", "eggs", "milk"];
+
+let changes = 0;
+for (let i = 0; i < Math.max(before.length, after.length); i++) {
+  if (i >= after.length) {
+    console.log("line", i, "remove it");
+    changes++;
+  } else if (before[i] !== after[i]) {
+    console.log("line", i, before[i], "→", after[i]);
+    changes++;
+  }
+}
+console.log(changes, "changes to the page");
+> Remove "milk" instead of "flour". How many changes now?
+```
+
+Flour was removed, and that's **one** thing. The comparison makes four changes out of it, since everything below moved up. The result looks right. But each line has been rewritten to be a different one.
+
+Now with an identity for each line, its **key**. The question isn't "what's in line 0?" any more, but "is flour still there?":
+
+```trace javascript By key
+const before = ["flour", "butter", "eggs", "milk"];
+const after = ["butter", "eggs", "milk"];
+
+let changes = 0;
+for (const key of before) {
+  if (!after.includes(key)) {
+    console.log("remove", key);
+    changes++;
+  }
+}
+for (const key of after) {
+  if (!before.includes(key)) {
+    console.log("add", key);
+    changes++;
+  }
+}
+console.log(changes, "changes to the page");
+> Let the new list be butter, eggs, sugar. What does it print?
+```
+
+One change. (React uses a lookup table instead of `includes`, and it also handles lines that change places. The idea is this one.)
+
+```predict
+question: A list of 100 names, and the first is removed. Compared line by line, without keys, how many changes does the page get?
+answer: 100
+explain: 99 lines get the text of the one below them, and the last one is removed. By key it's one.
+verify: node -e "const a = Array.from({ length: 100 }, (_, i) => i), z = a.slice(1); console.log(a.filter((x, i) => x !== z[i]).length)"
+```
+
+## Break it: the line number as key {#index-key}
+
+Without a key, React warns you in the console. A tempting way to get rid of the warning is `items.map((name, i) => <Item key={i} … />)`. The warning goes away. The problem doesn't.
+
+Suppose each line also has a small input for a note. What somebody types there isn't in your description. It sits in the line on the page, and React leaves it alone as long as the line stays the same one, which means: has the same key.
+
+```trace javascript Whose note is it?
+function afterRemoving(items, notes, keyOf, gone) {
+  const kept = new Map(items.map((name, i) => [keyOf(name, i), notes[i]]));
+  const rest = items.filter((name) => name !== gone);
+  return rest.map((name, i) => name + ": " + (kept.get(keyOf(name, i)) || "-"));
+}
+
+const items = ["flour", "butter", "eggs"];
+const notes = ["two bags", "", ""];
+console.log("key = line number:", afterRemoving(items, notes, (name, i) => i, "flour").join(", "));
+console.log("key = name:       ", afterRemoving(items, notes, (name, i) => name, "flour").join(", "));
+> Write a note on the eggs, and remove the butter. Which of the two goes wrong?
+```
+
+With the line number as key, "two bags" stands next to the butter now. It's the same in the browser, in real React. For React, line 0 is still line 0: same key, so the same line, with a new text. The note stays, and it belongs to the wrong thing.
+
+This is 11.1's two flours again. A position isn't an identity. A good key comes from the data and stays with the thing as long as it exists: a name that's unique, a cell's address, a customer's number.
+
+```predict
+question: When is the line number a safe key?
+choice: When lines are never inserted, removed or moved
+choice: When the list is short
+answer: When lines are never inserted, removed or moved
+explain: Then the position is an identity, because it never changes. A sheet's column headers are such a list: column 3 is always D. You'll use exactly that in 11.5. How long the list is makes no difference.
 ```
 
 ## Commit

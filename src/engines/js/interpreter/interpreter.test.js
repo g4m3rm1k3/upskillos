@@ -312,3 +312,28 @@ describe('an error that leaves a function', () => {
     expect(result.output).toEqual([])
   })
 })
+
+describe('searching from a place', () => {
+  it('starts where it is told to, in text and in lists', () => {
+    const code = 'console.log(\'"hi"+1\'.indexOf(\'"\', 1), "abcabc".lastIndexOf("b", 3), "abc".includes("a", 1), [5, 6, 5].indexOf(5, 1), [5, 6].includes(5, 1));'
+    expect(run(code).output).toEqual(['3 1 false 2 false'])
+  })
+})
+
+describe('typeof', () => {
+  it('calls functions and classes functions, and lists and objects objects', () => {
+    const code = 'class A {}\nconst f = () => 1;\nconsole.log(typeof f, typeof A, typeof parseInt, typeof [], typeof {}, typeof null, typeof missing, typeof "x", typeof new A());'
+    expect(run(code).output).toEqual(['function function function object object object undefined string object'])
+  })
+})
+
+describe('values as text', () => {
+  it('joins a list, names an object, and spells out null and undefined', () => {
+    const code = 'const a = [1, [2, 3], null];\nconsole.log(String(a));\nconsole.log("" + a);\nconsole.log(`${a} ${{}} ${undefined} ${null}`);\nconsole.log([[1, 2], [3]].join(" / "));\nclass P { toString() { return "P!"; } }\nconsole.log(`${new P()}`);'
+    expect(run(code).output).toEqual(['1,2,3,', '1,2,3,', '1,2,3, [object Object] undefined null', '1,2 / 3', 'P!'])
+  })
+  it("has no list methods on something that isn't a list", () => {
+    const code = 'try { ({ flour: 2 }).map((x) => x); } catch (error) { console.log(error.name); }\nconsole.log(new Set([1, 2]).map, new Map([[1, 2]]).get(1));'
+    expect(run(code).output).toEqual(['TypeError', 'undefined 2'])
+  })
+})

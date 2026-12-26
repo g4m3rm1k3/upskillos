@@ -25,6 +25,21 @@ Sprint 9 grew the formula language. Ranges (9.1); function calls looked up in a 
 >
 > **Delivery:** with the supplied tests passing, merged into `main`, pushed, and the `functions` branch deleted.
 
+```predict
+question: How many cells does A1:B50001 hold?
+answer: 100002
+explain: 2 columns × 50,001 rows. The limit is 100,000, and this is the first range of two columns that's over it. A good test sits right beside the edge.
+verify: node -e "console.log((2 - 1 + 1) * (50001 - 1 + 1))"
+```
+
+```predict
+question: Why must the limit be checked while the formula is read, and not when SUM runs?
+choice: It's quicker to write there
+choice: Before SUM runs, the graph already lists every cell of the range
+answer: Before SUM runs, the graph already lists every cell of the range
+explain: references calls cellsIn, and that builds the list, 18 billion entries long. The memory is gone before SUM gets its turn. A limit has to stand in front of the first thing that gets expensive.
+```
+
 The acceptance tests are supplied: click **Create provided src/countif.test.ts**:
 
 ```typescript file=src/countif.test.ts provided
@@ -95,11 +110,64 @@ The last test uses `A1:B50001`, which is 2 × 50,001 = 100,002 cells: just over 
 
 ## How a professional would go about it
 
+```predict
+question: Which test would you try to get green first?
+choice: The plain one: COUNTIF with a number and no operator
+choice: SUMIF with three arguments, as it covers the most
+answer: The plain one: COUNTIF with a number and no operator
+explain: It needs the function, its registration and the reading of a range, and no parsing of a criterion. Get the thinnest thread through all the parts first. After that, each new operator is a small step on firm ground.
+```
+
 Read the tests first; they say more exactly than the brief what each case gives. Then look for what exists: `compare` (9.5) already does every comparison a criterion needs, with the right rules for text and numbers. What's missing is turning `">10"` into an operator and a value, and the `10` in `">10"` must become the number 10 before comparing: left as text, it ranks above every number.
+
+**Find the fault.** Here's a first try at `">10"`, and it counts nothing at all:
+
+```trace javascript The 10 that isn't a number
+const rank = (v) => (typeof v === "number" ? 0 : 1);
+const greater = (left, right) =>
+  rank(left) !== rank(right) ? rank(left) > rank(right) : left > right;
+
+const criterion = ">10";
+const target = criterion.slice(1);
+
+let count = 0;
+for (const value of [4, 12, 7, 15]) {
+  if (greater(value, target)) count++;
+}
+console.log("over 10:", count, " target is a", typeof target);
+> Repair one line, so that the answer is 2.
+```
+
+Cutting a text gives a text. By 9.5's rules every number comes before every text, so no number is ever greater. No error, only a 0 that somebody might believe.
 
 Splitting `">10"` is a job for a **regular expression** (lesson 6.3's tool for patterns in text): an optional operator at the start, then the rest. One trap: `<` is also the start of `<=` and `<>`, so the longer operators must be tried first.
 
-A good shape is a helper that turns a criterion into a **function**, `(value) => boolean`: then `COUNTIF` is `filter` and a length, and `SUMIF` uses the same test. For the limit, the parser already knows both corners of every range when it reads one.
+```predict
+question: The criterion is "<>apple", and a cell is empty. Does it count?
+choice: Yes: empty isn't apple
+choice: No: the brief says that an empty cell never passes
+answer: No: the brief says that an empty cell never passes
+explain: By plain logic it would count, and the brief decides otherwise. Read a brief for the places where it goes against what you'd expect. They're the ones you get wrong if you skim.
+```
+
+A good shape is a helper that turns a criterion into a **function**, `(value) => boolean`: then `COUNTIF` is `filter` and a length, and `SUMIF` uses the same test. You did the same with directions in 8.8: a function that's handed over. Here it's a function that's **given back**:
+
+```trace javascript A function that makes functions
+function atLeast(limit) {
+  return (value) => value >= limit;
+}
+
+const adult = atLeast(18);
+const senior = atLeast(65);
+
+console.log([12, 30, 70].filter(adult));
+console.log([12, 30, 70].filter(senior));
+> Write between(low, high) in the same way, and use it in a filter.
+```
+
+`atLeast(18)` is over long before the filter runs, and still the new function knows its 18. It's a closure (3.4), and each one has its own `limit`. Reading the rule is done once. Checking a cell is done a thousand times, and it only does the checking.
+
+For the limit, the parser already knows both corners of every range when it reads one.
 
 ## Your turn: build it to the brief
 

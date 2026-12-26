@@ -75,6 +75,37 @@ A spreadsheet user who typed `="large"+1` made a mistake, and should see it. So 
 run "node playground/js/coercion.mjs" stdout="51" label="the playground shows JavaScript joining 5 and 1"
 ```
 
+## How one NaN spoils a page {#nan}
+
+`NaN` looks like a proper way to say "not a number". Watch what it does in a longer calculation:
+
+```trace javascript It spreads, and it hides
+const amounts = [10, "large" * 2, 5];
+const total = amounts.reduce((sum, n) => sum + n, 0);
+console.log("total:", total);
+console.log("half of it:", total / 2);
+console.log("over 100?", total > 100);
+console.log("up to 100?", total <= 100);
+console.log("equal to itself?", total === total);
+> Make a rule: if (total > 100) warn, else ok. What does it say about a broken total?
+```
+
+Three things are bad about it:
+
+1. **It has forgotten where it came from.** At the end you see `NaN`, and which of a thousand cells was wrong is lost.
+2. **It answers every comparison with false**, so "is it too much?" gets a calm "no". The broken case takes the harmless road.
+3. **It isn't even equal to itself**, so you can't find it with `=== NaN`. That's what `Number.isNaN` is for.
+
+An error value like `{ error: "#VALUE!" }` spreads too. But it says what kind of mistake it was, it can be seen, and `typeof` finds it. TypeScript even insists that you deal with it: `NaN` has the type `number`, so the compiler has nothing to complain about.
+
+```predict
+question: Why can't TypeScript warn you about "large" * 2, if one side comes from a cell as type any?
+choice: any switches the checking off, and the result counts as a number
+choice: It would warn, with an error
+answer: any switches the checking off, and the result counts as a number
+explain: NaN is a number as far as types go. Types say which kind of thing a value is, not whether it's a sensible one. That's why user input is checked at the door, in toNumber, while the program runs.
+```
+
 ## The tests {#tests}
 
 The tests are supplied: click **Create provided src/text.test.ts** and read them:
@@ -239,6 +270,36 @@ The boolean check goes before the last line, which may now assume an error is al
 
 ```check
 run "npx tsc --noEmit --strict --ignoreConfig --allowImportingTsExtensions src/evaluate.ts" label="evaluate.ts type-checks on its own"
+```
+
+## Why 1 and 0, of all numbers {#one-and-zero}
+
+TRUE could count as 7. It's 1 and 0 because then arithmetic **does something useful**. Add up some answers, and you've counted how many were TRUE:
+
+```text
+=(A1>10) + (A2>10) + (A3>10)        how many of the three are over 10
+```
+
+And multiplying gives something as well:
+
+```trace javascript Logic, done with arithmetic
+console.log("a b   a*b   a+b-a*b");
+for (const a of [0, 1]) {
+  for (const b of [0, 1]) {
+    console.log(a, b, "  ", a * b, "    ", a + b - a * b);
+  }
+}
+> Which column is "a and b", and which is "a or b"? Then try 1 - a.
+```
+
+`a * b` is 1 only if both are 1: that's **and**. For **or**, `a + b` is nearly right, but with both it gives 2. The one that was counted twice has to go, and that's `a * b`: a + b − a × b.
+
+```predict
+question: How would you write "not" with arithmetic?
+choice: 1 - a
+choice: -a
+answer: 1 - a
+explain: 1 − 1 = 0 and 1 − 0 = 1. People really use this in spreadsheets: =B1*(A1>100) gives the amount only if the test is true, and 0 otherwise. IF says it more clearly, and it comes in lesson 9.6.
 ```
 
 ## Showing TRUE and FALSE {#display}
@@ -456,6 +517,32 @@ With `"hi` (no closing quote), `indexOf` gives `-1` and the lexer throws *Text w
 ```check
 run "npx vitest run src/text.test" exit=1 stdout="2 passed" label="two text tests pass: text that's never closed is an error" -- When indexOf gives -1, throw new FormulaError("Text without a closing quote", start).
 run "npx tsc --noEmit --strict --ignoreConfig --allowImportingTsExtensions src/lexer.ts" label="lexer.ts type-checks on its own"
+```
+
+## Break it: search from the wrong place {#wrong-start}
+
+`text.indexOf('"', i + 1)`: why the `+ 1`? Try it without, on `"hi"+1`:
+
+```trace javascript Where does the text end?
+const text = '"hi"+1';
+const i = 0;
+
+const right = text.indexOf('"', i + 1);
+console.log("from i + 1:", right, "->", "[" + text.slice(i + 1, right) + "]");
+
+const wrong = text.indexOf('"', i);
+console.log("from i:    ", wrong, "->", "[" + text.slice(i + 1, wrong) + "]");
+> Write the text as '""'. What do both give now, and what should an empty text be?
+```
+
+The search finds the opening quote itself. The text comes out empty, `i` moves on by one, and the lexer reads `hi` as a word: `"hi" is not a cell address`. So the message complains about an address, in a formula that has none. When an error message seems to be about something else, look at what was read **before** that place.
+
+```predict
+question: The opening quote is at position i, the closing one at position close. How long is the text between them?
+choice: close - i
+choice: close - i - 1
+answer: close - i - 1
+explain: This time both ends are left out, so 1 goes off the difference, where a range with both ends included has 1 added (9.1). For "hi" it's 3 − 0 − 1 = 2.
 ```
 
 ## Text in the tree {#parser}

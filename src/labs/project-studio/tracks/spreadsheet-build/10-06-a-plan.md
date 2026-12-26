@@ -74,6 +74,47 @@ The numbers are a team's, not yours. Your ratio comes from your own records: wri
 run "node playground/requirements/estimates.mjs" stdout="1.56" label="the median task took 1.56 times its estimate"
 ```
 
+## Why overruns don't cancel out {#skew}
+
+You'd think that some tasks take longer and others go quicker, so over a whole sprint it evens out. It doesn't. Look at what can happen to a task that you guess at 2 hours:
+
+- When it goes well, it takes 1 hour. It can't take less than 0, so there's little to win.
+- When it goes badly, it takes 4 hours, or 8. Upwards there's no limit.
+
+Say that "half as long" and "twice as long" are equally likely. Then your guess of 2 is as fair as it can be: half the tasks are quicker, half are slower. Now add up three of them, in every way it can happen:
+
+```trace javascript Three fair guesses
+const outcomes = [1, 4];
+let total = 0;
+let cases = 0;
+let late = 0;
+for (const a of outcomes) {
+  for (const b of outcomes) {
+    for (const c of outcomes) {
+      const hours = a + b + c;
+      total += hours;
+      cases++;
+      if (hours > 6) late++;
+    }
+  }
+}
+console.log("planned: 6 hours");
+console.log("on average:", total / cases);
+console.log("late in", late, "of", cases, "cases");
+> One of the three could also take 10 hours. Change the inner list, and look at the average.
+```
+
+Every single guess was fair, and the sum is still too small: 7.5 hours on average instead of 6. One task that takes 4 needs **two** that take 1 to make up for it. In the best case you're 3 hours early, in the worst 6 hours late. So over a year of such plans you fall behind, and nobody has to have been lazy or careless.
+
+```predict
+question: Each task takes 1 or 4 hours, equally likely. How long does one take on average?
+answer: 2.5
+explain: (1 + 4) ÷ 2. The guess of 2 is the middle one, the median: as often too high as too low. The average is higher, since the bad cases are further away than the good ones (9.3). For sums, it's the average that counts.
+verify: node -e "console.log((1 + 4) / 2)"
+```
+
+That's the reason for the factor. It isn't a punishment for bad guessing. It turns "the middle case" into "what to expect when you add them up". For the team in the experiment: 25 hours planned, 41 needed, a factor of 1.64.
+
 ## Estimating stories {#estimating}
 
 An estimate is for **deciding**: what fits before the Christmas rush, and what to leave out. It's a range, not a promise. Teams estimate in one of two ways:
@@ -82,6 +123,14 @@ An estimate is for **deciding**: what fits before the Christmas rush, and what t
 |---|---|---|
 | **hours** | "S1 is about 3 hours" | a single developer, a short sprint |
 | **story points** | sizes relative to each other, on a coarse scale (1, 2, 3, 5, 8): "S5 is bigger than S1, about twice" | teams, where hours differ by person; the coarse scale admits that 5 or 8 is a guess |
+
+```predict
+question: Why does the scale go 1, 2, 3, 5, 8, and not 6, 7, 8?
+choice: Because people can't tell a 7 from an 8, but they can tell a 5 from an 8
+choice: Because small numbers are easier to add
+answer: Because people can't tell a 7 from an 8, but they can tell a 5 from an 8
+explain: The larger something is, the larger a difference must be before anybody can see it. So each step multiplies by about 1.6, and you've met that number: it's the growth of the Fibonacci numbers (8.1). Without the 6 and the 7, nobody argues about differences that no one can see.
+```
 
 Some stories can't be estimated at all yet. S3, importing the old files, depends on what's in forty files nobody has seen. The honest estimate is "?", and the plan is a **spike**: a short, fixed time spent finding out (open the files, try reading three), after which the story can be estimated.
 
@@ -106,6 +155,30 @@ Each line can be checked, and most of them by a program: the tests, `tsc`, git. 
 
 ```check
 contains docs/definition-of-done.md "acceptance tests pass"
+```
+
+## "Nearly done" is a multiplication {#nearly}
+
+"Not most of them", says the first line of the list. Why so strict? Suppose that for a story, each of the six points is met with 90 percent certainty. That sounds good. How sure can you be that all six are?
+
+```trace javascript Six times ninety percent
+let chance = 1;
+for (let point = 1; point <= 6; point++) {
+  chance = chance * 0.9;
+  console.log("points 1 to", point + ":", Math.round(chance * 100) + "%");
+}
+> What must each point be, so that all six together are at 90%? Try 0.95, 0.98, 0.99.
+```
+
+Out of 100 such stories, 90 meet the first point. Of those 90, nine in ten meet the second: 81. And so on, down to 53. Barely more than half. "Done, as good as" is a coin toss.
+
+**Break it.** Take the first point out of your own list, "none of them is skipped", and think of S1: written, merged, pushed, shown to Priya, and its test is still skipped. Every remaining point is met. Next month somebody changes the rounding, and nothing turns red. A point belongs on the list if leaving it out would hurt somebody later. If it wouldn't, take it off: a long list that nobody reads is worse than a short one.
+
+```predict
+question: 100 stories, and each of two points is met in 9 of 10. In how many are both met?
+answer: 81
+explain: 90 meet the first, and nine tenths of those 90 meet the second. That's how it is when the two have nothing to do with each other. In real life they often do: whoever forgets the tests forgets the backlog as well.
+verify: node -e "console.log(Math.round(100 * 0.9 * 0.9))"
 ```
 
 ## Your turn: the plan, and the first branch

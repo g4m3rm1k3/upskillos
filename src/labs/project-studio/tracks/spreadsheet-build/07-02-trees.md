@@ -11,7 +11,16 @@ uses: discriminated unions, union types, narrowing, type-only imports, tests, vi
 Lesson 7.1 built the **lexer**: `tokenize("A1+B1*2")` cuts formula text into a list of tokens, each an object with a `kind` (`cell`, `operator`, `number`, …) and a `start` position. When the text can't be part of a formula, it throws a `FormulaError` that says what and where. That's the first of the three stages:
 
 ```text
- text  ──lexer (7.1, done)──▶  tokens  ──parser (7.3)──▶  a tree  ──evaluator (this lesson)──▶  a value
+ text
+   │  lexer (7.1, done)
+   ▼
+ tokens
+   │  parser (7.3)
+   ▼
+ a tree
+   │  evaluator (this lesson)
+   ▼
+ a value
 ```
 
 This lesson does the third stage before the second, and the reason is just below.
@@ -43,6 +52,14 @@ Tokens are a flat list: `A1`, `+`, `B1`, `*`, `2`. A formula isn't flat. In `A1+
 ```
 
 Read it from the bottom up: the multiplication is worked out first because it's lower down, and its result becomes the right side of the addition. **Order of operations is the shape of the tree.** Brackets just build a different tree: `(A1+B1)*2` puts the `+` under the `*`.
+
+```predict
+question: In the tree for (A1+B1)*2, which operator is at the top?
+choice: +
+choice: *
+answer: *
+explain: The one at the top is worked out last, because it needs the results from below. The brackets make the + come first, so it's lower. And look: the brackets themselves aren't in the tree. The shape already says what they said.
+```
 
 This lesson defines that tree and writes the code that works one out. The next lesson builds trees from tokens. Doing it in this order means you can test the calculation with hand-made trees before the parser exists, so each piece is tested on its own.
 
@@ -188,11 +205,19 @@ describe("evaluate", () => {
 });
 ```
 
+```predict
+question: evaluate never sees the sheet. How does it get the value of B2?
+choice: It imports the sheet
+choice: It calls a function that it was given
+answer: It calls a function that it was given
+explain: The caller decides what a cell is worth. In the tests that's one line, and in the real program it's the whole sheet. evaluate can't tell the difference.
+```
+
 ### The decision these tests make: valueAt
 
-`evaluate` takes the tree and a second argument, **`valueAt`**: a function that, given an address, returns that cell's value. The evaluator never looks at a sheet itself. It asks.
+`evaluate` takes the tree and a second argument, **`valueAt`**: a function that, given an address, returns that cell's value. The evaluator never looks at a sheet. It asks.
 
-Why? Because then the evaluator works with any source of cell values. In the tests, the source is a one-line function: `noCells` says every cell is empty; `cells` says B2 is 3.5 and everything else is 2. In the real program (lesson 7.4) it will be the sheet. The evaluator can be tested completely without building a sheet, and it can't depend on how the sheet stores things. Passing in what a function needs, instead of letting it reach out for it, is called **dependency injection**; you'll see it again with the server in phase 5.
+Why? Because then the evaluator works with any source of cell values. In the tests, the source is a one-line function: `noCells` says every cell is empty; `cells` says B2 is 3.5 and everything else is 2. In the real program (lesson 7.4) it will be the sheet. Passing in what a function needs, instead of letting it reach out for it, is called **dependency injection**; you'll see it again with the server in phase 5.
 
 The other decisions are in the test names: an empty cell counts as 0 (as in Excel), text in arithmetic is `#VALUE!`, and an error **passes on** to every formula that uses it.
 
@@ -363,11 +388,27 @@ function calculate(op: Operator, left: number, right: number): Value {
 }
 ```
 
+```predict
+question: Which operator does calculate see first for 10/4 - 2*A1?
+choice: The - at the top
+choice: The / on the left
+answer: The / on the left
+explain: The call for - starts first, but it can't calculate anything before it has its left side. So it asks the left branch, and that one is the first with two numbers in its hands. Starting first and finishing first are two different things.
+```
+
 ### Recursion: a function that calls itself
 
 Look at the `binary` case: to work out a binary expression, `evaluate` calls **`evaluate`**, on the left side and then on the right side. A function that calls itself is **recursive**.
 
-Why does that work, and why doesn't it go on forever? Because of two facts together:
+```predict
+question: evaluate calls evaluate. What keeps it from going on for ever?
+choice: The computer stops it
+choice: Each call gets a smaller piece, and the smallest pieces need no call
+answer: Each call gets a smaller piece, and the smallest pieces need no call
+explain: It's the same argument as for a loop: something gets smaller each time, and it can't get smaller for ever.
+```
+
+Why does that work? Two facts together:
 
 1. **Each call is on a smaller tree.** The left side of a node is a smaller part of the tree than the node itself.
 2. **The smallest trees are answered directly, without calling again.** A `number` or a `cell` is a leaf, and its case just returns a value. These are the **base cases**.
@@ -397,6 +438,39 @@ While `evaluate(4)` runs, the calls for `*` and `+` are both still waiting for t
 `evaluate(4)` returns 4 and comes off the top. `evaluate(*)` now has both sides, returns 12, and comes off. `evaluate(+)` has both sides, returns 14, and the stack is empty again. Each waiting call keeps its own `left` and `right`: three calls to the same function, three separate sets of variables. It's the same stack you saw in Node's error messages in lesson 0.4 (the `at …` lines) and in the debugger's *Call Stack* pane in lesson 6.5.
 
 (Python works the same way, so you could write this evaluator in Python with the same shape. Recursion isn't a JavaScript feature; it's a way of solving a problem that contains smaller copies of itself.)
+
+Run it and watch the calls go down and come back:
+
+```trace javascript Work out 2 + 3 × 4
+const tree = { op: "+", left: 2, right: { op: "*", left: 3, right: 4 } };
+
+function evaluate(node, depth) {
+  const space = "  ".repeat(depth);
+  if (typeof node === "number") {
+    console.log(space + "leaf " + node);
+    return node;
+  }
+  console.log(space + "work out " + node.op);
+  const left = evaluate(node.left, depth + 1);
+  const right = evaluate(node.right, depth + 1);
+  const result = node.op === "+" ? left + right : left * right;
+  console.log(space + node.op + " gives " + result);
+  return result;
+}
+
+evaluate(tree, 0);
+> At the moment when "leaf 4" is printed, how many calls are waiting for an answer?
+```
+
+```predict
+question: A formula has 1,000 numbers joined by +, so the tree is about 1,000 levels deep on one side. How many calls wait at the deepest moment?
+choice: 1: each call ends before the next
+choice: About 1,000
+answer: About 1,000
+explain: Each + waits for its left side, which is a + that waits for its left side, and so on down. Each waiting call takes some memory. The stack has room for roughly ten thousand calls. After that, the program stops with "Maximum call stack size exceeded".
+```
+
+**Break it.** Take the base case away: in the trace, delete the `if` with its `return` for numbers. Then each call makes another one, and nothing ever answers. That's what a missing base case looks like, and the message above is how you recognise it.
 
 ### Errors pass on
 
@@ -491,7 +565,27 @@ function calculate(op: Operator, left: number, right: number): Value {
 | input `value` | any value: what one side of an operator worked out to | `""` |
 | returns | a number to calculate with, or an error to pass on | `0` |
 
-It's where the spreadsheet's rules for values live, all four of them:
+It's where the spreadsheet's rules for values live, all four of them. Try each one:
+
+```trace javascript Four kinds of value
+function toNumber(value) {
+  if (typeof value === "number") {
+    return value;
+  }
+  if (typeof value === "string") {
+    return value === "" ? 0 : { error: "#VALUE!" };
+  }
+  return value;
+}
+
+for (const value of [3.5, "", "Coffee", { error: "#DIV/0!" }]) {
+  const result = toNumber(value);
+  console.log(typeof result, typeof result === "number" ? result : result.error);
+}
+> A cell holds the text "12", in quotes. What does this give, and would you want something else?
+```
+
+As a table:
 
 | value in | out | why |
 |---|---|---|

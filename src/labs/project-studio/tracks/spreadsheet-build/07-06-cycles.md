@@ -29,6 +29,40 @@ Think about what the chain of calls looks like when there's a cycle. `cellValue(
 
 So: keep a collection of the cells currently in progress. Add a cell when its formula starts being worked out, and remove it when that's finished. If a cell is asked for while it's in the collection, that's a cycle.
 
+Here's the idea at work, with an ordinary list. `inProgress` is what a cell finds when its turn comes:
+
+```trace javascript Asked again before it's finished
+const uses = { A1: [], A2: ["A1", "A1"], B1: ["C1"], C1: ["B1"] };
+
+function work(name, inProgress) {
+  if (inProgress.includes(name)) {
+    return "circle at " + name;
+  }
+  inProgress.push(name);
+  let answer = "fine";
+  for (const other of uses[name]) {
+    const result = work(other, inProgress);
+    if (result !== "fine") {
+      answer = result;
+    }
+  }
+  inProgress.pop();
+  return answer;
+}
+
+console.log("A2:", work("A2", []));
+console.log("B1:", work("B1", []));
+> Take the line with pop out. Which of the two answers changes, and why is it wrong now?
+```
+
+```predict
+question: A2 asks for A1 twice. Why isn't that a circle?
+choice: Because A1 is only a number
+choice: Because the first A1 is finished when the second one starts
+answer: Because the first A1 is finished when the second one starts
+explain: "Seen before" and "still in progress" are two different things. Only the second means that a cell is waiting for itself. Most wrong solutions to this problem mix the two up.
+```
+
 The collection needs exactly one question answered fast: "is this cell in it?" That's what a **`Set`** is for: a collection of unique values with quick `has`, `add` and `delete`, like a Python `set`. It holds each cell's address as text (`"B1"`), because a `Set` compares objects by identity (`toBe`, lesson 6.3), and two `{ column: 1, row: 0 }` objects made separately are different objects, while two `"B1"` strings are equal. That's the same reason the `Sheet`'s map uses text keys.
 
 ## The tests
@@ -243,6 +277,14 @@ Here it is on B1: `=C1`, C1: `=B1*2`, called as `cellValue(sheet, B1)`:
 
 The third call never reads B1's formula again, so the chain stops after three calls instead of ten thousand.
 
+```predict
+question: The recursive call passes visiting along. What if it didn't, and each call got a new empty set?
+choice: It would still work
+choice: No cell would ever be found in the set, and the crash would be back
+answer: No cell would ever be found in the set, and the crash would be back
+explain: Each call would write its own cell in a set that nobody else sees. The record is only worth something when all the calls in a chain share it.
+```
+
 ### How it works
 
 - **`visiting = new Set<string>()`** is a parameter with a **default value**: a caller that doesn't pass a set (the grid, the tests) gets a new, empty one. The recursive call passes the **same** set along, `cellValue(sheet, other, visiting)`, so every cell in one chain of calls shares one record of what's in progress. (Python has default values too, with a trap JavaScript doesn't have: in Python, `def f(visiting=set())` creates **one** set shared by *every* call, forever. JavaScript evaluates the default afresh on each call, so each top-level call gets its own.)
@@ -259,7 +301,26 @@ The third call never reads B1's formula again, so the chain stops after three ca
 
 The cell must come off the list **whenever** its calculation ends: when it returns a value, when it returns `#ERROR!` from the `catch`, and even when an unexpected error is re-thrown. A `finally` block runs in all of those cases, after the `try` (and any `catch`) and before the function is left, however it's left. It's Python's `finally` too.
 
-Without the `delete`, `A1` would stay marked after its first use, and `=A1+A1` would wrongly report a cycle. That's the second test. Try it: comment out the `delete` line and run the tests to watch exactly that test fail, then put it back.
+```trace javascript finally runs on every way out
+function f(way) {
+  try {
+    if (way === "throw") {
+      throw new Error("oh");
+    }
+    return "returned";
+  } catch (error) {
+    return "caught";
+  } finally {
+    console.log("tidy up after " + way);
+  }
+}
+
+console.log(f("return"));
+console.log(f("throw"));
+> Put the tidying up behind the try block, without finally. When does it still run?
+```
+
+**Break it.** Without the `delete`, `A1` would stay marked after its first use, and `=A1+A1` would wrongly report a cycle. That's the second test. Try it: comment out the `delete` line and run the tests to watch exactly that test fail, then put it back.
 
 ```check
 run "npx vitest run" stdout="44 passed" label="all 44 tests pass"
@@ -281,6 +342,14 @@ git-clean
 ## Your turn: a formula can't crash the sheet
 
 Cycles were one way a formula could crash the page. There's another, and it matters more once sheets are shared (Module 4 gives them accounts and a server): **anyone who can type a formula can type a very long one.** The parser handles brackets by recursion, `factor` → `expression` → `term` → `factor`, three calls for each `(`. So a formula with thousands of brackets inside each other runs out of call stack just as the cycle did. In a fresh Node process, `parse` handles 3,000 brackets inside each other and throws a `RangeError` at 5,000. (The exact point moves around between runs, because the JavaScript engine optimises code while it runs, and optimised calls take less room on the stack. That alone is a reason not to rely on it.) A colleague's workbook with one such cell would break the page for everyone who opens it. Making a program stop working for others by sending it input it can't handle is called a **denial of service**, and the defence is the same everywhere: **put a limit on input, and refuse politely past it.**
+
+```predict
+question: Why is the limit 100, when 3,000 brackets still work?
+choice: 100 is far above what people write, and far below where it breaks
+choice: The parser gets slow after 100
+answer: 100 is far above what people write, and far below where it breaks
+explain: Nobody nests ten brackets by hand. And the point where it breaks depends on the browser, on the machine, and on how much of the stack was already used when parse was called. A limit has to be right on the worst day too.
+```
 
 First, see it: in the project folder, run `node -e "import('./src/parser.ts').then(({ parse }) => parse('('.repeat(20000) + '1' + ')'.repeat(20000)))"`, and read the error's name.
 

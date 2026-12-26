@@ -4,6 +4,8 @@
 //   aml/<Export>                     this folder's aml.jsx (Applied Machine Learning series)
 //   frontier/<Export>                this folder's frontier.jsx (Frontier series)
 //   git/<Export>                     this folder's git.jsx (commits, branches, merging, undoing)
+//   react/<Export>                   this folder's react.jsx (which components are described again)
+//   sheet/<Export>                   this folder's sheet.jsx (cells, the arrows between them, an order for them)
 //   shell/<Export>                   this folder's shell.jsx (terminal, folders, PATH, environment)
 //   swe/<Export>                     this folder's swe.jsx (Software Engineering series)
 //   web/<Export>                     this folder's web.jsx (boxes, rows, grids, colours, which rule wins)
@@ -14,6 +16,8 @@ const OWN = {
   'dice-start': () => import('./dicePreview.jsx'),
   frontier: () => import('./frontier.jsx'),
   git: () => import('./git.jsx'),
+  react: () => import('./react.jsx'),
+  sheet: () => import('./sheet.jsx'),
   shell: () => import('./shell.jsx'),
   swe: () => import('./swe.jsx'),
   web: () => import('./web.jsx'),

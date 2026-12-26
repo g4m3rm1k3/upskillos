@@ -230,6 +230,42 @@ page index.html "(() => { const rows = document.querySelectorAll('tbody tr'); ro
 page index.html "(() => { document.querySelectorAll('tbody tr')[99].querySelectorAll('td')[0].click(); const bar = document.querySelector('#formula-bar'); bar.value = 'last'; bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); return document.querySelector('#name-box').textContent + ' ' + document.querySelectorAll('tbody tr')[99].querySelectorAll('td')[0].textContent; })()" "A100 last" server=vite errors=none label="Enter on the last row writes the cell and stays on A100"
 ```
 
+## One place for the truth {#one-truth}
+
+Why is it so important that the page is drawn from the sheet? Because a fact that's kept in two places can be true in one of them and false in the other:
+
+```trace javascript Two copies of one fact
+const sheet = { A1: "10" };
+const page = { A1: "10" };
+
+function typeInto(cell, text) {
+  page[cell] = text;
+}
+
+function save() {
+  return sheet.A1;
+}
+
+typeInto("A1", "25");
+console.log("you see " + page.A1);
+console.log("saved " + save());
+> Repair it: let typeInto change the sheet, and then draw the page from it.
+```
+
+No line here is wrong by itself. One change went to only one of the two copies. The cure isn't more care, but a **direction**: every change goes to the sheet first, and the page is always made from the sheet. Then the page can be out of date for a moment, but it can never be the one that's right.
+
+**Break it.** In `grid.ts`, take out the line `cell.textContent = sheet.get(selected);`. Then type `Bagel` into B2 and press Enter.
+
+```predict
+question: What do you see in B2, and what in the formula bar when you click B2 again?
+choice: Nothing in both
+choice: B2 is empty, and the formula bar shows Bagel
+answer: B2 is empty, and the formula bar shows Bagel
+explain: The sheet has the text, and the formula bar reads the sheet. Only the drawing is missing. When you see something wrong, this is the first question to ask: is the data wrong, or is the picture of it wrong?
+```
+
+Put the line back.
+
 ## Watch it run: the debugger
 
 `console.log` shows what you thought to print. A **debugger** stops the program at a line you choose and lets you look at everything: every variable, as it is at that moment. Then you move forward one line at a time.
@@ -243,6 +279,14 @@ With the page open from `npm run dev`, open DevTools (**F12**) and click the **S
 5. Press **F10** (*step over*): the highlighted line runs and the next one is highlighted. Hover over `sheet` and open it up: its `cells` map now holds `B2 → Bagel`.
 6. Press **F8** (*resume*) to let the program carry on. Click the breakpoint marker again to remove it.
 
+```predict
+question: The program is paused at the line sheet.set(…), which is highlighted. Has that line run?
+choice: Yes
+choice: No: it's the next one to run
+answer: No: it's the next one to run
+explain: The program stops in front of the line, so that you can see everything it's about to use. To see what the line did, press F10 once and look again. Mixing these up makes a correct line look broken.
+```
+
 When something goes wrong and you don't know why, this is faster than guessing: stop just before the wrong thing happens, and look.
 
 (You can also write the statement `debugger;` on a line of code: when DevTools is open, the browser pauses there. Never commit one.)
@@ -250,6 +294,38 @@ When something goes wrong and you don't know why, this is faster than guessing: 
 ```check
 lacks grid.ts "debugger" label="no debugger statement left in grid.ts"
 ```
+
+## Where to put the breakpoint {#halve}
+
+A long piece of work goes wrong somewhere, and you see it only at the end. Should you step through all of it? No: stop **in the middle** and look. If everything is still right there, the mistake is in the second half. If not, it's in the first. Either way, half of the work is out of the question:
+
+```trace javascript Find the first wrong step out of 1,000
+const firstWrong = 618;
+let good = 0;
+let bad = 1000;
+let looks = 0;
+
+while (bad - good > 1) {
+  const middle = Math.floor((good + bad) / 2);
+  looks = looks + 1;
+  if (middle >= firstWrong) {
+    bad = middle;
+  } else {
+    good = middle;
+  }
+  console.log(looks, "between", good, "and", bad);
+}
+> Change 618 to another number. Does it need more looks?
+```
+
+```predict
+question: How many looks do you need, at most, for a million steps?
+answer: 20
+explain: Each look halves what's left, and halving a million 20 times brings you to 1: 2 to the power 20 is 1,048,576. A thousand steps took 10. So a thousand times as much work costs only 10 more looks.
+verify: node -e "console.log(Math.ceil(Math.log2(1000000)))"
+```
+
+This works for anything with an order: the lines of a function, the steps of a build, or a list of commits. For commits, Git has a command that does it for you: `git bisect`.
 
 ## Commit
 

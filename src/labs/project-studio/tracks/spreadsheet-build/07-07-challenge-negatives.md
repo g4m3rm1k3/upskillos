@@ -32,6 +32,85 @@ This challenge adds it. It touches the tree's type, the parser and the evaluator
 >
 > **Security: it can't crash the sheet.** A formula of 100,000 minus signs before a number must show `#ERROR!`, like 7.6's deep brackets, not crash the page.
 
+## Where does the minus belong? {#where}
+
+There are now two kinds of minus. The one in `10-2` stands **between** two things, and the one in `-2` stands in front of one. The text is the same character, and the lexer doesn't care. The parser can tell them apart by one thing only:
+
+```trace javascript Which minus is it?
+function kinds(tokens) {
+  let expectsThing = true;
+  const found = [];
+  for (const token of tokens) {
+    if (token === "-") {
+      found.push(expectsThing ? "in front" : "between");
+      expectsThing = true;
+    } else {
+      expectsThing = false;
+    }
+  }
+  return found.join(", ");
+}
+
+console.log(kinds(["10", "-", "2"]));
+console.log(kinds(["-", "5"]));
+console.log(kinds(["10", "-", "-", "2"]));
+> Before you run it: what about ["2", "-", "-", "-", "3"]?
+```
+
+It depends on **where the parser is**. If it's waiting for a number, a cell or a bracket, the minus is in front of something. If it has just read one, the minus is between two things. So the grammar rule that reads "one thing" is a good place to look.
+
+```predict
+question: What should =-2*3 mean: (-2)*3 or -(2*3)?
+choice: It must be the first
+choice: It must be the second
+choice: Here both give the same number
+answer: Here both give the same number
+explain: Both are -6. With only + - * and /, it makes no difference whether a leading minus binds before or after a multiplication. With a power it would: Excel says =-2^2 is 4, and mathematicians say -4. When you add an operator, ask which of the old ones it could quarrel with.
+```
+
+What about a minus in front of things that aren't numbers? Try the arithmetic itself:
+
+```trace javascript Minus something
+const values = [5, "", "Coffee"];
+for (const value of values) {
+  console.log(JSON.stringify(value) + " gives " + String(-value));
+}
+console.log(-0 === 0);
+> The brief wants #VALUE! for Coffee. What does JavaScript give, and which function from lesson 7.2 helps?
+```
+
+```predict
+question: JavaScript has a minus zero. Will the user see "-0" in a cell with =-A1, when A1 is empty?
+choice: Yes
+choice: No: String(-0) is "0"
+answer: No: String(-0) is "0"
+explain: The two zeros are equal for ===, and as text they look the same. But toBe in Vitest uses Object.is and does tell them apart. If your test for the empty cell fails with "expected -0 to be 0", this is why. You can write 0 - operand in place of -operand: 0 - 0 is plain 0.
+verify: node -e "console.log(String(-0) === '0' ? 'No: String(-0) is ' + JSON.stringify('0') : 'Yes')"
+```
+
+## Find the fault: a minus in the lexer {#lexer-minus}
+
+**Find the fault.** A colleague wants to leave the parser alone. "Let the lexer read `-3` as one number. Then `2*-3` works by itself." It does. They ran it on `2*-3` and on `-5`, and both were right.
+
+```predict
+question: Which formula breaks now?
+choice: 10-2
+choice: 2*3
+choice: 10*-2
+answer: 10-2
+explain: The lexer would give the numbers 10 and -2, with nothing between them, and the parser would say that there's text after the end of the formula. The lexer can't know which minus it is, because that depends on what came before. Also, -A1 and -(2+3) would still not work.
+```
+
+```predict
+question: After you add the kind "negate" to Expression, npx tsc complains about evaluate. Where else could code need a change that tsc does not name?
+choice: Nowhere: tsc names every place
+choice: The parser: nothing there makes the new kind yet
+answer: The parser: nothing there makes the new kind yet
+explain: tsc finds code that must handle the new kind and doesn't. It can't know that you want somebody to create it. A list from the compiler is a very good start, and your tests from the brief cover the rest.
+```
+
+A rule belongs in the part of the program that knows enough to decide it. Here that's the parser.
+
 ## How a professional would go about it
 
 Changing a language means changing the type its trees are made of, and then every piece of code that looks at those trees. In a big program you can't remember them all. So change the **type first**, and let the compiler list the places:

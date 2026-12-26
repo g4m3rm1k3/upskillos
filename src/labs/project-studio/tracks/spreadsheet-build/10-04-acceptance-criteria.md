@@ -36,6 +36,14 @@ An **acceptance criterion** is one example of the story working, in three parts:
 | **when** | the one thing the user does | Priya asks for 30 |
 | **then** | what must be true afterwards, checkably | she needs 18 eggs, rounded up from 17.5 |
 
+```predict
+question: "Given some flour, when stock is low, then the manager is warned." What's missing before you could check it?
+choice: Numbers: how much there is, and what counts as low
+choice: The colour of the warning
+answer: Numbers: how much there is, and what counts as low
+explain: Two people could both build "a warning when stock is low" and disagree in half of the cases. With 8 kg and 10 kg in it, anybody can check it, with pencil and paper too.
+```
+
 The rules that make them useful:
 
 - **Real numbers, from the client.** "Given some flour" can't be checked; "Given 8 kg, reordering at 10 kg" can, and the numbers come from `answers.md`, not from you.
@@ -56,6 +64,40 @@ The easy example is never where the bugs are. For every story, look for the case
 
 A criterion that says nothing happens, "then butter says nothing", matters as much as one that says something: a warning on every row is as useless as none.
 
+## How many examples does a rule need? {#three-examples}
+
+"Below the reorder level." You have an example with 8 kg against 10. Is that enough to pin the rule down? Try it from the other side: somebody hands you code that fits the example. Which operators could they have used?
+
+```trace javascript Which operators fit the examples?
+const operators = {
+  "<": (a, b) => a < b, "<=": (a, b) => a <= b,
+  ">": (a, b) => a > b, ">=": (a, b) => a >= b,
+  "=": (a, b) => a === b, "<>": (a, b) => a !== b,
+};
+const examples = [[8, 10, true], [12, 10, false], [10, 10, false]];
+
+let left = Object.keys(operators);
+for (const [count, level, warn] of examples) {
+  left = left.filter((op) => operators[op](count, level) === warn);
+  console.log(count, "against", level, warn ? "warns" : "is quiet", "-> could be", left.join(" "));
+}
+> Change the order of the examples. Is there one that you could do without?
+```
+
+After the first example, three operators still fit: `<`, `<=` and `<>`. The second takes out `<>`. Only the third, **exactly at the level**, tells `<` from `<=`.
+
+You can prove that fewer won't do. Lesson 9.5 showed that an operator is a choice of answers to three cases: below, equal, above. If you leave one of the cases out, there are always two operators that differ only there, and no example tells them apart.
+
+**So for every rule with a limit in it: one example on each side, and one exactly on it.** Three examples, no matter how big the numbers are.
+
+```predict
+question: Orders over 50 euros are sent free of charge. Which three amounts do you ask the client about?
+choice: 10, 50 and 100
+choice: 49.99, 50 and 50.01
+answer: 49.99, 50 and 50.01
+explain: Both sets have one on each side and one on the edge. But the second one also catches somebody who wrote 45 or 60 by mistake. The nearer the examples are to the edge, the less room is left for a wrong rule.
+```
+
 ## Is it done already? {#experiment}
 
 Before building anything for a story, check whether the product can already do it. Here's S2's first criterion, typed into the spreadsheet you built in Module 1. This step opens `playground/requirements/reorder.mjs`:
@@ -75,6 +117,19 @@ console.log(book.value({ column: 3, row: 1 }));
 - **`{ column: 1, row: 1 }`** is B2: columns and rows are counted from 0 (6.3).
 - **`=IF(B2<C2, "Order more", "")`** is the warning, written with Sprint 9's `IF`, comparison and text.
 
+```trace javascript Three cells, by hand
+const cells = { B2: 8, C2: 10 };
+const warning = () => (cells.B2 < cells.C2 ? "Order more" : "");
+
+console.log("8 against 10: [" + warning() + "]");
+cells.B2 = 10;
+console.log("10 against 10: [" + warning() + "]");
+cells.B2 = 5200;
+cells.C2 = 6;
+console.log("5200 against 6: [" + warning() + "]");
+> The last one is Old Town. Which number do you have to change, and where in the app does that happen?
+```
+
 Before you run it, predict:
 
 ```predict
@@ -91,6 +146,16 @@ Run it: `node playground/requirements/reorder.mjs`.
 
 ```check
 run "node playground/requirements/reorder.mjs" stdout="Order more" label="today's spreadsheet already gives Riverside its warning"
+```
+
+**Break it.** In `reorder.mjs`, type `"10"` instead of `"8"` into B2 and run it: nothing is printed but an empty line. Now change `<` into `<=` in the formula and run it again.
+
+```predict
+question: With <=, what does D2 show for 10 kg against a level of 10 kg?
+choice: Order more
+choice: Nothing
+answer: Order more
+explain: One character, and every shop that stands exactly at its level orders too early. Riverside's first example, 8 against 10, wouldn't have noticed. Put both back.
 ```
 
 ## Your turn: criteria for every story

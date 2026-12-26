@@ -90,6 +90,59 @@ describe("columnName", () => {
 
  (Python's equivalent is `pytest`: functions named `test_…` containing `assert` statements.)
 
+## A test runner in a few lines {#tiny-runner}
+
+`it` and `expect` look like a language of their own. They're ordinary functions. Here are small versions of both:
+
+```trace javascript A very small Vitest
+let passed = 0;
+const failed = [];
+
+function expect(actual) {
+  return {
+    toBe(expected) {
+      if (actual !== expected) {
+        throw new Error("expected " + actual + " to be " + expected);
+      }
+    },
+  };
+}
+
+function it(name, check) {
+  try {
+    check();
+    passed = passed + 1;
+  } catch (error) {
+    failed.push(name + ": " + error.message);
+  }
+}
+
+it("adds", () => { expect(1 + 2).toBe(3); });
+it("joins", () => { expect("1" + 2).toBe(3); });
+it("multiplies", () => { expect(2 * 3).toBe(6); });
+console.log(passed + " passed, " + failed.length + " failed");
+console.log(failed[0]);
+> Why does "multiplies" still run, although "joins" failed before it?
+```
+
+Look at what passes between the two. `expect` says nothing when all is well, and **throws** when it isn't. `it` catches that and writes it down. So "passed" means exactly one thing: *the function came to its end without an error*.
+
+```predict
+question: What does a runner report for a test with nothing in it, like it("works", () => {})?
+choice: Failed: nothing was checked
+choice: Passed
+answer: Passed
+explain: The function came to its end without an error. The runner can't know that you forgot the expect. It's the first reason to see every test fail once.
+```
+
+```predict
+question: A test has three expect lines, and the first one fails. What do you learn about the other two?
+choice: Both results are in the report
+choice: Nothing: they didn't run
+answer: Nothing: they didn't run
+explain: The error leaves the function at once, like any other error. So put checks of one idea together, and give separate ideas a test each. Then one failure doesn't hide the next.
+```
+
 ## Two more tests {#more-tests}
 
 Add two more tests inside the `describe`, for the two-letter and three-letter names:
@@ -145,7 +198,7 @@ run "npx vitest run" stdout="3 passed" label="the three columnName tests pass"
 
 ## A test should be able to fail
 
-A test that can't fail is worthless, so watch this one fail. Break `columnName` the way lesson 3.6's hint 3 warned about: drop the "subtract one more". In `columns.ts`, change
+**Break it.** A test that can't fail is worthless, so watch this one fail. Break `columnName` the way lesson 3.6's hint 3 warned about: drop the "subtract one more". In `columns.ts`, change
 
 ```typescript
     index = Math.floor(index / 26) - 1;
@@ -194,6 +247,51 @@ Put `columns.ts` back the way it was (`git restore columns.ts` does it in one co
 
 ```check
 run "npx vitest run" stdout="3 passed" label="all three tests pass again" -- Restore columns.ts with git restore columns.ts
+```
+
+## Which inputs are worth a test? {#which-inputs}
+
+There are endless column numbers, and the tests use only six. Why 0, 25, 26, 27, 701 and 702?
+
+Let wrong versions decide. Below are three that someone could really write, and each input is tried on each of them:
+
+```trace javascript Which input finds which mistake?
+function name(index, stop, size, less) {
+  let text = "";
+  do {
+    text = String.fromCharCode(65 + (index % size)) + text;
+    index = Math.floor(index / size) - less;
+  } while (index > stop);
+  return text;
+}
+
+const right = (i) => name(i, -1, 26, 1);
+const wrong = {
+  "forgot the - 1": (i) => name(i, 0, 26, 0),
+  "stops at 0": (i) => name(i, 0, 26, 1),
+  "25 letters": (i) => name(i, -1, 25, 1),
+};
+
+for (const i of [0, 10, 25, 26, 702]) {
+  for (const mistake of Object.keys(wrong)) {
+    if (wrong[mistake](i) !== right(i)) {
+      console.log(i + " finds: " + mistake);
+    }
+  }
+}
+> Try 24 and 27 as well. What do the useful numbers have in common?
+```
+
+0 and 10 find nothing at all. 25 finds one mistake, and 26 finds all three. The useful inputs are the ones **where something changes**: the last single letter, the first double one. On both sides of such an edge, the code does something different, and that's where a small mistake becomes visible. In the middle, at 10, all versions agree.
+
+So when you test, look for the edges of your problem first: nothing, one, the last that fits, and the first that doesn't.
+
+```predict
+question: You write a function that says whether a year's month number is valid, 1 to 12. Which inputs test it best?
+choice: 3, 6 and 9
+choice: 0, 1, 12 and 13
+answer: 0, 1, 12 and 13
+explain: The rule changes between 0 and 1, and between 12 and 13. A mistake like < in place of <= shows up exactly there, and 3, 6 and 9 would pass with it.
 ```
 
 ## npm test

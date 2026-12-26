@@ -73,6 +73,27 @@ run "node playground/js/spread.mjs" stdout="1000000 reduce: 999999" label="reduc
 run "node playground/js/spread.mjs" stdout="1000000 spread: RangeError" label="spreading a million numbers runs out of stack"
 ```
 
+## Where the limit comes from {#stack-size}
+
+The limit was somewhere near 125,000. You can work out why. The call stack is one piece of memory, and Node says how big it is:
+
+```powershell
+node --v8-options | Select-String -Context 0,1 "--stack-size "
+```
+
+It's 984 KB, or 984 × 1,024 = 1,007,616 bytes. One argument takes 8 bytes. So at the very most, 1,007,616 ÷ 8 fit:
+
+```predict
+question: How many arguments of 8 bytes fit into 1,007,616 bytes?
+answer: 125952
+explain: And something else is always on the stack too, so in practice it ends a little earlier, about 124,700 on the computer this was written on. The limit isn't a rule of JavaScript. It's the size of a piece of memory, divided by 8.
+verify: node -e "console.log(1007616 / 8)"
+```
+
+It explains the 1,600 cells of lesson 8.1 as well. There, each cell in the chain put three calls on the stack, with all their variables. Same memory, bigger pieces.
+
+`reduce` calls its function 1,000,000 times too. But one after the other: each call is finished and off the stack before the next one starts. **How many calls there are doesn't matter. How many are waiting at the same time does.**
+
 ## AVERAGE {#average}
 
 The average is the total divided by how many numbers there are. The question is what the average of *no* numbers is: 0 ÷ 0. JavaScript gives `NaN` for that; Excel gives `#DIV/0!`, an error the user can see and fix. This step adds `average` to `src/functions.ts`, and registers it:
@@ -132,6 +153,45 @@ Text and empty cells aren't counted: `Coffee` doesn't make the average smaller b
 ```check
 run "npx vitest run functions" exit=1 stdout="4 passed" label="four of the six function tests pass: the average of nothing is #DIV/0!" -- Divide the total by all.length, and give #DIV/0! when all.length is 0.
 ```
+
+## What an average really is {#balance}
+
+Everybody knows how to work it out. What does it **mean**? Take 2, 3 and 10. The average is 5. Now look at how far each number is from it:
+
+```trace javascript The distances to the average
+const numbers = [2, 3, 10];
+const average = numbers.reduce((a, b) => a + b, 0) / numbers.length;
+
+let total = 0;
+for (const n of numbers) {
+  const distance = n - average;
+  total += distance;
+  console.log(n, "is", distance, "away");
+}
+console.log("together:", total);
+> Change 10 into 100. What's the average now, and what do the distances add up to?
+```
+
+−3, −2 and +5: together 0. It's always 0. If you hang the numbers on a ruler as weights, the average is where it balances. That's why one far-away number pulls so hard: it has a long lever.
+
+It also shows the proof. The sum of all distances is (the sum of the numbers) − n × average, and n × average **is** the sum of the numbers.
+
+**Find the fault.** Somebody has the averages of two shops, and wants the average of both:
+
+```text
+Shop A: one order,   10                average 10
+Shop B: four orders, 20 20 20 20       average 20
+=AVERAGE(10, 20)                       15
+```
+
+```predict
+question: What's the average of all five orders?
+answer: 18
+explain: (10 + 80) ÷ 5 = 18, and not 15. In the average of the averages, shop A's one order counts as much as all of B's four together. An average forgets how many numbers it came from. To put two averages together you need the counts: (1 × 10 + 4 × 20) ÷ 5.
+verify: node -e "console.log((10 + 20 + 20 + 20 + 20) / 5)"
+```
+
+No error message appears, and the result looks sensible. This mistake is in very many reports. If you see an average of averages, ask whether the groups are equally big.
 
 ## MIN and MAX {#min-max}
 
@@ -203,6 +263,13 @@ export const functions = new Map<string, FormulaFunction>([
 
 ```check
 run "npx vitest run functions" exit=1 stdout="5 passed" label="five of the six function tests pass, MIN and MAX included" -- Start the reduce at the first number, all[0], not at 0.
+```
+
+```predict
+question: What does =MAX(A1:A3) show when all three cells are empty?
+answer: 0
+explain: The list of numbers is empty, so all[0] is undefined, and ?? puts a 0 there. It's what Excel does, but be careful with it: 0 looks like a real result. For AVERAGE we said an error is better. Here we follow what users know from Excel.
+verify: node --input-type=module -e "import { Workbook } from './src/workbook.ts'; const book = new Workbook(); book.set({ column: 25, row: 0 }, '=MAX(A1:A3)'); console.log(book.value({ column: 25, row: 0 }))"
 ```
 
 ## COUNT {#count}
@@ -296,6 +363,27 @@ git commit -m "AVERAGE, MIN, MAX and COUNT"
 ```check
 git-clean
 ```
+
+## Which one is "typical"? {#typical}
+
+Five people earn 2, 2, 3, 3 and 40 thousand a month. What does somebody typically earn there?
+
+```trace javascript Average and median
+const pay = [2, 2, 3, 3, 40];
+const average = pay.reduce((a, b) => a + b, 0) / pay.length;
+const median = [...pay].sort((a, b) => a - b)[2];
+console.log("average", average, " median", median);
+
+const away = (point) => pay.reduce((sum, n) => sum + Math.abs(n - point), 0);
+for (const point of [2, 3, 4, 10]) {
+  console.log("all distances to", point, "together:", away(point));
+}
+> Change the 40 to 400. Which of the two numbers moves?
+```
+
+The average is 10, and nobody earns anything near it. The median is 3. The last lines show what's special about the median: the distances to it, all counted as positive, add up to the least. Move the point away from the middle and you come closer to fewer people than you leave behind.
+
+Both are right, and they answer different questions. If you need a total later (how much money do we need for 5 people?), you need the average. If you want to know what's normal, you need the median.
 
 ## Your turn: MEDIAN, in the playground
 

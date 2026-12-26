@@ -72,6 +72,38 @@ explain: Each `fib(n)` from 2 to 32 is worked out once, and each of those makes 
 verify: node -e "let calls = 0; const memo = new Map(); const fib = (n) => { calls++; if (n < 2) return n; const known = memo.get(n); if (known !== undefined) return known; const value = fib(n - 1) + fib(n - 2); memo.set(n, value); return value; }; fib(32); console.log(calls < 100 ? 'About 60' : calls)"
 ```
 
+**Where the 63 comes from.** Every value from fib(2) to fib(32) is worked out exactly once: that's 31 values. Working one out makes 2 calls. And one call started it all: 2 × 31 + 1 = 63. For any n it's 2 × (n − 1) + 1, which is 2n − 1.
+
+```predict
+question: How many calls does the memoised fib(50) make?
+answer: 99
+explain: 2 × 50 − 1. The plain one would make 2 × fib(51) − 1, about 40 billion calls. The cache turned "twice the answer" into "twice n". From exponential to linear, and the formula in the code is still the same.
+verify: node -e "let calls = 0; const memo = new Map(); const fib = (n) => { calls++; if (n < 2) return n; if (memo.has(n)) return memo.get(n); const v = fib(n - 1) + fib(n - 2); memo.set(n, v); return v; }; fib(50); console.log(calls)"
+```
+
+Watch which calls get their answer from the cache:
+
+```trace javascript Every value once
+const memo = new Map();
+let fromCache = 0;
+
+function fib(n) {
+  if (n < 2) return n;
+  if (memo.has(n)) {
+    fromCache++;
+    return memo.get(n);
+  }
+  const value = fib(n - 1) + fib(n - 2);
+  memo.set(n, value);
+  return value;
+}
+
+console.log("fib(7) =", fib(7));
+console.log("kept:", [...memo.keys()].join(" "));
+console.log("answered from the cache:", fromCache);
+> In which order were the values kept, and why that way round? Ask for fib(7) a second time: what does it cost now?
+```
+
 Run it with `node playground/js/memo.mjs`: `fib(32) = 2178309: 63 calls`. Time it as in 8.1, and the 50 ms becomes a fraction of a millisecond.
 
 ```check
@@ -93,6 +125,52 @@ So a cache needs a rule for **invalidation**: which kept answers to throw away, 
 And the order matters: in topological order (8.4), every cell is worked out after everything it reads, so each one reads values that are already up to date. Get the set wrong and a value goes stale; get the order wrong and a value is worked out from a stale one.
 
 Try the danger in Node's prompt: `const memo = new Map(); let a1 = 1; const a2 = () => memo.get("A2") ?? (memo.set("A2", a1 + 1), memo.get("A2"));` then `a2()` (2), then `a1 = 10`, then `a2()` again. Still 2: a stale value, served confidently.
+
+## A stale value, step by step {#stale-trace}
+
+There are two ways to keep the answers right. Throw a kept answer away when something behind it changes, and work it out when somebody asks. Or work it out again straight away. Here's the first one going wrong, because it throws away too little:
+
+```trace javascript Throwing away one answer isn't enough
+const typed = { A1: 1 };
+const formula = {
+  A2: () => value("A1") + 1,
+  A3: () => value("A2") + 1,
+};
+const kept = {};
+
+function value(cell) {
+  if (!(cell in kept)) {
+    kept[cell] = cell in formula ? formula[cell]() : typed[cell];
+  }
+  return kept[cell];
+}
+
+console.log("A3 =", value("A3"));
+
+typed.A1 = 10;
+delete kept.A1;
+console.log("A1 =", value("A1"));
+console.log("A3 =", value("A3"));
+> Which answers have to be deleted so that A3 is right? Try A1 and A2, then all three.
+```
+
+A1 is fresh, and A3 still says 3. What's missing is everything downstream. Deleting A2 as well isn't enough either: A3 has its own kept answer.
+
+| | throw away, work out when asked | work out at once |
+|---|---|---|
+| after an edit | quick, only deletes | does the work now |
+| when read | may have to work | always a lookup |
+| good when | many edits, few reads | everything is on the screen anyway |
+
+A grid shows its cells all the time, so they'd be asked for immediately. The `Workbook` works them out at once.
+
+```predict
+question: You could avoid the whole problem by emptying the cache after each edit. What would be wrong with that?
+choice: Some values would be stale
+choice: Nothing would be stale, but every edit costs the whole sheet again
+answer: Nothing would be stale, but every edit costs the whole sheet again
+explain: It's always correct, and it's a good first version. Many programs stop here, since correct and a bit slow beats quick and sometimes wrong. The graph is what lets you throw away exactly enough.
+```
 
 ## One rule for plain text {#literal}
 
@@ -229,7 +307,7 @@ describe("Workbook", () => {
   it("agrees with cellValue on every cell of many random sheets", () => {
     let seed = 1;
     const random = (n: number): number => {
-      seed = (seed * 1103515245 + 12345) % 2147483648;
+      seed = (seed * 48271) % 2147483647;
       return seed % n;
     };
     const cells = ["A1", "A2", "A3", "B1", "B2"];
@@ -280,6 +358,47 @@ Two of these tests are new kinds:
 ```check
 file src/workbook.test.ts
 run "npx vitest run workbook" exit=1 stderr="workbook.ts" label="the workbook tests fail: workbook.ts doesn't exist yet (red)"
+```
+
+## Find the fault: random numbers that aren't {#random}
+
+How does a program make "random" numbers that are the same each time? It takes the last number, multiplies it by something big, and keeps the remainder of a division. The remainder jumps about in a way nobody can guess by looking, but the same start gives the same jumps.
+
+Here are two such generators. Both formulas have been printed in books for decades. In JavaScript, one of them is broken:
+
+```trace javascript Two generators
+let a = 1;
+let b = 1;
+const first = [];
+const second = [];
+for (let i = 0; i < 12; i++) {
+  a = (a * 1103515245 + 12345) % 2147483648;
+  b = (b * 48271) % 2147483647;
+  first.push(a % 10);
+  second.push(b % 10);
+}
+console.log("first: ", first.join(" "));
+console.log("second:", second.join(" "));
+> Before you read on: what's wrong with the first line of numbers? Try 24 numbers instead of 12.
+```
+
+**The first one gives only even numbers.** Work out why, from what you know about numbers (0.4 and 7.4):
+
+1. JavaScript holds whole numbers exactly up to 2^53, about 9,000,000,000,000,000 (16 digits).
+2. `a` can be about 2,000,000,000 and it's multiplied by about 1,000,000,000. That's 19 digits. The last ones don't fit.
+3. The number is rounded to one that can be held. At this size those are 256 apart, and every multiple of 256 is even.
+4. The remainder of an even number, divided by an even number, is even.
+
+The second generator multiplies by 48,271 only. The biggest product is about 104,000,000,000,000 (15 digits), and that fits. Nothing gets rounded.
+
+This isn't invented for the lesson. The test you've just read had the first generator until this mistake was noticed. It passed every time. It typed a few hundred numbers into its sheets, and only three of them were odd. The test was weaker than anybody thought, and nothing said so.
+
+```predict
+question: How would you have noticed?
+choice: By running the test more often
+choice: By looking at what the test really tries: printing some of its sheets
+answer: By looking at what the test really tries: printing some of its sheets
+explain: The same seed gives the same run, so running it again shows nothing new. For a random test, look at the material once: how many formulas, how many circles, which numbers? That's where "about two rounds in three have a circle" comes from. Somebody counted.
 ```
 
 ## The shape of a workbook {#shape}
@@ -687,6 +806,40 @@ Three evaluations, where `showAll` would have called `cellValue` 2,600 times or 
 run "npx vitest run workbook" stdout="6 passed" label="the 6 workbook tests pass, the 300 random sheets included"
 run "npx tsc" label="the project type-checks"
 run "node -e \"import('./src/workbook.ts').then(({ Workbook }) => { const book = new Workbook(); for (let row = 1; row < 20000; row++) book.set({ column: 0, row }, '=A' + row + '+1'); book.evaluations = 0; book.set({ column: 0, row: 0 }, '1'); console.log('[' + book.value({ column: 0, row: 19999 }) + ' ' + book.evaluations + ']'); })\"" stdout="[20000 20000]" label="a chain of 20,000 cells: A20000 is 20000, after 20,000 evaluations, and no crash" -- set works out the edited cell and everything downstream of it, once each, in topological order.
+```
+
+## Break it: go through them unordered {#break}
+
+`order` costs a second pass over the cells. Is it worth it? In `set`, change `for (const cell of ordered)` to `for (const cell of affected)`, and predict:
+
+```predict
+question: How many of the 6 workbook tests fail when the cells are worked out in the order they were found?
+choice: 1, the random one
+choice: 5
+choice: None
+answer: 5
+explain: The edited cell was added to the set last, so it's worked out last, and everything before it reads its old value. Only the first test survives: it types the cells in a lucky order, each after what it reads.
+```
+
+Run `npx vitest run workbook`, read the message of the random test, then undo the change.
+
+**A second fault, a much quieter one.** Open `graph.ts` and put `//` in front of `this.readers.get(old)?.delete(cell);`, the line that forgets old arrows (8.3). There we said a stale arrow only costs time. Run the workbook tests again:
+
+```text
+× agrees with cellValue on every cell of many random sheets
+  round 4, A2: expected { error: '#CYCLE!' } to deeply equal 1
+```
+
+Follow it. B1 once held `=A2`, and today it's plain `5`. The arrow A2 → B1 was never removed. Now type `=B1` in A2. In the graph there's a circle, A2 → B1 → A2, though on the sheet there's none. The page says `#CYCLE!` in front of a perfectly good formula.
+
+So a stale arrow doesn't only waste work. It can make a **wrong answer**, and of these six tests only the random one found it. Nobody had thought of it, and that's what the test is for. Undo the change, and run the tests once more.
+
+```predict
+question: The random test says "round 4, A2". What makes that message useful?
+choice: The seed is fixed, so round 4 will be the same sheet again
+choice: Round 4 is close to the beginning
+answer: The seed is fixed, so round 4 will be the same sheet again
+explain: You can stop at round 4, print its twelve edits, and go through them by hand. With Math.random, the sheet would be gone, and the next run might pass.
 ```
 
 ## Commit

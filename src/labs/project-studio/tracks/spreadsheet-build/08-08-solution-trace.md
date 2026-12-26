@@ -65,6 +65,41 @@ Nothing new in the project: one solution, about forty lines across four files, a
 
 Passing behaviour in as a function is how you avoid copying code that differs in one step. You've used it since sprint 3: `addEventListener` takes the function to run, and `sort` takes the comparison.
 
+## Two walks, one function {#two-walks}
+
+Follow the function that's passed in. `reachable` doesn't know which way it's going:
+
+```trace javascript The direction is a parameter
+const reads = { A2: ["A1"], B1: ["A2", "C3"] };
+const readers = { A1: ["A2"], A2: ["B1"], C3: ["B1"] };
+
+function reachable(cell, next) {
+  const found = new Set();
+  const toVisit = [cell];
+  while (toVisit.length > 0) {
+    for (const other of next(toVisit.pop())) {
+      if (!found.has(other)) {
+        found.add(other);
+        toVisit.push(other);
+      }
+    }
+  }
+  return [...found].join(" ");
+}
+
+console.log("upstream of B1:  ", reachable("B1", (c) => reads[c] ?? []));
+console.log("downstream of A1:", reachable("A1", (c) => readers[c] ?? []));
+> Pass a next that gives both lists, reads and readers together. What does it find from C3, and what would you call that?
+```
+
+```predict
+question: Why pass a function, and not a word like "up" or "down" that reachable looks at?
+choice: It's quicker
+choice: With a word, reachable would have to know every direction there is
+answer: With a word, reachable would have to know every direction there is
+explain: Inside there'd be an if for each word, and a third direction would mean changing it again. With a function, the caller brings what's special, and the walk stays the same. The Your turn below uses that: the same function, on courses.
+```
+
 ## Reading order {#reading-order}
 
 A cell's name sorted as text puts `A10` before `A2`, and `A2` before `B1`. Before reading the solution, predict:
@@ -117,6 +152,33 @@ function readingOrder(cells: Set<string>): string[] {
 | `A2` | 1 | 0 | 100,000 |
 | `A10` | 9 | 0 | 900,000 |
 
+**Why 100,000, and what if it were smaller?** Think of the number as two digits of a very large counting system: the row in front, the column behind. It works as long as the back part never carries over into the front, exactly like `6 × 256 + 5` for two bytes. So the factor has to be **bigger than the biggest column**.
+
+**Break it.** Take 10 as the factor, and look for two cells that trade places:
+
+```trace javascript When the column spills into the row
+const position = (row, column, factor) => row * factor + column;
+
+for (const factor of [10, 100000]) {
+  const a1ToZ1 = position(0, 25, factor);
+  const a2 = position(1, 0, factor);
+  console.log("factor " + factor + ":  Z1 =", a1ToZ1, "  A2 =", a2);
+  console.log(a1ToZ1 < a2 ? "  Z1 before A2, right" : "  A2 before Z1, WRONG");
+}
+> What's the smallest factor that sorts a sheet of 26 columns correctly? Try your answer, and one less.
+```
+
+```predict
+question: What's the smallest factor that's right for 26 columns?
+answer: 26
+explain: The columns are 0 to 25. Z1 gets 25, and A2 gets the factor itself, which must be more than 25. With 25 the two would get the same number, and the order between them would be left to chance.
+verify: node -e "let f = 1; while (!(25 < f)) f++; console.log(f)"
+```
+
+Then why not take 18,278, the number of columns? It would do. 100,000 is easier to read, and you see at once that it's enough. The other end has room too: a million rows times 100,000 is 10^11, far below the 2^53 up to which whole numbers are exact.
+
+You can also do it without a factor: `(a.row - b.row) || (a.column - b.column)`. When the rows are equal, the first part is 0, and `||` goes on to the second. It says more directly what's meant. Both are fine.
+
 Sorting 9,999 names this way takes a few milliseconds, well inside the brief's 100 ms. The chain test's whole trace (the traversal and the sort) measured under 20 ms when this lesson was written.
 
 ## Shading on the page {#page}
@@ -165,6 +227,14 @@ td.precedent {
 td.dependent {
   background: var(--dependent-bg);
 }
+```
+
+```predict
+question: A cell is in a circle, so it's a precedent and a dependent. It gets both classes. Which colour does it show?
+choice: The one whose rule comes later in style.css
+choice: A mix of the two
+answer: The one whose rule comes later in style.css
+explain: Both selectors weigh the same, so the later rule wins (lesson 2.1b). Here that's the dependent colour. If you want circles to stand out, add a third rule, td.precedent.dependent, which weighs more.
 ```
 
 Both are pale, so the cells' text stays as readable as on white.

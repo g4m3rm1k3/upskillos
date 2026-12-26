@@ -97,6 +97,26 @@ total = total + lineTotal(lines[i]);
 
 Reusing `lineTotal`, rather than writing `lines[i].price * lines[i].quantity` again, means the rule for a line's total lives in one place, and a future change (a discount, say) can't be made in one place and forgotten in the other.
 
+Step through both versions, and watch what is added each time:
+
+```trace javascript Two totals for one invoice
+const lines = [
+  { name: "Coffee", price: 3.5, quantity: 2 },
+  { name: "Bagel", price: 2.25, quantity: 3 },
+];
+
+let prices = 0;
+let totals = 0;
+for (const line of lines) {
+  prices = prices + line.price;
+  totals = totals + line.price * line.quantity;
+  console.log(line.name, prices, totals);
+}
+> Set both quantities to 1. Can you still tell the two versions apart?
+```
+
+With quantities of 1, the wrong version gives the right answer. A test like that would have passed for years. When you choose inputs to check something with, choose ones where **the mistake would show**.
+
 ## The rule nobody wrote down
 
 ```typescript
@@ -119,12 +139,72 @@ export function parseQuantity(text: string): number | null {
 
 This is called **validating input at the boundary**: the place where text from outside (a form, a file, a request) becomes data inside the program. Checked there, every function after it can trust its numbers. Checked nowhere, a negative quantity travels all the way to a refund.
 
+How do you know that three small tests are enough for every possible text? Go through what `Number(text)` can give. There are only a few cases:
+
+| the text | `Number` gives | stopped by |
+|---|---|---|
+| blank | 0 | the first `if` |
+| not a number | `NaN` | `isInteger` |
+| a fraction | 2.5 | `isInteger` |
+| `Infinity` | `Infinity` | `isInteger` |
+| 0 or a negative whole number | -3 | `value < 1` |
+| a whole number of 1 or more | 2 | nothing: it's returned |
+
+Every text is in exactly one row, so nothing is forgotten. That's a stronger argument than any number of examples.
+
+```predict
+question: What does parseQuantity("1e3") give?
+choice: null
+choice: 1000
+answer: 1000
+explain: 1e3 is a way to write 1 × 10³, and Number can read it. It's a whole number of 1 or more, so it's in the last row. Is that all right? The brief allows it. If the shop doesn't want it, the rule has to be about the text and not about the value. Such questions come up only when you go through the cases.
+verify: node -e "console.log(Number('1e3'))"
+```
+
+## Money and fractions {#money}
+
+One more thing about this module that no type will ever tell you. In lesson 0.3 you saw that 0.1 has no exact form in binary. Prices are made of tenths and hundredths:
+
+```trace javascript Add three times 1.10
+let euros = 0;
+let cents = 0;
+for (let i = 0; i < 3; i++) {
+  euros = euros + 1.1;
+  cents = cents + 110;
+  console.log(euros, cents);
+}
+console.log(euros === 3.3, cents === 330);
+> Try 0.25 and 25 in place of 1.1 and 110. Why is that one exact?
+```
+
+The error is tiny, but it's there, and a comparison finds it. That's why programs that handle money usually count in **cents**: whole numbers are exact. The prices in this challenge, 3.5 and 2.25, are made of halves and quarters, which binary can write exactly. So the total was exactly 13.75. With 1.10 it would only have been close.
+
+```predict
+question: A price arrives as 19.99, and you want cents. What is 19.99 * 100 in JavaScript?
+choice: 1999
+choice: 1998.9999999999998
+answer: 1998.9999999999998
+explain: 19.99 was already not exact, and multiplying shows it. So round at the moment when you change to cents: Math.round(19.99 * 100) is 1999. After that, everything is exact.
+verify: node -e "console.log(19.99 * 100)"
+```
+
 ## What else types can say {#optional}
 
 Two more pieces of TypeScript you'll use constantly, both for values that might not be there:
 
 - **An optional property**, written with `?`: `type Line = { name: string; price: number; quantity: number; discount?: number };` says a line *may* have a `discount`. Reading `line.discount` then gives `number | undefined`, and `--strict` makes you deal with the `undefined`.
 - **`??`**, the *nullish coalescing* operator: `a ?? b` is `a`, unless `a` is `undefined` or `null`, in which case it's `b`. So `line.discount ?? 0` is the discount, or 0 when there isn't one.
+
+**Break it.** Older code uses `||` where this uses `??`. They look alike. `a || b` gives `b` when `a` is *falsy*, and 0 is falsy too. Say that a shop takes 10 percent off, unless a line says something else:
+
+```predict
+question: A line has discount: 0, because this one is never reduced. What does line.discount || 10 give?
+choice: 0
+choice: 10
+answer: 10
+explain: 0 counts as false, so || skips it and gives the 10. With ?? it stays 0, because 0 is neither undefined nor null. "There is none" and "it's zero" are two different things, and mixing them up is one of the most common mistakes in JavaScript.
+verify: node -e "console.log(0 || 10)"
+```
 
 ## Your turn: an optional discount
 

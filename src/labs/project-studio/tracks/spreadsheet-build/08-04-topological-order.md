@@ -30,7 +30,35 @@ You use topological orders all the time without seeing them. `npm install` (less
 Two facts to keep in mind:
 
 - **There's often more than one.** In A1 → B1 and A1 → C1, both A1, B1, C1 and A1, C1, B1 respect every arrow.
+```predict
+question: A1 → B1, A1 → C1, B1 → D1 and C1 → D1. How many different orders respect every arrow?
+answer: 2
+explain: A1 must be first and D1 last. In between, B1 and C1 can go either way: A1, B1, C1, D1 or A1, C1, B1, D1. For the values it makes no difference which, because neither of the two reads the other.
+verify: node -e "console.log([['B', 'C'], ['C', 'B']].length)"
+```
+
 - **A graph with a cycle has none.** If A1 → B1 → A1, then A1 must come before B1 and B1 before A1. That's why the method will also report the cycle: it's what's left when no order exists.
+
+## Why there's always an order, without a circle {#why-exists}
+
+"A graph with a circle has no order" is easy to see. The other half is a much stronger claim: **if there's no circle, an order always exists.** For any sheet, however tangled. Why can you be so sure?
+
+Start at any cell and walk **backwards**, to a cell that it reads. From there to one that this one reads, and so on. There are only two ways this can go:
+
+1. You reach a cell that reads nothing. The walk is over.
+2. You never do. But the sheet has a limited number of cells. After more steps than there are cells, you must have been at some cell **twice**. Between the two visits you walked in a circle.
+
+Without circles, the second is impossible. So the walk ends, at a cell that reads nothing. **Every graph without a circle has a cell that's ready.**
+
+Put it first in the order and take it out of the graph. What's left still has no circle, since removing something can't make one. So it has a ready cell too. Take that, and go on until nothing is left. That's the proof, and it's also the program. You're about to write it down word for word.
+
+```predict
+question: 50 cells are left over, and none of them is ready. What do you know for certain?
+choice: All 50 are in circles
+choice: There's at least one circle among them
+answer: There's at least one circle among them
+explain: If there weren't, the walk backwards would end at a ready cell. But most of the 50 may only be waiting for something in the circle, without being in one themselves.
+```
 
 ## Count what each course waits for {#waiting}
 
@@ -120,6 +148,25 @@ Check it against the picture in 8.2: every course comes after everything it need
 run "node playground/graphs/plan.mjs" stdout="Programming 1 → Discrete Maths → Programming 2 → Databases → Algorithms → Web Apps → Compilers" label="all seven courses, each after everything it needs" -- Take ready courses from the front; each one placed makes its dependants wait for one fewer.
 ```
 
+## Place the cells yourself {#place-yourself}
+
+The same on a sheet. The number on each cell says how many cells it still waits for. Before each click on **Next**: which cell is placed, and whose number goes down?
+
+```figure
+name: sheet/Order
+caption: Placing a cell takes 1 off every cell that reads it. A cell that reaches 0 joins the end of the ready list.
+props: {"at": {"A1": [0, 0], "A2": [0, 1], "B1": [1, 0], "B2": [1, 1], "C1": [2, 0], "C2": [2, 1], "D1": [3, 0.5]}, "reads": {"B1": ["A1"], "B2": ["A1", "A2"], "C1": ["B1", "B2"], "C2": ["B2"], "D1": ["C1", "C2"]}}
+```
+
+Count the clicks on which a number went down: once for each arrow, 8 in all. An arrow is used when the cell at its start is placed, and each cell is placed once. That's the whole cost: **one turn per cell, one subtraction per arrow**.
+
+```predict
+question: A chain of 2,600 cells, the whole grid. How many times is a number lowered?
+answer: 2599
+explain: A chain of n cells has n − 1 arrows, like a fence with one panel fewer than posts. The old way made 2,600 × 2,601 ÷ 2 calls for the same chain, over 3 million.
+verify: node -e "console.log(2600 - 1)"
+```
+
 ## A cycle in the plan {#cycle}
 
 What if a mistake in the catalogue made Programming 1 need Compilers? Then Programming 1 → … → Compilers → Programming 1 is a cycle. Before you try it, predict:
@@ -153,6 +200,54 @@ contains playground/graphs/courses.mjs "[\"Programming 1\", []]" label="courses.
 
 ```check
 run "npx vitest run graph" exit=1 stdout="3 passed" label="the two order tests fail: there's no order method yet (red)"
+```
+
+## Break it: use the cells in the order you found them {#found-order}
+
+`downstream` already gives you a list of the cells to work out. Why not just go through it? Try, with the first test's sheet:
+
+```trace javascript The same cells, two orders
+const formula = {
+  B1: (v) => v.A1 + 1,
+  C1: (v) => v.B1 + 1,
+  D1: (v) => v.A1 + v.C1,
+};
+const readers = { A1: ["B1", "D1"], B1: ["C1"], C1: ["D1"] };
+
+const found = [];
+const toVisit = ["A1"];
+while (toVisit.length > 0) {
+  for (const cell of readers[toVisit.pop()] ?? []) {
+    if (!found.includes(cell)) {
+      found.push(cell);
+      toVisit.push(cell);
+    }
+  }
+}
+
+function recalculate(order) {
+  const values = { A1: 10, B1: 2, C1: 3, D1: 4 };
+  for (const cell of order) {
+    values[cell] = formula[cell](values);
+  }
+  return order.join(", ") + " gives D1 = " + values.D1;
+}
+
+console.log(recalculate(found));
+console.log(recalculate(["B1", "C1", "D1"]));
+> A1 was 1 and is 10 now. Work out D1 by hand. Then take from the front with shift() instead of pop(): does it help?
+```
+
+D1 is one arrow away from A1, so it's found early. But it's also three arrows away, through B1 and C1, and that **longer** way is the one that counts. D1 was worked out while C1 still held its old value 3: 10 + 3 = 13. The right answer is 10 + 12 = 22.
+
+No error, no crash, only a wrong number. And it's right again after the next edit or two, which makes it the kind of bug that people report as "sometimes the total is off".
+
+```predict
+question: Which cell may be worked out at a given moment?
+choice: One that was found
+choice: One where everything it reads is finished
+answer: One where everything it reads is finished
+explain: Being found says "one of the cells that you read has changed". Being ready says "all of them are up to date". That's the difference between a found set and a count, and the reason that Kahn's algorithm counts.
 ```
 
 ## Counting, for cells {#count-cells}

@@ -59,6 +59,15 @@ import { formatAddress, parseAddress, type Address } from "./address.ts";
 - **Every later cell stretches it**: `from` takes the smaller column and the smaller row, `to` the larger of each. `Math.min` and `Math.max` give the smaller and larger of two numbers.
 - **After the loop**, an empty sheet still has `from === null`, so the answer is `null`; otherwise `{ from, to }`.
 
+```predict
+question: The first cell seen is C5 and the second is B2. What is from after both?
+choice: C5
+choice: B2
+choice: B5
+answer: B2
+explain: The smaller column of C and B is B, and the smaller row of 5 and 2 is 2. Here both come from the same cell. to is still C5.
+```
+
 Here it is on a sheet with cells typed in C5, B2 and E3, in that order (a map gives its keys back in the order they were added). Columns and rows are counted from 0:
 
 | key | its address | `from` afterwards | `to` afterwards |
@@ -69,7 +78,63 @@ Here it is on a sheet with cells typed in C5, B2 and E3, in that order (a map gi
 
 The answer is (1, 1) to (4, 4): B2 to E5. Three passes for three cells, wherever they are.
 
+Step through it, with the rows and columns as plain numbers:
+
+```trace javascript Stretch the rectangle
+const cells = [[2, 4], [1, 1], [4, 2]];
+let from = null;
+let to = null;
+
+for (const [column, row] of cells) {
+  if (from === null) {
+    from = [column, row];
+    to = [column, row];
+  } else {
+    from = [Math.min(from[0], column), Math.min(from[1], row)];
+    to = [Math.max(to[0], column), Math.max(to[1], row)];
+  }
+  console.log(from.join(","), "to", to.join(","));
+}
+> Put the three cells in another order. The steps change. Does the end?
+```
+
+Why is the end right for **every** list of cells? Because one thing is true after each pass: *`from` and `to` are the smallest rectangle around the cells seen so far*. It's true after the first cell. And if it's true before a pass, then stretching just far enough for one more cell keeps it true. When all cells have been seen, it says exactly what the spec asks for. You met this kind of argument in lesson 3.7: it's an **invariant**.
+
+```predict
+question: Does the order of the cells matter for the result?
+choice: Yes: the first cell decides where the rectangle starts
+choice: No: the smallest of some numbers is the same in any order
+answer: No: the smallest of some numbers is the same in any order
+explain: That's why the order of a map does no harm here, and why the idea of taking the first and the last key does fail. The first cell is only a starting point, and any cell would do.
+```
+
 The "shrinks" test passes with no extra code: `set` deletes an emptied cell from the map (lesson 6.4), so the loop never sees it.
+
+## Break it: start at A1 {#start-value}
+
+**Break it.** It looks simpler to start with a rectangle at A1. No `null`, no first `if`:
+
+```trace javascript A corner that nobody asked for
+const cells = [[2, 4], [4, 2]];
+let from = [0, 0];
+let to = [0, 0];
+
+for (const [column, row] of cells) {
+  from = [Math.min(from[0], column), Math.min(from[1], row)];
+  to = [Math.max(to[0], column), Math.max(to[1], row)];
+}
+console.log(from.join(","), "to", to.join(","));
+> Start from with [Infinity, Infinity] and to with [-1, -1]. Why does that work, and what do you get for no cells at all?
+```
+
+A1 got into the answer, and nobody typed anything there. `Math.min` can never go above its starting value, and 0 is already the smallest.
+
+```predict
+question: How many of the five acceptance tests would fail with this version?
+answer: 3
+explain: The empty sheet gives A1 in place of null, the single cell gets a rectangle from A1, and so does the sheet with three cells. The other two tests have something in A1, so they can't see the mistake. A test at 0, 0 hides a wrong starting value.
+verify: node -e "const u = (cs) => { let f = [0, 0], t = [0, 0]; for (const [c, r] of cs) { f = [Math.min(f[0], c), Math.min(f[1], r)]; t = [Math.max(t[0], c), Math.max(t[1], r)]; } return f + '-' + t; }; console.log([u([]) === 'null', u([[2, 4]]) === '2,4-2,4', u([[3, 1], [1, 5], [4, 2]]) === '1,1-4,5', u([[0, 0]]) === '0,0-0,0', u([[0, 0], [18277, 999999]]) === '0,0-18277,999999'].filter((ok) => !ok).length)"
+```
 
 ## Why it's fast
 
@@ -80,6 +145,16 @@ question: A version that checked every position from A1 to the far cell (column 
 answer: 18278000000
 explain: 18,278 columns times 1,000,000 rows: eighteen billion checks, minutes of a frozen page, to find two cells. The loop over stored cells does two passes. How long code takes as its input grows is called its **complexity**; Module 12 measures it properly.
 verify: node -e "console.log(18278 * 1000000)"
+```
+
+Could it be faster still? The sheet could keep the rectangle all the time, and stretch it in `set`. Then `used()` would have nothing to do.
+
+```predict
+question: What makes that harder than it sounds?
+choice: Typing into a cell outside the rectangle
+choice: Emptying a cell on its edge
+answer: Emptying a cell on its edge
+explain: Growing is easy: compare one cell with the edge. But when the only cell in column E is emptied, where is the new edge? You have to look at all the other cells to find out. That's why the simple version, which looks at each cell once when asked, is the better choice until somebody measures that it's too slow.
 ```
 
 Run the far-apart test on its own and look at its time in Vitest's report: well under a millisecond.

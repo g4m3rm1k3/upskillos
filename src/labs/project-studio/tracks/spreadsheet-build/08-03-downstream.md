@@ -59,6 +59,24 @@ Run it with `node playground/graphs/needed-by.mjs`. Every edge is still there ex
 run "node playground/graphs/needed-by.mjs" stdout="[ 'Programming 2', 'Databases' ]" label="Programming 1 is needed by Programming 2 and Databases" -- For every course, add it to the neededBy list of each course it needs.
 ```
 
+## What reversing costs, and what it saves {#reverse-cost}
+
+Look at the two loops in `needed-by.mjs`. The outer one goes through the courses, the inner one through one course's needs. Two loops inside each other look like "courses × courses". They aren't: the inner loop runs once per **arrow**. Seven courses, seven arrows, seven turns.
+
+| | asked once | asked after each of 1,000 edits, in a sheet of 2,600 cells with 5,200 arrows |
+|---|---|---|
+| search every list | 5,200 arrows | 5,200,000 |
+| reverse once, then look up | 5,200 to build, then 1 lookup | 5,200 + 1,000 |
+
+You pay once for building, and then each question is cheap. That's the trade behind every index: the one at the back of a book, the one in a database (module 9), and this one.
+
+```predict
+question: needs has 7 arrows. How many names are in all the lists of neededBy together?
+answer: 7
+explain: Every arrow is filed exactly once in each map. If the two totals ever differ, one of the maps is wrong. That's a cheap test for any code that keeps something twice.
+verify: node --input-type=module -e "import { neededBy } from './playground/graphs/needed-by.mjs'; console.log([...neededBy.values()].flat().length)"
+```
+
 ## Everything downstream {#downstream}
 
 If Programming 1 is cancelled, Programming 2 and Databases can't run, and nor can anything that needs **them**, and so on. That whole set is everything **downstream** of Programming 1. Before any code, predict:
@@ -114,6 +132,87 @@ Then `pop` gives `undefined`, and the loop ends with five courses found.
 run "node playground/graphs/downstream.mjs" stdout="Compilers" label="everything downstream of Programming 1 is found, Compilers included"
 run "node -e \"import('./playground/graphs/downstream.mjs')\"" stdout="'Programming 2'" label="and nothing is missed, Programming 2 included" -- Push every newly found course onto toVisit, so its own dependants are visited too.
 ```
+
+## Walk it yourself {#walk}
+
+Here's a small sheet. B1 and A2 read A1, B2 reads both of them, and so on. Click **Next** and say before each click which cell will be visited, and what's new:
+
+```figure
+name: sheet/Reach
+caption: The to-visit list and the found set, one visit at a time. Then take from the front instead of the end, and compare the order.
+props: {"at": {"A1": [0, 0.5], "B1": [1, 0], "A2": [1, 1], "C1": [2, 0], "B2": [2, 1], "C2": [3, 0.5], "D4": [0, 1.7], "D5": [1, 1.7]}, "reads": {"B1": ["A1"], "A2": ["A1"], "C1": ["B1"], "B2": ["B1", "A2"], "C2": ["C1", "B2"], "D5": ["D4"]}, "start": "A1"}
+```
+
+Three things to try:
+
+1. Start at A1 and take from **the end**, then from **the front**. The found cells are the same, only their order differs. The end goes deep first. The front goes ring by ring: first everything one arrow away, then two.
+2. Follow the arrows **backwards** from C2. That answers "what does C2 need?".
+3. Start at D4. Only D5 is found. The rest of the sheet could be a million cells big, and this walk would never look at them.
+
+```predict
+question: Which question needs the walk that takes from the front?
+choice: Which cells are affected by A1?
+choice: Which cell is the fewest arrows away from A1?
+answer: Which cell is the fewest arrows away from A1?
+explain: Ring by ring, the first time you meet a cell is by the shortest way. Going deep, you may arrive by a long detour first. For "which cells at all", the order doesn't matter.
+```
+
+One detail about cost: `pop` takes the last item and leaves the rest alone. `shift` takes the first, and then every other item has to move up one place. So for a walk where the order doesn't matter, the end is the cheaper choice.
+
+## The found set does more than stop a circle {#diamonds}
+
+Suppose somebody says: "Our sheets have no circles, so we can drop the found set." Look at this pattern first. It's in nearly every real sheet: two cells read one, and a third reads both.
+
+```text
+        ┌──▶ B1 ──┐
+   A1 ──┤         ├──▶ A2 ── (and again, and again)
+        └──▶ C1 ──┘
+```
+
+There are two ways from A1 to A2. Without a found set, A2 is visited twice, **and so is everything after it**. The next such pattern doubles it again:
+
+```trace javascript Three diamonds in a row
+const readers = {};
+for (let i = 1; i <= 3; i++) {
+  readers["A" + i] = ["B" + i, "C" + i];
+  readers["B" + i] = ["A" + (i + 1)];
+  readers["C" + i] = ["A" + (i + 1)];
+}
+
+function visits(remember) {
+  const found = new Set();
+  const toVisit = ["A1"];
+  let count = 0;
+  while (toVisit.length > 0) {
+    const cell = toVisit.pop();
+    count++;
+    for (const next of readers[cell] ?? []) {
+      if (remember && found.has(next)) continue;
+      found.add(next);
+      toVisit.push(next);
+    }
+  }
+  return count;
+}
+
+console.log("with the set:", visits(true));
+console.log("without it:", visits(false));
+> Make it 2 diamonds, then 1. Write down both numbers each time. What do they grow by?
+```
+
+With the set, each diamond adds 3 visits. Without it, the number about doubles with each diamond: 5, 13, 29. It's `fib` again (8.1), the same work done over and over because nobody remembers it's done.
+
+```predict
+question: 20 diamonds in a row are 61 cells. How many visits does the walk without a found set make?
+choice: About 400
+choice: About 40,000
+choice: About 4 million
+answer: About 4 million
+explain: Each diamond doubles the number of ways, and 2 to the power 20 is about a million. A1 to A21 are then visited 1, 2, 4, 8, … times, and the B and C cells in between as often. A sheet of 61 cells would freeze the page.
+verify: node -e "let visits = 1; for (let k = 1; k <= 20; k++) visits += 3 * 2 ** (k - 1) + 2 ** (k - 1); console.log(visits > 3000000 && visits < 5000000 ? 'About 4 million' : visits)"
+```
+
+**So why does the walk always end?** A cell goes onto the to-visit list only at the moment it's found, and it can be found only once. Each turn of the loop takes one off. So there are at most as many turns as cells (and one for the start), circle or no circle. And each arrow is looked at once, when the cell at its start is visited. Cells + arrows, and never more.
 
 ## The tests {#tests}
 
@@ -278,6 +377,60 @@ This is the same reversing as `needed-by.mjs`, done one formula at a time, as fo
 ```check
 run "npx vitest run graph -t \"who reads it\"" stdout="1 passed" label="what each cell reads, and who reads it, are both recorded"
 run "npx vitest run graph -t \"forgets the old edges\"" stdout="1 passed" label="changing a formula moves its edges" -- Before storing the new reads, take the cell out of the readers of everything it used to read.
+```
+
+## Break it: two maps that disagree {#agree}
+
+`reads` and `readers` say the same thing twice. For any two cells there's a rule that must hold at every moment:
+
+> B1 is in the readers of A1 **exactly when** A1 is in what B1 reads.
+
+A rule like this, true before and after every operation, is called an **invariant**. Here `setReads` is written as in your file, with a check of the rule. The first loop, which forgets the old arrows, can be switched off:
+
+```trace javascript Checking the rule after each change
+const reads = {};
+const readers = {};
+
+function setReads(cell, cells, forget) {
+  if (forget) {
+    for (const old of reads[cell] ?? []) {
+      readers[old] = readers[old].filter((c) => c !== cell);
+    }
+  }
+  reads[cell] = cells;
+  for (const other of cells) {
+    readers[other] = [...(readers[other] ?? []), cell];
+  }
+}
+
+function check() {
+  for (const cell in readers) {
+    for (const reader of readers[cell]) {
+      if (!reads[reader].includes(cell)) {
+        return "WRONG: " + cell + " thinks " + reader + " reads it";
+      }
+    }
+  }
+  return "ok";
+}
+
+setReads("C1", ["B1"], true);
+console.log(check());
+setReads("C1", ["A1"], false);
+console.log(check());
+> Change the last false to true. Then swap the two parts of setReads, storing first and forgetting after. What does that break?
+```
+
+**Now in your own code.** Put `//` in front of the line `this.readers.get(old)?.delete(cell);` in `graph.ts`, and run `npx vitest run graph`. One test catches it: "forgets the old edges". Undo it.
+
+Why does forgetting have to come **first**? Because the only place that knows the old arrows is `reads`, and the next line overwrites it. After that, nobody could say what there is to forget.
+
+```predict
+question: You have a value that you could store twice, to make reading it quicker. What's the price?
+choice: Only memory
+choice: Every change must now update both, and can forget one
+answer: Every change must now update both, and can forget one
+explain: Memory is the small part. The reason that both maps are private, with one method that changes them, is that then there's only one place where it can go wrong. You'll meet the same in databases, where a trigger or a transaction does this job.
 ```
 
 ## Everything downstream of a cell {#cells-downstream}

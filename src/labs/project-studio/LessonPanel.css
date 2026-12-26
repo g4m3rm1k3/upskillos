@@ -8,6 +8,7 @@
   overflow-wrap: anywhere;
 }
 
+.project-studio-lesson .ps-drawing pre { white-space: pre; overflow-wrap: normal; font-size: 12.5px; }
 .project-studio-lesson pre.oc-code-block > code {
   white-space: inherit;
   overflow-wrap: inherit;

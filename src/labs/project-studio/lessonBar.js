@@ -147,6 +147,9 @@ export function measureLesson(lesson, files = new Map()) {
   if (found.questions < BAR.questions) problems.push(`${found.questions} of ${BAR.questions} questions`);
   if (!found.breaks) problems.push('no "Break it" or "Find the fault" exercise');
   for (const b of big) problems.push(`"${b.step}" adds ${b.lines} lines to ${b.file}`);
+  lesson.steps.forEach((step, i) => {
+    if (step.title === lesson.steps[i + 1]?.title) problems.push(`two steps in a row are called "${step.title}"`);
+  });
   if (!last) problems.push('no "Your turn" task');
   else {
     if (last.target != null && !last.provided) problems.push('the last task shows its answer');

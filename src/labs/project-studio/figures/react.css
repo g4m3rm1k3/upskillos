@@ -1,0 +1,10 @@
+/* react.jsx: components as boxes inside boxes. */
+.react-part { display: grid; gap: 7px; padding: 7px 10px; border: 1.5px solid var(--app-line-strong); border-radius: 7px; background: var(--app-panel); }
+.react-part b { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 13px; }
+.react-inside { display: flex; flex-wrap: wrap; gap: 8px; }
+.react-inside > .react-part { flex: 1 1 130px; }
+.react-part[data-state="owner"], .react-key i[data-state="owner"] { background: color-mix(in srgb, var(--app-chart-orange) 34%, var(--app-panel)); border-color: var(--app-chart-orange); }
+.react-part[data-state="called"], .react-key i[data-state="called"] { background: color-mix(in srgb, var(--app-chart-teal) 30%, var(--app-panel)); border-color: var(--app-chart-teal); }
+.react-key { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--app-muted); }
+.react-key span { display: inline-flex; align-items: center; gap: 6px; }
+.react-key i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--app-line-strong); background: var(--app-panel); }

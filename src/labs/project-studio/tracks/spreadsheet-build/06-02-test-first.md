@@ -122,7 +122,9 @@ question: What does this simple `columnIndex` give for `"AA"`?
 answer: 0
 explain: It only looks at the first letter, and `A` is 0. That's why the next test is about two letters: it will fail on exactly this.
 verify: node -e "console.log('AA'.charCodeAt(0) - 65)"
-``` It's obviously not finished: `"AA"` would give 0. That's deliberate. The tests haven't asked for more yet, and code nobody asked for is code nobody checked.
+```
+
+It's obviously not finished. That's deliberate. The tests haven't asked for more yet, and code nobody asked for is code nobody checked.
 
 ```text
  Test Files  1 passed (1)
@@ -231,6 +233,49 @@ Column 27, counted from 0, is `AB`: `columnName(27)` gives `"AB"`, as lesson 3.7
 run "npx vitest run" stdout="5 passed" label="green: 5 tests pass"
 ```
 
+## Why multiply by 26? {#one-place-left}
+
+You read numbers in this way every day without noticing. Take 352, read from left to right. First you see 3. Then comes a 5, and the 3 turns out to mean 30. Then comes a 2, and the 35 turns out to mean 350. Each new digit moves everything before it **one place to the left**, and in base 10, one place is a factor of 10.
+
+```trace javascript Read a number from left to right
+function read(digits, base) {
+  let value = 0;
+  for (const digit of digits) {
+    value = value * base + digit;
+    console.log(value);
+  }
+  return value;
+}
+
+console.log("352 = " + read([3, 5, 2], 10));
+console.log("AB = " + read([1, 2], 26));
+console.log("ABC = " + read([1, 2, 3], 26));
+> Now work out ABC the other way: 1 × 26 × 26 + 2 × 26 + 3. Same number? How many multiplications did each way need?
+```
+
+With 26 letters, one place is a factor of 26. It's the same loop, and it never needs to know how long the name is.
+
+Now the other number in the formula. Why does `A` count as 1 here, and not as 0?
+
+```predict
+question: Suppose A counted as 0, B as 1, and so on. What would the loop give for "A", "AA" and "AAA"?
+choice: 0, 26 and 702
+choice: 0, 0 and 0
+answer: 0, 0 and 0
+explain: 0 × 26 + 0 is 0, however often you repeat it. It's like 7, 07 and 007: a zero in front changes nothing. But for columns, A and AA are different names. So no letter may count as nothing, and A has to be 1. The - 1 at the end then goes back to counting from 0.
+```
+
+**Break it.** In `columnIndex`, change `* 26` to `* 25`, and predict before you run the tests:
+
+```predict
+question: How many of the two columnIndex tests fail?
+answer: 1
+explain: The AA test fails, with 25 in place of 26. The single letters still pass: for the first letter, the loop multiplies 0, and 0 × 25 is 0 × 26. So a test with one letter can't see this number at all.
+verify: node -e "const f = (s) => { let i = 0; for (const c of s) i = i * 25 + c.charCodeAt(0) - 64; return i - 1; }; console.log([f('A') === 0 && f('Z') === 25, f('AA') === 26].filter((ok) => !ok).length)"
+```
+
+Put the 26 back.
+
 ## Refactor the tests: check every column
 
 `columnIndex` should undo `columnName`, for **every** column. A loop in a test can check far more cases than you'd ever type by hand. Add this test to the `columnIndex` group:
@@ -280,6 +325,41 @@ Twenty thousand checks, in milliseconds. It also covers both functions at once: 
 run "npx vitest run" stdout="6 passed" label="6 tests pass"
 page index.html "(async () => { const { columnIndex } = await import('/columns.ts'); return [columnIndex('A'), columnIndex('Z'), columnIndex('AA'), columnIndex('AZ'), columnIndex('BA'), columnIndex('ZZ'), columnIndex('AAA')].join(','); })()" "0,25,26,51,52,701,702" server=vite label="columnIndex is right for A, Z, AA, AZ, BA, ZZ and AAA"
 ```
+
+## What a round trip can't see {#round-trip}
+
+Why 20,000? Count the names. There are 26 with one letter, 26 × 26 = 676 with two, and 26 × 26 × 26 = 17,576 with three:
+
+```predict
+question: How many columns have a name of one, two or three letters?
+answer: 18278
+explain: 26 + 676 + 17,576 = 18,278. So 20,000 covers all of them, and goes on into the names with four letters. The number was chosen to cross every edge that matters.
+verify: node -e "console.log(26 + 26 ** 2 + 26 ** 3)"
+```
+
+A round trip is strong, because you don't have to know a single right answer. That's also its weakness:
+
+```trace javascript There and back, and still wrong
+function nameOf(index) {
+  return String.fromCharCode(66 + index);
+}
+
+function indexOf(name) {
+  return name.charCodeAt(0) - 66;
+}
+
+let same = 0;
+for (let i = 0; i < 25; i++) {
+  if (indexOf(nameOf(i)) === i) {
+    same = same + 1;
+  }
+}
+console.log(same + " of 25 round trips agree");
+console.log("column 0 is called " + nameOf(0));
+> Repair only one of the two functions. Does the round trip notice now?
+```
+
+**Find the fault.** Both functions start at B, so both are wrong, and they agree perfectly. A round trip shows that two functions **undo each other**, not that either is right. You need a few answers from outside as well: *column 0 is A*. Your first tests have those, and that's why they stay.
 
 ## Commit
 

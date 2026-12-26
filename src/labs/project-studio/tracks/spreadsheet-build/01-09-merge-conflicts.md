@@ -16,7 +16,7 @@ A merge that can't be a fast-forward, because both branches changed the same lin
 
 ```text
                  ┌── "then test it"  (careful) ──┐
- "break it" ─────┤                               ├── merge commit: "test it, then ship it"
+ "break it" ─────┤                               ├── merge: "test it, then ship it"
                  └── "then ship it"  (main)  ────┘
 ```
 

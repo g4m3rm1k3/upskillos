@@ -28,7 +28,7 @@ This lesson gives the data a home of its own: a **`Sheet`**, an object that know
 
 ## Classes, from Python
 
-A `Sheet` is a **class**: a kind of object, defined once, from which you make as many objects as you like. You've used Python classes even if you haven't written one: a Python `list` is a class, and `[]` makes an object of it. Here is a Python class and the TypeScript one this lesson writes, side by side, simplified:
+A `Sheet` is a **class**: a kind of object, defined once, from which you make as many objects as you like. Here is a Python class and the TypeScript one this lesson writes, side by side, simplified:
 
 ```python
 class Sheet:
@@ -51,8 +51,56 @@ class Sheet {
 
 - **Fields**: Python creates `self.cells` in `__init__`. TypeScript lists the class's data at the top: `cells = new Map...` runs for every new `Sheet`.
 - **`this`** is Python's `self`. The difference: you don't list it as a parameter, it's just there inside every method.
-- **`private`**: only the class's own methods may touch `cells`. Code outside must go through `get` and `set`, so the class decides what's allowed (an empty string removes a cell, for instance) and nobody can break that from outside. Python has no enforced `private`; it relies on a `_` naming convention.
+- **`private`**: only the class's own methods may touch `cells`. Code outside must go through `get` and `set`, so the class decides what's allowed and nobody can break that from outside. Python has no enforced `private`; it relies on a `_` naming convention.
 - **`new Sheet()`** makes a sheet, where Python would write `Sheet()`.
+
+```predict
+question: private is checked by tsc. What stops the running page from touching sheet.cells?
+choice: The browser refuses
+choice: Nothing: private is gone by then
+answer: Nothing: private is gone by then
+explain: private belongs to the types, and types are taken out before the code runs (lesson 5.1). It protects you from your own mistakes, which is what it's for. JavaScript has a private of its own, written #cells, that the browser does enforce. You'll use it in the Your turn.
+```
+
+## One class, many objects {#many-objects}
+
+A class is the plan, and each `new` makes an object with fields of its own. `this` is how a method knows **which** object it's working for:
+
+```trace javascript Two sheets from one class
+class Sheet {
+  constructor() {
+    this.cells = {};
+  }
+
+  set(key, text) {
+    this.cells[key] = text;
+  }
+
+  get(key) {
+    return this.cells[key] || "";
+  }
+}
+
+const budget = new Sheet();
+const party = new Sheet();
+budget.set("A1", "Rent");
+party.set("A1", "Cake");
+console.log(budget.get("A1"), party.get("A1"));
+> set is written once and called twice. Watch what this leads to in each call.
+```
+
+The rule is simple: `this` is whatever stands **in front of the dot** at the call. In `party.set(…)` it's `party`. It isn't decided when you write the method, but each time it's called.
+
+**Break it.** So what if there's no dot at all?
+
+```predict
+question: const read = budget.get; and then read("A1"). What happens?
+choice: It gives "Rent"
+choice: An error: this is undefined
+answer: An error: this is undefined
+explain: read is the same function, but nothing stands in front of a dot, so it doesn't know which sheet it's for. You'll meet this when you hand a method to somebody else to call, like an event listener. That's why the listeners in grid.ts are written () => select(…): the arrow function makes the full call itself.
+verify: node -e "class S { constructor() { this.c = { A1: 'Rent' }; } get(k) { return this.c[k]; } } const read = new S().get; try { console.log(read('A1')); } catch (e) { console.log('An error: this is undefined'); }"
+```
 
 ## Map, and why not a grid of arrays
 
@@ -72,6 +120,69 @@ verify: node -e "const m = new Map(); m.set({ column: 1, row: 2 }, 'x'); console
 ```
 
 Try it yourself in Node's prompt (`node`): set a key, then get it with a new object, then with the same object stored in a variable.
+
+## How a map finds a key at once {#buckets}
+
+A sheet can hold 10,000 cells, and `get` is called for each one that's drawn. If `get` went through a list, comparing key after key, it would need about 5,000 comparisons each time. A map does something cleverer. It **works out** from the key where to look:
+
+```trace javascript From a key to a box
+const boxes = [[], [], [], [], [], [], [], []];
+
+function boxFor(key) {
+  let sum = 0;
+  for (const letter of key) {
+    sum = sum * 31 + letter.charCodeAt(0);
+  }
+  return sum % boxes.length;
+}
+
+for (const key of ["A1", "B3", "C2", "Z99", "AA10"]) {
+  boxes[boxFor(key)].push(key);
+}
+boxes.forEach((box, i) => console.log(i, box.join(" ")));
+console.log("C2 must be in box " + boxFor("C2"));
+> Add D3 and look at its box. What does get have to do when a box holds two keys?
+```
+
+To find `C2`, do the same sum again and look in that one box. The other boxes don't matter, however many there are. If the boxes get crowded, the map takes more of them, so each one stays nearly empty. That's the idea behind Python's dictionaries too, and it's called a **hash table**.
+
+```predict
+question: The sheet grows from 100 cells to 100,000. How much longer does one get take?
+choice: About 1,000 times as long
+choice: About as long as before
+answer: About as long as before
+explain: It still works out one number and looks in one box. With a list, it would be 1,000 times as long. That difference is why the kind of container matters more than the speed of the computer.
+```
+
+It also explains why two equal texts are the same key. They give the same sum, so they lead to the same box, and there the letters are compared.
+
+## A key that means one cell only {#one-key}
+
+The address as text is the key. Could it be shorter to join the two numbers? Try it:
+
+```trace javascript Two cells, one key
+const cells = new Map();
+
+function keyOf(column, row) {
+  return String(column) + String(row);
+}
+
+cells.set(keyOf(1, 23), "Coffee");
+cells.set(keyOf(12, 3), "Bagel");
+console.log(cells.size);
+console.log(cells.get(keyOf(1, 23)));
+> Put a comma between the two numbers in keyOf. Why does that repair it?
+```
+
+Column 1, row 23 and column 12, row 3 both become `"123"`, and the coffee is gone. From the key alone, nobody can say where the column ends. `"B24"` has no such problem: the letters end where the digits begin, so there's only one way to read it.
+
+```predict
+question: How could you prove that no two addresses share a key like "B24"?
+choice: By trying many addresses
+choice: By showing that every key can be turned back into its address
+answer: By showing that every key can be turned back into its address
+explain: If two addresses had the same key, turning it back could give only one of them, and the other would be lost. parseAddress does turn it back, and lesson 6.3's round trip checks that. So a pair of functions that undo each other is also a proof that keys don't clash.
+```
 
 ## Tests first
 

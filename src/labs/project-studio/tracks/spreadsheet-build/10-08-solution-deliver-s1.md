@@ -63,6 +63,36 @@ A double holds about 15 to 17 significant digits; the first 15 are always right.
 run "node playground/requirements/float.mjs" stdout="3.00000000000000 3.0000000000000004" label="the error is in the 17th digit, and 15 digits leave it out"
 ```
 
+## Why 15 is safe, and 16 isn't {#why-fifteen}
+
+"The first 15 are always right." Where does that number come from? You have all you need to work it out.
+
+A double has 53 bits for the digits of a number. With 53 bits you can tell 2^53 values apart, and that's 9,007,199,254,740,992: a number with 16 digits.
+
+- **15 digits:** there are 10^15 of them, 1,000,000,000,000,000. That's less than 2^53, so there's a place for each one. No two numbers of 15 digits have to share.
+- **16 digits:** there are 10^16. That's more than 2^53. Some of them must share a place, and then a digit is lost.
+
+```trace javascript The last number that has a place of its own
+const limit = 2 ** 53;
+console.log("2^53 =", limit);
+console.log(limit + 1 === limit);
+
+console.log(999999999999999, "15 digits");
+console.log(9999999999999999, "typed as 16 nines");
+> Try 9007199254740993, typed directly. What does it become, and why that?
+```
+
+So 15 is simply the largest number of digits for which 10^digits still fits under 2^53. Excel stops at 15 digits as well, for the same reason.
+
+```predict
+question: A 32-bit float has 24 bits for the digits, so 2^24 = 16,777,216 values. How many decimal digits are safe?
+answer: 7
+explain: 10^7 = 10,000,000 fits below 16,777,216, and 10^8 doesn't. That's why measurements stored in small floats are trusted to 6 or 7 digits, and why nobody keeps money in them.
+verify: node -e "let d = 0; while (10 ** (d + 1) <= 2 ** 24) d++; console.log(d)"
+```
+
+**Break it.** Take the cleaning out of your solution, `Number(….toPrecision(15))`, and run the rounding tests. Exactly one goes red: "the number a person sees". All the ordinary cases still pass. Without that one test the mistake would have shipped, and Priya would have seen a 4 where she expects a 3, a few times a year. Put it back.
+
 ## A number from an argument {#number-in}
 
 Both functions need their arguments as numbers. Since 9.6, an argument is an `Argument`, worked out when asked:
@@ -141,6 +171,13 @@ function rounding(direction: (size: number) => number): FormulaFunction {
 - **`10 ** Math.trunc(digits)`** moves the places to round at in front of the decimal point; `Math.trunc` drops any fraction in the places, as Excel does.
 - **`Math.abs(digits) > 15`** is checked before `10 ** digits` can become `Infinity`.
 
+```predict
+question: rounding(Math.floor) would make a third function. What would it do with -1.2 and 0 places?
+answer: -1
+explain: The size is 1.2, floor takes it down to 1, and the sign comes back: −1, towards zero. Excel calls it ROUNDDOWN. One line in the registry, and it handles negative numbers, errors and the 15 digits, since all of that is in rounding.
+verify: node -e "const x = -1.2; const size = Math.floor(Math.abs(x)); console.log(x < 0 ? -size : size)"
+```
+
 The trace, for the tests that matter:
 
 | formula | size × scale | cleaned | direction | ÷ scale, sign | result |
@@ -150,6 +187,35 @@ The trace, for the tests that matter:
 | `ROUNDUP(0.1*3*10, 0)` | 3.0000000000000004 | 3 | ceil: 3 | 3 | **3** |
 | `ROUND(1.005, 2)` | 100.49999999999999 | 100.5 | round: 101 | 1.01 | **1.01** |
 | `ROUND(1234, -2)` | 12.34 | 12.34 | round: 12 | 1200 | **1200** |
+
+## Rounding, then adding {#rounding-adds}
+
+The function is right. How people **use** it can still go wrong, and it's good to be able to explain it when the call comes:
+
+```trace javascript Three thirds
+const share = 100 / 3;
+const rounded = Math.round(share);
+
+console.log("each:", rounded);
+console.log("added after rounding:", rounded + rounded + rounded);
+console.log("added, then rounded: ", Math.round(share + share + share));
+
+const halves = [0.5, 1.5, 2.5, 3.5];
+const sum = (list) => list.reduce((a, b) => a + b, 0);
+console.log("halves:", sum(halves), " all rounded up:", sum(halves.map((x) => Math.round(x))));
+> Round every second half down instead: 0, 2, 2, 4. What's the sum now?
+```
+
+- **99 against 100.** Each rounding throws something away, and adding up afterwards adds up what was thrown away. So: calculate with the exact values, and round once, at the end. For Priya it means that the total flour for a week comes from the exact amounts, not from seven rounded ones.
+- **10 against 8.** If halves always go up, the sum drifts upwards. Banks and scientists often round a half to the **even** neighbour instead: 0, 2, 2, 4. Up and down then balance. Excel doesn't, and the brief says "as in Excel".
+
+```predict
+question: An invoice shows five rounded amounts, and a total that is one cent different from their sum. Which is right?
+choice: The total must be a mistake
+choice: Both can be right: the total was rounded once, from the exact amounts
+answer: Both can be right: the total was rounded once, from the exact amounts
+explain: But a customer adds up the lines they can see. So many businesses do it the other way round: round every line, and make the total the sum of the lines. Neither is wrong. It has to be decided, and it belongs into the questions for the client.
+```
 
 ## Delivering it {#delivering}
 

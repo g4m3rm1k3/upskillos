@@ -720,7 +720,7 @@ class Interpreter {
     let result = ''
     for (let i = 0; i < node.quasis.length; i++) {
       result += node.quasis[i].value.cooked ?? ''
-      if (i < node.expressions.length) result += String(this._evalExpr(node.expressions[i], env) ?? '')
+      if (i < node.expressions.length) result += this._text(this._evalExpr(node.expressions[i], env))
     }
     return result
   }
@@ -763,8 +763,21 @@ class Interpreter {
   }
 
   _add(a, b) {
-    if (typeof a === 'string' || typeof b === 'string') return String(a) + String(b)
+    if (typeof a === 'string' || typeof b === 'string' || isRef(a) || isRef(b)) return this._text(a) + this._text(b)
     return a + b
+  }
+
+  _isList(v) {
+    return isRef(v) && this.heap.objects.get(v.objectId)?.type === 'Array'
+  }
+
+  // A value as text, as String(v), `${v}` and "" + v give it.
+  _text(v) {
+    if (!isRef(v)) return String(v)
+    const own = this.heap.get(v, 'toString')
+    if (own?.__kind === 'function' || own?.__kind === 'native') return String(this._apply(own, [], v, null, new Environment(null)))
+    if (this._isList(v)) return this._toIterable(v).map(item => (item == null ? '' : this._text(item))).join(',')
+    return '[object Object]'
   }
 
   _instanceof(val, cls) {
@@ -792,7 +805,11 @@ class Interpreter {
 
   _evalUnary(node, env) {
     if (node.operator === 'typeof') {
-      try { return typeof this._evalExpr(node.argument, env) }
+      try {
+        const value = this._evalExpr(node.argument, env)
+        // Functions and classes are plain objects in here, with a __kind.
+        return ['function', 'class', 'native'].includes(value?.__kind) ? 'function' : typeof value
+      }
       catch { return 'undefined' }
     }
     const val = this._evalExpr(node.argument, env)
@@ -1480,8 +1497,9 @@ class Interpreter {
         this.heap.set(ref, 'length', parts.length)
         return ref
       }}
-      if (prop === 'includes') return { __kind: 'native', name: 'String.includes', fn: (t, [s]) => t.includes(s) }
-      if (prop === 'indexOf')  return { __kind: 'native', name: 'String.indexOf',  fn: (t, [s]) => t.indexOf(s) }
+      if (prop === 'includes') return { __kind: 'native', name: 'String.includes', fn: (t, [s, p]) => t.includes(s, p) }
+      if (prop === 'indexOf')  return { __kind: 'native', name: 'String.indexOf',  fn: (t, [s, p]) => t.indexOf(s, p) }
+      if (prop === 'lastIndexOf') return { __kind: 'native', name: 'String.lastIndexOf', fn: (t, [s, p]) => t.lastIndexOf(s, p) }
       if (prop === 'slice')    return { __kind: 'native', name: 'String.slice',    fn: (t, [s, e]) => t.slice(s, e) }
       if (prop === 'toUpperCase') return { __kind: 'native', name: 'String.toUpperCase', fn: (t) => t.toUpperCase() }
       if (prop === 'toLowerCase') return { __kind: 'native', name: 'String.toLowerCase', fn: (t) => t.toLowerCase() }
@@ -1495,7 +1513,7 @@ class Interpreter {
       if (prop === 'endsWith')    return { __kind: 'native', name: 'String.endsWith',    fn: (t, [s, p]) => t.endsWith(s, p) }
       if (prop === 'replace')     return { __kind: 'native', name: 'String.replace',     fn: (t, [s, r]) => t.replace(s, r) }
       if (prop === 'replaceAll')  return { __kind: 'native', name: 'String.replaceAll',  fn: (t, [s, r]) => t.replaceAll(s, r) }
-      if (prop === 'localeCompare') return { __kind: 'native', name: 'String.localeCompare', fn: (t, [s]) => t.localeCompare(s) }
+      if (prop === 'localeCompare') return { __kind: 'native', name: 'String.localeCompare', fn: (t, [s, l, o]) => t.localeCompare(s, l, o) }
       if (prop === 'match')       return { __kind: 'native', name: 'String.match',       fn: (t, [r]) => this._toHeapArray(t.match(r)) }
       if (prop === 'charAt')   return { __kind: 'native', name: 'String.charAt',   fn: (t, [i]) => t.charAt(i) }
       if (prop === 'charCodeAt') return { __kind: 'native', name: 'String.charCodeAt', fn: (t, [i]) => t.charCodeAt(i) }
@@ -1510,6 +1528,8 @@ class Interpreter {
     }
     if (isRef(value)) {
       if (prop === 'length') return this.heap.get(value, 'length')
+      if (prop === 'toString') return { __kind: 'native', name: 'Object.toString', fn: (t) => this._text(t) }
+      if (!this._isList(value)) return undefined
       if (prop === 'push')    return this._arrayMethod('push', value)
       if (prop === 'pop')     return this._arrayMethod('pop', value)
       if (prop === 'shift')   return this._arrayMethod('shift', value)
@@ -1538,7 +1558,6 @@ class Interpreter {
       if (prop === 'keys')    return this._arrayMethod('keys', value)
       if (prop === 'values')  return this._arrayMethod('values', value)
       if (prop === 'entries') return this._arrayMethod('entries', value)
-      if (prop === 'toString') return { __kind: 'native', name: 'Array.toString', fn: (t) => this._toIterable(t).join(',') }
     }
     return undefined
   }
@@ -1615,10 +1634,10 @@ class Interpreter {
           case 'findIndex': return cur.findIndex((v, i) => callCb(args[0], [v, i, arrRef]))
           case 'some':    return cur.some((v, i) => callCb(args[0], [v, i, arrRef]))
           case 'every':   return cur.every((v, i) => callCb(args[0], [v, i, arrRef]))
-          case 'includes': return cur.includes(args[0])
+          case 'includes': return cur.includes(args[0], args[1])
           case 'at': { const i = Math.trunc(args[0] ?? 0); return cur[i < 0 ? cur.length + i : i] }
-          case 'indexOf':  return cur.indexOf(args[0])
-          case 'join':     return cur.map(v => v == null ? '' : String(v)).join(args[0] ?? ',')
+          case 'indexOf':  return cur.indexOf(args[0], args[1])
+          case 'join':     return cur.map(v => v == null ? '' : this._text(v)).join(args[0] ?? ',')
           case 'slice':    return mkArr(cur.slice(args[0], args[1]))
           case 'splice': {
             const spliced = cur.splice(args[0], args[1] ?? cur.length, ...args.slice(2))
@@ -1753,16 +1772,7 @@ class Interpreter {
     env.define('String', {
       __kind: 'native', name: 'String',
       fn: (_, [val]) => {
-        if (val === null) return 'null'
-        if (val === undefined) return 'undefined'
-        if (isRef(val)) {
-          const toStr = self.heap.get(val, 'toString')
-          if (toStr?.__kind === 'function' || toStr?.__kind === 'native') {
-            return self._apply(toStr, [], val, null, new Environment(null))
-          }
-          return '[object Object]'
-        }
-        return String(val)
+        return self._text(val)
       },
       fromCharCode: native('String.fromCharCode', (_, args) => String.fromCharCode(...args)),
     }, 'const')

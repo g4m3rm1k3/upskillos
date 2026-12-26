@@ -133,6 +133,37 @@ The Enter key's handler changes in one line: after `sheet.set(...)` stores the t
 
 When you type into C2, which cells need redrawing? C2, obviously, and also every cell whose formula mentions C2, and every cell whose formula mentions *those*, and so on. The code doesn't yet know which cells those are: it would have to read every formula to find out. So `showAll` takes the simple, certainly-correct route: work out all 2,600 cells again.
 
+Which cells would need it? This finds out for a small sheet:
+
+```trace javascript What does one change reach?
+const uses = { D2: ["B2", "C2"], D3: ["B3", "C3"], D4: ["D2", "D3"], E1: ["D4"] };
+
+function reachedBy(changed) {
+  const reached = [];
+  for (const cell of Object.keys(uses)) {
+    if (uses[cell].includes(changed)) {
+      reached.push(cell);
+      reached.push(...reachedBy(cell));
+    }
+  }
+  return reached;
+}
+
+console.log("C2 reaches " + reachedBy("C2").join(", "));
+console.log("B3 reaches " + reachedBy("B3").join(", "));
+> showAll works out 2,600 cells. How many would be enough after a change to C2?
+```
+
+The table `uses` is what the program doesn't have yet. Sprint 8 builds it.
+
+```predict
+question: What would go wrong if showAll drew only the cell that you typed into?
+choice: Nothing: the others haven't changed
+choice: D2 would show an old value after C2 changes
+answer: D2 would show an old value after C2 changes
+explain: Nobody typed into D2, and yet its value is another one now. An old value that looks fine is worse than a slow page, because nobody notices it. So the first version works out too much rather than too little.
+```
+
 Simple and correct is the right first version. It's also wasteful (one change, 2,600 calculations), and a cell used by several formulas is worked out once for each of them. Sprint 8 measures that cost and replaces it with "work out only what depends on the change". Being correct first and then measuring before optimising (lesson 4.3's lesson about measuring, applied to code) is a habit worth keeping.
 
 ### The formula bar shows the formula
@@ -177,7 +208,40 @@ A1 goes **blank**, the selection doesn't move down, and the Console shows a red 
 Uncaught RangeError: Maximum call stack size exceeded
 ```
 
-What happened? Here's the call stack (lesson 7.2), growing:
+What happened? Follow it with a stack that has room for only six calls:
+
+```trace javascript A chain that never ends
+const typed = { A1: "=A1+1", B1: "=C1", C1: "=B1" };
+let calls = 0;
+
+function cellValue(name) {
+  calls = calls + 1;
+  if (calls > 6) {
+    throw new Error("no room for more calls");
+  }
+  const text = typed[name];
+  console.log(calls, name, text);
+  const next = text.slice(1, 3);
+  return cellValue(next);
+}
+
+try {
+  cellValue("B1");
+} catch (error) {
+  console.log(error.message);
+}
+> Start with A1 in place of B1. How long is the circle now?
+```
+
+```predict
+question: Would a stack with room for a million calls solve the problem?
+choice: Yes: then the chain could finish
+choice: No: it would only take longer to fail
+answer: No: it would only take longer to fail
+explain: In lesson 7.2 each call got a smaller tree. Here nothing gets smaller: A1 needs A1. When the thing that should shrink doesn't, no limit is large enough.
+```
+
+This is the real call stack (lesson 7.2), growing:
 
 ```text
   cellValue(A1)        evaluates =A1+1, needs A1's value
@@ -195,6 +259,14 @@ The chain from lesson 7.4 never reaches a cell without a formula. Each call wait
 It isn't a `FormulaError`, so `cellValue` re-throws it, as designed: from the program's point of view, this *is* a bug. The error escapes `showAll` halfway through drawing, which is why A1 is blank and the rest of the Enter handler (moving the selection) never ran.
 
 A formula that depends on itself, directly (`=A1+1` in A1) or through a chain (B1 uses C1, and C1 uses B1), is called a **circular reference**, or a **cycle**. A formula can't have a value if working it out needs its own value first. The spreadsheet has to notice, and say so in the cell, instead of crashing. That's the next lesson.
+
+```predict
+question: A1 stays blank, and so do B1, C1 and every cell after them, although they have nothing to do with A1. Why?
+choice: They all use A1
+choice: The error left showAll before their turn came
+answer: The error left showAll before their turn came
+explain: The loops draw A1 first. The error ends both loops, so no other cell is drawn, and the cells keep what they showed before. One user's formula stops the drawing of the whole page.
+```
 
 Clear A1 (select it, empty the formula bar, press Enter) before you commit.
 

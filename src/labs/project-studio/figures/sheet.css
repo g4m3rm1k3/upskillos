@@ -1,0 +1,23 @@
+/* sheet.jsx: cells and the arrows between them. */
+.sheet-graph { display: block; width: 100%; }
+.sheet-graph text { font: 600 13px 'Cascadia Mono', Consolas, monospace; fill: var(--app-text); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.sheet-graph .sheet-badge { font-size: 11px; }
+.sheet-arrow line { stroke: var(--app-line-strong); stroke-width: 1.6; }
+.sheet-arrow path { fill: var(--app-line-strong); }
+.sheet-arrow[data-lit="true"] line { stroke: var(--app-chart-blue); stroke-width: 2.2; }
+.sheet-arrow[data-lit="true"] path { fill: var(--app-chart-blue); }
+.sheet-cell rect { fill: var(--app-panel); stroke: var(--app-line-strong); stroke-width: 1.5; }
+.sheet-cell circle { fill: var(--app-panel); stroke: var(--app-line-strong); stroke-width: 1.5; }
+.sheet-cell[role="button"] { cursor: pointer; }
+.sheet-cell:focus-visible { outline: none; }
+.sheet-cell:focus-visible rect { stroke: var(--app-text); stroke-width: 3; }
+.sheet-cell[data-state="current"] rect { fill: color-mix(in srgb, var(--app-chart-orange) 38%, var(--app-panel)); stroke: var(--app-chart-orange); }
+.sheet-cell[data-state="waiting"] rect { fill: color-mix(in srgb, var(--app-chart-blue) 28%, var(--app-panel)); stroke: var(--app-chart-blue); }
+.sheet-cell[data-state="done"] rect { fill: color-mix(in srgb, var(--app-chart-teal) 34%, var(--app-panel)); stroke: var(--app-chart-teal); }
+.sheet-key { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--app-muted); }
+.sheet-key span { display: inline-flex; align-items: center; gap: 6px; }
+.sheet-key i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--app-line-strong); background: var(--app-panel); }
+.sheet-key i[data-state="current"] { background: color-mix(in srgb, var(--app-chart-orange) 38%, var(--app-panel)); border-color: var(--app-chart-orange); }
+.sheet-key i[data-state="waiting"] { background: color-mix(in srgb, var(--app-chart-blue) 28%, var(--app-panel)); border-color: var(--app-chart-blue); }
+.sheet-key i[data-state="done"] { background: color-mix(in srgb, var(--app-chart-teal) 34%, var(--app-panel)); border-color: var(--app-chart-teal); }
+.sheet-count { color: var(--app-muted); font-variant-numeric: tabular-nums; }

@@ -26,6 +26,21 @@ Sprint 10 did everything a team does before writing code for a client. Crumb & C
 >
 > **Delivery:** to the definition of done: S1's acceptance test no longer skipped, and passing; the supplied unit tests passing; `tsc` clean; S1's heading in the backlog ending *(done)*; merged into `main`, pushed, and `s1-scaling` deleted.
 
+```predict
+question: Priya asks for 25 brioche. The recipe makes 12 with 7 eggs. What must the sheet say?
+answer: 15
+explain: 7 × 25 ÷ 12 = 14.58…, and eggs are never rounded down. Work out a case of your own like this one before you write any code. If you can't, you haven't understood the story yet.
+verify: node -e "console.log(Math.ceil(7 * 25 / 12))"
+```
+
+```predict
+question: Why may a recipe called <b>Brioche</b> not show in bold?
+choice: Because then the text of a cell can put anything into the page, a script too
+choice: Because bold recipes look untidy
+answer: Because then the text of a cell can put anything into the page, a script too
+explain: If the b works, so does an img with an onerror (3.5). It's safe today because the page uses textContent. The check is here so that it stays that way, whoever changes the page next.
+```
+
 The unit tests are supplied: click **Create provided src/rounding.test.ts**:
 
 ```typescript file=src/rounding.test.ts provided
@@ -84,7 +99,49 @@ describe("ROUND and ROUNDUP", () => {
 
 Start from the definition of done, not the code: it's the checklist for the end. Then remove S1's `.skip` and watch it fail: that red test is the story. Then the unit tests, one at a time.
 
+JavaScript's own functions have an opinion about negative numbers, and it isn't Excel's:
+
+```trace javascript Which way is up?
+const list = [2.4, 2.5, 2.6, -2.4, -2.5, -2.6];
+console.log("number  round  ceil");
+for (const x of list) {
+  console.log(String(x).padStart(6), String(Math.round(x)).padStart(5), String(Math.ceil(x)).padStart(5));
+}
+> Write down what Priya's ROUND and ROUNDUP should give for the three negative ones.
+```
+
+`Math.ceil` goes **towards plus infinity**, so for −2.4 it goes towards zero. The brief says "away from zero". And `Math.round` sends −2.5 to −2, up as well. Compare with the unit tests: this is where a first try usually fails.
+
+```predict
+question: The brief wants ROUNDUP(-1.2, 0). What should it give?
+answer: -2
+explain: Away from zero: from −1.2 on to −2. Math.ceil(−1.2) gives −1, the other direction.
+verify: node -e "console.log(-Math.ceil(Math.abs(-1.2)))"
+```
+
+And moving the decimal point has a trap of its own:
+
+```trace javascript Move the point, round, move it back
+const places = 2;
+const scale = 10 ** places;
+for (const x of [3.14159, 1234.5, 1.005]) {
+  const moved = x * scale;
+  console.log(x, "-> moved", moved, "-> rounded", Math.round(moved), "-> back", Math.round(moved) / scale);
+}
+> Set places to -2. What is scale now, and what does 1234.5 become?
+```
+
+**Find the fault** in the last line: 1.005 should become 1.01. Which of the steps went wrong, the moving or the rounding? The brief has a sentence about it: "Both round the number a person sees".
+
 Both functions are the same except for the last step: `Math.round` or `Math.ceil`. When two functions differ in one step, one function can make both, given that step as a parameter: 8.8's `reachable(cell, next)` did exactly this.
+
+```predict
+question: Which should you do first: remove .skip from S1's test, or write ROUNDUP?
+choice: Remove .skip, and see it fail
+choice: Write ROUNDUP, then remove .skip
+answer: Remove .skip, and see it fail
+explain: A test that you've never seen fail may be one that can't (10.5). And its message tells you what the story still needs, in the client's numbers.
+```
 
 For the rounding itself: multiply by `10 ** places`, round, divide back. Work on the number's size, `Math.abs`, and put the sign back afterwards, so "away from zero" comes free. And clean the number to 15 significant digits first, as `display` does.
 

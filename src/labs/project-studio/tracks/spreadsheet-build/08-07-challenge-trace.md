@@ -24,6 +24,22 @@ Sprint 8 rebuilt recalculation on computer science you learned in the playground
 >
 > **Delivery:** with the supplied tests passing, merged into `main`, pushed, and the `recalc` branch deleted.
 
+Before you look at the tests, get the two words right. Click a cell to start there, and switch the direction:
+
+```figure
+name: sheet/Reach
+caption: Forwards from a cell: its dependents. Backwards: its precedents. It's the same walk along the same arrows.
+props: {"at": {"A1": [0, 0], "C3": [0, 1.6], "A2": [1, 0.4], "B1": [2, 0.8], "D9": [2, 1.8]}, "reads": {"A2": ["A1"], "B1": ["A2", "C3"], "D9": []}, "start": "B1", "direction": "reads"}
+```
+
+```predict
+question: In this sheet, what are the dependents of A1, in reading order?
+choice: ["A2", "B1"]
+choice: ["B1", "A2"]
+answer: ["B1", "A2"]
+explain: A2 is one arrow away and B1 two. But the brief asks for the order in which people read a sheet: row 1 before row 2. How far away a cell is plays no part.
+```
+
 The acceptance tests are supplied: click **Create provided src/trace.test.ts**:
 
 ```typescript file=src/trace.test.ts provided
@@ -100,11 +116,72 @@ describe("tracing", () => {
 
 Read the tests, then look for what already exists. Most of this feature is code you've written: `downstream` already finds dependents. Precedents are the same search in the other direction, over `readsOf` instead of `readersOf`, the way your 8.3 Your turn found everything a course needs. When two pieces of code differ in one step only, that's a hint they could share the rest.
 
+```predict
+question: The brief says that a circle mustn't make the trace go round forever. Which part of downstream takes care of that already?
+choice: The found set
+choice: Using a list instead of recursion
+answer: The found set
+explain: The list only keeps the call stack from overflowing. With no found set, the list itself would go on forever in a circle, only without a crash.
+```
+
 Reading order is a sort, and JavaScript's `array.sort` takes a **comparison function**: `(a, b) => …`, returning a negative number when `a` should come first, a positive one when `b` should, and 0 when it doesn't matter. `[3, 1, 2].sort((a, b) => a - b)` gives `[1, 2, 3]`. Without one, `sort` compares items as text, which is why `"A10"` would come before `"A2"`.
+
+**Find the fault.** A comparison function has to answer with a number, and there's a mistake that nearly everybody makes once:
+
+```trace javascript A comparison that can't say "less"
+const wrong = (a, b) => a > b;
+const right = (a, b) => a - b;
+
+console.log("wrong(1, 2) =", wrong(1, 2));
+console.log("wrong(2, 1) =", wrong(2, 1));
+console.log("right(1, 2) =", right(1, 2));
+console.log("right(2, 1) =", right(2, 1));
+
+console.log("sorted wrong:", [5, 1, 4, 2, 3].sort(wrong).join(" "));
+console.log("sorted right:", [5, 1, 4, 2, 3].sort(right).join(" "));
+> Turn right round, to b - a. What do you get?
+```
+
+`false` counts as 0, and 0 means "these two are equal, leave them as they are". `true` counts as 1. The function never gives a negative number, so it can never say that `a` comes first. `sort` believes it, and the list stays as it was. No error, and with a short list that happens to be in order nobody notices.
+
+```predict
+question: You sort cells by row, and two cells are in the same row. What should the comparison function do?
+choice: Return 0
+choice: Compare their columns
+answer: Compare their columns
+explain: 0 would leave them in the order the search found them. When the first thing is equal, the second decides, the way a phone book goes to the first name when the last names are the same.
+```
 
 For the page, `select` already runs every time the selection moves: it's the place to update the shading.
 
 ## Your turn: build it to the brief
+
+Here's an order of work that keeps every step small. First `dependents` without any order, and look at how the first tests fail. Then the sorting. Then `precedents`. The page comes last, when `npx vitest run trace` is green. If you do the page first and the shading is wrong, you won't know which half to blame.
+
+```trace javascript The way back, by hand
+const reads = { A2: ["A1"], B1: ["A2", "C3"] };
+const toVisit = ["B1"];
+const found = [];
+while (toVisit.length > 0) {
+  const cell = toVisit.pop();
+  for (const other of reads[cell] ?? []) {
+    if (!found.includes(other)) {
+      found.push(other);
+      toVisit.push(other);
+    }
+  }
+  console.log("visited", cell, " found:", found.join(" "));
+}
+> Write down the order you want at the end, and compare. What's still missing?
+```
+
+```predict
+question: Which test would still pass if precedents returned its cells in the order it found them?
+choice: The one about an empty result
+choice: The one about reading order
+answer: The one about an empty result
+explain: An empty list is in every order. When only the empty case passes, your method exists and does nothing useful yet. It's the cheapest first step in test-first work: make that one pass, then go on.
+```
 
 Build it, test first, on the `recalc` branch. Then merge into `main`, push, and delete the branch:
 

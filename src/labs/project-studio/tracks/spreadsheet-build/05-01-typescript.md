@@ -38,6 +38,45 @@ git switch -c typescript
 git-branch typescript -- Run git switch -c typescript
 ```
 
+## How can code be checked without running it? {#kinds}
+
+The checker can't know the values. Nobody has typed anything yet. But it can know the **kinds**, and a rule about kinds covers every value of that kind at once. Here is a very small checker. It never adds or divides anything:
+
+```trace javascript A checker works with kinds
+function kindOf(left, operator, right) {
+  if (left === "any" || right === "any") {
+    return "any";
+  }
+  if (left === "number" && right === "number") {
+    return "number";
+  }
+  if (operator === "+") {
+    return "string";
+  }
+  return "ERROR";
+}
+
+console.log(kindOf("number", "%", "number"));
+console.log(kindOf("string", "+", "number"));
+console.log(kindOf("string", "-", "number"));
+console.log(kindOf("any", "-", "number"));
+> Feed one answer into the next call: kindOf(kindOf("any", "-", "number"), "*", "string"). What happened to the mistake?
+```
+
+The first line says something about **every** pair of numbers. To learn that by running code, you'd have to try them all. That's the strength of a checker.
+
+The second line shows its weakness. Text plus a number is allowed, so `"B" + 2 + 1` gives `"B21"` without a complaint. The kinds fit. The meaning doesn't.
+
+And look at the last one. **`any`** means "don't check this", and it spreads: whatever you make out of an `any` is an `any` too. Keep that in mind for the next lesson.
+
+```predict
+question: A line with a type error is inside an if that is never true. Does the checker report it?
+choice: No: the line never runs
+choice: Yes: it reads every line, whether it runs or not
+answer: Yes: it reads every line, whether it runs or not
+explain: This is the opposite of sprint 3, where a typo stayed hidden until its line ran. The error handling in a program hardly ever runs, so that's where such mistakes live longest.
+```
+
 ## Install TypeScript
 
 ```powershell
@@ -110,7 +149,7 @@ git mv columns.js columns.ts
 git mv grid.js grid.ts
 ```
 
-**`git mv`** renames a file and tells Git in the same move, so the history knows `grid.ts` *is* the old `grid.js` rather than a deletion and an unrelated new file. (It prints nothing when it works.)
+**`git mv`** renames a file and stages the change in the same move. `git status` then says *renamed*, and not *deleted* and *new file*. Lesson 6.6 shows how Git can tell. (`git mv` prints nothing when it works.)
 
 Then change the import at the top of `grid.ts` to the new name. Nothing else changes yet:
 
@@ -278,6 +317,66 @@ Twenty-four errors, in code that works. Don't be alarmed: that's normal when a p
 Each error reads the same way: **file:line:column**, an error code (`TS7006`, useful for searching), the message, then the line with `~~~` under the problem. Notice that the page ran fine through Vite all the same: **Vite doesn't check types**, it only strips them. Checking is `tsc`'s job, and you'll run it often.
 
 The next lesson goes through the errors by kind and fixes them.
+
+## Break it: an easier checker {#not-strict}
+
+**Break it.** Twenty-four errors are a lot, and one setting makes most of them go away. In `tsconfig.json`, change `"strict": true` to `"strict": false`, save, and run `npx tsc`.
+
+```predict
+question: How many of the 24 errors are left, do you think?
+choice: 24: the code hasn't changed
+choice: 5
+choice: 0
+answer: 5
+explain: The five that are left are about kinds that don't fit, like a number for textContent. The other 19 are gone: every "possibly null", and every "implicitly any". But the code is the same as a minute ago. If the page has no #grid, it still crashes. You only stopped hearing about it.
+```
+
+A checker that says less isn't the same as code with fewer mistakes. Put `"strict": true` back, and check that the 24 are back as well.
+
+## What is left of the types when the program runs {#erased}
+
+Vite "strips the types". What does that mean, exactly? Node does the same, and it can show you:
+
+```powershell
+node -e "console.log(require('module').stripTypeScriptTypes('function area(width: number, height: number): number { return width * height }'))"
+```
+
+```text
+function area(width        , height        )         { return width * height }
+```
+
+(Node also warns that this function is experimental.) The types are replaced by **spaces**. Why not simply taken out? Because then every character after them would move, and an error at line 1, character 60 of the running code would point at the wrong place in yours. Count along:
+
+```trace javascript Take the types out, and keep every place
+const line = "f(w: number): number { return w }";
+const type = ": number";
+let result = "";
+let i = 0;
+
+while (i < line.length) {
+  if (line.slice(i, i + type.length) === type) {
+    result = result + " ".repeat(type.length);
+    i = i + type.length;
+  } else {
+    result = result + line[i];
+    i = i + 1;
+  }
+}
+console.log(line);
+console.log(result);
+console.log(line.indexOf("return"), result.indexOf("return"));
+> Leave the types out altogether, with nothing in their place. Where is return then?
+```
+
+So in the running program, there are no types. Nothing checks them there, and nothing can.
+
+```predict
+question: area takes two numbers. A value comes from a file while the program runs, and it's the text "3". What does area(value, 4) do?
+choice: It stops with a type error
+choice: It runs, as if the types had never been there
+answer: It runs, as if the types had never been there
+explain: They aren't there. The checker believed what the code said about the value from the file. So types protect you from mistakes in the code. What comes from outside while the program runs has to be checked by the program itself. You'll write such a check in the next lesson's Your turn.
+```
 
 ## Commit the conversion
 

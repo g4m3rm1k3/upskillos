@@ -140,6 +140,14 @@ file src/ui/App.test.tsx
 run "npx vitest run src/ui" exit=1 label="the page's tests fail: most of the page isn't there yet (red)"
 ```
 
+```predict
+question: A designer renames the class of the formula bar, puts it below the grid and makes it green. Which of these tests fail?
+choice: None of them
+choice: All that use the bar
+answer: None of them
+explain: The tests find the bar by its name, Formula, as a person does. Neither the class nor the place is in them. A test should fail if something stops working, not if something looks different. If the name goes, they do fail, and rightly: then nobody with a screen reader finds the bar either.
+```
+
 ## A formula bar {#bar}
 
 The formula bar is a controlled input (11.4), with a draft of its own: typing a formula re-renders only the bar, never the 2,600-cell grid. This step creates `src/ui/FormulaBar.tsx`:
@@ -440,6 +448,47 @@ export function App({ book, columns = 26, rows = 100 }: AppProps) {
 run "npx tsc" label="the project type-checks"
 ```
 
+## Break it: who told React? {#told}
+
+`book` is a prop, and it's always the same object. `book.set` changes something inside it. By the rule from 11.3 that's exactly what React can't see. So why does the grid show the new value?
+
+Because something else is set at the same time. In this little model `render` copies the book to the page:
+
+```trace javascript A change nobody reported
+const book = ["", "", ""];
+let selected = 0;
+let page = "";
+const render = () => { page = book.map((text) => text || "-").join(" "); };
+const setSelected = (row) => {
+  if (row === selected) return;
+  selected = row;
+  render();
+};
+const save = (text) => {
+  book[selected] = text;
+  if (selected + 1 < 3) setSelected(selected + 1);
+};
+
+render();
+for (const text of ["1", "2", "3"]) {
+  save(text);
+  console.log("book:", book.map((t) => t || "-").join(" "), "| page:", page);
+}
+> Add a setChanged that always renders, and call it in save.
+```
+
+This is `save` as it was before the status line. The first two are fine, since the selection moves on, and that renders. In the last row the selection stays. The 3 is saved, and the page doesn't show it until you click somewhere.
+
+Now it works, and the reason is `setChanged`: `book.set` returns a **new** list of names on each call, so the state is a different one each time. That's a bit of luck, and you should know that you depend on it. If somebody ever takes the status line out, the last row breaks.
+
+```predict
+question: Which of these would be the most honest way to tell React that the book has changed?
+choice: A counter in the state that goes up by one with each save
+choice: Clicking another cell after each save
+answer: A counter in the state that goes up by one with each save
+explain: The state then says "this is version 12 of the book", and version 13 is a different number. Programs that keep their data outside React do it like this. Making a new workbook for each letter saved would be correct too, but it would copy every cell each time.
+```
+
 ## Marking the cells {#marks}
 
 The last thing `grid.ts` did: shade the selected cell's precedents and dependents (8.7). This step gives `Grid` the traced cells as props, and works out each cell's classes as a list:
@@ -508,6 +557,40 @@ export function Grid({ book, columns, rows, selected, precedents, dependents, on
 
 ```check
 run "npx tsc" exit=1 stdout="App.tsx" label="TypeScript points at App, which doesn't pass precedents and dependents yet"
+```
+
+## Why Sets here? {#sets}
+
+`book.precedents` returns a list. Why turn it into a `Set` first, when a list has `includes`? Because the question is asked for each cell:
+
+```trace javascript Asking every cell
+function lookups(cells, marked) {
+  let steps = 0;
+  for (let cell = 0; cell < cells; cell++) {
+    for (let i = 0; i < marked.length; i++) {
+      steps++;
+      if (marked[i] === cell) break;
+    }
+  }
+  return steps;
+}
+
+console.log("cells marked  list  Set");
+for (const [cells, count] of [[6, 2], [6, 4], [12, 4]]) {
+  const marked = Array.from({ length: count }, (_, i) => i);
+  console.log(String(cells).padStart(5), String(count).padStart(6),
+    String(lookups(cells, marked)).padStart(5), String(cells).padStart(4));
+}
+> Which cells are the expensive ones, those that are in the list or those that aren't?
+```
+
+For a cell that isn't in the list, `includes` must look at all of it before it can say no. And most cells aren't in it. A `Set` works out where the answer must be and looks there: about one step, whatever its size (8.2).
+
+```predict
+question: A cell reads 1,000 others, all outside the 2,600 cells shown. How many comparisons does includes need for one drawing?
+answer: 2600000
+explain: 2,600 × 1,000, for each click and each Enter. With a Set it's 2,600 questions. Making the Set costs 1,000 steps, once.
+verify: node -e "console.log(2600 * 1000)"
 ```
 
 ## Errors in red {#errors}
@@ -714,6 +797,43 @@ Click a cell, and the bar is a new `FormulaBar`, for that cell. Its focus effect
 ```check
 run "npx vitest run src/ui" stdout="4 passed" label="the four page tests pass"
 run "npx vitest run" label="every test in the project passes"
+```
+
+## Same place, same component {#identity}
+
+How does React decide whether a component is "the same one" as last time? By two things: its **place** in the description, and its **key**. If both match, it keeps the state. If not, it throws it away and starts with the starting value. That's all:
+
+```trace javascript Keep it or start again?
+let kept = null;
+
+function FormulaBar(key, text) {
+  if (kept === null || kept.key !== key) {
+    kept = { key, draft: text };
+    return "new bar:  " + kept.draft;
+  }
+  return "same bar: " + kept.draft;
+}
+
+console.log("without a key");
+console.log(" A1", FormulaBar(undefined, "flour"));
+console.log(" B2", FormulaBar(undefined, "=1+1"));
+kept = null;
+console.log("the cell's name as key");
+console.log(" A1", FormulaBar("A1", "flour"));
+console.log(" B2", FormulaBar("B2", "=1+1"));
+console.log(" B2", FormulaBar("B2", "=1+1"));
+> Type something first: set kept.draft = "flo" after a line, and see when it's lost.
+```
+
+Look at the last line too. The app is described again for some other reason, and B2 is still selected. The key is the same, so the bar stays, with everything you've typed so far.
+
+You could have done it with an effect: "when `text` changes, call `setDraft(text)`". Many do. Then there's one render with the new cell's name and the **old** cell's draft, and only after that a second one that puts it right. And if two cells hold the same text, `text` doesn't change, and the half-typed draft moves over to the wrong cell. The key says what you mean: another cell, another bar.
+
+```predict
+question: A1 and B1 both hold 5. In A1 you type 57 without pressing Enter, and then you click B1. What does the bar show, with key={name}?
+answer: 5
+explain: Another key, so a new bar that starts from B1's text. With the effect it would still say 57, since text went from "5" to "5".
+verify: node -e "let kept = null; const bar = (key, text) => { if (kept?.key !== key) kept = { key, draft: text }; return kept; }; bar('A1', '5').draft = '57'; console.log(bar('B1', '5').draft)"
 ```
 
 ## Commit

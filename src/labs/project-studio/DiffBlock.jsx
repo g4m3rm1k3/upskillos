@@ -15,8 +15,9 @@ import { diffHunks, diffLinesIndentAware, foldIndents } from './lineDiff.js';
 
 const MARK = { add: '+', remove: '−', indent: '⇥', same: ' ' };
 
-function summary(added, removed, indented) {
+function summary(added, removed, indented, provided) {
   if (added === 0 && removed === 0 && indented === 0) return '✓ your file already matches this';
+  if (provided) return 'supplied: read it, nothing to type';
   const parts = [];
   if (added) parts.push(`${added} new line${added === 1 ? '' : 's'} to type`);
   if (removed) parts.push(`${removed} line${removed === 1 ? '' : 's'} to delete`);
@@ -24,7 +25,7 @@ function summary(added, removed, indented) {
   return parts.join(', ');
 }
 
-export default function DiffBlock({ current, target, file }) {
+export default function DiffBlock({ current, target, file, provided }) {
   // A file the learner hasn't started has nothing in it to delete.
   const ops = useMemo(() => {
     const all = diffLinesIndentAware(current, target);
@@ -40,7 +41,7 @@ export default function DiffBlock({ current, target, file }) {
   const folded = rows.some((row) => row.type === 'skip' || row.type === 'indented');
 
   return (
-    <LessonBox kind="code" label={file ?? 'Code'} title={<span data-matches={matches || undefined}>{summary(added, removed, indented)}</span>}
+    <LessonBox kind="code" label={file ?? 'Code'} title={<span data-matches={matches || undefined}>{summary(added, removed, indented, provided)}</span>}
       aside={(folded || whole) && (
         <button className="ps-diff-whole" onClick={() => setWhole((value) => !value)}>{whole ? 'Show only the changes' : 'Show whole file'}</button>
       )}>

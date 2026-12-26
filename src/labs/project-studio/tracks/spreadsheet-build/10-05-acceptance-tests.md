@@ -36,6 +36,14 @@ You've written tests since lesson 6.1. Those were **unit tests**: each checks on
 
 So each test's name is its criterion, with the story's id, and each one works the way a user does: typing text into cells, then reading values out. `src/acceptance/` keeps them apart from the unit tests.
 
+```predict
+question: All the unit tests pass, and Priya can't use the result. How can that be?
+choice: It can't: the tests would have failed
+choice: Every piece does what its programmer wanted, and that wasn't what Priya needed
+answer: Every piece does what its programmer wanted, and that wasn't what Priya needed
+explain: Unit tests compare the code with the programmer's idea of it. If the idea is wrong, code and tests are wrong together, and everything is green. An acceptance test compares with what the client said. That's why you need both.
+```
+
 ## One test for each criterion {#todo}
 
 Start with a test for each criterion that has nothing in it yet. This step creates `src/acceptance/crumb.test.ts`:
@@ -206,6 +214,43 @@ The test is the criterion, line by line:
 run "npx vitest run src/acceptance" stdout="1 passed | 5 todo" label="S2 passes, the rest are todo"
 ```
 
+## Break it: a test that can't fail {#cannot-fail}
+
+Look at the last line of the test again: `expect(book.value(at("D3"))).toBe("")`. Butter says nothing. Now suppose somebody forgets to type the formula into D3 at all.
+
+```predict
+question: D3 is never typed in. Does the line expect(book.value(at("D3"))).toBe("") still pass?
+choice: Yes
+choice: No
+answer: Yes
+explain: An empty cell's value is "" too. The test can't tell "worked it out, and there's nothing to say" from "nobody ever worked anything out". Taken alone, it would pass on an empty sheet.
+verify: node --input-type=module -e "import { Workbook } from './src/workbook.ts'; const book = new Workbook(); console.log(book.value({ column: 3, row: 2 }) === '' ? 'Yes' : 'No')"
+```
+
+So how do you know that a test is worth something? **Break the code on purpose, and see whether the test notices.** Here are four broken warnings, and what three examples say about them:
+
+```trace javascript Breaking it on purpose
+const versions = {
+  "correct      ": (count, level) => (count < level ? "Order more" : ""),
+  "always quiet ": () => "",
+  "always warns ": () => "Order more",
+  "wrong sign   ": (count, level) => (count > level ? "Order more" : ""),
+  "off by one   ": (count, level) => (count <= level ? "Order more" : ""),
+};
+const examples = [[8, 10, "Order more"], [12, 5, ""], [10, 10, ""]];
+
+for (const [name, warning] of Object.entries(versions)) {
+  const results = examples.map(([count, level, wanted]) =>
+    warning(count, level) === wanted ? "pass" : "FAIL");
+  console.log(name, results.join(" "));
+}
+> Cover the third column. Which broken version gets through now?
+```
+
+Read it by columns. "Butter says nothing" (the second column) lets **always quiet** through, and the flour example catches it. The flour example lets **always warns** through, and the butter example catches it. They only work as a pair: one says when it must speak, the other when it must be silent. The third one is your turn at the end of this lesson.
+
+This way of testing the tests has a name, **mutation testing**, and there are programs that do it for you: they change one sign at a time and report every change that no test noticed.
+
 ## A test that can't pass yet {#experiment}
 
 S1 needs a function that rounds up, and the spreadsheet doesn't have one. Write the test anyway: it's exactly what the criterion says. This step replaces S1's todo:
@@ -329,6 +374,39 @@ Old Town's criterion stays a todo: it needs amounts in grams, which come in with
 ```check
 run "npx vitest run src/acceptance" stdout="1 passed | 1 skipped | 4 todo" label="S2 passes, S1 is skipped until its story starts"
 run "npx vitest run" stdout="97 passed | 1 skipped | 4 todo" label="the whole project is green: nothing fails"
+```
+
+## One red light hides the next {#red}
+
+Why is it so bad if one test is always red? Everybody knows about it, after all. Here's what the computer that runs your tests says to you, on four days:
+
+```trace javascript What you see from outside
+const days = [
+  ["Monday", ["S1"]],
+  ["Tuesday", ["S1"]],
+  ["Wednesday", ["S1", "SUM"]],
+  ["Thursday", ["S1", "SUM"]],
+];
+
+for (const [day, failing] of days) {
+  const light = failing.length === 0 ? "green" : "RED";
+  const withSkip = failing.filter((name) => name !== "S1");
+  const lightWithSkip = withSkip.length === 0 ? "green" : "RED";
+  console.log(day + ":", light, "  with S1 skipped:", lightWithSkip);
+}
+> On which day did something break? Which of the two columns tells you?
+```
+
+A run has one answer for all tests together: 0 for "everything passed", or 1. With one test that's always red, the answer is 1 on every day, and a 1 on Wednesday tells you nothing. The light only means something if it's normally green.
+
+And `skip` isn't the same as deleting. It's counted, and it's shown at each run: `1 skipped`. The danger is on the other side: a number that everybody has got used to. So give each skip a reason and an end. Here it's the definition of done in the next lesson: a story isn't done while its test is skipped.
+
+```predict
+question: A colleague's test fails now and then, for no visible reason. They want to skip it. What do you ask first?
+choice: Whether the code sometimes really is wrong
+choice: Which week it can be deleted in
+answer: Whether the code sometimes really is wrong
+explain: A test that fails one time in twenty may have found a mistake that happens one time in twenty, to your users as well. Find out what differs between the runs: the time, the order, a random number. Skip it only when you know why.
 ```
 
 ## Commit

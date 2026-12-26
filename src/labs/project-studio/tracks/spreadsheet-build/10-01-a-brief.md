@@ -67,6 +67,14 @@ So read the brief again, looking for words that could mean two things:
 
 The last row is the most useful question in requirements work. Five wishes and a deadline is a client who hasn't decided what matters most, and the answer decides what you build first.
 
+```predict
+question: Which of these is the better question for Maya?
+choice: Should the app be easy to use?
+choice: What does Priya do between arriving and putting the first tray in?
+answer: What does Priya do between arriving and putting the first tray in?
+explain: Nobody answers "no" to the first one, so you learn nothing from it. Test a question before you ask it: would two different answers make you build two different things? If not, leave it out.
+```
+
 Questions come in a few kinds, and a good list has some of each:
 
 | kind | asks | example |
@@ -76,6 +84,40 @@ Questions come in a few kinds, and a good list has some of each:
 | **what if** | about the unusual case | "What if a batch needs half an egg?" |
 | **what's out** | what this release is *not* | "Are the wholesale orders part of this?" |
 | **what first** | about priorities | "Which matters most by Christmas?" |
+
+## How many different apps did she describe? {#how-many}
+
+"It'll be clear enough, let's start." Count what you'd be starting. Suppose only five words in the brief are open, and each could mean three things. Every combination is a different app:
+
+```trace javascript Each open word multiplies
+const open = {
+  "how many she wants": ["loaves", "batches", "trays"],
+  "running low": ["fixed amount", "less than tomorrow needs", "per shop"],
+  "our old files": ["recipes", "stock", "orders"],
+  "look like us": ["colours", "logo", "font"],
+  "simple": ["few screens", "no formulas", "big buttons"],
+};
+
+let apps = 1;
+for (const [words, meanings] of Object.entries(open)) {
+  apps = apps * meanings.length;
+  console.log(words, "->", apps, "possible apps");
+}
+> One question to Maya settles "running low". How many apps are left? And after two questions?
+```
+
+It multiplies, because each meaning of one word can go with each meaning of the others. 3 × 3 × 3 × 3 × 3 = 243. If you guess, you build one of the 243, and it would be luck if it's hers.
+
+And the good news is the same sum backwards. **One answer divides by three.** Five questions, a phone call of ten minutes, and there's one app left.
+
+```predict
+question: 243 apps are possible, and one question settles one word that has three meanings. How many are left?
+answer: 81
+explain: 243 ÷ 3. That's why asking early is so cheap. Nothing that you do later removes two thirds of the uncertainty in one minute.
+verify: node -e "console.log(3 ** 5 / 3)"
+```
+
+**When you guess wrong, what does it cost?** That depends on what has been built on top of the guess. On the day of the call it's a sentence. After the lesson on acceptance tests, it's a sentence and a test. When three features count in batches and Priya counts in loaves, it's three features, their tests, and the numbers that were already typed in. You may read that a mistake costs exactly "100 times more" later on. Nobody has measured it so neatly. The reason behind it is solid, though: **the later you find out, the more there is to undo.**
 
 ## Code finds questions too {#experiment}
 
@@ -129,6 +171,36 @@ That's a question for the list: *when a batch needs part of an egg, what do you 
 
 ```check
 run "node playground/requirements/scale.mjs" stdout="eggs: 17.5" label="scaling the brioche to 30 asks for 17.5 eggs"
+```
+
+## Break it: two ways to round an egg {#eggs}
+
+"Round it" isn't a full answer either. Suppose Priya bakes 36, and mixes the dough in four bowls, for 9 each. Do you round once, or for each bowl?
+
+```trace javascript Round once, or round each time
+const eggsFor12 = 7;
+
+const once = Math.ceil((eggsFor12 * 36) / 12);
+console.log("36 at once:", once);
+
+let each = 0;
+for (const pieces of [9, 9, 9, 9]) {
+  const eggs = (eggsFor12 * pieces) / 12;
+  each += Math.ceil(eggs);
+  console.log(pieces, "pieces need", eggs, "-> use", Math.ceil(eggs));
+}
+console.log("in four bowls:", each);
+> Which of the two is right for a baker with one big bowl, and which for four small ones?
+```
+
+21 or 24 eggs, and both programs "round up". The arithmetic can't decide it. Only somebody who has stood at the bowl can. So the question for the list is a sharper one than before: *do you mix everything in one go, or batch by batch?*
+
+```predict
+question: You notice this question while you're writing code, at four in the afternoon. What do you do?
+choice: Pick the more likely one and go on
+choice: Pick one, write down that it's a guess, and put the question on the list for the client
+answer: Pick one, write down that it's a guess, and put the question on the list for the client
+explain: Stopping for every question would bring the work to a halt, and guessing in silence is how wrong apps get built. A guess that's written down where the client will see it is only a question that hasn't been answered yet.
 ```
 
 ## Your turn: the questions

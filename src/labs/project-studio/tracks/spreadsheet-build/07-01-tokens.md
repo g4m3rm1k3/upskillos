@@ -60,6 +60,36 @@ Split at `+`: `A1` and `B1*2`. The right-hand side has a `*` in it, so split tha
 
 That's why the work is divided into the three stages in the picture above, each simple on its own. The lexer only **recognises** pieces: it knows `B12` is a cell and `*` is an operator, and it doesn't care what order anything is calculated in. Order is the parser's job, two lessons from now. Splitting the job this way means each stage can be written and tested without the others.
 
+Try the first idea yourself, and watch where it goes wrong:
+
+```trace javascript Split at the first +
+const cells = { A1: 10, B1: 3, C1: 2 };
+
+function calculate(text) {
+  if (text.includes("*")) {
+    const parts = text.split("*");
+    return calculate(parts[0]) * calculate(parts[1]);
+  }
+  if (text.includes("+")) {
+    const parts = text.split("+");
+    return calculate(parts[0]) + calculate(parts[1]);
+  }
+  return cells[text];
+}
+
+console.log(calculate("A1+B1"));
+console.log(calculate("A1+B1*C1"));
+> The second should be 16. Swap the two ifs, and it is. Now find a formula with brackets that still goes wrong.
+```
+
+```predict
+question: Why did it give 26 for A1+B1*C1?
+choice: It added first, because it cut the text at * first
+choice: It read the cells wrong
+answer: It added first, because it cut the text at * first
+explain: What you cut first is worked out last. Cutting at * leaves A1+B1 as one of the pieces, so that sum is done before the multiplication: (10 + 3) × 2. Keep this in mind for lesson 7.3, where it becomes the rule that the parser is built on.
+```
+
 (A lexer is also called a *tokenizer*. Both names are used in jobs, and in the documentation of every language tool.)
 
 ## The tests first
@@ -113,6 +143,14 @@ describe("tokenize", () => {
 - **A last `end` token** marks the end of the text. The tree-builder can then always look at "the next token" without checking whether there is one.
 - **`.map((token) => token.kind)`** turns the list of tokens into a list of just their kinds, so the brackets test needn't spell out every position.
 - **Bad formulas throw a `FormulaError`.** `toThrow(...)` checks that the function throws, and, given text, that the error's message contains it. `() => tokenize("A1 & B1")` wraps the call in a function, so `expect` can call it and catch what it throws; calling `tokenize` directly would throw before `expect` ever ran.
+
+```predict
+question: Why does every token carry its start, although no calculation needs it?
+choice: So that tokens can be sorted
+choice: So that an error message can say where the problem is
+answer: So that an error message can say where the problem is
+explain: The lexer is the last one to see the text. After it, there are only tokens, and what it doesn't write down now can't be found out later. When you design something, ask what the people further along will need to know.
+```
 
 ### What each test protects
 
@@ -292,6 +330,32 @@ The rule that makes this correct: **every branch moves `i` forward at least one 
 - **`text.charAt(i)`** is the character at position `i`, as a one-character string.
 - **`` `Unexpected "${char}"` ``** is a **template literal**: text in backticks, where `${…}` puts a value into the text, like Python's f-string `f'Unexpected "{char}"'`. The message names the character, and `start` says where it is.
 
+Here's the whole idea as a small program: a lexer that knows spaces and digits.
+
+```trace javascript Every branch moves i, or throws
+function tokenize(text) {
+  const tokens = [];
+  let i = 0;
+  while (i < text.length) {
+    const start = i;
+    if (text[i] === " ") {
+      i = i + 1;
+    } else if (text[i] >= "0" && text[i] <= "9") {
+      while (text[i] >= "0" && text[i] <= "9") {
+        i = i + 1;
+      }
+      tokens.push(text.slice(start, i) + " at " + start);
+    } else {
+      throw new Error("Unexpected " + text[i] + " at " + start);
+    }
+  }
+  return tokens;
+}
+
+console.log(tokenize("12  7").join(", "));
+> Tokenize "12x7". How many tokens had been found when it threw?
+```
+
 Before you run anything, predict:
 
 ```predict
@@ -304,7 +368,7 @@ explain: Every character that isn't a space reaches the last `else`, and the fir
 verify: node -e "import('./src/lexer.ts').then(({ tokenize }) => { try { tokenize('12'); console.log('no error'); } catch (e) { console.log('It throws: ' + e.message); } })"
 ```
 
-Try the invariant for yourself: delete the `i++` under the space, save, and run `node -e "import('./src/lexer.ts').then(({ tokenize }) => tokenize(' '))"`. It never finishes; stop it with Ctrl+C (lesson 0.4), and put the `i++` back. One forgotten line, and the program hangs instead of failing.
+**Break it.** Try the invariant for yourself: delete the `i++` under the space, save, and run `node -e "import('./src/lexer.ts').then(({ tokenize }) => tokenize(' '))"`. It never finishes; stop it with Ctrl+C (lesson 0.4), and put the `i++` back. One forgotten line, and the program hangs instead of failing.
 
 ```check
 run "node -e \"import('./src/lexer.ts').then(({ tokenize }) => console.log(JSON.stringify(tokenize('   '))))\"" stdout="[{\"kind\":\"end\",\"start\":3}]" label="three spaces give only the end token, at position 3" -- The space branch moves i on; the end token goes after the loop, at text.length.
@@ -387,6 +451,15 @@ export function tokenize(text: string): Token[] {
 | 4 | `"*"` | no | the loop stops, with `i` at 4 |
 
 Then **`text.slice(start, i)`**, `slice(0, 4)`, takes the characters from position 0 up to, not including, position 4: `"12.5"` (Python's `text[0:4]`). **`Number("12.5")`** turns that text into the number 12.5, and the token is `{ kind: "number", value: 12.5, start: 0 }`. The outer loop carries on from `i` = 4, the `*`, which is exactly the first character not yet read.
+
+```predict
+question: The text is 2.5.1+3. What does the inner loop read as one piece?
+choice: 2.5
+choice: 2.5.1
+choice: 2.5.1+3
+answer: 2.5.1
+explain: It goes on as long as it sees a digit or a dot, and it doesn't count the dots. Whether the piece is a number is a second question, and Number answers it: NaN. First find where a piece ends, then judge it.
+```
 
 **Why the check for `NaN`.** The inner loop accepts any run of digits and dots, so it also reads `1.2.3` as one piece. `Number("1.2.3")` can't make a number from that, and gives **`NaN`**, JavaScript's "not a number" value, instead of an error. A `NaN` that got into the calculation would quietly turn every result it touched into `NaN`, so the lexer stops there with a `FormulaError`. It tests with `Number.isNaN(value)`, because `value === NaN` is always `false`: by the rules of floating point (lesson 0.3), `NaN` isn't equal to anything, not even itself.
 

@@ -32,6 +32,7 @@ describe('stepping through JavaScript', () => {
   });
   it('shows the running function first and says which names changed', async () => {
     const { steps } = await runTrace('javascript', 'function add(a, b) {\n  const c = a + b\n  return c\n}\nconst x = add(1, 2)');
+    expect(steps.some((step) => step.frames.some((frame) => 'this' in frame.vars))).toBe(false); // an empty this says nothing
     const inside = steps.findIndex(s => s.line === 3);
     expect(steps[inside].frames.map(f => f.name)).toEqual(['add', '']);
     expect([...changedNames(steps, inside)[0]]).toEqual(['c']);

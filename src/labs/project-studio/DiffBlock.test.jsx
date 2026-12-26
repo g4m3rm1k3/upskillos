@@ -47,6 +47,11 @@ describe('DiffBlock', () => {
   });
 });
 
+it("doesn't ask you to type a file that is supplied", () => {
+  render(<DiffBlock current="" target={'a\nb'} provided />);
+  expect(screen.getByText('supplied: read it, nothing to type')).toBeTruthy();
+});
+
 describe('DiffBlock, indentation', () => {
   it('tells the learner to indent a block instead of retyping it', () => {
     const before = 'import pygame\n\npygame.init()\nscreen = make()\nrun(screen)\n';

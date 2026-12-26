@@ -91,6 +91,13 @@ function criterion(rule: Value): ((value: Value) => boolean) | ErrorValue {
 - **`target`** is a number if the rest looks like one, with the same test as `literalValue` (5.3): `">10"` compares with the number 10, not the text `"10"`, which would rank above every number.
 - **The function it returns** is a closure over `op` and `target`. It says no to errors, and no to empty cells unless the criterion is empty too; then `compare` (9.5) does the rest, ignoring capitals.
 
+```predict
+question: COUNTIF checks 100,000 cells. How often does the regular expression run?
+answer: 1
+explain: Once, when criterion is called. The function it gives back holds op and target, ready to use. If you wrote the regular expression inside that function, it would run 100,000 times, with the same result every time.
+verify: node -e "let runs = 0; const criterion = () => { runs++; return (v) => v > 10; }; const test = criterion(); for (let i = 0; i < 100000; i++) test(i); console.log(runs)"
+```
+
 The trace, for `">10"` and column B's values:
 
 | value | `typeof value !== "object"` | not empty | `compare(">", value, 10)` | passes |
@@ -130,6 +137,14 @@ function countIf(args: Argument[]): Value {
 | or returns | `#VALUE!` for the wrong number of arguments; the criterion's error | `=COUNTIF(B1:B5)` |
 
 `rule.value()` and `range.values()`: the criterion is one value, the range is all of them. That's 9.6's `Argument` doing what it was made for.
+
+```predict
+question: Why does countIf ask for rule.value() but for range.values()?
+choice: A range has no single value, and a criterion is one
+choice: value() is quicker
+answer: A range has no single value, and a criterion is one
+explain: range.value() would be #VALUE!, as a range on its own always is (9.1). The function knows what it wants from each argument, and says so. That's why an Argument offers both.
+```
 
 ## SUMIF {#sumif}
 
@@ -179,6 +194,36 @@ function sumIf(args: Argument[]): Value {
 - **`checked[i] ?? ""`**: TypeScript can't know that `i` is inside the list, so the `?? ""` gives it a value for the impossible case.
 - **An error is passed on only if its row passed**: a `#DIV/0!` in a row nobody asked for doesn't spoil the total. That's why the error check comes after the `continue`.
 
+## Matching two ranges {#pairs}
+
+How does `sumIf` know which cell of `sumRange` belongs to which cell of `range`? It doesn't look at names or rows at all. It uses the **place in the list** (9.1):
+
+```trace javascript Partners by place
+const names = ["apple", "Banana", "apple", "cherry"];
+const amounts = [4, 12, 7, 15];
+
+let total = 0;
+for (let i = 0; i < names.length; i++) {
+  if (names[i] !== "apple") continue;
+  console.log("place", i, "passes, so add", amounts[i]);
+  total += amounts[i];
+}
+console.log("total", total);
+> Take one amount out of the middle of the second list. The lengths differ now. What would come out without the check?
+```
+
+**Break it.** With lists of different lengths, everything behind the gap gets the wrong partner, and the total still looks like a total. So the check on the length isn't there to be tidy. It stops a wrong number.
+
+It has a gap of its own, though:
+
+```predict
+question: range is A1:A4 (4 rows, 1 column) and sumRange is B1:E1 (1 row, 4 columns). Does sumIf notice?
+choice: Yes, and it gives #VALUE!
+choice: No: both hold 4 cells
+answer: No: both hold 4 cells
+explain: The lists are flat, and their shape is gone. A1 is paired with B1, A2 with C1, and so on. That may even be what somebody wants. The brief asks for "the same size", and leaves open whether size means the number of cells or the shape. If you see such a gap in a brief, ask.
+```
+
 ## A limit, where ranges are read {#limit}
 
 In `src/parser.ts`, where a `range` node is made, before returning it:
@@ -202,6 +247,36 @@ In `src/parser.ts`, where a `range` node is made, before returning it:
 - **Why in the parser**: the size is known from the two corners alone, so the formula is refused before a single cell is listed, read, or added to the graph. Checking in `SUM` would be too late: `references` would already have tried to list 18 billion cells for the graph.
 
 That's the shape of most resource limits: check the size of the request from its description, cheaply, before doing any of the work it asks for.
+
+## What the limit doesn't limit {#more-limits}
+
+First, where do the 18 billion come from? The columns go up to ZZZ. There are 26 names with one letter, 26 × 26 with two and 26 × 26 × 26 with three:
+
+```predict
+question: How many columns are there, up to ZZZ?
+answer: 18278
+explain: 26 + 676 + 17,576 = 18,278. Times a million rows: 18,278,000,000 cells. At only 8 bytes each, that's 146 GB.
+verify: node -e "console.log(26 + 26 ** 2 + 26 ** 3)"
+```
+
+And why 100,000? It's a choice, with a reason behind it on each side. It must be **enough** for real sheets: 100,000 rows in one column. And the worst thing it allows must be **bearable**: measured on the computer this was written on, one such formula takes about 60 ms and 20 MB.
+
+Now think like somebody who wants to do harm. The limit holds for **one range**. Nothing stops them from writing it often:
+
+```trace javascript Many small doors
+const perRange = 100000;
+const rangesPerFormula = 50;
+const formulas = 2600;
+
+console.log("one range:   ", perRange);
+console.log("one formula: ", perRange * rangesPerFormula);
+console.log("one sheet:   ", perRange * rangesPerFormula * formulas);
+> The whole sheet should stay under 10 million. What would you count, and where would you refuse?
+```
+
+13 billion, and every single range is within the limit. So a limit on a part isn't a limit on the whole. A program that opens sheets from strangers also needs one on the sum: so many edges per sheet, or so much time per calculation. Module 10 gives the server limits of that kind.
+
+You don't need to build it now. But whenever you write a limit, ask the two questions: **what's the worst that it still allows, and how often may somebody do that?**
 
 ## Your turn: wildcards, in the playground
 

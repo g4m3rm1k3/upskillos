@@ -82,6 +82,14 @@ Go through your `questions.md` and, for each question, find its answer. Three th
 
 Notice **"the wholesale orders aren't part of this release"**. A thing that's explicitly *out* is as useful as a thing that's in: it's work you won't do, and a conversation you won't have at the demo.
 
+```predict
+question: Maya said that the wholesale orders aren't part of this release. Where should that be written down?
+choice: Nowhere, since it won't be built
+choice: Next to the things that will be built
+answer: Next to the things that will be built
+explain: In six weeks nobody remembers whether it was left out on purpose or forgotten. "Not in this release, Maya, on the call" is one line, and it saves the discussion.
+```
+
 ## Same word, different units {#experiment}
 
 "Riverside counts flour in kilograms; Old Town counts it in grams." It sounds like a detail. Here's what it does to the second wish, the reorder warning. This step opens `playground/requirements/flour.mjs`:
@@ -144,6 +152,67 @@ The fix isn't in the comparison. It's a decision, made once: **inside the app, e
 | what a manager sees | whatever their shop prefers |
 
 This is common enough to have a name, **normalising at the edges**, and you'll meet it again with dates (`DD/MM/YYYY` in the files, one format inside), text (the cafés' names spelt several ways), and money. Decisions like this are written down where everyone can find them, which is what the glossary is for.
+
+## Why one unit, and not a converter for each pair {#one-unit}
+
+You could also leave each amount in its own unit and convert whenever two of them meet. Count what that takes. With two units you need kg → g and g → kg. With more units:
+
+```trace javascript Converters: every pair, or one in the middle
+for (const units of [2, 3, 5, 10]) {
+  const pairs = units * (units - 1);
+  const middle = 2 * units;
+  console.log(units, "units:  every pair", pairs, "  through one", middle);
+}
+> From how many units on is "through one" the smaller number? Say why, without counting.
+```
+
+Each of the n units has to be turned into the n − 1 others: n × (n − 1). With one unit in the middle, each only needs a way in and a way out: 2 × n. It's quadratic against linear once more (8.1), only this time it's **code that somebody has to write and test**, and not time.
+
+```predict
+question: 6 units, a converter for every pair. How many converters is that?
+answer: 30
+explain: 6 × 5. Through one in the middle it would be 12, and the seventh unit would cost 2 more, instead of 12 more.
+verify: node -e "console.log(6 * 5)"
+```
+
+But the number isn't even the best reason. With one unit inside, **an amount can't be wrong in a hidden way**. Every number in the app means grams, so `flour < reorderAt` is right whoever wrote it.
+
+**Break it.** The rule has one weak spot: the edge must be crossed exactly once.
+
+```trace javascript Converted twice
+const toGrams = (kg) => Math.round(kg * 1000);
+
+const typed = 8;
+const once = toGrams(typed);
+const twice = toGrams(once);
+console.log("once: ", once, "g");
+console.log("twice:", twice, "g, that's", twice / 1000000, "tonnes");
+
+const plausible = (grams) => grams >= 0 && grams <= 500000;
+console.log(plausible(once), plausible(twice));
+> What does a count that was never converted look like? Does the check catch that one?
+```
+
+Two things help against it. Put the unit into the **name**: `flourKg` outside, `flourGrams` inside. Then `toGrams(flourGrams)` already looks wrong while you type it. And check at the edge whether the number is **possible**: no small bakery has 8 tonnes of flour.
+
+A forgotten conversion is harder to catch, because 8 g is possible. That's why you want one place where amounts come in, and not ten.
+
+## Which dates can be read two ways? {#dates}
+
+`03/02/2024`: 3 February in Britain, March 2 in the United States. How often does it matter?
+
+- `25/12/2024` can only be read one way: there's no month 25. So a date is in danger only when the day is 12 or less.
+- There are 12 such days in each of the 12 months: 12 × 12 = 144.
+- In 12 of them, day and month are the same number, like `04/04`. Both ways of reading it give the same date.
+
+```predict
+question: How many dates in a year change their meaning when they're read the other way round?
+answer: 132
+explain: 144 − 12. More than one date in three. The others give an error at once, and that's the dangerous part: an import that swaps the two looks fine for most rows, and somebody finds it months later.
+verify: node -e "let n = 0; for (let m = 1; m <= 12; m++) for (let d = 1; d <= 12; d++) if (d !== m) n++; console.log(n)"
+```
+
+So it's not enough that a file **can** be read. You have to know what the writer meant. That's in `answers.md` now: the British way. Inside the app, dates will be kept as `2024-02-03`, year first. Nobody writes the day second in that form, and sorted as text it's also in the order of time.
 
 ## Your turn: the glossary
 

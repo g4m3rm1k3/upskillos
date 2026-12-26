@@ -78,6 +78,61 @@ Run it: `6 42`. Then try `commands.get("TRIPLE")(3)` in Node's prompt to see the
 run "node playground/js/registry.mjs" stdout="6 42" label="TOTAL adds any number of arguments; DOUBLE doubles" -- total takes ...numbers and reduces them to a sum.
 ```
 
+## Why reduce starts at 0 {#neutral}
+
+`reduce` is a loop with the loop taken away. Written out, `numbers.reduce((sum, n) => sum + n, 0)` is this:
+
+```trace javascript reduce, by hand
+function reduce(list, combine, start) {
+  let result = start;
+  for (const item of list) {
+    result = combine(result, item);
+  }
+  return result;
+}
+
+console.log("sum:    ", reduce([4, 2, 5], (sum, n) => sum + n, 0));
+console.log("product:", reduce([4, 2, 5], (product, n) => product * n, 1));
+console.log("longest:", reduce(["ab", "abcd", "a"], (best, w) => (w.length > best.length ? w : best), ""));
+console.log("nothing:", reduce([], (sum, n) => sum + n, 0));
+> Start the product at 0. What do you get, and why is it always the same?
+```
+
+Three different jobs, one loop. Only two things change: how to combine, and where to start.
+
+**The start isn't free to choose.** For a sum it must be the number that changes nothing when you add it: 0. For a product it's the one that changes nothing when you multiply: 1. It's called the **neutral element**.
+
+It also answers a question that looks like a matter of taste: what is the sum of **no** numbers? Cut a list in two, add up each half, and add the two results: you must get the same as before. That has to hold wherever you cut, even right at the front, where one half is empty. So `sum(nothing) + 11 = 11`, and the sum of nothing can only be 0. The product of nothing is 1, for the same reason.
+
+```predict
+question: What must the neutral element for "the largest" be?
+choice: 0
+choice: Minus infinity
+answer: Minus infinity
+explain: It has to lose against every number, negative ones too. With 0, the largest of −5 and −3 would come out as 0. That's why Math.max() with no arguments gives -Infinity in JavaScript. A spreadsheet can't show that to people, so lesson 9.3 does something else.
+```
+
+## Break it: a plain object as a registry {#object-registry}
+
+Why a `Map`? A plain object also finds things by name: `{ DOUBLE: double }["DOUBLE"]`. Try a name that you never put in. In Node's prompt:
+
+```powershell
+node -e "const commands = { DOUBLE: (x) => x * 2 }; console.log(typeof commands['TRIPLE'], typeof commands['constructor'])"
+```
+
+```predict
+question: What does it print for constructor?
+choice: undefined
+choice: function
+answer: function
+explain: Every plain object inherits a few things from JavaScript itself, and constructor is one of them. A check for undefined would let it through, and then your program calls a function that you never registered.
+verify: node -e "const commands = { DOUBLE: (x) => x * 2 }; console.log(typeof commands['constructor'])"
+```
+
+When the names come from people, that's a hole: they can reach things that aren't yours to offer. A `Map` holds only what was put in with `set`. That's the rule to take along: **names that come from outside go into a Map**.
+
+It has another good side. With a long `switch`, each new function would mean changing `evaluate`. With a registry, `evaluate` never changes again. You add a line in one place, and somebody else could add functions without having seen `evaluate` at all.
+
 ## The tests {#tests}
 
 The functions' tests are supplied: click **Create provided src/functions.test.ts** and read them:
@@ -258,6 +313,14 @@ export function tokenize(text: string): Token[] {
 
 ```check
 run "node -e \"import('./src/lexer.ts').then(({ tokenize }) => console.log(tokenize('sum(A1, 2)').map((t) => t.kind === 'name' ? t.name : t.kind).join(' ')))\"" stdout="SUM open cell comma number close end" label="sum(A1, 2) is a name, a bracket, a cell, a comma, a number, a bracket" -- A word followed by ( is a name, in capitals; a comma is a token of its own.
+```
+
+```predict
+question: Is LOG10 in =LOG10+1 a function or a cell?
+choice: A function, since LOG10 is one in Excel
+choice: A cell: column LOG, row 10
+answer: A cell: column LOG, row 10
+explain: No bracket follows, so it's a cell. The word alone can't decide it, only what comes after it. This lexer looks one character further, and that's enough for the whole language.
 ```
 
 ## One helper for nesting {#nested}
@@ -863,6 +926,45 @@ run "npx tsc --noEmit --strict --ignoreConfig --allowImportingTsExtensions src/p
 run "node -e \"import('./src/parser.ts').then(({ parse }) => console.log(JSON.stringify(parse('sum(A1:A2, 10)'))))\"" stdout="{\"kind\":\"call\",\"name\":\"SUM\",\"args\":[{\"kind\":\"range\",\"from\":{\"column\":0,\"row\":0},\"to\":{\"column\":0,\"row\":1}},{\"kind\":\"number\",\"value\":10}]}" label="SUM(A1:A2, 10) parses to a call with two arguments" -- After the (, read an expression, then another after each comma, then the ).
 ```
 
+## Calls inside calls {#calls-in-calls}
+
+`args.push(expression())` looks harmless. But `expression` can come across another name, and then `call` is running twice, one inside the other. How does the inner one not get its arguments mixed up with the outer one's? Follow it:
+
+```trace javascript Each call has its own list
+const tokens = ["SUM(", "1", ",", "SUM(", "2", ",", "3", ")", ",", "4", ")"];
+let index = 0;
+
+function argument() {
+  const token = tokens[index++];
+  return token === "SUM(" ? call() : Number(token);
+}
+
+function call() {
+  const args = [argument()];
+  while (tokens[index] === ",") {
+    index++;
+    args.push(argument());
+  }
+  index++;
+  console.log("a call is complete:", args.join(" + "));
+  return args.reduce((sum, n) => sum + n, 0);
+}
+
+tokens[index++];
+console.log("result:", call());
+> Watch the list of calls while the inner SUM is being read. How many lists called args are there at that moment?
+```
+
+`args` is a variable of its own in each running call. The inner call fills its list, returns, and is gone, and the outer one goes on with the list that it had. Only `index` is shared, and it should be: there's one formula, and everybody reads on from where the last one stopped.
+
+```predict
+question: What would happen if args were declared outside call, next to index?
+choice: Nothing, it would only be untidy
+choice: The inner call's arguments would end up in the outer call's list
+answer: The inner call's arguments would end up in the outer call's list
+explain: Then there'd be one list for everybody. What belongs to one call must be created in that call. What belongs to the whole job is kept outside, once.
+```
+
 ## The grammar, up to date {#grammar}
 
 The comment at the top of `src/parser.ts` still describes lesson 7.3's grammar: no powers, no ranges, no calls. This step brings it up to date, so the next person to read the parser starts from the truth:
@@ -1277,6 +1379,28 @@ Here's `=SUM(A1:A3, 10)`, with A1 = 3.50, A2 = 2.25, A3 = `Coffee`:
 run "npx vitest run functions" exit=1 stdout="3 passed" label="three of the six function tests pass: SUM, errors, and recalculation" -- Look the name up; #NAME? when it's missing; call it with each argument's values.
 run "npx tsc" label="the project type-checks"
 ```
+
+## Adding up in another order {#float-order}
+
+One last thing about the most-used formula in the world. In school, the order in which you add doesn't matter. Here:
+
+```trace javascript The same numbers, two orders
+const add = (list) => list.reduce((sum, n) => sum + n, 0);
+
+console.log(add([0.1, 0.2, 0.3]));
+console.log(add([0.3, 0.2, 0.1]));
+
+let big = 1e16;
+for (let i = 0; i < 10; i++) {
+  big = big + 1;
+}
+console.log(big === 1e16);
+> Add the ten 1s together first, and then add them to 1e16. Is it still the same?
+```
+
+Each result is rounded to the nearest number that can be stored (0.4), and which numbers get rounded depends on the order. The first two differ in the 16th digit. In the last one, the next number that can be stored is 2 further on. 1 is exactly half way, a tie, and here the tie goes back down. Ten times.
+
+The sheet hides the first kind, because `display` shows 15 digits (7.4). The second kind only shows up when very large and very small numbers are mixed. If you ever need it exact, sort the numbers and add the small ones first, or carry the lost part along. Banks count whole cents, and avoid the question.
 
 ## Commit
 

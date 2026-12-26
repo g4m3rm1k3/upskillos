@@ -64,6 +64,23 @@ It's the `binary` case with one side instead of two:
 | `"Coffee"` | `{ error: "#VALUE!" }` | that error, passed on |
 | `{ error: "#DIV/0!" }` | the same error | that error, passed on |
 
+```trace javascript One child, or two
+function evaluate(node) {
+  if (typeof node === "number") {
+    return node;
+  }
+  if (node.op === "negate") {
+    return -evaluate(node.operand);
+  }
+  return evaluate(node.left) * evaluate(node.right);
+}
+
+const minusThree = { op: "negate", operand: 3 };
+console.log(evaluate({ op: "*", left: 2, right: minusThree }));
+console.log(evaluate({ op: "negate", operand: minusThree }));
+> Build the tree for -(2*-3), and predict its value first.
+```
+
 `evaluate(expression.operand, valueAt)` is the recursion: work out the child first, as for `binary`. It ends because the operand is a smaller tree. (`-0` is a real value in JavaScript's floating point, the negative of zero; `String(-0)` is `"0"`, so the cell shows `0`.)
 
 ## The parser: one more kind of factor {#parser}
@@ -100,7 +117,21 @@ A `-` where a factor is expected can't be subtraction, because subtraction needs
 
 `factor` calling `factor` is recursion, so it needs what 7.6's brackets needed: a limit, counted with the same `depth`. Without it, 100,000 minus signs make 100,000 nested calls, and the call stack runs out.
 
-Predict how the parser reads subtraction followed by a negative number:
+**Break it.** In your own parser, take the depth check for minus signs out, and run this:
+
+```powershell
+node -e "import('./src/parser.ts').then(({ parse }) => parse('-'.repeat(100000) + '1'))"
+```
+
+```predict
+question: What does it print?
+choice: A FormulaError
+choice: RangeError: Maximum call stack size exceeded
+answer: RangeError: Maximum call stack size exceeded
+explain: It's 7.6's crash, by a new way in. Each place in a parser where a rule can reach itself again needs the limit. When you add a rule, ask whether it can.
+```
+
+Put the check back. Now predict how the parser reads subtraction followed by a negative number:
 
 ```predict
 question: How does the parser read `10--2`?
@@ -112,6 +143,40 @@ verify: node -e "Promise.all([import('./src/parser.ts'), import('./src/evaluate.
 ```
 
 To see the tree itself, run `node -e "import('./src/parser.ts').then(({ parse }) => console.log(JSON.stringify(parse('--4'))))"` and find the two `negate` nodes inside each other.
+
+## What a power means {#powers}
+
+The Your turn adds an operator, so be sure what it should do. 2³ is 2 × 2 × 2, and that's clear enough. But what are 2⁰, or 2⁻¹? You can't write 2 down "zero times". Follow the pattern instead:
+
+```trace javascript One step down divides by 2
+let value = 8;
+for (let power = 3; power >= -2; power--) {
+  console.log("2^" + power + " = " + value);
+  value = value / 2;
+}
+> Do it with 10 in place of 2, starting at 1000. What is 10 to the power -2?
+```
+
+Going down by one always divides by 2. For the pattern to go on, 2⁰ has to be 1, and 2⁻¹ has to be one half. Nobody chose these. They're the only values that fit the rest.
+
+It works for halves too. Powers add up when you multiply: 4¹ × 4² = 4³. So 4^0.5 × 4^0.5 must be 4¹, which is 4. And the number that gives 4 when it's multiplied by itself is 2. That's why a power of 0.5 is a square root.
+
+```predict
+question: 1,000 grows by 5 percent a year, so each year multiplies it by 1.05. What is it after 2 years?
+answer: 1102.5
+explain: 1000 × 1.05 = 1050, and 1050 × 1.05 = 1102.50. It isn't 1,100: in the second year, the first year's 50 grow as well, by 2.50. After 10 years that's 1000 × 1.05^10, about 1,628.89 and not 1,500.
+verify: node -e "console.log(1000 * 1.05 ** 2)"
+```
+
+One more thing needs a decision: which way do several of them group? `2^3^2` could be (2³)² = 64, or 2^(3²) = 512. In maths, it's the second. That's sensible, because the first can be written with a multiplication, 2^(3*2), and so doesn't need a way of its own.
+
+```predict
+question: term builds around left in a loop, and that groups from the left. How can a rule group from the right?
+choice: By reading the tokens backwards
+choice: By calling itself for everything after the operator
+answer: By calling itself for everything after the operator
+explain: You saw it in lesson 7.3 as a mistake: with term() on the right side, 8/2/2 became 8/(2/2). For powers, that's exactly what you want. The same shape of code is a bug for one operator and the rule for another.
+```
 
 ## Your turn: a power operator
 

@@ -110,6 +110,40 @@ file src/style.css
 missing grid.ts
 ```
 
+## How Git knows that a file moved {#renames}
+
+`git status` says *renamed*. But a commit is only a list of names with the hash of each content (lesson 1.3), and nowhere in it is there a place for "this was called something else". So how does Git know?
+
+It works it out, each time you ask. A name disappeared, a name appeared, and the contents are alike:
+
+```trace javascript Moved, or new?
+function alike(before, after) {
+  let same = 0;
+  for (const line of before) {
+    if (after.includes(line)) {
+      same = same + 1;
+    }
+  }
+  return Math.round((100 * same) / Math.max(before.length, after.length));
+}
+
+const old = ["import A", "const x = 1", "draw()", "end"];
+console.log(alike(old, ["import A", "const x = 1", "draw()", "end"]));
+console.log(alike(old, ["import B", "const x = 1", "draw()", "end"]));
+console.log(alike(old, ["import B", "const y = 2", "show()", "end"]));
+> Git calls it a rename from 50 percent on. Which of the three are renames?
+```
+
+(Git compares pieces of the text in a similar way.) The first is a plain move. The second is a move with a small change, which is what you did with `grid.js` in lesson 5.1.
+
+```predict
+question: You move a file AND rewrite most of it in one commit. What will the history say?
+choice: Renamed: git mv recorded it
+choice: One file deleted, and another one added
+answer: One file deleted, and another one added
+explain: git mv records nothing extra: it's a move and two git adds. With too little in common, Git can't see the connection, and neither can a colleague who reads the change. So move first, commit, and rewrite after that.
+```
+
 ## Point the page and the compiler at src
 
 `index.html` stays at the top level: it's the front door Vite serves. Its two links change:
@@ -177,6 +211,54 @@ run "npm test" stdout="16 passed" label="all 16 tests pass from src"
 run "npm run build" stdout="built in" label="the build works"
 page index.html "(() => { document.querySelectorAll('tbody tr')[2].querySelectorAll('td')[1].click(); return document.querySelector('#name-box').textContent + ' ' + getComputedStyle(document.querySelector('table')).borderCollapse; })()" "B3 collapse" server=vite errors=none label="the page works and is styled, from src"
 ```
+
+## What moved, and what had to change {#what-changed}
+
+Eight files moved, and only two others had to be edited. Which paths survive a move, and which don't? A path between two files depends on **where the two are to each other**. All the source files moved together, so nothing changed between them. `index.html` stayed, so its paths to them did change.
+
+```trace javascript Which links still lead somewhere?
+const files = ["index.html", "src/grid.ts", "src/sheet.ts", "src/style.css"];
+
+function leadsTo(from, path) {
+  const folder = from.split("/").slice(0, -1);
+  return [...folder, path.replace("./", "")].join("/");
+}
+
+const links = [
+  ["src/grid.ts", "./sheet.ts"],
+  ["index.html", "./grid.ts"],
+  ["index.html", "./src/grid.ts"],
+];
+for (const [from, path] of links) {
+  const target = leadsTo(from, path);
+  console.log(from, path, files.includes(target) ? "ok" : "BROKEN");
+}
+> Move sheet.ts to src/model/sheet.ts in the list of files. Which link breaks, and what must it become?
+```
+
+```predict
+question: Next month you move only sheet.ts into a new folder. How do you find every line that has to change?
+choice: Search for sheet.ts by hand
+choice: Run npm run check, and read the list
+answer: Run npm run check, and read the list
+explain: Every import that leads nowhere is a type error, with its file and line. That's another thing you get from the compiler: you can move things about without fear.
+```
+
+**Break it.** One path is easy to forget. Put `"include": ["*.ts"]` back into `tsconfig.json` and run `npm run check`:
+
+```text
+error TS18003: No inputs were found in config file … Specified 'include' paths were '["*.ts"]'
+```
+
+```predict
+question: Suppose that one small .ts file had been left at the top. What would npm run check have said?
+choice: The same error
+choice: Nothing: it would have checked that one file, and passed
+answer: Nothing: it would have checked that one file, and passed
+explain: That's the dangerous case. A check that looks at almost nothing passes just as quietly as a check that looks at everything. After you've changed what a tool looks at, make one mistake on purpose, and see whether it's found.
+```
+
+Change it back to `["src"]`, and run the check once more.
 
 ## Merge the sprint and push
 

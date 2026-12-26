@@ -80,6 +80,37 @@ A spreadsheet user who types `="Apple"="apple"` expects TRUE. So the spreadsheet
 run "node playground/js/order.mjs" stdout="[ 'Cherry', 'apple', 'banana' ]" label="sort puts the capital C first"
 ```
 
+## 32 apart {#thirty-two}
+
+Look at the codes of a capital letter and its small one:
+
+| letter | code | in binary |
+|---|---|---|
+| A | 65 | 010 00001 |
+| a | 97 | 011 00001 |
+| B | 66 | 010 00010 |
+| b | 98 | 011 00010 |
+
+They're always 32 apart, and 32 is a single bit. The people who made the table in the 1960s wanted it that way: a key called Shift had one bit to change. And the last five bits are the letter's place in the alphabet: 00001 is the first.
+
+```trace javascript Codes, and a home-made lower case
+for (const letter of ["A", "Z", "a", "9"]) {
+  console.log(letter, letter.charCodeAt(0));
+}
+const lower = String.fromCharCode("Q".charCodeAt(0) + 32);
+console.log("Q + 32 is", lower);
+> What does "@" + 32 give? Why must a home-made lower case first check that it has a letter?
+```
+
+It works for the 26 letters of English. É, Ø and Σ have codes of their own, somewhere else, and `toLowerCase()` knows them all. But the **order** by code is right for no language with accents: `"é" > "z"` is true. For lists that people read, JavaScript has `a.localeCompare(b)`, which knows each language's rules.
+
+```predict
+question: How many bits differ between "K" and "k"?
+answer: 1
+explain: Only the one worth 32. It's the reason that early programs could ignore capitals so cheaply: switch one bit on in both, then compare.
+verify: node -e "console.log(('K'.charCodeAt(0) ^ 'k'.charCodeAt(0)).toString(2).split('1').length - 1)"
+```
+
 ## The tests {#tests}
 
 The tests are supplied: click **Create provided src/compare.test.ts** and read them:
@@ -274,6 +305,14 @@ export function tokenize(text: string): Token[] {
 
 ```check
 run "npx tsc --noEmit --strict --ignoreConfig --allowImportingTsExtensions src/lexer.ts" label="lexer.ts type-checks on its own"
+```
+
+```predict
+question: Why is there one token kind "compare" for all six operators, and not six kinds?
+choice: The parser treats them all alike: the same place in the grammar
+choice: It saves memory
+answer: The parser treats them all alike: the same place in the grammar
+explain: For the parser it only matters that a comparison comes here. Which one it is matters much later, when it's worked out. In the same way + and - share a kind. Put into one kind what the next stage treats the same.
 ```
 
 ## Reading one or two characters {#lexer}
@@ -767,6 +806,33 @@ function order(left: number | string | boolean, right: number | string | boolean
 run "npx tsc --noEmit --strict --ignoreConfig --allowImportingTsExtensions src/compare.ts" label="compare.ts type-checks on its own"
 ```
 
+## Why there are exactly six {#six}
+
+`order` gives a number, and only its sign counts. So there are three possible outcomes: **before**, **equal**, **after**. A comparison operator is a decision about which of the three it says TRUE to. Write down all the choices there are:
+
+| before | equal | after | operator |
+|---|---|---|---|
+| yes | no | no | `<` |
+| no | yes | no | `=` |
+| no | no | yes | `>` |
+| yes | yes | no | `<=` |
+| no | yes | yes | `>=` |
+| yes | no | yes | `<>` |
+| no | no | no | (never) |
+| yes | yes | yes | (always) |
+
+Three yes-or-no decisions make 2 × 2 × 2 = 8 rows. Two of them are useless, since they give the same answer whatever you compare. Six are left, and those are the six operators. There's no seventh to be invented.
+
+You can read more off the table. `<=` and `>` are opposites: every "yes" is a "no" in the other. So "not `<=`" is `>`, and you never need to write a "not" in front of a comparison.
+
+```predict
+question: What's the opposite of < ?
+choice: >
+choice: >=
+answer: >=
+explain: The opposite of "before" is "equal or after". Taking > instead forgets the case where both are equal, and that's the most common mistake at the edge of a range. When you turn an if round, turn the sign round with this table.
+```
+
 ## Text, without capitals {#text-rule}
 
 Two texts are compared after lower-casing them, as in the playground. This step adds that rule to `order`:
@@ -1071,6 +1137,48 @@ And now that something makes TRUE and FALSE, 9.4's `toNumber` line is reachable:
 run "npx vitest run src/compare.test" stdout="5 passed" label="all five comparison tests pass"
 run "node -e \"Promise.all([import('./src/parser.ts'), import('./src/evaluate.ts')]).then(([p, e]) => console.log('[' + e.evaluate(p.parse('(1<2)+1'), () => '') + ']'))\"" stdout="[2]" label="TRUE counts as 1: (1<2)+1 is 2"
 run "npx tsc --noEmit --strict --ignoreConfig --allowImportingTsExtensions src/evaluate.ts" label="evaluate.ts type-checks on its own"
+```
+
+## Break it: equal on the screen, and FALSE {#equal-floats}
+
+Now try this on the page, or in Node's prompt. A1 holds `=0.1+0.2` and shows `0.3`. B1 holds `=A1=0.3`:
+
+```predict
+question: What does =0.1+0.2=0.3 show?
+choice: TRUE
+choice: FALSE
+answer: FALSE
+explain: The sum is 0.30000000000000004 (0.4), and compare takes the exact values. The cell shows 15 digits, and on the screen both are 0.3.
+verify: node --input-type=module -e "import { evaluate } from './src/evaluate.ts'; import { parse } from './src/parser.ts'; console.log(String(evaluate(parse('0.1+0.2=0.3'), () => '')).toUpperCase())"
+```
+
+What the user sees and what the program compares are two different things here. Nobody did anything wrong: rounding for the eyes was a good decision in 7.4, and comparing exactly is one too. Together they surprise people. Here's what helps:
+
+```trace javascript Close enough
+const sum = 0.1 + 0.2;
+console.log(sum === 0.3);
+
+const near = (a, b) => Math.abs(a - b) < 0.000001;
+console.log(near(sum, 0.3));
+
+let price = 0;
+for (let i = 0; i < 10; i++) {
+  price += 0.1;
+}
+console.log(price, price === 1, near(price, 1));
+> Count in cents instead: add 10 ten times, and compare with 100. Do you still need near?
+```
+
+- **Measured things** (lengths, weights): ask whether two values are **close enough**, and decide what that means for your job.
+- **Counted things** (money): count in the smallest unit, in whole numbers, and `=` is exact again.
+- **`<` and `>` have the same trouble** at the edge: `=0.1+0.2>0.3` is TRUE.
+
+```predict
+question: Should the spreadsheet round before it compares, so that this case is TRUE?
+choice: Yes, always
+choice: It can, but then two values that differ slightly count as equal, and that must be decided and written down
+answer: It can, but then two values that differ slightly count as equal, and that must be decided and written down
+explain: Real spreadsheets do a little of it, and their documentation has pages about the odd cases that follow. There's no answer without a price. This one keeps the simple rule, so whoever reads compare.ts knows exactly what happens.
 ```
 
 ## A comparison's edges {#references}

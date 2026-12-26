@@ -12,7 +12,16 @@ uses: lexers, tokens, trees, recursion, base cases, closures, discriminated unio
 Two of the three stages are built. Lesson 7.1's **lexer** turns text into a flat list of tokens, and lesson 7.2's **evaluator** works out a tree. The tree in 7.2's tests was typed out by hand, as objects. The piece in the middle is missing:
 
 ```text
- text  ──lexer (7.1)──▶  tokens  ──parser (this lesson)──▶  a tree  ──evaluator (7.2)──▶  a value
+ text
+   │  lexer (7.1)
+   ▼
+ tokens
+   │  parser (this lesson)
+   ▼
+ a tree
+   │  evaluator (7.2)
+   ▼
+ a value
 ```
 
 ### What this lesson builds
@@ -24,7 +33,7 @@ The **parser**: a function `parse` that takes formula text and gives back the tr
 
  tree:        +                 evaluate gives 2 + 12 = 14
             /   \
-           2     *              3 × 4 = 12, worked out first because it's lower
+           2     *              3 × 4 = 12 goes first: it's lower
                 / \
                3   4
 ```
@@ -75,7 +84,57 @@ expression                          reads a term, then any "+ term" or "- term"
   (next is end: the expression is 2 + (3*4))
 ```
 
+```predict
+question: Which rule reads the 4 in 2+3*4?
+choice: expression, directly
+choice: factor, asked by the second term
+answer: factor, asked by the second term
+explain: Only factor ever takes a number. The second term asked for it, because it had seen the *.
+```
+
 The rules are layered: an expression is made of terms, and a term is made of factors. `+` and `-` only ever join **terms**, and a whole run of `*` and `/` is **inside** one term. So in `2+3*4`, the `3*4` has to be a single term before `+` ever sees it: the `+` joins `2` and `(3*4)`. The `*` ends up lower in the tree, so it's worked out first. Nothing in the rules says "multiplication first"; it falls out of which rule is inside which.
+
+Here is the whole grammar as a program. To keep it short, it works out the answer at once and builds no tree:
+
+```trace javascript Three rules, three functions
+const tokens = ["2", "+", "3", "*", "4", "end"];
+let index = 0;
+
+function factor() {
+  const token = tokens[index];
+  index = index + 1;
+  return Number(token);
+}
+
+function term() {
+  let left = factor();
+  while (tokens[index] === "*") {
+    index = index + 1;
+    left = left * factor();
+  }
+  console.log("a term:", left);
+  return left;
+}
+
+function expression() {
+  let left = term();
+  while (tokens[index] === "+") {
+    index = index + 1;
+    left = left + term();
+  }
+  return left;
+}
+
+console.log("answer:", expression());
+> Swap "+" and "*" in the two while lines. What does 2+3*4 give now, and which operator binds more tightly?
+```
+
+```predict
+question: You swapped the operators, so + is in term and * is in expression. What does 2+3*4 give?
+answer: 20
+explain: Now 2+3 is one term, and it's complete before the * is looked at: 5 × 4. Nothing else was changed. The order of operations isn't in the functions' code at all. It's only in which function calls which.
+verify: node -e "console.log((2 + 3) * 4)"
+```
 
 That's the general recipe: **operators that should happen first live in a deeper rule.** A deeper rule binds more tightly. In sprint 9 you'll add comparison operators (`>`, `=`), which happen *last*, by adding a rule *above* `expression`. Any new level of operator slots in the same way.
 
@@ -147,6 +206,13 @@ describe("parse", () => {
     expect(thrownBy(() => parse("*2")).position).toBe(0);
   });
 });
+```
+
+```predict
+question: What would 10-2-3 give if the parser grouped it from the right?
+answer: 11
+explain: 10 - (2 - 3) = 10 - (-1) = 11, and the right answer is 5. With + you'd never notice, because the grouping makes no difference there. That's why the test uses - and /.
+verify: node -e "console.log(10 - (2 - 3))"
 ```
 
 - **The tree test** checks the exact shape for `A1+B1*2`: the picture at the start of lesson 7.2, written as objects.
@@ -391,7 +457,30 @@ Follow `term` on `8/2/2`:
 
 Each time round, the tree built so far becomes the **left** side of the new node. So the earlier operator ends up deeper in the tree, and is worked out first. That's left-to-right grouping, and it comes from building the new node *around* `left` instead of recursing on the right.
 
-Try the other way: in `term`, change `right: factor()` to `right: term()`, and run the same `node -e` as the prediction's check. Now `8/2/2` gives 8, because the rest of the formula is parsed first and becomes the right side. Put `factor()` back.
+Watch both ways side by side:
+
+```trace javascript Around the left, or down the right
+function fromLeft(numbers) {
+  let tree = String(numbers[0]);
+  for (const n of numbers.slice(1)) {
+    tree = "(" + tree + "/" + n + ")";
+  }
+  return tree;
+}
+
+function fromRight(numbers) {
+  if (numbers.length === 1) {
+    return String(numbers[0]);
+  }
+  return "(" + numbers[0] + "/" + fromRight(numbers.slice(1)) + ")";
+}
+
+console.log(fromLeft([8, 2, 2]));
+console.log(fromRight([8, 2, 2]));
+> Try both with [100, 10, 5, 2]. Work out each answer by hand.
+```
+
+**Break it.** Try the other way: in `term`, change `right: factor()` to `right: term()`, and run the same `node -e` as the prediction's check. Now `8/2/2` gives 8, because the rest of the formula is parsed first and becomes the right side. Put `factor()` back.
 
 ```check
 run "node -e \"Promise.all([import('./src/parser.ts'), import('./src/evaluate.ts')]).then(([{ parse }, { evaluate }]) => { const calc = (t) => evaluate(parse(t), () => ''); console.log([calc('2*3*4'), calc('8/2/2'), calc('A1*3')].join(',')); })\"" stdout="24,2,0" label="* and / work left to right" -- In the loop: advance past the operator, then left = a binary node with left and factor() as its sides.
@@ -601,6 +690,14 @@ expression                        the whole formula
 ```
 
 The `+` was inside a `factor`, which is deeper than `term`, so it's worked out before the `*`: `(2+3)*4` is 20. The grammar didn't need a special rule for brackets; it reuses `expression`.
+
+```predict
+question: What happens with a formula of 100,000 opening brackets?
+choice: It's read like any other
+choice: Too many calls wait at once, and the program stops
+answer: Too many calls wait at once, and the program stops
+explain: Each open bracket is a call to expression, term and factor, and all of them wait for the closing one. The stack has room for thousands, not for hundreds of thousands. A program that reads text from strangers sets a limit of its own, and answers with a proper error.
+```
 
 Anything else where a factor should be is an error: `)` with nothing before it, a second operator (`2+*3`), or running out (`2+` reaches `end`).
 

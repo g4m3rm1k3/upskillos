@@ -33,6 +33,47 @@ Every line on the right is a place where the page has to be made to agree with t
 
 That works while there are few events and few copies. Each feature since has added both. Lesson 8.6's tracing needed code in `select`, and also the clearing of the old marks: forget the clearing, and old marks stay on the page, still looking right. Every new feature means finding every event that affects it. This is the bug that keeps a page in step by hand: not a crash, but a page that quietly says something the state doesn't.
 
+## How many places are there to forget? {#count-places}
+
+Take an events list and a copies list. An event is something a person does: click, Enter, undo. A copy is a place on the page that shows some of the state: a cell, the name box, the status line. In the worst case every event can change every copy.
+
+```predict
+question: 3 kinds of events, 5 copies. In how many places can something be forgotten, in the worst case?
+answer: 15
+explain: 3 × 5: each event has to think of each copy.
+verify: node -e "console.log(3 * 5)"
+```
+
+```trace javascript Every event, every copy
+function byHand(events, copies) {
+  let places = 0;
+  for (let event = 1; event <= events; event++) {
+    for (let copy = 1; copy <= copies; copy++) {
+      places++;
+    }
+  }
+  return places;
+}
+
+console.log("events copies  by hand  one function");
+for (const [events, copies] of [[2, 2], [3, 5], [6, 5], [6, 6]]) {
+  console.log(String(events).padStart(6), String(copies).padStart(6),
+    String(byHand(events, copies)).padStart(8), String(events + copies).padStart(13));
+}
+> Double both numbers. What happens to each of the two columns?
+```
+
+By hand, it's a **multiplication**: a loop inside a loop. A new copy costs one line for each event you have, and a new event costs one line for each copy.
+
+The last column is what this lesson works towards. Suppose there were one function that writes all the copies. Then each copy is written in one place, inside it, and each event calls it once. That's an **addition**. With two events and two copies there's no difference, which is why nobody misses it on a small page. With twenty of each, it's 400 places against 40.
+
+```predict
+question: A page has 10 kinds of events and 8 copies of the state. You add one more copy. How many more places are there to get right, by hand, in the worst case?
+answer: 10
+explain: One for each event: 10 × 9 is 90, and 10 × 8 was 80. With one function that writes everything, it's one more line.
+verify: node -e "console.log(10 * 9 - 10 * 8)"
+```
+
 ## The page {#page}
 
 Here it is, small. An order list, as Priya might keep for the day's deliveries. This step creates `playground/react/by-hand.html`:
@@ -117,6 +158,80 @@ Start Vite (`npx vite`), open `http://localhost:5173/playground/react/by-hand.ht
 page playground/react/by-hand.html "(() => { const add = (name) => { document.querySelector('#item').value = name; document.querySelector('#add').click(); }; add('flour'); add('butter'); add('eggs'); document.querySelectorAll('#list li')[1].click(); return document.querySelector('#count').textContent + '|' + document.querySelectorAll('#list li').length; })()" "3 items|2" server=vite errors=none label="after removing one of three, the list has 2 items and the count still says 3"
 ```
 
+## A bug that repairs itself {#heals}
+
+Here are the array and the page's two copies as plain variables, so that you can watch them. `agrees` asks the only question that matters: does the page say what the state says?
+
+```trace javascript The state and its two copies
+const items = [];
+const page = { list: [], count: "0 items" };
+
+function add(name) {
+  items.push(name);
+  page.list.push(name);
+  page.count = items.length + " items";
+}
+function remove(name) {
+  items.splice(items.indexOf(name), 1);
+  page.list.splice(page.list.indexOf(name), 1);
+}
+function report(what) {
+  const agrees = page.count === items.length + " items";
+  console.log(what.padEnd(14), items.length, "|", page.count, "|", agrees ? "ok" : "WRONG");
+}
+
+add("flour"); report("add flour");
+add("butter"); report("add butter");
+remove("flour"); report("remove flour");
+add("eggs"); report("add eggs");
+> Before the last line runs: will the page be right or wrong after it?
+```
+
+After *remove flour* the page is wrong. After *add eggs* it's right again, because adding writes the count from `items.length`, whatever stood there before.
+
+That makes this kind of bug hard to find. Somebody reports "the count was wrong". You try it: you add three things, you look, it's right. You'd have to stop at exactly the right moment. A crash tells you where it happened. This one leaves nothing behind.
+
+```predict
+question: Which question finds such a bug, whatever caused it?
+choice: Did the last click do its job?
+choice: Does the page say the same as the state, after every event?
+answer: Does the page say the same as the state, after every event?
+explain: The first question looks at one event, and removing did do its job: the item is gone. The second names something that must always be true. You met that idea in 8.5, where random sheets were compared with a full recalculation after each edit.
+```
+
+## Find the fault: two of the same {#same-name}
+
+There's a second mistake in `by-hand.js`, and it has nothing to do with the count. Put flour on the list, then eggs, then flour again, and click the **last** flour.
+
+```trace javascript Which flour?
+const items = ["flour", "eggs", "flour"];
+const page = ["flour", "eggs", "flour"];
+const clicked = 2;
+
+const name = page[clicked];
+const index = items.indexOf(name);
+console.log("clicked line", clicked, "but indexOf says", index);
+
+items.splice(index, 1);
+page.splice(clicked, 1);
+console.log("state:", items.join(", "));
+console.log("page: ", page.join(", "));
+> Which single line would you change?
+```
+
+`indexOf` finds the **first** flour, so the array loses the first one and the page loses the last. Both have two items, both have a flour, and the order is different. From here on every click hits the wrong place.
+
+The mistake is in the idea: a name says *what* something is, not *which one*. The code asked "where is flour?" when it meant "which line was clicked?". Lines, cells and customers need an **identity** of their own. Remember that word: React will ask you for one in the next lesson.
+
+```predict
+question: indexOf doesn't find the name and gives -1. What does items.splice(-1, 1) do?
+choice: Nothing
+choice: It removes the last item
+answer: It removes the last item
+explain: A negative position counts from the end, so −1 is the last one. "Not found" turns into "delete the last one" without a word. Check for −1 before you use what indexOf gave you.
+verify: node -e "const a = ['x', 'y']; a.splice(-1, 1); console.log(a.join() === 'x' ? 'It removes the last item' : 'Nothing')"
+```
+
 ## The page as a function of the state {#render}
 
 There's another way to keep a page in step: don't. Instead, write **one** function that builds the whole page from the state, and call it after every change:
@@ -128,6 +243,32 @@ There's another way to keep a page in step: don't. Instead, write **one** functi
 Then the count can't be forgotten, because nothing updates it specially: `render` always writes it from `items.length`. Adding a feature means adding it to `render`, once. The page is a **function of the state**: the same state always gives the same page.
 
 The price shows when you try it. Rebuilding everything throws away what was there: if the list had an input in it, whatever the user was typing would vanish with the old `<li>`; if it had 10,000 rows, every click would rebuild 10,000. **React** keeps the good half: you write the function from state to page, and React works out the smallest set of changes that turns the page that's there into the one you described. The next lessons build exactly that.
+
+## What it costs to build everything again {#cost}
+
+Count the `<li>`s that are made when you add items one after the other, and `render` rebuilds the whole list each time:
+
+```trace javascript Lines made
+let made = 0;
+for (let items = 1; items <= 6; items++) {
+  made += items;
+  console.log("after", items, "items:", made, "lines made,", items, "on the page");
+}
+> How many would it be with 10 items? Work it out before you change the 6.
+```
+
+You've met these numbers: 1, 3, 6, 10, 15, 21 is `n × (n + 1) ÷ 2` (8.1). For 6 items it's nothing. For 1,000 it's half a million lines made, to show 1,000.
+
+And that's the smaller price. A line on the page holds more than its text: which text is marked, where the cursor stands, how far it's scrolled. None of that is in your state. A new line starts without it.
+
+So there are two wishes. You want to **write** as if everything were built from scratch, because then nothing can be forgotten. And you want the page to **change** as little as possible. To have both, somebody has to compare "what's there" with "what it should be". That's a job for a program, and React is that program.
+
+```predict
+question: You add 10 items one at a time, and each time the whole list is rebuilt. How many lines are made in all?
+answer: 55
+explain: 1 + 2 + … + 10 = 10 × 11 ÷ 2.
+verify: node -e "let made = 0; for (let n = 1; n <= 10; n++) made += n; console.log(made)"
+```
 
 ## Your turn: one render()
 

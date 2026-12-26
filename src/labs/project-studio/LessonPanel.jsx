@@ -17,6 +17,7 @@ import HintLadder from './HintLadder.jsx';
 import FigureBlock from './FigureBlock.jsx';
 import LessonBlock from './LessonBlock.jsx';
 import LessonBox from './LessonBox.jsx';
+import LessonPre from './LessonPre.jsx';
 import { courseName, lessonName, lessonNumber } from './lessonPlace.js';
 import { autoCards } from './autoCards.js';
 import { BLOCK_SPLIT } from './hints.js';
@@ -40,7 +41,7 @@ export default function LessonPanel({
   // {{key:…}} hints in the prose show keys in full until this lesson is past the one teaching them.
   const hintComponents = useMemo(() => {
     const current = lessonRef(lesson);
-    return { keyhint: (props) => <KeyHint id={props['data-id'] ?? props.dataId} current={current} C={C} /> };
+    return { pre: LessonPre, keyhint: (props) => <KeyHint id={props['data-id'] ?? props.dataId} current={current} C={C} /> };
   }, [lesson, C]);
   const atLast = stepIndex >= lesson.steps.length - 1;
   const hasChecks = step.checks?.length > 0;
@@ -130,9 +131,9 @@ export default function LessonPanel({
             {lesson.meta?.reference === 'optional' ? (
               <details style={{ margin: '8px 0', fontSize: 12 }}>
                 <summary style={{ cursor: 'pointer', color: C.hint }}>Full reference file (optional)</summary>
-                <DiffBlock current={currentContent} target={step.target} file={step.file} />
+                <DiffBlock current={currentContent} target={step.target} file={step.file} provided={step.provided} />
               </details>
-            ) : <DiffBlock current={currentContent} target={step.target} file={step.file} />}
+            ) : <DiffBlock current={currentContent} target={step.target} file={step.file} provided={step.provided} />}
           </>
         )}
 

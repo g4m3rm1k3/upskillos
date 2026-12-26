@@ -97,6 +97,66 @@ Run it with `node playground/js/fib.mjs`. Add 32 to the list and run it again: a
 run "node playground/js/fib.mjs" stdout="fib(30) = 832040: 2692537 calls" label="fib(30) is 832040, after 2,692,537 calls" -- Count every call with calls++ at the top of fib, and reset calls to 0 before each n.
 ```
 
+## The number of calls, worked out {#calls-formula}
+
+Why 2,692,537 and not some other number? You can work it out without running anything.
+
+Call the number of calls C(n). `fib(0)` and `fib(1)` answer at once, so C(0) = C(1) = 1. Any other `fib(n)` is one call itself, plus all the calls of the two it makes:
+
+```text
+C(n) = 1 + C(n − 1) + C(n − 2)
+```
+
+| n | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| fib(n) | 0 | 1 | 1 | 2 | 3 | 5 | 8 |
+| C(n) | 1 | 1 | 3 | 5 | 9 | 15 | 25 |
+| C(n) + 1 | 2 | 2 | 4 | 6 | 10 | 16 | 26 |
+
+Look at the last row. Each number is the sum of the two before it, which is Fibonacci's own rule. It starts with 2, 2 where Fibonacci has 1, 1, so it's twice the Fibonacci numbers, one place further on:
+
+```text
+C(n) = 2 × fib(n + 1) − 1
+```
+
+`fib(31)` is 1,346,269. Twice that, minus 1, is 2,692,537: the number your counter showed. **The calculation costs about as many calls as twice its own answer.** It has to: every branch of the tree ends in a 0 or a 1, and it takes that many 1s to add up to the answer.
+
+```predict
+question: fib(11) is 89. How many calls does fib(10) make?
+answer: 177
+explain: 2 × 89 − 1 = 177. You didn't need the program for this one.
+verify: node -e "let calls = 0; const fib = (n) => { calls++; return n < 2 ? n : fib(n - 1) + fib(n - 2); }; fib(10); console.log(calls)"
+```
+
+**And where does 1.6 come from?** Suppose each step up multiplies the work by some number r. Then the work for n is r times the work for n − 1, and r × r times the work for n − 2. But the rule says that the work for n is the two before it added up. Counting in units of the work for n − 2:
+
+```text
+r × r = r + 1
+```
+
+Try r = 1.5: 2.25 against 2.5, too small. Try r = 1.7: 2.89 against 2.7, too big. The number in between that fits is 1.618…, the **golden ratio**. Here it is, coming out of the counts by itself:
+
+```trace javascript What each step up multiplies by
+let before = 1;
+let now = 1;
+for (let n = 2; n <= 14; n++) {
+  const next = 1 + now + before;
+  before = now;
+  now = next;
+  console.log("C(" + n + ") =", now, " times", (now / before).toFixed(3));
+}
+> Change the rule to 1 + before + before. What does the work multiply by now, over two steps?
+```
+
+**Break it.** In `fib.mjs`, take out the line `calls = 0;` and predict before you run it:
+
+```predict
+question: Without calls = 0, fib(20) shows 21,891 calls. What does the line for fib(25) show?
+answer: 264676
+explain: 21,891 from before, plus its own 242,785. Nothing crashes and nothing looks strange; the number is only wrong. A counter that isn't reset is the most common mistake in a measurement, so ask of each number that you measure: where did it start counting? Put the line back.
+verify: node -e "let calls = 0; const fib = (n) => { calls++; return n < 2 ? n : fib(n - 1) + fib(n - 2); }; fib(20); fib(25); console.log(calls)"
+```
+
 ## Timing it
 
 Counting tells you how much work; timing tells you how long it takes, which is what a user feels. **`performance.now()`** gives the time in milliseconds, with fractions, since the program started. Read it before and after, and subtract. This step changes the loop in `playground/js/fib.mjs`:
@@ -125,6 +185,37 @@ On the computer this lesson was written on, `fib(30)` took about 20 ms and `fib(
 
 ```check
 run "node playground/js/fib.mjs" stdout="fib(30) = 832040: 2692537 calls, " label="it prints the time of each run too" -- Read performance.now() before and after fib(n), and print the difference with toFixed(1).
+```
+
+## Which of the times is the true one? {#noise}
+
+You ran it three times and got three times. Which one do you believe?
+
+Think about what can go wrong in a timing. Another program needs the processor for a moment. Windows checks for updates. Node stops to clean up memory. Every one of these makes the time **longer**. Nothing can make the computer do the work in less time than it needs. So the wobble only goes one way: the true cost is near the **smallest** time, and the slow ones have something extra in them.
+
+```trace javascript Five runs, one of them disturbed
+const times = [19.4, 19.6, 31.2, 19.5, 19.9];
+
+const sum = times.reduce((a, b) => a + b, 0);
+console.log("average:", (sum / times.length).toFixed(1));
+
+const sorted = [...times].sort((a, b) => a - b);
+console.log("sorted:", sorted.join(" "));
+console.log("smallest:", sorted[0]);
+console.log("middle:", sorted[2]);
+> Make the disturbed run 310 instead of 31.2. Which of the three results moves?
+```
+
+- **The average** takes in the disturbance. One bad run moves it.
+- **The smallest** says what the code costs when nobody disturbs it. Use it to compare two versions of some code.
+- **The middle one, the median,** says what a normal run is like. Services use it, and next to it they look at the slowest runs, because users feel those too.
+
+```predict
+question: Version A was timed at 20, 21 and 35 ms, version B at 22, 22 and 23 ms. Which code is quicker?
+choice: B: its average is lower
+choice: A, by a little: its best time is lower
+answer: A, by a little: its best time is lower
+explain: A's average is 25.3 and B's 22.3, but only because something disturbed A once. By the smallest times it's 20 against 22. That's a small gap, so run both ten times more before you say it aloud.
 ```
 
 ## Counting the spreadsheet's work {#metrics}
@@ -269,6 +360,46 @@ The sum 1 + 2 + … + *n* is *n*(*n* + 1) ÷ 2. Its growth is **quadratic**: a c
 run "node bench/recalc.ts" stdout="7550 calls to cellValue" label="showing the grid once costs 7,550 calls" -- Loop over every row and column, call cellValue for each, then print metrics.cellValueCalls and the time.
 ```
 
+## Why 1 + 2 + … + n is n(n + 1) ÷ 2 {#sum}
+
+You used 5,050 without adding up a hundred numbers. Here's why you may.
+
+Draw the calls of a chain of 4 as a staircase, one row per cell. Then put a second staircase, upside down, beside it:
+
+```text
+A1   #            #oooo
+A2   ##           ##ooo
+A3   ###          ###oo
+A4   ####         ####o
+
+     1+2+3+4      a rectangle: 4 rows of 5
+```
+
+Two staircases fill a rectangle of 4 rows and 5 columns: 20. One staircase is half of it: 10. With 100 cells, it's 100 rows of 101, halved: 100 × 101 ÷ 2 = 5,050. The rectangle has n rows of n + 1, whatever n is, so the formula holds for every n.
+
+```predict
+question: The chain grows from 100 to 200 cells. How many calls does column A take now?
+answer: 20100
+explain: 200 × 201 ÷ 2 = 20,100, against 5,050 before. Twice the cells, four times the calls: both sides of the rectangle doubled.
+verify: node -e "let sum = 0; for (let n = 1; n <= 200; n++) sum += n; console.log(sum)"
+```
+
+That's what **quadratic** means: the work grows like the area of a square, not like its side. Move n and compare the two:
+
+```figure
+name: frontier/GrowthCurves
+caption: Work for a chain of n cells. O(n): each cell once. O(n²): each cell works out all the cells above it. The half in the formula doesn't change the shape.
+props: {"n": 16, "max": 64, "show": ["n", "n2"]}
+```
+
+Now you know three shapes, and one question tells them apart. **What does one more cell cost?**
+
+| shape | one more cell costs | this sprint |
+|---|---|---|
+| linear | the same every time | the goal |
+| quadratic | a bit more each time: as much as there are cells already | the grid today |
+| exponential | as much as everything before it together, or nearly | `fib` |
+
 ## A chain that's too long {#too-long}
 
 Quadratic is slow. There's worse. A second benchmark is supplied: it builds a chain of any length you give it, and asks for the last cell's value. Click **Create provided bench/deep.ts**:
@@ -373,3 +504,32 @@ run "node playground/js/lookup.mjs" stdout="array: " label="it prints the array'
 run "node -e \"const { execSync } = require('child_process'); const line = execSync('node playground/js/lookup.mjs').toString(); console.log(/^array: [0-9.]+ ms, set: [0-9.]+ ms/.test(line) ? '[ok]' : line)\"" stdout="[ok]" label="in the form: array: <time> ms, set: <time> ms"
 git-clean -- Commit it: git add playground, then git commit.
 ```
+
+## Why `has` doesn't search {#why-has}
+
+You measured a gap of several hundred times. A small trick makes it, and this sprint leans on it in every lesson, because `Map` works the same way.
+
+An array keeps its items in the order they came. To find out whether 71,302 is in it, `includes` has to look at them one by one. On average that's half of them: 50,000 looks.
+
+A set works out **where the item would be**. It turns the item into a number, its **hash**, and the remainder after dividing that by the number of buckets says which bucket it belongs in. Then it only looks into that one bucket. Try it with cell names:
+
+```figure
+name: frontier/HashBuckets
+caption: Each name goes to bucket hash % buckets. Move the number of buckets, and watch how many names the fullest bucket holds.
+props: {"words": ["A1", "B1", "A2", "B2", "C1", "A3", "D1", "C2", "B3", "A10"], "buckets": 8, "hash": "poly"}
+```
+
+- **With few buckets**, the buckets get long, and it's a search again.
+- **So a set grows.** When it has too many items for its buckets, it makes about twice as many and deals the items out again. The buckets stay short however many items there are.
+- **A bad hash ruins it.** Switch to `letter_sum`: B1 and A2 add up to the same total (66 + 49 and 65 + 50), so they always share a bucket, however many there are.
+
+```predict
+question: The collection grows from 100,000 items to 1,000,000. What happens to the time for one lookup?
+choice: Both take ten times as long
+choice: The array takes ten times as long, the set about the same
+choice: Both stay the same
+answer: The array takes ten times as long, the set about the same
+explain: Ten times as many items to walk past, for the array. The set has ten times as many buckets, and still looks into one. (In a real run the set gets a little slower too, because a big table doesn't fit in the processor's fastest memory.)
+```
+
+What it costs: a set needs more memory, and it can only answer "is exactly this in here?". It can't tell you what's near 71,302. For cell names, exactly this is what you ask.
