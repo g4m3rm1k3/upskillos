@@ -79,6 +79,13 @@ Adapter saved: alice@example.com, $79.99
 
 **CS lens:** This is the **Dependency Inversion Principle** you first named in Level 3, restated at the scale of an entire architecture rather than a single class: the domain core (high-level policy — "what makes a valid order?") does not depend on infrastructure (low-level detail — "how do bytes get written to disk?"). Both depend on the `OrderRepository` abstraction. Hexagonal architecture is what a whole codebase looks like when Dependency Inversion is applied consistently at every boundary, not just between one service and one repository.
 
+```check
+In hexagonal architecture, who defines the `OrderRepository` interface?
+- [x] The domain core, describing what it needs, in its own terms :: The database adapter adapts itself to the core's port, never the other way round, so the core imports nothing from the outside.
+- [ ] The database library :: Then the core would depend on the library, which is exactly the dependency the hexagon reverses.
+- [ ] Whichever adapter is written first :: Ports belong to the core whatever order the code was written in.
+```
+
 ## Driving adapters: multiple front doors, one unchanged core
 
 ```java
@@ -188,6 +195,13 @@ A core coupled directly to infrastructure can't be tested without that infrastru
 
 **What breaks:** If `OrderService` imported a real database driver directly instead of depending on the `OrderRepository` port, verifying "does `placeOrder` reject a non-positive total?" would require a real, running database connection just to exercise a rule that has nothing to do with persistence. Level 9 depends on this boundary existing: every test there substitutes a trivial fake for a port, and the domain core never notices the difference between a fake and the real thing, because it only ever depended on the interface.
 
+```check
+The core's `placeOrder` returns an HTTP status code such as `201`. What's wrong with that?
+- [ ] Nothing; HTTP is a standard :: It's standard for web adapters, but a CLI or a message queue has no status codes.
+- [x] The core now knows about one particular front door, so every other adapter has to translate web codes back into meaning :: The core should return a domain result, and each driving adapter turns it into its own kind of response.
+- [ ] It doesn't compile :: It compiles; the damage is to the boundary.
+```
+
 ## Recognition
 
 ```text
@@ -203,27 +217,39 @@ in-memory fake specifically because the core never hardcoded which one it needs.
 
 ## Challenge: hexagonal_order_core
 
-Build a domain core with one port and two adapters — one driving, one driven — with the core untouched by either.
+Build a domain core with one driven port and two driving adapters, none of which leaks into the core:
 
-Write:
-- `interface OrderRepository` (a driven port) with `void save(String customerEmail, double total)`
-- `class OrderService` (the domain core) with a constructor accepting an `OrderRepository`, and `String placeOrder(String customerEmail, double total)` that throws `IllegalArgumentException` if `total <= 0`, otherwise saves via the repository and returns `"CONFIRMED"`
-- `class RecordingOrderRepository implements OrderRepository` (a driven adapter) that appends `customerEmail + ":" + total` to an internal `List<String>`, exposed via `List<String> getRecords()`
-- `class CliAdapter` (a driving adapter) with a constructor accepting an `OrderService`, and `String handleCommand(String customerEmail, double total)` that calls `service.placeOrder` and returns its result — `CliAdapter` must contain no business rule of its own (no total validation)
+- `interface OrderRepository` (driven port) with `void save(String customerEmail, double total)`, and `class RecordingOrderRepository` that stores `"email:total"` strings, exposed through `List<String> getRecords()`.
+- `class OrderService` (the core): its constructor takes an `OrderRepository`. `String placeOrder(String email, double total)` throws `IllegalArgumentException` for a total of 0 or less, and otherwise saves and returns `"CONFIRMED"`.
+- `class HttpAdapter(OrderService)`: `String handlePost(String email, String totalText)` returns `"201 CONFIRMED"`, `"400 total must be a number"` for text that doesn't parse, or `"422 "` plus the core's message when the core rejects the order.
+- `class CliAdapter(OrderService)`: `String run(String[] args)` expects `place <email> <total>`, returns `"CONFIRMED"` or `"error: "` plus the message, and `"usage: place <email> <total>"` for any other shape of arguments.
+
+Only the core contains the rule about totals. The adapters translate input and output.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`HttpAdapter.handlePost`: parse inside one `try` (catch `NumberFormatException` → 400), then call the core inside another (catch `IllegalArgumentException` → 422). Parsing errors and rule violations are different failures.
+---
+`CliAdapter.run`: `if (args.length != 3 || !args[0].equals("place")) return "usage: place <email> <total>";`, then parse and call the core the same way.
+---
+Neither adapter checks `total <= 0` itself. If both did, the rule would live in three places.
+```
 
 ```challenge
-import java.util.ArrayList;
-import java.util.List;
+interface OrderRepository {
+    // TODO
+}
 
-class OrderRepository {
-    // TODO: make this an interface
+class RecordingOrderRepository implements OrderRepository {
+    // TODO
 }
 
 class OrderService {
     // TODO
 }
 
-class RecordingOrderRepository {
+class HttpAdapter {
     // TODO
 }
 
@@ -233,23 +259,239 @@ class CliAdapter {
 ```
 
 ```test
-RecordingOrderRepository repository = new RecordingOrderRepository();
-OrderService service = new OrderService(repository);
-CliAdapter cli = new CliAdapter(service);
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } static String message(Runnable action) { try { action.run(); return ""; } catch (Throwable e) { return String.valueOf(e.getMessage()); } } }
+RecordingOrderRepository repo = new RecordingOrderRepository();
+OrderService core = new OrderService(repo);
+HttpAdapter http = new HttpAdapter(core); CliAdapter cli = new CliAdapter(core);
+assert http.handlePost("ada@example.com", "12.5").equals("201 CONFIRMED") && cli.run(new String[]{"place", "bo@example.com", "3"}).equals("CONFIRMED") && repo.getRecords().equals(List.of("ada@example.com:12.5", "bo@example.com:3.0"))
+assert http.handlePost("x@y", "lots").equals("400 total must be a number") && http.handlePost("x@y", "0").startsWith("422 ") && repo.getRecords().size() == 2
+assert cli.run(new String[]{"place", "x@y"}).equals("usage: place <email> <total>") && cli.run(new String[]{"buy", "x@y", "3"}).equals("usage: place <email> <total>") && cli.run(new String[]{"place", "x@y", "-1"}).startsWith("error: ") && cli.run(new String[]{"place", "x@y", "abc"}).startsWith("error: ")
+assert Check.throwsA(IllegalArgumentException.class, () -> core.placeOrder("x@y", 0)) && Check.message(() -> core.placeOrder("x@y", -2)).equals(http.handlePost("x@y", "-2").substring(4))
+assert repo.getRecords().size() == 2 && Arrays.stream(HttpAdapter.class.getDeclaredFields()).allMatch(f -> f.getType() == OrderService.class)
+```
 
-String result = cli.handleCommand("alice@example.com", 79.99);
-assert result.equals("CONFIRMED")
-assert repository.getRecords().size() == 1
-assert repository.getRecords().get(0).equals("alice@example.com:79.99")
-
-boolean threw = false;
-try {
-    cli.handleCommand("bob@example.com", -5.0);
-} catch (IllegalArgumentException e) {
-    threw = true;
+```solution
+interface OrderRepository {
+    void save(String customerEmail, double total);
 }
-assert threw
-assert repository.getRecords().size() == 1  // the invalid order was never saved
 
-assert repository instanceof OrderRepository
+class RecordingOrderRepository implements OrderRepository {
+    private final List<String> records = new ArrayList<>();
+
+    @Override
+    public void save(String customerEmail, double total) {
+        records.add(customerEmail + ":" + total);
+    }
+
+    List<String> getRecords() {
+        return records;
+    }
+}
+
+class OrderService {
+    private final OrderRepository repository;
+
+    OrderService(OrderRepository repository) {
+        this.repository = repository;
+    }
+
+    String placeOrder(String email, double total) {
+        if (total <= 0) throw new IllegalArgumentException("total must be positive");
+        repository.save(email, total);
+        return "CONFIRMED";
+    }
+}
+
+class HttpAdapter {
+    private final OrderService service;
+
+    HttpAdapter(OrderService service) {
+        this.service = service;
+    }
+
+    String handlePost(String email, String totalText) {
+        double total;
+        try {
+            total = Double.parseDouble(totalText.trim());
+        } catch (NumberFormatException e) {
+            return "400 total must be a number";
+        }
+        try {
+            return "201 " + service.placeOrder(email, total);
+        } catch (IllegalArgumentException e) {
+            return "422 " + e.getMessage();
+        }
+    }
+}
+
+class CliAdapter {
+    private final OrderService service;
+
+    CliAdapter(OrderService service) {
+        this.service = service;
+    }
+
+    String run(String[] args) {
+        if (args.length != 3 || !args[0].equals("place")) return "usage: place <email> <total>";
+        try {
+            return service.placeOrder(args[1], Double.parseDouble(args[2]));
+        } catch (IllegalArgumentException e) {
+            return "error: " + e.getMessage();
+        }
+    }
+}
+```
+
+## Challenge: checkout_ports
+
+A core usually needs several driven ports. Write two port interfaces and the core that uses them:
+
+- `interface PaymentPort { boolean charge(String email, double amount); }`
+- `interface NotificationPort { void notify(String email, String text); }`
+- `class CheckoutService`: its constructor takes both ports. `String checkout(String email, double amount)`:
+  - if the charge succeeds, it notifies `"Paid $12.50"` (two decimals, `Locale.ROOT`) and returns `"PAID"`;
+  - if it fails, it notifies `"Payment declined"` and returns `"DECLINED"`;
+  - an amount of 0 or less throws `IllegalArgumentException` without charging or notifying anyone.
+
+Both ports have one method, so the tests plug in lambdas: a stand-in payment provider and a list instead of an email server. Nothing in the core knows which real services sit behind them.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+The constructor stores both ports: `this.payments = payments; this.notifications = notifications;`.
+---
+`if (amount <= 0) throw ...; if (payments.charge(email, amount)) { notifications.notify(email, "Paid $" + String.format(Locale.ROOT, "%.2f", amount)); return "PAID"; }`.
+---
+Charge exactly once. Calling `charge` again to check the answer would bill the customer twice.
+```
+
+```challenge
+interface PaymentPort {
+    // TODO
+}
+
+interface NotificationPort {
+    // TODO
+}
+
+class CheckoutService {
+    // TODO
+}
+```
+
+```test
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } static String message(Runnable action) { try { action.run(); return ""; } catch (Throwable e) { return String.valueOf(e.getMessage()); } } }
+List<String> outbox = new ArrayList<>(); List<String> charges = new ArrayList<>();
+CheckoutService ok = new CheckoutService((email, amount) -> { charges.add(email + " " + amount); return true; }, (email, text) -> outbox.add(email + ": " + text));
+CheckoutService no = new CheckoutService((email, amount) -> { charges.add("declined " + email); return false; }, (email, text) -> outbox.add(email + ": " + text));
+assert ok.checkout("ada@example.com", 12.5).equals("PAID") && outbox.equals(List.of("ada@example.com: Paid $12.50")) && charges.equals(List.of("ada@example.com 12.5"))
+assert no.checkout("bo@example.com", 99).equals("DECLINED") && outbox.get(1).equals("bo@example.com: Payment declined") && charges.size() == 2
+assert Check.throwsA(IllegalArgumentException.class, () -> ok.checkout("cy@example.com", 0)) && Check.throwsA(IllegalArgumentException.class, () -> no.checkout("cy@example.com", -3)) && charges.size() == 2 && outbox.size() == 2
+assert ok.checkout("dee@example.com", 0.1 + 0.2).equals("PAID") && outbox.get(2).equals("dee@example.com: Paid $0.30") && charges.size() == 3
+```
+
+```solution
+interface PaymentPort {
+    boolean charge(String email, double amount);
+}
+
+interface NotificationPort {
+    void notify(String email, String text);
+}
+
+class CheckoutService {
+    private final PaymentPort payments;
+    private final NotificationPort notifications;
+
+    CheckoutService(PaymentPort payments, NotificationPort notifications) {
+        this.payments = payments;
+        this.notifications = notifications;
+    }
+
+    String checkout(String email, double amount) {
+        if (amount <= 0) throw new IllegalArgumentException("amount must be positive");
+        if (payments.charge(email, amount)) {
+            notifications.notify(email, "Paid $" + String.format(Locale.ROOT, "%.2f", amount));
+            return "PAID";
+        }
+        notifications.notify(email, "Payment declined");
+        return "DECLINED";
+    }
+}
+```
+
+## Challenge: results_not_status_codes
+
+The core should speak in domain terms; HTTP is an adapter's business. Write:
+
+- `interface PlaceResult {}` with two records implementing it: `record Placed(int orderId) implements PlaceResult {}` and `record Rejected(String reason) implements PlaceResult {}`.
+- `class OrderCore` with `PlaceResult place(String email, int quantity)`. A blank email is `Rejected("email is required")`. A quantity outside 1–10 is `Rejected("quantity must be 1 to 10")`. Otherwise it is `Placed` with ids 1, 2, 3, … The core returns its answer instead of throwing, because a rejection is an expected outcome, not a crash.
+- `class HttpMapper` with `static int status(PlaceResult r)` (`201` for `Placed`, `422` for `Rejected`) and `static String body(PlaceResult r)`: `"order 1"` or `"rejected: quantity must be 1 to 10"`.
+
+The core never mentions 201 or 422. A CLI adapter could map the same results to exit codes.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+A record can implement an interface: `record Placed(int orderId) implements PlaceResult {}`. The record gives you `orderId()`, `equals` and `toString`.
+---
+`HttpMapper.status`: `if (r instanceof Placed) return 201; if (r instanceof Rejected) return 422; throw new IllegalArgumentException("unknown result");`.
+---
+`body` uses pattern variables: `if (r instanceof Placed p) return "order " + p.orderId();`.
+```
+
+```challenge
+interface PlaceResult {}
+
+// TODO: record Placed, record Rejected
+
+class OrderCore {
+    // TODO
+}
+
+class HttpMapper {
+    // TODO
+}
+```
+
+```test
+OrderCore core = new OrderCore();
+PlaceResult first = core.place("ada@example.com", 2);
+assert first.equals(new Placed(1)) && core.place("bo@example.com", 10).equals(new Placed(2)) && core.place("cy@example.com", 1).equals(new Placed(3))
+assert core.place(" ", 2).equals(new Rejected("email is required")) && core.place("x@y", 0).equals(new Rejected("quantity must be 1 to 10")) && core.place("x@y", 11).equals(new Rejected("quantity must be 1 to 10"))
+assert core.place("dee@example.com", 5).equals(new Placed(4)) && core.place(null, 5) instanceof Rejected
+assert HttpMapper.status(new Placed(7)) == 201 && HttpMapper.status(new Rejected("no")) == 422 && HttpMapper.body(new Placed(7)).equals("order 7") && HttpMapper.body(new Rejected("quantity must be 1 to 10")).equals("rejected: quantity must be 1 to 10")
+assert Arrays.stream(OrderCore.class.getDeclaredMethods()).noneMatch(m -> m.getReturnType() == int.class && m.getName().toLowerCase().contains("status"))
+```
+
+```solution
+interface PlaceResult {}
+
+record Placed(int orderId) implements PlaceResult {}
+
+record Rejected(String reason) implements PlaceResult {}
+
+class OrderCore {
+    private int nextId = 1;
+
+    PlaceResult place(String email, int quantity) {
+        if (email == null || email.isBlank()) return new Rejected("email is required");
+        if (quantity < 1 || quantity > 10) return new Rejected("quantity must be 1 to 10");
+        return new Placed(nextId++);
+    }
+}
+
+class HttpMapper {
+    static int status(PlaceResult r) {
+        if (r instanceof Placed) return 201;
+        if (r instanceof Rejected) return 422;
+        throw new IllegalArgumentException("unknown result: " + r);
+    }
+
+    static String body(PlaceResult r) {
+        if (r instanceof Placed p) return "order " + p.orderId();
+        if (r instanceof Rejected x) return "rejected: " + x.reason();
+        throw new IllegalArgumentException("unknown result: " + r);
+    }
+}
 ```

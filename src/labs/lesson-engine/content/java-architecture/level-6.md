@@ -109,6 +109,13 @@ public class Main {
 
 **CS lens:** `Order` is the **subject** in Observer-pattern terminology; each registered listener is an **observer**. The subject holds a collection of observers through the interface type only — it has no idea whether an observer sends an email, writes a log line, or does nothing at all. This is the same programming-to-an-interface idea from Level 2's Repository, applied to notification instead of persistence: `Order` depends on the shape `OrderObserver`, never on any specific concrete listener.
 
+```check
+In the naive version, `Order.transitionTo` calls the email service, the audit log and the analytics tracker directly. What happens when marketing wants a fourth reaction?
+- [x] Someone edits `Order`, a core class, for a concern that has nothing to do with orders :: Every new listener means changing, and re-testing, the class at the centre of the system.
+- [ ] Nothing; `Order` already calls everyone :: It calls only the three it was written to know about.
+- [ ] Marketing subclasses `Order` :: Inheritance would only tangle `Order` further; observers avoid touching it at all.
+```
+
 ## Adding a new concern with zero edits to Order
 
 ```java
@@ -195,6 +202,13 @@ With Observer: a test can register zero observers, or a single fake one, and che
 
 **What breaks:** Coupling `Order` directly to email/logging/warehouse code means a unit test for "does `transitionTo` update `state` correctly?" also exercises (or must fake) every one of those systems, exactly like Level 0's `placeOrder` could not be tested without a real charge. Level 9 (Testing the Architecture) relies on Observer for precisely this reason: a test attaches one minimal fake observer, asserts what it recorded, and never touches a real email service at all.
 
+```check
+`Order` notifies observers in a loop. One observer throws an exception. With a plain loop, what happens to the observers after it?
+- [ ] They still run :: An exception leaves the loop at once.
+- [x] They never hear about the transition: one broken listener silently starves the rest :: Robust event code catches each observer's failure separately, as one of this level's challenges does.
+- [ ] Java retries the failed observer :: Nothing retries on its own.
+```
+
 ## Recognition
 
 ```text
@@ -210,18 +224,137 @@ of inside one process.
 
 ## Challenge: observable_order
 
-Make `Order` announce its transitions to any number of registered observers.
+Make `Order` announce its transitions to any number of observers, without knowing who they are:
 
-Write:
-- `interface OrderObserver` with one method: `void onTransition(String customerEmail, String oldState, String newState)`
-- `class Order` with a constructor taking `String customerEmail` (starts in state `"PLACED"`), `void addObserver(OrderObserver observer)`, `void transitionTo(String newState)` (updates `state` and calls every registered observer's `onTransition` with the customer's email, the old state, and the new state, in the order observers were added), and `String getState()`
+- `interface OrderObserver` with `void onTransition(String customerEmail, String oldState, String newState)`.
+- `class Order`: the constructor takes the email and starts in `"PLACED"`. `addObserver` and `removeObserver`. `transitionTo(String newState)` changes the state and tells every observer, in the order they were added. A "transition" to the state the order is already in changes nothing and notifies no one. `String getState()`.
+- Two observers: `class AuditLog` records `"bob@example.com: PLACED -> PAID"` in `List<String> entries()`. `class ShippingEmailer` records `"To bob@example.com: your order has shipped"` in `List<String> sent()`, but only when the new state is `"SHIPPED"`.
+
+`OrderObserver` has one method, so a test can also register a lambda.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`Order` keeps `private final List<OrderObserver> observers = new ArrayList<>();`. `transitionTo`: `if (newState.equals(state)) return; String old = state; state = newState; for (OrderObserver o : observers) o.onTransition(customerEmail, old, newState);`.
+---
+Change the state **before** notifying. An observer that calls `getState()` should see the new state.
+---
+`ShippingEmailer` checks `"SHIPPED".equals(newState)` itself. Deciding which transitions matter is the observer's job, not the order's.
+```
 
 ```challenge
-import java.util.ArrayList;
-import java.util.List;
+interface OrderObserver {
+    // TODO
+}
 
-class OrderObserver {
-    // TODO: make this an interface
+class Order {
+    // TODO
+}
+
+class AuditLog implements OrderObserver {
+    // TODO
+}
+
+class ShippingEmailer implements OrderObserver {
+    // TODO
+}
+```
+
+```test
+Order order = new Order("bob@example.com");
+AuditLog audit = new AuditLog(); ShippingEmailer emailer = new ShippingEmailer(); List<String> seen = new ArrayList<>();
+order.addObserver(audit); order.addObserver(emailer); order.addObserver((email, from, to) -> seen.add(to + "@" + order.getState()));
+order.transitionTo("PAID"); order.transitionTo("PAID"); order.transitionTo("SHIPPED");
+assert order.getState().equals("SHIPPED") && audit.entries().equals(List.of("bob@example.com: PLACED -> PAID", "bob@example.com: PAID -> SHIPPED"))
+assert emailer.sent().equals(List.of("To bob@example.com: your order has shipped")) && seen.equals(List.of("PAID@PAID", "SHIPPED@SHIPPED"))
+order.removeObserver(audit); order.transitionTo("DELIVERED");
+assert audit.entries().size() == 2 && seen.size() == 3 && emailer.sent().size() == 1
+class Run { static List<String> order() { List<String> calls = new ArrayList<>(); Order o = new Order("a@x"); o.addObserver((e, f, t) -> calls.add("first")); o.addObserver((e, f, t) -> calls.add("second")); o.transitionTo("PAID"); return calls; } }
+assert Run.order().equals(List.of("first", "second")) && new Order("z@x").getState().equals("PLACED")
+```
+
+```solution
+interface OrderObserver {
+    void onTransition(String customerEmail, String oldState, String newState);
+}
+
+class Order {
+    private final String customerEmail;
+    private String state = "PLACED";
+    private final List<OrderObserver> observers = new ArrayList<>();
+
+    Order(String customerEmail) {
+        this.customerEmail = customerEmail;
+    }
+
+    void addObserver(OrderObserver observer) {
+        observers.add(observer);
+    }
+
+    void removeObserver(OrderObserver observer) {
+        observers.remove(observer);
+    }
+
+    void transitionTo(String newState) {
+        if (newState.equals(state)) return;
+        String old = state;
+        state = newState;
+        for (OrderObserver o : observers) o.onTransition(customerEmail, old, newState);
+    }
+
+    String getState() {
+        return state;
+    }
+}
+
+class AuditLog implements OrderObserver {
+    private final List<String> entries = new ArrayList<>();
+
+    @Override
+    public void onTransition(String customerEmail, String oldState, String newState) {
+        entries.add(customerEmail + ": " + oldState + " -> " + newState);
+    }
+
+    List<String> entries() {
+        return entries;
+    }
+}
+
+class ShippingEmailer implements OrderObserver {
+    private final List<String> sent = new ArrayList<>();
+
+    @Override
+    public void onTransition(String customerEmail, String oldState, String newState) {
+        if ("SHIPPED".equals(newState)) sent.add("To " + customerEmail + ": your order has shipped");
+    }
+
+    List<String> sent() {
+        return sent;
+    }
+}
+```
+
+## Challenge: isolated_observers
+
+An observer is someone else's code, and it can fail. One broken listener must not stop the others from hearing about a transition, and must not undo the transition itself.
+
+Write `interface OrderObserver` (`void onTransition(String oldState, String newState)`) and `class Order`, starting in `"PLACED"`, with `addObserver`, `transitionTo(String newState)` and `getState()`. In `transitionTo`, call each observer inside its own `try`. Catch `RuntimeException`, record `"observer 2 failed: <message>"` (numbered from 1 in the order added), and carry on with the next one. `List<String> failures()` returns everything recorded so far.
+
+The state changes even if every observer fails: the order really did move.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Loop with an index so you can number them: `for (int i = 0; i < observers.size(); i++) { try { observers.get(i).onTransition(old, newState); } catch (RuntimeException e) { failures.add("observer " + (i + 1) + " failed: " + e.getMessage()); } }`.
+---
+Set `state = newState` before the loop. If the state changed after it, a failure inside the loop could stop it from changing at all.
+---
+Catch `RuntimeException`, not `Throwable`. An `OutOfMemoryError` isn't a misbehaving listener, and hiding it would make things worse.
+```
+
+```challenge
+interface OrderObserver {
+    // TODO
 }
 
 class Order {
@@ -230,28 +363,104 @@ class Order {
 ```
 
 ```test
-import java.util.ArrayList;
-import java.util.List;
-
-Order order = new Order("alice@example.com");
-
-List<String> calls = new ArrayList<>();
-order.addObserver((email, oldState, newState) -> calls.add(email + ":" + oldState + "->" + newState));
-
-int[] secondObserverCallCount = {0};
-order.addObserver((email, oldState, newState) -> secondObserverCallCount[0]++);
-
+Order order = new Order();
+List<String> heard = new ArrayList<>();
+order.addObserver((from, to) -> heard.add("A:" + to)); order.addObserver((from, to) -> { throw new IllegalStateException("mail server down"); }); order.addObserver((from, to) -> heard.add("C:" + to));
 order.transitionTo("PAID");
+assert order.getState().equals("PAID") && heard.equals(List.of("A:PAID", "C:PAID"))
+assert order.failures().equals(List.of("observer 2 failed: mail server down"))
 order.transitionTo("SHIPPED");
+assert order.failures().size() == 2 && order.failures().get(1).equals("observer 2 failed: mail server down") && heard.size() == 4
+class Run { static String allFail() { Order o = new Order(); o.addObserver((f, t) -> { throw new RuntimeException("x"); }); o.addObserver((f, t) -> { throw new IllegalArgumentException("y"); }); o.transitionTo("CANCELLED"); return o.getState() + " " + o.failures(); } }
+assert Run.allFail().equals("CANCELLED [observer 1 failed: x, observer 2 failed: y]") && new Order().failures().isEmpty() && new Order().getState().equals("PLACED")
+```
 
-assert order.getState().equals("SHIPPED")
-assert calls.size() == 2
-assert calls.get(0).equals("alice@example.com:PLACED->PAID")
-assert calls.get(1).equals("alice@example.com:PAID->SHIPPED")
-assert secondObserverCallCount[0] == 2
+```solution
+interface OrderObserver {
+    void onTransition(String oldState, String newState);
+}
 
-// An order with no observers must still transition without throwing.
-Order lonely = new Order("bob@example.com");
-lonely.transitionTo("PAID");
-assert lonely.getState().equals("PAID")
+class Order {
+    private String state = "PLACED";
+    private final List<OrderObserver> observers = new ArrayList<>();
+    private final List<String> failures = new ArrayList<>();
+
+    void addObserver(OrderObserver observer) {
+        observers.add(observer);
+    }
+
+    void transitionTo(String newState) {
+        String old = state;
+        state = newState;
+        for (int i = 0; i < observers.size(); i++) {
+            try {
+                observers.get(i).onTransition(old, newState);
+            } catch (RuntimeException e) {
+                failures.add("observer " + (i + 1) + " failed: " + e.getMessage());
+            }
+        }
+    }
+
+    String getState() {
+        return state;
+    }
+
+    List<String> failures() {
+        return new ArrayList<>(failures);
+    }
+}
+```
+
+## Challenge: event_bus
+
+An event bus is Observer with the observers and the announcers fully apart: neither knows the other, only the topic name. Write `class EventBus`:
+
+- `Runnable subscribe(String topic, Consumer<String> handler)`: registers the handler and returns a `Runnable` that unsubscribes it when run. Running it twice is harmless.
+- `int publish(String topic, String payload)`: passes the payload to every handler of that topic, in subscription order, and returns how many there were. A topic nobody listens to returns 0.
+
+`Consumer<String>` (from `java.util.function`, already imported) is a function that takes a `String` and returns nothing: `handler.accept(payload)`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep `private final Map<String, List<Consumer<String>>> handlers = new HashMap<>();`. Subscribe with `handlers.computeIfAbsent(topic, k -> new ArrayList<>()).add(handler);`.
+---
+The unsubscribe function remembers which handler it belongs to: `return () -> handlers.get(topic).remove(handler);`. `remove` on a handler that's already gone does nothing, so running it twice is harmless.
+---
+`publish`: copy the list first, `new ArrayList<>(handlers.getOrDefault(topic, List.of()))`. A handler that unsubscribes itself while being called then can't break the loop.
+```
+
+```challenge
+class EventBus {
+    // TODO
+}
+```
+
+```test
+EventBus bus = new EventBus();
+List<String> log = new ArrayList<>();
+Runnable stopA = bus.subscribe("order.paid", p -> log.add("A " + p)); bus.subscribe("order.paid", p -> log.add("B " + p)); bus.subscribe("order.shipped", p -> log.add("S " + p));
+assert bus.publish("order.paid", "#1") == 2 && log.equals(List.of("A #1", "B #1"))
+assert bus.publish("order.refunded", "#1") == 0 && bus.publish("order.shipped", "#2") == 1 && log.get(2).equals("S #2")
+stopA.run(); stopA.run();
+assert bus.publish("order.paid", "#3") == 1 && log.get(3).equals("B #3") && log.size() == 4
+class Run { static int selfRemoving() { EventBus b = new EventBus(); List<Runnable> holder = new ArrayList<>(); int[] calls = {0}; holder.add(b.subscribe("t", p -> { calls[0]++; holder.get(0).run(); })); b.subscribe("t", p -> calls[0]++); b.publish("t", "x"); b.publish("t", "y"); return calls[0]; } }
+assert Run.selfRemoving() == 3
+```
+
+```solution
+class EventBus {
+    private final Map<String, List<Consumer<String>>> handlers = new HashMap<>();
+
+    Runnable subscribe(String topic, Consumer<String> handler) {
+        handlers.computeIfAbsent(topic, k -> new ArrayList<>()).add(handler);
+        return () -> handlers.get(topic).remove(handler);
+    }
+
+    int publish(String topic, String payload) {
+        List<Consumer<String>> current = new ArrayList<>(handlers.getOrDefault(topic, List.of()));
+        for (Consumer<String> h : current) h.accept(payload);
+        return current.size();
+    }
+}
 ```
