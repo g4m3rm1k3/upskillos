@@ -240,3 +240,22 @@ describe('reads', () => {
     expect(reads).toEqual([[[id, '2'], [id, '0']]])   // length isn't an item
   })
 })
+
+describe('loop variables in closures', () => {
+  it('gives each turn of a for loop its own let, and all of them one var, as JavaScript does', () => {
+    const code = [
+      'const own = [], shared = [], moved = [];',
+      'for (let i = 0; i < 3; i++) own.push(() => i);',
+      'for (var j = 0; j < 3; j++) shared.push(() => j);',
+      'for (let k = 0; k < 6; k++) { const now = () => k; k++; moved.push(now); }',
+      'const all = (fs) => fs.map((f) => f()).join(",");',
+      'console.log(all(own), all(shared), all(moved));',
+    ].join('\n')
+    const said = []
+    new Function('console', code)({ log: (...a) => said.push(a.join(' ')) })
+    const result = run(code)
+    expect(result.error).toBeNull()
+    expect(result.output).toEqual(said)
+    expect(said).toEqual(['0,1,2 3,3,3 1,3,5'])
+  })
+})

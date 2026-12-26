@@ -18,7 +18,18 @@ You've traced programs by hand all through this course: trace tables in 01-04-05
 
 Many falling-block games show a **ghost**: an outline of where the falling piece will land, so you can aim. Blockfall can draw one with what it already has. `moved(piece, n, 0)` is the piece moved `n` rows down; all that's needed is `n`, how far the piece can fall.
 
-`dropped` already finds where the piece lands, but it builds a new array of squares for every row on the way down. A new function returns just the number: start at 0, and count up while the move still fits. `draw` uses it to place the ghost, and draws each ghost square as an outline: `context.strokeStyle` is the colour of lines, as `fillStyle` is of fills, and `context.strokeRect(x, y, width, height)` draws a rectangle's outline. The ghost is drawn before the piece, so that the piece covers it once it lands.
+`dropped` already finds where the piece lands, but it builds a new array of squares for every row on the way down. First decide what the right number is, before there's any code to believe.
+
+```predict
+question: The T starts with squares in rows 0, 0, 0 and 1, in columns whose squares are empty all the way down. The last row is 19. How many rows can it fall?
+choice: 18
+choice: 19
+choice: 20
+answer: 18
+explain: Its lowest square is in row 1, and may go as far as row 19: 19 − 1 = 18. The other three then sit in row 18. Keep this number. When a function gives you 19, you'll know it's wrong because you worked it out, not because the picture looks odd.
+```
+
+A new function returns just the number: start at 0, and count up while the move still fits. `draw` uses it to place the ghost, and draws each ghost square as an outline: `context.strokeStyle` is the colour of lines, as `fillStyle` is of fills, and `context.strokeRect(x, y, width, height)` draws a rectangle's outline. The ghost is drawn before the piece, so that the piece covers it once it lands.
 
 ```javascript file=blockfall/game.js
 // The board: 20 rows of 10 squares. Each row is one number: bit c is
@@ -987,6 +998,61 @@ page blockfall/index.html "(() => { stopFalling(); document.dispatchEvent(new Ke
 lacks blockfall/game.js "debugger;" -- Remove the debugger; statement once the bug is found.
 ```
 
+## What is true when a loop ends? {#when-a-loop-ends}
+
+You found that bug by looking. You can also find it by reasoning, and never write it again. It takes one fact that sounds too simple to help:
+
+**When `while (condition)` ends, the condition is false.** That's the only way out.
+
+So read the first version again. `while (canMove(…, rows, 0))` ends when `rows` rows do *not* fit. And then it returns `rows`. The bug can be read off the line.
+
+Now the second version, `while (canMove(…, rows + 1, 0))`. When it ends, `rows + 1` doesn't fit. Does `rows` fit? That needs the argument you know from 01-04-04:
+
+- **At the start**, `rows` is 0, and the piece fits where it is.
+- **Every turn keeps it**: `rows` becomes `rows + 1` only just after that was found to fit.
+
+So "`rows` fits" is always true, at the end too. Put the two together: `rows` fits and `rows + 1` doesn't. That *is* "the furthest move that still fits".
+
+```trace javascript Two loops, one step apart
+const FLOOR = 3;
+const fits = (rows) => rows <= FLOOR;
+
+function oneTooFar() {
+  let rows = 0;
+  while (fits(rows)) {
+    rows = rows + 1;
+  }
+  return rows;
+}
+
+function furthest() {
+  let rows = 0;
+  while (fits(rows + 1)) {
+    rows = rows + 1;
+  }
+  return rows;
+}
+
+console.log(oneTooFar(), fits(oneTooFar()));
+console.log(furthest(), fits(furthest()));
+> For each loop: what is `rows` at the last test, the one that fails?
+> What does each give when `FLOOR` is 0, a piece that has landed?
+```
+
+```predict
+question: Someone writes while (i < items.length) { … i += 1; }. What do you know about i after the loop, if it started at 0?
+choice: i is the index of the last item
+choice: i equals items.length, one past the last item
+answer: i equals items.length, one past the last item
+explain: The condition is false, so i is not less than items.length, and i goes up one at a time, so it can't have jumped past it: it is items.length exactly. Reading items[i] there is the commonest off-by-one of all.
+```
+
+**Break it**, a different way, and use the debugger to check your reasoning. Change `rows + 1` in the loop's condition to `rows + 2`. Before you run it, say what `rows` will be at the end for the T at the top, and where the ghost will be. Then set a breakpoint on `return rows;` and look. (`rows + 2` stops fitting when `rows` is 17, so the ghost hangs one row too high.) Put `rows + 1` back.
+
+```check
+page blockfall/index.html "(() => { stopFalling(); return fallDistance(game.board(), game.piece()); })()" 18 errors=none -- With rows + 1 back in place, the T can fall 18 rows.
+```
+
 ## Other ways in
 
 A breakpoint answers "what is everything, here, now?". Other questions have better tools:
@@ -1002,7 +1068,58 @@ A breakpoint answers "what is everything, here, now?". Other questions have bett
 
 "Pause on exceptions" would have found 01-05-03's `var` bug in one step: tick it, press an arrow key, and the debugger stops on the line that read `MOVES[i][1]`, with `i: 3` right there in the Scope pane under Script.
 
+```predict
+question: Once in many thousands of calls, isFree is asked about column 10, and you want to know who asks. Which tool?
+choice: A breakpoint in isFree
+choice: A conditional breakpoint in isFree, on col > 9
+choice: A logpoint that prints col
+answer: A conditional breakpoint in isFree, on col > 9
+explain: You want everything (the whole call stack, to see who asked) at one rare moment. A plain breakpoint would stop thousands of times before that. A logpoint would tell you that it happened, among thousands of lines, but not who called.
+```
+
 One caution about stopping: while the program is paused, time still passes. A game, an animation or a network request that depends on timing can behave differently when you step through it than when it runs. If a bug disappears under the debugger, log instead.
+
+## Where should you stop? {#where-to-stop}
+
+A debugger will show you every value at every line. That's far too much. The skill is in choosing where to look.
+
+Think of the run as a line in time. At the beginning everything was right. At the end something is wrong. Somewhere between is the **first moment a value is wrong**, and the bug is in the step just before it. So:
+
+1. Pick a point about halfway, where you can say what the values *ought* to be.
+2. Stop there and look. If they're right, the bug is later. If they're wrong, it's earlier.
+3. Do it again with the half that's left.
+
+```predict
+question: A run has about 1,000 steps, and one of them is the first to go wrong. If each look halves what's left, about how many looks do you need?
+choice: 10
+choice: 100
+choice: 500
+answer: 10
+explain: 1000, 500, 250, 125, 63, 32, 16, 8, 4, 2, 1: ten halvings, since 2 to the power 10 is 1,024. A million steps would take twenty. It's the same doubling that made 8 switches give 256 patterns, run backwards.
+```
+
+**Find the fault** in this one. The average should be 5. Work out what `total` ought to return *before* you step, and look there first:
+
+```trace javascript The first wrong value
+function total(list) {
+  let sum = 0;
+  for (let i = 1; i < list.length; i++) {
+    sum += list[i];
+  }
+  return sum;
+}
+
+function average(list) {
+  const all = total(list);
+  return all / list.length;
+}
+
+console.log(average([4, 6, 5]));
+> Is `all` right? Then is the bug before that line, or after it?
+> What is the first wrong value of all, and on which line is it?
+```
+
+The wrong answer came out of `average`, and there's nothing wrong in `average`. That's the usual case. An error shows itself where the value is *used*, and it was made somewhere earlier. You work backwards from where you see it.
 
 ## Your turn: count the pieces
 
@@ -1058,6 +1175,9 @@ page blockfall/index.html "(() => { stopFalling(); document.dispatchEvent(new Ke
 - **Step over** runs a line and stops at the next; **step into** follows a call; **step out** finishes the current function. A **watch expression** is re-evaluated at every step.
 - A **conditional breakpoint** stops only when a condition holds; a **logpoint** prints without stopping; **pause on exceptions** stops at the line that threw.
 - An **off-by-one** loop stops one step late or early. Ask what value the loop variable holds when the loop ends, and whether that's the answer or one past it.
+- When a `while` loop ends, its condition is false. That, and what every turn keeps true, tells you exactly what you have.
+- Work out the right value before you look. Then halve: is it already wrong here? The bug is just before the first wrong value.
+
 - Stopping changes timing. When a bug depends on time, log instead of stepping.
 
 ```predict

@@ -14,9 +14,47 @@ Blockfall's key handler is a chain of six `if`s: if the key is `ArrowUp`, drop; 
 
 **You need:** 01-04-04 (Blockfall's `Game` class) and 01-05-01 and 01-05-02 (calls, local names, lifetime, defaults evaluated once). Work in `blockfall`, with `index.html` open in a browser and the console open.
 
+## A function and its call {#a-function-and-its-call}
+
+This whole lesson turns on one pair of brackets. `draw` is a name for a function. `draw()` runs it. The first gives you the function itself, an object you can hand to someone; the second gives you whatever the function returned.
+
+```predict
+question: A page has setInterval(draw(), 800). What happens?
+choice: draw runs every 0.8 seconds
+choice: draw runs once, now, and nothing is repeated
+choice: draw never runs
+answer: draw runs once, now, and nothing is repeated
+explain: Arguments are worked out before the call (01-05-01). So draw() runs first, and what it returns, undefined, is what setInterval receives. You've handed over the result instead of the function. setInterval(draw, 800) hands over the function, and lets setInterval do the calling.
+```
+
+Handing over a function means: *here is something to do; you decide when, and how often*. See who does the calling:
+
+```trace javascript Who calls it?
+function twice(action) {
+  action();
+  action();
+}
+
+let row = 0;
+const fall = () => {
+  row += 1;
+};
+
+fall;
+console.log("after fall;", row);
+fall();
+console.log("after fall();", row);
+twice(fall);
+console.log("after twice(fall);", row);
+> The line `fall;` is allowed, and does nothing. Why?
+> Inside `twice`, what does the name `action` refer to? Is a second function made?
+```
+
+A parameter is a name like any other (01-04-01), so `action` and `fall` are two names for one function. Nothing about functions needs a new rule. They're objects, names refer to them, and the brackets are what makes one run.
+
 ## Functions are values
 
-You've been passing functions around since 01-02-03: `cells.some((cell) => !isFree(…))` hands `some` a function, which `some` calls once per cell. An arrow function such as `() => game.drop()` is an expression whose value is a function, just as `3 + 4` is an expression whose value is a number. Values can be stored, so functions can be too. A language where functions are values like any other has **first-class functions**. A function that takes a function as an argument, like `some`, `map` or `addEventListener`, or returns one, is a **higher-order function**.
+You've been passing functions around since 01-02-03: `cells.some(…)` calls the function you give it once per cell. An arrow function such as `() => game.drop()` is an expression whose value is a function, just as `3 + 4` is an expression whose value is a number. Values can be stored, so functions can be too. A language where functions are values like any other has **first-class functions**. A function that takes a function as an argument, like `some`, `map` or `addEventListener`, or returns one, is a **higher-order function**.
 
 So the key handler can look its key up in a table. `ACTIONS` is an object whose keys are key names (`" "` has to be quoted, since a space isn't a valid bare name) and whose values are functions. `ACTIONS[event.key]` gives the function for that key, or `undefined` if there isn't one, and `action()` calls it.
 
@@ -284,9 +322,44 @@ page blockfall/index.html "(() => { document.dispatchEvent(new KeyboardEvent('ke
 page blockfall/index.html "(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' })); document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' })); const locked = game.board()[18]; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z' })); return [locked, game.board()[18]].join(' '); })()" "825 769" errors=none -- Drop, lock and undo should work through the table.
 ```
 
+## Why the arrow? {#why-the-arrow}
+
+`ArrowUp: () => game.drop()` wraps one call in a function. `game.drop` is a function already. Why not put it in the table as it is?
+
+```predict
+question: ACTIONS.ArrowUp = game.drop, without the arrow. What happens on the Up key?
+choice: It works the same
+choice: TypeError: inside drop, this is undefined
+answer: TypeError: inside drop, this is undefined
+explain: A method doesn't know which object it came from. this is decided by how the call is written: game.drop() has game before the dot, so this is game. The handler's action() has nothing before it, so this is undefined, and this.#board fails.
+```
+
+Think of `this` as one more parameter, passed in front of the dot. `game.drop` on its own takes the function and leaves the object behind. The arrow function keeps both: its body says `game.drop()`, dot and all. Python differs here: `game.drop` without brackets remembers its object, and can be handed over as it is.
+
+The table has a second gain, beyond being shorter. A chain of `if`s is code, and only running it tells you what it does. A table is *data*. You can count it, list it, or print a help line from it:
+
+```
+Object.keys(ACTIONS).join(" ")
+```
+
+And a trap. Ask the table for something you never put in:
+
+```predict
+question: What is typeof ACTIONS["toString"]?
+choice: "undefined"
+choice: "function"
+answer: "function"
+explain: Every ordinary JavaScript object inherits a few functions, toString among them, and looking up a key finds those too. No key on a keyboard is called toString, so Blockfall is safe. But when the key comes from outside, from a web address or a file, someone can ask for one. Then check Object.hasOwn(ACTIONS, key) first, or use a Map, which holds only what you put in it.
+```
+
+```check
+page blockfall/index.html "(() => { const drop = game.drop; try { drop(); return 'worked'; } catch (e) { return e.constructor.name; } })()" "TypeError" errors=none -- A method taken off its object loses this.
+page blockfall/index.html "[typeof ACTIONS['toString'], Object.hasOwn(ACTIONS, 'toString'), Object.hasOwn(ACTIONS, 'z')].join(' ')" "function false true" -- Object.hasOwn tells what you put in from what every object inherits.
+```
+
 ## A table built in a loop
 
-The three arrow keys are nearly the same line three times, differing only in the numbers. A tempting tidy-up: list each move's key and offsets in a table, `MOVES`, and build the three actions in a loop. **This version has a bug.** Make the change and find it from the evidence before reading on.
+The three arrow keys are nearly the same line three times, differing only in the numbers. A tempting tidy-up: list each move's key and offsets in a table, `MOVES`, and build the three actions in a loop. **Find the fault.** This version has a bug. Make the change, and find it from the evidence before you read on.
 
 ```javascript file=blockfall/game.js
 // The board: 20 rows of 10 squares. Each row is one number: bit c is
@@ -570,7 +643,25 @@ A function made inside other code can use the names around it: the arrow functio
 
 `var` declares one variable for the whole function it's in. At the top level of a classic script like `game.js`, it even becomes a global, which is why the console could show you `i`. So there's one `i`, all three actions captured that same one, and the loop left it at 3.
 
-`let` (and `const`) are scoped to their block. In a `for (let i = …)` loop, JavaScript makes a fresh `i` for each turn of the loop, holding that turn's value. Each action captures its own `i`, and the third one's `i` stays 2 for ever. One word fixes it:
+`let` (and `const`) are scoped to their block. In a `for (let i = …)` loop, JavaScript makes a fresh `i` for each turn of the loop, holding that turn's value. Each action captures its own `i`, and the third one's `i` stays 2 for ever.
+```trace javascript One variable, or one per turn
+const shared = [];
+let i = 0;
+while (i < 3) {
+  shared.push(() => i);
+  i += 1;
+}
+
+const own = [];
+for (let k = 0; k < 3; k++) {
+  own.push(() => k);
+}
+
+console.log(shared[0](), shared[1](), shared[2]());
+console.log(own[0](), own[1](), own[2]());
+> The first loop has one `i`, made before the loop, as `var` would make it. What would `shared[0]()` give if you called it *inside* the loop, on the first turn?
+```
+ One word fixes `game.js`:
 
 ```javascript file=blockfall/game.js
 // The board: 20 rows of 10 squares. Each row is one number: bit c is
@@ -841,6 +932,38 @@ Run it inside `kit`: `[2, 2, 2]`. Three functions, one `i`, and `i` ended at 2. 
 page blockfall/index.html "(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' })); for (let k = 0; k < 2; k++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' })); return game.piece().map((c) => c.row).join(',') + ' ' + game.piece().map((c) => c.col).join(','); })()" "2,2,2,3 2,3,4,3" errors=none -- Each arrow key's action should capture its own i: use let in the loop.
 page blockfall/index.html "typeof i" "undefined" -- With let, i belongs to the loop, not the whole script.
 run "cd kit; .venv/Scripts/python -c \"fs = [lambda: i for i in range(3)]; gs = [lambda i=i: i for i in range(3)]; print([f() for f in fs], [g() for g in gs])\"" stdout="[2, 2, 2] [0, 1, 2]" -- Python closures capture the loop variable too; a default argument captures its value.
+```
+
+## Why capture the variable? {#why-the-variable}
+
+Capturing values would have avoided the bug. So why capture the variable? Because then the function and the code around it can go on *sharing* it: what one changes, the other sees. This is the smallest useful example:
+
+```trace javascript Two counters
+function makeCounter() {
+  let count = 0;
+  return () => {
+    count += 1;
+    return count;
+  };
+}
+
+const pieces = makeCounter();
+const locks = makeCounter();
+console.log(pieces(), pieces(), locks(), pieces());
+> `makeCounter` has returned. Where is `count` now, and who can change it?
+> How many variables called `count` are there?
+```
+
+Each call of `makeCounter` makes a new frame, so a new `count`. When the call returns, its frame goes (01-05-02), but this `count` can't: the returned function still refers to it, and an object lives as long as something refers to it. So the closure keeps the variable alive, and nothing else in the program can reach it.
+
+You've seen that before. A value nobody outside can touch, changed only through functions that were given access: that's the `Game` class with its `#private` fields. A closure and an object are two ways to make the same thing: **data together with the functions allowed to change it**. Use a closure when there's one function, and a class when there are several.
+
+```predict
+question: let n = 1; const show = () => n; n = 2; What does show() return?
+choice: 1
+choice: 2
+answer: 2
+explain: show captured the variable n, not the 1 it held when show was made. It reads n when it's called, and by then n is 2. It's the loop bug again, without a loop.
 ```
 
 ## Falling
@@ -1149,6 +1272,34 @@ page blockfall/index.html "[typeof startFalling, typeof stopFalling, FALL_MS].jo
 | `setTimeout(fn, ms)`, calling itself again at the end | Like `setInterval`, but each wait starts after the work is done, so slow work can't pile up calls |
 | A Python loop with `time.sleep` | How a terminal program would do it; a browser page must never block like that, or it stops responding to keys |
 
+## One thing at a time {#one-thing-at-a-time}
+
+Something about that timer ought to worry you. The key handler calls `game.lockPiece()`, which breaks rule 5 for a moment (01-04-04). What if the timer fires just then, and moves the piece in the middle of it?
+
+It can't. JavaScript in a page does **one thing at a time**. When a timer is due, or a key is pressed, the browser doesn't interrupt. It puts the function in a queue. When the running function has finished, down to the last frame on the stack, the browser takes the next one from the queue. This is called the **event loop**.
+
+```predict
+question: setTimeout(() => console.log("A"), 0); console.log("B"); In which order do they print? (setTimeout calls its function once, after at least the given milliseconds: here, 0.)
+choice: A, then B
+choice: B, then A
+answer: B, then A
+explain: Zero milliseconds means "as soon as you can", and it can't be sooner than when the running code has finished. The function goes into the queue, B prints, the code ends, and only then does A's turn come.
+```
+
+So an operation of `Game` always runs to its end before anything else looks. That is exactly the condition an invariant needs: it must hold *between* operations, and in this language nothing can get in between.
+
+The same fact has a price. If one function takes long, everything waits. Try it: paste this, then press arrow keys while it runs.
+
+```
+(() => { const end = performance.now() + 3000; while (performance.now() < end) {} })()
+```
+
+For three seconds the page is dead: no falling, no keys. Then your key presses arrive all at once, because they were queued and not lost. A page that "freezes" is nearly always one function that hasn't returned. And it's why `setInterval` promises only *at least* 800 milliseconds: if something else is running at that moment, the fall waits its turn.
+
+```check
+page blockfall/index.html "(async () => { stopFalling(); const said = []; setTimeout(() => said.push('A'), 0); const end = performance.now() + 50; while (performance.now() < end) {} said.push('B'); await new Promise((r) => setTimeout(r, 20)); return said.join(' '); })()" "B A" errors=none -- A timer that is due waits for the running code to finish.
+```
+
 ## Your turn: pause
 
 Add a pause key. Pressing `p` stops the piece falling, and pressing it again starts it falling again. While the game is paused, the other keys do nothing: no moving, dropping, locking or undoing. Pausing and carrying on any number of times must leave it falling at its normal rate: one row about every 0.8 seconds, no faster.
@@ -1197,6 +1348,9 @@ page blockfall/index.html "(async () => { for (let k = 0; k < 6; k++) document.d
 
 - Functions are **first-class** values: stored in variables and tables, passed, returned. A table of functions replaces a chain of `if`s that each say "for this, call that".
 - A **higher-order function** takes or returns a function: `map`, `some`, `addEventListener`, `setInterval`, and `startFalling`, which returns its own stopper.
+- `f` is the function; `f()` runs it. A method needs its object before the dot, or `this` is lost: wrap the call in an arrow function.
+- JavaScript runs one function to its end before the next begins. Timers and keys wait in a queue.
+
 - A **closure** is a function with the names it uses from around it. It captures **variables, not values**, and keeps them alive after the code that made them has returned.
 - In a loop, `var` (and Python's loop variable) is one variable shared by every closure; `let` makes one per turn. Python's fix is a default argument, evaluated when the function is made.
 - A closure can be the only key to something, like a running timer: keep it, don't overwrite it.

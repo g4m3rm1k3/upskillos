@@ -477,7 +477,10 @@ class Interpreter {
   }
 
   _evalFor(node, env) {
-    const forEnv = env.extend('block')
+    let forEnv = env.extend('block')
+    // A `let` in the loop's head is a fresh variable for each turn, starting from the last turn's
+    // value, so a function made in the body keeps its own.
+    const perTurn = node.init?.type === 'VariableDeclaration' && node.init.kind === 'let'
     if (node.init) {
       if (node.init.type === 'VariableDeclaration') this._evalVarDecl(node.init, forEnv)
       else this._evalExpr(node.init, forEnv)
@@ -496,6 +499,11 @@ class Interpreter {
       if (r instanceof BreakSignal && r.label === null) break
       if (r instanceof BreakSignal) return r
       if (r instanceof ReturnSignal || r instanceof ThrowSignal) return r
+      if (perTurn) {
+        const next = env.extend('block')
+        for (const [name, binding] of forEnv.bindings) next.bindings.set(name, { ...binding })
+        forEnv = next
+      }
       if (node.update) this._evalExpr(node.update, forEnv)
     }
   }

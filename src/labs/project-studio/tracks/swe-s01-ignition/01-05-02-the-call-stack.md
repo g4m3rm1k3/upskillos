@@ -120,11 +120,52 @@ run "cd kit; .venv/Scripts/python tree.py sample_tree" stdout="    empty/" -- An
 run "cd kit; .venv/Scripts/python tree.py sample_tree" stdout="            text.py" -- Files inside util should be listed in sorted order.
 ```
 
+## Why you can trust it {#why-you-can-trust-it}
+
+Writing `tree` feels like cheating: in the middle of the function you use the function, as if it were finished. How can you know that it works?
+
+Not by following every call in your head. Use the argument from 01-04-04, where a rule held for ever because of two facts:
+
+1. **The smallest case is right.** For a folder with no folders in it, `tree` makes no recursive call. It prints the files. You can check that by reading.
+2. **If it's right for every folder inside this one, it's right for this one.** *Suppose* `tree(child, …)` prints each child correctly. Then the loop prints each name, with each folder's contents under it. That's the right answer for this folder.
+
+From these, it's right for folders of folders, then for folders of those, and so on up. So when you write or read a recursive function, don't dive. Look at one call, **believe the calls inside it**, and ask whether this one then does its job.
+
+That gives you a recipe with three questions. Take: *add up all the numbers in a list whose items may be lists themselves*, such as `[1, [2, [3, 4]], 5]`.
+
+- **What is the smallest case?** A plain number: its total is itself.
+- **Suppose it works for each item. How do I get mine?** Add up the items' totals.
+- **Is each call on something smaller?** An item is always less deeply nested than the list it's in.
+
+```trace python Total, whatever the nesting
+def total(value):
+    if not isinstance(value, list):
+        return value
+    result = 0
+    for item in value:
+        result += total(item)
+    return result
+
+print(total([1, [2, [3, 4]], 5]))
+> While `total(4)` runs, several calls are waiting. What does each one have in its own `result`?
+> What is the total of `[]`? Which line decides it?
+```
+
+```predict
+question: Which of the three questions does this break: def total(value): return total(value)?
+choice: Only the last: the call isn't on anything smaller
+choice: The first and the last: there's no smallest case, and nothing gets smaller
+answer: The first and the last: there's no smallest case, and nothing gets smaller
+explain: "If the inner call is right, so is this one" is true, and it proves nothing without a start. Both facts are needed. A function like this calls itself until something stops it, and the next steps show what does.
+```
+
 ## One frame per call
 
 When `tree` calls itself, the call for `src` hasn't finished: it's in the middle of its loop, with its own `path`, `depth`, `name` and `child`, waiting for the call for `util` to return. The call for `util` has a `path` and a `depth` of its own. The two `path`s are different names that happen to be spelled the same, because each is local to its own call (01-05-01).
 
-Each call gets a **frame**: a record holding that call's local names, and the place in its caller to go back to when it returns. Frames are kept in a **stack**. A call pushes a new frame on top; a return removes the top one, and the frame beneath carries on where it paused. The last frame made is always the first one to finish. This small recursive function shows the order:
+Each call gets a **frame**: a record holding that call's local names, and the place in its caller to go back to when it returns. Frames are kept in a **stack** (01-04-03): a call pushes a new frame on top; a return removes the top one, and the frame beneath carries on where it paused.
+
+Why a stack, and not some other arrangement? Because a caller can't finish before the call it's waiting for. The latest call must always be the first to end, and "last in, first out" is what a stack does. It's also cheap: making room for a call only means moving a marker up, and giving it back means moving the marker down. This small recursive function shows the order:
 
 ```python file=kit/frames.py
 # A function that calls itself: each call gets its own frame, with its own n.
@@ -162,6 +203,19 @@ leave countdown(3)
 ```
 
 The indentation is the stack's height. At the moment `countdown(0)` runs, there are five frames: the module itself, then one for each `countdown`.
+
+```trace python Watch the frames
+def countdown(n):
+    before = n
+    if n > 0:
+        countdown(n - 1)
+    after = n
+    return after
+
+countdown(3)
+> Step until `countdown(0)` runs. How many frames are there, and what is `n` in each?
+> When `countdown(0)` has gone, which line does `countdown(1)` carry on from?
+```
 
 **A traceback is the stack.** When an error isn't caught, Python prints the frames that were on the stack when it happened, oldest first. Ask `tree` to list a file instead of a folder, `.venv/bin/python tree.py samples/hello.txt`, and it fails:
 
@@ -243,6 +297,64 @@ Why a limit at all? Each frame takes memory, and the stack has a fixed amount. R
 run "cd kit; .venv/Scripts/python nest.py 500" stdout="depth 500 of 500 with limit 1000" -- 500 levels fit within Python's limit of 1000 frames.
 run "cd kit; .venv/Scripts/python nest.py 5000" exit=1 stderr="RecursionError" -- 5000 levels need more frames than the limit allows.
 run "cd kit; .venv/Scripts/python nest.py 5000" exit=1 stderr="Previous line repeated" -- Python shortens a traceback that repeats one frame.
+```
+
+## Break it: a call that never gets smaller {#break-it}
+
+Most stack overflows aren't caused by deep data. They're caused by a small mistake in the recursion. **Break it** on purpose: in `frames.py`, change `countdown(n - 1)` to `countdown(n)`, and run it.
+
+```predict
+question: The test n > 0 is still there. Why doesn't it stop the calls?
+choice: Because every call gets the same n, which is never 0
+choice: Because Python doesn't look at the test in a recursive call
+answer: Because every call gets the same n, which is never 0
+explain: A base case is only useful if the calls move towards it. Here they stand still. That's the third question of the recipe: is each call on something smaller?
+```
+
+About a thousand "enter" lines rush past, all with a 3, and then `RecursionError`. Look at what the traceback offers: one line, `countdown(n)`, repeated. When you see a `RecursionError`, don't ask first how to raise the limit. Look at the values: print the argument, as `frames.py` does, and see whether it's getting smaller. If it is, the data is deep. If it isn't, you have a bug, and no limit is high enough.
+
+Put `countdown(n - 1)` back.
+
+## Deep is not the same as many {#deep-or-many}
+
+The limit is about how many calls are waiting *at once*. How many are made *in all* is a different number, and it can be far bigger. In this famous function each number is the sum of the two before it: 0, 1, 1, 2, 3, 5, 8 …
+
+```trace python Few frames, many calls
+calls = 0
+
+def fib(n):
+    global calls
+    calls += 1
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(5), "with", calls, "calls")
+> What is the largest number of `fib` frames on the stack at once?
+> How many separate times is `fib(2)` worked out?
+```
+
+`fib(5)` never has more than 5 `fib` frames waiting, but it makes 15 calls. `fib(30)` is only 30 deep, and makes 2,692,537. Nothing overflows. It's just slow, because it works out the same small answers again and again.
+
+You know a cure. `fib` depends only on its argument and changes nothing: without the counting, it's pure (01-04-02). A pure call can be replaced by its answer, so remember the answers. Python has that ready made, `functools.cache`:
+
+```
+.venv/bin/python -c "import functools; f = functools.cache(lambda n: n if n < 2 else f(n - 1) + f(n - 2)); print(f(30), f.cache_info().misses)"
+```
+
+It prints `832040 31`. Only 31 calls did any work, one for each number from 0 to 30.
+
+```predict
+question: With the cache, a fresh program calls f(5000) straight away. What happens?
+choice: It answers at once: only 5001 calls do any work
+choice: RecursionError: f(5000) waits for f(4999), which waits for f(4998), and so on
+answer: RecursionError: f(5000) waits for f(4999), which waits for f(4998), and so on
+explain: Remembering cuts the number of calls, not the depth. The first answer to arrive is f(1), and by then thousands of calls would be waiting for it. Work from the small end up instead, with a loop that keeps the last two numbers: no depth at all, and no cache needed.
+```
+
+```check
+run "cd kit; .venv/Scripts/python frames.py" stdout="      leave countdown(0)" -- frames.py should count down again: each call one smaller.
+run "cd kit; .venv/Scripts/python -c \"import functools; f = functools.cache(lambda n: n if n < 2 else f(n - 1) + f(n - 2)); print(f(30), f.cache_info().misses)\"" stdout="832040 31" -- With its answers remembered, fib(30) needs 31 calls.
 ```
 
 ## An error unwinds the stack
@@ -442,6 +554,9 @@ run "cd kit; .venv/Scripts/python -c \"import ast; tree = ast.parse(open('tree_i
 
 - Each call gets a **frame** with its own local names and the place to return to. Frames form a **stack**: the last one made is the first to finish.
 - A **recursive** function calls itself on a smaller part of the problem, and needs a **base case** that makes no call. Each recursive call adds a frame.
+- To write or check one, believe the inner calls and ask three things: what is the smallest case, how do I build my answer from theirs, and is each call on something smaller?
+- Depth (calls waiting at once) runs out of stack. Number (calls in all) runs out of time. Remembering a pure function's answers cures the second, not the first.
+
 - A **traceback** is the stack when an error happened, oldest frame first, the error last.
 - Too many frames is a **stack overflow**. Python stops it at about 1000 frames with `RecursionError`. Deep data needs a loop and an explicit stack instead.
 - An exception **unwinds** the stack until a matching `except`, abandoning each frame on the way, and running its `finally`. Catch an error in the frame that can do something sensible about it.
