@@ -91,17 +91,31 @@ ${safeScript(js + mount)}
 </html>`
 }
 
-// Helpers a React test can call. Each runs React's work to completion before returning,
-// so the next assert sees the updated DOM:
+// Helpers a React test can call. Each runs React's work to completion (inside act) before
+// returning, so the next assert sees the updated DOM:
 //   render(<App />)          renders into a fresh container and returns it
+//   rerender(container, <App x={2} />)  renders again in the same place with new props (state is kept)
+//   unmount(container)       removes it, running effect clean-ups
+//   act(() => api.undo())    runs code that changes state outside an event (calling a hook's functions directly), then flushes
 //   click(node)              clicks, then flushes React's updates
 //   typeInto(input, 'text')  sets the value the way a user's typing does and fires the event React listens for
 //   submit(form)             submits a form
 //   textOf(node)             its text, with a space between block elements and runs of spaces collapsed; null for no node
 //   byText(container, 'Save', 'button')  the first element (of that tag) whose own text is exactly that
 //   await settle(ms)         lets promises, timers and effects run (default 30 ms)
+//   const clock = useFakeTimers()  from then on setTimeout, setInterval and Date.now are fake:
+//                            clock.advance(ms) runs what falls due (flushing React after each), clock.pending() counts timers left
 export const REACT_TEST_HELPERS = String.raw`
-function __act(fn) { var r; ReactDOM.flushSync(function () { r = fn(); }); return r; }
+// React's act() (in its development build) finishes everything a change sets off: the render,
+// the effects, and renders caused by state set inside those effects.
+window.IS_REACT_ACT_ENVIRONMENT = true;
+var __actFn = React.act || React.unstable_act;
+function __act(fn) {
+  var r;
+  if (__actFn) __actFn(function () { r = fn(); });
+  else ReactDOM.flushSync(function () { r = fn(); });
+  return r;
+}
 function render(element) {
   var container = document.createElement('div');
   document.body.appendChild(container);
@@ -110,6 +124,8 @@ function render(element) {
   container.__root = root;
   return container;
 }
+function act(fn) { return __act(fn); }
+function rerender(container, element) { __act(function () { container.__root.render(element); }); }
 function unmount(container) { __act(function () { container.__root.unmount(); }); }
 function click(node) {
   if (!node) throw new Error('click(): no element was given (the selector found nothing)');
@@ -147,8 +163,40 @@ function byText(container, text, tag) {
   }
   return null;
 }
+var __realSetTimeout = window.setTimeout.bind(window);
+var __realDateNow = Date.now;
 function settle(ms) {
-  return new Promise(function (resolve) { setTimeout(function () { __act(function () {}); resolve(); }, ms == null ? 30 : ms); });
+  var wait = function () { return new Promise(function (resolve) { __realSetTimeout(resolve, ms == null ? 30 : ms); }); };
+  if (__actFn) return Promise.resolve(__actFn(wait));
+  return wait().then(function () { __act(function () {}); });
+}
+function useFakeTimers() {
+  var now = 0, seq = 0, timers = [], base = __realDateNow();
+  function add(fn, ms, every, args) {
+    var id = ++seq;
+    timers.push({ id: id, fn: fn, at: now + Math.max(0, ms || 0), every: every ? Math.max(1, ms || 0) : 0, args: args });
+    return id;
+  }
+  function clear(id) { timers = timers.filter(function (t) { return t.id !== id; }); }
+  window.setTimeout = function (fn, ms) { return add(fn, ms, false, [].slice.call(arguments, 2)); };
+  window.setInterval = function (fn, ms) { return add(fn, ms, true, [].slice.call(arguments, 2)); };
+  window.clearTimeout = clear;
+  window.clearInterval = clear;
+  Date.now = function () { return base + now; };
+  return {
+    advance: function (ms) {
+      var end = now + ms;
+      for (;;) {
+        var due = timers.filter(function (t) { return t.at <= end; }).sort(function (a, b) { return a.at - b.at || a.id - b.id; })[0];
+        if (!due) break;
+        now = due.at;
+        if (due.every) due.at += due.every; else clear(due.id);
+        __act(function () { due.fn.apply(null, due.args); });
+      }
+      now = end;
+    },
+    pending: function () { return timers.length; },
+  };
 }
 `
 

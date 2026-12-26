@@ -2,286 +2,446 @@
 series: react-fundamentals
 level: 2
 title: useEffect and Data Fetching
-lang: javascript
+lang: jsx
 ---
 
 # useEffect and Data Fetching
 
-React components render JSX based on their current state and props. But many real applications need to do things that are outside of rendering: fetch data from an API, set up a timer, subscribe to an event source, update the page title. These are **side effects** — actions that interact with the world outside the component.
+A component's render must be **pure**: from the same props and state, it returns the same description, and it changes nothing outside itself. But real apps must change things outside: start a timer, fetch data from a server, subscribe to a socket, set the page title. `useEffect` is where that code goes. React runs it **after** the screen has been updated, and you tell React when to run it again and how to undo it. Most effect bugs come from getting one of those two wrong, so this level spends its time on exactly that.
 
-`useEffect` is React's hook for running side effects. Understanding useEffect means understanding when effects run, how to clean them up, and the dependency array that controls re-execution. By the end of this lesson you will be able to fetch data on component mount, handle loading and error states, and avoid the most common useEffect bugs.
+## When an Effect Runs
 
-## What is a side effect?
+Predict the page, and the order of the console lines.
 
-```text
-PURE FUNCTION (no side effects):
-  function double(n) { return n * 2 }
-  → Same input always gives the same output
-  → No observable effect outside the function
-
-SIDE EFFECT:
-  → Modifies state outside the function (global variable, DOM, file, database)
-  → Reads something non-deterministic (Date.now(), Math.random(), network)
-  → Has observable behaviour beyond returning a value
-  
-SIDE EFFECTS IN REACT COMPONENTS:
-  ✓ Fetch data from an API
-  ✓ Subscribe to WebSocket messages
-  ✓ Set up a timer (setInterval / setTimeout)
-  ✓ Add a DOM event listener (window.addEventListener)
-  ✓ Update document.title
-  ✓ Write to localStorage
-  
-  These must NOT happen during render (during the component function call)
-  because render must be pure: same props/state → same JSX.
-  useEffect runs AFTER render, outside the pure rendering pipeline.
-```
-
-## useEffect: running effects after render
-
-```javascript
+```jsx
 import { useState, useEffect } from 'react'
 
-function PageTitle({ title }) {
-  // useEffect(effect, dependencies)
-  // effect: the function to run after render
-  // dependencies: array of values — re-run the effect when these change
-  
+export default function App() {
+  const [count, setCount] = useState(0)
+  console.log('render', count)
+
   useEffect(() => {
-    document.title = title   // side effect: modifying document.title
-    // This runs after every render where `title` changed
-  }, [title])   // dependency array: only re-run when `title` changes
-  
-  return <h1>{title}</h1>
+    console.log('effect after every render, count =', count)
+  })
+  useEffect(() => {
+    console.log('effect once, after the first render')
+  }, [])
+  useEffect(() => {
+    console.log('effect because count changed to', count)
+  }, [count])
+
+  return <button onClick={() => setCount(count + 1)}>Count: {count}</button>
 }
 ```
 
-```text
-WHEN useEffect RUNS:
-
-  1. Component renders (the function body executes)
-  2. React updates the DOM
-  3. THEN: useEffect callback runs
-  
-  Dependency array controls when:
-  
-  useEffect(fn)         — runs after EVERY render (rarely what you want)
-  useEffect(fn, [])     — runs ONCE after the first render (mount only)
-  useEffect(fn, [x])    — runs after mount, and after any render where x changed
-  useEffect(fn, [x, y]) — runs after mount, and when x OR y changed
-  
-  EXAMPLE TIMELINE:
-    Render 1 (title="Home"):
-      → DOM updated with "Home"
-      → effect runs: document.title = "Home"
-    
-    Render 2 (title="Home"):   ← same title
-      → DOM updated (no visible change)
-      → effect does NOT run (title didn't change)
-    
-    Render 3 (title="About"):
-      → DOM updated with "About"
-      → effect runs: document.title = "About"
+```output
+Count: 0
+render 0
+effect after every render, count = 0
+effect once, after the first render
+effect because count changed to 0
 ```
 
-**CS lens:** The dependency array implements **memoisation of effect execution** — React compares the current dependency values with the previous values using `Object.is`. If all dependencies are unchanged, the effect is skipped. This is analogous to the memoisation pattern (`useMemo`, `useCallback`): skip work when inputs haven't changed. The dependency array is effectively a cache invalidation key for the effect. React's ESLint plugin (`eslint-plugin-react-hooks`) warns when the dependency array is incomplete — if a value is used inside the effect but not listed in the array, the effect may see stale values.
+**Walkthrough:**
 
-## Data fetching with useEffect
+- The render runs first and prints `render 0`. Only after React has put the button on the screen do the effects run, in the order they were written.
+- The second argument, the **dependency array**, says when the effect runs again:
+  - no array: after every render;
+  - `[]`: only after the first render (when the component **mounts**);
+  - `[count]`: after the first render, and after any render where `count` has changed since the last one.
+- Click the button in the preview. You'll see `render 1`, then the first and third effects. The `[]` effect stays quiet.
+- The dependency array isn't a list of "triggers you choose". It should contain **every** prop, state value or function from the component that the effect reads. Leaving one out means the effect keeps using an old value, the same stale-snapshot problem as Level 1.
 
-The most common use of useEffect is fetching data from an API when a component mounts.
+## Cleaning Up
 
-```javascript
-function UserProfile({ userId }) {
-  const [user, setUser]       = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError]     = useState(null)
-  
+An effect that starts something must stop it. Return a function from the effect, and React calls it before running the effect again and when the component is removed.
+
+```jsx
+import { useState, useEffect } from 'react'
+
+function Clock({ every }) {
+  const [ticks, setTicks] = useState(0)
   useEffect(() => {
-    let cancelled = false   // prevents state update after unmount
-    
-    setLoading(true)
-    setError(null)
-    
-    fetch(`/api/users/${userId}`)
-      .then(response => {
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`)
-        }
-        return response.json()
-      })
-      .then(data => {
-        if (!cancelled) setUser(data)   // only update if still mounted
-      })
-      .catch(err => {
-        if (!cancelled) setError(err.message)
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    
-    // CLEANUP FUNCTION: runs when the component unmounts or before the effect re-runs
+    console.log('start a timer every', every, 'ms')
+    const id = setInterval(() => setTicks(t => t + 1), every)
     return () => {
-      cancelled = true   // prevent state updates from in-flight requests
+      console.log('stop the timer for', every, 'ms')
+      clearInterval(id)
     }
-  }, [userId])   // re-fetch when userId changes
-  
-  if (loading) return <div>Loading...</div>
-  if (error)   return <div className="error">Error: {error}</div>
-  if (!user)   return null
-  
+  }, [every])
+  return <p>{ticks} ticks</p>
+}
+
+export default function App() {
+  const [speed, setSpeed] = useState(1000)
+  const [shown, setShown] = useState(true)
   return (
     <div>
-      <h2>{user.name}</h2>
-      <p>{user.email}</p>
+      <button onClick={() => setSpeed(speed === 1000 ? 250 : 1000)}>Speed: {speed} ms</button>
+      <button onClick={() => setShown(!shown)}>{shown ? 'Hide' : 'Show'}</button>
+      {shown && <Clock every={speed} />}
     </div>
   )
 }
 ```
 
-```text
-THE UNMOUNT PROBLEM:
-  
-  1. User navigates to UserProfile with userId=42.
-  2. Component mounts. fetch('/api/users/42') starts (takes 500ms).
-  3. User navigates away BEFORE the fetch completes.
-  4. Component unmounts.
-  5. 500ms later, the fetch completes and calls setUser(data).
-  
-  WITHOUT CLEANUP:
-    React tries to update state on an unmounted component.
-    Warning: "Can't perform a React state update on an unmounted component."
-    May also cause bugs if the component re-mounts — the stale fetch overwrites
-    the new component's state.
-  
-  WITH CLEANUP (cancelled = true):
-    The cleanup function runs when the component unmounts.
-    The .then() and .catch() handlers check cancelled before calling setState.
-    The stale response is silently discarded.
-    No warning, no stale state.
-
-THE RACE CONDITION:
-  1. userId changes from 42 to 99.
-  2. Effect re-runs: fetch('/api/users/99') starts.
-  3. But the cleanup function for the userId=42 effect runs first: cancelled = true.
-  4. If the userId=42 fetch resolves later: setUser is skipped (cancelled).
-  5. Only the userId=99 response updates state.
-  
-  Without cancellation, if userId=42's request is slow and resolves after userId=99:
-  the UI shows userId=42's data while userId=99 is selected — a race condition.
+```output
+Speed: 1000 ms Hide
+0 ticks
+start a timer every 1000 ms
 ```
 
-## Cleanup functions
+**Walkthrough:**
 
-Every effect that sets up a subscription, timer, or event listener must return a cleanup function to tear it down.
+- The effect starts an interval and returns a **clean-up** function that clears it.
+- Change the speed: the console shows "stop … 1000", then "start … 250". Because `every` is a dependency, React cleans up the old effect before running the new one, so only one timer is ever running.
+- Click **Hide**: `Clock` is removed, its clean-up runs, and the timer stops. Without the clean-up, every Hide/Show or speed change would leave another timer running, calling `setTicks` on a component that no longer exists.
+- `setTicks(t => t + 1)` uses an updater function. The interval callback was created once, in the render where `ticks` was 0. Writing `setTicks(ticks + 1)` would set 1 forever.
 
-```javascript
-function LiveSearch({ query }) {
-  const [results, setResults] = useState([])
-  
+```check
+An effect subscribes to a chat room for `roomId` and depends on `[roomId]`. The user switches from room 1 to room 2. What runs, in what order?
+- [ ] Only the effect for room 2, since the old effect is finished :: Room 1's subscription is still open until something closes it. That's the clean-up's job.
+- [x] Room 1's clean-up (unsubscribe), then the effect for room 2 (subscribe) :: React always cleans up the previous run of an effect before running it again with new dependencies.
+- [ ] The effect for room 2, then room 1's clean-up :: Clean-up comes first, so the two subscriptions never overlap.
+```
+
+## Fetching Data, and the Race You Must Handle
+
+A fetch takes time, can fail, and may come back after the user has already asked for something else. This example uses a fake server, `fetchUser`, that answers more slowly for user 1 than for user 2, so the race is easy to see.
+
+```jsx
+import { useState, useEffect } from 'react'
+
+const people = { 1: 'Ada Lovelace', 2: 'Alan Turing' }
+function fetchUser(id) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => (people[id] ? resolve({ id, name: people[id] }) : reject(new Error('No user ' + id))), id === 1 ? 1500 : 300)
+  })
+}
+
+function Profile({ id }) {
+  const [user, setUser] = useState(null)
+  const [error, setError] = useState(null)
   useEffect(() => {
-    if (!query) {
-      setResults([])
-      return
-    }
-    
-    // Debounce: wait 300ms before fetching (avoids fetching on every keystroke)
-    const timerId = setTimeout(() => {
-      fetch(`/api/search?q=${encodeURIComponent(query)}`)
-        .then(r => r.json())
-        .then(data => setResults(data))
-    }, 300)
-    
-    // CLEANUP: cancel the debounce timer if query changes before 300ms
-    return () => clearTimeout(timerId)
-    // Effect re-runs on every query change.
-    // If query changes within 300ms, the previous timer is cleared and a new one set.
-    // Result: fetch only fires 300ms after the user stops typing.
-  }, [query])
-  
+    let ignore = false
+    setUser(null)
+    setError(null)
+    fetchUser(id)
+      .then(u => { if (!ignore) setUser(u) })
+      .catch(e => { if (!ignore) setError(e.message) })
+    return () => { ignore = true } // a newer id arrived: ignore this answer
+  }, [id])
+
+  if (error) return <p>Error: {error}</p>
+  if (!user) return <p>Loading user {id}…</p>
+  return <p>{user.name}</p>
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
   return (
-    <ul>
-      {results.map(r => <li key={r.id}>{r.title}</li>)}
-    </ul>
+    <div>
+      {[1, 2, 3].map(n => <button key={n} onClick={() => setId(n)}>User {n}</button>)}
+      <Profile id={id} />
+    </div>
   )
 }
 ```
 
-```javascript
-// CLEANUP EXAMPLES:
-
-// Timer:
-useEffect(() => {
-  const id = setInterval(() => setTick(t => t + 1), 1000)
-  return () => clearInterval(id)   // cleanup: stop the interval
-}, [])
-
-// DOM event listener:
-useEffect(() => {
-  function handleResize() { setWindowWidth(window.innerWidth) }
-  window.addEventListener('resize', handleResize)
-  return () => window.removeEventListener('resize', handleResize)  // cleanup
-}, [])
-
-// WebSocket:
-useEffect(() => {
-  const ws = new WebSocket('wss://api.example.com/live')
-  ws.onmessage = event => setMessage(event.data)
-  return () => ws.close()   // cleanup: close the connection
-}, [])
+```output
+User 1 User 2 User 3
+Loading user 1…
 ```
 
-**SE lens:** The cleanup function enforces the **RAII (Resource Acquisition Is Initialisation)** principle from C++: resources are acquired when set up and released when torn down, in the same place. In React terms: the effect acquires a resource (timer, event listener, connection), and the cleanup releases it. Without cleanup, resources leak. In long-running SPAs, leaked event listeners accumulate — after 100 page navigations, there are 100 `resize` listeners firing simultaneously. Cleanup prevents this class of memory and performance leak entirely.
+**Walkthrough:**
 
-**Common mistakes:**
-- Missing dependency array — `useEffect(fn)` without a dependency array runs after EVERY render. If the effect modifies state, it triggers another render, which triggers the effect again: infinite loop.
-- Missing variables in the dependency array — if you use `userId` inside the effect but don't include it in the array, the effect captures the initial `userId` value and never re-runs. The UI shows stale data.
-- Async functions directly as the effect — `useEffect(async () => { ... })` — an async function returns a Promise. React interprets the return value of an effect as a cleanup function. A Promise is not a cleanup function. Use an inner async function instead: `useEffect(() => { async function load() {...} load() }, [deps])`.
+- There are three states to show: loading, failed and loaded. Every fetching component needs all three.
+- The effect depends on `[id]`, so changing the id starts a new fetch.
+- **The race:** click User 1 and then quickly User 2. User 2's answer arrives first (300 ms), then User 1's (1500 ms). Without the `ignore` flag, the late answer would overwrite the screen, and you'd see Ada under the User 2 button. The clean-up for the id-1 run sets its own `ignore` to true, so its late answer is dropped.
+- User 3 doesn't exist, so the promise rejects and the error branch shows.
+- `async` can't be used directly on the effect function (it would return a promise, not a clean-up), but you can define and call an `async` function inside the effect.
 
-**Debug tip:** When an effect runs more times than expected, add `console.log('effect ran', deps)` inside the effect. If it runs on every render, check whether an object or array in the dependency array is being recreated on every render. `{ a: 1 }` created inline in JSX is a new object on every render — `Object.is({a:1}, {a:1})` is false. Move the object outside the component or use `useMemo` to stabilise it.
+## You Might Not Need an Effect
+
+Effects are for talking to things **outside** React. A value that can be calculated from props and state should be calculated during render instead:
+
+```jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [items] = useState([{ name: 'Pen', price: 2 }, { name: 'Book', price: 12 }, { name: 'Bag', price: 30 }])
+  const [maxPrice, setMaxPrice] = useState(15)
+
+  // Not: const [visible, setVisible] = useState([]); useEffect(() => setVisible(...), [items, maxPrice])
+  const visible = items.filter(i => i.price <= maxPrice)
+  const total = visible.reduce((sum, i) => sum + i.price, 0)
+
+  return (
+    <div>
+      <input type="range" min="0" max="40" value={maxPrice} onChange={e => setMaxPrice(Number(e.target.value))} />
+      <p>Up to ${maxPrice}: {visible.map(i => i.name).join(', ')} (total ${total})</p>
+    </div>
+  )
+}
+```
+
+```output
+Up to $15: Pen, Book (total $14)
+```
+
+**Walkthrough:**
+
+- `visible` and `total` are **derived**: worked out on every render from the state. They are always in step, with no extra state and no extra render.
+- The effect version renders once with stale `visible`, runs the effect, sets state, and renders again. That is slower, and between the two renders the screen shows wrong data.
+- Rule of thumb: if you are writing `useEffect(() => setSomething(f(x)), [x])`, delete the effect and compute `f(x)` while rendering.
 
 ## Challenge: useDataFetcher
 
-Implement a data fetching state manager.
+Write `UserCard({ id, fetchUser })`. `fetchUser(id)` returns a promise of `{ name, email }`, or rejects with an `Error`.
+
+- While loading, show `<p className="status">Loading…</p>`.
+- On success, show `<h3>` with the name and `<p className="email">` with the email.
+- On failure, show `<p className="status error">Error: message</p>`, using the error's message, and a `<button>Retry</button>` that fetches again.
+- Fetch when the card appears and again whenever `id` changes, going back to Loading each time. An answer for an id the card is **no longer showing** must never appear.
+
+The tests use a fake `fetchUser` whose promises they settle by hand, in whatever order they choose.
+
+```hint
+Keep `const [state, setState] = useState({ status: 'loading' })`. A single state object makes it impossible to show stale data and an error at once.
+---
+Inside `useEffect(() => { let ignore = false; ...; return () => { ignore = true } }, [id, attempt])`, set loading, call `fetchUser(id)`, and only `setState` when `!ignore`.
+---
+For Retry, keep an `attempt` counter in state and put it in the dependency array. Clicking Retry does `setAttempt(a => a + 1)`, which reruns the effect.
+```
 
 ```challenge
-function createDataFetcher() {
-  // Returns a data fetcher that simulates React's data-fetching pattern.
-  // 
-  // .fetch(fetchFn)
-  //   - fetchFn: an async function () => data
-  //   - Sets loading = true, error = null before fetching
-  //   - On success: sets data = result, loading = false
-  //   - On error: sets error = err.message, loading = false
-  //   - Returns: the data on success, throws on error
-  //
-  // .cancel()
-  //   - Marks any in-flight fetch as cancelled
-  //   - After cancel(), subsequent completions should NOT update data or error
-  //
-  // .getState()
-  //   - Returns: { data, loading, error }
-  //   - Initial state: { data: null, loading: false, error: null }
+import { useState, useEffect } from 'react'
+
+function UserCard({ id, fetchUser }) {
+  return <p className="status">Loading…</p>
 }
 ```
 
 ```test
-const fetcher = createDataFetcher()
-assert fetcher.getState().data === null && fetcher.getState().loading === false
+const calls = []
+const fetchUser = id => new Promise((resolve, reject) => calls.push({ id, resolve, reject }))
+const card = render(<UserCard id={1} fetchUser={fetchUser} />)
+calls[0].resolve({ name: 'Ada', email: 'ada@example.com' }); await settle()
+assert calls.length === 1 && textOf(card.querySelector('h3')) === 'Ada' && textOf(card.querySelector('.email')) === 'ada@example.com' && card.querySelector('.status') === null
+rerender(card, <UserCard id={2} fetchUser={fetchUser} />)
+const loadingAgain = textOf(card.querySelector('.status')) === 'Loading…' && card.querySelector('h3') === null
+rerender(card, <UserCard id={3} fetchUser={fetchUser} />)
+calls[2].resolve({ name: 'Grace', email: 'g@x.io' }); await settle(); calls[1].resolve({ name: 'STALE', email: 's@x.io' }); await settle()
+assert loadingAgain && calls.map(c => c.id).join() === '1,2,3' && textOf(card.querySelector('h3')) === 'Grace'
+const bad = render(<UserCard id={9} fetchUser={fetchUser} />)
+calls[3].reject(new Error('Not found')); await settle()
+assert textOf(bad.querySelector('.status.error')) === 'Error: Not found' && bad.querySelector('h3') === null
+click(byText(bad, 'Retry', 'button'))
+const retried = calls.length === 5 && calls[4].id === 9 && textOf(bad.querySelector('.status')) === 'Loading…'
+calls[4].resolve({ name: 'Found', email: 'f@x.io' }); await settle()
+assert retried && textOf(bad.querySelector('h3')) === 'Found' && bad.querySelector('button') === null
+```
 
-// Successful fetch
-const result = await fetcher.fetch(async () => ({ id: 1, name: 'Alice' }))
-assert result.id === 1 && fetcher.getState().data.name === 'Alice' && fetcher.getState().error === null
+```solution
+import { useState, useEffect } from 'react'
 
-// Failed fetch
-try { await fetcher.fetch(async () => { throw new Error('Network error') }) } catch (e) {}
-assert fetcher.getState().error === 'Network error' && fetcher.getState().loading === false
+function UserCard({ id, fetchUser }) {
+  const [state, setState] = useState({ status: 'loading' })
+  const [attempt, setAttempt] = useState(0)
 
-// Cancelled fetch: data should not update after cancellation
-const fetcher2 = createDataFetcher()
-let stateAfterCancel = null
-await fetcher2.fetch(async () => {
-  fetcher2.cancel()   // cancel mid-flight
-  return { id: 2, name: 'Bob' }
-}).then(() => { stateAfterCancel = fetcher2.getState() })
-assert stateAfterCancel.data === null
+  useEffect(() => {
+    let ignore = false
+    setState({ status: 'loading' })
+    fetchUser(id)
+      .then(user => { if (!ignore) setState({ status: 'done', user }) })
+      .catch(err => { if (!ignore) setState({ status: 'error', message: err.message }) })
+    return () => { ignore = true }
+  }, [id, attempt])
+
+  if (state.status === 'loading') return <p className="status">Loading…</p>
+  if (state.status === 'error') {
+    return (
+      <div>
+        <p className="status error">Error: {state.message}</p>
+        <button onClick={() => setAttempt(a => a + 1)}>Retry</button>
+      </div>
+    )
+  }
+  return (
+    <div>
+      <h3>{state.user.name}</h3>
+      <p className="email">{state.user.email}</p>
+    </div>
+  )
+}
+```
+
+## Challenge: stopwatch
+
+Write `Stopwatch()`:
+
+- an `<output>` showing elapsed seconds with one decimal, starting at `0.0`;
+- a `<button>` reading `Start` that starts it, and reads `Stop` while it runs;
+- a `<button>Reset</button>` that stops it and returns to `0.0`;
+- while running, update every **100 ms**; stopping and starting again continues from where it stopped;
+- no timer may be left running when the watch is stopped or the component is removed.
+
+The tests use fake timers, so time moves only when they say so, and they count how many timers are still pending.
+
+```hint
+Keep `running` (true or false) and `tenths` (a whole number) in state. Show `(tenths / 10).toFixed(1)`.
+---
+`useEffect(() => { if (!running) return; const id = setInterval(() => setTenths(t => t + 1), 100); return () => clearInterval(id) }, [running])`. Returning nothing when stopped means no timer exists.
+---
+Reset: `setRunning(false); setTenths(0)`. Because `running` changes, the effect's clean-up clears the interval.
+```
+
+```challenge
+import { useState, useEffect } from 'react'
+
+function Stopwatch() {
+  return (
+    <div>
+      <output>0.0</output>
+      <button>Start</button>
+      <button>Reset</button>
+    </div>
+  )
+}
+```
+
+```test
+const clock = useFakeTimers()
+const w = render(<Stopwatch />)
+const out = () => w.querySelector('output').textContent
+const toggle = () => w.querySelectorAll('button')[0]
+clock.advance(1000)
+assert out() === '0.0' && toggle().textContent === 'Start' && clock.pending() === 0
+click(toggle()); clock.advance(1250)
+assert out() === '1.2' && toggle().textContent === 'Stop' && clock.pending() === 1
+click(toggle()); clock.advance(5000)
+assert out() === '1.2' && toggle().textContent === 'Start' && clock.pending() === 0
+click(toggle()); clock.advance(800)
+assert out() === '2.0'
+click(byText(w, 'Reset', 'button'))
+assert out() === '0.0' && toggle().textContent === 'Start' && clock.pending() === 0
+click(toggle()); clock.advance(300); unmount(w)
+assert clock.pending() === 0
+```
+
+```solution
+import { useState, useEffect } from 'react'
+
+function Stopwatch() {
+  const [running, setRunning] = useState(false)
+  const [tenths, setTenths] = useState(0)
+
+  useEffect(() => {
+    if (!running) return
+    const id = setInterval(() => setTenths(t => t + 1), 100)
+    return () => clearInterval(id)
+  }, [running])
+
+  return (
+    <div>
+      <output>{(tenths / 10).toFixed(1)}</output>
+      <button onClick={() => setRunning(r => !r)}>{running ? 'Stop' : 'Start'}</button>
+      <button onClick={() => { setRunning(false); setTenths(0) }}>Reset</button>
+    </div>
+  )
+}
+```
+
+## Challenge: debounced_search
+
+Write `SearchBox({ search })`. `search(query)` returns a promise of an array of strings.
+
+- A controlled `<input>`. Searching waits until the user has stopped typing for **300 ms** (that's called **debouncing**), then calls `search` with the trimmed text. A query that is empty after trimming makes no call and shows no results.
+- While a search is in flight, show `<p className="status">Searching…</p>`.
+- Show the results as `<li>`s in a `<ul>`, or `<p className="status">No results</p>` for an empty array.
+- If the user types again before an answer arrives, that answer is out of date and must never be shown.
+
+The tests use fake timers and a fake `search` whose answers they release by hand.
+
+```hint
+Debounce inside an effect on `[query]`: `const id = setTimeout(() => { ... }, 300); return () => clearTimeout(id)`. Each keystroke's clean-up cancels the previous timer, so only a pause lets it fire.
+---
+The same clean-up can also mark the request stale: `let ignore = false` at the start of the effect, and `ignore = true` in the clean-up, next to `clearTimeout`.
+---
+Keep `results` (`null` for "nothing to show") and `searching` in state. Clear both in the effect when the trimmed query is empty, and return early.
+```
+
+```challenge
+import { useState, useEffect } from 'react'
+
+function SearchBox({ search }) {
+  return (
+    <div>
+      <input />
+    </div>
+  )
+}
+```
+
+```test
+const clock = useFakeTimers()
+const calls = []
+const search = q => new Promise(resolve => calls.push({ q, resolve }))
+const s = render(<SearchBox search={search} />)
+const input = () => s.querySelector('input')
+typeInto(input(), 'r'); clock.advance(100); typeInto(input(), 're'); clock.advance(100); typeInto(input(), 'rea  ')
+assert calls.length === 0 && input().value === 'rea  '
+clock.advance(300)
+assert calls.length === 1 && calls[0].q === 'rea' && textOf(s.querySelector('.status')) === 'Searching…'
+calls[0].resolve(['react', 'realm']); await settle()
+assert [...s.querySelectorAll('li')].map(li => li.textContent).join() === 'react,realm' && s.querySelector('.status') === null
+typeInto(input(), 'vue'); clock.advance(300); typeInto(input(), 'vuex'); clock.advance(300); calls[1].resolve(['STALE']); await settle()
+const noStale = !/STALE/.test(textOf(s)) && calls.length === 3
+calls[2].resolve([]); await settle()
+assert noStale && textOf(s.querySelector('.status')) === 'No results' && s.querySelectorAll('li').length === 0
+typeInto(input(), '   '); clock.advance(1000)
+assert calls.length === 3 && s.querySelector('ul') === null && s.querySelector('.status') === null
+```
+
+```solution
+import { useState, useEffect } from 'react'
+
+function SearchBox({ search }) {
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState(null)
+  const [searching, setSearching] = useState(false)
+
+  useEffect(() => {
+    const q = query.trim()
+    if (q === '') {
+      setResults(null)
+      setSearching(false)
+      return
+    }
+    let ignore = false
+    const id = setTimeout(() => {
+      setSearching(true)
+      search(q).then(found => {
+        if (ignore) return
+        setResults(found)
+        setSearching(false)
+      })
+    }, 300)
+    return () => {
+      ignore = true
+      clearTimeout(id)
+    }
+  }, [query])
+
+  return (
+    <div>
+      <input value={query} onChange={e => setQuery(e.target.value)} />
+      {searching && <p className="status">Searching…</p>}
+      {!searching && results && results.length === 0 && <p className="status">No results</p>}
+      {!searching && results && results.length > 0 && (
+        <ul>{results.map(r => <li key={r}>{r}</li>)}</ul>
+      )}
+    </div>
+  )
+}
 ```
