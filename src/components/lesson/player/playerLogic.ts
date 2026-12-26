@@ -1,4 +1,5 @@
 // What the narrated lesson player does with a lesson's steps: no React and no drawing here.
+import { parse } from 'acorn'
 import { addLoopGuards, makeLoopGuard } from '../../notebooks/cellCode.js'
 
 /** How long one loop may hold the page before it is stopped. */
@@ -73,18 +74,22 @@ export function charactersToType(previous: string, next: string): number {
   return newLines(previous, next).reduce((sum, i) => sum + lines[i].length, 0)
 }
 
-/** Makes the last line's value the result of the run, the way a console does. */
+/**
+ * Makes the last statement's value the result of the run, the way a console does. The code is parsed, so a
+ * last line such as `a(); b()` returns b's value. Wrapping the whole line in `return (...)` made it a syntax
+ * error, and the challenge could never pass.
+ */
 export function addImplicitReturn(code: string): string {
-  const lines = code.split('\n')
-  let last = lines.length - 1
-  while (last >= 0 && (!lines[last].trim() || lines[last].trim().startsWith('//'))) last -= 1
-  if (last === -1) return code
-  const statement = lines[last].trim()
-  const expression = statement.replace(/\/\/.*$/, '').trim()
-  if (!expression || /^(const|let|var|function|class|if|for|while|do|switch|try|throw|return|{|})/.test(expression)) return code
-  // A function, so that `$&` in the learner's code is not read as a replacement pattern.
-  lines[last] = lines[last].replace(statement, () => `return (${expression.replace(/;$/, '')})`)
-  return lines.join('\n')
+  let program
+  try {
+    program = parse(code, { ecmaVersion: 'latest', allowReturnOutsideFunction: true })
+  } catch {
+    return code
+  }
+  const last = program.body[program.body.length - 1]
+  if (!last || last.type !== 'ExpressionStatement') return code
+  const expression = code.slice(last.expression.start, last.expression.end)
+  return code.slice(0, last.start) + `return (${expression})` + code.slice(last.end)
 }
 
 export function runJavaScript(code: string): RunResult {

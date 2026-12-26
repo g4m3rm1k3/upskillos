@@ -147,11 +147,47 @@ function avlHeight(values) {
 const vals = [1,2,3,4,5,6,7]
 console.log('plain BST height:', treeHeight(vals))   // 6
 console.log('AVL height:', avlHeight(vals))           // 2`,
+      solution: `function h(n){return n?n.h:-1}
+function bf(n){return n?h(n.right)-h(n.left):0}
+function upd(n){if(n)n.h=1+Math.max(h(n.left),h(n.right))}
+function rotL(x){const y=x.right;x.right=y.left;y.left=x;upd(x);upd(y);return y}
+function rotR(y){const x=y.left;y.left=x.right;x.right=y;upd(y);upd(x);return x}
+function balance(n){upd(n);const b=bf(n);if(b<-1){if(bf(n.left)>0)n.left=rotL(n.left);return rotR(n)}if(b>1){if(bf(n.right)<0)n.right=rotR(n.right);return rotL(n)}return n}
+function avlInsert(node,v){if(!node)return{value:v,left:null,right:null,h:0};if(v<node.value)node.left=avlInsert(node.left,v);else node.right=avlInsert(node.right,v);return balance(node)}
+
+function treeHeight(values) {
+  // insert without balancing, return height
+  let root = null
+  for (const v of values) {
+    const node = { value: v, left: null, right: null }
+    if (!root) { root = node; continue }
+    let cur = root
+    while (true) {
+      if (v < cur.value) {
+        if (!cur.left) { cur.left = node; break }
+        cur = cur.left
+      } else {
+        if (!cur.right) { cur.right = node; break }
+        cur = cur.right
+      }
+    }
+  }
+  function maxH(n){return !n?-1:1+Math.max(maxH(n.left),maxH(n.right))}
+  return maxH(root)
+}
+
+function avlHeight(values) {
+  let root = null
+  for (const v of values) root = avlInsert(root, v)
+  return root ? root.h : -1
+}
+
+const vals = [1,2,3,4,5,6,7]
+console.log('plain BST height:', treeHeight(vals))   // 6
+console.log('AVL height:', avlHeight(vals))           // 2`,
+      why: 'Sorted input always goes right in a plain BST, so the tree is a chain of 7 nodes with height 6; the AVL rotations keep both sides within one level of each other, so 7 nodes fit in height 2.',
       hint: 'For plain BST insert: class N{constructor(v){this.value=v;this.left=null;this.right=null}} then standard insert loop.',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('6') && flat.includes('2')
-      },
+      validate: ({ logs }) => logs.some(l => /plain[^:]*:\s*6\b/i.test(String(l))) && logs.some(l => /AVL[^:]*:\s*2\b/i.test(String(l))),
     },
 
     { type: 'checkpoint', id: 'cp-degenerate' },

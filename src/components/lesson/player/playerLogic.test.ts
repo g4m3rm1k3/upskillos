@@ -53,6 +53,13 @@ describe('running JavaScript', () => {
     expect(addImplicitReturn('const a = 1')).toBe('const a = 1')
     expect(addImplicitReturn("'$&'")).toBe("return ('$&')")
   })
+
+  it('returns only the last statement when a line holds several', () => {
+    expect(addImplicitReturn('let n = 0\nn++; n++; n * 10 // twenty')).toBe('let n = 0\nn++; n++; return (n * 10) // twenty')
+    const run = runJavaScript('const xs = []\nxs.push(1); xs.push(2); xs.length')
+    expect(run.error).toBeNull()
+    expect(run.result).toBe(2)
+  })
 })
 
 describe('checking a challenge', () => {

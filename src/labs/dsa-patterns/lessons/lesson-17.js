@@ -184,6 +184,31 @@ const sorted = []
 // ...
 
 console.log(sorted)`,
+      solution: `function parent(i)    { return Math.floor((i-1)/2) }
+function leftChild(i) { return 2*i+1 }
+function rightChild(i){ return 2*i+2 }
+
+function createMinHeap() {
+  const data = []
+  function up(i){ while(i>0){ const p=parent(i); if(data[p]<=data[i]) break; [data[p],data[i]]=[data[i],data[p]]; i=p } }
+  function down(i){ const n=data.length; while(true){ let s=i; const l=leftChild(i),r=rightChild(i); if(l<n&&data[l]<data[s])s=l; if(r<n&&data[r]<data[s])s=r; if(s===i)break; [data[s],data[i]]=[data[i],data[s]]; i=s } }
+  return {
+    insert(v){ data.push(v); up(data.length-1) },
+    extractMin(){ if(!data.length) return undefined; const m=data[0]; const l=data.pop(); if(data.length){ data[0]=l; down(0) } return m },
+    size(){ return data.length },
+  }
+}
+
+const unsorted = [9, 3, 7, 1, 5, 8, 2, 4, 6]
+const heap = createMinHeap()
+
+// insert all values, then extract them all into a sorted array
+const sorted = []
+unsorted.forEach(v => heap.insert(v))
+while (heap.size() > 0) sorted.push(heap.extractMin())
+
+console.log(sorted)`,
+      why: 'extractMin always removes the smallest value still in the heap, so taking values out one at a time produces them in increasing order: heap sort.',
       hint: 'unsorted.forEach(v => heap.insert(v)). Then while(heap.size() > 0) sorted.push(heap.extractMin()).',
       validate: ({ logs }) => {
         const flat = logs.join(' ')
@@ -272,6 +297,29 @@ function createPriorityQueue() {
 const pq = createPriorityQueue()
 // add the five tasks
 // dequeue all and log each`,
+      solution: `function parent(i)    { return Math.floor((i-1)/2) }
+function leftChild(i) { return 2*i+1 }
+function rightChild(i){ return 2*i+2 }
+function createMinHeap() {
+  const d=[]
+  function up(i){ while(i>0){const p=parent(i); if(d[p][0]<=d[i][0])break; [d[p],d[i]]=[d[i],d[p]]; i=p} }
+  function down(i){ const n=d.length; while(true){let s=i; const l=leftChild(i),r=rightChild(i); if(l<n&&d[l][0]<d[s][0])s=l; if(r<n&&d[r][0]<d[s][0])s=r; if(s===i)break; [d[s],d[i]]=[d[i],d[s]]; i=s} }
+  return { insert(v){d.push(v);up(d.length-1)}, extractMin(){if(!d.length)return; const m=d[0]; const l=d.pop(); if(d.length){d[0]=l;down(0)} return m}, size(){return d.length} }
+}
+function createPriorityQueue() {
+  const h = createMinHeap()
+  return { enqueue(v,p){h.insert([p,v])}, dequeue(){const p=h.extractMin(); return p?p[1]:undefined}, size(){return h.size()} }
+}
+
+const pq = createPriorityQueue()
+pq.enqueue('send email', 3)
+pq.enqueue('fix critical bug', 1)
+pq.enqueue('write docs', 5)
+pq.enqueue('code review', 2)
+pq.enqueue('deploy', 4)
+
+while (pq.size() > 0) console.log(pq.dequeue())`,
+      why: 'Each task is stored in the min-heap under its priority number, so dequeue always returns the task with the lowest number first, whatever order the tasks were added in.',
       hint: 'while (pq.size() > 0) console.log(pq.dequeue())',
       validate: ({ logs }) => {
         const flat = logs.join('\n').toLowerCase()
@@ -437,8 +485,28 @@ pq.on('enqueue', () => { stats.enqueues++; if(stats.enqueues > 3) console.log('S
 
 pq.enqueue('a',1); pq.enqueue('b',2); pq.enqueue('c',3); pq.enqueue('d',4); pq.enqueue('e',5)
 pq.dequeue(); pq.dequeue(); pq.dequeue(); pq.dequeue()`,
+      solution: `// (full pq implementation provided)
+function createEventEmitter() {
+  const ls = new Map()
+  return { on(e,l){if(!ls.has(e))ls.set(e,[]);ls.get(e).push(l)}, emit(e,d){if(ls.has(e))for(const l of ls.get(e))l(d)} }
+}
+function parent(i){return Math.floor((i-1)/2)} function leftChild(i){return 2*i+1} function rightChild(i){return 2*i+2}
+function createMinHeap(){const d=[];function up(i){while(i>0){const p=parent(i);if(d[p][0]<=d[i][0])break;[d[p],d[i]]=[d[i],d[p]];i=p}}function down(i){const n=d.length;while(true){let s=i;const l=leftChild(i),r=rightChild(i);if(l<n&&d[l][0]<d[s][0])s=l;if(r<n&&d[r][0]<d[s][0])s=r;if(s===i)break;[d[s],d[i]]=[d[i],d[s]];i=s}}return{insert(v){d.push(v);up(d.length-1)},extractMin(){if(!d.length)return;const m=d[0];const l=d.pop();if(d.length){d[0]=l;down(0)}return m},size(){return d.length}}}
+function createPriorityQueue(){const h=createMinHeap(),e=createEventEmitter();return{on(ev,l){e.on(ev,l)},enqueue(v,p){h.insert([p,v]);e.emit('enqueue',{value:v,priority:p})},dequeue(){const p=h.extractMin();if(!p)return;e.emit('dequeue',{value:p[1]});return p[1]},size(){return h.size()}}}
+
+const pq = createPriorityQueue()
+
+// Add stats observer here
+const stats = { enqueues: 0, dequeues: 0 }
+pq.on('enqueue', () => { stats.enqueues++; if(stats.enqueues > 3) console.log('Stats: enqueues =', stats.enqueues) })
+pq.on('dequeue', () => { stats.dequeues++; if (stats.dequeues > 3) console.log('Stats: dequeues =', stats.dequeues) })
+
+pq.enqueue('a',1); pq.enqueue('b',2); pq.enqueue('c',3); pq.enqueue('d',4); pq.enqueue('e',5)
+pq.dequeue(); pq.dequeue(); pq.dequeue(); pq.dequeue()`,
+      why: 'The queue calls every listener registered for an event each time that event happens, so a second listener on "dequeue" counts the removals without changing the queue itself.',
       hint: 'pq.on("dequeue", () => { stats.dequeues++; if(stats.dequeues > 3) console.log("Stats: dequeues =", stats.dequeues) })',
-      validate: ({ logs }) => logs.some(l => String(l).toLowerCase().includes('stats')),
+      // The enqueue report is in the starting code; only the learner's dequeue observer prints this one.
+      validate: ({ logs }) => logs.some(l => /dequeues\D*4/i.test(String(l))),
     },
 
     { type: 'checkpoint', id: 'cp-observer' },
