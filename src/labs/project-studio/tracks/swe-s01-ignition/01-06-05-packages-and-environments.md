@@ -30,12 +30,65 @@ A **package** is software bundled for installing: code, plus a record of its nam
 ruff==0.17.5
 ```
 
+```predict
+question: You type .venv/bin/python -m pip install ruff in kit. Where can import find Ruff's code now?
+choice: From every Python program on this computer
+choice: Only from programs run by kit's .venv Python
+choice: Only from files inside the kit folder
+answer: Only from programs run by kit's .venv Python
+explain: It went into that environment's site-packages, and only that environment's Python looks there. It has nothing to do with where your file is. What counts is which Python runs it.
+```
+
 Saved to a file named `requirements.txt`, that's a recipe for the environment: `pip install -r requirements.txt` installs exactly those versions, on any machine. That's how someone else, or you next year, gets the same Ruff and so the same lint report. (In Windows PowerShell 5.1, `>` writes the file as UTF-16, as 01-06-02 found; pip reads that correctly, but other tools may not, so `| Out-File -Encoding utf8 requirements.txt` is the safer way to save it there.)
 
 ```check
 run "cd kit; .venv/Scripts/python -m pip show ruff" stdout="Version: 0.17.5" -- pip show describes an installed package: its version and where it went.
 run "cd kit; .venv/Scripts/python -m pip freeze" stdout="ruff==0.17.5" -- pip freeze lists the environment's packages as pinned requirements.
 ```
+
+## What a version number promises {#what-a-version-promises}
+
+`0.17.5` is not a decimal number. It's three counters, and many projects give each one a meaning, called **semantic versioning**:
+
+| Part | Goes up when | So for you |
+|---|---|---|
+| Major, `2`.4.1 | Something that worked may stop working | Read the notes before upgrading |
+| Minor, 2.`4`.1 | Something was added, and the old still works | Should be safe |
+| Patch, 2.4.`1` | A fault was mended | Should be safe, and wanted |
+
+While the first number is 0, as in Ruff's, the project is saying that anything may still change.
+
+"Should be" is a promise made by people, not a fact about the code. A mended fault can break a program that had come to rely on it. That's why the recipe pins `==` and you upgrade on a day you choose.
+
+```predict
+question: Which is the newer version, 1.9 or 1.10? And what does Python say to "1.10" > "1.9"?
+choice: 1.10 is newer, and Python says True
+choice: 1.10 is newer, and Python says False
+choice: 1.9 is newer, and Python says False
+answer: 1.10 is newer, and Python says False
+explain: As counters, 10 comes after 9. As text, the comparison goes character by character: 1 and 1, dot and dot, then 1 against 9, and 1 is smaller (01-04-05). Programs that sorted versions as text have offered people "upgrades" to older ones. Split at the dots and compare numbers: (1, 10) > (1, 9).
+verify: cd kit; .venv/Scripts/python -c "print('1.10 is newer, and Python says', '1.10' > '1.9')"
+```
+
+A package can need other packages, and say which versions it can work with. pip then has a puzzle to solve: find one version of each that suits everybody.
+
+```trace python One version to suit everybody
+available = [(1, 9), (1, 10), (2, 0), (2, 1)]
+rules = {
+    "report": lambda v: v >= (1, 10),
+    "charts": lambda v: v < (2, 1),
+    "legacy": lambda v: v < (2, 0),
+}
+left = available
+for who, allows in rules.items():
+    left = [v for v in left if allows(v)]
+    print("after", who, left)
+print("install:", max(left) if left else "nothing suits everybody")
+> Change `report`'s rule to `v >= (2, 0)`. What happens, and could any amount of cleverness fix it?
+> Why does it choose the largest that's left?
+```
+
+Try that first change. Two demands that no version can meet at once: that isn't a fault in pip. It's a contradiction, like `--all a --none a` in 01-02-04. Inside *one* environment there's only one answer to "which version of charts?". The way out isn't a better answer. It's a second environment.
 
 ## One environment per project
 
@@ -51,13 +104,31 @@ Python can tell you which environment is running:
 
 `sys.prefix` is the environment's folder, `kit/.venv`, and `sys.base_prefix` is the Python it was made from, so the comparison prints `True` inside a virtual environment.
 
-**Activating.** Typing `.venv/bin/python` each time names the environment explicitly, which is why this course does it. The alternative is to **activate** it: `.venv\Scripts\Activate.ps1` in PowerShell, `source .venv/bin/activate` in bash or zsh. Activation does very little: it puts the environment's `Scripts` or `bin` folder at the front of `PATH` (01-06-02), sets the `VIRTUAL_ENV` variable, and changes the prompt. After that, `python`, `pip` and `ruff` mean the environment's, in that terminal only, until you type `deactivate`. On some Windows machines, PowerShell refuses to run `Activate.ps1` with "running scripts is disabled on this system": Windows' default execution policy blocks script files. `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` allows local scripts for your account; or don't activate, and keep typing the path.
-
-To rebuild an environment from scratch, which is the usual fix when one gets into a muddle: delete `.venv`, `python -m venv .venv`, then `.venv/bin/python -m pip install -r requirements.txt`. Don't do it now; just know that an environment is disposable, and the requirements file is what matters.
-
 ```check
 run "cd kit; .venv/Scripts/python -c \"import sys; print(sys.prefix != sys.base_prefix)\"" stdout="True" -- Kit's Python runs inside its own virtual environment.
 ```
+
+## What activating does {#what-activating-does}
+
+Typing `.venv/bin/python` each time names the environment explicitly, which is why this course does it. The alternative is to **activate** it: `.venv\Scripts\Activate.ps1` in PowerShell, `source .venv/bin/activate` in bash or zsh. Activation does very little: it puts the environment's `Scripts` or `bin` folder at the front of `PATH` (01-06-02), sets the `VIRTUAL_ENV` variable, and changes the prompt. After that, `python`, `pip` and `ruff` mean the environment's, in that terminal only, until you type `deactivate`. So you can predict everything about activation from one rule you already have: the first folder on `PATH` that has the program wins.
+
+```figure
+name: shell/PathSearch
+caption: Search for python. Then activate: tick the environment's folder, which goes first. Search for python and ruff again. Untick it to deactivate.
+props: {"command": "python", "tries": ["python", "ruff", "git"], "folders": [{"path": "C:\\Users\\you\\swe\\kit\\.venv\\Scripts", "has": ["python", "pip", "ruff"], "off": true}, {"path": "C:\\Program Files\\Git\\cmd", "has": ["git"]}, {"path": "C:\\Users\\you\\Python313", "has": ["python", "pip"]}]}
+```
+
+```predict
+question: You activate kit's environment, then open a second terminal window and type ruff. What happens?
+choice: It runs: the environment is active
+choice: It isn't found
+answer: It isn't found
+explain: Activating changed the PATH of one shell. The second window is another process with its own copy of the environment (01-06-02), and nobody changed that one.
+```
+
+On some Windows machines, PowerShell refuses to run `Activate.ps1` with "running scripts is disabled on this system": Windows' default execution policy blocks script files. `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` allows local scripts for your account; or don't activate, and keep typing the path.
+
+To rebuild an environment from scratch, which is the usual fix when one gets into a muddle: delete `.venv`, `python -m venv .venv`, then `.venv/bin/python -m pip install -r requirements.txt`. Don't do it now; just know that an environment is disposable, and the requirements file is what matters.
 
 ## Kit as a package
 
@@ -134,6 +205,56 @@ run "cd kit; .venv/Scripts/python -m pip show kit" stdout="Version: 0.1.0" -- Ki
 run "cd kit; .venv/Scripts/python -c \"import os, subprocess, sysconfig; os.chdir('../blockfall'); command = os.path.join(sysconfig.get_path('scripts'), 'kit-count'); print(subprocess.run([command, '../kit/samples/hello.txt'], capture_output=True, text=True).stdout)\"" stdout="bytes: 7" -- The command runs from any folder; file names are read from where you are.
 ```
 
+## Break it: what a command really is {#break-it}
+
+`kit-count` isn't a copy of `count.py`. It's a tiny **launcher**. It does what you could do by hand: import the module on the left of the colon, take the thing named on the right, and call it. Both names are only text until that moment:
+
+```trace python What a launcher does
+import importlib
+
+def launch(entry):
+    module_name, function_name = entry.split(":")
+    module = importlib.import_module(module_name)
+    function = getattr(module, function_name)
+    return function(16)
+
+print(launch("math:sqrt"))
+print(launch("math:factorial"))
+> Change the entry to `math:sqroot`. On which line does it fail, and with what?
+> Change it to `maths:sqrt`. What's different about this failure?
+```
+
+**Break it.** In `pyproject.toml`, change `kit-count = "count:main"` to `kit-count = "count:mian"`, and install again, since the launchers are written at install time:
+
+```
+.venv/bin/python -m pip install -e .
+.venv/bin/kit-count samples/hello.txt
+```
+
+```predict
+question: When do you find out about the spelling mistake?
+choice: pip refuses to install
+choice: The install succeeds, and kit-count fails when it runs
+answer: The install succeeds, and kit-count fails when it runs
+explain: pip copies the text into a launcher and never imports your code, so nothing has looked for mian yet. When you run it: ImportError: cannot import name 'mian' from 'count'. "It installed" and "it works" are two different claims. That's why a release is tested by installing it and running a command.
+```
+
+Put `main` back, install once more, and check that `kit-count samples/hello.txt` counts again.
+
+```predict
+question: The install is editable. You add print("hello") to count.py's main. Do you have to install again for kit-count to say hello? And if you add a new command to [project.scripts]?
+choice: No for the code, yes for the new command
+choice: Yes for both
+choice: No for both
+answer: No for the code, yes for the new command
+explain: The launcher imports your real count.py each time it runs, so changed code is picked up at once. But a new command needs a launcher that doesn't exist yet, and only pip writes launchers.
+```
+
+```check
+run "cd kit; .venv/Scripts/kit-count samples/hello.txt" stdout="bytes: 7" -- Put count:main back in pyproject.toml and install again, so that kit-count works.
+contains kit/pyproject.toml "count:main" -- The entry point should be count:main again.
+```
+
 ## A module that needs a server
 
 Blockfall's next steps (modules 1.9 and later) split `game.js` into several files that import from one another, as Kit's tools import `kitargs`. JavaScript's way to do that is an **ES module**: a file loaded with `<script type="module">`, whose names stay private unless it `export`s them, and which other modules `import`. This module holds the T's shape, and exports it:
@@ -183,7 +304,18 @@ Save it, and open it from disk, as you open `index.html` (`start module-test.htm
 Access to script at 'file:///…/blockfall/shapes.js' from origin 'null' has been blocked by CORS policy: Cross origin requests are only supported for protocol schemes: chrome, chrome-untrusted, data, http, https.
 ```
 
-Browsers don't let a page loaded from a file on disk load modules from other files. A page from disk has no **origin**, no website it belongs to (`null`), so the browser can't apply its rules about which files a page may read, and refuses. Classic scripts like `game.js` are exempt, which is why Blockfall has worked from disk so far. Modules need the page to come from a **web server**, over HTTP.
+Browsers don't let a page loaded from a file on disk load modules from other files. A page from disk has no **origin**, no website it belongs to (`null`), so the browser can't apply its rules about which files a page may read, and refuses. **Why so strict?** Think of what the browser would be allowing. A page you saved from an email is a file on your disk. If pages from disk could read other files on the disk, that page could read your documents and send them away. So the browser asks one question whenever a script wants to read something: *do these two come from the same place?* A web page's place, its **origin**, has three parts: the scheme, the host and the port, as in `http://localhost:8000`. The same three, and it may read. A file has no such address, so there is nothing to compare, and the safe answer is no.
+
+```predict
+question: A page came from http://localhost:8000/index.html. Which of these has the same origin?
+choice: http://localhost:8000/data/scores.json
+choice: http://localhost:3000/index.html
+choice: https://localhost:8000/index.html
+answer: http://localhost:8000/data/scores.json
+explain: Only the path differs, and the path isn't part of the origin. The second has another port, so it's another program. The third has another scheme.
+```
+
+Classic scripts like `game.js` are exempt, which is why Blockfall has worked from disk so far. Modules need the page to come from a **web server**, over HTTP.
 
 Python includes one, for exactly this. From inside `blockfall`:
 
@@ -198,6 +330,37 @@ cd ../blockfall
 page blockfall/module-test.html "[typeof window.loadedSquares, document.getElementById('result').textContent].join(' | ')" "undefined | The module didn't load." -- Opened from disk, the browser refuses to load the module.
 page blockfall/module-test.html "window.loadedSquares" 4 server=static errors=none -- Served over HTTP, the module loads.
 page blockfall/index.html "typeof game + ' ' + game.board()[19]" "object 975" server=static errors=none -- Blockfall plays the same over HTTP.
+```
+
+## What the server does {#what-the-server-does}
+
+"Web server" sounds large. The heart of it is small: a program that waits for a few lines of text, and answers with a few lines of text and a file. When your page asked for `shapes.js`, the browser sent this, and the server took it apart:
+
+```trace python Reading a request
+request = "GET /shapes.js HTTP/1.1\r\nHost: localhost:8000\r\n\r\n"
+files = {"/shapes.js": "export const T = ...", "/index.html": "<!doctype html>"}
+
+first = request.split("\r\n")[0]
+method, path, version = first.split(" ")
+if path == "/":
+    path = "/index.html"
+if path in files:
+    print("200 OK", len(files[path]), "characters")
+    print(files[path])
+else:
+    print("404 Not Found")
+> Ask for `/`, then for `/shape.js`. You've now met both of the famous numbers.
+> Which character marks the end of each line? Where did you last see that pair?
+```
+
+The server's working folder is the top of what it serves. `/shapes.js` is looked up from there. That's why you did `cd ../blockfall` first, and why starting it one folder too high would offer your whole `swe` folder.
+
+**Why a port?** Many programs on one computer may be waiting for connections. The address `localhost` finds the computer, and the port finds the program. It's a number of 16 bits.
+
+```predict
+question: A port is 16 bits, and 0 isn't used. What's the highest port number?
+answer: 65535
+explain: 16 bits make 65,536 patterns, 0 to 65,535 (01-03-01). The ports below 1024 were kept for well-known services, such as 80 for http and 443 for https, and on many Unix systems need special rights. So development servers use easy numbers above that: 3000, 5173, 8000, 8080.
 ```
 
 **What else, and why not.**
@@ -263,6 +426,9 @@ run "cd kit; .venv/Scripts/ruff check kitargs.py count.py hexdump.py tree.py" st
 
 - A **package** is installable software with a name, a version and its needs; **pip** installs packages from **PyPI** into an environment's **site-packages**, and puts any commands in `Scripts` or `bin`. `pip show`, `pip list` and `pip freeze` say what's there.
 - Pin versions (`ruff==0.17.5`) and record them (`requirements.txt`), so that an environment can be rebuilt exactly.
+- A version is three counters, not a decimal and not text: 1.10 is newer than 1.9. One environment holds one version of each package, so demands that contradict each other need two environments.
+- A command such as `kit-count` is a launcher: import this module, call this function. The names are looked up when it runs, not when it's installed.
+
 - A **virtual environment** keeps each project's packages separate. Activating it only changes `PATH`; you can always name its Python instead. Environments are disposable: delete and rebuild.
 - `pyproject.toml`'s `[project]` and `[project.scripts]` make a project installable, with commands that call its `main` functions. `pip install -e .` installs it **editable**, so the commands run the current code.
 - Browsers load ES modules only from a **web server**: `python -m http.server PORT` serves a folder at `http://localhost:PORT/`, for development.

@@ -53,6 +53,43 @@ run "cd kit; .venv/Scripts/ruff --version" stdout="ruff 0.17.5" -- Install Ruff 
 run "cd kit; .venv/Scripts/ruff check --output-format concise order.py sharing.py show_rule.py" exit=1 stdout="F823 Local variable `total` referenced before assignment" -- ruff check should find the deliberate mistakes in the lesson files.
 ```
 
+## How a program reads a program {#how-a-program-reads-a-program}
+
+Ruff found `F823` without running `order.py`. It didn't search the text for suspicious words either. It did what Python itself does first: it turned the text into a **syntax tree**, in which each part of the code is an object that says what kind of thing it is. An assignment is an `Assign`. A name is a `Name`, and it knows whether it's being given a value (`Store`) or used (`Load`).
+
+With a tree, a rule becomes a short question. "Is any name stored and never loaded?" Here's a linter with that one rule. Python can hand you its own tree, through the module `ast`:
+
+```trace python A linter with one rule
+import ast
+
+code = """
+def average(numbers):
+    count = 0
+    total = sum(numbers)
+    return total / len(numbers)
+"""
+stored, loaded = set(), set()
+for node in ast.walk(ast.parse(code)):
+    if isinstance(node, ast.Name):
+        if isinstance(node.ctx, ast.Store):
+            stored.add(node.id)
+        else:
+            loaded.add(node.id)
+print("never used:", stored - loaded)
+> Add a line to `code` that says `# count` in a comment. Is it fooled? Would a text search be?
+> Turn the last line round: `loaded - stored`. What do you get, and why isn't every one of them a mistake?
+```
+
+Two things follow. A linter can look at code that never runs, such as the branch for an error that has never happened, since it only reads. And it isn't fooled by comments and strings, because in the tree they aren't names.
+
+```predict
+question: Your file has a syntax error on line 3: a bracket that's never closed. What can a linter say about an unused variable on line 40?
+choice: The same as always
+choice: Little or nothing: there's no reliable tree to ask
+answer: Little or nothing: there's no reliable tree to ask
+explain: The rules ask questions of the tree, and a tree can't be built from text that doesn't follow the grammar. Ruff reports the syntax error. Fix that first, and the other findings appear.
+```
+
 ## What the findings mean
 
 Read them with the course behind you. Several are old friends:
@@ -70,6 +107,8 @@ Each of these lesson files makes its mistake on purpose. The rest are about Kit'
 | Risky patterns: correct today, fragile tomorrow | `SIM115`: `filter.py` opens its `--output` file without `with`, so the file isn't closed if anything goes wrong before the end. `PLW1510`: `subprocess.run` ignores the child's failure unless told not to | Fix, or record why not |
 | Style and modernisation | `SIM102`, `UP012`, `FURB122` | Follow, for consistency, or switch the rule off for the project |
 
+## Why a linter must sometimes be wrong {#why-it-must-be-wrong}
+
 A linter is **static analysis**: it reasons about the text of the code, never its values. That makes it fast, and able to look at code no test runs. It also means it can be wrong in both directions. It can flag something that's fine (a **false positive**, as every lesson file here is) and miss a bug it can't see, such as 01-06-03's unescaped dot, which is a perfectly valid regex. A finding is evidence to weigh, like a check's result, not a verdict.
 
 ```predict
@@ -81,13 +120,82 @@ answer: If an error happens before out.close(), the file isn't closed and buffer
 explain: The close is the last line of main. If anything raises an error between the open and the close, such as a line Python can't read, the close is skipped as the error unwinds the stack (01-05-02). Python does usually close files at exit, but with an error in flight it's not guaranteed when, or whether, the last buffered writes reach the disk. A with block closes the file however the block is left, which is what finally guarantees (01-05-02).
 ```
 
+**Couldn't somebody write a perfect one?** No, and it can be proved. Suppose a program `stops(p)` could always say correctly whether any program `p` finishes or runs for ever. Then somebody could write this:
+
+```
+def contrary():
+    if stops(contrary):
+        while True:
+            pass
+```
+
+Ask it: does `contrary` stop? If `stops` says yes, `contrary` goes round for ever. If it says no, `contrary` ends at once. Whatever `stops` answers, it's wrong. So no such program can exist, however clever its author. Alan Turing proved this in 1936, before there was a computer to run it on. It's called the **halting problem**.
+
+It reaches far beyond loops. "Is this line ever reached?" and "is this variable ever empty here?" would answer the same question in disguise. So every tool that judges code without running it must sometimes say "I don't know", and its authors must choose which mistake to make: warn when unsure (false positives), or keep quiet (missed bugs). That's what's behind each rule you'll meet.
+
+**Break it: hide some bugs from the linter.** Save this as `notes/planted.py`. It has four faults:
+
+```
+import json
+
+
+def average(numbers):
+    total = 0
+    count = 0
+    for number in numbers:
+        total = total + number
+    return total / len(number)
+
+
+# An adult is 18 or over.
+def is_adult(age):
+    return age > 18
+```
+
+```
+.venv/bin/ruff check --output-format concise notes/planted.py
+```
+
+```predict
+question: The faults are an import nobody uses, a variable nobody uses, len(number) in place of len(numbers), and > in place of >=. How many of the four will Ruff report?
+answer: 2
+explain: It reports the unused import (F401) and the unused variable (F841). len(number) is a real name used in a legal way, so nothing in the tree is odd; it fails only when it runs, with a TypeError. And age > 18 is perfect code for a different rule: the only evidence that it's wrong is the English comment above it. The two that Ruff missed are the two that hurt.
+```
+
+Which tool finds the other two? A type checker would find `len(number)`, because a number has no length. Only a test at the edge, `is_adult(18)`, finds the last one (01-02-04's edges). Each kind of tool sees one layer. Delete the file: `rm notes/planted.py`.
+
 ```check
 run "cd kit; .venv/Scripts/ruff check --output-format concise filter.py" exit=1 stdout="SIM115" -- The linter finds the file filter.py opens without with.
 ```
 
 ## Fix what matters
 
-Fix the two findings in `filter.py`. The `--output` file gets a `with` block, so that it's closed however the program ends. To keep one `with` for each file, a small new function, `filter_file`, opens the input (or uses standard input) and filters it into whichever output it's given. And `SIM102`'s nested `if` becomes one condition with `and`.
+First see that `SIM115` isn't fussiness. `write` doesn't put your bytes on the disk: Python collects them and hands them over in large pieces (01-06-02). Something has to hand over the last piece, and that something is `close`. Here's a stand-in for a file, small enough to watch:
+
+```trace python What close is for
+class Out:
+    def __init__(self):
+        self.waiting, self.disk = [], []
+    def write(self, line):
+        self.waiting.append(line)
+    def close(self):
+        self.disk += self.waiting
+        self.waiting = []
+
+out = Out()
+try:
+    out.write("first")
+    out.write("second")
+    int("not a number")
+    out.close()
+except ValueError:
+    print("stopped early")
+print("on the disk:", out.disk)
+> Two lines were written, and none arrived. Which line was skipped, and why?
+> Put `out.close()` in a `finally:` block after the `except`. That's what `with` does for you.
+```
+
+Now fix the two findings in `filter.py`. The `--output` file gets a `with` block, so that it's closed however the program ends. To keep one `with` for each file, a small new function, `filter_file`, opens the input (or uses standard input) and filters it into whichever output it's given. And `SIM102`'s nested `if` becomes one condition with `and`.
 
 ```python file=kit/filter.py
 import itertools
@@ -223,7 +331,7 @@ contains kit/pyproject.toml "[tool.ruff.lint.per-file-ignores]" -- The ignores b
 
 ## Formatting, and proving nothing changed
 
-A formatter decides layout: line lengths, spaces, quotes, where long expressions break. `ruff format --check .` reports what it would change without changing anything: `16 files would be reformatted, 34 files already formatted`. `--diff` shows how. The densest one is 01-04-05's `dense.py`:
+A formatter decides layout: line lengths, spaces, quotes, where long expressions break. `ruff format --check .` reports what it would change without changing anything: `16 files would be reformatted, 34 files already formatted` (your numbers depend on the files you have). `--diff` shows how. The densest one is 01-04-05's `dense.py`:
 
 ```
 .venv/bin/ruff format --diff dense.py
@@ -243,9 +351,21 @@ The diff marks the old line with `-` and each new line with `+`. Here are the ne
      ]
 ```
 
+```predict
+question: How could a tool prove that its new layout means exactly what the old text meant, without running either?
+choice: Compare the two texts with the spaces removed
+choice: Build the syntax tree of each, and compare the trees
+choice: It can't
+answer: Build the syntax tree of each, and compare the trees
+explain: Layout is what a tree leaves out, so if the trees are equal, only layout changed. Taking out spaces isn't safe: in Python the spaces at the start of a line carry meaning, and a space inside quotes is data. Black, the formatter that Ruff's copies, makes this very check on every file.
+verify: cd kit; .venv/Scripts/python -c "import ast; a = ast.dump(ast.parse('x = [1,2]')); b = ast.dump(ast.parse('x = [1, 2]')); print('Build the syntax tree of each, and compare the trees' if a == b else 'no')"
+```
+
 The one long line has become ten, broken where the structure breaks. It's the expansion 01-04-05 did by hand, though only of the layout. A formatter changes how code looks, never what it does. But "never" is a claim, and Kit has a way to test claims. Format it, `.venv/bin/ruff format dense.py`, then run the check that compares it with the plain version, `.venv/bin/python check_top.py`: `780 cases, 0 differences`.
 
-**Running all the checks.** Kit has six `check_*.py` scripts by now, each a test in all but name, and each exits with status 0 when everything passes (01-01-04 made `check_counts.py` exit 1 on failure). One command runs them all, and prints each one's status:
+## Running every check {#running-every-check}
+
+Kit has six `check_*.py` scripts by now, each a test in all but name, and each exits with status 0 when everything passes (01-01-04 made `check_counts.py` exit 1 on failure). One command runs them all, and prints each one's status:
 
 | Shell | Command |
 |---|---|
@@ -278,6 +398,14 @@ This app's editor is deliberately simple: no language server, no formatting on s
 ## Your turn: a clean report
 
 Make `ruff check .` report nothing for the whole of Kit. Four findings are left, in `compare_levels.py`, `env_demo.py` and `make_server_log.py`. For each one, decide whether to change the code or record an exception in `pyproject.toml` with a reason, and do it. Whatever you decide, each script must behave exactly as before: `compare_levels.py` still finds 0 differences, `env_demo.py` still shows the parent's value unchanged, and `make_server_log.py` still writes the same log, byte for byte.
+
+```predict
+question: subprocess.run(…, check=True) raises an error in the parent when the child exits with a failure. compare_levels.py runs two versions of a program on awkward inputs, to see whether they behave the same. If one version crashes on an input, what does the comparison need?
+choice: check=True: a crash should stop everything
+choice: check=False: a crash is one of the results being compared
+answer: check=False: a crash is one of the results being compared
+explain: The same rule, the same finding, and in env_demo.py the opposite answer may be right. PLW1510 can't know which you mean. It asks you to say.
+```
 
 `ruff rule CODE` explains a rule, including what to write instead. Two notes: `str.encode()` with no argument encodes as UTF-8; and `subprocess.run(…, check=True)` raises an error if the child process fails, while `check=False` says you've decided not to care.
 
@@ -320,6 +448,8 @@ run "cd kit; .venv/Scripts/python make_server_log.py; .venv/Scripts/python hexdu
 - Fix what matters; record a deliberate exception where it lives (`# noqa: CODE`, or `pyproject.toml`'s `per-file-ignores`), always with the reason.
 - A **formatter** changes layout, never behaviour, and running the project's checks afterwards is how you know.
 - Pin a tool's version (`pip install ruff==0.17.5`), so its report doesn't change under you.
+- A linter and a formatter work on the **syntax tree**. Equal trees mean the same program. No tool can judge every program correctly without running it (the **halting problem**), so silence isn't proof.
+
 - Run every check from one command, and read each exit status. A **language server** brings the same knowledge into the editor as you type.
 
 ```predict

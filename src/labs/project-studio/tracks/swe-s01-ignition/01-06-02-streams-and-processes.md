@@ -43,6 +43,64 @@ run "cd kit; .venv/Scripts/python streams.py" stdout="data: the result, on stand
 run "cd kit; .venv/Scripts/python streams.py" stderr="message: a note for the person" -- and its message on standard error.
 ```
 
+## What the shell does before your program starts {#before-your-program-starts}
+
+`streams.py` has no code about files. It doesn't know that its output went to `out.txt`. So how did it get there?
+
+Each process has a small numbered table of open places to read and write. A program that prints doesn't say "to the screen". It says "to number 1", and the system looks up what number 1 is. The shell starts your program, so the shell can fill in the table first. For `streams.py > out.txt` it opens `out.txt`, puts it at number 1, and *then* starts Python. The program runs exactly as it always does.
+
+**That's why streams have numbers and not names.** The program and the shell were written by people who never met. All they had to agree on was which number means what: 0, 1, 2.
+
+Now `2>&1` can be read exactly. It doesn't say "join the streams". It says "make number 2 the same place as number 1 is *now*". It's an assignment, like `b = a` (01-04-01): it copies where 1 points at that moment. So in bash and zsh the order matters:
+
+```trace python Two orders of the same redirects
+def run(redirects):
+    table = {1: "the screen", 2: "the screen"}
+    for redirect in redirects:
+        if redirect == "2>&1":
+            table[2] = table[1]
+        else:
+            table[1] = redirect[2:]
+    return table
+
+print(run(["> all.txt", "2>&1"]))
+print(run(["2>&1", "> all.txt"]))
+> In which order do the errors end up in the file? Say why the other order leaves them on the screen.
+> Add `"> more.txt"` at the end of the first list. Where does number 2 point then?
+```
+
+```predict
+question: In bash, you want a program's results and its errors in all.txt. Which do you write?
+choice: program > all.txt 2>&1
+choice: program 2>&1 > all.txt
+answer: program > all.txt 2>&1
+explain: Left to right: 1 becomes the file, then 2 becomes whatever 1 is, the file. In the other order, 2 becomes whatever 1 is, the screen, and only then does 1 move. PowerShell is different: there 2>&1 really does join the streams, and both orders put everything in the file.
+```
+
+## Break it: a file onto itself {#break-it}
+
+You have a log, and you want to keep only its error lines. Why not write the result back to the same file? Make a copy to try it on:
+
+```
+cp samples/app.log notes/copy.log
+.venv/bin/python filter.py notes/copy.log --all error > notes/copy.log
+```
+
+```predict
+question: notes/copy.log had six lines, three of them with error. What's in it now?
+choice: The three error lines
+choice: All six lines
+choice: Nothing
+answer: Nothing
+explain: The shell sets up the redirect before the program starts, and > empties the file as it opens it. By the time filter.py reads notes/copy.log there's nothing left to read. filter finds no matching lines in an empty file, which isn't an error, so the status is 0 as well.
+```
+
+Look: `.venv/bin/python count.py notes/copy.log` says `lines: 0`. No message, status 0, and the data is gone. The order of events explains it completely, and nothing else does. The safe way is two steps: write to a *new* file, look at it, and only then `mv` it over the old one.
+
+```check
+run "cd kit; .venv/Scripts/python -c \"import os; print(os.path.getsize('samples/app.log') > 0, os.path.getsize('notes/copy.log') < 10)\"" stdout="True True" -- Empty notes/copy.log by redirecting filter.py onto its own input. The real samples/app.log stays as it was.
+```
+
 ## What a redirect really writes
 
 `cat out.txt` showed the right line. But `cat` reads text: it decodes the file, and it guesses the encoding. To see what's actually on disk, look at the bytes, with the tool you built for exactly that:
@@ -67,6 +125,12 @@ In Windows PowerShell 5.1, the app's terminal on Windows:
 00000010  68 00 65 00 20 00 72 00 65 00 73 00 75 00 6c 00  h.e. .r.e.s.u.l.
 …
 00000040  75 00 74 00 70 00 75 00 74 00 0d 00 0a 00        u.t.p.u.t.....
+```
+
+```predict
+question: The text is 36 characters. Windows PowerShell 5.1 writes it as UTF-16, with a two-byte mark in front and two characters for the line end. How many bytes is out.txt?
+answer: 78
+explain: 36 + 2 = 38 characters, at 2 bytes each, is 76. Add the 2 bytes of the mark: 78. As UTF-8 with \n it would be 37.
 ```
 
 Read the evidence with module 1.3's eyes. `ff fe` is a **byte order mark** for UTF-16, little-endian (01-03-03's byte order, for text). Then every character takes two bytes, `64 00` for `d`, which is UTF-16: the encoding 01-01-01 mentioned and Windows uses internally. And the line ends `0d 00 0a 00`: a carriage return and a newline. The file is twice the size it should be, and a program that expects UTF-8 (such as `count.py`, by default) will count every second byte as a zero.
@@ -111,7 +175,73 @@ But a pipe in Windows PowerShell 5.1 has the same habit as `>`. Send the é thro
 
 `68 c3 a9` has become `68 3f 3f`: the é's two bytes are now two question marks, and the newline has gained a carriage return. In bash, zsh or PowerShell 7.4, the same pipe delivers `68 c3 a9 6c 6c 6f 0a`, unchanged. Windows PowerShell 5.1 decodes what the first program wrote into text, then encodes it for the next program using `$OutputEncoding`, which is ASCII by default in 5.1, and ASCII has no é, so it writes `?`. It joins the lines with `\r\n`, too. That's why the `count` above reported 79 bytes in 5.1 and 76 elsewhere: three added carriage returns. (01-01-02 met the same thing piping `echo` into Python.) Lines and words survive; bytes and characters outside ASCII don't.
 
-**Exit status through a pipe.** `filter.py` fails, with status 1, when a query can never match. What does the shell report for the whole pipe?
+## Two programs at once {#two-programs-at-once}
+
+It's natural to picture a pipe as "run the first, save the result, then run the second". A Unix shell doesn't do that. It starts both at the same moment. Between them, the system keeps a small piece of memory: the first program puts bytes in at one end, and the second takes them out at the other.
+
+Small means small: usually 64 KiB on Linux. So what happens when it's full? Nothing is lost, and nobody is told. The system simply makes the writer *wait* until there's room. When it's empty, the reader waits. Here is one with room for two lines:
+
+```trace python A pipe with room for two
+to_write = ["a", "b", "c", "d", "e"]
+pipe = []
+received = []
+
+while to_write or pipe:
+    if to_write and len(pipe) < 2:
+        pipe.append(to_write.pop(0))
+        print("writer puts in", pipe[-1], pipe)
+    else:
+        received.append(pipe.pop(0))
+        print("reader takes", received[-1], pipe)
+print(received)
+> How many lines are ever in the pipe at once? What if `to_write` had a million lines?
+> Swap which side goes first when both could. Does `received` ever change?
+```
+
+That waiting is what makes pipes work. `filter.py huge.log | count.py` can pass a 50 GB file through 64 KiB of memory, because a fast writer can never get more than one pipe-full ahead. No program contains any code for it.
+
+**How does the reader know it's over?** An empty pipe could mean "finished" or "not yet". The difference is whether anyone still holds the writing end. When the first program ends, its end closes, and the reader is told: end of input. That's the same signal you give with Ctrl+D or Ctrl+Z.
+
+See it happen. Save these as `notes/slow.py` and `notes/got.py`:
+
+```
+import time
+
+for n in range(3):
+    print(n, flush=True)
+    time.sleep(1)
+```
+
+```
+import sys
+
+for line in sys.stdin:
+    print("got", line.strip())
+```
+
+Then join them. On Windows, go through `cmd`, because Windows PowerShell 5.1 collects all of the first program's output before it passes any on:
+
+| Shell | Command |
+|---|---|
+| Windows | `cmd /c ".venv\Scripts\python notes/slow.py \| .venv\Scripts\python notes/got.py"` |
+| bash or zsh | `.venv/bin/python notes/slow.py \| .venv/bin/python notes/got.py` |
+
+One `got` appears each second. Both programs are running.
+
+```predict
+question: Now take flush=True out of slow.py and run it again. What do you see?
+choice: The same: one line each second
+choice: Nothing for three seconds, then all three lines
+choice: No output at all
+answer: Nothing for three seconds, then all three lines
+explain: Handing bytes to the system costs far more than adding a few to a list, so Python collects output in its own memory and hands it over in large pieces. To a terminal it hands over each line, because a person is waiting. To a pipe or a file it doesn't, until thousands of bytes have collected or the program ends. When a program's output seems stuck in a pipe, look here first.
+```
+
+Delete both files when you've seen it: `rm notes/slow.py` and `rm notes/got.py`.
+
+## A failure the pipe hides {#a-failure-the-pipe-hides}
+
+`filter.py` fails, with status 1, when a query can never match. What does the shell report for the whole pipe?
 
 ```
 .venv/bin/python filter.py samples/app.log --all a --none a | .venv/bin/python count.py
@@ -128,6 +258,12 @@ run "cd kit; .venv/Scripts/python filter.py samples/app.log --all a --none a | .
 ## The environment and processes
 
 A running program is a **process**. Each has a process id (pid; 01-01-02 printed one), its own working folder (01-06-01), its three streams, and an **environment**: a set of named text values, the **environment variables**. One you rely on constantly is `PATH`, the list of folders the shell searches when you type a program's name. That's why `python` and `.venv/bin/python` can be two different programs: the first is found through `PATH`, and the second is named by its path.
+
+```figure
+name: shell/PathSearch
+caption: The shell looks in the ticked folders, top to bottom, and stops at the first that has the program. Search for python. Then untick the folder it was found in, and search again.
+props: {"command": "python", "tries": ["python", "git", "node"]}
+```
 
 This script sets a variable, then starts a second Python process to look at it. A process it starts is its **child**, and gets a *copy* of its environment.
 
@@ -174,12 +310,47 @@ parent still has: set by the parent
 
 Your process ids will differ. Set a variable from the shell, for the programs you run from it: `$env:KIT_GREETING = "hi"` in PowerShell, `export KIT_GREETING=hi` in bash or zsh (or `KIT_GREETING=hi command`, for one command only). Read one: `$env:PATH`, or `echo $PATH`.
 
-**Finding and stopping processes.** `Get-Process python` in PowerShell, or `ps` (`ps aux | grep python`) on macOS and Linux, lists running processes with their ids. `Stop-Process -Id 1234`, or `kill 1234`, asks one to stop. Usually you don't need them: Ctrl+C stops the program running in your terminal. Try it on a program that's waiting: `.venv/bin/python count.py`, with no file, waits for standard input. Press Ctrl+C, and Python stops with `KeyboardInterrupt`. (To end standard input normally instead, so that `count` counts what you typed, press Ctrl+Z then Enter on Windows, or Ctrl+D on macOS and Linux.)
-
 ```check
 run "cd kit; .venv/Scripts/python env_demo.py" stdout="sees: set by the parent" -- The child gets a copy of the parent's environment.
 run "cd kit; .venv/Scripts/python env_demo.py" stdout="parent still has: set by the parent" -- The child's change doesn't reach the parent.
 ```
+
+## Why a copy, and why cd is special {#why-a-copy}
+
+Try it with three holders of the same variable: the settings the computer keeps, the terminal, and a program.
+
+```figure
+name: shell/EnvironmentCopies
+caption: Set the variable in the terminal, run the program, then open a new terminal and run it again. Which holder did each step read from?
+props: {"variable": "KIT_GREETING", "value": "hi", "program": "greet.py", "fallback": "(not set)", "saved": true}
+```
+
+**Why did the designers choose a copy?** Imagine they'd shared one set of variables. Any program you run could change the `PATH` of the terminal you ran it from, by mistake or on purpose, and two programs running at once could change each other's settings halfway through. With copies, a child can do what it likes to its own, and when it ends you know that nothing about you has changed. It's module 1.4's lesson at the size of whole programs: the safest thing to hand over is a copy.
+
+The working folder (01-06-01) is copied in exactly the same way. That has a surprising result.
+
+```predict
+question: You write go.py, which does os.chdir("samples") and ends. You're in kit, and run python go.py. Where is your terminal now?
+choice: In kit/samples
+choice: Still in kit
+answer: Still in kit
+explain: The program changed its own working folder, and then it ended, and took its copy with it. No program can move the terminal that started it.
+verify: cd kit; .venv/Scripts/python -c "import os; os.chdir('samples')"; if ((Get-Location).Path.EndsWith('kit')) { 'Still in kit' }
+```
+
+So how can `cd` work? It can't be a program. If it were, it would move itself, end, and leave you where you were. `cd` has to be a command that the shell carries out *itself*, called a **builtin**. `export` and `$env:NAME = …` are the same, for the same reason. You could have worked out that `cd` is built in without ever looking it up.
+
+## Finding and stopping processes {#finding-and-stopping}
+
+`Get-Process python` in PowerShell, or `ps` (`ps aux | grep python`) on macOS and Linux, lists running processes with their ids. `Stop-Process -Id 1234`, or `kill 1234`, asks one to stop. Usually you don't need them: Ctrl+C stops the program running in your terminal. Try it on a program that's waiting: `.venv/bin/python count.py`, with no file, waits for standard input. Press Ctrl+C, and Python stops with `KeyboardInterrupt`. (To end standard input normally instead, so that `count` counts what you typed, press Ctrl+Z then Enter on Windows, or Ctrl+D on macOS and Linux.)
+```predict
+question: count.py is waiting for you to type. You type two lines, and you want it to count them. Which keys?
+choice: Ctrl+C
+choice: The end-of-input key: Ctrl+Z then Enter on Windows, Ctrl+D elsewhere
+answer: The end-of-input key: Ctrl+Z then Enter on Windows, Ctrl+D elsewhere
+explain: End of input is the same news a pipe gives when its writer ends: nothing more is coming, so finish your work. Ctrl+C is an interruption: stop now, and never mind the work.
+```
+
 
 **What else, and why not.** Ways to get a program's output somewhere, and what each costs:
 
@@ -253,13 +424,16 @@ run "cd kit; .venv/Scripts/python -c \"import filter, kitargs; print(filter.take
 run "cd kit; .venv/Scripts/python check_filter.py" stdout="4096 cases, 0 differences" -- filter's matching should be unchanged.
 ```
 
-**What these checks establish, and what they don't.** They write two files with `--output` and dump or count them, so they check the exact bytes, which is what this option is for, and check the missing-value error, the old behaviour, and that `take_option` is shared. They don't try `--output` with `-` as the input, or a path in a folder that doesn't exist (what does `filter.py` do then, and is that a good message?), or the same file as input and output, which on most systems empties the input before it's read. Try that last one on a copy, and decide whether `filter.py` should refuse.
+**What these checks establish, and what they don't.** They write two files with `--output` and dump or count them, so they check the exact bytes, which is what this option is for, and check the missing-value error, the old behaviour, and that `take_option` is shared. They don't try `--output` with `-` as the input, or a path in a folder that doesn't exist (what does `filter.py` do then, and is that a good message?), or the same file as input and output. That's the Break it again, with your own code opening the file in place of the shell. Decide whether `filter.py` should refuse.
 
 ## What you can do now
 
 - Every process has **standard input**, **output** and **error**. Results go to output, messages to error, so that `>` and `|` carry only data. `>` and `2>` redirect them, `2>&1` joins them, `|` connects one program's output to the next one's input.
 - Look at the bytes (`hexdump`), not the text (`cat`), when it matters. **Windows PowerShell 5.1** re-encodes what passes through `>` and `|`: UTF-16 with a BOM for files, ASCII (`?` for é) and CRLF in pipes. bash, zsh and PowerShell 7.4 pass bytes unchanged. A program that writes its own file avoids the shell altogether.
 - A pipe's status is its **last** program's. Ask for the others (`${PIPESTATUS[@]}`, `set -o pipefail`) or check each one.
+- The shell sets up redirects **before** the program starts. So `>` onto a file the program reads empties it first, and `2>&1` means wherever 1 points at that moment.
+- The programs in a pipe run together, with a small piece of memory between them. The faster one waits. Output to a pipe is held back until there's plenty, or until `flush`.
+
 - **Environment variables** are copied to child processes, never back. `PATH` decides which program a bare name runs.
 - Ctrl+C stops the program in the terminal; `Get-Process`/`ps` and `Stop-Process`/`kill` find and stop others.
 

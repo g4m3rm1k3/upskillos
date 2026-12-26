@@ -62,6 +62,16 @@ A **regular expression** (regex, for short) is a pattern that a piece of text ei
 | `(…)`, `a\|b` | A group; one alternative or the other |
 | `\.`, `\[`, `\\` | A special character, matched as itself: a backslash takes its power away |
 
+```predict
+question: Which text does the pattern [A-Z]\d{2,3} match?
+choice: B7
+choice: b123
+choice: K205
+choice: 123K
+answer: K205
+explain: One capital letter, then two or three digits. B7 has one digit too few, b is a small letter, and 123K has them the wrong way round.
+```
+
 Python's `re` module runs them. `re.findall(pattern, text)` returns every piece of `text` that matches. `re.MULTILINE` makes `^` and `$` match at the start and end of each line, not just of the whole text. And each pattern is written as a **raw string**, `r"…"`: in an ordinary Python string `"\d"` is fine but `"\b"` is a backspace character (Python's own escape), so the regex would never see the backslash. In a raw string, backslashes are just backslashes.
 
 ```python file=kit/patterns.py
@@ -115,6 +125,131 @@ A quantifier takes as much as it can: `\d+` takes all of `2026`, not just `2`. T
 run "cd kit; .venv/Scripts/python patterns.py" stdout="7 ['09:00:01'" -- The time pattern should match once per line.
 run "cd kit; .venv/Scripts/python patterns.py" stdout="from \S+               2" -- from \S+ takes everything up to the next space.
 ```
+
+## How a match is found {#how-a-match-is-found}
+
+A pattern looks like a code to be memorised. It isn't, once you've watched one being matched. There's no cleverness in it, only patience. Here is a matcher for two kinds of pattern character: ordinary ones, and `.`.
+
+```trace python A small matcher
+def match_at(pattern, text, start):
+    for i in range(len(pattern)):
+        if start + i == len(text):
+            return False
+        if pattern[i] != "." and pattern[i] != text[start + i]:
+            return False
+    return True
+
+text = "v 1x4 1.4"
+for start in range(len(text)):
+    if match_at("1.4", text, start):
+        print("match at", start, text[start:start + 3])
+> Which line of `match_at` makes `.` special? Change it so that `.` matches only a dot.
+> Try the pattern `"4"`, then `"...."`. How many places does each match, and why?
+```
+
+Two loops. The outer one tries each place in the text where a match could begin, from the left. The inner one walks through the pattern and the text together, and gives up at the first difference. Two rules follow, and they hold for every regex you'll ever write:
+
+- **The match furthest to the left wins**, because that's the order the starts are tried in.
+- **A match can begin anywhere**, unless you say otherwise. `^` and `\b` say otherwise. They match no character at all. They only ask a question about the *place*: is this the start of a line? Is there a word character on one side of here, and not on the other?
+
+```predict
+question: How many matches does re.findall(r"\bcat\b", "cat concat cat. category") find?
+answer: 2
+explain: The first cat has the start of the text before it and a space after it. In concat there's an n before the c, so no boundary there. cat. counts, because a dot isn't a word character. In category an e follows.
+verify: cd kit; .venv/Scripts/python -c "import re; print(len(re.findall(r'\bcat\b', 'cat concat cat. category')))"
+```
+
+## Three ideas, and shorthand for them {#three-ideas}
+
+The table has fourteen rows, but underneath there are only three ideas:
+
+1. **One after another**: `ab` is an `a`, then a `b`.
+2. **One or the other**: `a|b`.
+3. **Again and again**: `a*`, as many as you like, or none.
+
+Everything else is a shorter way to write those. `[abc]` is `a|b|c`. `\d` is `[0-9]`. `x+` is `xx*`. `x?` is "`x` or nothing". `x{2,4}` is `xxx?x?`. So when a pattern puzzles you, write the shorthand out.
+
+```predict
+question: How do you write x{2,} (two or more x) using only x and *?
+choice: xx*
+choice: xxx*
+choice: x*x*
+answer: xxx*
+explain: Two that must be there, then any number more, which may be none. In the same way x+ is xx*.
+```
+
+**A range such as `[0-9]` isn't about numbers or letters.** It means "every character whose code is between these two" (01-01-01). It works for digits because their codes are next to each other, `30` to `39` in hex, as you saw in 01-03-01. Now use the same table to find the fault in a pattern that thousands of programs contain:
+
+```predict
+question: Somebody writes [A-z] to mean "any letter". Capitals are 41 to 5A, and small letters are 61 to 7A. What's wrong?
+choice: Nothing: it covers both
+choice: It also matches the six characters between Z and a, such as _ and [
+choice: It matches capitals only
+answer: It also matches the six characters between Z and a, such as _ and [
+explain: The codes 5B to 60 lie between the two alphabets: [ \ ] ^ _ and the backtick. Write [A-Za-z], two ranges in one set. You can look at the gap in the bytes page of the reference library.
+verify: cd kit; .venv/Scripts/python -c "import re; print('It also matches the six characters between Z and a, such as _ and [' if re.findall('[A-z]', 'a_Z[9') == ['a', '_', 'Z', '['] else 'no')"
+```
+
+**What can't be said with three ideas?** A matcher for these patterns needs only to know where it is in the pattern, like the state machine of 01-01-04. A pattern has a fixed number of places. So it can't count without limit, and it can't check that brackets are balanced to any depth, because it would need a different state for each depth. That's why you use a parser for JSON and for HTML, and not a regex: it isn't a matter of taste.
+
+## Greedy, and giving back {#greedy-and-giving-back}
+
+`+` takes as much as it can. Then how does `\d+0` ever match `1250`? The `\d+` takes all four digits, and nothing is left for the `0`. The answer is that it **gives back**, one character at a time, until the rest of the pattern fits:
+
+```trace python \d+0 against 1250 ms
+text = "1250 ms"
+
+end = 0
+while end < len(text) and text[end].isdigit():
+    end += 1
+print("took", text[:end])
+
+while end > 0 and text[end:end + 1] != "0":
+    end -= 1
+    print("gave back, now", text[:end], "then", text[end:end + 1])
+if end > 0:
+    print("match:", text[:end + 1])
+> Try `"1000 ms"`. Which zero is the last one matched?
+> Try `"1255 ms"`. How much is given back before it fails?
+```
+
+This is called **backtracking**. It also shows what greedy really means: the longest is tried *first*. It isn't the only one tried.
+
+```predict
+question: What does re.findall("<.+>", "<b>hi</b>") return?
+choice: ['<b>', '</b>']
+choice: ['<b>hi</b>']
+choice: []
+answer: ['<b>hi</b>']
+explain: .+ takes everything to the end of the line, then gives back one character at a time until a > fits. The first that fits is the last > in the text. Three ways out: <.+?> takes as little as possible, <[^>]+> says what you mean, that a tag has no > inside it, and a real HTML parser is the right tool.
+verify: cd kit; .venv/Scripts/python -c "import re; print(re.findall('<.+>', '<b>hi</b>'))"
+```
+
+## Break it: a pattern that takes for ever {#break-it}
+
+Giving back is usually quick. Here is a pattern that looks harmless, on 24 letters. Save it as `notes/slow_pattern.py` and run it:
+
+```
+import re
+import time
+
+for n in (16, 18, 20, 22, 24):
+    start = time.perf_counter()
+    re.search(r"(a+)+$", "a" * n + "!")
+    print(n, round(time.perf_counter() - start, 3), "seconds")
+```
+
+On one machine it prints 0.006, 0.023, 0.13, 0.38 and 1.5 seconds. Two more letters, about four times as long. Where does that come from?
+
+`(a+)+` means "a group of a's, again and again". The text can't match, because of the `!`. But before the matcher may say so, it has to try *every way* of cutting the a's into groups. For `aaa`: `aaa`, `aa|a`, `a|aa`, `a|a|a`. Count the gaps between letters. Each gap is either a cut or not.
+
+```predict
+question: n letters have n - 1 gaps, and each is cut or not cut. How many ways are there to cut 5 letters into groups?
+answer: 16
+explain: 4 gaps with 2 choices each: 2 to the power 4. For n letters it's 2 to the power n - 1, so every letter doubles the work. 24 letters give about 8 million ways, and 50 letters would take years.
+```
+
+One user who sends 50 a's and a `!` to a page that checks its input with this pattern can stop the server. It has a name, **ReDoS**, and in July 2019 one such pattern took Cloudflare, and the many sites behind it, offline for about half an hour. The cause is always the same shape: a repeat inside a repeat, where both can match the same characters. The cure is to say it once. `a+$` matches exactly the same texts, and there's only one way to cut it. Change the pattern to `a+$`, run it again, and every time is close to 0. Then delete the file: `rm notes/slow_pattern.py`.
 
 ## filter learns patterns
 
@@ -266,6 +401,34 @@ run "cd kit; .venv/Scripts/python filter.py samples/server.log --regex '1.4.2'" 
 run "cd kit; .venv/Scripts/python filter.py samples/server.log --regex '1\.4\.2'" stdout="server 1.4.2 started" without="1x4x2" -- With the dots escaped, only the real version matches.
 ```
 
+## Can a pattern say "at most 255"? {#at-most-255}
+
+`\d+\.\d+\.\d+\.\d+` accepted `999.1.2.3`. Could a better pattern refuse it? A regex has no idea what a number is worth. It sees characters. So "at most 255" has to be turned into a statement about *digits*. Do it by asking how such a number can begin:
+
+| The number starts with | Then | As a pattern | How many |
+|---|---|---|---|
+| `25` | 0 to 5 | `25[0-5]` | 6 |
+| `2`, then 0 to 4 | any digit | `2[0-4]\d` | 50 |
+| `1` | any two digits | `1\d\d` | 100 |
+| 1 to 9, or nothing | any digit | `[1-9]?\d` | 100 |
+
+6 + 50 + 100 + 100 = 256, which is 0 to 255, each once. The sum is the proof that no case was forgotten and none was counted twice. Don't trust it only on paper, though: there are few enough numbers to try them all.
+
+```
+.venv/bin/python -c "import re; p = r'25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d'; print(sum(bool(re.fullmatch(p, str(n))) == (n <= 255) for n in range(1000)))"
+```
+
+It prints `1000`: the pattern and the rule agree on every number from 0 to 999. **Find the fault** in the next use of it, though:
+
+```predict
+question: re.search with that same pattern, on the text 256, finds something. What does it find?
+answer: 25
+explain: search looks for a match anywhere, and 25 is a fine number up to 255: [1-9]?\d matches it. fullmatch asks whether the whole text matches. The pattern was right and the question was wrong. With search, the pattern needs something to hold its ends, such as \b at each side.
+verify: cd kit; .venv/Scripts/python -c "import re; print(re.search(r'25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d', '256').group())"
+```
+
+So it can be done. A whole address is that pattern four times with `\.` between, about 100 characters long. Compare it with `int(part) <= 255`. The pattern had to turn a fact about *numbers* into facts about *spelling*, and the next person has to turn it back in their head. That's the sign that a rule belongs in code.
+
 ## The classic tools
 
 On macOS and Linux, four old programs do most text work at the command line, and you'll meet them in every tutorial, script and Stack Overflow answer. Windows doesn't include them, but Git for Windows does: they work in **Git Bash**. PowerShell has its own commands for the same jobs, and Python can do all of them.
@@ -276,6 +439,16 @@ On macOS and Linux, four old programs do most text work at the command line, and
 | Files by name, anywhere below a folder | `find . -name '*.log'` | `Get-ChildItem -Recurse -Filter *.log` | `os.walk`, or `pathlib.Path('.').rglob('*.log')` |
 | Replace text (stream editor) | `sed -E 's/(\d+)-…/…/'` (with `[0-9]` for `\d`) | `(Get-Content f) -replace 'pattern', 'replacement'` | `re.sub(pattern, replacement, text)` |
 | Pick columns, count, add up | `awk '{print $3}' server.log` (the third space-separated field) | `(Get-Content f) \| ForEach-Object { ($_ -split ' ')[2] }` | `line.split()[2]` |
+
+```predict
+question: You want the third column of every line of a report. Which of the four is made for that?
+choice: grep
+choice: find
+choice: sed
+choice: awk
+answer: awk
+explain: awk splits each line into fields. grep chooses whole lines, find looks for files, and sed changes text as it goes by.
+```
 
 Some measured details. `Select-String … -Pattern 'error'` finds both `ERROR` lines, because PowerShell ignores case by default, and `grep error` finds none, because grep doesn't. `Select-String` prints each match as `samples\server.log:1:…`, the file and the line number first. A replacement can use the groups the pattern captured: `(\d+)-(\d+)-(\d+)` replaced by `\3/\2/\1` in Python and sed, or by `$3/$2/$1` in PowerShell, turns `2026-11-14` into `14/11/2026`. And in Git Bash, `awk '{print $3}' samples/server.log | sort | uniq -c` counts the levels: `2 ERROR`, `3 INFO`, `1 WARN`, `1 info`. That's a pipeline of three tools, each doing one job, as 01-06-02 showed. Patterns also come in dialects: `grep` without `-E`, and older `sed`, use "basic" regular expressions, where `+` and `(` need backslashes. When a pattern from one tool fails in another, the dialect is the first thing to check.
 
@@ -292,7 +465,16 @@ Some measured details. `Select-String … -Pattern 'error'` finds both `ERROR` l
 
 Write `ips.py FILE`, which prints every IPv4 address in a text file, one per line, each address once, in the order they first appear. An IPv4 address is exactly four whole numbers from 0 to 255 joined by dots, standing alone. So in `samples/server.log`, `999.1.2.3` isn't one (999 is too big), `1.4.2` isn't (three parts), and `2.0.1.7.3` isn't, and doesn't contain one, since it has five parts.
 
-Use a regular expression to find the candidates, and code to decide which of them are addresses. Put the deciding in a function `is_ipv4(text)` and the finding in `addresses(text)`, which returns the list, so the checks can call them. `(?:…)` is a group that doesn't capture: `re.findall` returns whole matches when a pattern has no capturing group, and only the group's part when it has one.
+Use a regular expression to find the candidates, and code to decide which of them are addresses. ```predict
+question: A first idea: use the four-number pattern, \d+\.\d+\.\d+\.\d+, and then check each part. On the version 2.0.1.7.3, what does it give?
+choice: Nothing: five parts can't match
+choice: 2.0.1.7, which passes the check
+choice: 2.0.1.7.3
+answer: 2.0.1.7, which passes the check
+explain: A match can begin and end anywhere, so the pattern is happy with the first four parts, and by the time your code looks, the .3 is out of sight. So the pattern has to take the whole run of digits and dots, however long, and leave the counting to the code.
+```
+
+Put the deciding in a function `is_ipv4(text)` and the finding in `addresses(text)`, which returns the list, so the checks can call them. `(?:…)` is a group that doesn't capture: `re.findall` returns whole matches when a pattern has no capturing group, and only the group's part when it has one.
 
 ```hints
 nudge: Try writing one regex that accepts 255 but not 256, and see how long it gets. Then split the job: what shape do all the candidates share, and what's left to decide about each one?
@@ -357,6 +539,9 @@ run "cd kit; .venv/Scripts/python -c \"from ips import addresses; print(addresse
 - The classic mistake is a pattern that matches too much: an unescaped `.`, a missing anchor, case. Look for a counterexample, a line that matches but shouldn't.
 - `grep`, `find`, `sed` and `awk` search lines, find files, replace text and pick columns; PowerShell has `Select-String`, `Get-ChildItem -Recurse`, `-replace` and `-split`, and Python has all four jobs in `re`, `os` and `str`.
 - A regex finds shapes; code decides meanings. Split the job when the rule is about values (at most 255) or structure (JSON, CSV).
+- A matcher tries each starting place from the left, takes as much as it can, and gives back when the rest doesn't fit. A repeat inside a repeat, `(a+)+`, can double the work with every letter.
+- There are three ideas (one after another, one or the other, again and again), and the rest is shorthand. A range follows the character codes, so write `[A-Za-z]` and not `[A-z]`.
+
 
 ```predict
 question: A colleague validates email addresses with .+@.+ and says it's been fine for years. Give a counterexample it accepts that it shouldn't, and say whether a better regex is the right fix.
