@@ -565,9 +565,17 @@ export async function runTypeScriptTests(code: string, testCode: string, lang: s
 }
 
 // ── JSX/React/Vue test runner ─────────────────────────────────────────────────
-// Transpiles JSX with @babel/standalone (runtime: classic → React.createElement),
-// injects React/Vue UMD from CDN, runs assertions via postMessage from the iframe.
-// Same iframe/postMessage pattern as runCSSTests.
+// Transpiles JSX with @babel/standalone (runtime: classic → React.createElement), loads
+// React or Vue from the CDN and runs the asserts in a sandboxed frame (reactRuntime.ts has
+// the document and the render/click/typeInto/settle helpers). Same iframe/postMessage
+// pattern as runCSSTests.
+
+// The learner's code and the test's lines are transpiled together: tests write JSX too.
+export async function buildJSXTestDocumentFor(userCode: string, testCode: string, framework: 'react' | 'vue' = 'react'): Promise<string> {
+  const { transpileJSX, buildJSXTestDocument } = await import('./reactRuntime')
+  const js = await transpileJSX(userCode + '\n' + buildInterleavedAssertions(testCode))
+  return buildJSXTestDocument(js, framework)
+}
 
 export function runJSXTests(
   userCode: string,
@@ -575,40 +583,13 @@ export function runJSXTests(
   framework: 'react' | 'vue' = 'react',
 ): Promise<TestResult[]> {
   return new Promise(async resolve => {
-    const assertBlocks = buildInterleavedAssertions(testCode)
-
-    // Transpile JSX → plain JS using @babel/standalone (already a local dep)
-    let transpiledCode = userCode
+    let doc: string
     try {
-      const Babel = await import('@babel/standalone').then(m => m.default ?? m) as any
-      const presets: any[] = [['react', { runtime: 'classic' }]]
-      transpiledCode = Babel.transform(userCode, { presets, filename: 'challenge.jsx' }).code ?? userCode
+      doc = await buildJSXTestDocumentFor(userCode, testCode, framework)
     } catch (e) {
       resolve([{ label: 'JSX transpile error', passed: false, detail: (e as Error).message }])
       return
     }
-
-    const cdnScripts = framework === 'vue'
-      ? `<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>`
-      : `<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-         <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>`
-
-    const doc = `<!DOCTYPE html>
-<html>
-<head>${cdnScripts}</head>
-<body><div id="root"></div>
-<script>
-var results = [];
-try {
-${transpiledCode}
-${assertBlocks}
-} catch(e) {
-  results.push({label:'Runtime error',passed:false,detail:e.message});
-}
-window.parent.postMessage({type:'__OC_JSX__',results:results},'*');
-</script>
-</body>
-</html>`
 
     let done = false
     const timer = setTimeout(() => {

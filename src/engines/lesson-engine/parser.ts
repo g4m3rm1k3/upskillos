@@ -23,6 +23,7 @@ interface Fence { lang: string; code: string; raw: string; info: string }
 const RUNNABLE_LANGS = new Set([
   'python', 'py',
   'javascript', 'js',
+  'jsx',
   'typescript', 'ts',
   'html', 'css',
   'sql', 'sqlite',

@@ -6,6 +6,7 @@ import type { CodeSnippet, Executor, UiTheme } from './types'
 import { runPython } from '../../labs/codelens/codelens/interpreter/pythonTracer'
 import { run as runJS } from '../js/interpreter/interpreter.js'
 import type { TraceEvent } from '../../labs/codelens/codelens/types'
+import { buildReactPreview } from './reactRuntime'
 
 interface Props {
   snippet: CodeSnippet
@@ -24,7 +25,7 @@ interface Props {
 function toMonacoLang(lang: string): string {
   const n = lang.toLowerCase()
   if (n === 'py') return 'python'
-  if (n === 'js') return 'javascript'
+  if (n === 'js' || n === 'jsx') return 'javascript'
   if (n === 'ts') return 'typescript'
   if (n === 'cpp' || n === 'c++') return 'cpp'
   if (n === 'csharp' || n === 'cs') return 'csharp'
@@ -36,6 +37,7 @@ function toMonacoLang(lang: string): string {
 function labelFor(snippet: CodeSnippet, index: number): string {
   const n = snippet.lang.toLowerCase()
   if (n === 'js') return 'JavaScript'
+  if (n === 'jsx') return 'React (JSX)'
   if (n === 'ts') return 'TypeScript'
   if (n === 'cpp' || n === 'c++') return 'C++'
   if (n === 'csharp' || n === 'cs') return 'C#'
@@ -122,6 +124,22 @@ export default function RunExample({ snippet, snippets, executor, ui, onTrace, o
   // Auto-render web examples (html+css) immediately — no Run click needed.
   // Uses onAutoPreview when available so the parent can update preview content
   // without switching away from the Lesson tab.
+  // A React (jsx) example renders live too, a moment after the last edit: it has to be transpiled first.
+  useEffect(() => {
+    const snips = allSnippetsRef.current
+    const i = snips.findIndex(s => s.lang.toLowerCase() === 'jsx' && !s.noRender)
+    if (i < 0 || snips.some(s => s.lang.toLowerCase() === 'html' && !s.noRender)) return
+    let cancelled = false
+    const t = setTimeout(() => {
+      buildReactPreview(codes[i] ?? snips[i].code).then(html => {
+        if (cancelled) return
+        if (onAutoPreview) onAutoPreview(html)
+        else if (onOutput) onOutput([{ kind: 'preview', text: html }])
+      })
+    }, 400)
+    return () => { cancelled = true; clearTimeout(t) }
+  }, [codes])
+
   useEffect(() => {
     const snips = allSnippetsRef.current
     if (!snips.some(s => s.lang.toLowerCase() === 'html' && !s.noRender)) return
@@ -179,6 +197,8 @@ export default function RunExample({ snippet, snippets, executor, ui, onTrace, o
 
     if (isWebExample) {
       if (onOutput) onOutput([{ kind: 'preview', text: buildWebPreview(currentSnippets) }])
+    } else if (norm === 'jsx') {
+      if (onOutput) onOutput([{ kind: 'preview', text: await buildReactPreview(code) }])
     } else if (debugOn && isPython) {
       try {
         const traced = await runPython(code)
