@@ -6,7 +6,7 @@ Each course measured against the per-level bar in [the overhaul plan](../plans/l
 
 Activities are: predict the output (`output` fences), quick checks (`check`), live controls (`playground`) and challenges. Grading is sorted by a heuristic: **property** checks a CSS property was typed; **query-text** checks a SQL query's text; **keyword** looks for words in a string; **behaviour** checks what the code does.
 
-**All courses:** 391 of 459 levels at the bar; 414 predict points and 1003 outputs printed straight under the code; 630 quick checks; 1016 challenges, 100% graded on behaviour.
+**All courses:** 393 of 461 levels at the bar; 423 predict points and 1005 outputs printed straight under the code; 634 quick checks; 1022 challenges, 100% graded on behaviour.
 
 | Course | Levels | At bar | Predicts | Checks | Challenges per level | Graded on behaviour | Weak grading | Longest reading (words) | Answers stored |
 |---|---|---|---|---|---|---|---|---|---|
@@ -53,7 +53,7 @@ Activities are: predict the output (`output` fences), quick checks (`check`), li
 | Design Patterns | 5 | 0 | 0 | 0 | 1.0 | 100% | - | 534 |  |
 | REST APIs | 5 | 5 | 0 | 10 | 2.8 | 100% | - | 524 | yes |
 | React Fundamentals | 5 | 0 | 0 | 0 | 1.0 | 100% | - | 708 |  |
-| Rust Fundamentals | 6 | 6 | 30 | 18 | 3.0 | 100% | - | 365 | yes |
+| Rust Fundamentals | 8 | 8 | 39 | 22 | 3.0 | 100% | - | 365 | yes |
 | Go Fundamentals | 5 | 0 | 12 | 0 | 1.0 | 100% | - | 286 |  |
 | Software Architecture | 4 | 4 | 11 | 8 | 3.0 | 100% | - | 347 | yes |
 | Professional Engineering | 5 | 0 | 15 | 0 | 1.0 | 100% | - | 220 |  |

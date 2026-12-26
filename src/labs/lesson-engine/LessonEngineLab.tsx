@@ -522,6 +522,8 @@ import rustLevel2 from './content/rust-fundamentals/level-2.md?raw'
 import rustLevel3 from './content/rust-fundamentals/level-3.md?raw'
 import rustLevel4 from './content/rust-fundamentals/level-4.md?raw'
 import rustLevel5 from './content/rust-fundamentals/level-5.md?raw'
+import rustLevel6 from './content/rust-fundamentals/level-6.md?raw'
+import rustLevel7 from './content/rust-fundamentals/level-7.md?raw'
 
 import goLevel0 from './content/go-fundamentals/level-0.md?raw'
 import goLevel1 from './content/go-fundamentals/level-1.md?raw'
@@ -989,6 +991,8 @@ const LESSON_FILES: Record<string, string> = {
   'rust-fundamentals/level-3.md': rustLevel3,
   'rust-fundamentals/level-4.md': rustLevel4,
   'rust-fundamentals/level-5.md': rustLevel5,
+  'rust-fundamentals/level-6.md': rustLevel6,
+  'rust-fundamentals/level-7.md': rustLevel7,
   'go-fundamentals/level-0.md': goLevel0,
   'go-fundamentals/level-1.md': goLevel1,
   'go-fundamentals/level-2.md': goLevel2,
