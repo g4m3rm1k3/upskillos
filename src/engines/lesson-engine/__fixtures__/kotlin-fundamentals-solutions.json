@@ -1,0 +1,33 @@
+{
+  "_partial": "Kotlin runs on Piston/Judge0, not a desktop runtime: verified with IntelliJ's bundled Kotlin 2.0.21 compiler through scratch ktcheck.ts. Levels done so far are listed.",
+  "level-0.md": {
+    "Challenge: format_profile": "fun formatProfile(name: String, age: Int, isMember: Boolean): String {\n    return \"${name.trim()} is $age years old and is a member: $isMember\"\n}\n",
+    "Challenge: format_duration": "fun formatDuration(totalSeconds: Int): String {\n    val h = totalSeconds / 3600\n    val m = totalSeconds % 3600 / 60\n    val s = totalSeconds % 60\n    return \"${h}h ${m.toString().padStart(2, '0')}m ${s.toString().padStart(2, '0')}s\"\n}\n",
+    "Challenge: safe_average": "fun averageOf(a: Int, b: Int): Double {\n    return (a.toLong() + b) / 2.0\n}\n"
+  },
+  "level-1.md": {
+    "Challenge: grade_calculator": "fun letterGrade(score: Int): String {\n    require(score in 0..100) { \"score must be 0 to 100, was $score\" }\n    return if (score >= 90) \"A\" else if (score >= 80) \"B\" else if (score >= 70) \"C\" else \"F\"\n}\n",
+    "Challenge: countdown": "fun countdown(from: Int, step: Int): String {\n    require(step > 0) { \"step must be positive\" }\n    var result = \"\"\n    for (i in from downTo 1 step step) {\n        if (result.isNotEmpty()) result += \" \"\n        result += i\n    }\n    return result\n}\n",
+    "Challenge: collatz_steps": "fun collatzSteps(n: Int): Int {\n    require(n >= 1) { \"n must be positive\" }\n    var x = n.toLong()\n    var steps = 0\n    while (x != 1L) {\n        x = if (x % 2 == 0L) x / 2 else 3 * x + 1\n        steps++\n    }\n    return steps\n}\n"
+  },
+  "level-2.md": {
+    "Challenge: order_summary": "fun orderSummary(item: String, quantity: Int = 1, giftWrapped: Boolean = false): String {\n    require(quantity >= 1) { \"quantity must be at least 1\" }\n    val wrap = if (giftWrapped) \" (gift wrapped)\" else \"\"\n    return \"${quantity}x $item$wrap\"\n}\n",
+    "Challenge: clamp": "fun clamp(value: Int, low: Int = 0, high: Int = 100): Int {\n    require(low <= high) { \"low ($low) must not exceed high ($high)\" }\n    return if (value < low) low else if (value > high) high else value\n}\n",
+    "Challenge: format_price": "fun formatPrice(amount: Double, symbol: String = \"$\", symbolAfter: Boolean = false): String {\n    val digits = String.format(java.util.Locale.ROOT, \"%.2f\", kotlin.math.abs(amount))\n    val sign = if (amount < 0) \"-\" else \"\"\n    return if (symbolAfter) \"$sign$digits $symbol\" else \"$sign$symbol$digits\"\n}\n"
+  },
+  "level-3.md": {
+    "Challenge: safe_greeting": "fun safeGreeting(name: String?): String {\n    val clean = name?.trim()?.takeIf { it.isNotEmpty() } ?: \"stranger\"\n    return \"Hello, $clean!\"\n}\n",
+    "Challenge: city_label": "class Address(val city: String?)\nclass User(val name: String, val address: Address?)\n\nfun cityLabel(user: User?): String {\n    return user?.address?.city?.takeIf { it.isNotBlank() }?.uppercase() ?: \"UNKNOWN\"\n}\n",
+    "Challenge: parse_quantity": "fun parseQuantity(text: String?, default: Int = 1): Int {\n    val n = text?.trim()?.toIntOrNull() ?: return default\n    require(n >= 0) { \"quantity can't be negative: $n\" }\n    return n\n}\n"
+  },
+  "level-4.md": {
+    "Challenge: bank_account": "class BankAccount(val owner: String, initialBalance: Double) {\n    var balance: Double = 0.0\n        private set\n\n    init {\n        require(initialBalance >= 0) { \"opening balance can't be negative\" }\n        balance = initialBalance\n    }\n\n    val isEmpty: Boolean\n        get() = balance == 0.0\n\n    fun deposit(amount: Double) {\n        require(amount > 0) { \"deposit must be positive\" }\n        balance += amount\n    }\n\n    fun withdraw(amount: Double) {\n        require(amount > 0) { \"withdrawal must be positive\" }\n        check(amount <= balance) { \"insufficient funds\" }\n        balance -= amount\n    }\n}\n",
+    "Challenge: temperature": "class Temperature(celsius: Double) {\n    var celsius: Double = 0.0\n        set(value) {\n            require(value >= -273.15) { \"below absolute zero: $value\" }\n            field = value\n        }\n\n    init {\n        this.celsius = celsius\n    }\n\n    var fahrenheit: Double\n        get() = celsius * 9 / 5 + 32\n        set(value) {\n            celsius = (value - 32) * 5 / 9\n        }\n}\n",
+    "Challenge: rectangle": "class Rectangle(val width: Double, val height: Double) {\n    init {\n        require(width > 0 && height > 0) { \"sides must be positive\" }\n    }\n\n    constructor(side: Double) : this(side, side)\n\n    val area: Double\n        get() = width * height\n\n    val perimeter: Double\n        get() = 2 * (width + height)\n\n    val isSquare: Boolean\n        get() = width == height\n\n    fun scaled(factor: Double): Rectangle = Rectangle(width * factor, height * factor)\n}\n"
+  },
+  "level-5.md": {
+    "Challenge: inventory_item": "data class InventoryItem(val sku: String, val name: String, val quantity: Int, val unitPrice: Double) {\n    init {\n        require(quantity >= 0) { \"quantity can't be negative\" }\n        require(unitPrice >= 0) { \"price can't be negative\" }\n    }\n\n    val totalValue: Double\n        get() = quantity * unitPrice\n}\n\nfun restock(item: InventoryItem, additionalUnits: Int): InventoryItem {\n    require(additionalUnits > 0) { \"restock by at least one unit\" }\n    return item.copy(quantity = item.quantity + additionalUnits)\n}\n",
+    "Challenge: split_name": "data class NameParts(val first: String, val last: String)\n\nfun splitName(full: String): NameParts {\n    val clean = full.trim()\n    require(clean.isNotEmpty()) { \"name is blank\" }\n    val i = clean.lastIndexOf(' ')\n    if (i == -1) return NameParts(clean, \"\")\n    return NameParts(clean.substring(0, i).trim(), clean.substring(i + 1))\n}\n",
+    "Challenge: version_bump": "data class Version(val major: Int, val minor: Int, val patch: Int) {\n    override fun toString() = \"$major.$minor.$patch\"\n\n    fun bump(part: String): Version =\n        if (part == \"major\") copy(major = major + 1, minor = 0, patch = 0)\n        else if (part == \"minor\") copy(minor = minor + 1, patch = 0)\n        else if (part == \"patch\") copy(patch = patch + 1)\n        else throw IllegalArgumentException(\"unknown part: $part\")\n}\n"
+  }
+}
