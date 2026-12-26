@@ -77,6 +77,13 @@ Ace
 
 **Walkthrough:** `nickname ?: "Anonymous"` — the **elvis operator** (named for how `?:` looks rotated ninety degrees, like a smiley with a hair curl) — evaluates to `nickname` itself if it's non-null, or to `"Anonymous"` if `nickname` is `null`. This is Kotlin's direct replacement for the Java pattern `nickname != null ? nickname : "Anonymous"`, or the even more common Java bug pattern of forgetting that check entirely. `?:` can appear anywhere an expression can — assigned to a `val`, passed as a function argument, returned directly from a function.
 
+```check
+`val n: String? = null` and then `n?.length`. What is the value, and what is its type?
+- [x] `null`, of type `Int?`: a safe call on null gives null instead of throwing :: The `?` follows the value through: anything reached by `?.` might be absent, so its type is nullable too.
+- [ ] `0`, of type `Int` :: A safe call doesn't invent a default. Add `?: 0` for that.
+- [ ] A NullPointerException :: That's what `!!` would do; `?.` is the safe version.
+```
+
 ## The Non-Null Assertion !! — and Why to Avoid It
 
 ```kotlin
@@ -137,6 +144,13 @@ Done
 
 **Walkthrough:** `email?.let { sendWelcomeEmail(it) }` combines a safe call with `let` — a function that runs its `{ }` block with the value passed in as `it`, only if `email` isn't `null`. Inside that block, `it` has type `String` (not `String?`) — the compiler has already proven, by the time you're inside the block, that null was ruled out, so no further `?.` or `!!` is needed there. `missingEmail?.let { ... }` never runs its block at all, since `missingEmail` is `null` — no email is sent, and no crash occurs either. Level 17 returns to `let` alongside four related **scope functions** in full.
 
+```check
+`val city = user!!.address!!.city`. What's wrong with it?
+- [ ] Nothing: it's shorter than safe calls :: Short, but each `!!` is a promise the code can't keep.
+- [x] Each `!!` says "I'm sure this isn't null", and when that's wrong it throws, which is exactly the NullPointerException Kotlin's types exist to prevent :: Use `?.` and `?:` to decide what happens on null; keep `!!` for cases you've truly proved impossible.
+- [ ] `!!` returns a default value :: It returns the value or throws; no default.
+```
+
 ## Recognition
 
 ```text
@@ -152,17 +166,122 @@ after Kotlin, explicitly citing Kotlin and Swift as prior art).
 
 ## Challenge: safe_greeting
 
-Write `fun safeGreeting(name: String?): String` returning `"Hello, NAME!"` when `name` is non-null, or `"Hello, stranger!"` when `name` is `null` — using the elvis operator (`?:`), not an `if`/`else` statement.
+Write `fun safeGreeting(name: String?): String` returning `"Hello, NAME!"` when there is a real name, and `"Hello, stranger!"` otherwise. Use the elvis operator (`?:`), not an `if`/`else` statement.
+
+"No real name" includes `null`, but also an empty or blank string such as `"   "`, which a form sends when someone leaves the box empty. A real name is used without its surrounding spaces.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`name?.trim()` is the trimmed name, or `null` when there is no name at all.
+---
+`takeIf { it.isNotEmpty() }` turns a value into `null` when the condition fails: `name?.trim()?.takeIf { it.isNotEmpty() }`.
+---
+Then put `?: "stranger"` on the end, and use the result in the template.
+```
 
 ```challenge
 fun safeGreeting(name: String?): String {
-    return ""
+    TODO("?. and ?:")
 }
 ```
 
 ```test
-assert safeGreeting("Alice") == "Hello, Alice!"
+assert safeGreeting("Alice") == "Hello, Alice!" && safeGreeting("Bob") == "Hello, Bob!"
 assert safeGreeting(null) == "Hello, stranger!"
-assert safeGreeting("Bob") == "Hello, Bob!"
-assert safeGreeting("") == "Hello, !"
+assert safeGreeting("") == "Hello, stranger!" && safeGreeting("   ") == "Hello, stranger!"
+assert safeGreeting("  Zoe  ") == "Hello, Zoe!"
+assert safeGreeting("Mary Ann") == "Hello, Mary Ann!"
+```
+
+```solution
+fun safeGreeting(name: String?): String {
+    val clean = name?.trim()?.takeIf { it.isNotEmpty() } ?: "stranger"
+    return "Hello, $clean!"
+}
+```
+
+## Challenge: city_label
+
+Absent values often nest: a user might be missing, a user might have no address, an address might have no city. The starter gives the classes: `class Address(val city: String?)` and `class User(val name: String, val address: Address?)`.
+
+Write `fun cityLabel(user: User?): String` that returns the city in capitals, or `"UNKNOWN"` if anything along the way is `null` or the city is blank. One chain of safe calls and one elvis, no `!!`, no `if`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`user?.address?.city` stops at the first `null` and gives `null` for the whole chain.
+---
+Continue the chain: `?.uppercase()` and `?.takeIf { it.isNotBlank() }`.
+---
+`return user?.address?.city?.takeIf { it.isNotBlank() }?.uppercase() ?: "UNKNOWN"`.
+```
+
+```challenge
+class Address(val city: String?)
+class User(val name: String, val address: Address?)
+
+fun cityLabel(user: User?): String {
+    TODO("one safe-call chain")
+}
+```
+
+```test
+assert cityLabel(User("Ada", Address("London"))) == "LONDON"
+assert cityLabel(User("Bo", Address("san josé"))) == "SAN JOSÉ"
+assert cityLabel(null) == "UNKNOWN" && cityLabel(User("Cy", null)) == "UNKNOWN"
+assert cityLabel(User("Dee", Address(null))) == "UNKNOWN" && cityLabel(User("Eve", Address(" "))) == "UNKNOWN"
+assert cityLabel(User("Fay", Address("Oslo"))) == "OSLO"
+```
+
+```solution
+class Address(val city: String?)
+class User(val name: String, val address: Address?)
+
+fun cityLabel(user: User?): String {
+    return user?.address?.city?.takeIf { it.isNotBlank() }?.uppercase() ?: "UNKNOWN"
+}
+```
+
+## Challenge: parse_quantity
+
+Text from outside your program has to be read with care. Write `fun parseQuantity(text: String?, default: Int = 1): Int`:
+
+- `null`, blank, or text that isn't a whole number gives `default`;
+- surrounding spaces are ignored: `" 3 "` is `3`;
+- a number below 0 is a real mistake rather than a missing value, so it throws `IllegalArgumentException`.
+
+`"12".toIntOrNull()` is `12`, and `"twelve".toIntOrNull()` is `null`: no exception to catch.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`val n = text?.trim()?.toIntOrNull()` is the number, or `null` for all three "missing" cases at once.
+---
+`?: return default` returns early when there is no number. `return` is an expression in Kotlin, so it can sit on the right of `?:`.
+---
+After that line, `n` is a plain `Int`; the compiler knows it can't be null. `require(n >= 0)`, then `return n`.
+```
+
+```challenge
+fun parseQuantity(text: String?, default: Int = 1): Int {
+    TODO()
+}
+```
+
+```test
+fun throws(kind: Class<out Throwable>, action: () -> Unit): Boolean = try { action(); false } catch (e: Throwable) { kind.isInstance(e) }
+assert parseQuantity("3") == 3 && parseQuantity(" 12 ") == 12 && parseQuantity("0") == 0
+assert parseQuantity(null) == 1 && parseQuantity("") == 1 && parseQuantity("  ") == 1
+assert parseQuantity("twelve") == 1 && parseQuantity("2.5") == 1 && parseQuantity("abc", default = 7) == 7
+assert parseQuantity(null, 0) == 0 && parseQuantity("99999999999") == 1
+assert throws(IllegalArgumentException::class.java) { parseQuantity("-2") } && throws(IllegalArgumentException::class.java) { parseQuantity(" -1 ", 5) }
+```
+
+```solution
+fun parseQuantity(text: String?, default: Int = 1): Int {
+    val n = text?.trim()?.toIntOrNull() ?: return default
+    require(n >= 0) { "quantity can't be negative: $n" }
+    return n
+}
 ```

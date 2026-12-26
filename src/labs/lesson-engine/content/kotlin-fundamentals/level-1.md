@@ -58,6 +58,13 @@ It's mild
 
 **CS lens:** A **statement** performs an action and produces no value of its own (`if (x) { print(y) }` — this executes, but the `if` itself isn't "worth" anything). An **expression** evaluates to a value that can be used elsewhere (`5 + 3` is worth `8`). By making `if` an expression, Kotlin lets you replace the common pattern "declare a variable, then conditionally assign it in every branch" — a pattern Java requires because Java's `if` is only ever a statement — with a single declaration whose value the `if` itself computes. Level 8 (`when` expressions) is Kotlin's other major use of this same idea, at a larger scale.
 
+```check
+`val label = if (n > 0) "positive" else if (n < 0) "negative"`. Why doesn't this compile?
+- [x] Used as an expression, `if` must have an `else`, so every path produces a value :: With no final `else`, there is no value for `n == 0`, and `label` would have nothing to hold.
+- [ ] `if` can't be nested :: `else if` chains are fine.
+- [ ] Strings can't come from an `if` :: Any type can; both branches just need to produce one.
+```
+
 ## Ranges and the for Loop
 
 ```kotlin
@@ -134,6 +141,13 @@ fun main() {
 
 **Walkthrough:** The loop prints `1 2 3`, then hits `i == 4` and `continue` skips printing `4` but keeps looping — `5 6` print normally — then hits `i == 7` and `break` exits the loop immediately, so `7 8 9 10` never run at all. Both keywords work exactly as they do in Java and C; nothing Kotlin-specific here, included for completeness before ranges and `when` take over most of the branching logic in idiomatic Kotlin code.
 
+```check
+What does `for (i in 0 until list.size)` visit, for a list of 3 items?
+- [ ] 0, 1, 2, 3 :: That's `0..list.size`, which runs one past the end.
+- [x] 0, 1, 2: `until` leaves out the upper end, which is exactly the valid indices :: That's why `until` replaces the C-style `i < n` loop. (`list.indices` says the same thing even more directly.)
+- [ ] 1, 2, 3 :: Indices start at 0.
+```
+
 ## Recognition
 
 ```text
@@ -149,19 +163,133 @@ piece of syntax.
 
 ## Challenge: grade_calculator
 
-Write `fun letterGrade(score: Int): String` using `if` as an expression (a single `if`/`else if`/`else` chain whose result is returned directly, not multiple separate `return` statements). Rules: `90` and above is `"A"`, `80`–`89` is `"B"`, `70`–`79` is `"C"`, below `70` is `"F"`.
+Write `fun letterGrade(score: Int): String` using `if` as an expression: one `if`/`else if`/`else` chain whose result is returned directly, not several separate `return` statements.
+
+- `90` and above is `"A"`, `80`–`89` is `"B"`, `70`–`79` is `"C"`, below `70` is `"F"`.
+- A score outside `0..100` is a mistake by the caller, not an F: throw `IllegalArgumentException`.
+
+`require(condition) { "message" }` throws `IllegalArgumentException` with that message when the condition is false.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Check first: `require(score in 0..100) { "score must be 0 to 100, was $score" }`. `in` tests whether a value lies in a range.
+---
+Then `return if (score >= 90) "A" else if (score >= 80) "B" else if (score >= 70) "C" else "F"`.
+---
+Ordering the tests from the top down means each branch only needs a lower bound.
+```
 
 ```challenge
 fun letterGrade(score: Int): String {
-    return ""
+    TODO("validate, then one if-expression")
 }
 ```
 
 ```test
-assert letterGrade(95) == "A"
-assert letterGrade(82) == "B"
-assert letterGrade(71) == "C"
-assert letterGrade(50) == "F"
-assert letterGrade(90) == "A"
-assert letterGrade(69) == "F"
+fun throws(kind: Class<out Throwable>, action: () -> Unit): Boolean = try { action(); false } catch (e: Throwable) { kind.isInstance(e) }
+assert letterGrade(95) == "A" && letterGrade(90) == "A" && letterGrade(100) == "A"
+assert letterGrade(89) == "B" && letterGrade(80) == "B"
+assert letterGrade(79) == "C" && letterGrade(70) == "C"
+assert letterGrade(69) == "F" && letterGrade(0) == "F"
+assert throws(IllegalArgumentException::class.java) { letterGrade(101) } && throws(IllegalArgumentException::class.java) { letterGrade(-1) }
+```
+
+```solution
+fun letterGrade(score: Int): String {
+    require(score in 0..100) { "score must be 0 to 100, was $score" }
+    return if (score >= 90) "A" else if (score >= 80) "B" else if (score >= 70) "C" else "F"
+}
+```
+
+## Challenge: countdown
+
+Write `fun countdown(from: Int, step: Int): String` that counts down from `from` towards 1 in jumps of `step`, as numbers separated by single spaces: `countdown(10, 3)` is `"10 7 4 1"`, and `countdown(5, 2)` is `"5 3 1"`.
+
+- A `from` below 1 gives `""`.
+- A `step` of 0 or less would never finish, so throw `IllegalArgumentException`.
+
+Use a `for` loop over a `downTo ... step ...` range. No trailing space.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`for (i in from downTo 1 step step)` visits exactly the numbers you need. An empty range (from 0 down to 1) runs zero times.
+---
+Build the text in a `var result = ""`. Add a space before each number except the first: `if (result.isNotEmpty()) result += " "`.
+---
+`step` with a value of 0 or less already makes the range throw `IllegalArgumentException`, with Kotlin's message "Step must be positive". Checking it yourself first with `require(step > 0) { ... }` lets the message speak in your function's terms.
+```
+
+```challenge
+fun countdown(from: Int, step: Int): String {
+    TODO("downTo ... step")
+}
+```
+
+```test
+fun throws(kind: Class<out Throwable>, action: () -> Unit): Boolean = try { action(); false } catch (e: Throwable) { kind.isInstance(e) }
+assert countdown(10, 3) == "10 7 4 1"
+assert countdown(5, 2) == "5 3 1" && countdown(6, 2) == "6 4 2"
+assert countdown(1, 5) == "1" && countdown(0, 1) == "" && countdown(-4, 1) == ""
+assert countdown(4, 1) == "4 3 2 1"
+assert throws(IllegalArgumentException::class.java) { countdown(10, 0) } && throws(IllegalArgumentException::class.java) { countdown(10, -2) }
+```
+
+```solution
+fun countdown(from: Int, step: Int): String {
+    require(step > 0) { "step must be positive" }
+    var result = ""
+    for (i in from downTo 1 step step) {
+        if (result.isNotEmpty()) result += " "
+        result += i
+    }
+    return result
+}
+```
+
+## Challenge: collatz_steps
+
+Here's a loop whose length you can't know in advance, the job `while` is for. Start from a positive number `n`. If it's even, halve it; if it's odd, make it `3 * n + 1`. Repeat until you reach 1.
+
+Write `fun collatzSteps(n: Int): Int` that returns how many steps that takes: `collatzSteps(6)` is `8` (6, 3, 10, 5, 16, 8, 4, 2, 1), and `collatzSteps(1)` is `0`. A value below 1 throws `IllegalArgumentException`.
+
+Some starting values climb well past `Int.MAX_VALUE` on the way, so keep the running value in a `Long`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`var x = n.toLong(); var steps = 0; while (x != 1L) { ...; steps++ }`.
+---
+Inside: `x = if (x % 2 == 0L) x / 2 else 3 * x + 1`. `if` is an expression here too.
+---
+`113383` overflows an `Int` partway through; with a `Long` it finishes in 247 steps.
+```
+
+```challenge
+fun collatzSteps(n: Int): Int {
+    TODO("a while loop")
+}
+```
+
+```test
+fun throws(kind: Class<out Throwable>, action: () -> Unit): Boolean = try { action(); false } catch (e: Throwable) { kind.isInstance(e) }
+assert collatzSteps(1) == 0 && collatzSteps(2) == 1
+assert collatzSteps(6) == 8 && collatzSteps(7) == 16
+assert collatzSteps(27) == 111
+assert collatzSteps(113383) == 247
+assert throws(IllegalArgumentException::class.java) { collatzSteps(0) } && throws(IllegalArgumentException::class.java) { collatzSteps(-5) }
+```
+
+```solution
+fun collatzSteps(n: Int): Int {
+    require(n >= 1) { "n must be positive" }
+    var x = n.toLong()
+    var steps = 0
+    while (x != 1L) {
+        x = if (x % 2 == 0L) x / 2 else 3 * x + 1
+        steps++
+    }
+    return steps
+}
 ```
