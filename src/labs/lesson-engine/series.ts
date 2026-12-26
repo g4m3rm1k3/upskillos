@@ -830,15 +830,18 @@ export const SERIES: SeriesMeta[] = [
   {
     id: 'react-fundamentals',
     label: 'React Fundamentals',
-    lang: 'javascript',
+    lang: 'jsx',
     emoji: '⚛️',
-    description: 'Build real React applications: the UI-as-function-of-state model, useState and event handling, useEffect and data fetching, component composition, custom hooks, and putting it together in a complete feature.',
+    description: 'Real React 18, running live and graded by rendering your components: JSX and props, useState and events, effects and data fetching, composition and custom hooks, keys and forms, reducers and context, refs and memoization, and two complete features.',
     levels: [
       { level: 0, title: 'What React Is and Why It Exists',     file: 'react-fundamentals/level-0.md' },
       { level: 1, title: 'useState and Event Handling',          file: 'react-fundamentals/level-1.md' },
       { level: 2, title: 'useEffect and Data Fetching',          file: 'react-fundamentals/level-2.md' },
       { level: 3, title: 'Component Composition and Custom Hooks', file: 'react-fundamentals/level-3.md' },
       { level: 4, title: 'React — Putting It Together',          file: 'react-fundamentals/level-4.md' },
+      { level: 5, title: 'Lists, Keys and Forms in Depth', file: 'react-fundamentals/level-5.md' },
+      { level: 6, title: 'Reducers and Context', file: 'react-fundamentals/level-6.md' },
+      { level: 7, title: 'Refs, Memoization and Performance', file: 'react-fundamentals/level-7.md' },
     ],
   },
   {

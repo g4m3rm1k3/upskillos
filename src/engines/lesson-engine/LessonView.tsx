@@ -416,7 +416,7 @@ export default function LessonView({ lesson, executor, ui, onBack, onBackToSerie
                     </span>
                     {ranOn && <span className={`text-[11px] ${ui.txt2} ml-3`}>Ran on {ranOn}</span>}
                   </div>
-                  <div className={`divide-y ${ui.border}`}>
+                  <div className="divide-y divide-app-line">
                     {testResults!.map((r, i) => (
                       <div key={i} className={`flex items-start gap-2 px-4 py-2.5 text-xs ${styles.codeFont}`}>
                         <span className={`shrink-0 mt-0.5 ${r.passed ? 'text-green-400' : 'text-red-400'}`}>{r.passed ? '✓' : '✗'}</span>

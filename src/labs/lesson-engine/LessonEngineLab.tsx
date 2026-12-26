@@ -28,7 +28,8 @@ function getSeriesMeta(series: SeriesMeta) {
     sql: 'teal',
     bash: 'slate',
     rust: 'orange',
-    go: 'sky'
+    go: 'sky',
+    jsx: 'cyan'
   }
 
   if (series.id === 'dsa-python') return GLASS_META['indigo'];
@@ -517,6 +518,9 @@ import reactLevel1 from './content/react-fundamentals/level-1.md?raw'
 import reactLevel2 from './content/react-fundamentals/level-2.md?raw'
 import reactLevel3 from './content/react-fundamentals/level-3.md?raw'
 import reactLevel4 from './content/react-fundamentals/level-4.md?raw'
+import reactLevel5 from './content/react-fundamentals/level-5.md?raw'
+import reactLevel6 from './content/react-fundamentals/level-6.md?raw'
+import reactLevel7 from './content/react-fundamentals/level-7.md?raw'
 
 import rustLevel0 from './content/rust-fundamentals/level-0.md?raw'
 import rustLevel1 from './content/rust-fundamentals/level-1.md?raw'
@@ -994,6 +998,9 @@ const LESSON_FILES: Record<string, string> = {
   'react-fundamentals/level-2.md': reactLevel2,
   'react-fundamentals/level-3.md': reactLevel3,
   'react-fundamentals/level-4.md': reactLevel4,
+  'react-fundamentals/level-5.md': reactLevel5,
+  'react-fundamentals/level-6.md': reactLevel6,
+  'react-fundamentals/level-7.md': reactLevel7,
   'rust-fundamentals/level-0.md': rustLevel0,
   'rust-fundamentals/level-1.md': rustLevel1,
   'rust-fundamentals/level-2.md': rustLevel2,

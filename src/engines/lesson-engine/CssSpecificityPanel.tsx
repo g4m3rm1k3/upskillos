@@ -164,7 +164,7 @@ export default function CssSpecificityPanel({ css, ui }: Props) {
       {rules.length === 0 ? (
         <div className={`text-xs ${ui.txt2} px-4 py-6 text-center`}>No CSS rules found.</div>
       ) : (
-        <div className="divide-y divide-white/5">
+        <div className="divide-y divide-app-line">
           {rules.map((rule, ri) => (
             <div key={ri} className={`px-3 py-2.5`}>
               {/* Selectors */}
