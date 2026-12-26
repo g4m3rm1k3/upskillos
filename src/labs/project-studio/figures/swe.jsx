@@ -96,7 +96,7 @@ export function StateMachine({ input = 'hello world', size = 4, machine = WORDS,
         {now.at < 0 ? `Before any input, the machine is ${now.state}.`
           : <Fragment>{now.reset && 'A new piece, and the state was forgotten, so the machine starts over. '}{showChar(chars[now.at])} is {kindOf(machine, chars[now.at])}: {now.before === now.state ? 'stay' : 'move to'} {now.state}{machine.rules[now.rule][3] ? `, and count ${machine.rules[now.rule][3]}` : ''}.</Fragment>}
         {boundary && ` This piece is used up. ${forget ? 'Nothing is carried over.' : `Carried to the next piece: "${now.state}" and the count.`}`}
-        {last && chars.length > 0 && (now.count === right ? ` The input is over: ${now.count}.` : ` The input is over: ${now.count}, but the right answer is ${right}.`)}
+        {last && chars.length > 0 && (now.count === right ? ` The input is over: ${now.count} ${counting}.` : ` The input is over: ${now.count} ${counting}, but the right answer is ${right}.`)}
       </p>
       <div className="swe-controls">
         <button onClick={() => setAt(at - 1)} disabled={!at}>Back</button>

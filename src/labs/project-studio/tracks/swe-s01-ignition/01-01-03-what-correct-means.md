@@ -15,13 +15,13 @@ runtime: python
 
 ## How many words?
 
-Python's `split()` method, with no argument, breaks a string into pieces wherever there's whitespace, and drops the whitespace. `len` of the result is a word count. Here it is on a short phrase whose two middle words are joined by a dash, `one—two three`. (`—` is how you write that dash, the em dash, inside a Python string without having to type it.)
+Python's `split()` method, with no argument, breaks a string into pieces wherever there's whitespace, and drops the whitespace. `len` of the result is a word count. Here it is on a short phrase whose two middle words are joined by a dash, `one—two three`. (`\u2014` is how you write that dash, the em dash, inside a Python string without having to type it.)
 
 ```predict
-question: How many pieces does `'one—two three'.split()` give? Run `.venv/bin/python -c "print(len('one—two three'.split()))"` to find out.
+question: How many pieces does `'one\u2014two three'.split()` give? Run `.venv/bin/python -c "print(len('one\u2014two three'.split()))"` to find out.
 answer: 2
 explain: split() breaks only at whitespace, and the dash isn't whitespace, so `one—two` stays one piece: two pieces in all. A person reading it would probably say three words: one, two, three.
-verify: cd kit; .venv/Scripts/python -c "print(len('one—two three'.split()))"
+verify: cd kit; .venv/Scripts/python -c "print(len('one\u2014two three'.split()))"
 ```
 
 Now try `'a - b'` the same way. `split()` says 3, because the lone `-` is a piece. A person would probably say 2: a dash on its own isn't a word.
@@ -57,7 +57,21 @@ The last two rows record decisions, not facts. A person might count them differe
 
 Notice that the sentence talks about bytes, not characters. Words don't depend on an encoding, so `count` can report them even for bytes that won't decode.
 
-The table is more than documentation: it can run. Make a new file, `check_counts.py`, holding the table as a list of pairs, `(input, expected)`, and a loop that calls `measure` on every input and compares. `for data, expected in WORD_EXAMPLES:` takes each pair apart into its two names. Bytes literals can only hold ASCII, so the dash is written as its three bytes, `\xe2\x80\x94`, as in 01-01-01.
+The table is more than documentation: it can run. Make a new file, `check_counts.py`, holding the table as a list of pairs, `(input, expected)`, and a loop that calls `measure` on every input and compares. `for data, expected in WORD_EXAMPLES:` takes each pair apart into its two names. Here is that loop at work on a smaller rule, "the size of a number, ignoring its sign":
+
+```trace python A table that runs
+def size_of(n):
+    return n
+
+for n, expected in [(3, 3), (0, 0), (-2, 2)]:
+    got = size_of(n)
+    if got != expected:
+        print("FAIL:", n, "gave", got, "expected", expected)
+> Which row finds the mistake? Repair `size_of` so that every row passes.
+> Remove the row that failed, and undo your repair. What does the table say about the wrong function now?
+```
+
+Bytes literals can only hold ASCII, so the dash is written as its three bytes, `\xe2\x80\x94`, as in 01-01-01.
 
 ```python file=kit/check_counts.py
 from count import measure
@@ -163,7 +177,7 @@ Save it and run it on the sample: `.venv/bin/python count.py samples/hello.txt` 
 question: Now run `.venv/bin/python check_counts.py`. How many of the 8 examples pass?
 answer: 4
 explain: The four that pass are the ones the idea was built from: one word, two words with one space, and two rows where single spaces happen to separate everything (the dash row and `a - b`). The four that fail each break an assumption the idea made without saying so.
-verify: cd kit; .venv/Scripts/python check_counts.py
+verify: cd kit; (.venv/Scripts/python check_counts.py | Select-Object -Last 1).Split(' ')[1]
 ```
 
 Run it:
@@ -308,6 +322,21 @@ One problem can have several algorithms. Here's a second for the same specificat
 
 Writing it shows a fact from 01-01-01 in a new way. Indexing a `bytes` value gives a number, not a one-byte string: `data[i]` is an integer from 0 to 255, and `b" "[0]` is `32`. `in` works with those numbers: `32 in WHITESPACE` asks whether byte 32 is one of the six. `\x0b` and `\x0c` are vertical tab and form feed, bytes 11 and 12.
 
+Follow it on a short input. The bytes of `b" hi yo"` are 32, 104, 105, 32, 121 and 111:
+
+```trace python Counting where words start
+data = b" hi yo"
+starts = 0
+for i in range(len(data)):
+    space = data[i] in b" "
+    after_edge = i == 0 or data[i - 1] in b" "
+    if not space and after_edge:
+        starts += 1
+print(starts)
+> At which values of `i` does `starts` go up?
+> Put three spaces between the words. Does the answer change?
+```
+
 Add the second algorithm to `check_counts.py`, and check both against the same table:
 
 ```python file=kit/check_counts.py
@@ -352,10 +381,15 @@ print("passed:", passed, "of", len(WORD_EXAMPLES))
 
 Save it and run `.venv/bin/python check_counts.py`: `passed: 8 of 8`. Two different algorithms meet one specification, and one table checks both. That is what a specification is for: it lets you judge code you didn't write, or a method you wouldn't have chosen, without reading it line by line first. That holds whether the code came from a teammate, a library or an AI tool.
 
+**Break it.** Delete `i == 0 or` from `count_word_starts`, leaving `data[i] not in WHITESPACE and data[i - 1] in WHITESPACE`.
+
 ```predict
-question: Suppose you delete `i == 0 or` from count_word_starts, leaving `data[i] not in WHITESPACE and data[i - 1] in WHITESPACE`. What goes wrong? (Hint: what is `data[-1]` in Python?)
-explain: At i == 0, data[i - 1] is data[-1], and a negative index counts from the end: it's the last byte. So the first word is counted only when the data happens to end in whitespace. `hello` gives 0, while `hello world\n` still gives 2, because it ends in a newline. The table catches it: four rows fail (hello, the tab row, the dash row and a - b), all inputs that end in a non-whitespace byte. The i == 0 test is how the code says "the edge of the data", from the definition's sentence.
+question: Python doesn't stop with an error. How many of the 8 rows still pass? (Hint: what is `data[-1]` in Python?)
+answer: 4
+explain: At i == 0, data[i - 1] is data[-1], and a negative index counts from the end: it's the last byte. So the first word is counted only when the data happens to end in whitespace. `hello` gives 0, while `hello world\n` still gives 2, because it ends in a newline. Four rows fail (hello, the tab row, the dash row and a - b), all inputs that end in a non-whitespace byte. The i == 0 test is how the code says "the edge of the data", from the definition's sentence.
 ```
+
+Run the check and read which rows fail. What do their inputs have in common? Then put `i == 0 or` back and see `passed: 8 of 8` again.
 
 **Below the program: the machine.** Python doesn't run your text directly. It first translates each function into **bytecode**, a list of simple instructions for the Python interpreter, which is itself a program running on the processor. You can see `measure`'s instructions:
 

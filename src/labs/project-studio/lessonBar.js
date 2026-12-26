@@ -7,8 +7,8 @@
 //   measureLessons(lessons, { projectOf }) → one result per lesson, in the order given
 //
 // Give it a series' lessons in course order: how many lines a step adds is counted against the
-// file as the lessons before it left it. (A learner's own "Your turn" work isn't known here, so a
-// step that follows one can look a few lines longer than it is.)
+// file as the lessons before it left it. Lines in the answer to a "Your turn" count as written: the
+// learner added them, or their own version of them, in the task.
 //
 // Front matter `about: decision` marks a lesson about a choice rather than a mechanism: one
 // interactive piece is enough. A "break it" exercise is recognised by its words, in a step's or
@@ -46,9 +46,15 @@ function pieces(text) {
 
 // New lines a step asks for: added lines that have something on them. A line that only moved in or
 // out is not new, so indentation is ignored.
-function newLines(before, after) {
+function newLines(before, after, known = new Set()) {
   const flat = (text) => String(text ?? '').split('\n').map((line) => line.trim()).join('\n');
-  return diffLines(flat(before), flat(after)).filter((op) => op.type === 'add' && op.line.trim()).length;
+  return diffLines(flat(before), flat(after)).filter((op) => op.type === 'add' && op.line.trim() && !known.has(op.line.trim())).length;
+}
+
+const KNOWN = Symbol('lines from task answers');
+function answerLines(step) {
+  const code = step.hints.flat().filter((rung) => rung.key === 'answer').flatMap((rung) => [...rung.text.matchAll(/~~~[^\n]*\n([\s\S]*?)~~~/g)].map((m) => m[1]));
+  return code.join('\n').split('\n').map((line) => line.trim()).filter(Boolean);
 }
 
 export function measureLesson(lesson, files = new Map()) {
@@ -92,14 +98,15 @@ export function measureLesson(lesson, files = new Map()) {
     walk(step.prose, step);
     const task = /^Your turn\b/i.test(step.title);
     const added = step.edit
-      ? (step.edit.mode === 'append' ? newLines('', step.edit.code) : newLines(files.get(step.file), step.edit.code))
-      : step.target != null ? newLines(files.get(step.file), step.target) : 0;
+      ? (step.edit.mode === 'append' ? newLines('', step.edit.code) : newLines(files.get(step.file), step.edit.code, files.get(KNOWN)))
+      : step.target != null ? newLines(files.get(step.file), step.target, files.get(KNOWN)) : 0;
     if (step.file) {
       if (added > BAR.newLines && !step.provided && !task) big.push({ lines: added, step: step.title, file: step.file });
       files.set(step.file, step.edit?.mode === 'append' ? `${files.get(step.file) ?? ''}${step.edit.code}` : step.edit?.code ?? step.target);
       act();
     }
     walk(step.explain, step);
+    if (task) files.set(KNOWN, new Set([...(files.get(KNOWN) ?? []), ...answerLines(step)]));
     if (step.checks.length) act();
   }
   gaps.push({ words: gap, step: where });

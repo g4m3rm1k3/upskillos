@@ -162,6 +162,19 @@ Describe `count` the way you'd describe a mathematical function: what goes in, w
 
 Inside, three different jobs are mixed together: getting the bytes (input), counting them (the transformation), and printing the counts (output). Only the middle job is what `count` is *for*. Pull it into its own function, `measure`, that takes bytes and an encoding and **returns** the counts as a dictionary. It reads nothing and prints nothing. Everything else moves into a function called `main`.
 
+Step through a small version first. Watch what happens to `data` and `encoding` when the call starts, and what is left when it returns:
+
+```trace python One call, from the inside
+def measure(data, encoding):
+    characters = len(data.decode(encoding))
+    return {"bytes": len(data), "characters": characters}
+
+counts = measure(b"h\xc3\xa9", "utf-8")
+print(counts["bytes"], counts["characters"])
+> Change `"utf-8"` to `"latin-1"`. Which of the two numbers changes?
+> Add `print(characters)` as the last line. Why does that fail, when `measure` worked it out?
+```
+
 Two details are new:
 
 - `measure` returns `None` for the character count when the bytes don't decode. `None` is Python's "no value", and it keeps "not text in this encoding" separate from a real count of 0.
@@ -221,10 +234,18 @@ explain: The bytes are h, i and a newline: 3 bytes, 1 newline byte, and 3 charac
 verify: cd kit; .venv/Scripts/python -c "from count import measure; print(measure(b'hi\n', 'utf-8'))"
 ```
 
+**Break it.** Replace the last two lines of `count.py` with a bare `main()`, not indented, so there is no guard. The next command only imports `count`. It never calls `measure` or `main`.
+
 ```predict
-question: Suppose count.py had no `if __name__ == "__main__":` guard, just a bare `main()` at the bottom. What would `.venv/bin/python -c "import count"` do?
-explain: Importing a file runs it, top to bottom. main() would run during the import, find no path on the command line, and wait to read standard input, sitting at your keyboard until you pressed Ctrl+D (Ctrl+Z then Enter on Windows). The guard is what lets a program's functions be reused without running the program.
+question: With the guard gone, what does `echo hello | .venv/bin/python -c "import count"` print?
+choice: Nothing: importing only makes the functions available
+choice: The three counts for the piped text
+choice: IndexError: list index out of range
+answer: The three counts for the piped text
+explain: Importing a file runs it, top to bottom. main() runs during the import, finds no path on the command line, and reads standard input. Without something piped in, it would sit waiting for you to type. The guard is what lets a program's functions be reused without running the program.
 ```
+
+Run it and see counts you never asked for. Then put the two lines back and run it once more: it prints nothing.
 
 **What else, and why not.** `measure` could have been written other ways:
 
@@ -258,6 +279,23 @@ choice: Yes
 choice: No, because the file can change between runs
 answer: Yes
 explain: The file's contents are one of count's inputs. If they change, the input changed, and a different output is exactly what a deterministic program should give. Given the same arguments and the same bytes, count prints the same thing every time. A nondeterministic program differs on the same input; count never does.
+```
+
+Here is a hidden input, and the same thing with the input made visible. `random.random()` gives a different number each time, as the clock does.
+
+```trace python The same call, twice
+import random
+
+def ticket():
+    return "ticket " + str(random.random())
+
+def ticket_for(number):
+    return "ticket " + str(number)
+
+print(ticket() == ticket())
+print(ticket_for(0.5) == ticket_for(0.5))
+> Step through it and compare what the two `ticket()` calls return.
+> Which of the two functions could you check with a table of expected answers?
 ```
 
 Determinism matters most when you check a program. To check output you compare it with an expected answer, and that only works if the answer is fixed. Suppose `count` also printed `counted at: 1794694333.82`. Every check that compares its whole output would fail on the next run, even though the counting is correct. There are two ways out, and they recur through this course:

@@ -95,13 +95,140 @@ answer: In a word, 2 words
 explain: a moves you into a word and counts 1. The first space moves you out; the second space keeps you out, counting nothing, which is why runs of spaces never matter. b moves you into a word and counts 2. The machine ends in a word, which is fine: finishing in a word doesn't count it again.
 ```
 
-Now write it. Three functions together make the machine:
+Here is that machine reading `hello world` in pieces of 7, the pieces your experiment used. Feed it one character at a time and watch what crosses each boundary.
+
+```figure
+name: swe/StateMachine
+caption: Run it to the end, then tick **Forget the state between pieces** and run it again. Which word is counted twice, and at which boundary?
+props: {"input": "hello world", "size": 7}
+```
+
+Now write it, for words only. Three functions together make the machine:
 
 - `start()` returns the state before any input: nothing counted, not in a word.
-- `feed(state, chunk)` takes the current state and the next piece, and returns the new state. It doesn't change the dictionary it's given; it builds a new one. For bytes and newlines the state is just a running total, because they add up. For words it's the count plus `in_word`. For your line rule it's `last`, the most recent byte seen, since a piece's last byte may not be the data's.
-- `finish(state)` turns the final state into the counts. The line rule is applied here, once, at the true end of the data, and not at the end of every piece.
+- `feed(state, chunk)` takes the current state and the next piece, and returns the new state. It doesn't change the dictionary it's given; it builds a new one.
+- `finish(state)` turns the final state into the counts. The answer is the count; `in_word` was only needed on the way.
 
-`chunk[-1]` is the last byte of the chunk, as a number; `NEWLINE = 10` names the number for `b"\n"`, so `finish` can compare against it. `measure` and `main` don't change in this step.
+`measure` and `main` don't change in this step.
+
+```python file=kit/count.py
+import json
+import sys
+
+# ASCII whitespace, the six bytes from the definition of a word.
+WHITESPACE = b" \t\n\r\x0b\x0c"
+
+
+# The counting: bytes in, counts out. It reads nothing and prints nothing.
+def measure(data, encoding):
+    try:
+        characters = len(data.decode(encoding))
+    except UnicodeDecodeError:
+        characters = None
+    lines = data.count(b"\n")
+    if data and not data.endswith(b"\n"):
+        lines += 1
+    return {
+        "bytes": len(data),
+        "lines": lines,
+        "words": len(data.split()),
+        "characters": characters,
+    }
+
+
+# The same counting as a state machine, fed one piece at a time.
+def start():
+    return {"words": 0, "in_word": False}
+
+
+def feed(state, chunk):
+    in_word = state["in_word"]
+    words = state["words"]
+    for byte in chunk:
+        if byte in WHITESPACE:
+            in_word = False
+        elif not in_word:
+            in_word = True
+            words += 1
+    return {"words": words, "in_word": in_word}
+
+
+def finish(state):
+    return {"words": state["words"]}
+
+
+# The program: read the input, call measure, print the result.
+def main():
+    args = sys.argv[1:]
+    as_json = "--json" in args
+    args = [arg for arg in args if arg != "--json"]
+
+    if len(args) > 1:
+        encoding = args[1]
+    else:
+        encoding = "utf-8"
+
+    if len(args) > 0 and args[0] != "-":
+        with open(args[0], "rb") as file:
+            data = file.read()
+    else:
+        data = sys.stdin.buffer.read()
+
+    counts = measure(data, encoding)
+    if as_json:
+        print(json.dumps(counts))
+        return
+    print("bytes:", counts["bytes"])
+    print("lines:", counts["lines"])
+    print("words:", counts["words"])
+    if counts["characters"] is None:
+        print("characters: not", encoding, "text")
+    else:
+        print("characters:", counts["characters"])
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Save it. `count.py` itself behaves as before (`main` still uses `measure`), so try the machine directly, feeding it `hel` and then `lo`, a word cut in two:
+
+```
+.venv/bin/python -c "from count import start, feed, finish; print(finish(feed(feed(start(), b'hel'), b'lo')))"
+```
+
+It prints `{'words': 1}`: one word, because after `hel` the state said "in a word", and `lo` continued it.
+
+```predict
+question: What is the state's `words` value after `feed(feed(start(), b'hel'), b'lo wor')`?
+answer: 2
+explain: hel starts word 1 and leaves the machine in a word. lo continues it, the space leaves it, and wor starts word 2. The machine is in a word again at the end, so if the next piece begins with ld, that continues word 2.
+verify: cd kit; .venv/Scripts/python -c "from count import start, feed; print(feed(feed(start(), b'hel'), b'lo wor')['words'])"
+```
+
+Notice what `feed` is: a function from (state, input) to a new state. The state machine is built out of a function. The difference from `measure` is that `measure` must see all of its input in one call, while `feed` sees one piece and a summary of everything before it.
+
+```check
+run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print('words', finish(feed(feed(start(), b'hel'), b'lo'))['words'])\"" stdout="words 1" -- start, feed and finish should count a word cut across two pieces once.
+run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print('words', finish(feed(feed(start(), b'a '), b'b'))['words'])\"" stdout="words 2" -- A whitespace byte should take the machine out of a word, so the next piece can start a new one.
+```
+
+## Lines need the last byte {#last-byte}
+
+Two more counts can join the machine. Bytes and newlines add up, so each needs only a running total.
+
+Lines need one more thing. Your rule from 01-01-03 adds a line when the data doesn't end in a newline. In `pieces.py` that rule ran at the end of every piece, and gave 4 lines instead of 2. It must run once, at the true end, and `feed` can't know which piece is the last. So `feed` remembers the most recent byte it saw, in `last`, and `finish` applies the rule.
+
+```predict
+question: The pieces are `b"one\ntw"` and `b"o"`. When `finish` runs, what is in the state?
+choice: newlines 1, and last is the byte for `o`
+choice: newlines 1, and last is the newline byte
+choice: newlines 0, because the second piece has none
+answer: newlines 1, and last is the byte for `o`
+explain: The newline was counted in the first piece and the total was carried on. The last byte seen is `o`, which isn't a newline, so finish adds one line for the unfinished one: 2 lines.
+```
+
+`chunk[-1]` is the last byte of the chunk, as a number; `NEWLINE = 10` names the number for `b"\n"`, so `finish` can compare against it. An empty chunk has no last byte, so `feed` keeps the one it had.
 
 ```python file=kit/count.py
 import json
@@ -196,22 +323,13 @@ if __name__ == "__main__":
     main()
 ```
 
-Save it. `count.py` itself behaves as before (`main` still uses `measure`), so try the machine directly, feeding it `hel` and then `lo`, a word cut in two:
+Save it and feed the machine a line cut in two:
 
 ```
-.venv/bin/python -c "from count import start, feed, finish; print(finish(feed(feed(start(), b'hel'), b'lo')))"
+.venv/bin/python -c "from count import start, feed, finish; print(finish(feed(feed(start(), b'one\ntw'), b'o')))"
 ```
 
-It prints `{'bytes': 5, 'lines': 1, 'words': 1}`: one word, because after `hel` the state said "in a word", and `lo` continued it.
-
-```predict
-question: What is the state's `words` value after `feed(feed(start(), b'hel'), b'lo wor')`?
-answer: 2
-explain: hel starts word 1 and leaves the machine in a word. lo continues it, the space leaves it, and wor starts word 2. The machine is in a word again at the end, so if the next piece begins with ld, that continues word 2.
-verify: cd kit; .venv/Scripts/python -c "from count import start, feed; print(feed(feed(start(), b'hel'), b'lo wor')['words'])"
-```
-
-Notice what `feed` is: a function from (state, input) to a new state. The state machine is built out of a function. The difference from `measure` is that `measure` must see all of its input in one call, while `feed` sees one piece and a summary of everything before it.
+It prints `{'bytes': 7, 'lines': 2, 'words': 2}`.
 
 ```check
 run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print(finish(feed(feed(start(), b'hel'), b'lo')))\"" stdout="{'bytes': 5, 'lines': 1, 'words': 1}" -- start, feed and finish should count a word cut across two pieces once.
@@ -222,17 +340,176 @@ run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; pr
 
 Words needed one remembered fact. Characters need more: when a piece ends in the middle of a character, the bytes seen so far must be kept until the rest arrive. Python already has a machine that does that, an **incremental decoder**.
 
-`codecs.getincrementaldecoder("utf-8")` returns a maker of UTF-8 decoders, and calling it, with `()`, makes one. Each call to its `decode(chunk)` returns the text for the complete characters so far, and keeps any unfinished character's bytes inside itself until the next call. Try it on the `é` cut in half:
+`codecs.getincrementaldecoder("utf-8")` returns a maker of UTF-8 decoders, and calling it, with `()`, makes one. Each call to its `decode(chunk)` returns the text for the complete characters so far, and keeps any unfinished character's bytes inside itself until the next call. Step through it on the `é` cut in half. `getstate()[0]` is a look inside, at the bytes it is keeping:
 
+```trace python Half a character, kept for later
+import codecs
+
+decoder = codecs.getincrementaldecoder("utf-8")()
+characters = 0
+for piece in [b"h\xc3", b"\xa9llo"]:
+    text = decoder.decode(piece)
+    characters += len(text)
+    kept = decoder.getstate()[0]
+print(characters)
+> What is in `kept` after the first piece, and after the second?
+> Cut the same six bytes in three pieces, anywhere you like. Does the answer change?
 ```
-.venv/bin/python -c "import codecs; d = codecs.getincrementaldecoder('utf-8')(); print(len(d.decode(b'h\xc3')), len(d.decode(b'\xa9llo')))"
-```
 
-It prints `1 4`: first just `h`, because `\xc3` is only half a character; then `éllo`, once the other half arrived. At the end, `decode(b"", final=True)` means "no more bytes are coming". If an unfinished character is still waiting then, the data ended in the middle of a character, and it raises `UnicodeDecodeError`.
+The first piece gives just `h`, because `\xc3` is only half a character; then `éllo` arrives, once the other half is there.
 
-So the state gets two more entries: the decoder, and the characters counted so far. `start` now takes the encoding, because the decoder needs it. If the bytes turn out not to be text in that encoding, `feed` sets both entries to `None`, and every later piece skips decoding.
+So the state gets two more entries: the decoder, and the characters counted so far. `start` now takes the encoding, because the decoder needs it.
 
 There's one honest catch. `feed` builds a new dictionary each time, but the decoder in it is the *same* decoder, and `decode` changes it. So once you've fed a state, the old state is no longer safe to reuse; only the newest one is. A value that changes itself, shared between two places, is exactly the subject of module 1.4.
+
+```python file=kit/count.py
+import codecs
+import json
+import sys
+
+# ASCII whitespace, the six bytes from the definition of a word.
+WHITESPACE = b" \t\n\r\x0b\x0c"
+NEWLINE = 10  # the value of the byte b"\n"
+
+
+# The counting: bytes in, counts out. It reads nothing and prints nothing.
+def measure(data, encoding):
+    try:
+        characters = len(data.decode(encoding))
+    except UnicodeDecodeError:
+        characters = None
+    lines = data.count(b"\n")
+    if data and not data.endswith(b"\n"):
+        lines += 1
+    return {
+        "bytes": len(data),
+        "lines": lines,
+        "words": len(data.split()),
+        "characters": characters,
+    }
+
+
+# The same counting as a state machine, fed one piece at a time.
+def start(encoding):
+    return {
+        "bytes": 0,
+        "newlines": 0,
+        "words": 0,
+        "in_word": False,
+        "last": None,
+        "characters": 0,
+        "decoder": codecs.getincrementaldecoder(encoding)(),
+    }
+
+
+def feed(state, chunk):
+    in_word = state["in_word"]
+    words = state["words"]
+    for byte in chunk:
+        if byte in WHITESPACE:
+            in_word = False
+        elif not in_word:
+            in_word = True
+            words += 1
+    last = state["last"]
+    if chunk:
+        last = chunk[-1]
+    decoder = state["decoder"]
+    characters = state["characters"] + len(decoder.decode(chunk))
+    return {
+        "bytes": state["bytes"] + len(chunk),
+        "newlines": state["newlines"] + chunk.count(b"\n"),
+        "words": words,
+        "in_word": in_word,
+        "last": last,
+        "characters": characters,
+        "decoder": decoder,
+    }
+
+
+def finish(state):
+    lines = state["newlines"]
+    if state["last"] is not None and state["last"] != NEWLINE:
+        lines += 1
+    return {
+        "bytes": state["bytes"],
+        "lines": lines,
+        "words": state["words"],
+        "characters": state["characters"],
+    }
+
+
+# The program: read the input, call measure, print the result.
+def main():
+    args = sys.argv[1:]
+    as_json = "--json" in args
+    args = [arg for arg in args if arg != "--json"]
+
+    if len(args) > 1:
+        encoding = args[1]
+    else:
+        encoding = "utf-8"
+
+    if len(args) > 0 and args[0] != "-":
+        with open(args[0], "rb") as file:
+            data = file.read()
+    else:
+        data = sys.stdin.buffer.read()
+
+    counts = measure(data, encoding)
+    if as_json:
+        print(json.dumps(counts))
+        return
+    print("bytes:", counts["bytes"])
+    print("lines:", counts["lines"])
+    print("words:", counts["words"])
+    if counts["characters"] is None:
+        print("characters: not", encoding, "text")
+    else:
+        print("characters:", counts["characters"])
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Save it, and feed the machine the two halves of `héllo\n`:
+
+```
+.venv/bin/python -c "from count import start, feed, finish; print(finish(feed(feed(start('utf-8'), b'h\xc3'), b'\xa9llo\n')))"
+```
+
+It prints `{'bytes': 7, 'lines': 1, 'words': 1, 'characters': 6}`, the same counts `count.py samples/hello.txt` gives for the whole file.
+
+```check
+run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print(finish(feed(feed(start('utf-8'), b'h\\xc3'), b'\\xa9llo\\n')))\"" stdout="'characters': 6" -- Keep an incremental decoder in the state so a character split across pieces is counted once.
+```
+
+## Bytes that aren't text {#not-text}
+
+The machine works on good text. Give it two kinds of bad data. First, `héllo` in Latin-1:
+
+```
+.venv/bin/python -c "from count import start, feed, finish; print(finish(feed(start('utf-8'), b'h\xe9llo')))"
+```
+
+It stops with a traceback ending in `UnicodeDecodeError`, and the byte, line and word counts, which were true, are lost. `measure` already does better: it reports `None` for characters and keeps the rest.
+
+The second is quieter: data that ends halfway through a character.
+
+```predict
+question: What does `finish(feed(start('utf-8'), b'h\xc3'))` give for `characters` now?
+choice: None, because the data isn't valid UTF-8
+choice: 1, as if nothing were wrong
+choice: 2, one for each byte
+answer: 1, as if nothing were wrong
+explain: The decoder is keeping `\xc3` and waiting for the other half. Nobody told it that no more is coming, so it can't complain, and the machine reports 1 character for data that isn't text. No error and a wrong answer: the worse of the two failures.
+```
+
+Both need `UnicodeDecodeError` caught, in two different places:
+
+- In `feed`, a piece can hold bytes that no later piece could rescue. Then the state's `characters` and `decoder` both become `None`, and every later piece skips decoding.
+- In `finish`, `decode(b"", final=True)` means "no more bytes are coming". If an unfinished character is still waiting then, it raises the error.
 
 ```python file=kit/count.py
 import codecs
@@ -357,16 +634,10 @@ if __name__ == "__main__":
     main()
 ```
 
-Save it, and feed the machine the two halves of `héllo\n`:
-
-```
-.venv/bin/python -c "from count import start, feed, finish; print(finish(feed(feed(start('utf-8'), b'h\xc3'), b'\xa9llo\n')))"
-```
-
-It prints `{'bytes': 7, 'lines': 1, 'words': 1, 'characters': 6}`, the same counts `count.py samples/hello.txt` gives for the whole file.
+Save it and run both cases again. Each now prints `'characters': None`, with the other counts kept.
 
 ```check
-run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print(finish(feed(feed(start('utf-8'), b'h\\xc3'), b'\\xa9llo\\n')))\"" stdout="'characters': 6" -- Keep an incremental decoder in the state so a character split across pieces is counted once.
+run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print(finish(feed(feed(start('utf-8'), b'h\\xe9llo'), b' you')))\"" stdout="'words': 2, 'characters': None" -- When a piece doesn't decode, feed should set characters and decoder to None and carry on counting the rest.
 run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print(finish(feed(start('utf-8'), b'h\\xc3')))\"" stdout="'characters': None" -- Data that ends halfway through a character isn't text: decode(b'', final=True) in finish should catch that.
 ```
 
@@ -374,7 +645,100 @@ run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; pr
 
 Two examples worked. The specification tables from 01-01-03 hold many more, and they don't care how the counting is done. So check the machine against the same tables, fed in pieces of 1, 2, 3 and 4096 bytes. If its state is right, the piece size can't matter. A machine that counts correctly only for some piece sizes has a bug in what it remembers.
 
-This version of `check_counts.py` has one `check` function that runs any table against `measure` and against the machine at every size, with a new table for characters. `count_word_starts` has done its job and goes: `feed` is the same algorithm in streaming form. Keep any extra rows you added to `LINE_EXAMPLES`. `got.count(expected) == len(got)` means every value in `got` equals `expected`.
+`stream_counts` feeds data to the machine in pieces of one size. The words loop now collects five answers for each row: `measure`'s, then the machine's at each size. `got.count(expected) == len(got)` means every value in `got` equals `expected`. `count_word_starts` has done its job and goes: `feed` is the same algorithm in streaming form. The lines table and its loop are the ones you wrote in 01-01-03; keep yours if they differ.
+
+```python file=kit/check_counts.py
+from count import feed, finish, measure, start
+
+# A word is a run of bytes that are not ASCII whitespace,
+# as long as it can go: whitespace or the edge of the data on both sides.
+# ASCII whitespace: space, tab, newline, carriage return, vertical tab, form feed.
+WORD_EXAMPLES = [
+    (b"", 0),
+    (b"hello", 1),
+    (b"hello world\n", 2),
+    (b"  two   spaces  ", 2),
+    (b"tab\tand\r\nwindows", 3),
+    (b"\n\n\n", 0),
+    (b"one\xe2\x80\x94two three", 2),
+    (b"a - b", 3),
+]
+
+# A line is a run of bytes ending in a newline, or a final run of
+# bytes after the last newline, if there is one.
+LINE_EXAMPLES = [
+    (b"", 0),
+    (b"a", 1),
+    (b"a\n", 1),
+    (b"a\nb", 2),
+    (b"\n\n", 2),
+    (b"a\r\nb\r\n", 2),
+    (b"a\rb", 1),
+]
+
+SIZES = [1, 2, 3, 4096]
+
+
+# Feed data to the state machine in pieces of the given size.
+def stream_counts(data, size):
+    state = start("utf-8")
+    for i in range(0, len(data), size):
+        state = feed(state, data[i:i + size])
+    return finish(state)
+
+
+passed = 0
+for data, expected in WORD_EXAMPLES:
+    # The whole data at once, then in pieces of every size.
+    got = [measure(data, "utf-8")["words"]]
+    for size in SIZES:
+        got.append(stream_counts(data, size)["words"])
+    if got.count(expected) == len(got):
+        passed += 1
+    else:
+        print("FAIL:", data, "expected", expected, "got", got)
+print("passed:", passed, "of", len(WORD_EXAMPLES))
+
+passed = 0
+for data, expected in LINE_EXAMPLES:
+    got = measure(data, "utf-8")["lines"]
+    if got == expected:
+        passed += 1
+    else:
+        print("FAIL:", data, "gave", got, "expected", expected)
+print("lines passed:", passed, "of", len(LINE_EXAMPLES))
+```
+
+Save it and run `.venv/bin/python check_counts.py`. It prints `passed: 8 of 8` and `lines passed: 7 of 7` (more if you added rows).
+
+**Break it.** In `count.py`'s `feed`, change `in_word = state["in_word"]` to `in_word = False`, so every piece starts as if at the edge of the data. That's the bug the pieces experiment had: forgetting state at a boundary.
+
+```predict
+question: With that change, run check_counts.py. In each FAIL line, `got` lists the result for the whole data, then pieces of 1, 2, 3 and 4096. Which of those five are still right?
+choice: None of them
+choice: Only the whole data
+choice: The whole data and pieces of 4096
+choice: All of them: in_word starts False anyway
+answer: The whole data and pieces of 4096
+explain: Every example is shorter than 4096 bytes, so at that size the data arrives as one piece, and a machine that forgets between pieces has nothing to forget. measure uses split, not the machine. Only the small sizes create boundaries, and at every boundary inside a word the broken machine counts a new word.
+```
+
+Run it. The first failure reads `FAIL: b'hello' expected 1 got [1, 5, 3, 2, 1]`: one word fed a byte at a time became five. Read the evidence: the whole-data and 4096 results are right, so the counting logic is fine within a piece; the small sizes are wrong, so the fault is at the boundaries, in what is carried between pieces. A check that only ever fed the data as one piece would pass this bug every time. That's why the table runs at several sizes, including 1, where every byte is a boundary.
+
+Change the line back to `in_word = state["in_word"]` and run the check again: all pass.
+
+```check
+run "cd kit; .venv/Scripts/python check_counts.py" stdout="passed: 8 of 8" without="FAIL" -- If words fail at small sizes, feed should start from in_word = state["in_word"], not False.
+contains kit/check_counts.py "stream_counts(data, size)" -- The words loop should also feed each example to the machine, at every size in SIZES.
+```
+
+## One check for every table {#one-check}
+
+Lines should be tested at every size too, and so should characters, which have no table yet. That would make three copies of a loop where only the table and the name of the count differ. A mistake repaired in one copy would stay in the others.
+
+What differs between copies becomes a parameter. `check(name, examples)` is the words loop, with `name` where it said `"words"` and `examples` where it said `WORD_EXAMPLES`. It returns how many rows failed, and `failed` adds those up; the last step of this lesson uses it.
+
+The new table is for characters. Its last two rows are the bad data from before, and expect `None`.
 
 ```python file=kit/check_counts.py
 from count import feed, finish, measure, start
@@ -447,21 +811,14 @@ failed += check("characters", CHARACTER_EXAMPLES)
 
 Save it and run `.venv/bin/python check_counts.py`. It prints `words passed: 8 of 8`, `lines passed: 7 of 7` (more if you added rows) and `characters passed: 5 of 5`.
 
-**Now break the machine on purpose.** In `count.py`'s `feed`, change `in_word = state["in_word"]` to `in_word = False`, so every piece starts as if at the edge of the data. That's the bug the pieces experiment had: forgetting state at a boundary.
-
 ```predict
-question: With that change, run check_counts.py. In each FAIL line, `got` lists the result for the whole data, then pieces of 1, 2, 3 and 4096. Which of those five are still right?
-choice: None of them
-choice: Only the whole data
-choice: The whole data and pieces of 4096
-choice: All of them: in_word starts False anyway
-answer: The whole data and pieces of 4096
-explain: Every example is shorter than 4096 bytes, so at that size the data arrives as one piece, and a machine that forgets between pieces has nothing to forget. measure uses split, not the machine. Only the small sizes create boundaries, and at every boundary inside a word the broken machine counts a new word.
+question: `finish` adds a line when the last byte isn't a newline. Suppose `feed` did that at the end of every piece instead. For the row `(b"a\nb", 2)`, `got` has five results: the whole data, then pieces of 1, 2, 3 and 4096. Which would be wrong?
+choice: Only pieces of 1
+choice: Pieces of 1 and 2
+choice: All but the whole data
+answer: Only pieces of 1
+explain: At size 1 the first piece is `a`, which doesn't end in a newline, so an extra line is counted there: 3. At size 2 the cut falls just after the newline, so the bug doesn't show, by luck. At 3 and 4096 there is no boundary at all. One size, or one row, can miss a bug; many rows at several sizes leave less room for luck.
 ```
-
-Run it. The first failure reads `FAIL: words b'hello' expected 1 got [1, 5, 3, 2, 1]`: one word fed a byte at a time became five. Read the evidence: the whole-data and 4096 results are right, so the counting logic is fine within a piece; the small sizes are wrong, so the fault is at the boundaries, in what is carried between pieces. A check that only ever fed the data as one piece would pass this bug every time. That's why the table runs at several sizes, including 1, where every byte is a boundary.
-
-Change the line back to `in_word = state["in_word"]` and run the check again: all pass.
 
 ```check
 run "cd kit; .venv/Scripts/python check_counts.py" stdout="characters passed: 5 of 5" without="FAIL" -- If words fail at small sizes, feed should start from in_word = state["in_word"], not False.

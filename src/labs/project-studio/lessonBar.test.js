@@ -6,7 +6,12 @@ import { projectKeyFor, studioSeries } from './series.js';
 
 // Lessons that have met the bar. They stay closed (docs/plans/project-studio-courses-plan.md):
 // add a lesson here when it is done, and never lower the bar to let one through.
-const DONE = [];
+const DONE = [
+  'swe-s01-ignition/01-01-01',
+  'swe-s01-ignition/01-01-02',
+  'swe-s01-ignition/01-01-03',
+  'swe-s01-ignition/01-01-04',
+];
 
 const words = (n) => Array(n).fill('word').join(' ');
 const F = '```';
@@ -65,6 +70,9 @@ describe('lesson bar', () => {
     // moved into a function: the same lines, further in
     const moved = lesson(step(1, `def main():\n${code(60).replace(/^/gm, '    ')}`));
     expect(big(measureLessons([a, b, moved])[2])).toEqual([]);
+    // written by the learner in the task before
+    const task = lesson(`## Your turn: x\nDo it.\n${F}hints\nnudge: Look.\nanswer: So:\n~~~python\n${code(40)}\n~~~\n${F}\n`);
+    expect(big(measureLessons([task, lesson(step(1, code(60)))])[1])).toEqual([]);
   });
 
   it('wants the last task to hide its answer and to have hints that open one at a time', () => {

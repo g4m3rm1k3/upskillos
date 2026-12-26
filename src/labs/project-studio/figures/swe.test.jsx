@@ -96,7 +96,7 @@ describe('the figures', () => {
     expect(host.textContent).toContain('Carried to the next piece: "in a word"');
     await act(async () => host.querySelector('[type="checkbox"]').click());
     await click('To the end');
-    expect(host.textContent).toContain('3, but the right answer is 1');
+    expect(host.textContent).toContain('3 words, but the right answer is 1');
   });
   it('Folders runs typed and offered commands, and notices the goal', async () => {
     await show(<Folders commands={['mkdir scratch']} goal={{ say: 'Go into scratch.', at: ['Users', 'you', 'Documents', 'spreadsheet', 'scratch'], done: 'You moved.' }} />);

@@ -18,7 +18,7 @@ Ask three people how long a word is and you can get three right answers. This le
 
 The whole course lives in one folder. Project Studio asks you to choose it the first time you open a lesson; pick an empty folder, for example one called `swe`. Every project you build gets its own subfolder inside it, and you move between them in the terminal, as you would on any real codebase.
 
-Open the terminal (the panel at the bottom). It starts in the course folder. Make Kit's subfolder and move into it:
+Choose **Lesson + editor** at the top of the window. The editor and the terminal open beside this text, with the terminal at the bottom. It starts in the course folder. Make Kit's subfolder and move into it:
 
 ```
 mkdir kit
@@ -57,6 +57,14 @@ explain: 104 × 256 = 26624, and 26624 + 105 = 26729. The bytes didn't change. O
 verify: cd kit; .venv/Scripts/python -c "print(104 * 256 + 105)"
 ```
 
+The figure below holds those two bytes. Read them as text, then change **Read as** and read them again.
+
+```figure
+name: swe/Bytes
+caption: The row marked **In the file** never changes. Only the rule for reading it does.
+props: {"text": "hi", "written": "utf-8", "read": "utf-8", "readers": ["utf-8", "number"], "editable": false}
+```
+
 Keep three layers apart from here on:
 
 - **Information**: what is stored, the bytes themselves.
@@ -67,7 +75,7 @@ Keep three layers apart from here on:
 
 To study representation you need files whose exact bytes you control. Typing them in an editor won't do: the editor chooses the bytes for you. This script writes them.
 
-`é` is how Python writes the character é by its Unicode number, 233 (hexadecimal `e9`). `encode` turns text into bytes using a named encoding. `write_bytes` writes exactly those bytes, with nothing added.
+`\u00e9` is a way to write the character é in Python by its Unicode number, 233 (hexadecimal `e9`), so the script itself contains no unusual characters. `encode` turns text into bytes using a named encoding. `write_bytes` writes exactly those bytes, with nothing added.
 
 ```predict
 question: hello.txt will hold "héllo" followed by a newline, encoded as UTF-8. How many bytes will the file contain?
@@ -83,7 +91,7 @@ verify: cd kit; .venv/Scripts/python -c "print(len(open('samples/hello.txt', 'rb
 # Writes the same word to two files, in two different encodings.
 from pathlib import Path
 
-word = "héllo\n"
+word = "h\u00e9llo\n"
 
 Path("samples").mkdir(exist_ok=True)
 Path("samples/hello.txt").write_bytes(word.encode("utf-8"))
@@ -93,6 +101,14 @@ Path("samples/latin1.txt").write_bytes(word.encode("latin-1"))
 Save the file, then run it from the terminal, in the `kit` folder: `.venv/bin/python make_samples.py` (or `.venv\Scripts\python make_samples.py` on Windows). It prints nothing; it creates the `samples` folder and both files.
 
 The same word, in two encodings, gives two different files. Neither file says which encoding it uses. A program reading them has to be told, or has to guess.
+
+Try that here before you write the reader. The figure writes `héllo` in one encoding and reads it in another.
+
+```figure
+name: swe/Bytes
+caption: Set **Written as** to Latin-1 and count the bytes. Then type a word of your own with an accent in it.
+props: {"text": "héllo", "written": "utf-8", "read": "utf-8"}
+```
 
 ```check
 run "cd kit; .venv/Scripts/python make_samples.py"
@@ -190,6 +206,14 @@ Run it, `.venv/bin/python count.py samples/latin1.txt`, and read the last line o
 UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9 in position 1: invalid continuation byte
 ```
 
+Here is the same failure, one character at a time. Read until it stops:
+
+```figure
+name: swe/Bytes
+caption: Latin-1's bytes, read as UTF-8. The `h` is fine. The second byte breaks a rule of UTF-8.
+props: {"text": "héllo", "written": "latin-1", "read": "utf-8", "editable": false}
+```
+
 Work out the cause from the evidence, not by guessing:
 
 1. **What was observed:** the byte at position 1 (counting from 0) is `0xe9`, which is 233, Latin-1's é.
@@ -208,7 +232,19 @@ A tool has three honest options when a file isn't valid in the encoding it expec
 | Replace bad bytes (`decode("utf-8", errors="replace")`) | Swaps each invalid byte for a � character and carries on | Reports a character count for text that was never there. A wrong answer that looks right |
 | Report the limit | Prints what it knows, and says the bytes aren't UTF-8 text | The user learns something true and can decide what to do |
 
-`count` takes the third. `try` runs the decode; `except UnicodeDecodeError` runs only if that specific error happens; `else` runs only if it didn't.
+`count` takes the third. `try` runs the decode; `except UnicodeDecodeError` runs only if that specific error happens; `else` runs only if it didn't. Step through both cases and watch which lines are skipped:
+
+```trace python Which branch runs
+for data in [b"h\xc3\xa9", b"h\xe9"]:
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        print("not UTF-8 text")
+    else:
+        print("characters:", len(text))
+> Add `b"hi"` to the list. Which branch will it take?
+> Change `"utf-8"` to `"latin-1"`. Does any value still reach `except`?
+```
 
 ```python file=kit/count.py
 import sys
@@ -237,7 +273,20 @@ Save it and run it on both samples again:
 
 `latin1.txt` now prints `bytes: 6`, `lines: 1` and `characters: not UTF-8 text`, with no traceback; `hello.txt` still prints `characters: 6`.
 
-Catching only `UnicodeDecodeError` matters. A bare `except:` would also hide a mistyped variable name or a missing file, and `count` would report "not UTF-8 text" for problems that have nothing to do with encodings.
+**Break it.** The name after `except` matters. In `count.py`, make two changes: shorten `except UnicodeDecodeError:` to `except:`, and mistype the decode line as `text = dta.decode("utf-8")`.
+
+```predict
+question: `hello.txt` is valid UTF-8, and `dta` is a name that doesn't exist. What does count.py now print for it?
+choice: characters: 6
+choice: characters: not UTF-8 text
+choice: A traceback ending in NameError
+answer: characters: not UTF-8 text
+explain: The misspelled name raises NameError. A bare except: catches every error, so that one lands in the branch written for bad encodings, and count blames a file that has nothing wrong with it. The real fault, your typing mistake, is hidden.
+```
+
+Run `.venv/bin/python count.py samples/hello.txt` and see it blame the file. Now put `UnicodeDecodeError` back, leave the typing mistake, and run it again: the traceback names the mistake and its line. Then correct `dta` to `data`.
+
+Catch the error you have an answer for, and let the others through.
 
 ```check
 run "cd kit; .venv/Scripts/python count.py samples/latin1.txt" stdout="characters: not UTF-8 text" -- Catch UnicodeDecodeError around the decode, and print the message in the except branch.
