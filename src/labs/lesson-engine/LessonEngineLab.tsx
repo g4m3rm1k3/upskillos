@@ -562,6 +562,9 @@ import peLevel1 from './content/professional-engineering/level-1.md?raw'
 import peLevel2 from './content/professional-engineering/level-2.md?raw'
 import peLevel3 from './content/professional-engineering/level-3.md?raw'
 import peLevel4 from './content/professional-engineering/level-4.md?raw'
+import peLevel5 from './content/professional-engineering/level-5.md?raw'
+import peLevel6 from './content/professional-engineering/level-6.md?raw'
+import peLevel7 from './content/professional-engineering/level-7.md?raw'
 
 import vueLevel0 from './content/vue-fundamentals/level-0.md?raw'
 import vueLevel1 from './content/vue-fundamentals/level-1.md?raw'
@@ -1044,6 +1047,9 @@ const LESSON_FILES: Record<string, string> = {
   'professional-engineering/level-2.md': peLevel2,
   'professional-engineering/level-3.md': peLevel3,
   'professional-engineering/level-4.md': peLevel4,
+  'professional-engineering/level-5.md': peLevel5,
+  'professional-engineering/level-6.md': peLevel6,
+  'professional-engineering/level-7.md': peLevel7,
   'vue-fundamentals/level-0.md': vueLevel0,
   'vue-fundamentals/level-1.md': vueLevel1,
   'vue-fundamentals/level-2.md': vueLevel2,
