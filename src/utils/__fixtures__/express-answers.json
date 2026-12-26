@@ -1,0 +1,987 @@
+{
+ "express": "5.3.0",
+ "supertest": "7.3.2",
+ "log": [
+  {
+   "label": "GET /",
+   "status": 200,
+   "headers": {
+    "content-length": "11",
+    "content-type": "text/html; charset=utf-8"
+   },
+   "text": "<h1>hi</h1>",
+   "body": {}
+  },
+  {
+   "label": "GET /json",
+   "status": 200,
+   "headers": {
+    "content-length": "23",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"a\":1,\"nested\":[null]}",
+   "body": {
+    "a": 1,
+    "nested": [
+     null
+    ]
+   }
+  },
+  {
+   "label": "GET /number",
+   "status": 200,
+   "headers": {
+    "content-length": "2",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "42",
+   "body": 42
+  },
+  {
+   "label": "GET /nothing",
+   "status": 200,
+   "headers": {
+    "content-length": "0"
+   },
+   "text": "",
+   "body": {}
+  },
+  {
+   "label": "GET /null",
+   "status": 200,
+   "headers": {
+    "content-length": "4",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "null",
+   "body": null
+  },
+  {
+   "label": "GET /gone",
+   "status": 204,
+   "headers": {},
+   "text": "",
+   "body": {}
+  },
+  {
+   "label": "GET /teapot",
+   "status": 418,
+   "headers": {
+    "content-length": "12",
+    "content-type": "text/plain; charset=utf-8"
+   },
+   "text": "I'm a Teapot",
+   "body": {}
+  },
+  {
+   "label": "GET /plain",
+   "status": 200,
+   "headers": {
+    "content-length": "6",
+    "content-type": "text/plain; charset=utf-8"
+   },
+   "text": "pläin",
+   "body": {}
+  },
+  {
+   "label": "GET /old",
+   "status": 302,
+   "headers": {
+    "content-length": "26",
+    "content-type": "text/plain; charset=utf-8",
+    "location": "/new",
+    "vary": "Accept"
+   },
+   "text": "Found. Redirecting to /new",
+   "body": {}
+  },
+  {
+   "label": "GET /moved",
+   "status": 301,
+   "headers": {
+    "content-length": "38",
+    "content-type": "text/plain; charset=utf-8",
+    "location": "/new",
+    "vary": "Accept"
+   },
+   "text": "Moved Permanently. Redirecting to /new",
+   "body": {}
+  },
+  {
+   "label": "GET /cookie",
+   "status": 200,
+   "headers": {
+    "content-length": "4",
+    "content-type": "application/json; charset=utf-8",
+    "set-cookie": [
+     "sid=a%20b%3Bc; Path=/x; HttpOnly; Secure; SameSite=Lax",
+     "plain=v; Path=/",
+     "old=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+    ]
+   },
+   "text": "null",
+   "body": null
+  },
+  {
+   "label": "GET /missing",
+   "status": 404,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Cannot GET /missing",
+   "body": {}
+  },
+  {
+   "label": "GET /missing?q=<b>",
+   "status": 404,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Cannot GET /missing",
+   "body": {}
+  },
+  {
+   "label": "GET /<i>",
+   "status": 404,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Cannot GET /%3Ci%3E",
+   "body": {}
+  },
+  {
+   "label": "GET /query?a=1&b=2&a=3&c=&d=x%20y",
+   "status": 200,
+   "headers": {
+    "content-length": "104",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"query\":{\"a\":[\"1\",\"3\"],\"b\":\"2\",\"c\":\"\",\"d\":\"x y\"},\"path\":\"/query\",\"url\":\"/query?a=1&b=2&a=3&c=&d=x%20y\"}",
+   "body": {
+    "query": {
+     "a": [
+      "1",
+      "3"
+     ],
+     "b": "2",
+     "c": "",
+     "d": "x y"
+    },
+    "path": "/query",
+    "url": "/query?a=1&b=2&a=3&c=&d=x%20y"
+   }
+  },
+  {
+   "label": "GET /users/new",
+   "status": 200,
+   "headers": {
+    "content-length": "4",
+    "content-type": "text/html; charset=utf-8"
+   },
+   "text": "form",
+   "body": {}
+  },
+  {
+   "label": "GET /users/7",
+   "status": 200,
+   "headers": {
+    "content-length": "10",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"id\":\"7\"}",
+   "body": {
+    "id": "7"
+   }
+  },
+  {
+   "label": "GET /users/7/",
+   "status": 200,
+   "headers": {
+    "content-length": "10",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"id\":\"7\"}",
+   "body": {
+    "id": "7"
+   }
+  },
+  {
+   "label": "GET /USERS/a%20b",
+   "status": 200,
+   "headers": {
+    "content-length": "12",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"id\":\"a b\"}",
+   "body": {
+    "id": "a b"
+   }
+  },
+  {
+   "label": "GET /users/%zz",
+   "status": 400,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "URIError: Failed to decode param &#39;%zz&#39;",
+   "body": {}
+  },
+  {
+   "label": "GET /users/7/posts/9",
+   "status": 200,
+   "headers": {
+    "content-length": "21",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"id\":\"7\",\"post\":\"9\"}",
+   "body": {
+    "id": "7",
+    "post": "9"
+   }
+  },
+  {
+   "label": "GET /users",
+   "status": 404,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Cannot GET /users",
+   "body": {}
+  },
+  {
+   "label": "GET /files/a/b/c.txt",
+   "status": 200,
+   "headers": {
+    "content-length": "26",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"rest\":[\"a\",\"b\",\"c.txt\"]}",
+   "body": {
+    "rest": [
+     "a",
+     "b",
+     "c.txt"
+    ]
+   }
+  },
+  {
+   "label": "GET /files",
+   "status": 404,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Cannot GET /files",
+   "body": {}
+  },
+  {
+   "label": "GET /opt",
+   "status": 200,
+   "headers": {
+    "content-length": "2",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{}",
+   "body": {}
+  },
+  {
+   "label": "GET /opt/1",
+   "status": 200,
+   "headers": {
+    "content-length": "13",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"maybe\":\"1\"}",
+   "body": {
+    "maybe": "1"
+   }
+  },
+  {
+   "label": "GET /things",
+   "status": 200,
+   "headers": {
+    "content-length": "4",
+    "content-type": "text/html; charset=utf-8"
+   },
+   "text": "list",
+   "body": {}
+  },
+  {
+   "label": "GET /chain",
+   "status": 200,
+   "headers": {
+    "content-length": "9",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "[\"a\",\"b\"]",
+   "body": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "label": "GET /skip",
+   "status": 200,
+   "headers": {
+    "content-length": "12",
+    "content-type": "text/html; charset=utf-8"
+   },
+   "text": "second route",
+   "body": {}
+  },
+  {
+   "label": "GET /throw",
+   "status": 500,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Error: sync boom",
+   "body": {}
+  },
+  {
+   "label": "GET /reject",
+   "status": 500,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Error: async boom",
+   "body": {}
+  },
+  {
+   "label": "GET /next",
+   "status": 403,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Error: not yours",
+   "body": {}
+  },
+  {
+   "label": "GET /odd",
+   "status": 500,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Error: odd",
+   "body": {}
+  },
+  {
+   "label": "GET /late",
+   "status": 200,
+   "headers": {
+    "content-length": "10",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"sent\":1}",
+   "body": {
+    "sent": 1
+   }
+  },
+  {
+   "label": "GET /badstatus",
+   "status": 500,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "TypeError: Invalid status code: &quot;200&quot;. Status code must be an integer.",
+   "body": {}
+  },
+  {
+   "label": "GET /caught",
+   "status": 422,
+   "headers": {
+    "content-length": "25",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"mine\":\"for my handler\"}",
+   "body": {
+    "mine": "for my handler"
+   }
+  },
+  {
+   "label": "GET /api",
+   "status": 200,
+   "headers": {
+    "content-length": "40",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"root\":true,\"seen\":[\"/api\",\"/\",\"/api\"]}",
+   "body": {
+    "root": true,
+    "seen": [
+     "/api",
+     "/",
+     "/api"
+    ]
+   }
+  },
+  {
+   "label": "GET /api/",
+   "status": 200,
+   "headers": {
+    "content-length": "41",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"root\":true,\"seen\":[\"/api\",\"/\",\"/api/\"]}",
+   "body": {
+    "root": true,
+    "seen": [
+     "/api",
+     "/",
+     "/api/"
+    ]
+   }
+  },
+  {
+   "label": "GET /api?x=1",
+   "status": 200,
+   "headers": {
+    "content-length": "48",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"root\":true,\"seen\":[\"/api\",\"/?x=1\",\"/api?x=1\"]}",
+   "body": {
+    "root": true,
+    "seen": [
+     "/api",
+     "/?x=1",
+     "/api?x=1"
+    ]
+   }
+  },
+  {
+   "label": "GET /api/items/5",
+   "status": 200,
+   "headers": {
+    "content-length": "59",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"item\":\"item 5\",\"seen\":[\"/api\",\"/items/5\",\"/api/items/5\"]}",
+   "body": {
+    "item": "item 5",
+    "seen": [
+     "/api",
+     "/items/5",
+     "/api/items/5"
+    ]
+   }
+  },
+  {
+   "label": "GET /api/items/x",
+   "status": 400,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Error: bad id",
+   "body": {}
+  },
+  {
+   "label": "GET /api/nope",
+   "status": 404,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Cannot GET /api/nope",
+   "body": {}
+  },
+  {
+   "label": "GET /api/leave",
+   "status": 200,
+   "headers": {
+    "content-length": "15",
+    "content-type": "text/html; charset=utf-8"
+   },
+   "text": "left the router",
+   "body": {}
+  },
+  {
+   "label": "GET /apix",
+   "status": 404,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Cannot GET /apix",
+   "body": {}
+  },
+  {
+   "label": "GET /api/deep/me/end",
+   "status": 200,
+   "headers": {
+    "content-length": "35",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"params\":{},\"base\":\"/api/deep/me\"}",
+   "body": {
+    "params": {},
+    "base": "/api/deep/me"
+   }
+  },
+  {
+   "label": "GET /api/merged/me/end",
+   "status": 200,
+   "headers": {
+    "content-length": "23",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"params\":{\"who\":\"me\"}}",
+   "body": {
+    "params": {
+     "who": "me"
+    }
+   }
+  },
+  {
+   "label": "GET /adm",
+   "status": 200,
+   "headers": {
+    "content-length": "9",
+    "content-type": "text/html; charset=utf-8"
+   },
+   "text": "mounted /",
+   "body": {}
+  },
+  {
+   "label": "GET /adm/",
+   "status": 200,
+   "headers": {
+    "content-length": "9",
+    "content-type": "text/html; charset=utf-8"
+   },
+   "text": "mounted /",
+   "body": {}
+  },
+  {
+   "label": "GET /adm/users?x=1",
+   "status": 200,
+   "headers": {
+    "content-length": "18",
+    "content-type": "text/html; charset=utf-8"
+   },
+   "text": "mounted /users?x=1",
+   "body": {}
+  },
+  {
+   "label": "GET /admin",
+   "status": 404,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Cannot GET /admin",
+   "body": {}
+  },
+  {
+   "label": "headers",
+   "status": 200,
+   "headers": {
+    "cache-control": "no-store",
+    "content-length": "5",
+    "content-type": "application/json; charset=utf-8",
+    "vary": "Accept",
+    "x-one": "1",
+    "x-two": "a, b"
+   },
+   "text": "\"yes\"",
+   "body": "yes"
+  },
+  {
+   "label": "own cookie",
+   "status": 200,
+   "headers": {
+    "content-length": "10",
+    "content-type": "application/json; charset=utf-8",
+    "set-cookie": [
+     "sid=a%20b%3Bc; Path=/x; HttpOnly; Secure; SameSite=Lax",
+     "plain=v; Path=/",
+     "old=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+    ]
+   },
+   "text": "\"a=1; b=2\"",
+   "body": "a=1; b=2"
+  },
+  {
+   "label": "HEAD",
+   "status": 200,
+   "headers": {
+    "content-length": "23",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": {}
+  },
+  {
+   "label": "OPTIONS",
+   "status": 200,
+   "headers": {
+    "allow": "GET, HEAD, POST",
+    "content-length": "15",
+    "content-type": "text/plain",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "GET, HEAD, POST",
+   "body": {}
+  },
+  {
+   "label": "POST where only GET",
+   "status": 404,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Cannot POST /json",
+   "body": {}
+  },
+  {
+   "label": "DELETE nothing",
+   "status": 404,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Cannot DELETE /missing",
+   "body": {}
+  },
+  {
+   "label": "post json",
+   "status": 201,
+   "headers": {
+    "content-length": "51",
+    "content-type": "application/json; charset=utf-8",
+    "location": "/echo/1"
+   },
+   "text": "{\"body\":{\"title\":\"SQL\",\"tags\":[\"a\"]},\"isBody\":true}",
+   "body": {
+    "body": {
+     "title": "SQL",
+     "tags": [
+      "a"
+     ]
+    },
+    "isBody": true
+   }
+  },
+  {
+   "label": "post in two parts",
+   "status": 201,
+   "headers": {
+    "content-length": "38",
+    "content-type": "application/json; charset=utf-8",
+    "location": "/echo/1"
+   },
+   "text": "{\"body\":{\"title\":\"SQL\"},\"isBody\":true}",
+   "body": {
+    "body": {
+     "title": "SQL"
+    },
+    "isBody": true
+   }
+  },
+  {
+   "label": "post nothing",
+   "status": 201,
+   "headers": {
+    "content-length": "15",
+    "content-type": "application/json; charset=utf-8",
+    "location": "/echo/1"
+   },
+   "text": "{\"isBody\":true}",
+   "body": {
+    "isBody": true
+   }
+  },
+  {
+   "label": "post form",
+   "status": 201,
+   "headers": {
+    "content-length": "15",
+    "content-type": "application/json; charset=utf-8",
+    "location": "/echo/1"
+   },
+   "text": "{\"isBody\":true}",
+   "body": {
+    "isBody": true
+   }
+  },
+  {
+   "label": "post text",
+   "status": 201,
+   "headers": {
+    "content-length": "15",
+    "content-type": "application/json; charset=utf-8",
+    "location": "/echo/1"
+   },
+   "text": "{\"isBody\":true}",
+   "body": {
+    "isBody": true
+   }
+  },
+  {
+   "label": "post broken json",
+   "status": 400,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "SyntaxError: Expected property name or &#39;}&#39; in JSON at position 1 (line 1 column 2)",
+   "body": {}
+  },
+  {
+   "label": "post a bare value",
+   "status": 400,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "SyntaxError: Unexpected token &#39;&quot;&#39;, &quot;&quot;text&quot;&quot; is not valid JSON",
+   "body": {}
+  },
+  {
+   "label": "post empty json",
+   "status": 201,
+   "headers": {
+    "content-length": "25",
+    "content-type": "application/json; charset=utf-8",
+    "location": "/echo/1"
+   },
+   "text": "{\"body\":{},\"isBody\":true}",
+   "body": {
+    "body": {},
+    "isBody": true
+   }
+  },
+  {
+   "label": "post too much",
+   "status": 413,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "PayloadTooLargeError: request entity too large",
+   "body": {}
+  },
+  {
+   "label": "query()",
+   "status": 200,
+   "headers": {
+    "content-length": "82",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"query\":{\"page\":\"2\",\"tag\":\"a b\"},\"path\":\"/query\",\"url\":\"/query?page=2&tag=a%20b\"}",
+   "body": {
+    "query": {
+     "page": "2",
+     "tag": "a b"
+    },
+    "path": "/query",
+    "url": "/query?page=2&tag=a%20b"
+   }
+  },
+  {
+   "label": "expect passes",
+   "status": 200,
+   "headers": {
+    "content-length": "23",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"a\":1,\"nested\":[null]}",
+   "body": {
+    "a": 1,
+    "nested": [
+     null
+    ]
+   }
+  },
+  {
+   "label": "expect status",
+   "error": "expected 200 \"OK\", got 404 \"Not Found\""
+  },
+  {
+   "label": "expect header",
+   "error": "expected \"X-Nope\" header field"
+  },
+  {
+   "label": "expect body",
+   "error": "expected 'plain' response body, got 'pläin'"
+  },
+  {
+   "label": "two bodies parsers",
+   "status": 200,
+   "headers": {
+    "content-length": "10",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"once\":1}",
+   "body": {
+    "once": 1
+   }
+  },
+  {
+   "label": "form parser",
+   "status": 200,
+   "headers": {
+    "content-length": "19",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"a\":\"1\",\"b\":\"x y\"}",
+   "body": {
+    "a": "1",
+    "b": "x y"
+   }
+  },
+  {
+   "label": "no routes at all",
+   "status": 404,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Cannot GET /",
+   "body": {}
+  },
+  {
+   "label": "in production",
+   "status": 500,
+   "headers": {
+    "content-security-policy": "default-src 'none'",
+    "content-type": "text/html; charset=utf-8",
+    "x-content-type-options": "nosniff"
+   },
+   "text": "Internal Server Error",
+   "body": {}
+  },
+  {
+   "label": "cookies come back",
+   "status": 200,
+   "headers": {
+    "cache-control": "no-store",
+    "content-length": "7",
+    "content-type": "application/json; charset=utf-8",
+    "vary": "Accept",
+    "x-one": "1",
+    "x-two": "a, b"
+   },
+   "text": "\"agent\"",
+   "body": "agent"
+  },
+  {
+   "label": "jar at /",
+   "status": 200,
+   "headers": {
+    "content-length": "7",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "\"sid=1\"",
+   "body": "sid=1"
+  },
+  {
+   "label": "jar at /admin",
+   "status": 200,
+   "headers": {
+    "content-length": "18",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "\"sid=1; admin=yes\"",
+   "body": "sid=1; admin=yes"
+  },
+  {
+   "label": "jar after clearing",
+   "status": 200,
+   "headers": {
+    "content-length": "4",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "null",
+   "body": null
+  },
+  {
+   "label": "raw server",
+   "status": 202,
+   "headers": {
+    "x-raw": "yes"
+   },
+   "text": "one two",
+   "body": {}
+  },
+  {
+   "label": "raw server, events",
+   "status": 200,
+   "headers": {
+    "content-length": "6"
+   },
+   "text": "ended ",
+   "body": {}
+  },
+  {
+   "label": "raw server, body",
+   "status": 201,
+   "headers": {
+    "content-type": "text/plain"
+   },
+   "text": "got hello",
+   "body": {}
+  },
+  {
+   "label": "star path",
+   "error": "TypeError"
+  },
+  {
+   "label": "unnamed splat",
+   "error": "TypeError"
+  },
+  {
+   "label": "old optional",
+   "error": "TypeError"
+  },
+  {
+   "label": "no handler",
+   "error": "TypeError"
+  },
+  {
+   "label": "handler not a function",
+   "error": "TypeError"
+  },
+  {
+   "label": "trail",
+   "trail": [
+    "GET /",
+    "GET /json",
+    "GET /number",
+    "GET /nothing",
+    "GET /null"
+   ]
+  }
+ ]
+}

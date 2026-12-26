@@ -6,7 +6,7 @@ let loading = null
 
 /** The sql.js module, loaded the first time something needs it. `new SQL.Database()` makes a database. */
 export function getSqlJs() {
-  const isInNode = typeof process !== 'undefined' && Boolean(process.env?.VITEST)
+  const isInNode = typeof process !== 'undefined' && (Boolean(process.env?.VITEST) || typeof window === 'undefined')
   loading ??= import('sql.js')
     .then((module) => (module.default ?? module)(isInNode ? {} : { locateFile: () => wasmUrl }))
     .catch((error) => {
