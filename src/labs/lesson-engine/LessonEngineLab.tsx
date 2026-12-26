@@ -27,7 +27,8 @@ function getSeriesMeta(series: SeriesMeta) {
     typescript: 'blue',
     sql: 'teal',
     bash: 'slate',
-    rust: 'orange'
+    rust: 'orange',
+    go: 'sky'
   }
 
   if (series.id === 'dsa-python') return GLASS_META['indigo'];
@@ -536,6 +537,8 @@ import goLevel4 from './content/go-fundamentals/level-4.md?raw'
 import goLevel5 from './content/go-fundamentals/level-5.md?raw'
 import goLevel6 from './content/go-fundamentals/level-6.md?raw'
 import goLevel7 from './content/go-fundamentals/level-7.md?raw'
+import goLevel8 from './content/go-fundamentals/level-8.md?raw'
+import goLevel9 from './content/go-fundamentals/level-9.md?raw'
 
 import saLevel0 from './content/software-architecture/level-0.md?raw'
 import saLevel1 from './content/software-architecture/level-1.md?raw'
@@ -1009,6 +1012,8 @@ const LESSON_FILES: Record<string, string> = {
   'go-fundamentals/level-5.md': goLevel5,
   'go-fundamentals/level-6.md': goLevel6,
   'go-fundamentals/level-7.md': goLevel7,
+  'go-fundamentals/level-8.md': goLevel8,
+  'go-fundamentals/level-9.md': goLevel9,
   'software-architecture/level-0.md': saLevel0,
   'software-architecture/level-1.md': saLevel1,
   'software-architecture/level-2.md': saLevel2,
