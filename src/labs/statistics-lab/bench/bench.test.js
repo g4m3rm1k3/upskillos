@@ -6,6 +6,7 @@ import {
   anova, chiSquareGOF, chiSquareIndependence, correlationTest, oneProportion, oneSampleT, oneSampleZ,
   pairedT, regression, sizeForMean, sizeForProportion, tukeyHSD, twoProportion, twoSampleT,
 } from './inference.js'
+import { kruskalWallis, mannWhitney, shapiroWilk, signedRank, signTest } from './ranks.js'
 
 let py
 beforeAll(async () => {
@@ -189,5 +190,39 @@ json.dumps({'b': m.params.tolist(), 'se': m.bse.tolist(), 'p': m.pvalues.tolist(
   it('sample sizes', () => {
     expect(sizeForMean(2, 10, 0.95)).toBe(97)
     expect(sizeForProportion(0.03, 0.5, 0.95)).toBe(1068)
+  })
+})
+
+describe('tests on ranks match scipy', () => {
+  const TIED = [3, 5, 5, -2, 7, 0, 4, -2, 6, 8, 1, 9, -4, 2, 5, 3]
+  it('Shapiro–Wilk, from 3 values up', async () => {
+    const sets = [[1, 2, 4], [1, 2, 4, 9], [3, 1, 4, 1.5, 9], A, B, [...A, ...B, ...C], [...A, ...B, 60], Array.from({ length: 60 }, (_, i) => Math.exp(i / 20))]
+    const out = await run(`json.dumps([[float(v) for v in stats.shapiro(x)] for x in ${JSON.stringify(sets)}])`)
+    sets.forEach((x, i) => { const r = shapiroWilk(x); close(r.stat, out[i][0], 6); close(r.p, out[i][1], 5) })
+  })
+  it('sign test and signed ranks, with and without ties', async () => {
+    const plain = [4, -1, 6, 3, 9, -2, 7, 5]
+    for (const alt of ALTS) {
+      const out = await run(`d = np.array(${JSON.stringify(plain)}); t = np.array(${JSON.stringify(TIED)}, dtype=float)
+a = stats.wilcoxon(d, alternative='${alt}'); b = stats.wilcoxon(t[t != 0], alternative='${alt}', method='approx', correction=True)
+json.dumps([float(a.statistic), float(a.pvalue), float(b.statistic), float(b.pvalue), float(stats.binomtest(6, 8, alternative='${alt}').pvalue)])`)
+      const a = signedRank(plain, alt), b = signedRank(TIED, alt)
+      close(a.stat, out[0]); close(a.p, out[1]); close(b.stat, out[2]); close(b.p, out[3]); close(signTest(plain, alt).p, out[4])
+    }
+  })
+  it('Mann–Whitney: exact, tied and large', async () => {
+    const long = Array.from({ length: 20 }, (_, i) => i * 1.37 + 3)
+    for (const [x, y] of [[[11, 13, 14, 17], [15, 18, 20, 21, 23]], [A, C], [A, long], [[1, 2, 2, 3], [2, 3, 4, 4, 5]]]) for (const alt of ALTS) {
+      const r = mannWhitney(x, y, alt)
+      const out = await run(`r = stats.mannwhitneyu(${JSON.stringify(x)}, ${JSON.stringify(y)}, alternative='${alt}')\njson.dumps([float(r.statistic), float(r.pvalue)])`)
+      close(r.stat, out[0]); close(r.p, out[1])
+    }
+  })
+  it('Kruskal–Wallis, with and without ties', async () => {
+    for (const g of [[A, B, C], [[1, 2, 2], [2, 3, 3, 9], [4, 4, 5]]]) {
+      const r = kruskalWallis(g.map((values, i) => ({ name: String(i), values })))
+      const out = await run(`r = stats.kruskal(*${JSON.stringify(g)})\njson.dumps([float(r.statistic), float(r.pvalue)])`)
+      close(r.stat, out[0]); close(r.p, out[1])
+    }
   })
 })

@@ -234,7 +234,7 @@ function DistView({ r, onChange }) {
 
 // ── Tests ────────────────────────────────────────────────────────────────────────────────────
 
-const NULL_DIST = r => (r.statName === 't' ? ['t', { df: r.df }] : r.statName === 'z' ? ['normal', { mu: 0, sigma: 1 }] : r.statName === 'χ²' ? ['chi2', { k: r.df }] : r.statName === 'F' ? ['f', { d1: r.df[0], d2: r.df[1] }] : null)
+const NULL_DIST = r => (r.statName === 't' ? ['t', { df: r.df }] : r.statName === 'z' ? ['normal', { mu: 0, sigma: 1 }] : r.statName === 'χ²' || r.statName === 'H' ? ['chi2', { k: r.df }] : r.statName === 'F' ? ['f', { d1: r.df[0], d2: r.df[1] }] : null)
 
 function TestPicture({ r }) {
   const nd = NULL_DIST(r)
@@ -436,6 +436,10 @@ export const FORMULAS = {
   gof: '\\chi^2 = \\sum \\frac{(O - E)^2}{E},\\ df = k - 1',
   independence: '\\chi^2 = \\sum \\frac{(O - E)^2}{E},\\ E = \\frac{\\text{row} \\times \\text{column}}{\\text{total}},\\ df = (r - 1)(c - 1)',
   anova: 'F = \\frac{MS_{\\text{between}}}{MS_{\\text{within}}} = \\frac{SSB/(k - 1)}{SSW/(N - k)}',
+  shapiro: 'W = \\frac{\\left(\\sum a_i\\, x_{(i)}\\right)^2}{\\sum (x_i - \\bar x)^2}',
+  'signed-rank': 'W^+ = \\sum_{d_i > 0} \\text{rank}(|d_i|)',
+  'rank-sum': 'U = R_1 - \\frac{n_1(n_1 + 1)}{2}',
+  kruskal: 'H = \\frac{12}{N(N + 1)} \\sum_j \\frac{R_j^2}{n_j} - 3(N + 1)',
   correlation: 'r = \\frac{\\sum (x_i - \\bar x)(y_i - \\bar y)}{\\sqrt{\\sum (x_i - \\bar x)^2 \\sum (y_i - \\bar y)^2}},\\quad t = \\frac{r\\sqrt{n - 2}}{\\sqrt{1 - r^2}}',
   regression: '\\hat y = b_0 + b_1 x_1 + \\dots + b_k x_k \\qquad R^2 = 1 - \\frac{SSE}{SST} \\qquad R^2_{adj} = 1 - (1 - R^2)\\frac{n - 1}{n - k - 1}',
   sampling: '\\text{SE}(\\bar x) = \\frac{\\sigma}{\\sqrt n}',

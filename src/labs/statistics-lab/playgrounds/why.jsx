@@ -2,7 +2,8 @@
 // something out, so it shows the numbers the step asks about.
 import { useRef, useState } from 'react'
 import { DISTRIBUTIONS } from '../bench/distributions.js'
-import { afterFlag, anova, arrangements, atLeast, avg, choose, correlation, diceTotals, distances, everySample, flagged, line, normalBelow, squares, total } from '../whyMaths.js'
+import { signedRankWays } from '../bench/ranks.js'
+import { afterFlag, anova, arrangements, atLeast, avg, choose, correlation, diceTotals, distances, everyDraw, everySample, flagged, line, normalBelow, squares, total } from '../whyMaths.js'
 
 const show = (x, d = 2) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString('en-US', { maximumFractionDigits: d }).replace('-', '−')
 const Slider = ({ label, value, onChange, ...rest }) => <label className="st-why-slider"><span>{label}</span><input type="range" value={value} onChange={e => onChange(Number(e.target.value))} {...rest} /></label>
@@ -278,4 +279,51 @@ function FillTable() {
     <p className="st-why-read">{possible ? 'You chose the two coloured counts. Everything else had to follow.' : 'A count went below zero, so these two choices do not fit the totals.'}</p></div>
 }
 
-export const PICTURES = { zeroOne: ZeroOne, guess: Guess, everySample: EverySample, fences: Fences, bins: Bins, powers: Powers, products: Products, cut: Cut, biasLuck: BiasLuck, dice: Dice, flags: Flags, teams: Teams, sequences: Sequences, slices: Slices, stretch: Stretch, tails: Tails, diceMean: DiceMean, reach: Reach, coinRule: CoinRule, pairs: Pairs, fit: Fit, lever: Lever, groups: Groups, alarms: Alarms, fillTable: FillTable }
+/** The bell curve cut into n slices of equal area, with a dot at the middle of each. */
+function Slices5() {
+  const [n, setN] = useState(5)
+  const x = z => 235 + z * 70, y = z => 118 - 95 * Math.exp(-z * z / 2), inv = DISTRIBUTIONS.normal.make({ mu: 0, sigma: 1 }).inv
+  const path = Array.from({ length: 81 }, (_, i) => { const z = -3.2 + i * 0.08; return `${i ? 'L' : 'M'}${x(z)},${y(z)}` }).join('')
+  const dots = Array.from({ length: n }, (_, i) => inv((i + 0.5) / n)), cuts = Array.from({ length: n - 1 }, (_, i) => inv((i + 1) / n))
+  return <div><svg viewBox="0 0 470 150" role="img" aria-label={`${n} slices with middles at ${dots.map(z => show(z)).join(', ')}`}>
+    <path d={`${path}L${x(3.2)},118L${x(-3.2)},118Z`} className="st-why-bell" />{cuts.map((z, i) => <line key={i} x1={x(z)} x2={x(z)} y1={y(z)} y2="118" className="st-why-guess" />)}
+    <line x1="10" x2="460" y1="118" y2="118" className="st-why-axis" />{dots.map((z, i) => <circle key={i} cx={x(z)} cy="118" r={n > 12 ? 4 : 6} className="st-why-dot" />)}{[-3, -2, -1, 0, 1, 2, 3].map(z => <text key={z} x={x(z)} y="143" textAnchor="middle">{show(z)}</text>)}</svg>
+    <Slider label={`Slices: ${n}`} value={n} min={3} max={20} step={1} onChange={setN} />
+    <p className="st-why-read">each slice holds <b>{show(100 / n, 1)}%</b>; the last two dots are <b>{show(dots[n - 1] - dots[n - 2])}</b> apart, the middle ones <b>{show(dots[Math.floor(n / 2)] - dots[Math.floor(n / 2) - 1])}</b></p></div>
+}
+
+/** Every pattern of signs, by the sum of the ranks that got a minus. */
+function SignSums() {
+  const [n, setN] = useState(5), [cut, setCut] = useState(2)
+  const ways = signedRankWays(n), all = 2 ** n, top = Math.max(...ways), w = 440 / ways.length, hit = total(ways.slice(0, cut + 1)), step = Math.ceil(ways.length / 12)
+  return <div><svg viewBox="0 0 470 165" role="img" aria-label={`${all} patterns; ${hit} of them have a sum of ${cut} or less`}>
+    {ways.map((c, i) => <rect key={i} x={15 + i * w + 0.5} width={Math.max(1, w - 1.5)} y={138 - c / top * 125} height={c / top * 125} className={i <= cut ? 'st-why-out' : 'st-why-bar'} />)}
+    <line x1="10" x2="460" y1="138" y2="138" className="st-why-axis" />{ways.map((_, i) => i % step === 0 && <text key={i} x={15 + (i + 0.5) * w} y="157" textAnchor="middle">{i}</text>)}</svg>
+    <Slider label={`Pairs: ${n}`} value={n} min={3} max={12} step={1} onChange={setN} /><Slider label={`Sum of ${cut} or less`} value={cut} min={0} max={10} step={1} onChange={setCut} />
+    <p className="st-why-read"><b>{hit}</b> of {all.toLocaleString('en-US')} patterns: a one-sided chance of <b>{show(hit / all, 3)}</b></p></div>
+}
+
+/** Every A against every B: a filled square is a win for A. */
+function Wins() {
+  const [a, setA] = useState([3, 8]), b = [5, 6, 9], wins = a.flatMap(x => b.filter(y => x > y)).length
+  return <div><table className="st-why-table st-why-wins"><thead><tr><th>A wins?</th>{b.map(y => <th key={y}>B = {y}</th>)}</tr></thead>
+    <tbody>{a.map((x, i) => <tr key={i}><th>A = {show(x)}</th>{b.map(y => <td key={y} className={x > y ? 'is-win' : ''}>{x > y ? 'win' : 'no'}</td>)}</tr>)}</tbody></table>
+    {a.map((x, i) => <Slider key={i} label={`A’s ${i ? 'larger' : 'smaller'} value: ${show(x)}`} value={x} min={i ? 5.5 : 0.5} max={i ? 11.5 : 4.5} step={1} onChange={v => setA(l => l.map((w, j) => (j === i ? v : w)))} />)}
+    <p className="st-why-read">A wins <b>{wins}</b> of 6 pairs, so U = <b>{wins}</b></p></div>
+}
+
+/** All 27 resamples of three values, counted by their mean or median. */
+function Resamples() {
+  const [third, setThird] = useState(9), [stat, setStat] = useState('median')
+  const all = everyDraw([2, 4, third], 3), f = stat === 'mean' ? avg : r => [...r].sort((p, q) => p - q)[1], counts = new Map()
+  for (const v of all.map(f)) { const k = show(v, 1); counts.set(k, [(counts.get(k)?.[0] ?? 0) + 1, v]) }
+  const x = v => 30 + v * 20, middle = avg(all.map(f))
+  return <div><div className="st-why-buttons">{['median', 'mean'].map(s => <button key={s} type="button" aria-pressed={stat === s} onClick={() => setStat(s)}>{s}</button>)}</div>
+    <svg viewBox="0 0 470 160" role="img" aria-label={`The ${stat} of all 27 resamples: ${[...counts].sort((p, q) => p[1][1] - q[1][1]).map(([k, [c]]) => `${k} comes up ${c} times`).join(', ')}`}>
+      {[...counts].map(([k, [c, v]]) => <g key={k}><rect x={x(v) - 6} width="12" y={132 - c * 8.5} height={c * 8.5} className="st-why-bar" />{stat === 'median' && <text x={x(v)} y={126 - c * 8.5} textAnchor="middle">{c}</text>}</g>)}
+      <line x1="20" x2="460" y1="132" y2="132" className="st-why-axis" />{[0, 5, 10, 15, 20].map(v => <text key={v} x={x(v)} y="152" textAnchor="middle">{v}</text>)}</svg>
+    <Slider label={`The values: 2, 4 and ${third}`} value={third} min={5} max={20} step={1} onChange={setThird} />
+    <p className="st-why-read">27 resamples; their {stat}s run from <b>{show(Math.min(...all.map(f)), 1)}</b> to <b>{show(Math.max(...all.map(f)), 1)}</b>, and average {show(middle)}</p></div>
+}
+
+export const PICTURES = { zeroOne: ZeroOne, guess: Guess, everySample: EverySample, fences: Fences, bins: Bins, powers: Powers, products: Products, cut: Cut, biasLuck: BiasLuck, dice: Dice, flags: Flags, teams: Teams, sequences: Sequences, slices: Slices, stretch: Stretch, tails: Tails, diceMean: DiceMean, reach: Reach, coinRule: CoinRule, pairs: Pairs, fit: Fit, lever: Lever, groups: Groups, alarms: Alarms, fillTable: FillTable, slices5: Slices5, signSums: SignSums, wins: Wins, resamples: Resamples }

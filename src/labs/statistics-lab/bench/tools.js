@@ -11,6 +11,7 @@ import {
   anova, chiSquareGOF, chiSquareIndependence, correlationTest, oneProportion, oneSampleT, oneSampleTStats, oneSampleZ,
   pairedT, regression, sizeForMean, sizeForProportion, tukeyHSD, twoProportion, twoSampleT, twoSampleTStats,
 } from './inference.js'
+import { kruskalWallis, mannWhitney, shapiroWilk, signedRank } from './ranks.js'
 import { FILE, categoryColumns, col, groupColumns, completeRows, crosstab, groups, isNumeric, levels, numbers, numericColumns, values } from './table.js'
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────
@@ -429,6 +430,60 @@ export const TOOLS = [
     },
     python: o => `${head('from scipy import stats', 'import statsmodels.api as sm', 'from statsmodels.formula.api import ols', 'from statsmodels.stats.multicomp import pairwise_tukeyhsd')}\nparts = [g[${q(o.col)}].dropna() for _, g in df.groupby(${q(o.by)})]\nprint(stats.f_oneway(*parts))\n\n# the ANOVA table\nmodel = ols(${q(`${term(o.col)} ~ C(${term(o.by)})`)}, data=df).fit()\nprint(sm.stats.anova_lm(model, typ=2))\n\n# which pairs differ\nboth = df[[${q(o.col)}, ${q(o.by)}]].dropna()\nprint(pairwise_tukeyhsd(both[${q(o.col)}], both[${q(o.by)}], alpha=${o.alpha}))`,
     excel: () => [['p-value from F', '=F.DIST.RT(F, k - 1, N - k)'], ['(the full table: Data Analysis → Anova: Single Factor)', '']],
+  },
+  {
+    id: 'shapiro', group: 'Tests', label: 'Shapiro–Wilk: is it normal?',
+    blurb: 'Could these values have come from a bell curve? Read it beside the Q–Q plot, never on its own.',
+    fields: [{ key: 'col', label: 'Column', type: 'num' }],
+    defaults: t => ({ col: first(numericColumns(t)) }),
+    run(t, o) {
+      const xs = numbers(t, o.col)
+      need(xs.length >= 3 && xs.length <= 5000, 'This test needs 3 to 5,000 numbers.')
+      need(new Set(xs).size > 1, 'Every value is the same, so there is no shape to test.')
+      return { kind: 'test', ...shapiroWilk(xs) }
+    },
+    python: o => `${head('from scipy import stats')}\nprint(stats.shapiro(${col(o.col)}.dropna()))`,
+  },
+  {
+    id: 'signed-rank', group: 'Tests', label: 'Paired, no bell curve: Wilcoxon and sign test',
+    blurb: 'Two measurements on the same subjects, compared by the ranks of the differences. One wild pair cannot take over.',
+    fields: [{ key: 'a', label: 'First measurement (e.g. after)', type: 'num' }, { key: 'b', label: 'Second measurement (e.g. before)', type: 'num' }, ALT],
+    defaults: t => { const n = numericColumns(t); return { a: first(n, 1), b: first(n, 0), alt: 'two-sided' } },
+    run(t, o) {
+      need(o.a !== o.b, 'Pick two different columns.')
+      const d = completeRows(t, [o.a, o.b]).map(r => r[0] - r[1])
+      need(d.some(v => v !== 0), 'Need rows with both measurements, and at least one difference that is not 0.')
+      return { kind: 'test', ...signedRank(d, o.alt) }
+    },
+    python: o => `${head('from scipy import stats')}\nboth = df[[${q(o.a)}, ${q(o.b)}]].dropna()\nd = both[${q(o.a)}] - both[${q(o.b)}]\nd = d[d != 0]                      # a difference of 0 points neither way\nties = d.abs().duplicated().any()\n# with ties the exact count does not apply: use the normal curve, half a step inwards\nif ties or len(d) < len(both) or len(d) > 50:\n    print(stats.wilcoxon(d, alternative=${q(o.alt)}, method='approx', correction=True))\nelse:\n    print(stats.wilcoxon(d, alternative=${q(o.alt)}))\nprint('sign test:', stats.binomtest(int((d > 0).sum()), len(d), 0.5, alternative=${q(o.alt)}).pvalue)`,
+  },
+  {
+    id: 'rank-sum', group: 'Tests', label: 'Two groups, no bell curve: Mann–Whitney',
+    blurb: 'Does one group tend to have larger values? It uses only the order of the values, so an outlier counts no more than any other value.',
+    fields: [{ key: 'col', label: 'Numeric column', type: 'num' }, { key: 'by', label: 'Group column', type: 'cat' }, { key: 'g1', label: 'Group 1', type: 'level', of: 'by' }, { key: 'g2', label: 'Group 2', type: 'level', of: 'by' }, ALT],
+    defaults: t => { const by = first(groupColumns(t)), lv = by ? levels(t, by) : []; return { col: first(numericColumns(t)), by, g1: first(lv, 0), g2: first(lv, 1), alt: 'two-sided' } },
+    run(t, o) {
+      need(o.g1 !== o.g2, 'Pick two different groups.')
+      const g = groups(t, o.col, o.by), a = g.find(x => x.name === o.g1)?.values ?? [], b = g.find(x => x.name === o.g2)?.values ?? []
+      need(a.length && b.length, 'Each group needs at least one number.')
+      need(new Set([...a, ...b]).size > 1, 'Every value is the same, so there is no order to compare.')
+      return { kind: 'test', ...mannWhitney(a, b, o.alt) }
+    },
+    python: o => `${head('from scipy import stats')}\ng1 = df.loc[${col(o.by)} == ${q(o.g1)}, ${q(o.col)}].dropna()\ng2 = df.loc[${col(o.by)} == ${q(o.g2)}, ${q(o.col)}].dropna()\nresult = stats.mannwhitneyu(g1, g2, alternative=${q(o.alt)})\nprint(result)\nprint('share of pairs that group 1 wins:', result.statistic / (len(g1) * len(g2)))`,
+  },
+  {
+    id: 'kruskal', group: 'Tests', label: 'Three or more groups, no bell curve: Kruskal–Wallis',
+    blurb: 'One-way ANOVA done on ranks: does any group tend to have larger or smaller values?',
+    fields: [{ key: 'col', label: 'Numeric column', type: 'num' }, { key: 'by', label: 'Group column', type: 'cat' }],
+    defaults: t => ({ col: first(numericColumns(t)), by: first(groupColumns(t)) }),
+    run(t, o) {
+      need(o.col !== o.by, 'Pick a group column other than the numeric one.')
+      const g = groups(t, o.col, o.by).filter(x => x.values.length)
+      need(g.length >= 2, 'Need two or more groups with numbers.')
+      need(new Set(g.flatMap(x => x.values)).size > 1, 'Every value is the same, so there is no order to compare.')
+      return { kind: 'test', ...kruskalWallis(g) }
+    },
+    python: o => `${head('from scipy import stats')}\nparts = [g[${q(o.col)}].dropna() for _, g in df.groupby(${q(o.by)})]\nprint(stats.kruskal(*parts))\nprint(df[${q(o.col)}].rank().groupby(df[${q(o.by)}]).mean())   # the average rank in each group`,
   },
   {
     id: 'correlation', group: 'Tests', label: 'Correlation test',

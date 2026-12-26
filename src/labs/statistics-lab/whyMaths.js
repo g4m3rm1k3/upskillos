@@ -57,3 +57,5 @@ export function diceTotals(n) {
   for (let i = 0; i < n; i++) chances = Array.from({ length: chances.length + 5 }, (_, s) => total(chances.slice(Math.max(0, s - 5), s + 1)) / 6)
   return chances
 }
+/** Every way to draw k times from the values, putting each one back: k = 3 from 3 values gives 27. */
+export const everyDraw = (values, k) => (k === 0 ? [[]] : everyDraw(values, k - 1).flatMap(d => values.map(v => [...d, v])))

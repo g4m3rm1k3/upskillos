@@ -2,6 +2,7 @@
 export const TESTS = {
   t1: 'One-sample t test', t2: 'Two-sample t test (Welch)', paired: 'Paired t test', p1: 'One-proportion z test', p2: 'Two-proportion z test',
   anova: 'One-way ANOVA', tukey: 'Tukey’s HSD', chi: 'Chi-square test', slope: 'Regression: test of a slope',
+  signed: 'Wilcoxon signed-rank test', ranks: 'Mann–Whitney U test', kruskal: 'Kruskal–Wallis test', shapiro: 'Shapiro–Wilk test',
 }
 export const SITUATIONS = [
   { module: 3, story: 'A filler should put 500 g in each pack. You weigh 20 packs to see if the average is off target.', test: 't1', near: ['p1', 't2', 'slope'], why: 'One group of measurements, compared with a fixed target.' },
@@ -22,4 +23,8 @@ export const SITUATIONS = [
   { module: 6, story: 'Defects are sorted into scratch, dent and crack, for the day shift and the night shift. Do the shifts make different kinds of defect?', test: 'chi', near: ['anova', 'p2', 't2'], why: 'Counts in categories, in a table with two rows and three columns.' },
   { module: 6, story: 'A die is thrown 120 times and you count each face. Is it fair?', test: 'chi', near: ['anova', 'p1', 't1'], why: 'Six counts, compared with six expected counts.' },
   { module: 6, story: 'Four mould cavities make 200 clips each: 12, 9, 25 and 10 are defective. Is the rate the same in every cavity?', test: 'chi', near: ['p2', 'anova', 'tukey'], why: 'Good or bad, in four groups. The two-proportion test handles only two.' },
+  { module: 7, story: 'Nine setups are timed before and after a change. One old setup took five times as long as the rest, because a bolt broke. Did the change help?', test: 'signed', near: ['paired', 'ranks', 't2'], why: 'The same setups twice, so pairs; and one wild difference that would swamp a mean and its spread.' },
+  { module: 7, story: 'Two teams’ repair times are bunched near 20 minutes, with a few of several hours in each team. Six jobs per team. Does one team tend to take longer?', test: 'ranks', near: ['t2', 'signed', 'slope'], why: 'Two separate small groups with long tails. Ranks count an extreme time as “the longest”, and no more than that.' },
+  { module: 7, story: 'Four contractors’ delivery delays are badly skewed, with only seven deliveries each. Do the contractors differ at all?', test: 'kruskal', near: ['anova', 'ranks', 'tukey'], why: 'More than two groups, small and far from a bell curve: ANOVA done on ranks.' },
+  { module: 7, story: 'Before you use a t interval on 25 surface-roughness readings, you want to know whether they could have come from a bell curve.', test: 'shapiro', near: ['t1', 'chi', 'signed'], why: 'The question is about the shape of the data, not about their mean. Look at the Q–Q plot beside it.' },
 ]

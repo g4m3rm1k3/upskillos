@@ -1,5 +1,5 @@
-// The course: six modules, in order. A module with `lessons` is built; the others list what they
-// will teach (docs/plans/statistics-lab-plan.md), shown in the sidebar as "next".
+// The course: seven modules, in order. A module with `lessons` is built; one without them is shown in
+// the sidebar as "next" (docs/plans/statistics-lab-plan.md).
 import { describeLessons as describeOnly } from './lessons/describe.js'
 import { describeTurns } from './lessons/describeTurns.js'
 import { describeWhys } from './lessons/describeWhys.js'
@@ -18,10 +18,13 @@ import { regressionWhys } from './lessons/regressionWhys.js'
 import { anovaLessons as anovaOnly } from './lessons/anova.js'
 import { anovaTurns } from './lessons/anovaTurns.js'
 import { anovaWhys } from './lessons/anovaWhys.js'
+import { assumptionsLessons as assumptionsOnly } from './lessons/assumptions.js'
+import { assumptionsTurns } from './lessons/assumptionsTurns.js'
+import { assumptionsWhys } from './lessons/assumptionsWhys.js'
 
 // Each lesson's "Your turn, by hand" exercise lives beside it, keyed by lesson id.
 // Lessons whose maths is worked out step by step (Why.jsx).
-const WHYS = { ...describeWhys, ...probabilityWhys, ...inferenceWhys, ...twoGroupsWhys, ...regressionWhys, ...anovaWhys }
+const WHYS = { ...describeWhys, ...probabilityWhys, ...inferenceWhys, ...twoGroupsWhys, ...regressionWhys, ...anovaWhys, ...assumptionsWhys }
 const withTurns = (lessons, turns) => lessons.map(l => ({ ...l, ...(turns[l.id] && { yourTurn: turns[l.id] }), ...(WHYS[l.id] && { whyItWorks: WHYS[l.id] }) }))
 const describeLessons = withTurns(describeOnly, describeTurns)
 const probabilityLessons = withTurns(probabilityOnly, probabilityTurns)
@@ -29,6 +32,7 @@ const inferenceLessons = withTurns(inferenceOnly, inferenceTurns)
 const twoGroupsLessons = withTurns(twoGroupsOnly, twoGroupsTurns)
 const regressionLessons = withTurns(regressionOnly, regressionTurns)
 const anovaLessons = withTurns(anovaOnly, anovaTurns)
+const assumptionsLessons = withTurns(assumptionsOnly, assumptionsTurns)
 
 export const MODULES = [
   { name: 'Describing data', short: 'Describe', hue: 'var(--app-chart-teal)', lessons: describeLessons },
@@ -37,6 +41,7 @@ export const MODULES = [
   { name: 'Two populations', short: 'Two groups', hue: 'var(--app-chart-orange)', lessons: twoGroupsLessons },
   { name: 'Regression', short: 'Regression', hue: 'var(--app-chart-green)', lessons: regressionLessons },
   { name: 'ANOVA and chi-square', short: 'ANOVA', hue: 'var(--app-chart-red)', lessons: anovaLessons },
+  { name: 'Checking assumptions', short: 'Assumptions', hue: 'color-mix(in srgb, var(--app-chart-purple) 55%, var(--app-chart-red))', lessons: assumptionsLessons },
 ]
 
 export const LESSONS = MODULES.flatMap(m => (m.lessons ?? []).map(lesson => ({ ...lesson, hue: m.hue })))

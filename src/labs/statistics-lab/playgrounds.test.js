@@ -13,6 +13,7 @@ import { coverage, fillerTest, oneTest, power, sampling } from './playgrounds/in
 import { E, normalScores, pairedData, pairedVsIndependent, twoMeans, twoProps } from './playgrounds/twogroups.jsx'
 import { BEST_ADJ, FIT_Y, bandData, bands, fitByEye, multiModel, residualModel } from './playgrounds/regression.jsx'
 import { CHI_START, anovaModel, chiModel, familyRisk, tukeyModel } from './playgrounds/anova.jsx'
+import { REPAIRS, SAVED, START_A, START_B, bootInterval, drawFrom, qqModel, rankModel, sampleOf, signedModel } from './playgrounds/assumptions.jsx'
 
 const goal = (lessonId, taskId) => LESSONS.find(l => l.id === lessonId).tasks.find(t => t.id === taskId).goal
 const spreadState = values => ({ values, n: values.length, range: Math.max(...values) - Math.min(...values), iqr: quantile(values, 0.75) - quantile(values, 0.25), var0: variance(values, 0), var1: variance(values, 1) })
@@ -276,5 +277,44 @@ describe('break-it tasks are solvable', () => {
     const small = chiModel([[8, 1, 1], [7, 2, 1]])
     expect(goal('stat-chi-square', 'chi-small')({ warnings: small.warnings.length })).toBe(true)
     expect(chiModel([[0, 0, 0], [1, 2, 3]])).toBeNull()
+  })
+  it('Q–Q: 8 values hide strong skew, 200 show a gentle one, and logs straighten it', () => {
+    const at = o => { const c = { skew: 0.8, n: 30, out: 0, log: false, ...o }; return { ...c, p: qqModel(c).r.p } }
+    expect(at({}).p).toBeLessThan(0.05)
+    expect(at({ n: 8 }).p).toBeCloseTo(0.17, 1)
+    expect(goal('stat-normality', 'normality-small')(at({ n: 8 }))).toBe(true)
+    expect(at({ skew: 0.3, n: 20 }).p).toBeCloseTo(0.73, 1)
+    expect(at({ skew: 0.3, n: 200 }).p).toBeLessThan(0.0001)
+    expect(goal('stat-normality', 'normality-large')(at({ skew: 0.3, n: 200 }))).toBe(true)
+    expect(goal('stat-normality', 'normality-log')(at({ skew: 1, log: true }))).toBe(true)
+    expect(goal('stat-normality', 'normality-log')(at({ skew: 1 }))).toBe(false)
+  })
+  it('signed ranks: an outlier stops only the t test, five pairs never reject, and the sums can balance', () => {
+    const start = signedModel(SAVED), far = signedModel(SAVED.map(v => (v === 8 ? 40 : v)))
+    expect(start.pT < 0.05 && start.pW < 0.05).toBe(true)
+    expect(goal('stat-signed-rank', 'signed-outlier')(start)).toBe(false)
+    expect(goal('stat-signed-rank', 'signed-outlier')(far)).toBe(true)
+    expect(far.minus).toBe(start.minus)
+    expect(goal('stat-signed-rank', 'signed-few')(signedModel([1, 2, 3, 4, 5, 6]))).toBe(false)
+    expect(goal('stat-signed-rank', 'signed-few')(signedModel([10, 20, 30, 40, 50]))).toBe(true)
+    expect(goal('stat-signed-rank', 'signed-balance')(signedModel([3, 5, -8, 2, 6, -1, 4, -7]))).toBe(true)
+  })
+  it('rank tests: a horror story stops only the t test, a clean sweep, and a good mixture', () => {
+    const start = rankModel(START_A, START_B), far = rankModel(START_A, [29, 33, 35, 38, 100])
+    expect(start.U).toBe(1)
+    expect(goal('stat-rank-tests', 'ranks-tail')(start)).toBe(false)
+    expect(goal('stat-rank-tests', 'ranks-tail')(far)).toBe(true)
+    expect(far.U).toBe(1)
+    expect(goal('stat-rank-tests', 'ranks-separate')(rankModel(START_A, [31, 33, 35, 38, 41]))).toBe(true)
+    expect(goal('stat-rank-tests', 'ranks-mix')(rankModel([30, 31, 34, 37, 40], [29, 33, 35, 38, 41]))).toBe(true)
+  })
+  it('bootstrap: the median is less than half as wide as the mean, and four times the data halves the width', () => {
+    const width = (f, copies) => { const rand = seeded(7), data = sampleOf(copies), b = Array.from({ length: 4000 }, () => f(drawFrom(data, rand).map(i => data[i]))), [lo, hi] = bootInterval(b); return hi - lo }
+    const wide = width(mean, 1)
+    expect(width(median, 1)).toBeLessThan(wide / 2)
+    expect(width(mean, 4) / wide).toBeGreaterThan(0.42)
+    expect(width(mean, 4) / wide).toBeLessThan(0.58)
+    expect(sampleOf(4)).toHaveLength(4 * REPAIRS.length)
+    expect(goal('stat-bootstrap', 'bootstrap-n')({ copies: 4, stat: 'mean', count: 1000 })).toBe(true)
   })
 })

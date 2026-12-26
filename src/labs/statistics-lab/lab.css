@@ -512,3 +512,27 @@
 .st-why-errors { display: grid; gap: 8px; margin-top: 12px; }
 .st-why-errors > div { display: grid; grid-template-columns: 74px 1fr 64px; gap: 10px; align-items: center; font-size: 13.5px; }
 .st-why-errors svg { height: 18px; }
+
+/* Module 7: Q–Q plots, ranks and the bootstrap. */
+.st-m7-line { stroke: var(--c-fit); stroke-width: 2.5; }
+.st-m7-gap { stroke: var(--c-spread); stroke-width: 1.5; stroke-opacity: .6; }
+.st-m7-dot { fill: var(--c-data); }
+.st-m7-bar { fill: var(--c-data); fill-opacity: .6; }
+.st-m7-mark { stroke: var(--c-spread); stroke-width: 2; stroke-dasharray: 5 4; }
+.st-m7-up { fill: var(--c-fit); fill-opacity: .7; } .st-m7-down { fill: var(--c-spread); fill-opacity: .8; }
+.st-m7-b .st-dot { fill: var(--c-mean); }
+.st-m7-team { margin: 14px 0 0; font-size: 14px; } .st-m7-team.is-a { color: var(--c-data); } .st-m7-team.is-b { color: var(--c-mean); }
+.st-lab .st-m7-compare { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.st-m7-compare span { padding: 5px 11px; border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.st-m7-compare .is-hit { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--paper)); font-weight: 650; }
+.st-m7-lane { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+.st-m7-lane span { display: grid; justify-items: center; min-width: 42px; padding: 5px 6px; border: 1px solid var(--g); border-radius: 8px; background: color-mix(in srgb, var(--g) 14%, var(--paper)); }
+.st-m7-lane .is-a { --g: var(--c-data); } .st-m7-lane .is-b { --g: var(--c-mean); }
+.st-m7-lane small { font-variant-numeric: tabular-nums; color: var(--muted); } .st-m7-lane i { font: 700 15px var(--mono); }
+.st-m7-data { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; margin: 12px 0; }
+.st-m7-data span { display: grid; justify-items: center; padding: 6px 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); font-variant-numeric: tabular-nums; }
+.st-m7-data small { color: var(--muted); font-size: 11px; }
+.st-m7-data .is-in { border-color: var(--c-data); background: color-mix(in srgb, var(--c-data) 16%, var(--paper)); } .st-m7-data .is-out { opacity: .8; border-style: dashed; }
+.st-check { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.st-why-wins { margin-bottom: 12px; } .st-why-picture .st-why-wins .is-win { background: color-mix(in srgb, var(--ok) 20%, var(--paper)); font-weight: 700; }
+@container st-col (max-width: 620px) { .st-m7-data { grid-template-columns: repeat(6, minmax(0, 1fr)); } }

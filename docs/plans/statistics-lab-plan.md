@@ -16,7 +16,8 @@ The lab lives in `src/labs/statistics-lab/`. Route: `#/lab/statistics-lab`.
 | **Coding drills and mastery:** three short Python drills per lesson (one is a mistake to fix) in `lessons/drills/`, with fresh numbers; the checks also run the code on numbers the learner has not seen, so a typed-in answer fails. `mastery.js` counts six kinds of work per lesson (quick check, by hand, work out why, break it, drills, challenge), shown at the top of the lesson and in the sidebar. `drills.test.js` runs every solution and every start in real Python | **Done** (2026-12-26) |
 | **Fun:** `games/`: guess the correlation, spot the trick in a chart (some are honest), and which test fits a situation, each with three lives and a saved best score; and a mixed challenge at the end of each module (six questions from any lesson, then one example by hand; a miss names the lesson to revisit) | **Done** (2026-12-26) |
 | **Learn page in four short parts** (the idea, run it, where it is used, can you recall it), with a prediction the learner writes before the answer opens | **Done** (2026-12-26) |
-| Module 7: checking assumptions, Q–Q plots, nonparametric tests, the bootstrap; then two-way ANOVA and logistic regression. Each new lesson needs `*Whys.js` steps and three drills (the tests enforce both) | **next** |
+| **Module 7, Checking assumptions:** Q–Q plots and Shapiro–Wilk; the sign test and Wilcoxon's signed ranks; Mann–Whitney and Kruskal–Wallis; the bootstrap. Four tests added to the Bench (`bench/ranks.js`, checked against scipy) and four situations to Which test? The example data has no ties, because scipy versions treat ties differently in `wilcoxon` | **Done** (2026-12-26) |
+| Two-way ANOVA and logistic regression. Each new lesson needs `*Whys.js` steps and three drills (the tests enforce both) | **next** |
 
 ## Rules for this lab
 
@@ -131,16 +132,15 @@ The lab's free playground (`src/labs/statistics-lab/bench/`), opened from the si
 
 A learning path, "Statistics with real data" (`src/paths/catalog/statistics-with-data.js`), runs through the Applied Statistics course, this lab, the Spreadsheet Lab and Data Science Studio.
 
-**Not yet in the bench** (add when a learner needs them): nonparametric tests (sign, Wilcoxon, Mann–Whitney, Kruskal–Wallis), normality tests (Shapiro–Wilk), two-way ANOVA, logistic regression, categorical predictors in regression, power calculations.
+**Not yet in the bench** (add when a learner needs them): two-way ANOVA, logistic regression, categorical predictors in regression, power calculations.
 
 ## Handoff
 
 Start a session by reading this file, then `src/labs/statistics-lab/curriculum.js`. Update the status columns before stopping.
 
-**All six modules are built** (2026-12-25). Next, in order of use to a learner on the course:
+**All seven modules are built** (module 7 on 2026-12-26). Next, in order of use to a learner on the course:
 
 1. Check the `course` section numbers of modules 3–6 against the real syllabus once it is known, and correct them in `lessons/*.js`.
-2. A module 7, "Checking assumptions and when they fail": normal Q–Q plots and the Shapiro–Wilk test, the nonparametric tests (sign, Wilcoxon signed-rank, Mann–Whitney, Kruskal–Wallis) as the fallback for modules 3, 4 and 6, and the bootstrap. Add each test to the Bench first (`bench/inference.js`, checked in `bench/bench.test.js`), then build the lessons in the same files-per-module shape.
-3. Two-way ANOVA and logistic regression, the two tools an ML learner meets next.
+2. Two-way ANOVA and logistic regression, the two tools an ML learner meets next.
 
 Work out every number a lesson quotes with scipy first, then let `challenges.test.js` confirm it in Pyodide. A browser pass over the module's three tabs in both themes is a short Playwright script: open the module's `summary` in the sidebar, click each lesson, then each tab. Labels in the pictures take `--ink` unless a class gives them a colour (`:where(svg text.st-tag)` in `lab.css`).

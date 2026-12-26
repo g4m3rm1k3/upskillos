@@ -22,6 +22,7 @@ import { CltPlay, CoveragePlay, OneTestPlay, PValuePlay, PowerPlay } from './pla
 import { PairedPlay, TwoMeansPlay, TwoPropsPlay } from './playgrounds/twogroups.jsx'
 import { BandsPlay, FitLinePlay, MultiPlay, ResidualPlay } from './playgrounds/regression.jsx'
 import { AnovaPlay, ChiPlay, TukeyPlay } from './playgrounds/anova.jsx'
+import { BootPlay, QQPlay, RanksPlay, SignedPlay } from './playgrounds/assumptions.jsx'
 import './lab.css'
 
 const Games = lazy(() => import('./games/Games.jsx'))
@@ -35,6 +36,7 @@ const PLAYGROUNDS = {
   twomeans: TwoMeansPlay, paired: PairedPlay, twoprops: TwoPropsPlay,
   fitline: FitLinePlay, bands: BandsPlay, residuals: ResidualPlay, multi: MultiPlay,
   anova: AnovaPlay, tukey: TukeyPlay, chisq: ChiPlay,
+  qq: QQPlay, signedrank: SignedPlay, ranks: RanksPlay, bootstrap: BootPlay,
 }
 const TABS = [['learn', 'Learn & run'], ['maths', 'The maths'], ['play', 'Playground'], ['practice', 'Practice']]
 // The Learn tab, one short part at a time.
@@ -172,7 +174,7 @@ export default function StatisticsLab() {
         {index === 0 && <Hero />}
         {!saved && <p role="status" className="st-feedback st-bad">Browser storage is unavailable: your work lasts until this lab closes.</p>}
         <section className="st-lesson-header">
-          <div className="st-meta"><span className="st-chip">{lesson.module}</span><span>Lesson {pad(index + 1)} of {LESSONS.length}</span><span>about {lesson.minutes} min</span>{lesson.course && <span title="The matching section of an Applied Statistics for STEM course">Course section {lesson.course}</span>}</div>
+          <div className="st-meta"><span className="st-chip">{lesson.module}</span><span>Lesson {pad(index + 1)} of {LESSONS.length}</span><span>about {lesson.minutes} min</span>{lesson.course && <span title="The matching section of an Applied Statistics for STEM course">{/^\d/.test(lesson.course) ? `Course section ${lesson.course}` : lesson.course}</span>}</div>
           <h1>{lesson.title}</h1><p>{lesson.objective}</p>
           <div className="st-mastery" role="group" aria-label="Your progress in this lesson">
             <strong>{isMastered(lesson, store) ? '★ Mastered' : `${Math.round(100 * masteryOf(lesson, store))}% mastered`}</strong>
