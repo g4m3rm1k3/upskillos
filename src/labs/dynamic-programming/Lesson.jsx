@@ -36,7 +36,6 @@ export default function Lesson({
 }) {
   const isRecursion = lesson.id === 'recursion'
   const hasChallenge = Boolean(lesson.challenge)
-  const hasQuiz = Boolean(lesson.quiz)
 
   const design = isRecursion ? null : DESIGNS[lesson.id]
   const hunt = !isRecursion && hasChallenge ? BUG_HUNTS[lesson.id] : null
@@ -288,15 +287,11 @@ export default function Lesson({
               onProgress={onProgress}
               traceable={traceable}
             />
-          ) : hasQuiz ? (
+          ) : (
             <ConceptQuiz
               lesson={lesson}
               onProgress={onProgress}
             />
-          ) : (
-            <div className="dp-card">
-              <p className="dp-muted">Practice challenge coming soon for this concept.</p>
-            </div>
           )}
           {hunt && (
             <div className="dp-next-stage-cta">

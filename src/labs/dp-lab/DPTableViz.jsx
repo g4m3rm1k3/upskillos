@@ -24,18 +24,21 @@ function flagFor(row, col, { cursor2d, sources2d, cellKind, value }) {
   return "filled";
 }
 
+// A pale wash of a cell's own colour, which suits both the light and the dark theme.
+const tint = (color, percent = 12) => `color-mix(in srgb, ${color} ${percent}%, transparent)`;
+
 function cellStyle(flag, C) {
   switch (flag) {
     case "base":
-      return { bg: "#0f2010", border: `1px solid ${C.green}`, text: C.green, dashed: false };
+      return { bg: tint(C.green), border: `1px solid ${C.green}`, text: C.green, dashed: false };
     case "compute":
-      return { bg: "#2a1a00", border: `1px solid ${C.amber}`, text: C.amber, dashed: false };
+      return { bg: tint(C.amber), border: `1px solid ${C.amber}`, text: C.amber, dashed: false };
     case "source":
-      return { bg: "#1a1a40", border: `1px solid ${C.blue}`, text: C.blue, dashed: false };
+      return { bg: tint(C.blue), border: `1px solid ${C.blue}`, text: C.blue, dashed: false };
     case "unreachable":
-      return { bg: "#2a0810", border: `1px dashed ${C.red}`, text: C.red, dashed: true };
+      return { bg: tint(C.red), border: `1px dashed ${C.red}`, text: C.red, dashed: true };
     case "done":
-      return { bg: "#1a4020", border: `2px solid ${C.green}`, text: C.green, dashed: false };
+      return { bg: tint(C.green, 24), border: `2px solid ${C.green}`, text: C.green, dashed: false };
     case "filled":
       return { bg: C.dim, border: `1px solid ${C.border2}`, text: C.text, dashed: false };
     case "pending":

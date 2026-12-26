@@ -1,0 +1,31 @@
+.ex-guide { flex-shrink: 0; background: var(--app-sunk); border-bottom: 1px solid var(--app-line); color: var(--app-text); font-size: 13px; line-height: 1.55; }
+.ex-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 14px; }
+.ex-guide button { min-height: 26px; padding: 0 10px; border: 1px solid var(--app-line-strong); border-radius: 5px; background: var(--app-panel); color: var(--app-text); font: inherit; font-size: 12px; cursor: pointer; }
+.ex-guide button:hover:not(:disabled) { background: var(--app-accent-soft); }
+.ex-guide button:focus-visible, .ex-body:focus-visible { outline: 2px solid var(--app-accent); outline-offset: -2px; }
+.ex-guide button:disabled { color: var(--app-muted); background: transparent; border-style: dashed; cursor: default; }
+.ex-guide .ex-title { margin-right: auto; padding-left: 0; border-color: transparent; background: transparent; font-size: 13px; font-weight: 700; }
+.ex-body { max-height: 32vh; overflow-y: auto; padding: 2px 14px 12px; }
+.ex-guide h4, .ex-report h4 { margin: 0 0 4px; font-size: 12px; font-weight: 700; color: var(--app-muted); }
+.ex-guide p { margin: 0; }
+.ex-guide pre, .ex-report pre { margin: 4px 0; padding: 7px 10px; overflow-x: auto; border: 1px solid var(--app-line); border-radius: 5px; background: var(--app-panel); color: var(--app-text); font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace; font-size: 12px; line-height: 1.6; white-space: pre-wrap; }
+.ex-guide code, .ex-report code { font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace; font-size: 0.92em; overflow-wrap: anywhere; }
+.ex-guide p code, .ex-hints code { padding: 1px 4px; border-radius: 3px; background: var(--app-panel); }
+.ex-need { display: grid; gap: 8px; margin: 0; padding: 0 0 0 16px; list-style: disc; }
+.ex-hints { margin: 10px 0 0; padding: 8px 12px 8px 30px; border-left: 3px solid var(--app-warn); background: color-mix(in srgb, var(--app-warn) 8%, transparent); list-style: decimal; }
+.ex-why p { margin: 0; }
+.ex-answer, .ex-why { margin-top: 10px; padding: 8px 12px; border-left: 3px solid var(--app-accent); background: color-mix(in srgb, var(--app-accent) 7%, transparent); }
+.ex-why { border-color: var(--app-ok); background: color-mix(in srgb, var(--app-ok) 7%, transparent); }
+
+.ex-report .ex-why { margin-top: 0; }
+.ex-note { margin: 0; color: var(--app-muted); font-size: 13px; line-height: 1.6; }
+.ex-report { display: grid; gap: 8px; min-width: 0; color: var(--app-text); font-size: 13px; line-height: 1.5; }
+.ex-verdict { padding: 7px 10px; border: 1px solid var(--app-line-strong); border-radius: 6px; background: var(--app-sunk); font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ex-verdict.is-good { border-color: var(--app-ok); background: color-mix(in srgb, var(--app-ok) 10%, transparent); }
+.ex-verdict.is-bad { border-color: var(--app-error); background: color-mix(in srgb, var(--app-error) 9%, transparent); }
+.ex-checks { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.ex-checks li { display: flex; gap: 8px; }
+.ex-checks li > span { font-weight: 700; }
+.ex-checks .is-good > span { color: var(--app-ok); }
+.ex-checks .is-bad > span { color: var(--app-error); }
+.ex-checks p { margin: 0; color: var(--app-muted); }

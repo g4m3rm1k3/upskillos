@@ -3,7 +3,6 @@ import { LEVELS, CONCEPTS, filterCurriculum } from './curriculum.js'
 import './style.css'
 import { LESSONS } from './lessons/index.js'
 import Lesson from './Lesson.jsx'
-import CodeViewer from './CodeViewer.jsx'
 import { readProgress, isSolved } from './progress.js'
 import { Review, MasteryMap } from './Study.jsx'
 import { dueItems } from './review.js'
@@ -27,8 +26,6 @@ const liveCount = new Set([...Object.keys(TRACES), ...Object.keys(TREE_FOR)]).si
 const PLACE = 'upskillos.dp-lab.place'
 const readPlace = () => { try { return localStorage.getItem(PLACE) || null } catch { return null } }
 const writePlace = id => { try { id ? localStorage.setItem(PLACE, id) : localStorage.removeItem(PLACE) } catch { /* private window */ } }
-
-const Soon = () => <span className="dp-soon">Coming soon</span>
 
 export default function DynamicProgrammingLab() {
   const [query, setQuery] = useState('')
@@ -70,11 +67,7 @@ export default function DynamicProgrammingLab() {
     if (record?.quiz?.passed) return 'Solved · quiz passed'
     if (record?.design?.done) return LESSONS[concept.id]?.challenge ? 'Designed · challenge next' : 'Designed · quiz next'
 
-    if (isRecursion) return 'Walkthrough available'
-    if (concept.status === 'ready') {
-      return LESSONS[concept.id]?.challenge ? 'Practice ready' : 'Walkthrough available'
-    }
-    return 'Coming soon'
+    return !isRecursion && LESSONS[concept.id]?.challenge ? 'Practice ready' : 'Walkthrough available'
   }
 
   const detailRef = useRef(null)
@@ -97,11 +90,6 @@ export default function DynamicProgrammingLab() {
     setSelectedId(id)
     writePlace(id)
     detailRef.current?.scrollTo?.({ top: 0, behavior: 'smooth' })
-  }
-
-  const previewCode = {
-    Python: `# Your Python challenge will appear here.\n# Problem statement, starter code, and tests: coming soon.`,
-    JavaScript: `// Your JavaScript challenge will appear here.\n// Problem statement, starter code, and tests: coming soon.`,
   }
 
   return (
@@ -354,7 +342,7 @@ export default function DynamicProgrammingLab() {
                 <div className="dp-section-heading">
                   <h3>Coverage by level</h3>
                   <span>
-                    {readyCount} available · {CONCEPTS.length - readyCount} coming soon
+                    {readyCount} lessons, all open
                   </span>
                 </div>
                 <p className="dp-muted">
@@ -398,11 +386,7 @@ export default function DynamicProgrammingLab() {
                         {solvedIn(item.groups.flatMap(g => g.concepts)) > 0 && (
                           <span className="dp-solved">✓ {solvedIn(item.groups.flatMap(g => g.concepts))} of {count(item)} solved</span>
                         )}
-                        {readyInLevel > 0 ? (
-                          <span className="dp-ready">{readyInLevel} ready to learn</span>
-                        ) : (
-                          <Soon />
-                        )}
+                        <span className="dp-ready">{readyInLevel} ready to learn</span>
                       </article>
                     )
                   })}
@@ -411,7 +395,7 @@ export default function DynamicProgrammingLab() {
 
               <section className="dp-format">
                 <h3>One concept. Three steps.</h3>
-                <StageCards preview />
+                <StageCards />
               </section>
             </>
           ) : (
@@ -433,9 +417,7 @@ export default function DynamicProgrammingLab() {
                   className={
                     isSolved(progress[selected.id])
                       ? 'dp-solved'
-                      : selected.status === 'ready' || selected.status === 'walkthrough'
-                        ? 'dp-ready'
-                        : 'dp-soon'
+                      : 'dp-ready'
                   }
                 >
                   {isSolved(progress[selected.id]) ? '✓ ' : ''}{statusLabel(selected)}
@@ -443,106 +425,15 @@ export default function DynamicProgrammingLab() {
                 <p>{selected.scope}</p>
               </div>
 
-              {LESSONS[selected.id] ? (
-                <Lesson
-                  key={selected.id}
-                  lesson={LESSONS[selected.id]}
-                  concepts={CONCEPTS}
-                  onSelect={select}
-                  language={language}
-                  setLanguage={setLanguage}
-                  onProgress={recordProgress}
-                />
-              ) : (
-                <>
-                  <section className="dp-plan">
-                    <h3>Your learning path</h3>
-                    <p className="dp-muted">
-                      This specialist concept is mapped into the curriculum. Its dedicated interactive
-                      walkthrough and coding challenge are being authored.
-                    </p>
-                    <StageCards />
-                  </section>
-
-                  <section className="dp-practice">
-                    <div className="dp-section-heading">
-                      <div>
-                        <p className="dp-eyebrow">03 / PRACTICE WORKSPACE PREVIEW</p>
-                        <h3>Solve it your way</h3>
-                      </div>
-                      <Soon />
-                    </div>
-
-                    <fieldset className="dp-language">
-                      <legend>Preview language</legend>
-                      {['Python', 'JavaScript'].map(item => (
-                        <label key={item} className={language === item ? 'is-active' : ''}>
-                          <input
-                            type="radio"
-                            name="dp-language"
-                            value={item}
-                            checked={language === item}
-                            onChange={() => setLanguage(item)}
-                          />
-                          {item}
-                        </label>
-                      ))}
-                    </fieldset>
-
-                    <div className="dp-editor-preview">
-                      <CodeViewer
-                        code={previewCode[language]}
-                        language={language}
-                        filename={language === 'Python' ? 'solution.py' : 'solution.js'}
-                        showLineNumbers={false}
-                        allowCopy={false}
-                      />
-                    </div>
-
-                    <div className="dp-practice-footer">
-                      <p>No executable exercise is available yet.</p>
-                      <button type="button" disabled>
-                        Run code · coming soon
-                      </button>
-                    </div>
-                  </section>
-
-                  <section className="dp-hints" aria-label="Progressive hints">
-                    <div className="dp-section-heading">
-                      <div>
-                        <p className="dp-eyebrow">A NUDGE, NOT THE ANSWER</p>
-                        <h3>Hints when you need them</h3>
-                      </div>
-                      <Soon />
-                    </div>
-                    <p className="dp-muted">
-                      For harder problems, ask for one small hint at a time. Each hint helps you take the
-                      next step while leaving the solution to you.
-                    </p>
-                    <ol>
-                      {[
-                        ['A small nudge', 'A useful observation to revisit in the problem statement.'],
-                        ['A guiding question', 'A question that helps you reason about your choices and state.'],
-                        ['A checkpoint', 'A tiny case or invariant to test your own approach.'],
-                      ].map(([title, description]) => (
-                        <li key={title}>
-                          <div>
-                            <h4>{title}</h4>
-                            <p>{description}</p>
-                          </div>
-                          <button type="button" disabled aria-label={`${title} hint coming soon`}>
-                            Coming soon
-                          </button>
-                        </li>
-                      ))}
-                    </ol>
-                    <p className="dp-muted">
-                      Hints will be optional and revealed individually. They will not reveal the full
-                      recurrence, solution code, or final answer. Problem-specific hints are not written yet.
-                    </p>
-                  </section>
-                </>
-              )}
+              <Lesson
+                key={selected.id}
+                lesson={LESSONS[selected.id]}
+                concepts={CONCEPTS}
+                onSelect={select}
+                language={language}
+                setLanguage={setLanguage}
+                onProgress={recordProgress}
+              />
 
               <section className="dp-related">
                 <h3>In this topic family: {selected.groupTitle}</h3>
@@ -568,7 +459,7 @@ export default function DynamicProgrammingLab() {
   )
 }
 
-function StageCards({ preview = false }) {
+function StageCards() {
   return (
     <div className="dp-stage-cards">
       {STAGES.map(([number, title, text]) => (
@@ -576,7 +467,6 @@ function StageCards({ preview = false }) {
           <span className="dp-stage-number">{number}</span>
           <h4>{title}</h4>
           <p>{text}</p>
-          {!preview && <Soon />}
         </article>
       ))}
     </div>
