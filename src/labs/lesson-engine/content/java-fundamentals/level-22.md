@@ -111,32 +111,190 @@ Testing "this should fail" needs its own shape: call the code inside a `try`, an
 
 **CS lens:** A genuine unit test suite runs every test in complete isolation from every other — one test's failure never stops the rest from running, exactly the way this course's own challenge tests report every single `assert` line's real result, not just the first failure. This is why `checkEqual` here logs and continues, rather than stopping the whole program the instant one comparison fails.
 
+```check
+A test runs `divide(10, 0);` inside a `try`, prints PASS in the `catch`, and has nothing after the call. `divide` has a bug and returns 0 instead of throwing. What does the test report?
+- [ ] FAIL :: Nothing prints FAIL: the line after the call is where that report belongs, and it is missing.
+- [x] Nothing at all: the call returns normally, the `catch` never runs, and the bug slips through silently :: Put `System.out.println("FAIL: should have thrown");` right after the call, inside the `try`.
+- [ ] PASS :: PASS is only printed in the `catch`, which never runs.
+```
+
+```check
+`checkEqual(Object expected, Object actual, ...)` compares with `expected == actual`. Why does `checkEqual(1000, 500 + 500, "sum")` report FAIL?
+- [x] The two `int`s are boxed into two different `Integer` objects, and `==` compares references :: `Objects.equals(expected, actual)` compares values, and also copes with `null`.
+- [ ] `500 + 500` overflows :: 1000 fits easily in an `int`; the problem is the comparison.
+- [ ] It reports PASS :: Java reuses boxes only for -128 to 127; 1000 gets two separate objects.
+```
+
+```check
+A test runs `divide(10, 0);` inside a `try`, prints PASS in the `catch`, and has nothing after the call. `divide` has a bug and returns 0 instead of throwing. What does the test report?
+- [ ] FAIL :: Nothing prints FAIL: the line after the call is where that report belongs, and it is missing.
+- [x] Nothing at all: the call returns normally, the `catch` never runs, and the bug slips through silently :: Put `System.out.println("FAIL: should have thrown");` right after the call, inside the `try`.
+- [ ] PASS :: PASS is only printed in the `catch`, which never runs.
+```
+
+```check
+`checkEqual(Object expected, Object actual, ...)` compares with `expected == actual`. Why does `checkEqual(1000, 500 + 500, "sum")` report FAIL?
+- [x] The two `int`s are boxed into two different `Integer` objects, and `==` compares references :: `Objects.equals(expected, actual)` compares values, and also copes with `null`.
+- [ ] `500 + 500` overflows :: 1000 fits easily in an `int`; the problem is the comparison.
+- [ ] It reports PASS :: Java reuses boxes only for -128 to 127; 1000 gets two separate objects.
+```
+
 ## What Makes a Good Test
 
 A real, useful test — professional practice, not just a mechanical rule — covers: the ordinary case (`add(2, 3)`), a boundary or zero case (`add(-5, 5)` producing exactly `0`), and a case that should fail predictably (`divide` by `0` throwing). A test suite that only ever checks the easy, obvious case gives real, false confidence — exactly the reasoning behind every "boundary or edge case" assertion this course's own challenges have required since Level 1's very first one.
 
 ## Challenge: test_is_positive
 
-Write a `static boolean isPositive(int n)` method that returns whether `n` is strictly greater than `0`. Then write a `static void checkEqual(Object expected, Object actual, String testName)` helper method (a bare static method, following this lesson's own pattern, not wrapped in its own class) that prints `"PASS: " + testName` when `expected` and `actual` are equal, or `"FAIL: " + testName` otherwise. Finally, write a `static void runTests()` method that calls `checkEqual` against at least three real cases for `isPositive`: a positive number, a negative number, and zero.
+Write a small test helper, with test results returned as data so a program (or this page) can check them:
+
+- `static boolean isPositive(int n)`: strictly greater than 0.
+- `static String checkEqual(Object expected, Object actual, String testName)`: returns `"PASS: name"` when the values are equal, or `"FAIL: name (expected 5, got 6)"` when they aren't. Compare with `Objects.equals`, not `==`: `==` fails for two boxed `1000`s and throws nothing useful for `null`.
+- `static List<String> runTests()`: at least three `checkEqual` results for `isPositive`, covering a positive number, a negative number and zero, the boundary. All of them should pass.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`return Objects.equals(expected, actual) ? "PASS: " + testName : "FAIL: " + testName + " (expected " + expected + ", got " + actual + ")";`
+---
+`runTests` returns `List.of(checkEqual(true, isPositive(5), "positive"), checkEqual(false, isPositive(-3), "negative"), checkEqual(false, isPositive(0), "zero"))`.
+---
+Zero is the case most likely to catch a bug: `n >= 0` passes the other two tests and fails only this one.
+```
 
 ```challenge
 static boolean isPositive(int n) {
     // TODO
+    throw new UnsupportedOperationException("TODO");
 }
 
-static void checkEqual(Object expected, Object actual, String testName) {
+static String checkEqual(Object expected, Object actual, String testName) {
     // TODO
+    throw new UnsupportedOperationException("TODO");
 }
 
-static void runTests() {
+static List<String> runTests() {
     // TODO
+    throw new UnsupportedOperationException("TODO");
 }
 ```
 
 ```test
-runTests();
-assert isPositive(5) == true
-assert isPositive(-3) == false
-assert isPositive(0) == false
-assert isPositive(1) == true
+assert isPositive(5) && !isPositive(-3) && !isPositive(0) && isPositive(1) && !isPositive(Integer.MIN_VALUE)
+assert checkEqual(5, 5, "same").equals("PASS: same") && checkEqual(5, 6, "differ").equals("FAIL: differ (expected 5, got 6)")
+assert checkEqual(1000, 500 + 500, "boxed").equals("PASS: boxed") && checkEqual(null, null, "nulls").equals("PASS: nulls") && checkEqual(null, 0, "null vs 0").equals("FAIL: null vs 0 (expected null, got 0)")
+assert checkEqual("a", "a", "text").equals("PASS: text") && checkEqual(List.of(1), List.of(1), "lists").startsWith("PASS")
+assert runTests().size() >= 3 && runTests().stream().allMatch(r -> r.startsWith("PASS: "))
+```
+
+```solution
+static boolean isPositive(int n) {
+    return n > 0;
+}
+
+static String checkEqual(Object expected, Object actual, String testName) {
+    if (Objects.equals(expected, actual)) return "PASS: " + testName;
+    return "FAIL: " + testName + " (expected " + expected + ", got " + actual + ")";
+}
+
+static List<String> runTests() {
+    return List.of(
+        checkEqual(true, isPositive(5), "positive number"),
+        checkEqual(false, isPositive(-3), "negative number"),
+        checkEqual(false, isPositive(0), "zero is not positive"));
+}
+```
+
+## Challenge: check_throws
+
+Testing that code throws is common enough to deserve a helper. Write `static boolean throwsException(Runnable action, Class<? extends Throwable> expected)`:
+
+- `true` when `action.run()` throws `expected` or a subclass of it. `NumberFormatException` counts as an `IllegalArgumentException`.
+- `false` when it finishes without throwing. This is the case hand-written tests most often forget.
+- `false` when it throws something of a different kind. A test expecting `IllegalArgumentException` mustn't pass because of a `NullPointerException` from a different bug.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`try { action.run(); } catch (Throwable e) { return expected.isInstance(e); } return false;`
+---
+`expected.isInstance(e)` is `instanceof` for a class you hold in a variable. It is true for subclasses too.
+---
+The `return false;` after the `try` is the "didn't throw" case. Without it, a missing exception would look like success.
+```
+
+```challenge
+static boolean throwsException(Runnable action, Class<? extends Throwable> expected) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+```test
+assert throwsException(() -> Integer.parseInt("x"), NumberFormatException.class) && throwsException(() -> Integer.parseInt("x"), IllegalArgumentException.class)
+assert !throwsException(() -> Integer.parseInt("5"), NumberFormatException.class) && !throwsException(() -> {}, RuntimeException.class)
+assert !throwsException(() -> { Object o = null; o.toString(); }, IllegalArgumentException.class) && throwsException(() -> { Object o = null; o.toString(); }, NullPointerException.class)
+assert throwsException(() -> { throw new IllegalStateException(); }, RuntimeException.class) && !throwsException(() -> { throw new IllegalStateException(); }, IllegalArgumentException.class)
+assert throwsException(() -> List.of().get(0), IndexOutOfBoundsException.class) && throwsException(() -> { throw new AssertionError(); }, Error.class)
+```
+
+```solution
+static boolean throwsException(Runnable action, Class<? extends Throwable> expected) {
+    try {
+        action.run();
+    } catch (Throwable e) {
+        return expected.isInstance(e);
+    }
+    return false;
+}
+```
+
+## Challenge: catch_the_bugs
+
+Here you write the tests. A clamp keeps a value inside a range: `clamp(15, 0, 10)` is 10, `clamp(-3, 0, 10)` is 0, `clamp(7, 0, 10)` is 7. Using the interface `interface Clamp { int apply(int value, int low, int high); }`, write `static boolean clampIsCorrect(Clamp c)`. It returns `true` for a correct clamp, and `false` for every buggy one the tests try.
+
+There are seven buggy versions. Some get the ordinary cases wrong, some only the values exactly on the edges, and some return a bound when they should return the value. A suite that checks only `clamp(5, 0, 10)` catches almost none of them. Think about which inputs separate right from wrong: below, above and inside the range, both edges, and negative ranges.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Write each case as one comparison, and require all of them: `return c.apply(15, 0, 10) == 10 && c.apply(-3, 0, 10) == 0 && ...;`.
+---
+Include both edges, `c.apply(0, 0, 10) == 0` and `c.apply(10, 0, 10) == 10`, and a value just inside each edge, such as 1 and 9.
+---
+Add a range entirely below zero, such as `c.apply(-50, -20, -10) == -20` and `c.apply(-15, -20, -10) == -15`, and a range of one value, `c.apply(3, 3, 3) == 3`.
+```
+
+```challenge
+interface Clamp { int apply(int value, int low, int high); }
+
+static boolean clampIsCorrect(Clamp c) {
+    // TODO: return true only if c behaves like a correct clamp on every case you try
+    return true;
+}
+```
+
+```test
+assert clampIsCorrect((v, lo, hi) -> Math.max(lo, Math.min(hi, v)))
+assert clampIsCorrect((v, lo, hi) -> v < lo ? lo : (v > hi ? hi : v))
+assert !clampIsCorrect((v, lo, hi) -> Math.min(lo, Math.max(hi, v))) && !clampIsCorrect((v, lo, hi) -> v)
+assert !clampIsCorrect((v, lo, hi) -> v <= lo ? lo + 1 : (v > hi ? hi : v)) && !clampIsCorrect((v, lo, hi) -> v < lo ? lo : (v >= hi ? hi - 1 : v))
+assert !clampIsCorrect((v, lo, hi) -> v < lo ? 0 : (v > hi ? hi : v)) && !clampIsCorrect((v, lo, hi) -> v < lo ? lo : (v > hi ? hi : Math.abs(v)))
+assert !clampIsCorrect((v, lo, hi) -> v > lo && v < hi ? v : (v < lo ? lo : (v > hi ? hi : 0)))
+```
+
+```solution
+interface Clamp { int apply(int value, int low, int high); }
+
+static boolean clampIsCorrect(Clamp c) {
+    return c.apply(15, 0, 10) == 10
+        && c.apply(-3, 0, 10) == 0
+        && c.apply(7, 0, 10) == 7
+        && c.apply(0, 0, 10) == 0
+        && c.apply(10, 0, 10) == 10
+        && c.apply(1, 0, 10) == 1
+        && c.apply(9, 0, 10) == 9
+        && c.apply(-50, -20, -10) == -20
+        && c.apply(-15, -20, -10) == -15
+        && c.apply(3, 3, 3) == 3;
+}
 ```

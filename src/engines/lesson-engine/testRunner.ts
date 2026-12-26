@@ -238,7 +238,7 @@ function buildCppHarness(userCode: string, testCode: string): string {
 function buildDotnetStyleHarness(
   userCode: string,
   testCode: string,
-  opts: { entryClass: string; mainSig: string; boolType: string; printStmt: (expr: string) => string; excMessageExpr: (v: string) => string },
+  opts: { entryClass: string; mainSig: string; boolType: string; printStmt: (expr: string) => string; excMessageExpr: (v: string) => string; catchType?: string },
 ): string {
   const lines = testCode.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//'))
   const hasOwnClass = /\bclass\s+\w/.test(userCode)
@@ -254,7 +254,7 @@ function buildDotnetStyleHarness(
     body.push(`        try {`)
     body.push(`            ${opts.boolType} __ok = (${expr});`)
     body.push(`            ${opts.printStmt(`"${OC_PREFIX}" + (__ok ? "PASS" : "FAIL") + "|${escaped}"`)}`)
-    body.push(`        } catch (Exception __e) {`)
+    body.push(`        } catch (${opts.catchType ?? 'Exception'} __e) {`)
     body.push(`            ${opts.printStmt(`"${OC_PREFIX}ERROR|${escaped}|" + ${opts.excMessageExpr('__e')}`)}`)
     body.push(`        }`)
   }
@@ -289,9 +289,14 @@ function buildJavaHarness(userCode: string, testCode: string): string {
     boolType: 'boolean',
     printStmt: expr => `System.out.println(${expr});`,
     excMessageExpr: v => `${v}.getMessage()`,
+    // Throwable, so a StackOverflowError or OutOfMemoryError in one assertion fails that assertion
+    // instead of ending the run (Java's Exception doesn't cover Errors; C#'s Exception covers everything).
+    catchType: 'Throwable',
   })
-  // java.util.function and java.util.stream too: lambdas and streams challenges (Function, Predicate, Collectors) need no fully qualified names.
-  return ['import java.util.*;', 'import java.util.function.*;', 'import java.util.stream.*;', '', body].join('\n')
+  // Learner code that has no class of its own is nested inside Main, where it can't write import lines,
+  // so the packages the course teaches are imported here: lambdas and streams (Function, Predicate,
+  // Collectors) and files (Files, Path, BufferedReader, UncheckedIOException).
+  return ['import java.util.*;', 'import java.util.function.*;', 'import java.util.stream.*;', 'import java.io.*;', 'import java.nio.file.*;', '', body].join('\n')
 }
 
 // Kotlin, unlike Java/C#, allows top-level functions and classes directly at file

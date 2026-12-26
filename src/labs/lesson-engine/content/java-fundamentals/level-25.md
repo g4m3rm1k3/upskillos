@@ -122,6 +122,34 @@ Caught: Insufficient funds
 
 **SE lens:** Guard clauses belong at a **boundary** — a constructor, a `public` method another class or another team calls — not scattered through every private helper underneath. Once `BankAccount`'s own boundary has already confirmed `amount` is positive and affordable, the private arithmetic beneath it can simply trust that and stay simple; re-checking the same condition redundantly, deep inside code that already only runs after the guard has passed, adds no real safety, only clutter.
 
+```check
+A stack trace starts `java.lang.NullPointerException` and then lists `at Main.parse(Main.java:12)` above `at Main.main(Main.java:30)`. Where did the exception happen?
+- [x] Line 12, inside `parse`: the top line is where it was thrown; the lines below are the calls that led there :: Read from the top down. Line 30 is only where `main` called `parse`.
+- [ ] Line 30, in `main` :: That line made the call; the failure happened further in, at the line listed above it.
+- [ ] You can't tell without a debugger :: The trace names the file and line exactly.
+```
+
+```check
+Why check a method's arguments at its very start (a guard clause) instead of letting bad values fail wherever they happen to?
+- [ ] It makes the method run faster :: The checks cost time; they pay for themselves in debugging.
+- [x] The error appears right where the bad value came in, with a message naming it, instead of as a confusing failure several calls later :: `Objects.requireNonNull(zone, "zone")` turns an anonymous `NullPointerException` deep in the code into one that says what was missing.
+- [ ] Java requires arguments to be checked :: Nothing forces it; it is a professional habit.
+```
+
+```check
+A stack trace starts `java.lang.NullPointerException` and then lists `at Main.parse(Main.java:12)` above `at Main.main(Main.java:30)`. Where did the exception happen?
+- [x] Line 12, inside `parse`: the top line is where it was thrown; the lines below are the calls that led there :: Read from the top down. Line 30 is only where `main` called `parse`.
+- [ ] Line 30, in `main` :: That line made the call; the failure happened further in, at the line listed above it.
+- [ ] You can't tell without a debugger :: The trace names the file and line exactly.
+```
+
+```check
+Why check a method's arguments at its very start (a guard clause) instead of letting bad values fail wherever they happen to?
+- [ ] It makes the method run faster :: The checks cost time; they pay for themselves in debugging.
+- [x] The error appears right where the bad value came in, with a message naming it, instead of as a confusing failure several calls later :: `Objects.requireNonNull(zone, "zone")` turns an anonymous `NullPointerException` deep in the code into one that says what was missing.
+- [ ] Java requires arguments to be checked :: Nothing forces it; it is a professional habit.
+```
+
 ## Javadoc Comments
 
 ```java
@@ -151,15 +179,24 @@ public class Main {
 
 ## Challenge: task_manager
 
-Every earlier level's own challenge exercised one idea at a time. This closing challenge combines several real ones — records (Level 15), an unchecked custom exception (Level 10), streams (Level 17), and guard-clause-style validation, all in one small, real system.
+This last challenge combines records (Level 15), an unchecked custom exception (Level 10), streams (Level 17) and guard clauses (this level) in one small system:
 
-Write:
 - `record Task(String description, boolean done) {}`
-- `class TaskNotFoundException extends RuntimeException`, with a constructor taking a `String message` and passing it to `: super(message)` — unchecked, so no `throws` clause is needed anywhere it's used
+- `class TaskNotFoundException extends RuntimeException`, with a constructor that takes a message and passes it to `super(message)`. It is unchecked, so no `throws` clause is needed.
 - `class TaskManager` with:
-  - `void addTask(String description)` — adds a new, not-done `Task`
-  - `void completeTask(String description)` — finds the task with that description and replaces it with a new `Task` of the same description and `done = true` (records are immutable — Level 15 — so "completing" means building a new `Task`, not mutating the old one). If no task with that description exists, throw `TaskNotFoundException`. If it exists but is already done, throw `IllegalStateException`.
-  - `List<String> pendingTasks()` — returns the descriptions of every task that is **not** done, using a stream (`filter`/`map`/`collect`)
+  - `void addTask(String description)`: adds a new task that isn't done. A `null` or blank description throws `IllegalArgumentException`, and so does a description that is already in the list. Two tasks with one name would make `completeTask` ambiguous.
+  - `void completeTask(String description)`: replaces the task with a new `Task(description, true)`, since records can't be changed. An unknown description throws `TaskNotFoundException` with a message containing the description. A task that is already done throws `IllegalStateException`.
+  - `List<String> pendingTasks()` and `List<String> doneTasks()`: descriptions in the order they were added, built with a stream.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep a `private final List<Task> tasks = new ArrayList<>();`. `completeTask` finds the index with a loop over `tasks.get(i).description()`, then `tasks.set(i, new Task(description, true));`.
+---
+Duplicate check: `tasks.stream().anyMatch(t -> t.description().equals(description))`.
+---
+`pendingTasks()` is `tasks.stream().filter(t -> !t.done()).map(Task::description).collect(Collectors.toList())`, and `doneTasks()` is the same without the `!`.
+```
 
 ```challenge
 class TaskNotFoundException extends RuntimeException {
@@ -174,33 +211,167 @@ class TaskManager {
 ```
 
 ```test
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } }
 TaskManager manager = new TaskManager();
-manager.addTask("Write report");
-manager.addTask("Review PR");
-manager.addTask("Deploy");
-
-assert manager.pendingTasks().size() == 3
-
+manager.addTask("Write report"); manager.addTask("Review PR"); manager.addTask("Deploy");
 manager.completeTask("Review PR");
-assert manager.pendingTasks().size() == 2 && !manager.pendingTasks().contains("Review PR")
+assert manager.pendingTasks().equals(List.of("Write report", "Deploy")) && manager.doneTasks().equals(List.of("Review PR"))
+assert Check.throwsA(IllegalStateException.class, () -> manager.completeTask("Review PR")) && Check.throwsA(TaskNotFoundException.class, () -> manager.completeTask("Nonexistent"))
+class Run { static String missing() { try { new TaskManager().completeTask("Ship it"); return ""; } catch (TaskNotFoundException e) { return String.valueOf(e.getMessage()); } } }
+assert Run.missing().contains("Ship it") && RuntimeException.class.isAssignableFrom(TaskNotFoundException.class)
+assert Check.throwsA(IllegalArgumentException.class, () -> manager.addTask("Deploy")) && Check.throwsA(IllegalArgumentException.class, () -> manager.addTask(" ")) && Check.throwsA(IllegalArgumentException.class, () -> manager.addTask(null))
+assert manager.pendingTasks().size() == 2 && new TaskManager().pendingTasks().isEmpty() && new TaskManager().doneTasks().isEmpty()
+```
 
-boolean threwAlreadyDone = false;
-try {
-    manager.completeTask("Review PR");
-} catch (IllegalStateException e) {
-    threwAlreadyDone = true;
+```solution
+class TaskNotFoundException extends RuntimeException {
+    TaskNotFoundException(String message) {
+        super(message);
+    }
 }
-assert threwAlreadyDone == true
 
-boolean threwNotFound = false;
-try {
-    manager.completeTask("Nonexistent");
-} catch (TaskNotFoundException e) {
-    threwNotFound = true;
+record Task(String description, boolean done) {}
+
+class TaskManager {
+    private final List<Task> tasks = new ArrayList<>();
+
+    void addTask(String description) {
+        if (description == null || description.isBlank()) throw new IllegalArgumentException("description is required");
+        if (tasks.stream().anyMatch(t -> t.description().equals(description))) {
+            throw new IllegalArgumentException("task already exists: " + description);
+        }
+        tasks.add(new Task(description, false));
+    }
+
+    void completeTask(String description) {
+        for (int i = 0; i < tasks.size(); i++) {
+            Task t = tasks.get(i);
+            if (t.description().equals(description)) {
+                if (t.done()) throw new IllegalStateException("already done: " + description);
+                tasks.set(i, new Task(description, true));
+                return;
+            }
+        }
+        throw new TaskNotFoundException("no task named " + description);
+    }
+
+    List<String> pendingTasks() {
+        return tasks.stream().filter(t -> !t.done()).map(Task::description).collect(Collectors.toList());
+    }
+
+    List<String> doneTasks() {
+        return tasks.stream().filter(Task::done).map(Task::description).collect(Collectors.toList());
+    }
 }
-assert threwNotFound == true
+```
 
-assert manager.pendingTasks().size() == 2
+## Challenge: guard_clauses
+
+Write `static double shippingCost(double weightKg, String zone)` with every check at the top, before any calculation:
+
+- A `null` zone throws `NullPointerException` with the message `"zone"`: `Objects.requireNonNull(zone, "zone")`.
+- A weight must be more than 0 and at most 30 kg; anything else throws `IllegalArgumentException` with a message containing the word `weightKg`. That includes `Double.NaN`: every comparison with `NaN` is false, so `weightKg <= 0` lets it through. Write the test the other way round: `!(weightKg > 0)`.
+- `"domestic"` costs 5 + 1.5 per kg, and `"international"` costs 15 + 4 per kg. Any other zone throws `IllegalArgumentException` naming the zone.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Guards first: `Objects.requireNonNull(zone, "zone"); if (!(weightKg > 0) || weightKg > 30) throw new IllegalArgumentException("weightKg must be above 0 and at most 30, got " + weightKg);`.
+---
+A switch expression on the zone: `return switch (zone) { case "domestic" -> 5 + 1.5 * weightKg; case "international" -> 15 + 4 * weightKg; default -> throw new IllegalArgumentException("unknown zone: " + zone); };`.
+---
+After the guards, the rest of the method can assume good input. That's the point of putting every check at the top.
+```
+
+```challenge
+static double shippingCost(double weightKg, String zone) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+```test
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } }
+class Run { static String message(double w, String zone) { try { shippingCost(w, zone); return ""; } catch (RuntimeException e) { return String.valueOf(e.getMessage()); } } }
+assert shippingCost(2, "domestic") == 8 && shippingCost(30, "domestic") == 50 && shippingCost(0.5, "international") == 17
+assert Run.message(0, "domestic").contains("weightKg") && Run.message(30.01, "domestic").contains("weightKg") && Run.message(-1, "international").contains("weightKg")
+assert Check.throwsA(IllegalArgumentException.class, () -> shippingCost(Double.NaN, "domestic")) && Check.throwsA(IllegalArgumentException.class, () -> shippingCost(Double.POSITIVE_INFINITY, "domestic"))
+assert Run.message(2, null).equals("zone") && Check.throwsA(NullPointerException.class, () -> shippingCost(2, null)) && Check.throwsA(NullPointerException.class, () -> shippingCost(-5, null))
+assert Run.message(2, "mars").contains("mars") && Check.throwsA(IllegalArgumentException.class, () -> shippingCost(2, "Domestic"))
+```
+
+```solution
+static double shippingCost(double weightKg, String zone) {
+    Objects.requireNonNull(zone, "zone");
+    if (!(weightKg > 0) || weightKg > 30) {
+        throw new IllegalArgumentException("weightKg must be above 0 and at most 30, got " + weightKg);
+    }
+    return switch (zone) {
+        case "domestic" -> 5 + 1.5 * weightKg;
+        case "international" -> 15 + 4 * weightKg;
+        default -> throw new IllegalArgumentException("unknown zone: " + zone);
+    };
+}
+```
+
+## Challenge: exception_chain
+
+Real failures often arrive wrapped: an `IllegalStateException("config failed")` whose cause is the `NumberFormatException` that started it all. Write two tools for reading such a chain:
+
+- `static Throwable rootCause(Throwable t)`: follow `getCause()` to the end of the chain and return the last exception.
+- `static String describeChain(Throwable t)`: each exception as `SimpleClassName: message`, joined with `" <- "`, from the outside in: `"IllegalStateException: config failed <- NumberFormatException: For input string: \"x\""`. When an exception has no message, write only its class name.
+
+A chain can loop back on itself (`initCause` allows it), and a naive `while` loop would then never end. Stop when you reach an exception you've already visited. Track the visited ones in a `Set` built with `Collections.newSetFromMap(new IdentityHashMap<>())`, which compares with `==`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>()); seen.add(t);`. Then move to the cause only while there is a new one: `while (t.getCause() != null && seen.add(t.getCause())) t = t.getCause();`.
+---
+`seen.add(t)` returns `false` when `t` was already in the set, which makes it a convenient "have I been here?" test.
+---
+For `describeChain`, walk the same way, adding `e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage())` for each exception to a `StringJoiner(" <- ")`.
+```
+
+```challenge
+static Throwable rootCause(Throwable t) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+
+static String describeChain(Throwable t) {
+    // TODO
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+```test
+class Make { static Exception chain() { return new IllegalStateException("config failed", new IllegalArgumentException("bad port", new NumberFormatException("For input string: \"x\""))); } static Exception loop() { Exception a = new Exception("a"); Exception b = new Exception("b", a); a.initCause(b); return a; } }
+assert rootCause(Make.chain()) instanceof NumberFormatException && rootCause(new RuntimeException("alone")).getMessage().equals("alone")
+assert describeChain(Make.chain()).equals("IllegalStateException: config failed <- IllegalArgumentException: bad port <- NumberFormatException: For input string: \"x\"")
+assert describeChain(new IllegalStateException()).equals("IllegalStateException") && describeChain(new RuntimeException("top", new NullPointerException())).equals("RuntimeException: top <- NullPointerException")
+assert rootCause(Make.loop()).getMessage().equals("b") && describeChain(Make.loop()).equals("Exception: a <- Exception: b")
+assert rootCause(new Exception("x", new Error("y"))) instanceof Error
+```
+
+```solution
+static Throwable rootCause(Throwable t) {
+    Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+    seen.add(t);
+    while (t.getCause() != null && seen.add(t.getCause())) {
+        t = t.getCause();
+    }
+    return t;
+}
+
+static String describeChain(Throwable t) {
+    Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+    StringJoiner out = new StringJoiner(" <- ");
+    for (Throwable e = t; e != null && seen.add(e); e = e.getCause()) {
+        out.add(e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage()));
+    }
+    return out.toString();
+}
 ```
 
 ## Course Complete
