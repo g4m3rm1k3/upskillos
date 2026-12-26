@@ -7,177 +7,393 @@ lang: python
 
 # Trees
 
-A tree is a linked structure where each node has a value and zero or more children.
-Unlike a linked list (each node has exactly one next), tree nodes branch. Binary trees
-are the most common variant: each node has at most two children, called `left` and
-`right`. Trees model hierarchical data — file systems, HTML DOM, expression parsing,
-decision logic, and sorted collections. Every tree algorithm is a traversal with a
-purpose.
+Folders inside folders. Replies under replies. A company with teams within departments. The elements of a web page. All have the same shape: one thing at the top, and below each thing, more things, each with exactly **one** parent.
 
-## Tree Nodes and Traversal
+That's a *tree*. If you understood recursion, you already know how to work with one, because a tree is made of smaller trees.
 
-A binary tree node is like a linked list node with two pointers instead of one.
-The tree is represented by a reference to the root node. To process the whole tree,
-traverse it — visit every node in some order.
+## The words
+
+```text
+            A            A is the root
+          /   \          B and C are the children of A
+         B     C         D and E are leaves: they have no children
+        / \              the part with B, D and E is a subtree
+       D   E             D is at depth 2: two steps from the root
+```
+
+A *binary* tree allows at most two children for each node, called `left` and `right`. The node looks like the one in a linked list, with two references instead of one:
 
 ```python
 class TreeNode:
-    def __init__(self, val, left=None, right=None):
-        self.val = val
+    def __init__(self, value, left=None, right=None):
+        self.value = value
         self.left = left
         self.right = right
 
-# Build tree:
-#       1
-#      / \
-#     2   3
-#    / \
-#   4   5
-root = TreeNode(1,
-    TreeNode(2, TreeNode(4), TreeNode(5)),
-    TreeNode(3))
+root = TreeNode("A",
+    TreeNode("B", TreeNode("D"), TreeNode("E")),
+    TreeNode("C"))
+
+print(root.left.right.value)
+print(root.right.left)
 ```
 
-**CS lens:** A tree with n nodes has exactly n − 1 edges. There is exactly one path
-between any two nodes. Contrast with a graph, which may have cycles and multiple paths.
-Every linked list is a degenerate tree (each node has at most one child). Every tree
-algorithm can be implemented recursively because a tree is a recursive structure: a
-tree is either empty or a root node plus zero or more subtrees.
+```output
+E
+None
+```
 
-**SE lens:** `TreeNode` follows the same minimal pattern as `Node` in Level 5: just the
-value and the structural pointers. The tree is the root reference plus the recursive
-structure. There is no wrapper class. The same design governs trees in Python's `ast`
-module, React's virtual DOM, and every JSON parser.
+An empty tree is `None`. That sounds like a detail, but it makes the code short: a leaf isn't a special case. It's a node with two empty trees below it.
 
-Depth-first traversal visits each node by recursing into children before or after
-processing the current node. The three orders — pre-order, in-order, post-order —
-differ only in when the current node's value is recorded.
+## Trust the recursion
+
+How many leaves does a tree have? Ask three questions. What's the answer for an empty tree? For a leaf? And for any other node, if the answers for the left and right subtree are given?
 
 ```python
-def inorder(root):
-    # left → root → right  (produces sorted order for binary search trees)
-    if root is None:
-        return []
-    return inorder(root.left) + [root.val] + inorder(root.right)
+class TreeNode:
+    def __init__(self, value, left=None, right=None):
+        self.value, self.left, self.right = value, left, right
 
-def preorder(root):
-    # root → left → right  (useful for copying trees, expression evaluation)
-    if root is None:
-        return []
-    return [root.val] + preorder(root.left) + preorder(root.right)
+def leaves(node):
+    if node is None:
+        return 0
+    if node.left is None and node.right is None:
+        return 1
+    return leaves(node.left) + leaves(node.right)
 
-root = TreeNode(1,
-    TreeNode(2, TreeNode(4), TreeNode(5)),
-    TreeNode(3))
-
-print(inorder(root))   # [4, 2, 5, 1, 3]
-print(preorder(root))  # [1, 2, 4, 5, 3]
+root = TreeNode("A", TreeNode("B", TreeNode("D"), TreeNode("E")), TreeNode("C"))
+print(leaves(root))
+print(leaves(None))
 ```
+
+```output
+3
+0
+```
+
+Each node is visited once: O(n) time. How much memory? The calls that are waiting are the nodes on the path from the root to the current one, so it's O(height).
 
 ## Challenge: tree sum
 
-Write `tree_sum(root)` that returns the sum of all values in the binary tree.
-Return 0 for an empty tree (`root` is `None`). The `TreeNode` class is already defined.
+Write `tree_sum(node)` that returns the sum of all values in a binary tree. An empty tree has the sum 0.
 
 ```challenge
 class TreeNode:
-    def __init__(self, val, left=None, right=None):
-        self.val = val
+    def __init__(self, value, left=None, right=None):
+        self.value = value
         self.left = left
         self.right = right
 
-def tree_sum(root):
+def tree_sum(node):
     pass
+```
+
+```hint
+Suppose you know the sum of the left subtree and the sum of the right one. What's missing?
+---
+Base case: `if node is None: return 0`.
+---
+`return node.value + tree_sum(node.left) + tree_sum(node.right)`
 ```
 
 ```test
 assert tree_sum(None) == 0
 assert tree_sum(TreeNode(5)) == 5
-assert tree_sum(TreeNode(1, TreeNode(2), TreeNode(3))) == 6
 assert tree_sum(TreeNode(1, TreeNode(2, TreeNode(4), TreeNode(5)), TreeNode(3))) == 15
-assert tree_sum(TreeNode(-1, TreeNode(1), None)) == 0
+assert tree_sum(TreeNode(0, None, TreeNode(-3, TreeNode(10)))) == 7
 ```
 
-## Tree Height and Level-Order Traversal
+```solution
+class TreeNode:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
 
-The height of a tree is the number of edges on the longest path from the root to a
-leaf. An empty tree has height -1; a single node has height 0; a tree with one child
-has height 1. Height is a structural property: computed recursively as
-`1 + max(height(left), height(right))`.
-
-```python
-def tree_height(root):
-    if root is None:
-        return -1
-    left_height = tree_height(root.left)
-    right_height = tree_height(root.right)
-    return 1 + max(left_height, right_height)
-
-root = TreeNode(1,
-    TreeNode(2, TreeNode(4), TreeNode(5)),
-    TreeNode(3))
-print(tree_height(root))   # 2  (root → 2 → 4, two edges)
-print(tree_height(TreeNode(1)))  # 0  (single node, zero edges)
+def tree_sum(node):
+    if node is None:
+        return 0
+    return node.value + tree_sum(node.left) + tree_sum(node.right)
 ```
 
-**CS lens:** The recursive structure matches the definition: `height(tree) = -1` if
-empty, else `1 + max(height(left_subtree), height(right_subtree))`. Each node is
-visited once — O(n) time. The call stack depth is O(h) where h is the height —
-O(log n) for balanced trees, O(n) for degenerate (all-left or all-right) trees.
+## Three orders to walk in
 
-**SE lens:** `max(left_height, right_height)` makes both recursive calls before
-comparing them. This is post-order traversal: children are fully processed before
-the parent uses their results. Any time a node needs information from its children
-to compute its own result, post-order is the right traversal order.
+Going deep first, there are three moments at which you can deal with a node: **before** its children, **between** them, or **after** them.
 
-Level-order traversal visits nodes level by level — all nodes at depth 0, then depth 1,
-then depth 2. This requires a queue (Level 4), not a call stack, because BFS is
-inherently iterative.
+A calculation is a tree too. `(2 + 3) * 4` has `*` at the root, and the values are the leaves:
 
 ```python
-from collections import deque
+class TreeNode:
+    def __init__(self, value, left=None, right=None):
+        self.value, self.left, self.right = value, left, right
 
-def level_order(root):
-    if root is None:
-        return []
-    result = []
-    queue = deque([root])
-    while queue:
-        node = queue.popleft()
-        result.append(node.val)
-        if node.left:
-            queue.append(node.left)
-        if node.right:
-            queue.append(node.right)
-    return result
+def before(node):
+    return [] if node is None else [node.value] + before(node.left) + before(node.right)
 
-root = TreeNode(1,
-    TreeNode(2, TreeNode(4), TreeNode(5)),
-    TreeNode(3))
-print(level_order(root))  # [1, 2, 3, 4, 5]  — breadth-first order
+def between(node):
+    return [] if node is None else between(node.left) + [node.value] + between(node.right)
+
+def after(node):
+    return [] if node is None else after(node.left) + after(node.right) + [node.value]
+
+calculation = TreeNode("*", TreeNode("+", TreeNode(2), TreeNode(3)), TreeNode(4))
+print("before  (pre-order)  ", before(calculation))
+print("between (in-order)   ", between(calculation))
+print("after   (post-order) ", after(calculation))
+```
+
+```output
+before  (pre-order)   ['*', '+', 2, 3, 4]
+between (in-order)    [2, '+', 3, '*', 4]
+after   (post-order)  [2, 3, '+', 4, '*']
+```
+
+Read the last line again. It's the RPN from level 3!
+
+- **Pre-order**: the parent comes first. Use it to copy a tree or print a table of contents.
+- **In-order**: the natural reading order. In a binary search tree (level 14), it gives the values sorted.
+- **Post-order**: the children come first. Use it when a node needs its children's results: sizes of folders, heights, calculations.
+
+```check
+You want to delete a folder with everything inside. The system only deletes empty folders. In which order do you visit the tree?
+- [ ] Pre-order: the folder first, then what's in it :: The folder isn't empty yet, so the first delete fails.
+- [ ] In-order :: This only makes sense with exactly two children, and it would still delete a folder before its right part is gone.
+- [x] Post-order: what's inside first, then the folder :: Right. When you get to a folder, its contents have been dealt with already.
+- [ ] Level by level from the top :: That starts with the outermost folder, which is the last one that can be empty.
 ```
 
 ## Challenge: tree height
 
-Write `tree_height(root)` that returns the height of the binary tree. An empty tree
-has height `-1`. A single node has height `0`. Height is the number of edges on the
-longest root-to-leaf path.
+The *height* of a tree is the number of **steps** on the longest way down from the root to a leaf. A single node has height 0. By agreement, the empty tree has height −1.
+
+Write `tree_height(node)`.
 
 ```challenge
 class TreeNode:
-    def __init__(self, val, left=None, right=None):
-        self.val = val
+    def __init__(self, value, left=None, right=None):
+        self.value = value
         self.left = left
         self.right = right
 
-def tree_height(root):
+def tree_height(node):
     pass
+```
+
+```hint
+If the left subtree has height 2 and the right one has height 5, how high is the tree?
+---
+One step more than the higher of the two: `1 + max(left, right)`.
+---
+With −1 for the empty tree, a leaf gives 1 + max(−1, −1) = 0, without a special case.
 ```
 
 ```test
 assert tree_height(None) == -1
 assert tree_height(TreeNode(1)) == 0
-assert tree_height(TreeNode(1, TreeNode(2), None)) == 1
-assert tree_height(TreeNode(1, TreeNode(2, TreeNode(4), TreeNode(5)), TreeNode(3))) == 2
-assert tree_height(TreeNode(1, TreeNode(2, TreeNode(3, TreeNode(4), None), None), None)) == 3
+assert tree_height(TreeNode(1, None, TreeNode(2))) == 1
+assert tree_height(TreeNode(1, TreeNode(2, None, TreeNode(3, TreeNode(4))), TreeNode(5))) == 3
 ```
+
+```solution
+class TreeNode:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+def tree_height(node):
+    if node is None:
+        return -1
+    return 1 + max(tree_height(node.left), tree_height(node.right))
+```
+
+Why does the height matter so much? A tree with height 20 has room for up to 2,097,151 nodes, and you reach any of them in 20 steps. But if every node has only one child, 2 million nodes make a chain with a height of 2 million. It's still a tree, and it's as slow as a linked list. Level 14 is about keeping trees low.
+
+## Level by level
+
+Sometimes you want all nodes at depth 0, then depth 1, then depth 2. Recursion goes deep first, so it's the wrong tool. A **queue** (level 4) is right: take a node from the front, and put its children at the back.
+
+```python
+from collections import deque
+
+class TreeNode:
+    def __init__(self, value, left=None, right=None):
+        self.value, self.left, self.right = value, left, right
+
+root = TreeNode("A", TreeNode("B", TreeNode("D"), TreeNode("E")), TreeNode("C", None, TreeNode("F")))
+
+queue = deque([root])
+while queue:
+    print("waiting:", [node.value for node in queue])
+    node = queue.popleft()
+    for child in (node.left, node.right):
+        if child is not None:
+            queue.append(child)
+```
+
+```output
+waiting: ['A']
+waiting: ['B', 'C']
+waiting: ['C', 'D', 'E']
+waiting: ['D', 'E', 'F']
+waiting: ['E', 'F']
+waiting: ['F']
+```
+
+Look at the second line: B and C, exactly level 1. Then look at the fourth: D, E and F, exactly level 2. At the moment a level is finished, the queue holds exactly the next one.
+
+## Challenge: levels of a tree
+
+Write `by_level(root)` that returns a list with one list per level, from top to bottom, each from left to right. For the tree above: `[["A"], ["B", "C"], ["D", "E", "F"]]`. The empty tree gives `[]`.
+
+```challenge
+from collections import deque
+
+class TreeNode:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+def by_level(root):
+    pass
+```
+
+```hint
+At the start of a round, the queue holds one whole level. How many nodes do you have to take out before the next level begins?
+---
+`for _ in range(len(queue)):`. Python works out `len(queue)` once, before the loop starts, so the children that you add meanwhile don't count.
+---
+Outer loop: `while queue:` with a new empty `level` list. Inner loop: take a node, add its value to `level`, put its children in the queue. Then append `level` to the result.
+```
+
+```test
+tree = TreeNode("A", TreeNode("B", TreeNode("D"), TreeNode("E")), TreeNode("C", None, TreeNode("F")))
+assert by_level(tree) == [["A"], ["B", "C"], ["D", "E", "F"]]
+assert by_level(None) == []
+assert by_level(TreeNode(0)) == [[0]]
+assert by_level(TreeNode(1, None, TreeNode(2, TreeNode(3)))) == [[1], [2], [3]]
+assert by_level(TreeNode(1, TreeNode(2, TreeNode(4)), TreeNode(3, TreeNode(5)))) == [[1], [2, 3], [4, 5]]
+```
+
+```solution
+from collections import deque
+
+class TreeNode:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+def by_level(root):
+    if root is None:
+        return []
+    levels = []
+    queue = deque([root])
+    while queue:
+        level = []
+        for _ in range(len(queue)):
+            node = queue.popleft()
+            level.append(node.value)
+            if node.left is not None:
+                queue.append(node.left)
+            if node.right is not None:
+                queue.append(node.right)
+        levels.append(level)
+    return levels
+```
+
+## Return one thing, note another
+
+Some questions need more than the children's answers. Take the **longest path between any two nodes**, up and down again. It may not even go through the root.
+
+At its highest node, such a path goes down as deep as possible on the left, and as deep as possible on the right. So for every node, two numbers matter:
+
+- what the parent needs: my **height**
+- what could be the final answer: the longest path that **turns around here**
+
+A function can return the first and write down the second. If you called `tree_height` separately at every node instead, you'd walk the same subtrees again and again: O(n²) in a chain.
+
+```check
+A node's left subtree has height 3 and its right subtree has height 1. How many steps long is the longest path that turns around at this node?
+- [ ] 4 :: That's the two heights added. But each subtree's height starts at its own root, and you also need a step from this node to each of the two.
+- [x] 6 :: Right. (3 + 1) steps down on the left and (1 + 1) on the right.
+- [ ] 5 :: Only one of the two extra steps was counted.
+- [ ] 3 :: That's only the way down one side, starting below this node.
+```
+
+## Challenge: longest path
+
+Write `longest_path(root)` that returns the number of **steps** on the longest path between any two nodes. An empty tree or a single node gives 0. Visit each node only once.
+
+```challenge
+class TreeNode:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+def longest_path(root):
+    return 0
+```
+
+```hint
+Write a function `height(node)` inside `longest_path`, the same as in the last challenge. While it's at a node, it knows both heights. What can it note?
+---
+The path that turns around here has `(left + 1) + (right + 1)` steps. With −1 for an empty subtree, a missing side adds 0.
+---
+Keep `best = 0` in `longest_path`, and write `nonlocal best` in the inner function so that it may change it. Then `best = max(best, left + right + 2)`.
+```
+
+```test
+def chain(n):
+    node = None
+    for i in range(n):
+        node = TreeNode(i, node)
+    return node
+assert longest_path(None) == 0 and longest_path(TreeNode(1)) == 0
+assert longest_path(TreeNode(1, TreeNode(2, TreeNode(4), TreeNode(5)), TreeNode(3))) == 3
+assert longest_path(TreeNode(0, TreeNode(1, chain(4), chain(3)))) == 7
+assert longest_path(chain(6)) == 5
+class Watched(TreeNode):
+    visits = 0
+    def __getattribute__(self, name):
+        if name == "left":
+            Watched.visits += 1
+        return super().__getattribute__(name)
+node = None
+for i in range(200):
+    node = Watched(i, node)
+assert longest_path(node) == 199 and Watched.visits <= 1000
+```
+
+```solution
+class TreeNode:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+def longest_path(root):
+    best = 0
+
+    def height(node):
+        nonlocal best
+        if node is None:
+            return -1
+        left = height(node.left)
+        right = height(node.right)
+        best = max(best, left + right + 2)
+        return 1 + max(left, right)
+
+    height(root)
+    return best
+```
+
+**Common mistakes**
+
+- Checking `if node.left is None` everywhere instead of letting the function deal with `None` itself. One base case replaces four special cases.
+- Mixing up steps and nodes. A path of 4 nodes has 3 steps. Read which one the question asks for.
+- Writing `[value] + walk(left) + walk(right)` for big trees. It's easy to read, but it copies the lists at every level. Pass one list along and append to it.
+
+**Debug tip:** write a small `show(node, depth=0)` that prints the right subtree, then `"    " * depth + str(node.value)`, then the left subtree. You see the tree lying on its side, and wrong links are easy to spot.
