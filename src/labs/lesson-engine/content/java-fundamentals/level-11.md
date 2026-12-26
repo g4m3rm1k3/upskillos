@@ -122,6 +122,20 @@ Generic makes a sound
 
 `List<Animal> animals` — a single list, declared to hold `Animal`s, but actually holding a `Dog`, a `Cat`, and a plain `Animal` all together — legal precisely because of the "is-a" relationship `extends` establishes. `for (Animal a : animals)` iterates using only the general `Animal` type, yet each call to `a.speak()` still runs the correct, specific override for whatever real object `a` happens to be that iteration — the entire practical point of polymorphism: code written once, against the general type, that automatically does the right thing for every subtype without an `if`/`else` chain checking what kind of `Animal` it's looking at.
 
+```check
+`Animal a = new Dog();` and `Dog` overrides `sound()`. Which `sound()` does `a.sound()` run?
+- [ ] `Animal`'s, because `a` is declared as an `Animal` :: The declared type decides which methods you may call, not which version runs.
+- [x] `Dog`'s: Java picks the override from the object's actual class when the program runs :: That is polymorphism: a `List<Animal>` can hold dogs and cats, and each one answers in its own way.
+- [ ] It doesn't compile without a cast :: Calling a method that `Animal` declares needs no cast.
+```
+
+```check
+Only `Dog` has a `fetch()` method. With `Animal a = new Dog();`, what does `a.fetch()` do?
+- [x] It doesn't compile: the compiler only knows `a` is some `Animal`, and not every animal can fetch :: Check and cast first: `if (a instanceof Dog d) d.fetch();`.
+- [ ] It runs, because the object really is a `Dog` :: The compiler never looks at the actual object; it only sees the declared type.
+- [ ] It throws `ClassCastException` :: That happens with a wrong cast at run time; here nothing compiles at all.
+```
+
 ## Abstract Classes
 
 ```java
@@ -170,9 +184,22 @@ Main.java:7: error: Shape is abstract; cannot be instantiated
 
 ## Challenge: employee_pay
 
-Write an `abstract class Employee` with a `String name` field, a constructor taking it, and an `abstract double pay()` method. Then write two subclasses:
-- `SalariedEmployee` — takes `name` and `double annualSalary`; `pay()` returns `annualSalary / 12` (monthly pay)
-- `HourlyEmployee` — takes `name`, `double hourlyRate`, and `double hoursWorked`; `pay()` returns `hourlyRate * hoursWorked`
+Write an `abstract class Employee` with a `String name`, a constructor that rejects a `null` or blank name with `IllegalArgumentException`, `String getName()`, and `abstract double pay()`, the pay for one month. Then write two subclasses:
+
+- `SalariedEmployee(String name, double annualSalary)`: `pay()` is `annualSalary / 12`.
+- `HourlyEmployee(String name, double hourlyRate, double hoursWorked)`: the first 160 hours are paid at the normal rate. Each hour over 160 is paid at 1.5 times the rate.
+
+Last, `static double payroll(List<Employee> staff)` adds up everyone's `pay()`. Put it in `Employee`. It doesn't need to know which kinds of employee are in the list.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Each subclass constructor calls `super(name)` first, so the name check is written once, in `Employee`.
+---
+Overtime: `double regular = Math.min(hoursWorked, 160); double extra = Math.max(0, hoursWorked - 160); return hourlyRate * (regular + 1.5 * extra);`
+---
+`payroll` loops with `for (Employee e : staff) total += e.pay();`. Each call runs the subclass's own `pay()`.
+```
 
 ```challenge
 abstract class Employee {
@@ -189,10 +216,234 @@ class HourlyEmployee extends Employee {
 ```
 
 ```test
-Employee e1 = new SalariedEmployee("Alice", 120000);
-Employee e2 = new HourlyEmployee("Bob", 25.0, 160);
-assert Math.abs(e1.pay() - 10000.0) < 0.01
-assert Math.abs(e2.pay() - 4000.0) < 0.01
-assert e1.name.equals("Alice")
-assert e2.name.equals("Bob")
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } }
+assert new SalariedEmployee("Ada", 60000).pay() == 5000 && new SalariedEmployee("Ada", 60000).getName().equals("Ada")
+assert new HourlyEmployee("Bo", 20, 100).pay() == 2000 && new HourlyEmployee("Bo", 20, 160).pay() == 3200
+assert new HourlyEmployee("Bo", 20, 170).pay() == 3500 && new HourlyEmployee("Bo", 10, 0).pay() == 0
+assert Employee.payroll(List.of(new SalariedEmployee("A", 36000), new HourlyEmployee("B", 20, 170))) == 6500 && Employee.payroll(List.of()) == 0
+assert java.lang.reflect.Modifier.isAbstract(Employee.class.getModifiers()) && Check.throwsA(IllegalArgumentException.class, () -> new SalariedEmployee(" ", 1)) && Check.throwsA(IllegalArgumentException.class, () -> new HourlyEmployee(null, 1, 1))
+```
+
+```solution
+abstract class Employee {
+    private final String name;
+
+    Employee(String name) {
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("name is required");
+        this.name = name;
+    }
+
+    String getName() { return name; }
+
+    abstract double pay();
+
+    static double payroll(List<Employee> staff) {
+        double total = 0;
+        for (Employee e : staff) total += e.pay();
+        return total;
+    }
+}
+
+class SalariedEmployee extends Employee {
+    private final double annualSalary;
+
+    SalariedEmployee(String name, double annualSalary) {
+        super(name);
+        this.annualSalary = annualSalary;
+    }
+
+    @Override
+    double pay() { return annualSalary / 12; }
+}
+
+class HourlyEmployee extends Employee {
+    private final double hourlyRate;
+    private final double hoursWorked;
+
+    HourlyEmployee(String name, double hourlyRate, double hoursWorked) {
+        super(name);
+        this.hourlyRate = hourlyRate;
+        this.hoursWorked = hoursWorked;
+    }
+
+    @Override
+    double pay() {
+        double regular = Math.min(hoursWorked, 160);
+        double extra = Math.max(0, hoursWorked - 160);
+        return hourlyRate * (regular + 1.5 * extra);
+    }
+}
+```
+
+## Challenge: shape_hierarchy
+
+Write an `abstract class Shape` with `abstract double area()`, `abstract String name()`, and one concrete method, `String describe()`, which returns e.g. `"circle with area 12.57"` (two decimals, using `Locale.ROOT`). `describe` is written once, in `Shape`, and calls methods each subclass fills in.
+
+Subclasses:
+- `Circle(double radius)`: name `"circle"`.
+- `Rectangle(double width, double height)`: name `"rectangle"`.
+- `Square(double side)` **extends `Rectangle`**: it calls `super(side, side)` and only changes `name()` to `"square"`.
+
+Also add `static Shape largest(List<Shape> shapes)` to `Shape`: the shape with the biggest area. An empty list throws `IllegalArgumentException`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`describe()`: `return name() + " with area " + String.format(Locale.ROOT, "%.2f", area());`. Calling `area()` here runs the subclass's version.
+---
+`Square` needs only a constructor and `@Override String name() { return "square"; }`. It gets `area()` from `Rectangle`.
+---
+`largest`: start with `shapes.get(0)`, after checking that the list isn't empty, then keep whichever shape has the bigger `area()`.
+```
+
+```challenge
+abstract class Shape {
+    // TODO
+}
+
+class Circle extends Shape {
+    // TODO
+}
+
+class Rectangle extends Shape {
+    // TODO
+}
+
+class Square extends Rectangle {
+    // TODO
+}
+```
+
+```test
+class Check { static boolean throwsA(Class<? extends Throwable> kind, Runnable action) { try { action.run(); return false; } catch (Throwable e) { return kind.isInstance(e); } } }
+assert new Circle(2).describe().equals("circle with area 12.57") && new Rectangle(3, 4).describe().equals("rectangle with area 12.00")
+assert new Square(3).describe().equals("square with area 9.00") && new Square(3) instanceof Rectangle
+assert Math.abs(new Circle(1).area() - Math.PI) < 1e-9 && new Rectangle(2.5, 4).area() == 10
+assert Shape.largest(List.of(new Rectangle(3, 4), new Circle(2), new Square(3))) instanceof Circle && Shape.largest(List.of(new Square(5), new Circle(2))).name().equals("square")
+assert Check.throwsA(IllegalArgumentException.class, () -> Shape.largest(List.of())) && java.lang.reflect.Modifier.isAbstract(Shape.class.getModifiers())
+```
+
+```solution
+abstract class Shape {
+    abstract double area();
+
+    abstract String name();
+
+    String describe() {
+        return name() + " with area " + String.format(Locale.ROOT, "%.2f", area());
+    }
+
+    static Shape largest(List<Shape> shapes) {
+        if (shapes.isEmpty()) throw new IllegalArgumentException("no shapes");
+        Shape best = shapes.get(0);
+        for (Shape s : shapes) {
+            if (s.area() > best.area()) best = s;
+        }
+        return best;
+    }
+}
+
+class Circle extends Shape {
+    private final double radius;
+
+    Circle(double radius) { this.radius = radius; }
+
+    @Override
+    double area() { return Math.PI * radius * radius; }
+
+    @Override
+    String name() { return "circle"; }
+}
+
+class Rectangle extends Shape {
+    private final double width;
+    private final double height;
+
+    Rectangle(double width, double height) {
+        this.width = width;
+        this.height = height;
+    }
+
+    @Override
+    double area() { return width * height; }
+
+    @Override
+    String name() { return "rectangle"; }
+}
+
+class Square extends Rectangle {
+    Square(double side) { super(side, side); }
+
+    @Override
+    String name() { return "square"; }
+}
+```
+
+## Challenge: animal_sounds
+
+Write three classes in a chain:
+
+- `class Animal`: a constructor taking `String name`; `String sound()` returns `"..."`; `String speak()` returns `name + " says " + sound()`.
+- `class Dog extends Animal`: overrides `sound()` to return `"Woof"`.
+- `class Puppy extends Dog`: overrides `sound()` to return **Dog's** sound plus `"!"`. Write it with `super.sound()`, not by typing `"Woof!"`, so that if `Dog` changes, `Puppy` follows.
+
+Only `Animal` writes `speak()`. Called on a `Puppy`, it still says `"Rex says Woof!"`, because `speak()` calls `sound()`, and Java runs the object's own version.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+`Dog` and `Puppy` need constructors that pass the name up: `Dog(String name) { super(name); }`.
+---
+In `Puppy`: `@Override String sound() { return super.sound() + "!"; }`. `super.sound()` runs `Dog`'s version.
+---
+`@Override` makes the compiler check that you really are overriding. A misspelt `Sound()` becomes a compile error instead of a new, unused method.
+```
+
+```challenge
+class Animal {
+    // TODO
+}
+
+class Dog extends Animal {
+    // TODO
+}
+
+class Puppy extends Dog {
+    // TODO
+}
+```
+
+```test
+List<Animal> pets = List.of(new Animal("Generic"), new Dog("Max"), new Puppy("Rex"));
+assert new Animal("Generic").speak().equals("Generic says ...")
+assert new Dog("Max").speak().equals("Max says Woof") && new Puppy("Rex").sound().equals("Woof!")
+assert pets.get(2).speak().equals("Rex says Woof!") && pets.get(1) instanceof Animal
+assert Arrays.stream(Dog.class.getDeclaredMethods()).noneMatch(m -> m.getName().equals("speak")) && Arrays.stream(Puppy.class.getDeclaredMethods()).noneMatch(m -> m.getName().equals("speak"))
+assert new Puppy("Rex") instanceof Dog
+```
+
+```solution
+class Animal {
+    private final String name;
+
+    Animal(String name) { this.name = name; }
+
+    String sound() { return "..."; }
+
+    String speak() { return name + " says " + sound(); }
+}
+
+class Dog extends Animal {
+    Dog(String name) { super(name); }
+
+    @Override
+    String sound() { return "Woof"; }
+}
+
+class Puppy extends Dog {
+    Puppy(String name) { super(name); }
+
+    @Override
+    String sound() { return super.sound() + "!"; }
+}
 ```
