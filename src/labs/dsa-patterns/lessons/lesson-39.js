@@ -63,7 +63,7 @@ console.log(isSorted([1, 2, 3, 4]))    // true
 console.log(isSorted([1, 3, 2, 4]))    // false
 console.log(isPrime(17))               // true
 console.log(isPrime(18))               // false
-const adj = [[1,2],[0,2],[0,1,3],[2]]   // 4-node cycle
+const adj = [[1,2],[0,2],[0,1,3],[2]]   // triangle 0-1-2, with 3 hanging off 2
 console.log(isConnected(adj, 4))       // true`,
     },
 
@@ -194,13 +194,35 @@ const adj = [
 console.log('clique [0,1,2]:', verifyClique(adj, [0, 1, 2]))   // true
 console.log('clique [0,1,3]:', verifyClique(adj, [0, 1, 3]))   // false (1-3 edge missing)
 `,
+      solution: `// adj[i] = array of neighbours of node i (undirected graph)
+// clique = array of node indices claiming to form a clique
+// A clique: every pair of nodes in the subset must share an edge
+
+function verifyClique(adj, clique) {
+  // Check every pair (i, j) in the clique
+  for (let i = 0; i < clique.length; i++) {
+    for (let j = i + 1; j < clique.length; j++) {
+      const u = clique[i], v = clique[j]
+      if (!(adj[u] || []).includes(v)) return false
+    }
+  }
+  return true   // all pairs connected
+}
+
+// Graph: 0-1, 1-2, 0-2 (triangle), plus node 3 connected only to 0
+const adj = [
+  [1, 2, 3],  // node 0: connected to 1,2,3
+  [0, 2],     // node 1: connected to 0,2
+  [0, 1],     // node 2: connected to 0,1
+  [0],        // node 3: connected only to 0
+]
+
+console.log('clique [0,1,2]:', verifyClique(adj, [0, 1, 2]))   // true
+console.log('clique [0,1,3]:', verifyClique(adj, [0, 1, 3]))   // false (1-3 edge missing)
+`,
+      why: 'Checking a proposed answer is fast even when finding one is hard: a clique of k nodes has k(k − 1)/2 pairs, and each pair just needs an edge. 0, 1 and 2 are all linked, so the first claim holds; 1 and 3 have no edge, so [0,1,3] fails on that pair.',
       hint: 'if (!(adj[u]||[]).includes(v)) return false',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        const trueCount  = (flat.match(/true/g)  || []).length
-        const falseCount = (flat.match(/false/g) || []).length
-        return trueCount >= 1 && falseCount >= 1
-      },
+      validate: ({ logs }) => logs.join('|') === 'clique [0,1,2]: true|clique [0,1,3]: false',
     },
 
     { type: 'checkpoint', id: 'cp-p-np' },
@@ -412,11 +434,11 @@ function approxVertexCover(adj, n) {
   return [...cover]
 }
 
-// Petersen-like graph
+// 5-cycle: 0-1-2-3-4-0
 const adj = [[1,4],[0,2],[1,3],[2,4],[3,0]]
 const vc = approxVertexCover(adj, 5)
 console.log('approx vertex cover:', vc)
-console.log('cover size:', vc.length, '(optimal for 5-cycle is 2 or 3)')`,
+console.log('cover size:', vc.length, '(optimal for a 5-cycle is 3: two nodes can touch at most 4 of its 5 edges)')`,
     },
 
     // ── Challenge 3: combined ─────────────────────────────────────────────────
@@ -424,7 +446,7 @@ console.log('cover size:', vc.length, '(optimal for 5-cycle is 2 or 3)')`,
     {
       type: 'challenge',
       id: 'ch-combined',
-      text: 'Implement verifyVertexCover(adj, n, cover) that checks in O(V + E) whether the proposed set of nodes covers every edge. Then test it on the 5-cycle graph (adj = [[1,4],[0,2],[1,3],[2,4],[3,0]]): verify that [1,3] covers all edges (expected true), and that [0] does not cover all edges (expected false). Log both results labelled.',
+      text: 'Implement verifyVertexCover(adj, n, cover) that checks in O(V + E) whether the proposed set of nodes covers every edge. Then test it on the 5-cycle graph (adj = [[1,4],[0,2],[1,3],[2,4],[3,0]]): verify that [0,2,3] covers all edges (expected true), and that [1,3] does not (expected false: neither 4 nor 0 is in it, so the edge 4-0 is uncovered). Log both results labelled.',
       expectedOutput: null,
       startCode: `function verifyVertexCover(adj, n, cover) {
   const coverSet = new Set(cover)
@@ -442,16 +464,31 @@ console.log('cover size:', vc.length, '(optimal for 5-cycle is 2 or 3)')`,
 const adj = [[1,4],[0,2],[1,3],[2,4],[3,0]]
 const n   = 5
 
-console.log('[1,3] covers all edges:', verifyVertexCover(adj, n, [1, 3]))   // true
-console.log('[0] covers all edges:', verifyVertexCover(adj, n, [0]))         // false
+console.log('[0,2,3] covers all edges:', verifyVertexCover(adj, n, [0, 2, 3]))   // true
+console.log('[1,3] covers all edges:', verifyVertexCover(adj, n, [1, 3]))         // false: edge 4-0 is missed
 `,
+      solution: `function verifyVertexCover(adj, n, cover) {
+  const coverSet = new Set(cover)
+  // Check every edge: at least one endpoint must be in the cover
+  for (let u = 0; u < n; u++) {
+    for (const v of (adj[u] || [])) {
+      if (u < v) {  // each edge once
+        if (!coverSet.has(u) && !coverSet.has(v)) return false
+      }
+    }
+  }
+  return true
+}
+
+const adj = [[1,4],[0,2],[1,3],[2,4],[3,0]]
+const n   = 5
+
+console.log('[0,2,3] covers all edges:', verifyVertexCover(adj, n, [0, 2, 3]))   // true
+console.log('[1,3] covers all edges:', verifyVertexCover(adj, n, [1, 3]))         // false: edge 4-0 is missed
+`,
+      why: 'A vertex cover must touch every edge, so one edge with neither end in the set disproves it, and checking every edge once is O(V + E). On the 5-cycle, 0, 2 and 3 touch all five edges, but 1 and 3 miss the edge 4–0, so the check stops there and answers false. Two nodes can touch at most four of the five edges, so this cycle needs three.',
       hint: 'if (!coverSet.has(u) && !coverSet.has(v)) return false',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        const trueCount  = (flat.match(/true/gi)  || []).length
-        const falseCount = (flat.match(/false/gi) || []).length
-        return trueCount >= 1 && falseCount >= 1
-      },
+      validate: ({ logs }) => logs.join('|') === '[0,2,3] covers all edges: true|[1,3] covers all edges: false',
     },
 
     { type: 'checkpoint', id: 'cp-reductions' },
@@ -528,10 +565,33 @@ const weights  = [1, 3, 4, 5]
 const values   = [1, 4, 5, 7]
 const capacity = 7
 `,
+      solution: `function knapsack(weights, values, capacity) {
+  const n  = weights.length
+  const dp = Array.from({length: n+1}, () => new Array(capacity+1).fill(0))
+
+  for (let i = 1; i <= n; i++) {
+    for (let w = 0; w <= capacity; w++) {
+      dp[i][w] = dp[i-1][w]
+      if (weights[i-1] <= w) {
+        dp[i][w] = Math.max(dp[i][w], dp[i-1][w-weights[i-1]] + values[i-1])
+      }
+    }
+  }
+
+  return dp[n][capacity]
+}
+
+const weights  = [1, 3, 4, 5]
+const values   = [1, 4, 5, 7]
+const capacity = 7
+console.log('max value:', knapsack(weights, values, capacity))
+console.log('empty:', knapsack(weights, values, 0))
+`,
+      why: 'dp[i][w] is the best value using the first i items within weight w: either skip item i, or take it and add its value to the best for the weight left. Weights 3 + 4 fill the 7 exactly for 4 + 5 = 9, beating 5 + 1 (value 8). With no room nothing fits, so the answer is 0.',
       hint: 'console.log("max value:", knapsack(weights,values,capacity)); console.log("empty:", knapsack(weights,values,0));',
       validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim())).filter(n => !isNaN(n))
-        return nums.includes(9) && nums.includes(0)
+        const last = l => Number((String(l).match(/-?\d+/g) || []).pop())
+        return logs.map(last).join(',') === '9,0'
       },
     },
 

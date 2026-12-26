@@ -169,10 +169,43 @@ const uf = new UnionFind(6)   // elements 1..6
 // 2. Count components: how many i from 1..6 have find(i) === i
 // 3. Log the count
 `,
+      solution: `class UnionFind {
+  constructor(n) {
+    this.parent = Array.from({length: n+1}, (_, i) => i)   // 1-indexed: skip index 0
+    this.rank   = new Array(n+1).fill(0)
+  }
+  find(x) {
+    if (this.parent[x] !== x) this.parent[x] = this.find(this.parent[x])
+    return this.parent[x]
+  }
+  union(x, y) {
+    const rx = this.find(x), ry = this.find(y)
+    if (rx === ry) return false
+    if (this.rank[rx] < this.rank[ry]) this.parent[rx] = ry
+    else if (this.rank[rx] > this.rank[ry]) this.parent[ry] = rx
+    else { this.parent[ry] = rx; this.rank[rx]++ }
+    return true
+  }
+  connected(x, y) { return this.find(x) === this.find(y) }
+}
+
+const uf = new UnionFind(6)   // elements 1..6
+
+uf.union(1, 2)
+uf.union(2, 3)
+uf.union(4, 5)
+let count = 0
+for (let i = 1; i <= 6; i++) if (uf.find(i) === i) count++
+console.log(count)
+// 1. union(1,2), union(2,3), union(4,5)
+// 2. Count components: how many i from 1..6 have find(i) === i
+// 3. Log the count
+`,
+      why: 'Every group has exactly one root, the element that is its own parent, so counting roots counts groups. 1, 2 and 3 end up under one root, 4 and 5 under another, and 6 was never joined, so it is its own root: 3 groups.',
       hint: 'uf.union(1,2); uf.union(2,3); uf.union(4,5); let count=0; for(let i=1;i<=6;i++) if(uf.find(i)===i) count++; console.log(count);',
       validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim())).filter(n => !isNaN(n))
-        return nums.includes(3)
+        const last = l => Number((String(l).match(/-?\d+/g) || []).pop())
+        return logs.length > 0 && last(logs[logs.length - 1]) === 3
       },
     },
 
@@ -336,12 +369,39 @@ class GraphFacade {
 // 5. Log connected(1,3) — expect true
 // 6. Log components() — expect 2
 `,
+      solution: `class UnionFind {
+  constructor(n){this.parent=Array.from({length:n},(_,i)=>i);this.rank=new Array(n).fill(0)}
+  find(x){if(this.parent[x]!==x)this.parent[x]=this.find(this.parent[x]);return this.parent[x]}
+  union(x,y){const rx=this.find(x),ry=this.find(y);if(rx===ry)return false;if(this.rank[rx]<this.rank[ry])this.parent[rx]=ry;else if(this.rank[rx]>this.rank[ry])this.parent[ry]=rx;else{this.parent[ry]=rx;this.rank[rx]++}return true}
+  connected(x,y){return this.find(x)===this.find(y)}
+}
+
+class GraphFacade {
+  constructor(n){this._uf=new UnionFind(n);this._n=n;this._edges=[]}
+  addEdge(u,v){this._edges.push([u,v]);this._uf.union(u,v)}
+  connected(u,v){return this._uf.connected(u,v)}
+  components(){let c=0;for(let i=0;i<this._n;i++)if(this._uf.find(i)===i)c++;return c}
+  listComponents(){const g=new Map();for(let i=0;i<this._n;i++){const r=this._uf.find(i);if(!g.has(r))g.set(r,[]);g.get(r).push(i)}return[...g.values()]}
+}
+
+const g = new GraphFacade(6)
+g.addEdge(0, 1); g.addEdge(1, 2); g.addEdge(3, 4)
+console.log('1-3 before:', g.connected(1, 3))
+g.addEdge(2, 3)
+console.log('1-3 after:', g.connected(1, 3))
+console.log('components:', g.components())
+// 1. Create GraphFacade with 6 nodes
+// 2. addEdge(0,1), addEdge(1,2), addEdge(3,4)
+// 3. Log connected(1,3) — expect false
+// 4. addEdge(2,3)
+// 5. Log connected(1,3) — expect true
+// 6. Log components() — expect 2
+`,
+      why: 'The facade lets you think in edges and nodes while union-find does the work underneath. Before the edge 2–3, {0,1,2} and {3,4} are separate groups, so 1 and 3 are not connected. That edge merges them, leaving {0,1,2,3,4} and the lone 5: 2 components.',
       hint: 'const g=new GraphFacade(6); g.addEdge(0,1);g.addEdge(1,2);g.addEdge(3,4); console.log("1-3 before:",g.connected(1,3)); g.addEdge(2,3); console.log("1-3 after:",g.connected(1,3)); console.log("components:",g.components());',
       validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return (flat.includes('false') || flat.includes('False')) &&
-               (flat.includes('true')  || flat.includes('True')) &&
-               logs.some(l => String(l).trim() === '2' || String(l).includes('components: 2') || String(l).includes('2'))
+        const flat = logs.map(l => String(l))
+        return flat.length === 3 && flat[0].includes('false') && flat[1].includes('true') && /\b2$/.test(flat[2].trim())
       },
     },
 
@@ -424,10 +484,37 @@ function kruskalMST(n, edges) {
 const edges = [[0,1,2],[0,3,6],[1,2,3],[1,3,8],[1,4,5],[2,4,7],[3,4,9]]
 // YOUR CODE HERE: run kruskalMST(5, edges) and log cost and edge count
 `,
+      solution: `class UnionFind {
+  constructor(n){this.parent=Array.from({length:n},(_,i)=>i);this.rank=new Array(n).fill(0)}
+  find(x){if(this.parent[x]!==x)this.parent[x]=this.find(this.parent[x]);return this.parent[x]}
+  union(x,y){const rx=this.find(x),ry=this.find(y);if(rx===ry)return false;if(this.rank[rx]<this.rank[ry])this.parent[rx]=ry;else if(this.rank[rx]>this.rank[ry])this.parent[ry]=rx;else{this.parent[ry]=rx;this.rank[rx]++}return true}
+  connected(x,y){return this.find(x)===this.find(y)}
+}
+class GraphFacade {
+  constructor(n){this._uf=new UnionFind(n);this._n=n}
+  addEdge(u,v){this._uf.union(u,v)}
+  connected(u,v){return this._uf.connected(u,v)}
+}
+function kruskalMST(n, edges) {
+  const sorted=[...edges].sort((a,b)=>a[2]-b[2])
+  const facade=new GraphFacade(n)
+  const mst=[];let cost=0
+  for(const [u,v,w] of sorted){
+    if(!facade.connected(u,v)){facade.addEdge(u,v);mst.push([u,v,w]);cost+=w;if(mst.length===n-1)break}
+  }
+  return {mst,cost}
+}
+
+const edges = [[0,1,2],[0,3,6],[1,2,3],[1,3,8],[1,4,5],[2,4,7],[3,4,9]]
+const r = kruskalMST(5, edges)
+console.log('cost:', r.cost)
+console.log('edges:', r.mst.length)
+`,
+      why: 'Kruskal takes edges from cheapest up and keeps one only if its ends are not already connected, which union-find answers almost instantly; a connected pair would make a loop. It keeps 0–1 (2), 1–2 (3), 1–4 (5) and 0–3 (6), skips the rest, and stops at n − 1 = 4 edges: cost 16.',
       hint: 'const r = kruskalMST(5, edges); console.log("cost:", r.cost); console.log("edges:", r.mst.length);',
       validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim())).filter(n => !isNaN(n))
-        return nums.includes(16) && nums.includes(4)
+        const last = l => Number((String(l).match(/-?\d+/g) || []).pop())
+        return logs.map(last).join(',') === '16,4'
       },
     },
 

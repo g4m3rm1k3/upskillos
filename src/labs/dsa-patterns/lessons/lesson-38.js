@@ -192,12 +192,45 @@ const config = { db: { host: 'localhost', port: 5432 } }
 // 2. Use Maybe to get config.cache.host — expect 'default'
 // Log both results
 `,
+      solution: `class Maybe {
+  constructor(value) { this._value = value }
+
+  static of(value) {
+    return value == null ? Maybe.nothing() : new Maybe(value)
+  }
+
+  static nothing() {
+    return new Maybe(null)
+  }
+
+  isNothing() { return this._value == null }
+
+  map(fn) {
+    if (this.isNothing()) return this
+    return Maybe.of(fn(this._value))
+  }
+
+  chain(fn) {
+    if (this.isNothing()) return this
+    return fn(this._value)
+  }
+
+  getOrElse(def) {
+    return this.isNothing() ? def : this._value
+  }
+}
+
+const config = { db: { host: 'localhost', port: 5432 } }
+
+console.log(Maybe.of(config).chain(c => Maybe.of(c.db)).map(d => d.port).getOrElse(0))
+console.log(Maybe.of(config).chain(c => Maybe.of(c.cache)).map(c => c.host).getOrElse('default'))
+// 1. Use Maybe to get config.db.port — expect 5432
+// 2. Use Maybe to get config.cache.host — expect 'default'
+// Log both results
+`,
+      why: 'Maybe.of wraps a value, or an empty box if it is null or undefined. map and chain do nothing to an empty box, so once a step finds nothing, every later step is skipped and getOrElse supplies the default at the end. config.db exists, so its port 5432 comes through; config.cache is undefined, so the chain stays empty and gives default.',
       hint: 'static of(v){return v==null?Maybe.nothing():new Maybe(v)} map(fn){if(this.isNothing())return this;return Maybe.of(fn(this._value))} chain(fn){if(this.isNothing())return this;return fn(this._value)}\nThen: Maybe.of(config).chain(c=>Maybe.of(c.db)).map(d=>d.port).getOrElse(0)',
-      validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim())).filter(n => !isNaN(n))
-        const strs = logs.map(l => String(l).trim())
-        return nums.includes(5432) && strs.some(s => s.includes('default'))
-      },
+      validate: ({ logs }) => logs.map(l => String(l).trim()).join('|') === '5432|default',
     },
 
     { type: 'checkpoint', id: 'cp-pure' },
@@ -321,7 +354,7 @@ class Maybe {
 
 // Pure functions — each testable in isolation
 const normalize    = str => str.trim().toLowerCase()
-const words        = str => str.split(/\s+/).filter(Boolean)
+const words        = str => str.split(/\\s+/).filter(Boolean)
 const frequencies  = arr => arr.reduce((m, w) => { m[w] = (m[w]||0)+1; return m }, {})
 const topN         = n => obj => Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,n)
 
@@ -345,7 +378,7 @@ console.log(wordCount(null, 3))     // [] — null input handled gracefully`,
     {
       type: 'narration',
       id: 'step7-transducers',
-      text: 'A transducer (transformer + reducer) is a composable, reusable transformation that is independent of the data source. Normal chained array operations ([1,2,3,4,5].filter(even).map(double)) create intermediate arrays at each step — O(n) extra space per step. A transducer composes the filter and map into a single reducer that is applied in one pass with no intermediate arrays. A transducer takes a "next" reducer as an argument and returns a new reducer. Composing transducers (left to right with pipe, or right to left with compose) produces a single-pass reducer. This matters when processing large datasets or streams where intermediate allocation is expensive.',
+      text: 'A transducer (transformer + reducer) is a composable, reusable transformation that is independent of the data source. Normal chained array operations ([1,2,3,4,5].filter(even).map(double)) create intermediate arrays at each step — O(n) extra space per step. A transducer composes the filter and map into a single reducer that is applied in one pass with no intermediate arrays. A transducer takes a "next" reducer as an argument and returns a new reducer. Composing transducers needs care about order. Each transducer wraps the reducer it is given, so the last one to wrap is the outermost and sees every value first. If you apply filterT(isEven) and then mapT(double) to the sum reducer, mapT ends up outside: values are doubled before the filter sees them, every doubled number is even, and nothing is filtered. So transducers are combined with compose, which applies its functions from right to left: compose(filterT(isEven), mapT(double)) wraps with mapT first and filterT last, leaving filterT outermost, and values flow filter first, then map, the order you read them. This matters when processing large datasets or streams where intermediate allocation is expensive.',
       code: `// Transducer: a function that takes a reducer and returns a reducer
 // reducer shape: (accumulator, value) => accumulator
 
@@ -361,9 +394,10 @@ function filterT(pred) {                        // ← NEW
     pred(val) ? nextReducer(acc, val) : acc     // ← NEW  skip if predicate fails
 }
 
-// pipe for transducers (left to right)
-function pipe(...fns) {
-  return x => fns.reduce((v, f) => f(v), x)
+// compose for transducers: wraps the reducer from the RIGHT, so the leftmost
+// transducer ends up outermost and sees each value first. Values flow left to right.
+function compose(...fns) {
+  return x => fns.reduceRight((v, f) => f(v), x)
 }
 
 // transduce: apply a composed transducer to a collection
@@ -377,7 +411,7 @@ const isEven  = x => x % 2 === 0
 const double  = x => x * 2
 const sumReducer = (acc, val) => acc + val      // final reducer: sum
 
-const xf = pipe(
+const xf = compose(
   filterT(isEven),    // ← keep only even numbers
   mapT(double)        // ← then double them
 )
@@ -405,8 +439,8 @@ function filterT(pred) {
   return nextReducer => (acc, val) => pred(val) ? nextReducer(acc, val) : acc
 }
 
-function pipe(...fns) {
-  return x => fns.reduce((v, f) => f(v), x)
+function compose(...fns) {
+  return x => fns.reduceRight((v, f) => f(v), x)
 }
 
 function transduce(xf, reducer, init, coll) {
@@ -424,11 +458,42 @@ const sumReducer = (acc, val) => acc + val
 // 3. Log transducer result
 // 4. Log naive result (filter+map+reduce) and check equality
 `,
-      hint: 'const xf=pipe(filterT(isEven),mapT(double)); const r=transduce(xf,sumReducer,0,[1,2,3,4,5,6,7,8,9,10]); console.log(r); const naive=[1,2,3,4,5,6,7,8,9,10].filter(isEven).map(double).reduce(sumReducer,0); console.log(naive); console.log(r===naive);',
-      validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim())).filter(n => !isNaN(n))
-        return nums.includes(60)
-      },
+      solution: `function mapT(fn) {
+  return nextReducer => (acc, val) => nextReducer(acc, fn(val))
+}
+
+function filterT(pred) {
+  return nextReducer => (acc, val) => pred(val) ? nextReducer(acc, val) : acc
+}
+
+function compose(...fns) {
+  return x => fns.reduceRight((v, f) => f(v), x)
+}
+
+function transduce(xf, reducer, init, coll) {
+  const xReducer = xf(reducer)
+  return coll.reduce(xReducer, init)
+}
+
+const isEven = x => x % 2 === 0
+const double = x => x * 2
+const sumReducer = (acc, val) => acc + val
+
+const xf = compose(filterT(isEven), mapT(double))
+const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+const r = transduce(xf, sumReducer, 0, nums)
+console.log(r)
+const naive = nums.filter(isEven).map(double).reduce(sumReducer, 0)
+console.log(naive)
+console.log(r === naive)
+// 1. Build xf: filter even, then double
+// 2. transduce over [1..10] with sumReducer starting at 0
+// 3. Log transducer result
+// 4. Log naive result (filter+map+reduce) and check equality
+`,
+      why: 'Each transducer wraps the next reducer: filterT passes a value on only if it is even, mapT doubles it before passing it on, and the sum reducer at the end adds it. compose wraps from the right, so filterT ends up outermost and sees each number first; wrapped the other way round, every number would be doubled first, all would pass as even, and the sum would be 110. So every number goes through all three steps in one pass, with no in-between arrays. The evens 2, 4, 6, 8, 10 doubled sum to 60, the same as filter, map and reduce done separately.',
+      hint: 'const xf=compose(filterT(isEven),mapT(double)); const r=transduce(xf,sumReducer,0,[1,2,3,4,5,6,7,8,9,10]); console.log(r); const naive=[1,2,3,4,5,6,7,8,9,10].filter(isEven).map(double).reduce(sumReducer,0); console.log(naive); console.log(r===naive);',
+      validate: ({ logs }) => logs.map(l => String(l).trim()).join('|') === '60|60|true',
     },
 
     { type: 'checkpoint', id: 'cp-functor' },
@@ -451,7 +516,7 @@ class Maybe {
 
 function mapT(fn){return r=>(a,v)=>r(a,fn(v))}
 function filterT(p){return r=>(a,v)=>p(v)?r(a,v):a}
-function pipe(...fns){return x=>fns.reduce((v,f)=>f(v),x)}
+function compose(...fns){return x=>fns.reduceRight((v,f)=>f(v),x)}
 function transduce(xf,reducer,init,coll){return coll.reduce(xf(reducer),init)}
 
 // Raw event stream
@@ -467,7 +532,7 @@ const events = [
 const isPurchase = e => e.type === 'purchase'
 const toAmount   = e => Maybe.of(e.amount).map(parseFloat).map(n => isNaN(n) ? null : n).getOrElse(null)
 
-const xf = pipe(
+const xf = compose(
   filterT(isPurchase),              // keep purchases only
   filterT(e => toAmount(e) !== null), // keep parseable amounts
   mapT(toAmount)                    // extract numeric amount
@@ -494,7 +559,7 @@ console.log('total purchase revenue:', total.toFixed(2))   // 79.98  (29.99 + 49
 
 function mapT(fn){return r=>(a,v)=>r(a,fn(v))}
 function filterT(p){return r=>(a,v)=>p(v)?r(a,v):a}
-function pipe(...fns){return x=>fns.reduce((v,f)=>f(v),x)}
+function compose(...fns){return x=>fns.reduceRight((v,f)=>f(v),x)}
 function transduce(xf,reducer,init,coll){return coll.reduce(xf(reducer),init)}
 
 const orders = [
@@ -510,10 +575,39 @@ const orders = [
 // 3. sum with transduce
 // 4. log result (expect 300)
 `,
-      hint: 'const xf=pipe(filterT(o=>o.status==="shipped"),mapT(o=>Maybe.of(o.price).getOrElse(0))); const total=transduce(xf,(a,v)=>a+v,0,orders); console.log(total);',
+      solution: `class Maybe {
+  constructor(v){this._value=v}
+  static of(v){return v==null?new Maybe(null):new Maybe(v)}
+  isNothing(){return this._value==null}
+  map(fn){if(this.isNothing())return this;return Maybe.of(fn(this._value))}
+  getOrElse(d){return this.isNothing()?d:this._value}
+}
+
+function mapT(fn){return r=>(a,v)=>r(a,fn(v))}
+function filterT(p){return r=>(a,v)=>p(v)?r(a,v):a}
+function compose(...fns){return x=>fns.reduceRight((v,f)=>f(v),x)}
+function transduce(xf,reducer,init,coll){return coll.reduce(xf(reducer),init)}
+
+const orders = [
+  {status:'shipped',  price:100},
+  {status:'pending',  price:50},
+  {status:'shipped',  price:200},
+  {status:'cancelled',price:75},
+]
+
+const xf = compose(filterT(o => o.status === 'shipped'), mapT(o => Maybe.of(o.price).getOrElse(0)))
+const total = transduce(xf, (a, v) => a + v, 0, orders)
+console.log(total)
+// 1. filter shipped orders
+// 2. map to price (use Maybe for safety)
+// 3. sum with transduce
+// 4. log result (expect 300)
+`,
+      why: 'The filter lets through only shipped orders, the map turns each into its price, with Maybe turning a missing price into 0 so the sum never sees undefined, and transduce adds as it goes. The shipped orders cost 100 and 200: 300.',
+      hint: 'const xf=compose(filterT(o=>o.status==="shipped"),mapT(o=>Maybe.of(o.price).getOrElse(0))); const total=transduce(xf,(a,v)=>a+v,0,orders); console.log(total);',
       validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim())).filter(n => !isNaN(n))
-        return nums.includes(300)
+        const last = l => Number((String(l).match(/-?\d+/g) || []).pop())
+        return logs.length > 0 && last(logs[logs.length - 1]) === 300
       },
     },
 
@@ -535,11 +629,11 @@ const orders = [
       code: `class Maybe{constructor(v){this._value=v}static of(v){return v==null?new Maybe(null):new Maybe(v)}isNothing(){return this._value==null}map(fn){if(this.isNothing())return this;return Maybe.of(fn(this._value))}chain(fn){if(this.isNothing())return this;return fn(this._value)}getOrElse(d){return this.isNothing()?d:this._value}}
 function mapT(fn){return r=>(a,v)=>r(a,fn(v))}
 function filterT(p){return r=>(a,v)=>p(v)?r(a,v):a}
-function pipe(...fns){return x=>fns.reduce((v,f)=>f(v),x)}
+function compose(...fns){return x=>fns.reduceRight((v,f)=>f(v),x)}
 function transduce(xf,reducer,init,coll){return coll.reduce(xf(reducer),init)}
 console.log(Maybe.of(5).map(x=>x*2).map(x=>x+1).getOrElse(0))
 console.log(Maybe.of(null).map(x=>x*2).map(x=>x+1).getOrElse(99))
-const xf=pipe(filterT(x=>x%2===0),mapT(x=>x*3))
+const xf=compose(filterT(x=>x%2===0),mapT(x=>x*3))
 console.log(transduce(xf,(a,v)=>a+v,0,[1,2,3,4,5,6]))`,
       lang: 'js',
     },

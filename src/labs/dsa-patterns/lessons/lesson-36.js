@@ -209,10 +209,37 @@ console.log('total sum:', st.query(0, 5))       // 41  (1+3+10+7+9+11)`,
 
 // YOUR CODE HERE: build on [1,3,5,7,9,11], query [1,4] and [0,5]
 `,
+      solution: `class SegmentTree {
+  constructor(arr) {
+    this.n = arr.length
+    this.tree = new Array(4 * this.n).fill(0)
+    this._build(arr, 1, 0, this.n - 1)
+  }
+  _build(arr, node, l, r) {
+    if (l === r) { this.tree[node] = arr[l]; return }
+    const mid = (l + r) >> 1
+    this._build(arr, 2*node, l, mid)
+    this._build(arr, 2*node+1, mid+1, r)
+    this.tree[node] = this.tree[2*node] + this.tree[2*node+1]
+  }
+  query(ql, qr) { return this._query(1, 0, this.n-1, ql, qr) }
+  _query(node, l, r, ql, qr) {
+    if (qr < l || r < ql) return 0
+    if (ql <= l && r <= qr) return this.tree[node]
+    const mid = (l+r)>>1
+    return this._query(2*node,l,mid,ql,qr) + this._query(2*node+1,mid+1,r,ql,qr)
+  }
+}
+
+const st = new SegmentTree([1, 3, 5, 7, 9, 11])
+console.log('sum[1,4]:', st.query(1, 4))
+console.log('sum[0,5]:', st.query(0, 5))
+`,
+      why: 'Each node of the tree stores the sum of one stretch of the array, and its two children split that stretch in half. A query adds up the few nodes whose stretches fit inside the range and skips nodes outside it, so it touches about 2 log n nodes instead of every element. 3 + 5 + 7 + 9 = 24, and the root alone holds the total, 36.',
       hint: 'const st = new SegmentTree([1,3,5,7,9,11]); console.log("sum[1,4]:", st.query(1,4)); console.log("sum[0,5]:", st.query(0,5));',
       validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim())).filter(n => !isNaN(n))
-        return nums.includes(24) && nums.includes(36)
+        const last = l => Number((String(l).match(/-?\d+/g) || []).pop())
+        return logs.length >= 2 && last(logs[0]) === 24 && last(logs[1]) === 36
       },
     },
 
@@ -255,10 +282,45 @@ console.log('total sum:', st.query(0, 5))       // 41  (1+3+10+7+9+11)`,
 
 // YOUR CODE HERE: create tree, update twice, query twice with labelled output
 `,
+      solution: `class SegmentTree {
+  constructor(arr) {
+    this.n = arr.length; this.tree = new Array(4 * this.n).fill(0)
+    this._build(arr, 1, 0, this.n - 1)
+  }
+  _build(arr, node, l, r) {
+    if (l === r) { this.tree[node] = arr[l]; return }
+    const mid = (l + r) >> 1
+    this._build(arr, 2*node, l, mid); this._build(arr, 2*node+1, mid+1, r)
+    this.tree[node] = this.tree[2*node] + this.tree[2*node+1]
+  }
+  query(ql, qr) { return this._query(1, 0, this.n-1, ql, qr) }
+  _query(node, l, r, ql, qr) {
+    if (qr < l || r < ql) return 0
+    if (ql <= l && r <= qr) return this.tree[node]
+    const mid = (l+r)>>1
+    return this._query(2*node,l,mid,ql,qr) + this._query(2*node+1,mid+1,r,ql,qr)
+  }
+  update(i, val) { this._update(1, 0, this.n-1, i, val) }
+  _update(node, l, r, i, val) {
+    if (l === r) { this.tree[node] = val; return }
+    const mid = (l+r)>>1
+    if (i <= mid) this._update(2*node, l, mid, i, val)
+    else this._update(2*node+1, mid+1, r, i, val)
+    this.tree[node] = this.tree[2*node] + this.tree[2*node+1]
+  }
+}
+
+const st = new SegmentTree([1, 3, 5, 7, 9, 11])
+st.update(2, 10)
+console.log('after first update:', st.query(1, 4))
+st.update(5, 1)
+console.log('after second update:', st.query(0, 5))
+`,
+      why: 'update walks down to the one leaf for that index, changes it, and on the way back up recomputes each parent as the sum of its two children. Only the nodes on that path cover the index, so only they change. After the first change the range holds 3 + 10 + 7 + 9 = 29; after the second the whole array sums to 31.',
       hint: 'const st = new SegmentTree([1,3,5,7,9,11]); st.update(2,10); console.log("after first update:", st.query(1,4)); st.update(5,1); console.log("after second update:", st.query(0,5));',
       validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim())).filter(n => !isNaN(n))
-        return nums.includes(29) && nums.includes(31)
+        const last = l => Number((String(l).match(/-?\d+/g) || []).pop())
+        return logs.length >= 2 && last(logs[0]) === 29 && last(logs[1]) === 31
       },
     },
 
@@ -426,10 +488,46 @@ function buildComposite(arr, l, r) {
 
 // YOUR CODE HERE: build on [1,3,5,7,9,11], query [0,5], update index 0 to 10, query [0,2]
 `,
+      solution: `class LeafNode {
+  constructor(index, value) { this.l = index; this.r = index; this.sum = value }
+  query(ql, qr) { return (ql > this.r || qr < this.l) ? 0 : this.sum }
+  update(i, val) { if (i === this.l) this.sum = val }
+}
+
+class InternalNode {
+  constructor(left, right) {
+    this.left = left; this.right = right
+    this.l = left.l; this.r = right.r
+    this.sum = left.sum + right.sum
+  }
+  query(ql, qr) {
+    if (ql > this.r || qr < this.l) return 0
+    if (ql <= this.l && this.r <= qr) return this.sum
+    return this.left.query(ql, qr) + this.right.query(ql, qr)
+  }
+  update(i, val) {
+    if (i <= this.left.r) this.left.update(i, val)
+    else this.right.update(i, val)
+    this.sum = this.left.sum + this.right.sum
+  }
+}
+
+function buildComposite(arr, l, r) {
+  if (l === r) return new LeafNode(l, arr[l])
+  const mid = (l + r) >> 1
+  return new InternalNode(buildComposite(arr, l, mid), buildComposite(arr, mid+1, r))
+}
+
+const root = buildComposite([1, 3, 5, 7, 9, 11], 0, 5)
+console.log('total:', root.query(0, 5))
+root.update(0, 10)
+console.log('after update [0,2]:', root.query(0, 2))
+`,
+      why: 'In the Composite version a leaf and an inner node answer the same two calls, query and update, so the code using the tree never checks which kind it holds; an inner node just passes the call to its children and combines the answers. The total is 36, and after index 0 becomes 10, the first three hold 10 + 3 + 5 = 18.',
       hint: 'const root = buildComposite([1,3,5,7,9,11], 0, 5); console.log("total:", root.query(0,5)); root.update(0,10); console.log("after update [0,2]:", root.query(0,2));',
       validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim())).filter(n => !isNaN(n))
-        return nums.includes(36) && nums.includes(18)
+        const last = l => Number((String(l).match(/-?\d+/g) || []).pop())
+        return logs.length >= 2 && last(logs[0]) === 36 && last(logs[logs.length - 1]) === 18
       },
     },
 
@@ -520,10 +618,44 @@ function buildGeneric(arr, l, r, combine, neutral) {
 
 // YOUR CODE HERE: build min tree on [4,2,7,1,9,3], run four queries with updates
 `,
+      solution: `class GLeaf {
+  constructor(i, v) { this.l = this.r = i; this.val = v }
+  query(ql, qr, neutral) { return (ql > this.r || qr < this.l) ? neutral : this.val }
+  update(i, v) { if (i === this.l) this.val = v }
+}
+class GNode {
+  constructor(left, right, combine, neutral) {
+    this.left=left;this.right=right;this.l=left.l;this.r=right.r
+    this.combine=combine;this.neutral=neutral;this.val=combine(left.val,right.val)
+  }
+  query(ql, qr) {
+    if (ql > this.r || qr < this.l) return this.neutral
+    if (ql <= this.l && this.r <= qr) return this.val
+    return this.combine(this.left.query(ql,qr,this.neutral), this.right.query(ql,qr,this.neutral))
+  }
+  update(i, v) {
+    if (i <= this.left.r) this.left.update(i,v); else this.right.update(i,v)
+    this.val = this.combine(this.left.val, this.right.val)
+  }
+}
+function buildGeneric(arr, l, r, combine, neutral) {
+  if (l === r) return new GLeaf(l, arr[l])
+  const mid = (l+r)>>1
+  return new GNode(buildGeneric(arr,l,mid,combine,neutral), buildGeneric(arr,mid+1,r,combine,neutral), combine, neutral)
+}
+
+const mt = buildGeneric([4, 2, 7, 1, 9, 3], 0, 5, (a, b) => Math.min(a, b), Infinity)
+console.log('min[0,5]:', mt.query(0, 5))
+console.log('min[2,5]:', mt.query(2, 5))
+console.log('min[0,1]:', mt.query(0, 1))
+mt.update(3, 10)
+console.log('min[0,5] after update:', mt.query(0, 5))
+`,
+      why: 'The tree only needs a way to combine two answers and a neutral value that changes nothing. For a minimum that is Math.min and Infinity, since min(x, Infinity) is x. The smallest values are 1, 1 and 2, and once the 1 at index 3 becomes 10, the smallest left is 2.',
       hint: 'const mt = buildGeneric([4,2,7,1,9,3],0,5,(a,b)=>Math.min(a,b),Infinity); console.log(mt.query(0,5)); console.log(mt.query(2,5)); console.log(mt.query(0,1)); mt.update(3,10); console.log(mt.query(0,5));',
       validate: ({ logs }) => {
-        const nums = logs.map(l => parseInt(String(l).trim())).filter(n => !isNaN(n))
-        return nums.includes(1) && nums.includes(2)
+        const last = l => Number((String(l).match(/-?\d+/g) || []).pop())
+        return logs.map(last).join(',') === '1,1,2,2'
       },
     },
 

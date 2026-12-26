@@ -317,7 +317,7 @@ console.log(result.maxChainLength) // > 1`,
       code: `// Practical example: word frequency counter
 function wordFrequency(text) {
   const freq = new Map()
-  for (const word of text.toLowerCase().split(/\s+/)) {
+  for (const word of text.toLowerCase().split(/\\s+/)) {
     freq.set(word, (freq.get(word) ?? 0) + 1)
   }
   return freq
