@@ -19,6 +19,15 @@ Why Python: relations are sets of pairs, and Python's sets, tuples and dictionar
 
 ## Pairs
 
+```predict
+question: The lookup table has MARKET twice, once as groceries and once as food. A statement has one visit to the market. How many rows should joining the two give?
+choice: 1, the first match
+choice: 2, one for each match
+choice: The question can't be answered before deciding what the table means
+answer: The question can't be answered before deciding what the table means
+explain: Tools do answer it: a spreadsheet's lookup gives 1, a database join 2. Neither knows whether the second row is a mistake or an addition. By the end of this lesson you can say exactly what the table would have to promise for the question to have one answer.
+```
+
 A **relation** between two sets is a set of pairs: (Sam, Sam's card), (Alex, Alex's card) is the relation "holds" between people and accounts. A relation on one set pairs its members with each other: "costs no more than" on amounts contains (1880, 2750) and not (2750, 1880). Every table is a relation: a CSV file is a set of records, each a tuple of related values, which is why databases built on this idea are called *relational*.
 
 ```predict
@@ -44,7 +53,77 @@ Five properties decide what a relation is good for:
 
 Reflexive, symmetric and transitive together make an **equivalence relation**, and an equivalence splits its set into **classes** (a **partition**): every member in exactly one class, the members of a class all related, members of different classes never. That's what grouping is. Reflexive, antisymmetric and transitive make a **partial order**; add total and it's a **total order**. That's what sorting needs.
 
-Check them rather than trusting intuition. Create `relations.py`:
+Check them rather than trusting intuition. Create `relations.py`, first with one relation:
+
+```python file=kit/relations.py
+# A relation on a set is a set of pairs (a, b), read "a is related to b".
+# Its properties decide what it can be used for: grouping, sorting, neither.
+
+
+def reflexive(pairs, items):
+    return all((x, x) in pairs for x in items)
+
+
+def symmetric(pairs):
+    return all((b, a) in pairs for a, b in pairs)
+
+
+def antisymmetric(pairs):
+    return all(a == b for a, b in pairs if (b, a) in pairs)
+
+
+def transitive(pairs):
+    return all((a, d) in pairs for a, b in pairs for c, d in pairs if b == c)
+
+
+def total(pairs, items):
+    return all((a, b) in pairs or (b, a) in pairs for a in items for b in items)
+
+
+# Made-up transactions: a category and an amount in cents.
+SPENT = {
+    "t1": ("groceries", 6420),
+    "t2": ("groceries", 4815),
+    "t3": ("rent", 95000),
+    "t4": ("eating out", 2750),
+    "t5": ("eating out", 1880),
+    "t6": ("transport", 3000),
+}
+
+
+# The relation on items made of every pair for which related(a, b) is true.
+def relation(items, related):
+    return {(a, b) for a in items for b in items if related(a, b)}
+
+
+if __name__ == "__main__":
+    same = relation(SPENT, lambda a, b: SPENT[a][0] == SPENT[b][0])
+    print(len(same), "pairs:", reflexive(same, SPENT), symmetric(same), transitive(same))
+```
+
+Each property is its definition, written as code: `symmetric` says that for every pair (a, b), the pair (b, a) is there too. `relation` builds the set of pairs from a test, by trying every pair of items: a Cartesian product filtered (02-03-01). Save it and run it:
+
+```
+.venv/bin/python relations.py
+```
+
+(On Windows, `.venv/Scripts/python`.)
+
+```predict
+question: There are 6 transactions: 2 groceries, 1 rent, 2 eating out, 1 transport. How many pairs are in "same category as"? Remember that (t1, t1) counts, and that (t1, t2) and (t2, t1) are two pairs.
+answer: 10
+explain: Within a class of n members, each is related to each: n × n pairs. So 4 + 1 + 4 + 1 = 10. Between classes there are none. An equivalence is always made of such full squares, and that's what "it splits its set" means.
+```
+
+It prints the number of pairs, and whether the relation is reflexive, symmetric and transitive:
+
+```
+10 pairs: True True True
+```
+
+## Four relations side by side {#four-relations-side-by-side}
+
+Now the same questions, asked of four relations at once. Replace `relations.py` with:
 
 ```python file=kit/relations.py
 # A relation on a set is a set of pairs (a, b), read "a is related to b".
@@ -116,7 +195,7 @@ if __name__ == "__main__":
     print(classes)
 ```
 
-Each property is its definition, written as code: `symmetric` says that for every pair (a, b), the pair (b, a) is there too. `relation` builds the set of pairs from a test, by trying every pair of items: a Cartesian product filtered (02-03-01). `frozenset` is a set that can't change, so it can be a member of a set. "Within 10.00 of" is the relation a tolerant matcher uses ("these two amounts are close enough to be the same payment").
+Each property is its definition, written as code: `symmetric` says that for every pair (a, b), the pair (b, a) is there too. `relation` builds the set of pairs from a test, by trying every pair of items: a Cartesian product filtered (02-03-01). The property functions haven't changed. `frozenset` is a set that can't change, so it can be a member of a set. "Within 10.00 of" is the relation a tolerant matcher uses ("these two amounts are close enough to be the same payment").
 
 ```predict
 question: Is "within 10.00 of" transitive?
@@ -131,8 +210,6 @@ Save it and run it:
 ```
 .venv/bin/python relations.py
 ```
-
-(On Windows, `.venv/Scripts/python`.)
 
 ```
                      reflexive symmetric antisymmetric transitive total
@@ -149,6 +226,68 @@ Read the table row by row. "Same category as" is reflexive, symmetric and transi
 run "cd kit; .venv/Scripts/python relations.py" stdout="{'groceries': ['t1', 't2'], 'rent': ['t3'], 'eating out': ['t4', 't5'], 'transport': ['t6']}" -- relations.py should end with the partition by category.
 run "cd kit; .venv/Scripts/python -c \"import relations as r; items, pairs = r.RELATIONS['within 10.00 of']; print(r.symmetric(pairs), r.transitive(pairs))\"" stdout="True False" -- "Within 10.00 of" should be symmetric but not transitive.
 ```
+
+## Why closeness can't group {#why-closeness-cant-group}
+
+Try it all the same. Put each amount into the first group that has a member within 10.00 of it, and see what you get:
+
+```trace python The same amounts, in two orders
+def group(amounts):
+    groups = []
+    for amount in amounts:
+        for members in groups:
+            if any(abs(amount - m) <= 1000 for m in members):
+                members.append(amount)
+                break
+        else:                              # no group was near enough
+            groups.append([amount])
+    return groups
+
+print(group([1880, 2750, 3000]))
+print(group([1880, 3000, 2750]))
+> In the second run, 2750 is near both groups. What decides where it goes?
+> Now group by amount // 1000. Does the order still matter?
+```
+
+Three amounts, and one group or two depending on which came first. No cleverer program can mend that, since the relation itself has no answer: 2750 belongs with both, and they don't belong together.
+
+Compare `amount // 1000`, the whole tens. It's a function: each amount gets one number, whatever else is in the list. "Has the same number as" is then always reflexive, symmetric and transitive, because "is equal to" is. So here's the way to make groups that can't go wrong: **find a function, and group by its result.** Category, month, first letter, whole tens: every sound grouping you'll meet is one of these.
+
+```predict
+question: Grouped by amount // 1000, which two of the amounts 1880, 1990 and 2010 land in the same group?
+choice: 1990 and 2010
+choice: 1880 and 1990
+choice: All three
+answer: 1880 and 1990
+explain: 1, 1 and 2. The two that are only 0.20 apart are separated, and that's the price: a border has to run somewhere, and near it, neighbours are parted. You choose between borders that are sometimes silly and groups that depend on the order. For totals, take the borders.
+```
+
+## A sort needs an order {#a-sort-needs-an-order}
+
+Sorting makes a promise as well. It compares neighbours, and trusts that the rest follows: if a comes before b, and b before c, then a comes before c. That's transitivity. Here's a rule without it: paper beats rock, scissors beat paper, rock beats scissors.
+
+```trace python Sorting by a rule that goes round
+beats = {("paper", "rock"), ("scissors", "paper"), ("rock", "scissors")}
+
+def arrange(items, before):
+    result = []
+    for item in items:
+        place = 0
+        while place < len(result) and not before(item, result[place]):
+            place += 1
+        result.insert(place, item)
+    return result
+
+for start in (["rock", "paper", "scissors"], ["scissors", "rock", "paper"]):
+    print(start, "->", arrange(start, lambda a, b: (a, b) in beats))
+print(arrange([3, 1, 2], lambda a, b: a < b), arrange([2, 3, 1], lambda a, b: a < b))
+> Is any of the three first in both results?
+> For the numbers, try a third starting order. Why must the result be the same?
+```
+
+The program ran without an error both times, and gave two different "sorted" lists. With numbers, every starting order ends in the same place, because the order is total and transitive: there's only one line in which everybody stands behind everyone smaller.
+
+In real code the rule that goes round is hidden: "newest first, but if they're close in time, by name" is one. Close in time isn't transitive.
 
 ## A lookup table
 
@@ -262,9 +401,46 @@ run "cd kit; .venv/Scripts/python functions.py" stdout="7 descriptions, 5 after 
 run "cd kit; .venv/Scripts/python functions.py" stdout="want need" -- Composed with KIND, pizza is a want and the market a need.
 ```
 
+## Pairing rows {#pairing-rows}
+
+A **join** pairs the records of two tables that agree on a column: every statement row with the mapping row whose description matches. The pairing itself comes first, as a function you can try by hand. Create `join.py`:
+
+```python file=kit/join.py
+# Pair each record of left with every record of right that has the same value
+# in the column: an inner join. Each result has left's fields, then right's
+# other fields. Returns the header, the joined records, and how many of
+# left's records matched nothing.
+def join(left, right, column):
+    (header_l, rows_l), (header_r, rows_r) = left, right
+    i, j = header_l.index(column), header_r.index(column)
+    matches = {}
+    for row in rows_r:
+        matches.setdefault(row[j], []).append(row[:j] + row[j + 1:])
+    header = (*header_l, *header_r[:j], *header_r[j + 1:])
+    joined = [(*row, *match) for row in rows_l for match in matches.get(row[i], [])]
+    unmatched = sum(1 for row in rows_l if row[i] not in matches)
+    return header, joined, unmatched
+```
+
+`join` first indexes the right table: a dictionary from each key to the *list* of right records that have it (`setdefault` starts a list the first time a key is seen). Then each left record is paired with every match. `row[:j] + row[j + 1:]` leaves the key column out of the right side, since the left already has it. Try it on two tables small enough to do in your head:
+
+```
+.venv/bin/python -c "from join import join; print(join((['id', 'name'], [('1', 'Sam'), ('2', 'Alex')]), (['id', 'pet'], [('1', 'dog')]), 'id'))"
+```
+
+```
+(('id', 'name', 'pet'), [('1', 'Sam', 'dog')], 1)
+```
+
+The header, one paired record, and a 1 for Alex, who matched nothing.
+
+```check
+run "cd kit; .venv/Scripts/python -c \"from join import join; print(join((['id', 'name'], [('1', 'Sam'), ('2', 'Alex')]), (['id', 'pet'], [('1', 'dog')]), 'id'))\"" stdout="[('1', 'Sam', 'dog')], 1)" -- join should pair Sam with the dog, and count one record without a match.
+```
+
 ## join
 
-A **join** pairs the records of two tables that agree on a column: every statement row with the mapping row whose description matches. Create `join.py`:
+Now the tool around it: arguments, messages, output. Replace `join.py` with:
 
 ```python file=kit/join.py
 import sys
@@ -311,7 +487,7 @@ if __name__ == "__main__":
     main()
 ```
 
-`join` first indexes the right table: a dictionary from each key to the list of right records that have it (`setdefault` starts a list the first time a key is seen). Then each left record is paired with every match. That's an **inner join**: a left record with no match produces nothing. Since dropping data silently is how totals go wrong, `main` counts the unmatched records and reports them on standard error, where they don't mix with the output (01-06-02). `row[:j] + row[j + 1:]` leaves the key column out of the right side, since the left already has it. Save it and run it:
+This is an **inner join**: a left record with no match produces nothing. Since dropping data silently is how totals go wrong, `main` counts the unmatched records and reports them on standard error, where they don't mix with the output (01-06-02). Save it and run it:
 
 ```
 .venv/bin/python join.py samples/november.csv samples/categories.csv --on description
@@ -331,7 +507,7 @@ date,description,amount,category
 
 Each transaction now has its category, and everything matched, so nothing went to standard error.
 
-Now break the function. Open `samples/categories.csv` and add a last line saying the market is food, as someone tidying up categories might:
+**Break it**, by breaking the function. Open `samples/categories.csv` and add a last line saying the market is food, as someone tidying up categories might:
 
 ```
 MARKET,food
@@ -375,6 +551,36 @@ Put the mapping back by running the script that makes it:
 run "cd kit; .venv/Scripts/python join.py samples/november.csv samples/categories.csv --on description" stdout="2026-11-28,MARKET,-61.05,groceries" -- join.py should give each transaction its category.
 run "cd kit; .venv/Scripts/python -c \"import subprocess, sys; r = subprocess.run([sys.executable, 'join.py', 'samples/november.csv', 'samples/categories.csv', '--on', 'description'], capture_output=True, text=True); print(len(r.stdout.splitlines()) - 1, repr(r.stderr))\"" stdout="8 ''" -- With the mapping restored (run make_mapping.py), the join should give 8 transactions, and nothing unmatched.
 run "cd kit; .venv/Scripts/python join.py samples/november.csv samples/people.csv --on description" exit=1 stderr="has no column description" -- join.py should say which file lacks the column.
+```
+
+## How many rows will come out? {#how-many-rows-will-come-out}
+
+You can know the size of a join before running it. Count each key on both sides, and multiply:
+
+```trace python The size of a join, before the join
+from collections import Counter
+
+visits = ["RENT", "MARKET", "COFFEE", "COFFEE", "PIZZA"]
+lookup = ["RENT", "MARKET", "MARKET", "COFFEE"]
+
+left, right = Counter(visits), Counter(lookup)
+size = 0
+for key in left:
+    size += left[key] * right[key]
+    print(key, left[key], "x", right[key], "=", left[key] * right[key])
+print("rows:", size, "from", len(visits))
+> 5 visits went in and 5 rows come out. Is everything all right?
+> Which values may right[key] have if every visit is to come out exactly once?
+```
+
+Five in, five out, and the result is wrong twice over: the pizza is gone, and the market is doubled. So counting rows afterwards isn't a safe check. Look at the factors instead. A row comes out exactly once only when its key's count on the right is exactly **1**. A 0 drops it, and a 2 doubles it.
+
+"Exactly one, for every key you'll ask about" is the definition of a function. So that isn't a word from mathematics that happens to fit: it's precisely the condition under which a lookup neither loses nor invents money.
+
+```predict
+question: Two exports of 1,000 rows are joined by mistake on a column that holds the same value in every row. How many rows come out?
+answer: 1000000
+explain: One key, 1,000 times on the left and 1,000 on the right: 1,000 × 1,000. It's the whole Cartesian product. A join that suddenly takes minutes, or fills the disk, has usually been given a column that isn't a key on either side.
 ```
 
 ## Tests for join
