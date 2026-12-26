@@ -44,6 +44,54 @@ Read the traceback from the bottom up. The last line names the error, `IndexErro
 run "cd kit; .venv/Scripts/python count.py samples/hello.txt" stdout="bytes: 7" -- Start from count.py as it was at the end of 01-01-01 (the version that takes an optional encoding).
 ```
 
+## What a pipe connects {#what-a-pipe-connects}
+
+Why should a program that counts a file be able to count another program's output at all? Because of a decision the makers of Unix took in the 1970s: *everything you can read bytes from looks the same to the program*. A file, a keyboard, a network connection and another program all answer one request: "give me up to so many bytes". The program holds a numbered connection and never learns what is at the other end.
+
+The three standard streams are simply the connections numbered 0, 1 and 2. The shell decides what each one leads to *before* it starts the program:
+
+| You type | 0 (stdin) | 1 (stdout) |
+|---|---|---|
+| `count.py` | keyboard | screen |
+| `count.py < hello.txt` (not in PowerShell) | the file | screen |
+| `echo hello \| count.py` | the pipe from `echo` | screen |
+
+So the program needs no code for any of these cases. It reads from 0 and writes to 1. That is why small tools can be joined in ways their authors never thought of.
+
+Then why a third stream, number 2, for errors? Think of what goes wrong with only two.
+
+```predict
+question: The first program prints `3 files` with a normal `print`, and `careful!` to standard error. Its output is piped into a second program. What does the second program read?
+choice: Both lines
+choice: Only 3 files
+choice: Only careful!
+answer: Only 3 files
+explain: The pipe is attached to connection 1 only. `careful!` left through connection 2, which still leads to the screen, so you see it and the second program doesn't. With one output stream, the warning would have been handed on as if it were data: the next program would count it, sort it or save it.
+verify: cd kit; .venv/Scripts/python -c "import subprocess, sys; r = subprocess.run([sys.executable, '-c', 'import sys; print(3); print(9, file=sys.stderr)'], capture_output=True); print('Only 3 files' if r.stdout.strip() == b'3' else 'no')"
+```
+
+Try it:
+
+```
+.venv/bin/python -c "import sys; print('3 files'); print('careful!', file=sys.stderr)" | .venv/bin/python -c "import sys; print('received', repr(sys.stdin.read()))"
+```
+
+(On Windows you may see odd marks before `3 files`. They have a cause, and you will work it out a few steps from now.)
+
+One more thing about pipes: both programs run *at the same time*. Between them is a small holding area in memory. If it is empty, the reader waits. If it is full, the writer waits. That is why a program reading standard input with nothing piped in seems to hang: it isn't stuck, it is waiting for you to type. And it is why a pipe can carry far more data than fits in memory, which lesson 01-01-04 uses.
+
+The other input, the words in `sys.argv`, comes from the shell too. It splits the line you typed at the spaces, and starts the program with the resulting list.
+
+```predict
+question: You run `count.py my notes.txt`, meaning one file whose name has a space in it. Which file does `count.py` try to open?
+choice: my notes.txt
+choice: my
+choice: notes.txt
+answer: my
+explain: The shell split the line before Python started, so `sys.argv` is `count.py`, `my`, `notes.txt`. The path is `my`, and `notes.txt` is taken for the encoding. Quotes tell the shell not to split: `count.py "my notes.txt"`. The program can't repair this, because it never sees the line you typed, only the pieces.
+verify: cd kit; .venv/Scripts/python -c "import sys; print(sys.argv[1])" my notes.txt
+```
+
 ## Standard input, a first try
 
 Python's `sys.stdin` is the program's standard input, and `sys.stdin.read()` reads all of it. This version uses it when no file is named. It also accepts `-` as a file name meaning "standard input", the same convention `cat` and many other tools use, so you can still pass an encoding when you pipe: `count.py - latin-1`.
@@ -153,12 +201,41 @@ run "cd kit; .venv/Scripts/python count.py - latin-1" stdin="a\nb\n" stdout="lin
 run "cd kit; .venv/Scripts/python count.py samples/latin1.txt latin-1" stdout="characters: 6"
 ```
 
+## Where the three extra bytes come from {#byte-order-mark}
+
+This step is about the Windows bytes `\xef\xbb\xbf`. If your pipe gave a clean `b'hello\n'`, read it anyway: you will meet these three bytes in files that other people send you.
+
+You can already decode them by hand. In decimal they are 239, 187 and 191. Use the rule from 01-01-01:
+
+1. 239 is `11101111`. It starts with `1110`, so a character of three bytes starts here. Without the marker, 239 - 224 = 15.
+2. 187 and 191 are both between 128 and 191, so they continue it. Without their markers, 187 - 128 = 59 and 191 - 128 = 63.
+3. Each place is worth 64 of the next: 15 × 4096 + 59 × 64 + 63 = **65279**.
+
+So it is one character, Unicode number 65279, and nothing shows on the screen when it is printed. Why would anybody want an invisible character?
+
+Remember that a two-byte number can be stored in either order. An older way of storing Unicode, UTF-16, uses two bytes for most characters, so the reader must know the order. The trick is to write number 65279 first. In one order its bytes are 254, 255; in the other, 255, 254. No character has the number you get by reading it the wrong way round, so the first two bytes give the order away. Hence the name **byte-order mark**, or BOM.
+
+UTF-8 is written one byte at a time, so it has no order to mark. Some Windows programs still put the BOM in front, as a label that says "this is UTF-8".
+
+```predict
+question: The bytes `\xef\xbb\xbfhello\r\n` arrive on standard input. `count` reports 10 bytes. How many characters does it report?
+choice: 5
+choice: 7
+choice: 8
+choice: 10
+answer: 8
+explain: The BOM is one character in three bytes. Then come five letters, a carriage return and a newline: 1 + 5 + 2 = 8. Two of the eight are invisible line-end codes and one is the invisible BOM, which is why a person would say 5.
+verify: cd kit; .venv/Scripts/python -c "print(len(bytes([239, 187, 191, 104, 101, 108, 108, 111, 13, 10]).decode('utf-8')))"
+```
+
+This is a common cause of a baffling bug: a program compares the first word of a file with `name`, the word on the screen *is* `name`, and the comparison says they differ. When two things look the same and aren't equal, look at the bytes.
+
 ## Separate the counting from the reading and printing
 
 Describe `count` the way you'd describe a mathematical function: what goes in, what comes out.
 
 - **Inputs:** the words on the command line (a path or `-`, an encoding), and the bytes it reads from the file or from standard input.
-- **Outputs:** the lines it prints to standard output, and its **exit status**, a number every program hands back when it ends: 0 for success, anything else for failure. (The IndexError earlier ended with status 1.)
+- **Outputs:** the lines it prints to standard output, and its **exit status**, a number every program hands back when it ends: 0 for success, anything else for failure. (The IndexError earlier ended with status 1.) Zero for success looks backwards until you count the cases: there is one way to succeed and many ways to fail, so the one number that can't be split into kinds goes to success, and the others can say which failure it was.
 
 Inside, three different jobs are mixed together: getting the bytes (input), counting them (the transformation), and printing the counts (output). Only the middle job is what `count` is *for*. Pull it into its own function, `measure`, that takes bytes and an encoding and **returns** the counts as a dictionary. It reads nothing and prints nothing. Everything else moves into a function called `main`.
 
@@ -177,7 +254,7 @@ print(counts["bytes"], counts["characters"])
 
 Two details are new:
 
-- `measure` returns `None` for the character count when the bytes don't decode. `None` is Python's "no value", and it keeps "not text in this encoding" separate from a real count of 0.
+- `measure` returns `None` for the character count when the bytes don't decode. `None` is Python's "no value", and it keeps "not text in this encoding" separate from a real count of 0. Why not return 0 or -1 for it? Because somebody will add the counts of a hundred files together. A 0 or a -1 disappears into the total and makes it quietly wrong. Adding `None` stops with an error at the file that caused it.
 - The last two lines. When Python runs a file as a program, it sets the name `__name__` to `"__main__"`. When another program **imports** the file to use its functions, `__name__` is the module's name, `"count"`. So `if __name__ == "__main__": main()` means: read and print only when run as a program, and stay quiet when imported.
 
 ```python file=kit/count.py
@@ -265,13 +342,15 @@ run "cd kit; .venv/Scripts/python -c \"import count\"" stdin="x\n" without="byte
 
 Call `measure` with the same bytes and encoding as often as you like: the result never changes. A function or program whose outputs depend only on its inputs is **deterministic**.
 
+It is worth seeing how much that gives you. In mathematics a function is a table: each input has one output, and nothing else matters. If `measure` is a function in that sense, you may look at any call and replace it by its answer. You can call it twice or once, today or tomorrow, in any order, and nothing changes. You can save an answer and reuse it. And you can check it by writing down one input and one output. All of that is lost the moment the answer also depends on something outside the brackets.
+
 Not every program is. Run this twice:
 
 ```
 .venv/bin/python -c "import time; print(time.time())"
 ```
 
-`time.time()` is the number of seconds since 1 January 1970, and each run prints a different number although nothing you typed changed. The program has an input you didn't give it: the clock. A random number generator, the order in which several tasks finish, or a file someone else edits are the same kind of thing. A program whose output depends on something that isn't among its visible inputs is **nondeterministic**: run it twice on the same input and you can get different outputs.
+`time.time()` is the number of seconds since 1 January 1970, a starting point the makers of Unix picked. (One plain number is easy to store, and two of them are easy to subtract.) Each run prints a different number although nothing you typed changed. The program has an input you didn't give it: the clock. A random number generator, the order in which several tasks finish, or a file someone else edits are the same kind of thing. A program whose output depends on something that isn't among its visible inputs is **nondeterministic**: run it twice on the same input and you can get different outputs.
 
 ```predict
 question: Is `count.py` deterministic? Think about `count.py samples/hello.txt` run today and run again tomorrow after someone has edited hello.txt.
@@ -280,6 +359,8 @@ choice: No, because the file can change between runs
 answer: Yes
 explain: The file's contents are one of count's inputs. If they change, the input changed, and a different output is exactly what a deterministic program should give. Given the same arguments and the same bytes, count prints the same thing every time. A nondeterministic program differs on the same input; count never does.
 ```
+
+To find hidden inputs in any program, ask one question of it: *if I ran this again with everything on my list of inputs exactly the same, could the output differ?* If it could, your list is missing something, and whatever made the difference is the missing input.
 
 Here is a hidden input, and the same thing with the input made visible. `random.random()` gives a different number each time, as the clock does.
 
@@ -309,7 +390,7 @@ run "cd kit; .venv/Scripts/python -c \"from count import measure; print(measure(
 
 ## Your turn: a --json flag
 
-People read `count`'s output; programs would rather read **JSON**, a text format for data that nearly every language can parse. Add a `--json` flag:
+People read `count`'s output; programs would rather read **JSON**, a text format for data that nearly every language can parse. A dictionary inside a running Python program is laid out in memory in Python's own way, and no other language could use it. Text is the thing every program can already read and write, so a shared way to write data as text lets any two programs exchange it. Add a `--json` flag:
 
 - `count.py --json samples/hello.txt` prints `{"bytes": 7, "lines": 1, "characters": 6}`.
 - `count.py --json samples/latin1.txt` prints `{"bytes": 6, "lines": 1, "characters": null}`. (`null` is JSON's word for "no value".)

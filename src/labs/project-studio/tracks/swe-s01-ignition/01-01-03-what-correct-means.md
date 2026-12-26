@@ -112,6 +112,35 @@ It stops with a traceback ending `KeyError: 'words'`: the dictionary `measure` r
 run "cd kit; .venv/Scripts/python check_counts.py" exit=1 stderr="KeyError: 'words'" -- check_counts.py should import measure and read its "words" key. measure has no words yet, so a KeyError is expected at this step.
 ```
 
+## Where the awkward cases come from {#finding-awkward-cases}
+
+How did that table get its rows? Not by thinking hard until odd inputs came to mind. That finds the cases you already worry about. There is a method: take the definition apart, phrase by phrase, and ask of each phrase *where does it start or stop being true?*
+
+> a word is **a run** of bytes that **aren't ASCII whitespace**, **as long as it can go**, so that the bytes on either side are whitespace **or the edge of the data**
+
+| Phrase | The question it raises | Rows |
+|---|---|---|
+| a run | What about none, one, several? | `b""`, `b"hello"`, `b"hello world\n"` |
+| aren't ASCII whitespace | Is every kind of whitespace treated the same? What looks like a gap but isn't? | the tab row, the dash row |
+| as long as it can go | What if several separators come together? | the spaces row |
+| or the edge | Starts with a word? Ends with one? Starts or ends with whitespace? | `b"hello"`, the spaces row |
+
+Bugs gather at these places because the program has to *do something different* on each side of them. In the middle of a word every byte is handled like the last one, so a hundred more letters test nothing new.
+
+For anything with a limit, the same method gives a rule of thumb: try the last value on one side and the first on the other. The six whitespace bytes are 9, 10, 11, 12, 13 and 32. The first five sit together because ASCII grouped the codes that move a printer's head: tab, line feed, vertical tab, form feed (next page) and carriage return. So the interesting bytes are 8, 9, 13 and 14, and 31, 32 and 33.
+
+```predict
+question: Go through the phrases again. Which case from the definition has no row in the table?
+choice: Whitespace at both ends
+choice: Vertical tab and form feed as separators
+choice: Data with no words in it
+choice: More than one separator in a row
+answer: Vertical tab and form feed as separators
+explain: The definition names six bytes, and the rows use only four of them. Code that forgot the other two would pass all eight rows. Whitespace at both ends and runs of separators are in the spaces row, and two rows have no words. You found a gap in the evidence without looking at any code, which is what the method is for.
+```
+
+A row such as `(b"a\x0bb\x0cc", 3)` would close the gap. (`\x0b` is byte 11 and `\x0c` is byte 12.) The checks in this lesson expect eight rows, so keep it in mind and add it at the end.
+
 ## A first attempt that looks right
 
 Words are separated by spaces. So count the spaces and add one: `hello world` has one space and two words. That idea is plausible enough that people write it, so try it. **This version is wrong on purpose.**
@@ -309,6 +338,37 @@ run "cd kit; .venv/Scripts/python count.py --json samples/hello.txt" stdout="\"w
 run "cd kit; .venv/Scripts/python count.py" stdin="a b\nc\n" stdout="words: 3" -- Words should be counted on standard input too.
 ```
 
+## Why you can't try every input {#too-many-inputs}
+
+Eight examples are few. A computer is fast. Why not test *every* input, and be certain?
+
+Count them. An input of one byte can be any of 256 values. For two bytes, each of the 256 first bytes can go with each of the 256 second bytes: 256 × 256. Every extra byte multiplies by 256 again, so there are 256ⁿ inputs of length *n*.
+
+```predict
+question: How many different inputs are there of exactly three bytes?
+choice: 768
+choice: 65536
+choice: 16777216
+answer: 16777216
+explain: 256 × 256 × 256 = 16,777,216. Adding instead of multiplying gives 768, which would be right only if you could change one byte at a time and never combine the changes. It is the same doubling argument as for switches in 01-01-01, with 256 in place of 2.
+verify: cd kit; .venv/Scripts/python -c "print(256 ** 3)"
+```
+
+Three bytes are still possible to try. Now take eight, the length of `one two!`:
+
+- 256⁸ is about 18,000,000,000,000,000,000 inputs.
+- At a thousand million checks a second, that is 18 thousand million seconds.
+- A year has about 31.5 million seconds, so it takes **more than 580 years**.
+
+And eight bytes is a tiny file. (The [calculator](#/look-up/calculator) will confirm it: `256^8/10^9/31557600`.) So this isn't about slow computers. Testing everything is out of reach for almost any program that takes input, and the domain of `count` has no longest input at all.
+
+That leaves two tools, and you need both:
+
+- **Examples** can show a program is wrong. The statement "it works for every input" is destroyed by one input where it doesn't.
+- **An argument** can show it is right. It talks about *any* input at once, by using only what all of them have in common.
+
+The argument about `split()` in the last step was of the second kind. Two steps from now you'll make one for a loop.
+
 ## Problem, algorithm, program, process
 
 You've now seen word counting at several levels, and it helps to name them, because a change or a bug usually lives at just one.
@@ -319,6 +379,13 @@ You've now seen word counting at several levels, and it helps to name them, beca
 - **A process** is one run of a program: what the operating system starts each time you type the command, with its own input, its own memory, and an exit status when it ends.
 
 One problem can have several algorithms. Here's a second for the same specification: walk through the bytes and count the places where a word *starts*, meaning a non-whitespace byte that is either the very first byte or comes right after a whitespace byte.
+
+```predict
+question: Follow that method by hand on the bytes of `b"  go  home"`. How many bytes does it count?
+answer: 2
+explain: The g comes right after a space, and so does the h, so those two count. The o of go is not whitespace either, but the byte before it is g, so it is in the middle of a word. Spaces never count, however many there are.
+verify: cd kit; .venv/Scripts/python -c "print(len(b'  go  home'.split()))"
+```
 
 Writing it shows a fact from 01-01-01 in a new way. Indexing a `bytes` value gives a number, not a one-byte string: `data[i]` is an integer from 0 to 255, and `b" "[0]` is `32`. `in` works with those numbers: `32 in WHITESPACE` asks whether byte 32 is one of the six. `\x0b` and `\x0c` are vertical tab and form feed, bytes 11 and 12.
 
@@ -336,6 +403,8 @@ print(starts)
 > At which values of `i` does `starts` go up?
 > Put three spaces between the words. Does the answer change?
 ```
+
+Why should counting starts give the number of *words*? Because every word has exactly one first byte, and every first byte belongs to exactly one word. Pair them up and nothing is left over on either side, so the two counts must be equal. Counting something easier that matches one for one is an old trick: to count people in a crowd photograph, count noses.
 
 Add the second algorithm to `check_counts.py`, and check both against the same table:
 
@@ -391,6 +460,15 @@ explain: At `i == 0`, `data[i - 1]` is `data[-1]`, and a negative index counts f
 
 Run the check and read which rows fail. What do their inputs have in common? Then put `i == 0 or` back and see `passed: 8 of 8` again.
 
+```predict
+question: Somebody replaces `count_word_starts` with a version that counts where words *end*, and all eight rows still pass. Which levels changed?
+choice: The problem and the algorithm
+choice: The algorithm and the program
+choice: Only the program
+answer: The algorithm and the program
+explain: The method is different, so the algorithm changed, and so did the code that carries it out. The problem is the sentence and the table, and neither moved: that is why the same table could judge the new version. Counting ends works for the same reason as counting starts, since each word has exactly one last byte.
+```
+
 **Below the program: the machine.** Python doesn't run your text directly. It first translates each function into **bytecode**, a list of simple instructions for the Python interpreter, which is itself a program running on the processor. You can see `measure`'s instructions:
 
 ```
@@ -418,6 +496,78 @@ You almost always get a different number: a new process for each run, from the s
 ```check
 run "cd kit; .venv/Scripts/python check_counts.py" stdout="passed: 8 of 8" without="FAIL" -- count_word_starts should agree with the table.
 run "cd kit; .venv/Scripts/python -c \"import check_counts as c; print('starts', c.count_word_starts(b'hello'))\"" stdout="starts 1" -- A word at the very start of the data counts: keep the i == 0 test.
+```
+
+## Showing that a loop is right {#why-the-loop-is-right}
+
+`count_word_starts` has a loop that can go round any number of times. You can't follow every possible run. But you can find one sentence that is true *every time round*, whatever the data:
+
+> After looking at the first `i` bytes, `starts` is the number of words that begin in those `i` bytes.
+
+A sentence like that is called a **loop invariant**, and three questions turn it into an argument for every input:
+
+1. **Is it true before the loop starts?** `i` is 0 and `starts` is 0. No words begin in no bytes. True.
+2. **If it is true before one time round, is it still true after?** The next byte either begins a word or it doesn't. It does exactly when it isn't whitespace and has whitespace or the edge before it, and that is exactly when the code adds 1. So it stays true.
+3. **What does it say at the end?** `i` is the length of the data, so `starts` is the number of words that begin in all of it. That is the word count.
+
+The first holds, and each step hands the truth on to the next, like dominoes. So it holds at the end, for three bytes or three million. Nothing in the argument mentions a particular input.
+
+```predict
+question: Use the invariant on `b"hi yo"`. What is `starts` after the first 4 bytes?
+answer: 2
+explain: The first four bytes are h, i, a space and y. Two words begin in them, hi and yo. It doesn't matter that yo isn't finished: the sentence is about words that begin. You didn't have to run the loop to know this, and that is what an invariant is good for.
+verify: cd kit; .venv/Scripts/python -c "import check_counts as c; print(c.count_word_starts(b'hi y'))"
+```
+
+The questions find bugs too. Without `i == 0 or`, question 2 fails at the very first byte: a word begins there and the code doesn't add 1. You would have caught it before running anything.
+
+## Try every small input {#every-small-input}
+
+You can't try every input. You *can* try every small one, and that is far stronger than it sounds. Most bugs that show up in a long input also show up in a very short one, because a bug needs a situation, not a lot of data.
+
+Two more savings make it tiny. All letters are treated alike, so one letter can stand for all of them. And you don't need a table of answers if you have two algorithms: let each check the other.
+
+Here are all the texts of up to two characters made from `a` and a space, seven in all. They test the wrong idea from earlier, "count the spaces and add one":
+
+```trace python Every short text
+from itertools import product
+
+def by_spaces(text):
+    return text.count(" ") + 1
+
+def by_split(text):
+    return len(text.split())
+
+for length in range(3):
+    for letters in product("a ", repeat=length):
+        text = "".join(letters)
+        if by_spaces(text) != by_split(text):
+            print(repr(text), by_spaces(text), by_split(text))
+> How many of the seven texts expose the bug? What do they have in common?
+> Change `range(3)` to `range(4)`. Does `a a` appear among the failures?
+```
+
+`product("a ", repeat=2)` gives every pair: `aa`, `a` and a space, a space and `a`, two spaces. Five of the seven inputs catch the bug. Compare that with `hello world`, which can't.
+
+Now the same for your two real algorithms, with a newline as a third letter and every length up to six:
+
+```
+.venv/bin/python -c "from itertools import product; from count import measure; from check_counts import count_word_starts; tried = [bytes(t) for n in range(7) for t in product(b'a \n', repeat=n)]; print(len(tried), all(measure(d, 'utf-8')['words'] == count_word_starts(d) for d in tried))"
+```
+
+After the table's own line it prints `1093 True`: 1,093 inputs, and the two never disagree. (1 + 3 + 9 + 27 + 81 + 243 + 729 = 1093, the same counting as before, with 3 in place of 256.)
+
+```predict
+question: Both algorithms agree on all 1,093 inputs. What could still be wrong?
+choice: Nothing: this proves both are correct
+choice: They could share a mistake, such as both forgetting the form feed
+choice: They could disagree on `hello world`
+answer: They could share a mistake, such as both forgetting the form feed
+explain: Comparing two programs finds where they differ. If both have the same wrong idea, they agree and are both wrong. And the form feed isn't among the three letters, so nothing here tried it. `hello world` is covered in effect, because it has the same shape as `a a`. The definition is still what they have to meet.
+```
+
+```check
+run "cd kit; .venv/Scripts/python -c \"from itertools import product; from count import measure; from check_counts import count_word_starts; tried = [bytes(t) for n in range(7) for t in product(b'a \\n', repeat=n)]; print(len(tried), all(measure(d, 'utf-8')['words'] == count_word_starts(d) for d in tried))\"" stdout="1093 True" -- Put `i == 0 or` back in count_word_starts, and check that measure uses len(data.split()).
 ```
 
 ## Your turn: what counts as a line
@@ -479,6 +629,9 @@ run "cd kit; .venv/Scripts/python -c \"from count import measure; print('words',
 ## What you can do now
 
 - A program is correct only with respect to a specification. Write it first: one exact sentence, plus a table of examples that includes the empty input, the edges and the awkward cases. Then make the table run.
+- The awkward cases are in the definition. Take each phrase and ask where it starts or stops being true.
+- For a loop, find a sentence that is true every time round. If it holds at the start and each step keeps it, it holds at the end, for every input.
+- You can't try every input, but you can try every small one, with a second algorithm to compare against.
 - One counterexample proves a program incorrect. Passing examples are evidence, never proof; covering all inputs takes an argument about the algorithm, and the table checks the argument.
 - When a result surprises you, decide whether the program broke its specification or the specification says the wrong thing. They're fixed in different places.
 - A problem can have many algorithms, an algorithm many programs, and a program many processes; under the program is the machine that runs it. A specification lets you judge any of them without trusting how it was built.

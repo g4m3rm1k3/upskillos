@@ -71,6 +71,28 @@ A count can be added up piece by piece only if nothing it counts can cross a bou
 run "cd kit; .venv/Scripts/python pieces.py" stdout="added up: bytes 19 lines 4 words 5" -- Start from count.py as you left it after 01-01-03, with the line definition from its task.
 ```
 
+## Which answers can be put together? {#which-answers-combine}
+
+Before mending the word count, look at why the byte count survived. There is a simple test: *if you know only the answer for the left part and the answer for the right part, can you work out the answer for the whole?*
+
+- **Bytes:** 7 and 5 make 12. Always. Add them.
+- **Words:** 1 and 1 make... 2 if the parts were `a ` and `b`, but 1 if they were `hel` and `lo`. The same two answers, two different totals. So the answers don't contain enough to work it out, and no clever formula will help.
+
+That second line is a proof, not an opinion. One pair of answers with two possible totals is enough to show it can't be done.
+
+The test isn't only about adding. The largest byte in the data passes it: take the larger of the two.
+
+```predict
+question: Four computers each take a quarter of a huge file and send back only one answer. For which question can you get the answer for the whole file from those four?
+choice: Which byte is the most common?
+choice: What is the longest line?
+choice: What is the smallest byte?
+answer: What is the smallest byte?
+explain: The smallest of the four is the smallest of all. The most common byte fails: if one part is `aaabb` and another `cccbb`, they answer a and c, but the whole has four b's. The longest line fails because a line can be cut between two computers.
+```
+
+There is a way out when the test fails, and it is the idea of this lesson: *send back more than the answer.* For the most common byte, send how often each of the 256 bytes occurs. Those counts can be added, and the winner read off at the end. For words, the extra thing turns out to be very small.
+
 ## Remember one thing: a state machine
 
 To count words across pieces, what must be remembered at a boundary? Only one fact: *was the last byte inside a word?* If it was, a non-whitespace byte at the start of the next piece continues that word; if not, it starts a new one.
@@ -212,6 +234,30 @@ Notice what `feed` is: a function from (state, input) to a new state. The state 
 run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print('words', finish(feed(feed(start(), b'hel'), b'lo'))['words'])\"" stdout="words 1" -- start, feed and finish should count a word cut across two pieces once.
 run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print('words', finish(feed(feed(start(), b'a '), b'b'))['words'])\"" stdout="words 2" -- A whitespace byte should take the machine out of a word, so the next piece can start a new one.
 ```
+
+## How do you know that is enough? {#enough-to-remember}
+
+The machine has thrown away everything about the past except the count and one yes-or-no fact. The past might be a million bytes long. How can you be sure nothing else is needed?
+
+Ask what the past is *for*. The machine only needs it to handle what comes next. So compare two pasts and ask: *is there anything that could come next for which they must be treated differently?*
+
+- `hello` and `x`: suppose `lo wor` comes next, or a space, or nothing. Whatever comes, both add the same number of words from here on. The machine may treat them as the same past.
+- `hello` and `hello ` (with a space): suppose `a` comes next. After the first it continues a word, and adds none. After the second it starts one, and adds 1. They must be kept apart.
+
+Sort every possible past this way and only two groups come out: those that end inside a word, and those that don't. Two groups, so two states. Fewer would mix pasts that need different treatment. More would remember a difference that never matters.
+
+This is how you *find* a state machine, instead of guessing one: the states are the differences in the past that can still matter.
+
+```predict
+question: A machine must report whether the input contains two newlines one after the other, anywhere. How many states does it need?
+choice: 2
+choice: 3
+choice: 4
+answer: 3
+explain: The pasts fall into three groups: nothing found and the last byte wasn't a newline; nothing found and the last byte was a newline, so one more would finish it; and already found, after which nothing that comes can change the answer. Two states can't do it: the first two groups differ when a newline comes next, and the third differs from both when the input simply ends.
+```
+
+Try the same question on the next part: what must a machine remember about the past to count *lines* by your definition?
 
 ## Lines need the last byte {#last-byte}
 
@@ -966,6 +1012,28 @@ run "cd kit; .venv/Scripts/python count.py" stdin="a b\nc\n" stdout="words: 3" -
 run "cd kit; .venv/Scripts/python -c \"import count; count.CHUNK_SIZE = 1; print(count.count_stream(open('samples/hello.txt', 'rb'), 'utf-8'))\"" stdout="'characters': 6" -- count_stream should read CHUNK_SIZE bytes at a time until read returns empty bytes.
 ```
 
+## Why 64 KiB at a time? {#why-64-kib}
+
+`CHUNK_SIZE` is 65536. You have met that number: it is 256 × 256, or 2¹⁶. Sizes in computers are usually powers of two because memory and disks are divided up that way. But why this one, and not 1, or a thousand million?
+
+Every `read` is a request to the operating system: the program stops, the system checks the request, copies bytes over, and the program goes on. That has a cost of its own, however few bytes you ask for. Suppose it is one millionth of a second, and the file is 20 GB (20,000,000,000 bytes).
+
+```predict
+question: Reading 1 byte per request, how long do the requests alone take?
+choice: About 20 seconds
+choice: About 5 and a half minutes
+choice: About 5 and a half hours
+answer: About 5 and a half hours
+explain: There are 20,000,000,000 requests at a millionth of a second each: 20,000 seconds. Divide by 3,600 seconds in an hour: about 5.6 hours, before a single word is counted.
+verify: cd kit; .venv/Scripts/python -c "h = 20000000000 / 1000000 / 3600; print('About 5 and a half hours' if 5.4 < h < 5.7 else h)"
+```
+
+Now with 64 KiB per request: 20,000,000,000 / 65,536 is about 305,000 requests, or 0.3 seconds. The cost has gone from hours to nothing you would notice.
+
+Would 64 MiB be better still? It would save most of the remaining 0.3 seconds, out of a run that takes many minutes, and use a thousand times the memory. That is the shape of many choices in engineering: the first steps gain almost everything, then the gain flattens out while the cost keeps growing. A good value is just past the bend. Anything from about 16 KiB to 1 MiB would do here, and nobody could tell the difference.
+
+(The millionth of a second is a round figure to reason with, and Python's own file objects soften the worst case by reading ahead. The way of thinking is what to keep: a fixed cost per request, spread over more bytes.)
+
 ## Watch the memory
 
 The point of streaming was memory, so measure it rather than trusting the argument. First make a 10 MB file, a short line repeated half a million times:
@@ -1180,6 +1248,8 @@ run "cd kit; .venv/Scripts/python check_counts.py" exit=0 -- Every table in chec
 
 ## What you can do now
 
+- If the answers for two parts always give the answer for the whole, no state is needed. If one pair of answers could mean two totals, keep more than the answer.
+- To find the states, sort all possible pasts into groups that nothing coming next can tell apart.
 - **State** is what a computation must remember between one input and the next. Find it by asking what you'd need to know if the input stopped here and resumed later. Counts that can't cross a boundary, like bytes, need only a running total; words need "am I inside one?"; characters need the unfinished bytes.
 - A **state machine** is a set of states and a rule for each input: a table you can trace by hand, built from a function from (state, input) to the next state.
 - Test a streaming computation at several piece sizes, including 1. A bug in what's remembered hides when the input arrives in one piece.
