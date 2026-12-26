@@ -117,7 +117,7 @@ _lo, _hi = wilson_interval(0, 300)
 assert _lo < 1e-12 and abs(_hi - 0.01264) < 1e-4, "Zero successes still gives an upper limit."
 _lo, _hi = wilson_interval(50, 100)
 assert abs(_lo - 0.4038) < 1e-3 and abs(_hi - 0.5962) < 1e-3, "Half of 100."
-assert all(0 <= v <= 1 for v in wilson_interval(20, 20)), "Stays inside [0, 1]."
+assert all(-1e-12 <= v <= 1 + 1e-12 for v in wilson_interval(20, 20)) and wilson_interval(20, 20)[0] < 0.9, "Stays inside [0, 1], with a real lower limit."
 "SUCCESS: You computed a Wilson interval."
 ```
 Hint: Shift the centre to (p̂ + z²/2n)/(1 + z²/n), and use a half-width of z√(p̂(1 − p̂)/n + z²/4n²)/(1 + z²/n).
