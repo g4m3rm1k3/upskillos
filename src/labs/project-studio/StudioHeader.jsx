@@ -1,34 +1,30 @@
-// The one row above Project Studio: where you are (course, chapter, lesson), how the window is
-// shared between lesson and editor, and Run. Everything used less often is under "Course".
-import { useEffect, useRef, useState } from 'react';
-import { BookOpen, ChevronRight, Columns2, Info, PanelLeft } from 'lucide-react';
+// The one row above Project Studio: where you are, how the window is shared between lesson and
+// editor, and Run. Where you are is one button, and it opens the course picker (CoursePicker.jsx).
+import { useRef, useState } from 'react';
+import { BookOpen, ChevronDown, Columns2, Library, PanelLeft } from 'lucide-react';
+import CoursePicker from './CoursePicker.jsx';
+import { courseName, lessonName, lessonNumber } from './lessonPlace.js';
 import './StudioHeader.css';
 
 export default function StudioHeader({
-  allSeries, series, trackKey, lessons, lesson, isLessonDone,
-  onSelectTrack, onSelectLesson, wide, onWide, explorerVisible, onExplorer, course, children,
+  allSeries, tracks, series, trackKey, lessons, lesson, stepIndex, lessonDone,
+  onOpenLesson, wide, onWide, explorerVisible, onExplorer, courseActions, pickerFooter, children,
 }) {
-  return (
+  const [picking, setPicking] = useState(false);
+  const where = useRef(null);
+  const close = () => { setPicking(false); where.current?.focus(); };
+  const chapter = series.chapters.length > 1 ? series.chapters.find(item => item.key === trackKey)?.label : null;
+  return <>
     <header className="ps-head">
-      <nav className="ps-head-place" aria-label="Where you are">
-        <select aria-label="Series" title={series.label} value={series.key}
-          onChange={event => onSelectTrack(allSeries.find(item => item.key === event.target.value).chapters[0].key)}>
-          {allSeries.map(item => <option key={item.key} value={item.key}>{item.label}{item.recommended ? ' (start here)' : ''}</option>)}
-        </select>
-        {series.chapters.length > 1 && <>
-          <ChevronRight size={14} aria-hidden />
-          <select aria-label="Chapter" value={trackKey} title={series.chapters.find(chapter => chapter.key === trackKey)?.label} onChange={event => onSelectTrack(event.target.value)}>
-            {series.chapters.map((chapter, index) => <option key={chapter.key} value={chapter.key}>{index + 1}. {chapter.label}</option>)}
-          </select>
-        </>}
-        {lesson && <>
-          <ChevronRight size={14} aria-hidden />
-          <select className="ps-head-lesson" aria-label="Lesson" value={lesson.id} title={lesson.title} onChange={event => onSelectLesson(event.target.value)}>
-            {lessons.map(item => <option key={item.id} value={item.id}>{isLessonDone?.(item) ? '✓ ' : ''}{item.title}</option>)}
-          </select>
-        </>}
-        <CoursePopover>{course}</CoursePopover>
-      </nav>
+      <button ref={where} className="ps-head-where" aria-haspopup="dialog" title="Choose a course or lesson" onClick={() => setPicking(true)}>
+        <Library size={18} aria-hidden />
+        <span className="ps-head-text">
+          <span className="ps-head-course">{courseName(series.label).name}{chapter && <> <i aria-hidden>›</i> {chapter}</>}</span>
+          {lesson && <strong><b>{lessonNumber(lesson, lessons)}</b> {lessonName(lesson)}</strong>}
+        </span>
+        <ChevronDown size={16} aria-hidden />
+      </button>
+      <span className="ps-head-space" />
       {onWide && (
         <div className="ps-head-group" role="group" aria-label="Layout">
           <button aria-pressed={wide} onClick={() => onWide(true)} title="Give the whole window to the lesson"><BookOpen size={15} aria-hidden /> Lesson</button>
@@ -40,23 +36,9 @@ export default function StudioHeader({
       )}
       {children}
     </header>
-  );
-}
-
-function CoursePopover({ children }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    const away = event => { if (!box.current?.contains(event.target)) setOpen(false); };
-    document.addEventListener('pointerdown', away, true);
-    return () => document.removeEventListener('pointerdown', away, true);
-  }, [open]);
-  return (
-    <div className="ps-head-course" ref={box}
-      onKeyDown={event => { if (open && event.key === 'Escape') { event.stopPropagation(); setOpen(false); box.current.querySelector('button').focus(); } }}>
-      <button className="ps-head-icon" aria-expanded={open} aria-label="About this course" title="About this course, and your own lessons" onClick={() => setOpen(value => !value)}><Info size={16} aria-hidden /></button>
-      {open && <div className="ps-head-popover">{children}</div>}
-    </div>
-  );
+    {picking && <CoursePicker allSeries={allSeries} tracks={tracks} current={series} trackKey={trackKey} lesson={lesson} stepIndex={stepIndex} lessonDone={lessonDone}
+      courseActions={item => courseActions?.(item, close)} footer={pickerFooter?.(close)}
+      onClose={close}
+      onOpen={(track, id, already) => { close(); if (!already) onOpenLesson(track, id); }} />}
+  </>;
 }

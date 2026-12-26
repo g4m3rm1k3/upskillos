@@ -236,7 +236,7 @@ There's no file to compare with; the checks run your script, once as it is and o
 ```hints
 nudge: You already have the loop from 01-06-04's table. What does the script need to remember from one check to the next, and what's the last thing it must do?
 concept: A counter that starts at 0 and goes up by one for each failure; a check of each program's exit status straight after it runs ($LASTEXITCODE in PowerShell; in bash, if command; then … else … fi tests the status directly); and at the end, exit 1 if the counter is above 0. Discard each check's own output (| Out-Null, or > /dev/null) so that only the pass and FAIL lines show.
-shape: PowerShell: $failed = 0; foreach ($check in Get-ChildItem check_*.py | Sort-Object Name) { .venv\Scripts\python $check.Name | Out-Null; if ($LASTEXITCODE -eq 0) { "pass " + $check.Name } else { "FAIL " + $check.Name; $failed = $failed + 1 } }, the same for ruff, "$failed failed", if ($failed -gt 0) { exit 1 }. bash: failed=0; for check in check_*.py; do if .venv/bin/python "$check" > /dev/null; then echo "pass $check"; else echo "FAIL $check"; failed=$((failed + 1)); fi; done, the same for ruff, echo "$failed failed", [ "$failed" -gt 0 ] && exit 1.
+shape: PowerShell: `$failed = 0; foreach ($check in Get-ChildItem check_*.py | Sort-Object Name) { .venv\Scripts\python $check.Name | Out-Null; if ($LASTEXITCODE -eq 0) { "pass " + $check.Name } else { "FAIL " + $check.Name; $failed = $failed + 1 } }`, the same for ruff, `"$failed failed"`, `if ($failed -gt 0) { exit 1 }`. bash: `failed=0; for check in check_*.py; do if .venv/bin/python "$check" > /dev/null; then echo "pass $check"; else echo "FAIL $check"; failed=$((failed + 1)); fi; done`, the same for ruff, `echo "$failed failed"`, `[ "$failed" -gt 0 ] && exit 1`.
 answer: run_checks.ps1:
 ~~~powershell
 # Run every check Kit has, then the linter. Exit with status 1 if any failed.
@@ -286,7 +286,7 @@ if [ "$failed" -gt 0 ]; then
     exit 1
 fi
 ~~~
-The tempting slip is the one this lesson started with: printing FAIL but never exiting with 1, so the script always reports success. In PowerShell, another is testing $? instead of $LASTEXITCODE: after a native program, $? is only whether PowerShell thought it succeeded, which isn't always the same. In bash, set -e would stop the script at the first failing check instead of counting them all, which is why the if form is used here.
+The tempting slip is the one this lesson started with: printing FAIL but never exiting with 1, so the script always reports success. In PowerShell, another is testing `$?` instead of `$LASTEXITCODE`: after a native program, `$?` is only whether PowerShell thought it succeeded, which isn't always the same. In bash, `set -e` would stop the script at the first failing check instead of counting them all, which is why the if form is used here.
 ```
 
 ```check

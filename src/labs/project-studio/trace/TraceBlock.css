@@ -24,8 +24,8 @@
 .ps-trace-layers textarea { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; border: 0; resize: none; overflow: hidden; background: transparent; color: transparent; caret-color: var(--app-text); }
 .ps-trace-layers textarea:focus-visible { outline: 2px solid var(--app-accent); outline-offset: -2px; }
 .ps-trace-layers textarea::selection { background: var(--app-accent-soft); color: transparent; }
-.ps-trace-mark { position: absolute; left: 0; right: 0; height: var(--trace-line); background: color-mix(in srgb, var(--app-chart-orange) 20%, transparent); box-shadow: inset 3px 0 var(--app-chart-orange); }
-.ps-trace-mark[data-error="true"] { background: color-mix(in srgb, var(--app-error) 18%, transparent); box-shadow: inset 3px 0 var(--app-error); }
+.ps-trace-mark { position: absolute; left: 0; right: 0; height: var(--trace-line); background: color-mix(in srgb, var(--app-chart-orange) 20%, transparent); }
+.ps-trace-mark[data-error="true"] { background: color-mix(in srgb, var(--app-error) 18%, transparent); }
 
 .ps-trace-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 7px 10px; border-top: 1px solid var(--app-line); background: var(--app-sunk); }
 .ps-trace-bar input { flex: 1; min-width: 60px; accent-color: var(--app-accent); }

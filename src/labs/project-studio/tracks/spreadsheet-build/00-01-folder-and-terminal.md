@@ -254,9 +254,9 @@ cdscratch
 They look alike and mean different things. One names a folder that isn't there. The other names a program that isn't there.
 
 ```match Match each message to what went wrong
-Cannot find path '…\spreadsheet\scrach' because it does not exist = `cd` ran, but the folder name is misspelled
-The term 'cdscratch' is not recognized = The space is missing, so the shell looked for one program with that name
-An item with the specified name …\scratch already exists = `mkdir` was told to make a folder that is already there
+`Cannot find path '…\spreadsheet\scrach' because it does not exist` = `cd` ran, but the folder name is misspelled
+`The term 'cdscratch' is not recognized` = The space is missing, so the shell looked for one program with that name
+`An item with the specified name …\scratch already exists` = `mkdir` was told to make a folder that is already there
 > The first question for any error is: did my command run and fail, or was it never found? "Not recognized" always means never found.
 ```
 

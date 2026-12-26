@@ -276,7 +276,7 @@ Save it and run it on both samples again:
 **Break it.** The name after `except` matters. In `count.py`, make two changes: shorten `except UnicodeDecodeError:` to `except:`, and mistype the decode line as `text = dta.decode("utf-8")`.
 
 ```predict
-question: `hello.txt` is valid UTF-8, and `dta` is a name that doesn't exist. What does count.py now print for it?
+question: `hello.txt` is valid UTF-8, and `dta` is a name that doesn't exist. What does `count.py` now print for it?
 choice: characters: 6
 choice: characters: not UTF-8 text
 choice: A traceback ending in NameError
@@ -298,11 +298,11 @@ run "cd kit; .venv/Scripts/python count.py samples/hello.txt" stdout="characters
 `count.py` is a file of bytes, like the samples. To Python it is a list of instructions. To `count` it is just bytes to count.
 
 ```predict
-question: Run count on its own source, count.py. Will its character count equal its byte count?
+question: Run count on its own source, `count.py`. Will its character count equal its byte count?
 choice: Yes
 choice: No
 answer: Yes
-explain: Every character in count.py is plain ASCII: letters, digits, punctuation, spaces and newlines. UTF-8 stores each ASCII character as one byte, so the two counts match. Add an é to a comment and they would differ by one.
+explain: Every character in `count.py` is plain ASCII: letters, digits, punctuation, spaces and newlines. UTF-8 stores each ASCII character as one byte, so the two counts match. Add an é to a comment and they would differ by one.
 ```
 
 Run `.venv/bin/python count.py count.py`. The same bytes are instructions when Python runs them and data when `count` reads them. Whether bytes are data or instructions depends on which program reads them, not on the bytes. Later in the course that idea explains compilers, which read programs as data and write new programs, and a family of security bugs where data gets run as instructions.
@@ -321,8 +321,8 @@ run "cd kit; .venv/Scripts/python count.py count.py" stdout="characters:"
 
 ```hints
 nudge: Where does count already read a word typed on the command line? The encoding is one more word.
-concept: sys.argv holds every word after "python". With a path and an encoding, sys.argv has three items, so the encoding is sys.argv[2]. Check len(sys.argv) before reading it, or a run without an encoding fails with an IndexError.
-shape: Choose the encoding near the top: if len(sys.argv) > 2, use sys.argv[2]; otherwise use "utf-8". Then pass that name to decode and to the "not … text" message.
+concept: `sys.argv` holds every word after `"python"`. With a path and an encoding, `sys.argv` has three items, so the encoding is `sys.argv[2]`. Check `len(sys.argv)` before reading it, or a run without an encoding fails with an `IndexError`.
+shape: Choose the encoding near the top: if `len(sys.argv) > 2`, use `sys.argv[2]`; otherwise use `"utf-8"`. Then pass that name to `decode` and to the "not … text" message.
 answer: One way to write it:
 ~~~python
 import sys

@@ -16,9 +16,9 @@
 .ps-files-section h3 { margin: 0; padding: 4px 10px; font-size: 11px; font-weight: 600; color: var(--app-muted); }
 .ps-files-empty { padding: 10px; margin: 0; font-size: 12px; line-height: 1.6; color: var(--app-muted); }
 
-.ps-row { display: flex; align-items: center; gap: 6px; height: 26px; padding-right: 4px; cursor: pointer; user-select: none; border-left: 2px solid transparent; }
+.ps-row { display: flex; align-items: center; gap: 6px; height: 26px; padding-right: 4px; cursor: pointer; user-select: none; }
 .ps-row:hover { background: var(--app-sunk); }
-.ps-row[aria-selected="true"], .ps-row[data-active="true"] { background: var(--app-accent-soft); border-left-color: var(--app-accent); font-weight: 600; }
+.ps-row[aria-selected="true"], .ps-row[data-active="true"] { background: color-mix(in srgb, var(--app-accent) 26%, transparent); font-weight: 600; }
 .ps-row[data-drop="true"], .ps-files-body[data-drop="true"] { background: var(--app-accent-soft); outline: 1px dashed var(--app-accent); outline-offset: -1px; }
 .ps-row svg { flex-shrink: 0; color: var(--app-muted); }
 .ps-row .ps-folder { color: var(--app-chart-orange); }

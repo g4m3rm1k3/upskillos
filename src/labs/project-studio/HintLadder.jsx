@@ -3,6 +3,7 @@
 // How many rungs the learner has opened is remembered on this device.
 import { useCallback, useState } from 'react';
 import MarkdownProse from '../../components/math/MarkdownProse.jsx';
+import LessonBox from './LessonBox.jsx';
 
 const KEY = 'project-studio-hints-v1';
 
@@ -29,11 +30,7 @@ export default function HintLadder({ id, hints, C, proseClass }) {
   const next = hints[shown];
 
   return (
-    <div data-hints={id} style={{ margin: '12px 0', border: `1px dashed ${C.border ?? accent}`, borderRadius: 8, overflow: 'hidden' }}>
-      <div style={{ padding: '5px 10px', background: C.surface2, borderBottom: `1px solid ${C.border}`, fontSize: 10, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: accent }}>
-        Stuck? Hints, one at a time
-      </div>
-      <div style={{ padding: '6px 10px 10px', color: C.text }}>
+    <LessonBox data-hints={id} kind="hints" label="Stuck? Hints, one at a time">
         {hints.slice(0, shown).map((hint, i) => (
           <div key={hint.key} data-hint-rung={hint.key} style={{ marginBottom: 8 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: accent }}>{i + 1}. {hint.label}</div>
@@ -51,7 +48,6 @@ export default function HintLadder({ id, hints, C, proseClass }) {
             Hide hints
           </button>
         )}
-      </div>
-    </div>
+    </LessonBox>
   );
 }

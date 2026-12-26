@@ -10,28 +10,39 @@ vi.mock('./TerminalPanel.jsx',()=>({default:()=> <div>Terminal</div>}));
 vi.mock('./CppProjectRuntime.jsx',()=>({default:()=>null}));
 vi.mock('../../components/math/MarkdownProse.jsx',()=>({default:({text})=><p>{text}</p>}));
 import ProjectStudio from './index.jsx';
+import {TRACKS} from './trackLoader.js';
 import {setEntryLink} from '../../utils/entryLinks.js';
 it('shows grouped C++ chapters, keeps explorer available without a folder, and confines the bottom pane',async()=>{
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;localStorage.clear();window.openCalcDesktop={onScriptOutput:()=>()=>{}};
  const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
  try{
   await act(async()=>root.render(<ProjectStudio/>));
-  const series=host.querySelector('[aria-label="Series"]');expect(series.value).toBe('cpp-mastery');
+  // Where you are is one button in the header; it opens the course picker.
+  const where=()=>host.querySelector('.ps-head-where');const picker=()=>host.querySelector('dialog');
+  const openPicker=async()=>{await act(async()=>where().click());return picker();};
+  expect(where().textContent).toContain('C++');expect(where().textContent).toContain('Tools of the Trade');
   expect(host.querySelector('[data-pane="explorer"]').textContent).toContain('No folder selected for this chapter');
   await act(async()=>host.querySelector('[title="Hide the file explorer"]').click());
   expect(host.querySelector('[data-pane="explorer"]')).toBeNull();
-  const chapter=host.querySelector('[aria-label="Chapter"]');await act(async()=>{chapter.value='cpp-memory';chapter.dispatchEvent(new Event('change',{bubbles:true}));});
-  expect(host.querySelector('[aria-label="Series"]').value).toBe('cpp-mastery');
+  const memory=TRACKS['cpp-memory'][0];
+  expect((await openPicker()).querySelector('[data-course="cpp-mastery"]').getAttribute('aria-current')).toBe('true');
+  // Looking at another course changes nothing until one of its lessons is opened.
+  await act(async()=>picker().querySelector('[data-course="swe"]').click());
+  expect(picker().querySelector('main').textContent).toContain('Software Engineering for the Age of AI');
+  expect(where().textContent).toContain('Tools of the Trade');
+  await act(async()=>picker().querySelector('[data-course="cpp-mastery"]').click());
+  await act(async()=>picker().querySelector(`[data-lesson="${memory.id}"]`).click());
+  expect(picker()).toBeNull();expect(where().textContent).toContain('Memory, Lifetime and Ownership');
   await act(async()=>host.querySelector('[title="Show the file explorer"]').click());
   expect(host.querySelector('[data-pane="explorer"]')).not.toBeNull();
   const terminal=[...host.querySelectorAll('div')].find(el=>el.textContent==='Terminal'&&el.children.length===0);
   expect(terminal.parentElement.style.overflow).toBe('hidden');expect(terminal.parentElement.style.position).toBe('relative');
   expect(terminal.parentElement.style.background).toBe('#1e293b');
   await act(async()=>setEntryLink('project-studio','?track=circuit-clash'));
-  expect(host.querySelector('[aria-label="Series"]').value).toBe('circuit-clash');
+  const clash=where().textContent;expect(clash).toContain('Circuit Clash');
   expect(host.textContent).toContain('Launch Circuit Clash');
   await act(async()=>setEntryLink('project-studio','?track=missing-track'));
-  expect(host.querySelector('[aria-label="Series"]').value).toBe('circuit-clash');
+  expect(where().textContent).toBe(clash);
   // The lesson can take the whole window; the editor stays mounted behind it.
   const layout=name=>[...host.querySelectorAll('[aria-label="Layout"] button')].find(b=>b.textContent.trim()===name);
   await act(async()=>layout('Lesson').click());
@@ -41,9 +52,11 @@ it('shows grouped C++ chapters, keeps explorer available without a folder, and c
   await act(async()=>layout('Lesson + editor').click());
   expect(host.querySelector('[data-pane="editor"]').style.display).toBe('flex');
   expect(host.querySelector('[data-pane="explorer"]')).not.toBeNull();
-  // The lesson is chosen in the header, beside its course.
-  const lesson=host.querySelector('header [aria-label="Lesson"]');const second=lesson.options[1].value;
-  await act(async()=>{lesson.value=second;lesson.dispatchEvent(new Event('change',{bubbles:true}));});
-  expect(host.querySelector('header [aria-label="Lesson"]').value).toBe(second);
+  // Another lesson of the same chapter, and closing without choosing.
+  const second=TRACKS['circuit-clash'][1];await openPicker();
+  await act(async()=>picker().querySelector(`[data-lesson="${second.id}"]`).click());
+  expect(where().textContent).toContain(second.title);
+  await openPicker();await act(async()=>picker().querySelector('[aria-label="Close"]').click());
+  expect(picker()).toBeNull();expect(where().textContent).toContain(second.title);
  }finally{await act(async()=>root.unmount());host.remove();delete window.openCalcDesktop;delete globalThis.IS_REACT_ACT_ENVIRONMENT;localStorage.clear();}
 });

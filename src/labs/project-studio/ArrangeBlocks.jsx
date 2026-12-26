@@ -5,10 +5,11 @@
 // its point. A solved block is remembered on this device.
 import { useCallback, useMemo, useState } from 'react';
 import MarkdownProse from '../../components/math/MarkdownProse.jsx';
+import LessonBox from './LessonBox.jsx';
 import { moveItem, seededShuffle } from './arrange.js';
 
 const KEY = 'project-studio-arrange-v1';
-const INLINE = '[&_p]:m-0 [&_p]:text-[12.5px] [&_p]:leading-[1.5] [&_p]:font-sans [&_code]:text-[11.5px]';
+const INLINE = 'ps-prose ps-prose-line';
 
 function loadAll() {
   try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; }
@@ -29,16 +30,7 @@ function useSolved(id) {
 }
 
 function Frame({ id, kind, label, title, children, C }) {
-  const accent = C.blue ?? '#3b82f6';
-  return (
-    <div data-arrange={kind} data-block-id={id} style={{ margin: '12px 0', border: `1px solid ${accent}`, borderRadius: 8, overflow: 'hidden' }}>
-      <div style={{ padding: '5px 10px', background: C.surface2, borderBottom: `1px solid ${C.border}` }}>
-        <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: accent }}>{label}</span>
-        <span style={{ fontSize: 12.5, fontWeight: 600, color: C.text, marginLeft: 8 }}>{title}</span>
-      </div>
-      <div style={{ padding: '8px 10px', color: C.text }}>{children}</div>
-    </div>
-  );
+  return <LessonBox data-arrange={kind} data-block-id={id} kind="arrange" label={label} title={title}>{children}</LessonBox>;
 }
 
 function Footer({ solved, tries, wrong, onCheck, onReset, canCheck, point, C, proseClass }) {
@@ -49,7 +41,7 @@ function Footer({ solved, tries, wrong, onCheck, onReset, canCheck, point, C, pr
       <div aria-live="polite" style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 8, fontSize: 12 }}>
         {!solved && (
           <button type="button" onClick={onCheck} disabled={!canCheck}
-            style={{ fontSize: 11, fontWeight: 600, padding: '4px 12px', borderRadius: 5, border: 'none', background: C.blue ?? '#3b82f6', color: 'var(--app-on-accent)', cursor: canCheck ? 'pointer' : 'default', opacity: canCheck ? 1 : 0.5 }}>
+            style={{ fontSize: 11, fontWeight: 600, padding: '4px 12px', borderRadius: 5, border: 'none', background: 'var(--app-chart-purple)', color: 'var(--app-on-accent)', cursor: canCheck ? 'pointer' : 'default', opacity: canCheck ? 1 : 0.5 }}>
             Check
           </button>
         )}
@@ -150,7 +142,7 @@ export function MatchBlock({ id, block, C, proseClass }) {
   const [picked, setPicked] = useState(null); // a meaning chosen by click, waiting for a term
   const good = C.teal ?? '#14b8a6';
   const bad = C.red ?? '#ef4444';
-  const accent = C.blue ?? '#3b82f6';
+  const accent = 'var(--app-chart-purple)';
 
   const pool = poolOrder.filter((m) => !placed.includes(m));
   const place = (meaning, term) => {

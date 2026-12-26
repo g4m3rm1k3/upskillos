@@ -4,6 +4,7 @@
 // the learner, who says how they did. The locked-in answer is remembered on this device.
 import { useCallback, useState } from 'react';
 import MarkdownProse from '../../components/math/MarkdownProse.jsx';
+import LessonBox from './LessonBox.jsx';
 import { isCorrect } from './predictions.js';
 
 const KEY = 'project-studio-predictions-v1';
@@ -31,7 +32,7 @@ export default function PredictionBox({ id, prediction, C, proseClass }) {
   const [record, save] = usePredictionRecord(id);
   const [draft, setDraft] = useState('');
   const locked = record != null;
-  const accent = C.amber ?? '#f59e0b';
+  const accent = 'var(--app-chart-purple)';
 
   const lock = () => {
     const response = draft.trim();
@@ -40,17 +41,13 @@ export default function PredictionBox({ id, prediction, C, proseClass }) {
   };
 
   return (
-    <div data-prediction={id} style={{ margin: '12px 0', border: `1px solid ${accent}`, borderRadius: 8, overflow: 'hidden' }}>
-      <div style={{ padding: '5px 10px', background: C.surface2, borderBottom: `1px solid ${C.border}`, fontSize: 10, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: accent }}>
-        Predict before you look
-      </div>
-      <div style={{ padding: '6px 10px 10px', color: C.text }}>
+    <LessonBox data-prediction={id} kind="think" label="Predict before you look">
         <MarkdownProse text={prediction.question} className={proseClass} />
 
         {!locked && prediction.kind === 'choice' && (
-          <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
+          <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13.5 }}>
             {prediction.choices.map((choice) => (
-              <label key={choice} style={{ display: 'flex', gap: 6, alignItems: 'flex-start', cursor: 'pointer' }}>
+              <label key={choice} style={{ display: 'flex', gap: 8, alignItems: 'baseline', cursor: 'pointer' }}>
                 <input type="radio" name={id} value={choice} checked={draft === choice} onChange={() => setDraft(choice)} />
                 <span>{choice}</span>
               </label>
@@ -60,7 +57,7 @@ export default function PredictionBox({ id, prediction, C, proseClass }) {
         {!locked && prediction.kind === 'number' && (
           <input aria-label="Your prediction" inputMode="decimal" value={draft} onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') lock(); }}
-            style={{ width: 140, fontSize: 12, padding: '3px 6px', borderRadius: 5, border: `1px solid ${C.border}`, background: C.surface, color: C.text }} />
+            style={{ width: 140, marginRight: 8, fontSize: 13.5, padding: '4px 8px', borderRadius: 5, border: `1px solid ${C.border}`, background: C.surface, color: C.text }} />
         )}
         {!locked && prediction.kind === 'open' && (
           <textarea aria-label="Your prediction" rows={2} value={draft} onChange={(e) => setDraft(e.target.value)}
@@ -69,14 +66,14 @@ export default function PredictionBox({ id, prediction, C, proseClass }) {
         )}
         {!locked && (
           <button onClick={lock} disabled={!draft.trim()}
-            style={{ marginTop: 8, fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 5, border: 'none', background: accent, color: '#111', opacity: draft.trim() ? 1 : 0.5, cursor: draft.trim() ? 'pointer' : 'default' }}>
+            style={{ marginTop: 8, fontSize: 12.5, fontWeight: 600, padding: '5px 12px', borderRadius: 5, border: 'none', background: accent, color: 'var(--app-on-accent)', opacity: draft.trim() ? 1 : 0.5, cursor: draft.trim() ? 'pointer' : 'default' }}>
             Lock in my prediction
           </button>
         )}
 
         {locked && (
           <>
-            <div style={{ fontSize: 12, marginTop: 4 }}>
+            <div style={{ fontSize: 13, marginTop: 4 }}>
               Your prediction: <strong>{record.response}</strong>
               {record.correct === true && <span style={{ color: C.teal, fontWeight: 700 }}> ✓ right</span>}
               {record.correct === false && (
@@ -104,7 +101,6 @@ export default function PredictionBox({ id, prediction, C, proseClass }) {
             </button>
           </>
         )}
-      </div>
-    </div>
+    </LessonBox>
   );
 }

@@ -256,11 +256,18 @@ export default function ProjectStudio() {
   }, [step, fs, flushActive, progress.markDone, progress.clearDone, progress.setChallenge]);
 
   // Done means passed in the folder that is open now, against the lesson's current checks.
-  const isStepDone = useCallback((s) => (s.checks?.length ? progress.isDone(s.id, { root: fs.root, rev: checkRevision(s.checks) }) : false), [progress, fs.root]);
+  const isStepDone = useCallback((s) => (s.checks?.length && progress.isDone(s.id) ? progress.isDone(s.id, { root: fs.root, rev: checkRevision(s.checks) }) : false), [progress, fs.root]);
   const isLessonDone = useCallback((l) => {
     const checked = l.steps.filter((s) => !s.optional && s.checks?.length);
     return checked.length > 0 && checked.every(isStepDone);
   }, [isStepDone]);
+  // In the course picker, another course's lesson counts as done wherever it was passed: only the
+  // open course's folder is known here.
+  const pickerLessonDone = useCallback((l, inSeries) => {
+    if (inSeries.chapters.some(chapter => chapter.key === trackKey)) return isLessonDone(l);
+    const checked = l.steps.filter((s) => !s.optional && s.checks?.length);
+    return checked.length > 0 && checked.every(s => progress.isDone(s.id));
+  }, [isLessonDone, progress.isDone, trackKey]);
 
   // Dragging the bar between the editor and the terminal.
   const startResize = useCallback((e) => {
@@ -273,12 +280,16 @@ export default function ProjectStudio() {
     window.addEventListener('pointerup', up);
   }, [bottomHeight]);
 
-  const selectLesson = useCallback((id) => { setLessonId(id); setStepIndex(0); }, []);
-  const selectTrack = useCallback(async (key) => {
+  const selectTrack = useCallback(async (key, id) => {
     if (!(await flushProject())) return;
     if (running) { await stopProject(); if (startingRunRef.current) return; }
-    setTrackKey(key); setLessonId(tracks[key][0]?.id); setStepIndex(0);
+    setTrackKey(key); setLessonId(id ?? tracks[key][0]?.id); setStepIndex(0);
   }, [flushProject, running, stopProject, tracks]);
+  // Opened from the course picker: another lesson of this chapter, or one anywhere else.
+  const openLesson = useCallback((key, id) => {
+    if (key !== trackKey) void selectTrack(key, id);
+    else { setLessonId(id); setStepIndex(0); }
+  }, [trackKey, selectTrack]);
   // Reopen a saved draft lesson once the drafts have loaded, and leave a draft chapter whose
   // files have gone from the folder.
   const restoredDraft = useRef(false);
@@ -329,37 +340,35 @@ export default function ProjectStudio() {
     if (continuation.trackKey !== trackKey) await selectTrack(continuation.trackKey);
     else { setLessonId(continuation.lesson.id); setStepIndex(0); }
   };
-  const chapterAudience = series?.chapters.find(chapter => chapter.key === trackKey)?.audience;
   const fallbackTrack = SERIES.find(item => item.recommended)?.chapters[0]?.key ?? TRACK_KEYS[0];
-  const course = series && <>
-    <strong>{series.label} · {series.level}</strong>
-    <p>{series.audience}</p>
-    {/* A chapter's note is shown only when it adds something to the series' own. */}
-    {series.chapters.length > 1 && chapterAudience && chapterAudience !== series.audience && <p>This chapter: {chapterAudience}</p>}
-    <p>{series.maturity === 'in-development' ? 'This course is still being written.' : 'This course is written and waiting for its final review.'}</p>
-    {(drafts.available || privateLessons.available) && <div className="ps-head-actions">
+  // What the course picker offers for one course, and for lessons of your own.
+  const courseActions = (item, close) => (item.key === 'drafts' || item.privateId) && <div className="ps-picker-actions">
+    {item.key === 'drafts' && <button onClick={drafts.reload}>Reload drafts</button>}
+    {item.privateId && <button onClick={() => privateLessons.open(item.privateId)}>Show folder</button>}
+    {item.privateId && <button title="Take this course out of the list. Its folder and files are left as they are."
+      onClick={async () => { close(); await privateLessons.remove(item.privateId); if (item.key === series.key && fallbackTrack) selectTrack(fallbackTrack); }}>
+      Remove from list
+    </button>}
+  </div>;
+  const pickerFooter = close => (drafts.available || privateLessons.available) && <>
+    Your own lessons:
+    <span className="ps-picker-actions">
       {drafts.available && <button onClick={drafts.open}
         title={drafts.folder ? `Lessons in ${drafts.folder} appear under Drafts. Saved changes show up when you switch back to UpSkillOS.` : 'Open the folder for draft lessons'}>
         Open drafts folder
       </button>}
-      {series.key === 'drafts' && <button onClick={drafts.reload}>Reload drafts</button>}
       {privateLessons.available && <button
-        title="Choose a folder of lessons on this computer (for an app that isn't open source). It opens as a course, and stays in the Series list."
-        onClick={async () => { const added = await privateLessons.add(); if (added) selectTrack(added.chapters[0].key); }}>
+        title="Choose a folder of lessons on this computer (for an app that isn't open source). It opens as a course, and stays in this list."
+        onClick={async () => { const added = await privateLessons.add(); if (added) { close(); selectTrack(added.chapters[0].key); } }}>
         Open private lessons…
       </button>}
-      {series.privateId && <button onClick={() => privateLessons.open(series.privateId)}>Show folder</button>}
-      {series.privateId && <button title="Take this course out of the Series list. Its folder and files are left as they are."
-        onClick={async () => { await privateLessons.remove(series.privateId); if (fallbackTrack) selectTrack(fallbackTrack); }}>
-        Remove from list
-      </button>}
-    </div>}
+    </span>
   </>;
   // The lesson fills the window for reading; the editor and terminal stay running behind it.
   const showWide = fs.available && wide;
   const header = actions => series && <>
-    <StudioHeader allSeries={allSeries} series={series} trackKey={trackKey} lessons={lessons} lesson={lesson} isLessonDone={isLessonDone}
-      onSelectTrack={selectTrack} onSelectLesson={selectLesson} course={course}
+    <StudioHeader allSeries={allSeries} tracks={tracks} series={series} trackKey={trackKey} lessons={lessons} lesson={lesson} stepIndex={lesson ? lesson.steps.indexOf(step) : 0}
+      lessonDone={pickerLessonDone} onOpenLesson={openLesson} courseActions={courseActions} pickerFooter={pickerFooter}
       wide={showWide} onWide={fs.available ? setWide : null} explorerVisible={explorerVisible} onExplorer={fs.available ? setExplorerVisible : null}>
       {actions}
     </StudioHeader>
@@ -387,6 +396,7 @@ export default function ProjectStudio() {
       onShowEditor={showWide ? () => { setWide(false); if (step.file && fs.root) void openFile(step.file); } : null}
       continuationLabel={continuation ? `${continuation.trackKey === trackKey ? 'Continue to lesson' : 'Continue to chapter'}: ${continuation.trackKey === trackKey ? continuation.lesson.title : series.chapters.find(chapter => chapter.key === continuation.trackKey).label}` : null}
       onContinue={continueSeries}
+      seriesLabel={series?.label}
       seriesNote={series?.planned}
       seriesLessons={series ? series.chapters.flatMap(chapter => tracks[chapter.key] ?? []) : lessons}
       checkState={checkStates[step.id]}

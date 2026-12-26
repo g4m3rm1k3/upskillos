@@ -20,7 +20,7 @@ Python's `split()` method, with no argument, breaks a string into pieces whereve
 ```predict
 question: How many pieces does `'one\u2014two three'.split()` give? Run `.venv/bin/python -c "print(len('one\u2014two three'.split()))"` to find out.
 answer: 2
-explain: split() breaks only at whitespace, and the dash isn't whitespace, so `one—two` stays one piece: two pieces in all. A person reading it would probably say three words: one, two, three.
+explain: `split()` breaks only at whitespace, and the dash isn't whitespace, so `one—two` stays one piece: two pieces in all. A person reading it would probably say three words: one, two, three.
 verify: cd kit; .venv/Scripts/python -c "print(len('one\u2014two three'.split()))"
 ```
 
@@ -216,7 +216,7 @@ choice: [b'two'] [b'two']
 choice: [b'', b'', b'two'] [b'two']
 choice: [b'', b'', b'two'] [b'', b'', b'two']
 answer: [b'', b'', b'two'] [b'two']
-explain: split(b' ') breaks at every single space and keeps what lies between, so two leading spaces give two empty pieces. split() with no argument treats any run of whitespace as one break and drops empty pieces. Only the second matches the definition.
+explain: `split(b' ')` breaks at every single space and keeps what lies between, so two leading spaces give two empty pieces. `split()` with no argument treats any run of whitespace as one break and drops empty pieces. Only the second matches the definition.
 verify: cd kit; .venv/Scripts/python -c "print(b'  two'.split(b' '), b'  two'.split())"
 ```
 
@@ -386,7 +386,7 @@ Save it and run `.venv/bin/python check_counts.py`: `passed: 8 of 8`. Two differ
 ```predict
 question: Python doesn't stop with an error. How many of the 8 rows still pass? (Hint: what is `data[-1]` in Python?)
 answer: 4
-explain: At i == 0, data[i - 1] is data[-1], and a negative index counts from the end: it's the last byte. So the first word is counted only when the data happens to end in whitespace. `hello` gives 0, while `hello world\n` still gives 2, because it ends in a newline. Four rows fail (hello, the tab row, the dash row and a - b), all inputs that end in a non-whitespace byte. The i == 0 test is how the code says "the edge of the data", from the definition's sentence.
+explain: At `i == 0`, `data[i - 1]` is `data[-1]`, and a negative index counts from the end: it's the last byte. So the first word is counted only when the data happens to end in whitespace. `hello` gives 0, while `hello world\n` still gives 2, because it ends in a newline. Four rows fail (hello, the tab row, the dash row and `a - b`), all inputs that end in a non-whitespace byte. The `i == 0` test is how the code says "the edge of the data", from the definition's sentence.
 ```
 
 Run the check and read which rows fail. What do their inputs have in common? Then put `i == 0 or` back and see `passed: 8 of 8` again.
@@ -434,15 +434,15 @@ This changes `count`'s behaviour on purpose: on a file without a final newline, 
 
 ```hints
 nudge: When is the current count one short? Look at the last byte of the data.
-concept: Every newline still ends a line, so data.count(b"\n") is still the starting point. The one extra line exists only when there is data and its last byte isn't a newline. Empty bytes count as false in an if, so `if data` means "there is at least one byte". bytes has an endswith method.
-shape: In measure, compute lines before the return: start from data.count(b"\n"), then if data and not data.endswith(b"\n"), add 1. Put lines in the dictionary. In check_counts.py, copy the words loop, change WORD_EXAMPLES to LINE_EXAMPLES and "words" to "lines", and print "lines passed:".
+concept: Every newline still ends a line, so `data.count(b"\n")` is still the starting point. The one extra line exists only when there is data and its last byte isn't a newline. Empty bytes count as false in an if, so `if data` means "there is at least one byte". bytes has an `endswith` method.
+shape: In `measure`, compute lines before the return: start from `data.count(b"\n")`, then if `data and not data.endswith(b"\n")`, add 1. Put lines in the dictionary. In `check_counts.py`, copy the words loop, change `WORD_EXAMPLES` to `LINE_EXAMPLES` and `"words"` to `"lines"`, and print `"lines passed:"`.
 answer: In measure, before the return (and use "lines": lines in the dictionary):
 ~~~python
     lines = data.count(b"\n")
     if data and not data.endswith(b"\n"):
         lines += 1
 ~~~
-In check_counts.py, after the words loop:
+In `check_counts.py`, after the words loop:
 ~~~python
 # A line is a run of bytes ending in a newline, or a final run of
 # bytes after the last newline, if there is one.
@@ -465,7 +465,7 @@ for data, expected in LINE_EXAMPLES:
         print("FAIL:", data, "gave", got, "expected", expected)
 print("lines passed:", passed, "of", len(LINE_EXAMPLES))
 ~~~
-Against the old measure, three rows fail: b"a", b"a\nb" and b"a\rb". A tempting shortcut is len(data.splitlines()). It passes every row but one: bytes.splitlines also breaks at a lone carriage return, so it gives 2 for b"a\rb". That's only wrong because the sentence says a line ends at a newline byte. If your sentence said otherwise, your table and code should both say so, and agree.
+Against the old `measure`, three rows fail: `b"a"`, `b"a\nb"` and `b"a\rb"`. A tempting shortcut is `len(data.splitlines())`. It passes every row but one: `bytes.splitlines` also breaks at a lone carriage return, so it gives 2 for `b"a\rb"`. That's only wrong because the sentence says a line ends at a newline byte. If your sentence said otherwise, your table and code should both say so, and agree.
 ```
 
 ```check
@@ -484,7 +484,7 @@ run "cd kit; .venv/Scripts/python -c \"from count import measure; print('words',
 - A problem can have many algorithms, an algorithm many programs, and a program many processes; under the program is the machine that runs it. A specification lets you judge any of them without trusting how it was built.
 
 ```predict
-question: A teammate's AI tool writes count_sentences(text) and reports "all tests pass": five examples it wrote itself, every one a plain sentence ending in a full stop. What do you ask for before you trust the function, and why?
+question: A teammate's AI tool writes `count_sentences(text)` and reports "all tests pass": five examples it wrote itself, every one a plain sentence ending in a full stop. What do you ask for before you trust the function, and why?
 explain: The specification: what counts as a sentence? Do "Dr. Smith", "Wait...", "Really?!" and a text with no final full stop count as one sentence, several, or none? Then examples chosen from that definition, especially the edges, written separately from the code. Examples made up alongside the code tend to share its assumptions, the way `hello world` could never catch the space-counting bug. Passing them is evidence that the five cases work, not that the function is correct.
 ```
 

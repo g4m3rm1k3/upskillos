@@ -1,0 +1,63 @@
+/* The window that opens a course (CoursePicker.jsx). Blue is where you are, green is done. */
+.ps-picker { width: min(1080px, 94vw); height: min(760px, 90vh); max-width: none; max-height: none; margin: auto; padding: 0; border: 1px solid var(--app-line-strong); border-radius: 12px; background: var(--app-panel); color: var(--app-text); font-size: 14px; overflow: hidden; box-shadow: 0 20px 60px rgb(0 0 0 / .45); }
+.ps-picker::backdrop { background: rgb(0 0 0 / .55); }
+.ps-picker-frame { display: flex; flex-direction: column; height: 100%; }
+.ps-picker :is(h2, h3, h4, p, ol) { margin: 0; padding: 0; }
+.ps-picker button { font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.ps-picker :focus-visible { outline: 2px solid var(--app-accent); outline-offset: -2px; }
+.ps-picker-frame > header { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--app-line); background: linear-gradient(90deg, color-mix(in srgb, var(--app-chart-blue) 22%, var(--app-panel)), var(--app-panel)); }
+.ps-picker-frame > header h2 { font-size: 18px; font-weight: 700; }
+.ps-picker-search { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 340px; margin-left: auto; padding: 0 10px; height: 32px; border: 1px solid var(--app-line-strong); border-radius: 7px; background: var(--app-bg); color: var(--app-muted); }
+.ps-picker-search:focus-within { border-color: var(--app-accent); box-shadow: 0 0 0 1px var(--app-accent); }
+.ps-picker-search input { flex: 1; min-width: 0; border: 0; outline: none !important; box-shadow: none !important; background: none; color: var(--app-text); font: inherit; }
+.ps-picker-close { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 7px; background: none; }
+.ps-picker-close:hover { background: var(--app-sunk); }
+
+.ps-picker-panes { display: grid; grid-template-columns: 310px minmax(0, 1fr); flex: 1; min-height: 0; }
+.ps-picker nav { overflow-y: auto; padding: 8px; border-right: 1px solid var(--app-line); background: var(--app-bg); }
+.ps-picker nav h3 { padding: 10px 10px 6px; font-size: 12px; font-weight: 700; color: var(--app-chart-blue); }
+.ps-picker nav button { display: grid; gap: 2px; width: 100%; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; background: none; }
+.ps-picker nav button:hover { background: var(--app-sunk); }
+.ps-picker nav button[aria-current] { background: color-mix(in srgb, var(--app-chart-blue) 18%, var(--app-panel)); border-color: var(--app-chart-blue); }
+.ps-picker nav button strong { font-weight: 650; line-height: 1.35; }
+.ps-picker nav button span { font-size: 12.5px; line-height: 1.4; color: var(--app-muted); }
+.ps-picker nav button small { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; color: var(--app-muted); }
+.ps-picker nav button small b { color: var(--app-chart-orange); font-weight: 650; }
+.ps-picker-none { padding: 12px 10px !important; color: var(--app-muted); }
+
+.ps-picker main { overflow-y: auto; padding: 18px 20px 24px; }
+.ps-picker-course { display: grid; gap: 10px; justify-items: start; margin-bottom: 18px; }
+.ps-picker-course > h3 { font-size: 22px; font-weight: 700; line-height: 1.25; color: var(--app-chart-blue); }
+.ps-picker-about { font-size: 15px; }
+.ps-picker-progress { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--app-muted); }
+.ps-picker-progress > span { width: 180px; height: 7px; border-radius: 4px; background: var(--app-line); overflow: hidden; }
+.ps-picker-progress i { display: block; height: 100%; background: var(--app-ok); }
+.ps-picker button.ps-picker-go { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 9px 16px; border: 0; border-radius: 8px; background: var(--app-accent); color: var(--app-on-accent); font-weight: 650; }
+.ps-picker button.ps-picker-go:hover { background: color-mix(in srgb, var(--app-accent) 85%, var(--app-text)); }
+.ps-picker button.ps-picker-go:focus-visible { outline-offset: 2px; }
+.ps-picker-course details { font-size: 13px; line-height: 1.6; }
+.ps-picker-course details p { margin-top: 6px; max-width: 70ch; }
+.ps-picker summary { cursor: pointer; }
+.ps-picker-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ps-picker-actions button { padding: 5px 12px; border: 1px solid var(--app-line-strong); border-radius: 7px; background: var(--app-panel); font-size: 13px; }
+.ps-picker-actions button:hover { background: var(--app-sunk); }
+
+.ps-picker-chapter { margin-top: 8px; border: 1px solid var(--app-line); border-radius: 9px; overflow: hidden; }
+.ps-picker-chapter > summary { display: flex; align-items: center; gap: 8px; padding: 10px 12px; list-style: none; background: var(--app-sunk); }
+.ps-picker-chapter > summary::-webkit-details-marker { display: none; }
+.ps-picker-chapter > summary svg { flex-shrink: 0; transition: transform .12s; }
+.ps-picker-chapter[open] > summary svg { transform: rotate(90deg); }
+.ps-picker-chapter > summary strong { flex: 1; font-weight: 650; }
+.ps-picker-chapter > summary small { font-size: 12px; color: var(--app-muted); white-space: nowrap; }
+.ps-picker-chapter h4 { padding: 12px 12px 4px; font-size: 13px; font-weight: 700; color: var(--app-chart-teal); }
+.ps-picker-chapter ol { list-style: none; padding: 4px 6px; }
+.ps-picker-chapter li button { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 6px; background: none; line-height: 1.4; }
+.ps-picker-chapter li button:hover { background: var(--app-sunk); }
+.ps-picker-chapter li button[aria-current] { background: color-mix(in srgb, var(--app-chart-blue) 18%, var(--app-panel)); font-weight: 650; }
+.ps-picker-number { flex-shrink: 0; min-width: 48px; font-variant-numeric: tabular-nums; font-weight: 650; color: var(--app-chart-blue); }
+.ps-picker-name { flex: 1; min-width: 0; }
+.ps-picker-chapter li small { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; color: var(--app-chart-blue); }
+.ps-picker-chapter li button[data-done]:not([aria-current]) small { color: var(--app-ok); }
+
+.ps-picker-frame > footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 10px 16px; border-top: 1px solid var(--app-line); font-size: 13px; color: var(--app-muted); }
+@media (max-width: 760px) { .ps-picker-panes { grid-template-columns: 220px minmax(0, 1fr); } }

@@ -94,6 +94,13 @@ export const SERIES = [
     planned: 'Standalone beginner path from an empty folder through HTML, CSS, JavaScript, SVG, Three.js and tabular Q-learning. Builds complete Yahtzee against a simple heuristic and short-match Pig against a trainable Q-table. No C++ course required. Additional games, full-Yahtzee machine learning and neural networks are extensions. Editorial, learner and cross-platform review remain open; see docs/plans/curricula/tabletop-web-series.md.',
   },
   {
+    // Plan and status: docs/plans/bootcamp-series-plan.md.
+    key: 'spreadsheet-build',
+    label: 'Build a Spreadsheet — Bootcamp 1: Professional Foundations',
+    prefix: 'spreadsheet-build',
+    chapters: [['spreadsheet-build', 'Sprints 0 to 11 · From the Terminal to React']],
+  },
+  {
     // Curriculum: docs/plans/software-engineering-curriculum.md. Conventions and status: docs/status/swe-course-status.md.
     // One folder for the whole course; each project is a subfolder of it (kit/, blockfall/, ...).
     key: 'swe',

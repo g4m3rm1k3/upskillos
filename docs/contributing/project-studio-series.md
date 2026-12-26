@@ -21,13 +21,13 @@ Everything is under `src/labs/project-studio/`.
 
 ## Try a lesson first, in your drafts folder
 
-In the desktop app, Project Studio has an **Open drafts folder** button, under the ⓘ (**About this course**) button in its header. It opens `Documents\UpSkillOS Drafts` on your computer. Any `.md` lesson you save there appears under the **Drafts** series as soon as you switch back to the app: no registration, no tests, no rebuild, and nothing in the repository changes. A folder inside it is a chapter of its own, and its `support/` folder holds the files its lessons' `support:` front matter names. A draft that can't be read shows up as a lesson saying what's wrong with it.
+In the desktop app, Project Studio has an **Open drafts folder** button at the foot of the course picker (choose the course name at the top left). It opens `Documents\UpSkillOS Drafts` on your computer. Any `.md` lesson you save there appears under the **Drafts** series as soon as you switch back to the app: no registration, no tests, no rebuild, and nothing in the repository changes. A folder inside it is a chapter of its own, and its `support/` folder holds the files its lessons' `support:` front matter names. A draft that can't be read shows up as a lesson saying what's wrong with it.
 
 Drafts are for trying a lesson out. When it works, move it into the repository with the steps below.
 
 ## Private lessons, for apps that aren't open source
 
-Lessons about a closed-source app must never enter this repository. In the desktop app, the **Open private lessons…** button, also under ⓘ, asks for a folder on your computer, such as a private git repository of your own. That folder then shows in the **Series** list as a course marked 🔒, named after the folder, and opens like any other course. It uses the same layout and lesson format as Drafts: loose `.md` lessons make the first chapter, each subfolder is a chapter, and a chapter's `support/` folder holds its supplied files. Lessons are read from the folder every time you switch back to the app.
+Lessons about a closed-source app must never enter this repository. In the desktop app, the **Open private lessons…** button, also in the course picker, asks for a folder on your computer, such as a private git repository of your own. That folder then shows in the picker as a course marked 🔒, named after the folder, and opens like any other course. It uses the same layout and lesson format as Drafts: loose `.md` lessons make the first chapter, each subfolder is a chapter, and a chapter's `support/` folder holds its supplied files. Lessons are read from the folder every time you switch back to the app.
 
 The app remembers only the list of folders, in `%APPDATA%\UpSkillOS\private-lessons.json`, never their lessons. It refuses a folder inside the UpSkillOS repository, because anything there could be committed and published. With a private course open, **Show folder** opens it in Explorer, and **Remove from list** takes it out of the Series list and leaves its files alone. The code is `desktop/app/private-lessons.cjs` and `src/labs/project-studio/privateLessons.js`.
 
@@ -221,6 +221,8 @@ An interface lists what a class must be able to do, without saying how.
 | `expected` | What done looks like |
 | `errors` | If it breaks (usually a table) |
 | `deeper` | Extra depth, collapsed until opened |
+
+Each kind of card has one colour, and the same colours are used across the lesson page so it can be scanned: blue for titles and goals, teal for ideas and code in the text, purple for questions, orange for your turn and key words, green for expected results and passed work, red for errors. `LessonBox.jsx` and `LessonPanel.css` hold them. Boxes have a coloured title bar and one outline, never a bar down the side.
 
 A card's body is ordinary Markdown. Code inside a card uses `~~~` fences, as in hints.
 

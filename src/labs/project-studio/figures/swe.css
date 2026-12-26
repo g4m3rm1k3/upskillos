@@ -12,7 +12,7 @@
 .ps-figure .swe-fig button[aria-pressed="true"] { border-color: var(--app-accent); background: var(--app-accent-soft); }
 .ps-figure .swe-fig button.swe-main { background: var(--app-accent); border-color: var(--app-accent); color: var(--app-on-accent); font-weight: 600; }
 .ps-figure .swe-fig button.swe-main code { color: inherit; background: none; }
-.swe-say { padding: 7px 10px; border-left: 3px solid var(--app-chart-orange); background: var(--app-sunk); line-height: 1.5; min-height: 2.6em; }
+.swe-say { padding: 7px 10px; border: 1px solid var(--app-chart-orange); border-radius: 6px; background: color-mix(in srgb, var(--app-chart-orange) 10%, transparent); line-height: 1.5; min-height: 2.6em; }
 .swe-say[data-bad="true"] { border-color: var(--app-error); }
 .swe-say[data-done="true"] { border-color: var(--app-ok); }
 .swe-bad { color: var(--app-error); }

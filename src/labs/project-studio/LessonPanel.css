@@ -13,18 +13,135 @@
   overflow-wrap: inherit;
 }
 
-/* Step marks: small bars with a comfortable click area. */
-.ps-step-dot { padding: 6px 0; border: 0; background: none; cursor: pointer; line-height: 0; }
-.ps-step-dot span { display: block; width: 18px; height: 4px; border-radius: 2px; }
-.ps-step-dot[aria-current] span { height: 6px; }
-.ps-step-dot:focus-visible { outline: 2px solid var(--app-accent); }
+/* A lesson can be scanned before it is read: each colour has one meaning. LessonBox.jsx lists them. */
+.project-studio-lesson { container: ps-lesson / inline-size; color: var(--app-text); }
+[data-colour] { --box: var(--app-muted); }
+[data-colour="blue"] { --box: var(--app-chart-blue); }
+[data-colour="teal"] { --box: var(--app-chart-teal); }
+[data-colour="purple"] { --box: var(--app-chart-purple); }
+[data-colour="orange"] { --box: var(--app-chart-orange); }
+[data-colour="green"] { --box: var(--app-ok); }
+[data-colour="red"] { --box: var(--app-error); }
 
-/* Given the whole window, the lesson is read like a page: larger, in a centred column. Text keeps
-   a readable line; figures, code and exercises use the whole column. */
-.project-studio-lesson { container: ps-lesson / inline-size; }
+/* Layout: the steps, then the page. */
+.ps-lesson-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.ps-lesson-scroll { flex: 1; min-width: 0; overflow-y: auto; padding: 14px 16px 24px; }
 .ps-lesson-nav { display: flex; gap: 8px; }
+
+.ps-steps { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--app-line); background: var(--app-sunk); }
+.ps-steps p { margin: 0; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.ps-steps p b { color: var(--app-chart-blue); }
+.ps-steps ol { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ps-step { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: 13.5px; line-height: 1.35; text-align: left; cursor: pointer; }
+.ps-step-title { display: none; }
+.ps-step-mark { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; box-sizing: border-box; border: 1px solid var(--app-line-strong); border-radius: 50%; background: var(--app-panel); font-size: 12px; font-weight: 650; }
+.ps-step:hover .ps-step-mark { border-color: var(--app-chart-blue); }
+.ps-step[data-done] .ps-step-mark { border-color: var(--app-ok); background: color-mix(in srgb, var(--app-ok) 20%, var(--app-panel)); color: var(--app-ok); }
+.ps-step[aria-current] .ps-step-mark { border-color: var(--app-chart-blue); background: var(--app-chart-blue); color: var(--app-panel); }
+.ps-step:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 1px; }
+
+.ps-lesson-title { margin: 0 0 14px; padding: 16px 18px; border-radius: 10px; background: linear-gradient(110deg, color-mix(in srgb, var(--app-chart-blue) 34%, var(--app-panel)), color-mix(in srgb, var(--app-chart-purple) 16%, var(--app-panel))); }
+.ps-lesson-title p { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+.ps-lesson-title h2 { margin: 0; font-size: 23px; font-weight: 750; line-height: 1.2; }
+.ps-step-heading { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; font-size: 20px; font-weight: 700; line-height: 1.3; color: var(--app-chart-blue); }
+.ps-lesson-column > :not(.ps-step-heading) + .ps-step-heading { margin-top: 26px; }
+.ps-step-heading > span { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--app-chart-blue); color: var(--app-panel); font-size: 15px; }
+
+/* Text. Headings blue, key words orange, code teal on a tint, tables with a blue heading row. */
+.ps-prose p, .ps-prose li { font-family: var(--reading-font); font-size: 14px; line-height: 1.65; }
+.ps-prose p { margin: 9px 0; }
+.ps-prose ul, .ps-prose ol { margin: 9px 0; padding-left: 22px; }
+.ps-prose li { margin: 0; padding-left: 4px; }
+.ps-prose li + li { margin-top: 5px; }
+.ps-prose li::marker { color: var(--app-chart-blue); font-weight: 700; }
+.ps-prose h3 { margin: 24px 0 6px; font-size: 17px; line-height: 1.3; color: var(--app-chart-blue); }
+.ps-prose h4 { margin: 16px 0 4px; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--app-chart-blue); }
+.ps-prose strong { font-weight: 700; color: var(--app-chart-orange); }
+.project-studio-lesson :is(.ps-prose, .ps-checks) code { font-family: 'Cascadia Mono', Consolas, Menlo, monospace; }
+.ps-prose :not(pre) > code, .ps-checks :not(pre) > code { padding: 1px 5px; border: 0; border-radius: 4px; background: color-mix(in srgb, var(--app-chart-teal) 15%, transparent); color: var(--app-chart-teal); font-size: .92em; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ps-prose blockquote { margin: 12px 0; padding: 4px 14px; border: 1px solid var(--app-line-strong); border-radius: 8px; background: var(--app-sunk); }
+.ps-box-body > .ps-prose:first-child > :first-child { margin-top: 4px; }
+.ps-box-body > .ps-prose:last-child > :last-child { margin-bottom: 4px; }
+.ps-prose-line p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+
+.ps-prose div:has(> table) { margin: 14px 0; border-color: var(--app-line-strong); border-radius: 8px; }
+.ps-prose table { font-size: 13.5px; line-height: 1.5; }
+.ps-prose th { padding: 8px 12px; border: 0; background: color-mix(in srgb, var(--app-chart-blue) 24%, var(--app-panel)); color: var(--app-chart-blue); font-weight: 700; }
+.ps-prose td { padding: 8px 12px; border: 0; border-top: 1px solid var(--app-line); vertical-align: top; }
+.ps-prose td:first-child { font-weight: 650; }
+.ps-prose tbody tr:nth-child(even) { background: color-mix(in srgb, var(--app-chart-blue) 7%, transparent); }
+
+/* Code to read. A block with a known language says which. */
+.project-studio-lesson .ps-prose pre.oc-code-block { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--app-line-strong); border-radius: 8px; background: var(--app-bg); box-shadow: none; font-size: 13px; line-height: 1.5; }
+.ps-prose pre code { font-size: 13px; }
+.ps-prose pre:has(> code[class*="language-"])::before { display: block; margin-bottom: 6px; font: 650 12px var(--reading-font); color: var(--app-chart-teal); }
+.ps-prose pre:has(> code.language-python)::before { content: 'Python'; }
+.ps-prose pre:has(> code:is(.language-js, .language-javascript))::before { content: 'JavaScript'; }
+.ps-prose pre:has(> code:is(.language-ts, .language-typescript, .language-tsx))::before { content: 'TypeScript'; }
+.ps-prose pre:has(> code.language-html)::before { content: 'HTML'; }
+.ps-prose pre:has(> code.language-css)::before { content: 'CSS'; }
+.ps-prose pre:has(> code.language-json)::before { content: 'JSON'; }
+.ps-prose pre:has(> code.language-sql)::before { content: 'SQL'; }
+.ps-prose pre:has(> code:is(.language-csharp, .language-dotnet))::before { content: 'C#'; }
+.ps-prose pre:has(> code.language-cpp)::before { content: 'C++'; }
+.ps-prose pre:has(> code:is(.language-bash, .language-sh, .language-powershell, .language-console))::before { content: 'Terminal'; }
+
+/* Boxes (LessonBox.jsx): a coloured title bar and one outline. */
+.ps-box { margin: 16px 0; border: 1px solid color-mix(in srgb, var(--box) 55%, var(--app-line)); border-radius: 9px; overflow: hidden; background: var(--app-panel); }
+.ps-box-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding: 7px 12px; background: color-mix(in srgb, var(--box) 20%, var(--app-panel)); font-size: 13.5px; line-height: 1.4; }
+.ps-box-head > svg { flex-shrink: 0; color: var(--box); }
+.ps-box-label { font-weight: 700; color: var(--box); }
+.ps-box-title { font-weight: 600; }
+.ps-box-title [data-matches] { color: var(--app-ok); }
+.ps-box-aside { margin-left: auto; }
+.ps-box-body { padding: 6px 14px 10px; background: color-mix(in srgb, var(--box) 5%, transparent); }
+summary.ps-box-head { cursor: pointer; list-style: none; }
+summary.ps-box-head::-webkit-details-marker { display: none; }
+summary.ps-box-head::after { content: 'Show'; margin-left: auto; font-size: 12.5px; color: var(--app-muted); }
+details[open] > summary.ps-box-head::after { content: 'Hide'; }
+.ps-box :focus-visible { outline: 2px solid var(--app-accent); outline-offset: 1px; }
+
+.ps-checks { margin: 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.5; }
+.ps-checks li { padding: 3px 0 3px 20px; }
+.ps-checks li > span:first-child { margin-left: -20px; width: 20px !important; }
+.ps-check-button { padding: 5px 14px; border: 0; border-radius: 6px; background: var(--app-accent); color: var(--app-on-accent); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.ps-check-button:hover:not(:disabled) { background: color-mix(in srgb, var(--app-accent) 85%, var(--app-text)); }
+.ps-check-button:disabled { opacity: .5; cursor: default; }
+.ps-check-error { margin: 6px 0 0; font-size: 13px; color: var(--app-warn); }
+.ps-check-about { margin-top: 8px; font-size: 12.5px; color: var(--app-muted); }
+.ps-check-about summary { cursor: pointer; }
+
+/* A step's file, compared with the learner's: new lines green, lines to delete red. */
+.project-studio-lesson .ps-diff { width: auto; margin: -6px -14px -10px; padding: 8px 0; background: var(--app-bg); font: 13px/1.6 'Cascadia Mono', Consolas, Menlo, monospace; }
+.ps-diff > [data-diff]:not(.ps-diff-note) { display: flex; padding: 0 12px 0 4px; }
+.ps-diff > [data-diff]:not(.ps-diff-note) > span { flex-shrink: 0; width: 34px; padding-right: 8px; box-sizing: border-box; text-align: right; color: var(--app-muted); user-select: none; }
+.ps-diff > [data-diff]:not(.ps-diff-note) > span + span { width: 16px; padding: 0; text-align: left; font-weight: 700; }
+.ps-diff code { flex: 1; min-width: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ps-diff > [data-diff="add"] { background: color-mix(in srgb, var(--app-ok) 15%, transparent); }
+.ps-diff > [data-diff="add"] > span + span { color: var(--app-ok); }
+.ps-diff > [data-diff="remove"] { background: color-mix(in srgb, var(--app-error) 15%, transparent); }
+.ps-diff > [data-diff="remove"] > span + span { color: var(--app-error); }
+.ps-diff > [data-diff="remove"] code { text-decoration: line-through; }
+.ps-diff > [data-diff="indent"] { background: color-mix(in srgb, var(--app-warn) 13%, transparent); }
+.ps-diff > [data-diff="same"] code { opacity: .62; }
+.ps-diff-note { padding: 2px 12px 2px 54px; color: var(--app-muted); font-style: italic; }
+.ps-diff-note[data-diff] { background: color-mix(in srgb, var(--app-warn) 13%, transparent); color: var(--app-warn); font-style: normal; }
+.ps-diff-whole { padding: 2px 10px; border: 1px solid var(--app-line-strong); border-radius: 6px; background: var(--app-panel); color: var(--app-text); font: inherit; font-size: 12.5px; cursor: pointer; }
+
+/* Given the whole window, the lesson is read like a page: larger, in a column, with the steps
+   listed by name beside it. */
 @container ps-lesson (min-width: 700px) {
   .ps-lesson-nav { max-width: 875px; margin: 0 auto; }
-  .ps-lesson-column { zoom: 1.25; max-width: 700px; margin: 0 auto; }
-  .ps-lesson-scroll { padding-top: 24px !important; padding-bottom: 48px !important; }
+  .ps-lesson-column { zoom: 1.2; max-width: 730px; margin: 0 auto; }
+  .ps-lesson-scroll { padding-top: 24px; padding-bottom: 48px; }
+}
+@container ps-lesson (min-width: 1040px) {
+  .ps-lesson-body { flex-direction: row; }
+  .ps-steps { display: block; width: 270px; flex-shrink: 0; box-sizing: border-box; padding: 20px 10px; overflow-y: auto; border: 0; border-right: 1px solid var(--app-line); }
+  .ps-steps p { padding: 0 8px 10px; font-size: 14px; }
+  .ps-steps ol { display: grid; gap: 2px; }
+  .ps-step { width: 100%; padding: 7px 8px; }
+  .ps-step:hover { background: color-mix(in srgb, var(--app-chart-blue) 9%, transparent); }
+  .ps-step[aria-current] { background: color-mix(in srgb, var(--app-chart-blue) 20%, transparent); font-weight: 650; }
+  .ps-step-title { display: block; min-width: 0; }
 }

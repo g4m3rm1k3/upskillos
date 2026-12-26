@@ -714,7 +714,7 @@ Save it and run `.venv/bin/python check_counts.py`. It prints `passed: 8 of 8` a
 **Break it.** In `count.py`'s `feed`, change `in_word = state["in_word"]` to `in_word = False`, so every piece starts as if at the edge of the data. That's the bug the pieces experiment had: forgetting state at a boundary.
 
 ```predict
-question: With that change, run check_counts.py. In each FAIL line, `got` lists the result for the whole data, then pieces of 1, 2, 3 and 4096. Which of those five are still right?
+question: With that change, run `check_counts.py`. In each FAIL line, `got` lists the result for the whole data, then pieces of 1, 2, 3 and 4096. Which of those five are still right?
 choice: None of them
 choice: Only the whole data
 choice: The whole data and pieces of 4096
@@ -1115,7 +1115,7 @@ With every table passing, the status is `0`. Now change one expected value, `(b"
 
 ```predict
 question: What exit status does `count.py missing.txt` end with, for a file that doesn't exist?
-explain: 1. count.py doesn't catch the FileNotFoundError, and a Python program that stops with an uncaught exception ends with status 1. The traceback goes to standard error and the status says "failed", so a script running count can tell, even if it never reads the error text. Run it and check with $LASTEXITCODE or echo $?.
+explain: 1. `count.py` doesn't catch the `FileNotFoundError`, and a Python program that stops with an uncaught exception ends with status 1. The traceback goes to standard error and the status says "failed", so a script running count can tell, even if it never reads the error text. Run it and check with `$LASTEXITCODE` or `echo $?`.
 ```
 
 ```check
@@ -1138,9 +1138,9 @@ It must pass at every piece size, so the state is the design decision here, not 
 
 ```hints
 nudge: Halfway through a line, when a piece ends, what do you need to know to carry on? And what do you need to know about the lines already finished?
-concept: Two numbers: the length of the line in progress, which carries across a boundary like in_word does, and the longest finished line so far. On a newline byte, compare the line in progress with the longest and reset it to 0; on any other byte, add 1. The final line may have no newline, so finish must compare once more.
-shape: start: "line_length": 0 and "longest": 0. feed: a loop over the chunk's bytes; if byte == NEWLINE, longest = max(longest, line_length) and line_length = 0, else line_length += 1; put both in the returned dictionary. finish: "longest": max(state["longest"], state["line_length"]). main: print("longest:", counts["longest"]).
-answer: In start's dictionary add "line_length": 0 and "longest": 0. In feed, after the words loop:
+concept: Two numbers: the length of the line in progress, which carries across a boundary like `in_word` does, and the longest finished line so far. On a newline byte, compare the line in progress with the longest and reset it to 0; on any other byte, add 1. The final line may have no newline, so `finish` must compare once more.
+shape: `start`: `"line_length": 0` and `"longest": 0`. `feed`: a loop over the chunk's bytes; if `byte == NEWLINE`, `longest = max(longest, line_length)` and `line_length = 0`, else `line_length += 1`; put both in the returned dictionary. `finish`: `"longest": max(state["longest"], state["line_length"])`. `main`: `print("longest:", counts["longest"])`.
+answer: In `start`'s dictionary add `"line_length": 0` and `"longest": 0`. In `feed`, after the words loop:
 ~~~python
     line_length = state["line_length"]
     longest = state["longest"]
@@ -1151,11 +1151,11 @@ answer: In start's dictionary add "line_length": 0 and "longest": 0. In feed, af
         else:
             line_length += 1
 ~~~
-and add "line_length": line_length and "longest": longest to the dictionary feed returns. In finish's dictionary add:
+and add `"line_length": line_length` and `"longest": longest` to the dictionary `feed` returns. In `finish`'s dictionary add:
 ~~~python
         "longest": max(state["longest"], state["line_length"]),
 ~~~
-In main, after the characters lines: print("longest:", counts["longest"]). One table:
+In `main`, after the characters lines: `print("longest:", counts["longest"])`. One table:
 ~~~python
 LONGEST_EXAMPLES = [
     (b"", 0),
@@ -1166,7 +1166,7 @@ LONGEST_EXAMPLES = [
     (b"ab\r\n", 3),
 ]
 ~~~
-Two tempting mistakes, and the rows that catch them. Leaving finish's max out gives 2 for b"ab\nabcd": the last line is never compared. Starting line_length at 0 in every feed, instead of taking it from the state, passes the whole-data run and fails at small sizes, like the in_word bug.
+Two tempting mistakes, and the rows that catch them. Leaving `finish`'s `max` out gives 2 for `b"ab\nabcd"`: the last line is never compared. Starting `line_length` at 0 in every `feed`, instead of taking it from the state, passes the whole-data run and fails at small sizes, like the `in_word` bug.
 ```
 
 ```check

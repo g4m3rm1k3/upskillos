@@ -24,12 +24,12 @@ Every running program has three **standard streams**, connections the operating 
 In a terminal, stdout and stderr both show on your screen, and stdin is your keyboard. The `|` character, a **pipe**, changes that: in `a | b`, program `a`'s standard output is connected to program `b`'s standard input. `echo hello` prints `hello`; piped, that `hello` becomes the next program's input instead of appearing on the screen.
 
 ```predict
-question: What happens when you run `echo hello | .venv/bin/python count.py` with count.py as it is now?
+question: What happens when you run `echo hello | .venv/bin/python count.py` with `count.py` as it is now?
 choice: It counts the piped text and prints bytes, lines and characters
 choice: It waits for you to type something
 choice: It stops with an error before printing anything
 answer: It stops with an error before printing anything
-explain: count.py never looks at standard input. Its first line of real work is `path = sys.argv[1]`, and with no word after `count.py` on the command line, `sys.argv` holds only the script's name. Asking for item 1 of a one-item list raises IndexError.
+explain: `count.py` never looks at standard input. Its first line of real work is `path = sys.argv[1]`, and with no word after `count.py` on the command line, `sys.argv` holds only the script's name. Asking for item 1 of a one-item list raises `IndexError`.
 ```
 
 Run it (`.venv\Scripts\python` on Windows, as in 01-01-01):
@@ -242,7 +242,7 @@ choice: Nothing: importing only makes the functions available
 choice: The three counts for the piped text
 choice: IndexError: list index out of range
 answer: The three counts for the piped text
-explain: Importing a file runs it, top to bottom. main() runs during the import, finds no path on the command line, and reads standard input. Without something piped in, it would sit waiting for you to type. The guard is what lets a program's functions be reused without running the program.
+explain: Importing a file runs it, top to bottom. `main()` runs during the import, finds no path on the command line, and reads standard input. Without something piped in, it would sit waiting for you to type. The guard is what lets a program's functions be reused without running the program.
 ```
 
 Run it and see counts you never asked for. Then put the two lines back and run it once more: it prints nothing.
@@ -274,7 +274,7 @@ Not every program is. Run this twice:
 `time.time()` is the number of seconds since 1 January 1970, and each run prints a different number although nothing you typed changed. The program has an input you didn't give it: the clock. A random number generator, the order in which several tasks finish, or a file someone else edits are the same kind of thing. A program whose output depends on something that isn't among its visible inputs is **nondeterministic**: run it twice on the same input and you can get different outputs.
 
 ```predict
-question: Is count.py deterministic? Think about `count.py samples/hello.txt` run today and run again tomorrow after someone has edited hello.txt.
+question: Is `count.py` deterministic? Think about `count.py samples/hello.txt` run today and run again tomorrow after someone has edited hello.txt.
 choice: Yes
 choice: No, because the file can change between runs
 answer: Yes
@@ -323,7 +323,7 @@ Before you write anything, decide: which function changes, `measure` or `main`? 
 ```hints
 nudge: Is --json about what is counted, or about how the result is shown?
 concept: The counting is already done, and finished, by the time anything is printed. --json changes only the output, so only main changes; measure stays exactly as it is. The flag is a word on the command line, so main must find it and remove it before it looks for the path and encoding, or "--json" would be taken for a file name.
-shape: In main, copy the words after the script name into a list, args = sys.argv[1:]. Set as_json = "--json" in args, then rebuild args without "--json". Use args[0] and args[1] where the code used sys.argv[1] and sys.argv[2] (each index drops by one). After counts = measure(...), if as_json, print json.dumps(counts) and return; otherwise print the three lines as before.
+shape: In `main`, copy the words after the script name into a list, `args = sys.argv[1:]`. Set `as_json = "--json" in args`, then rebuild `args` without `"--json"`. Use `args[0]` and `args[1]` where the code used `sys.argv[1]` and `sys.argv[2]` (each index drops by one). After `counts = measure(...)`, if `as_json`, print `json.dumps(counts)` and return; otherwise print the three lines as before.
 answer: One way to write main (and add import json at the top):
 ~~~python
 def main():

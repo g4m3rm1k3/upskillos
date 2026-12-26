@@ -3,6 +3,7 @@
 // Prose/explanation go through MarkdownProse (the same renderer the
 // courses use), so bold/inline-code/lists all behave as they do elsewhere.
 import { useEffect, useMemo, useRef } from 'react';
+import { Check } from 'lucide-react';
 import MarkdownProse from '../../components/math/MarkdownProse.jsx';
 import { KeyHint, expandKeyHints, lessonRef } from './keyHints.jsx';
 import { isPracticeFile } from './providedFiles.js';
@@ -15,22 +16,15 @@ import LessonCompanions from './LessonCompanions.jsx';
 import HintLadder from './HintLadder.jsx';
 import FigureBlock from './FigureBlock.jsx';
 import LessonBlock from './LessonBlock.jsx';
+import LessonBox from './LessonBox.jsx';
+import { courseName, lessonName, lessonNumber } from './lessonPlace.js';
 import { autoCards } from './autoCards.js';
 import { BLOCK_SPLIT } from './hints.js';
 import { checkEvidence, checksPassed } from './checkEvidence.js';
 
-// MarkdownProse defaults to article typography — large serif body text with
-// generous leading, which is right for a full-width lesson page and far too
-// big for a ~420px side panel next to an editor (a single paragraph filled
-// half the panel). Same override technique Callout.jsx uses.
-const COMPACT_PROSE =
-  '[&_p]:text-[13px] [&_p]:leading-[1.65] [&_p]:font-sans [&_p]:my-2 ' +
-  '[&_li]:text-[13px] [&_li]:leading-[1.6] [&_li]:font-sans ' +
-  '[&_ul]:my-2 [&_ol]:my-2 [&_code]:text-[12px] ' +
-  '[&_h3]:text-[13px] [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1 [&_h3]:font-sans ' +
-  '[&_strong]:font-semibold [&_table]:text-[12px] ' +
-  // Terminal transcripts are wide; at article size they overflow a side panel.
-  '[&_pre]:text-[11.5px] [&_pre_code]:text-[11.5px] [&_pre]:my-3 [&_pre]:p-3 [&_pre]:leading-[1.45]';
+// MarkdownProse draws a full-width article. In the studio `ps-prose` (LessonPanel.css) sets the
+// sizes for a panel, and gives each kind of thing its own colour, so the page can be scanned.
+const PROSE = 'ps-prose';
 
 export default function LessonPanel({
   lesson, lessons, stepIndex, step, currentContent, referencePreview = false,
@@ -38,7 +32,7 @@ export default function LessonPanel({
   checkState, onCheck, canCheck, isStepDone, isLessonDone,
   onCreateProvided, providedError,
   continuationLabel, onContinue, seriesNote, seriesLessons,
-  onSelectStep, onDefer, challengeStatus, isCovered, onCover,
+  onSelectStep, onDefer, challengeStatus, isCovered, onCover, seriesLabel,
 }) {
   const atFirst = stepIndex === 0;
   const body = useRef(null);
@@ -71,34 +65,37 @@ export default function LessonPanel({
           </details>
         </div>
       )}
-      <div ref={body} className="ps-lesson-scroll" style={{ flex: 1, overflowY: 'auto', padding: '12px 14px' }}><div className="ps-lesson-column">
-        {atFirst && <LessonCompanions lesson={lesson} seriesLessons={seriesLessons} isStepDone={isStepDone} C={C} />}
-        {atFirst && lesson.intro && (
-          <div style={{ color: C.text, marginBottom: 12, paddingBottom: 8, borderBottom: `1px solid ${C.border}` }}>
-            <StepText text={lesson.intro} step={{ id: `${lesson.id}-intro` }} C={C} components={hintComponents} />
-          </div>
-        )}
-
-        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 6 }}>
+      <div className="ps-lesson-body">
+      {/* The lesson's steps: a row of numbers beside the editor, a list with titles when wide. */}
+      <nav className="ps-steps" aria-label="Steps in this lesson">
+        <p>Step <b>{stepIndex + 1}</b> of {lesson.steps.length}</p>
+        <ol>
           {lesson.steps.map((s, i) => (
-            <button
-              key={s.id}
-              className="ps-step-dot"
-              title={`${i + 1}. ${s.title}`}
+            <li key={s.id ?? i}><button
+              className="ps-step"
+              data-done={isStepDone?.(s) || undefined}
+              title={s.title}
               aria-label={`Step ${i + 1}: ${s.title}${isStepDone?.(s) ? ' (done)' : ''}`}
               aria-current={i === stepIndex ? 'step' : undefined}
               onClick={() => onSelectStep?.(lesson.id, i)}
             >
-              <span style={{ background: isStepDone?.(s) ? C.teal : i === stepIndex ? C.blue : C.border }} />
-            </button>
+              <span className="ps-step-mark">{isStepDone?.(s) ? <Check size={13} strokeWidth={3} aria-hidden /> : i + 1}</span>
+              <span className="ps-step-title">{s.title}</span>
+            </button></li>
           ))}
-        </div>
-        <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: C.blue, marginBottom: 4 }}>
-          Step {stepIndex + 1} of {lesson.steps.length}
-        </div>
-        <h3 style={{ margin: '0 0 10px', fontSize: 16, fontWeight: 700, color: C.text, lineHeight: 1.35 }}>
-          {step.title}
-        </h3>
+        </ol>
+      </nav>
+      <div ref={body} className="ps-lesson-scroll"><div className="ps-lesson-column">
+        {atFirst && (
+          <header className="ps-lesson-title">
+            <p>{seriesLabel && `${courseName(seriesLabel).name} · `}Lesson {lessonNumber(lesson, lessons)}</p>
+            <h2>{lessonName(lesson)}</h2>
+          </header>
+        )}
+        {atFirst && <LessonCompanions lesson={lesson} seriesLessons={seriesLessons} isStepDone={isStepDone} C={C} />}
+        {atFirst && lesson.intro && <StepText text={lesson.intro} step={{ id: `${lesson.id}-intro` }} C={C} components={hintComponents} />}
+
+        <h3 className="ps-step-heading"><span>{stepIndex + 1}</span> {step.title}</h3>
 
         {step.optional && <div style={{ padding: 10, border: `1px solid ${C.border}`, borderRadius: 6 }}>
           <strong>Optional challenge · {challengeStatus?.(step.id) || 'not attempted'}</strong>
@@ -124,30 +121,23 @@ export default function LessonPanel({
 
 
         {step.prose && (
-          <div style={{ color: C.text }}>
-            <StepText text={step.prose} step={step} C={C} components={hintComponents} />
-          </div>
+          <StepText text={step.prose} step={step} C={C} components={hintComponents} />
         )}
 
         {step.target != null && (
           <>
             {referencePreview && <p style={{ fontSize: 12, color: C.hint }}>Lesson changes preview: compared with the previous guided code. Open a project in the desktop app to compare with your own file.</p>}
-            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: C.muted, marginTop: 12 }}>
-              {step.file}
-            </div>
             {lesson.meta?.reference === 'optional' ? (
               <details style={{ margin: '8px 0', fontSize: 12 }}>
                 <summary style={{ cursor: 'pointer', color: C.hint }}>Full reference file (optional)</summary>
-                <DiffBlock current={currentContent} target={step.target} C={C} />
+                <DiffBlock current={currentContent} target={step.target} file={step.file} />
               </details>
-            ) : <DiffBlock current={currentContent} target={step.target} C={C} />}
+            ) : <DiffBlock current={currentContent} target={step.target} file={step.file} />}
           </>
         )}
 
         {step.explain && (
-          <div style={{ marginTop: 8, color: C.text }}>
-            <StepText text={step.explain} step={step} C={C} components={hintComponents} />
-          </div>
+          <StepText text={step.explain} step={step} C={C} components={hintComponents} />
         )}
 
         {hasChecks && (
@@ -156,6 +146,7 @@ export default function LessonPanel({
         {lesson.meta?.pedagogy === 'typed' && !step.optional && <button onClick={onCover} style={navBtn(C, false)}>{isCovered?.(step.id) ? 'Material covered' : 'Mark material covered'}</button>}
         {atLast && seriesNote && <p style={{ fontSize: 12, color: C.hint }}>{seriesNote}</p>}
       </div></div>
+      </div>
 
       <div style={{ padding: '8px 10px', borderTop: `1px solid ${C.border}` }}><div className="ps-lesson-nav">
         {onShowEditor && (step.file || hasChecks) && <button onClick={onShowEditor} style={navBtn(C, false)}>{step.file ? `Work on ${step.file.split('/').pop()}` : 'Work beside the lesson'}</button>}
@@ -181,21 +172,21 @@ function StepText({ text, step, C, components }) {
   const parts = marked.split(BLOCK_SPLIT);
   const out = [];
   for (let i = 0; i < parts.length; i += 3) {
-    if (parts[i].trim()) out.push(<MarkdownProse key={i} text={expandKeyHints(parts[i])} className={COMPACT_PROSE} components={components} />);
+    if (parts[i].trim()) out.push(<MarkdownProse key={i} text={expandKeyHints(parts[i])} className={PROSE} components={components} />);
     if (i + 2 >= parts.length) break;
     const kind = parts[i + 1];
     const index = Number(parts[i + 2]);
     const id = `${step.id}-${kind}-${index}`;
     if (kind === 'predict' && step.predictions?.[index]) {
-      out.push(<PredictionBox key={id} id={id} prediction={step.predictions[index]} C={C} proseClass={COMPACT_PROSE} />);
+      out.push(<PredictionBox key={id} id={id} prediction={step.predictions[index]} C={C} proseClass={PROSE} />);
     } else if (kind === 'hints' && step.hints?.[index]) {
-      out.push(<HintLadder key={id} id={id} hints={step.hints[index]} C={C} proseClass={COMPACT_PROSE} />);
+      out.push(<HintLadder key={id} id={id} hints={step.hints[index]} C={C} proseClass={PROSE} />);
     } else if (kind === 'figure' && step.figures?.[index]) {
-      out.push(<FigureBlock key={id} figure={step.figures[index]} proseClass={COMPACT_PROSE} />);
+      out.push(<FigureBlock key={id} figure={step.figures[index]} proseClass={PROSE} />);
     } else if (kind === 'block' && step.blocks?.[index]) {
-      out.push(<LessonBlock key={id} id={id} block={step.blocks[index]} C={C} proseClass={COMPACT_PROSE} components={components} />);
+      out.push(<LessonBlock key={id} id={id} block={step.blocks[index]} C={C} proseClass={PROSE} components={components} />);
     } else if (kind === 'auto' && cards[index]) {
-      out.push(<LessonBlock key={id} id={id} block={cards[index]} C={C} proseClass={COMPACT_PROSE} components={components} />);
+      out.push(<LessonBlock key={id} id={id} block={cards[index]} C={C} proseClass={PROSE} components={components} />);
     }
   }
   return out;
@@ -209,35 +200,22 @@ function ChecksBox({ step, state, onCheck, canCheck, C }) {
   const allPass = checksPassed(step.checks, results);
 
   return (
-    <div style={{ marginTop: 14, border: `1px solid ${allPass ? C.teal : C.border}`, borderRadius: 8, overflow: 'hidden' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', background: C.surface2, borderBottom: `1px solid ${C.border}` }}>
-        <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: allPass ? C.teal : C.muted }}>
-          {allPass ? '✓ Listed checks passed' : 'When you have done this step'}
-        </span>
-        <div style={{ flex: 1 }} />
-        <button
-          onClick={canCheck ? onCheck : askForStudio}
-          disabled={blocked}
-          title={canCheck ? 'Look at your project folder and check this step' : 'Checks run in the desktop app'}
-          style={{
-            fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 5, border: 'none',
-            background: C.teal, color: 'var(--app-on-accent)', cursor: blocked ? 'default' : 'pointer', opacity: blocked ? 0.5 : 1,
-          }}
-        >
-          {running ? 'Checking…' : 'Check my work'}
-        </button>
-      </div>
-      <details style={{ padding: '6px 10px', fontSize: 12 }}>
-        <summary>What these checks establish</summary>
-        {checkEvidence(step.checks).map(text => <p key={text}>{text}</p>)}
-      </details>
-      <ul style={{ listStyle: 'none', margin: 0, padding: '6px 10px' }}>
+    <LessonBox kind={allPass ? 'expected' : 'turn'} label={allPass ? 'Listed checks passed' : 'When you have done this step'}
+      aside={<button
+        className="ps-check-button"
+        onClick={canCheck ? onCheck : askForStudio}
+        disabled={blocked}
+        title={canCheck ? 'Look at your project folder and check this step' : 'Checks run in the desktop app'}
+      >
+        {running ? 'Checking…' : 'Check my work'}
+      </button>}>
+      <ul className="ps-checks">
         {step.checks.map((check, i) => {
           const r = results?.[i];
           const mark = !r || r.skipped ? '○' : r.pass ? '✓' : '✗';
           const color = !r || r.skipped ? C.hint : r.pass ? C.teal : C.red ?? '#ef4444';
           return (
-            <li key={i} style={{ fontSize: 12, lineHeight: 1.5, padding: '3px 0', color: C.text }}>
+            <li key={i}>
               <span style={{ color, fontWeight: 700, display: 'inline-block', width: 16 }}>{mark}</span>
               <MarkdownInline text={check.label} />
               {r?.skipped && <span style={{ color: C.hint }}> (not checked on this computer)</span>}
@@ -247,14 +225,18 @@ function ChecksBox({ step, state, onCheck, canCheck, C }) {
                 </pre>
               )}
               {r && !r.pass && check.hint && (
-                <div style={{ margin: '2px 0 0 16px', fontSize: 12, color: C.hint }}>{check.hint}</div>
+                <div style={{ margin: '2px 0 0 16px', color: C.hint }}>{check.hint}</div>
               )}
             </li>
           );
         })}
       </ul>
-      {state?.error && <div style={{ padding: '0 10px 8px', fontSize: 12, color: C.amber }}>{state.error}</div>}
-    </div>
+      {state?.error && <p className="ps-check-error">{state.error}</p>}
+      <details className="ps-check-about">
+        <summary>What these checks establish</summary>
+        {checkEvidence(step.checks).map(text => <p key={text}>{text}</p>)}
+      </details>
+    </LessonBox>
   );
 }
 
@@ -264,7 +246,7 @@ function MarkdownInline({ text }) {
   return (
     <span>
       {parts.map((p, i) => (p.startsWith('`') && p.endsWith('`') && p.length > 1
-        ? <code key={i} style={{ fontSize: 11 }}>{p.slice(1, -1)}</code>
+        ? <code key={i}>{p.slice(1, -1)}</code>
         : <span key={i}>{p}</span>))}
     </span>
   );

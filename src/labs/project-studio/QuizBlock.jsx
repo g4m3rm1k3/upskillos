@@ -5,6 +5,7 @@
 // their own result.
 import { useCallback, useState } from 'react';
 import MarkdownProse from '../../components/math/MarkdownProse.jsx';
+import LessonBox from './LessonBox.jsx';
 import { shuffledOptions } from './quiz.js';
 
 const KEY = 'project-studio-quiz-v1';
@@ -28,7 +29,7 @@ function usePicks(id) {
 }
 
 // Option text is one line of Markdown; without its paragraph margins it sits inside a button.
-const OPTION_PROSE = '[&_p]:m-0 [&_p]:text-[12.5px] [&_p]:leading-[1.5] [&_p]:font-sans [&_code]:text-[11.5px]';
+const OPTION_PROSE = 'ps-prose ps-prose-line';
 
 function Question({ id, number, total, question, C, proseClass }) {
   const [picks, save] = usePicks(id);
@@ -40,8 +41,8 @@ function Question({ id, number, total, question, C, proseClass }) {
   const bad = C.red ?? '#ef4444';
 
   return (
-    <div data-quiz-question={number} style={{ padding: '8px 10px', borderTop: number > 1 ? `1px solid ${C.border}` : 'none' }}>
-      {total > 1 && <div style={{ fontSize: 10, color: C.hint, marginBottom: 2 }}>Question {number} of {total}</div>}
+    <div data-quiz-question={number} style={{ padding: number > 1 ? '12px 0 0' : 0, marginTop: number > 1 ? 12 : 0, borderTop: number > 1 ? `1px solid ${C.border}` : 'none' }}>
+      {total > 1 && <div style={{ fontSize: 12, fontWeight: 650, color: 'var(--app-chart-purple)', marginBottom: 2 }}>Question {number} of {total}</div>}
       <MarkdownProse text={question.question} className={proseClass} />
       <div role="group" aria-label={`Options for question ${number}`} style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 4 }}>
         {shuffledOptions(question).map((i) => {
@@ -71,7 +72,7 @@ function Question({ id, number, total, question, C, proseClass }) {
                 <MarkdownProse text={option.text} className={OPTION_PROSE} />
               </button>
               {showReason && (
-                <div data-reason style={{ margin: '3px 0 2px 31px', fontSize: 12, color: C.text, borderLeft: `2px solid ${mark}`, paddingLeft: 8 }}>
+                <div data-reason style={{ margin: '3px 0 2px 31px', fontSize: 12, color: C.text, borderRadius: 6, background: `color-mix(in srgb, ${mark} 12%, transparent)`, padding: '4px 8px' }}>
                   <MarkdownProse text={option.reason} className={OPTION_PROSE} />
                 </div>
               )}
@@ -99,17 +100,11 @@ function Question({ id, number, total, question, C, proseClass }) {
 }
 
 export default function QuizBlock({ id, block, C, proseClass }) {
-  const accent = C.purple ?? '#a855f7';
   return (
-    <div data-quiz={id} style={{ margin: '12px 0', border: `1px solid ${accent}`, borderRadius: 8, overflow: 'hidden' }}>
-      <div style={{ padding: '5px 10px', background: C.surface2, borderBottom: `1px solid ${C.border}`, fontSize: 10, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: accent }}>
-        Check yourself
-      </div>
-      <div style={{ color: C.text }}>
-        {block.questions.map((question, i) => (
-          <Question key={i} id={`${id}-q${i}`} number={i + 1} total={block.questions.length} question={question} C={C} proseClass={proseClass} />
-        ))}
-      </div>
-    </div>
+    <LessonBox data-quiz={id} kind="think" label="Check yourself">
+      {block.questions.map((question, i) => (
+        <Question key={i} id={`${id}-q${i}`} number={i + 1} total={block.questions.length} question={question} C={C} proseClass={proseClass} />
+      ))}
+    </LessonBox>
   );
 }
