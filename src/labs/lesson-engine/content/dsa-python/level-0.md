@@ -7,173 +7,370 @@ lang: python
 
 # Lists & Indexing
 
-A list is Python's built-in dynamic array — an ordered, numbered sequence of values.
-Every algorithm you write will use lists. This level teaches how to read from any
-position, cut out any portion, and rearrange a list using Python's slice syntax —
-the exact tools you need to rotate and deduplicate a list.
+You have a program that works. Then the list it reads grows from 100 names to 100,000, and it freezes. Nothing in the code changed. What went wrong?
 
-## List Indices
+Almost always, some innocent-looking line does far more work than it seems to. This course teaches you to see that work before it hurts, and to pick a structure that avoids it. We start with the structure you already use every day: the list.
 
-A list stores values at numbered positions called indices. The first position is index
-`0`, not `1`. The last position is index `len(arr) - 1`. Negative indices count
-backwards from the end: `-1` is the last element, `-2` is second-to-last. Counting
-from both ends lets you access the last element without knowing the length.
+You need to know Python functions, loops, lists and dictionaries. Everything else is built here.
 
-```python
-fruits = ["apple", "banana", "cherry", "date"]
+## What a list really is
 
-print(fruits[0])     # "apple"  — first element, index 0
-print(fruits[3])     # "date"   — last element, index 3
-print(fruits[-1])    # "date"   — same element using negative index
-print(fruits[-2])    # "cherry" — second from the end
-print(len(fruits))   # 4        — number of elements
+A Python list is a row of numbered boxes, side by side in memory. Each box holds a reference: the address of a value stored somewhere else.
+
+The boxes are all the same size, so finding box number `i` takes one small calculation:
+
+```text
+address of box i  =  address of box 0  +  i × size of one box
 ```
 
-**CS lens:** Python stores lists as contiguous blocks of memory. To find element at
-index `i`, Python computes `base_address + (i × element_size)` — a single arithmetic
-operation. This is why index access is O(1) regardless of list size. Searching for a
-value (`x in arr`) is different: Python scans from index 0 until it finds `x`, which
-is O(n).
+It doesn't matter if `i` is 3 or 3 million. No box is searched, so reading `items[i]` costs the same in a small list and in a huge one.
 
-**SE lens:** Index 0 (zero-based indexing) is universal across C, Java, Python,
-JavaScript, and most modern languages. The reason: if the list starts at memory address
-`base`, element 0 is at offset `0 × size = 0` from base — the most natural formula.
-One-based indexing would add a constant offset to every access.
-
-## Slices — reading a portion of a list
-
-A slice `arr[start:end]` returns a new list containing elements from index `start` up
-to but not including index `end`. Omitting `start` means "from the beginning".
-Omitting `end` means "to the end". A slice never modifies the original list.
+Negative numbers count from the end. `items[-1]` is the last box, because Python adds the length for you.
 
 ```python
-items = [10, 20, 30, 40, 50]
+queue = ["Ada", "Ben", "Cleo", "Dev"]
 
-print(items[1:4])   # [20, 30, 40] — index 1, 2, 3 (not 4)
-print(items[:3])    # [10, 20, 30] — from start up to index 3
-print(items[2:])    # [30, 40, 50] — from index 2 to the end
+print(queue[0])
+print(queue[-1])
+print(queue[len(queue) - 1])
+print(queue[1:3])
 ```
 
-`items[1:4]` is four characters (`1`, `:`, `4`) but specifies three elements. The
-end index is exclusive — this is consistent with Python's `range(1, 4)` which also
-excludes 4. Once you accept that slices and ranges share the same exclusive-end
-convention, the mental model becomes consistent across the language.
+```output
+Ada
+Dev
+Dev
+['Ben', 'Cleo']
+```
 
-**CS lens:** A slice copies elements into a new list. Creating `items[1:4]` allocates
-new memory and copies three references into it — O(k) where k is the slice length.
-The original list is untouched. This is different from languages where slices are
-"views" into the original memory.
+The slice `queue[1:3]` starts at box 1 and stops *before* box 3. So `items[a:b]` always has `b - a` items (when both are inside the list), and `items[:k] + items[k:]` gives back the whole list, with nothing lost or doubled.
 
-**SE lens:** Immutable operations that return new values (slices, `sorted()`) are
-safer than in-place mutations when you need to keep the original. The cost is a copy;
-the benefit is that callers cannot observe unexpected mutations to their data.
+## Count the steps
 
-## Slice Concatenation — rearranging with `+`
+We could time our code with a clock, but the answer would change with the computer. Instead, count the steps and ask one question: **when the list gets bigger, how does the number of steps grow?**
 
-Two lists can be joined with `+`, which returns a new list containing all elements of
-the left list followed by all elements of the right. Combining slices with `+` lets
-you rearrange a list without a loop.
-
-The key insight for rotation: if you split a list at position `k`, the left part is
-`arr[:k]` and the right part is `arr[k:]`. Putting the right part first gives you
-`arr[k:] + arr[:k]` — every element shifted left by `k` positions.
+Putting something at the front of a list looks as cheap as putting it at the end. Let's count how many boxes have to change.
 
 ```python
-arr = [1, 2, 3, 4, 5]
-k = 2
+def append_moves(n):
+    return 0              # the end is free: nothing has to move
 
-left  = arr[:k]           # [1, 2]       — first k elements
-right = arr[k:]           # [3, 4, 5]    — everything after k
+def insert_front_moves(n):
+    return n              # every item shifts one box to the right
 
-rotated = right + left    # [3, 4, 5, 1, 2] — right part first, then left
-print(rotated)
+for n in [10, 1000, 100000]:
+    print(n, append_moves(n), insert_front_moves(n))
 ```
 
-`arr[k:]` reads: "give me everything from index k to the end". `arr[:k]` reads:
-"give me everything from the start up to (not including) index k". Concatenating them
-in the order `right + left` moves the first `k` elements to the back — a left rotation.
+```output
+10 0 10
+1000 0 1000
+100000 0 100000
+```
 
-**CS lens:** Slice concatenation is O(n) — Python allocates a new list of length n
-and copies every element into it. For rotation, this is the optimal cost: you must
-read every element at least once to produce the output, so O(n) is the best possible.
+One insert at the front of 100,000 items moves 100,000 references. Do that inside a loop that builds the list, and the moves add up: 0 + 1 + 2 + … That sum is about n²/2.
 
-**SE lens:** This one-liner replaces what would otherwise be a loop with index
-arithmetic. Expressing the rotation as `arr[k:] + arr[:k]` names what it does —
-"the right part followed by the left part". A loop with index math would require
-the reader to reconstruct that meaning.
+```python
+def total_moves(n):
+    moves = 0
+    for size in range(n):
+        moves += size     # the list already has `size` items when we insert
+    return moves
+
+for n in [100, 200, 400]:
+    print(n, total_moves(n))
+```
+
+```output
+100 4950
+200 19900
+400 79800
+```
+
+Look at the pattern: **twice the items, four times the work.** That is how a program that was fine with 100 names freezes with 100,000.
+
+## Big-O: a name for the pattern
+
+Big-O notation names how the work grows, and throws away details that depend on the machine.
+
+| Name | Say it | Double the data and the work… | Example |
+|---|---|---|---|
+| O(1) | constant | stays the same | `items[i]`, `items.append(x)` |
+| O(log n) | logarithmic | grows by one step | binary search (level 6) |
+| O(n) | linear | doubles | `x in items`, `items.insert(0, x)` |
+| O(n log n) | — | a little more than doubles | `sorted(items)` |
+| O(n²) | quadratic | grows four times | a loop over the list inside a loop over the list |
+
+To find the Big-O of some code, count the steps for `n` items, keep the part that grows fastest, and drop the number in front of it. `3n² + 10n + 7` is O(n²): with a million items, `n²` is so much bigger that the rest doesn't show.
+
+```check
+What is the Big-O of this code, for a list of n names?
+`for name in names: if name in banned: print(name)` where `banned` is a list that is also about n long.
+- [ ] O(n), because there is one `for` loop :: `name in banned` hides a second loop. For a list, `in` looks at the items one by one.
+- [x] O(n²), because `in` walks through `banned` for every name :: Right. n names, up to n comparisons for each. Hidden loops like this are the most common cause of slow programs.
+- [ ] O(1), because `in` is one operation :: It is one word in Python, but it does up to n comparisons on a list.
+- [ ] O(2n), because two lists are read :: Reading two lists one after the other would be 2n, which we write as O(n). Here the second is read again for every item of the first.
+```
 
 ## Challenge: rotate left
 
-Given a list `arr` and an integer `k`, return a new list that is `arr` rotated left
-by `k` positions. Rotating left by `k` means the first `k` elements move to the end.
-`[1, 2, 3, 4, 5]` rotated left by `2` becomes `[3, 4, 5, 1, 2]`.
+A screen shows a row of photos. When the viewer presses the arrow, the first `k` photos move to the end.
 
-If `k` is larger than the list length, wrap around using `k % len(arr)` — rotating
-a 5-element list left by 7 is the same as rotating it left by 2.
+Write `rotate_left(items, k)` that returns a **new** list with the first `k` items moved to the end. The original must not change. `k` may be bigger than the list: rotating 5 photos by 7 is the same as rotating by 2. The list may be empty.
 
 ```challenge
-def rotate_left(arr, k):
+def rotate_left(items, k):
     pass
 ```
 
-```test
-assert rotate_left([1, 2, 3, 4, 5], 2) == [3, 4, 5, 1, 2]
-assert rotate_left([1, 2, 3, 4, 5], 0) == [1, 2, 3, 4, 5]
-assert rotate_left([1, 2, 3, 4, 5], 5) == [1, 2, 3, 4, 5]
-assert rotate_left([1, 2, 3], 4) == [2, 3, 1]
-assert rotate_left([7], 3) == [7]
+```hint
+Cut the list in two at position `k`. Which piece should come first in the answer?
+---
+`items[k:] + items[:k]` works when `k` is smaller than the length. For a bigger `k`, only the remainder matters: `k % len(items)`.
+---
+`k % 0` is an error, so deal with the empty list first: `if not items: return []`.
 ```
 
-## Building a Result List
+```test
+photos = [1, 2, 3, 4, 5]
+assert rotate_left(photos, 2) == [3, 4, 5, 1, 2]
+assert rotate_left(photos, 0) == [1, 2, 3, 4, 5]
+assert rotate_left(photos, 7) == [3, 4, 5, 1, 2]
+assert rotate_left([], 3) == []
+assert photos == [1, 2, 3, 4, 5]
+assert rotate_left(photos, 5) is not photos
+```
 
-Many list problems are solved by the same pattern: start with an empty list, scan
-the input, and selectively append elements to the result. The result grows one element
-at a time. `x in result` checks whether `x` is already in the result list — Python
-scans from index 0, so this is O(n).
+```solution
+def rotate_left(items, k):
+    if not items:
+        return []
+    k = k % len(items)
+    return items[k:] + items[:k]
+```
+
+## Two names, one list
+
+A variable doesn't hold a list. It holds a reference to one. So `b = a` gives the same list a second name, and a change through one name is seen through the other.
 
 ```python
-words = ["cat", "dog", "cat", "bird", "dog", "fish"]
+def add_guest(guests, name):
+    guests.append(name)       # changes the caller's list
 
-seen = []
-for word in words:
-    if word not in seen:   # O(n) scan — is this word already collected?
-        seen.append(word)  # no — add it for the first time
+def with_guest(guests, name):
+    return guests + [name]    # builds a new list
 
-print(seen)  # ["cat", "dog", "bird", "fish"]
+party = ["Ada"]
+same = party
+add_guest(party, "Ben")
+bigger = with_guest(party, "Cleo")
+
+print(same)
+print(party)
+print(bigger)
 ```
 
-The order of the output matches the order of first appearances in the input. That is
-not an accident — we scan left to right and append each new word when first seen.
-If you need a different output order, you sort after collecting.
+```output
+['Ada', 'Ben']
+['Ada', 'Ben']
+['Ada', 'Ben', 'Cleo']
+```
 
-**CS lens:** `word not in seen` is O(n) on a list. For a list of 1 000 words where
-every word is unique, this means 1 + 2 + 3 + ... + 999 ≈ 500 000 comparisons —
-O(n²) total. Level 2 replaces `seen` with a `set`, which checks membership in O(1)
-and reduces the whole algorithm to O(n). For now, the list version is correct and
-readable.
+Both styles are fine, if the reader can tell which one they are using. A common habit in Python: a function that changes its argument returns `None` (like `list.sort()`), and a function that returns a list leaves its argument alone (like `sorted()`).
 
-**SE lens:** `result = []` followed by a loop and `result.append(x)` is the standard
-"filter and collect" pattern in Python. It is used in every domain: filtering log
-lines, deduplicating records, collecting matching database rows. Recognising the
-pattern makes the intent obvious regardless of what `x` is.
+Slicing copies. `items[:]` is a new list, and it costs O(n), because every reference is copied.
+
+## The trap: changing a list while you loop over it
+
+```python
+scores = [0, 0, 5, 0, 7]
+for score in scores:
+    if score == 0:
+        scores.remove(score)
+
+print(scores)
+```
+
+```output
+[5, 0, 7]
+```
+
+A zero survived. The `for` loop keeps a position. When you remove an item, everything after it shifts left, and the next item slides into a position the loop has already passed. Build a new list instead: `[s for s in scores if s != 0]`. It is correct, and it is O(n). The version above is O(n²) as well as wrong, because every `remove` searches and then shifts.
 
 ## Challenge: remove duplicates preserving order
 
-Given a list, return a new list with duplicates removed. Keep the first occurrence of
-each value. Preserve the relative order of the remaining elements.
-`[3, 1, 2, 1, 3]` becomes `[3, 1, 2]`.
+A log contains the same message many times. Write `dedupe(items)` that returns a new list with each value once, in the order it first appeared.
 
-Do not use a set — the `seen` list and `not in` check from this step are enough.
+Asking `value in result` on a list walks the whole list. A `set` answers the same question in one step (level 2 shows how). The last test counts comparisons, so it can tell which one you used.
 
 ```challenge
-def remove_duplicates(arr):
-    pass
+def dedupe(items):
+    result = []
+    return result
+```
+
+```hint
+You need two things: the result list, which keeps the order, and something that quickly answers "have I seen this?".
+---
+Start with `seen = set()`. For each item: if it isn't in `seen`, add it to `seen` and append it to `result`.
+---
+`list(set(items))` removes duplicates too, but it loses the order.
 ```
 
 ```test
-assert remove_duplicates([3, 1, 2, 1, 3]) == [3, 1, 2]
-assert remove_duplicates([1, 2, 3]) == [1, 2, 3]
-assert remove_duplicates([1, 1, 1]) == [1]
-assert remove_duplicates([]) == []
-assert remove_duplicates([5, 3, 5, 2, 3]) == [5, 3, 2]
+class Message:
+    compared = 0
+    def __init__(self, n):
+        self.n = n
+    def __hash__(self):
+        return self.n
+    def __eq__(self, other):
+        Message.compared += 1
+        return self.n == other.n
+assert dedupe([3, 1, 3, 2, 1]) == [3, 1, 2]
+assert dedupe(["b", "a", "b"]) == ["b", "a"]
+assert dedupe([]) == []
+assert dedupe([7, 7, 7]) == [7]
+many = dedupe([Message(n) for n in range(300)])
+assert len(many) == 300 and Message.compared < 1000
 ```
+
+```solution
+def dedupe(items):
+    seen = set()
+    result = []
+    for item in items:
+        if item not in seen:
+            seen.add(item)
+            result.append(item)
+    return result
+```
+
+## How can append be cheap?
+
+The boxes sit side by side. What happens when the row is full and you append one more? Python has to find a bigger row somewhere else and copy every reference across. That is O(n). So why do we call `append` O(1)?
+
+Because it asks for **more room than it needs**. The copy is expensive, but it buys many free appends. Let's compare two ways of growing.
+
+```python
+def copies_made(n, next_capacity):
+    capacity, copies = 1, 0
+    for size in range(n):
+        if size == capacity:             # full: move to a bigger row
+            copies += size
+            capacity = next_capacity(capacity)
+    return copies
+
+for n in [1000, 2000, 4000]:
+    one_more = copies_made(n, lambda c: c + 1)
+    double = copies_made(n, lambda c: c * 2)
+    print(n, one_more, double)
+```
+
+```output
+1000 499500 1023
+2000 1999000 2047
+4000 7998000 4095
+```
+
+Growing by one box at a time copies about n²/2 references. Doubling copies fewer than 2n in total, so **less than 2 copies per append, on average**. We call that *amortised* O(1): one append in a while is slow, but the cost spread over all of them is constant.
+
+(Python grows by about one eighth instead of doubling. The size of the factor doesn't matter for the Big-O. What matters is that it's a share of the length and not a fixed number.)
+
+## Challenge: growing row
+
+Build the list yourself. You get a fixed row of boxes, `[None] * capacity`, and you may not call `append`, `insert` or `+` on it.
+
+Write a class `GrowingRow`:
+
+- it starts with capacity 1 and no items
+- `add(value)` puts a value in the next free box. If the row is full, first make a row twice as big and copy the items over
+- `get(i)` returns item `i`, and raises `IndexError("no item 7")` when there is no item `i`. Negative numbers don't need to work: they are "no item" too
+- `len(row)` gives the number of items, and `row.copies` counts how many items have been copied
+
+```challenge
+class GrowingRow:
+    def __init__(self):
+        self.capacity = 1
+        self.boxes = [None] * self.capacity
+        self.size = 0
+        self.copies = 0
+
+    def __len__(self):
+        return self.size
+
+    def add(self, value):
+        pass
+
+    def get(self, i):
+        pass
+```
+
+```hint
+The next free box is always number `self.size`. After you fill it, `self.size` grows by one.
+---
+When `self.size == self.capacity`: double the capacity, make a new row of that length, copy item by item with a loop (adding 1 to `self.copies` each time), then point `self.boxes` at the new row.
+---
+In `get`, don't rely on the row's own error. Boxes past `size` exist but are empty, so check `if not 0 <= i < self.size:`.
+```
+
+```test
+row = GrowingRow()
+for n in range(9):
+    row.add(n * 10)
+assert [row.get(i) for i in range(len(row))] == [0, 10, 20, 30, 40, 50, 60, 70, 80]
+assert (len(row), row.capacity) == (9, 16)
+assert row.copies == 15
+assert error_from(row.get, 9) == "IndexError: no item 9"
+assert error_from(row.get, -1) == "IndexError: no item -1"
+```
+
+```solution
+class GrowingRow:
+    def __init__(self):
+        self.capacity = 1
+        self.boxes = [None] * self.capacity
+        self.size = 0
+        self.copies = 0
+
+    def __len__(self):
+        return self.size
+
+    def add(self, value):
+        if self.size == self.capacity:
+            self.capacity *= 2
+            bigger = [None] * self.capacity
+            for i in range(self.size):
+                bigger[i] = self.boxes[i]
+                self.copies += 1
+            self.boxes = bigger
+        self.boxes[self.size] = value
+        self.size += 1
+
+    def get(self, i):
+        if not 0 <= i < self.size:
+            raise IndexError(f"no item {i}")
+        return self.boxes[i]
+```
+
+## What to remember
+
+- Reading or writing `items[i]`, `append` and `pop()` at the end are O(1).
+- `insert(0, x)`, `pop(0)`, `x in items`, `remove` and slicing (by the length of the slice) are O(n).
+- An O(n) operation inside a loop over n items is O(n²). Doubling the data makes it four times slower.
+
+```check
+A program reads a million lines and must end up with them in reverse order. Which plan is best?
+- [ ] `lines.insert(0, line)` for every line :: Each insert shifts everything already there: about 500 billion moves.
+- [x] `lines.append(line)` for every line, then `lines.reverse()` once at the end :: Right. A million cheap appends plus one O(n) pass.
+- [ ] `lines = [line] + lines` for every line :: This builds a whole new list each time, so it is O(n²) as well.
+- [ ] They all do the same work, because the result is the same :: The results match, but the work grows as n² in two of them and as n in one.
+```
+
+**Common mistakes**
+
+- Forgetting that `b = a` doesn't copy. Use `a[:]` or `list(a)` when you need your own copy.
+- Being off by one: the last index is `len(items) - 1`, and a slice stops before its end.
+- Calling `k % len(items)` without asking what happens when the list is empty.
+
+**Debug tip:** when code gives wrong answers near the ends of a list, run it by hand on lists with 0, 1 and 2 items. Most index bugs show up there.

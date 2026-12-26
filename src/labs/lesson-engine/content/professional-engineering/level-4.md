@@ -1,346 +1,428 @@
 ---
 series: professional-engineering
 level: 4
-title: Scalability and Systems Thinking
+title: Growing — Load, Limits and Failure
 lang: javascript
 ---
 
-# Scalability and Systems Thinking
+# Growing — Load, Limits and Failure
 
-Scalability is the ability of a system to handle increased load without redesign. Most systems start with no scalability concerns and acquire them as they grow. The engineer who understands scalability from the start makes different decisions at every level — decisions that defer expensive rewrites until truly necessary. Amdahl's Law (1967), the CAP theorem (Brewer, 2000), and the circuit breaker pattern (Nygard, "Release It!", 2007) are the fundamental tools. By the end of this lesson you will understand performance bottlenecks, scaling strategies, caching, and how to prevent cascading failures in distributed systems.
+The shop runs fine with 100 visitors. A newspaper writes about it, and 5,000 come at once. The pages get slow, people press reload, that makes it slower still, and in the end nothing works for anybody.
 
-## Amdahl's Law — Where Parallelism Helps
+What would have helped? More servers? A cache? You can work out a surprising amount of that with a pencil, before you change a single line.
 
-Before scaling anything, you need to know what the bottleneck is. Amdahl's Law says: the speedup from parallelism is limited by the serial portion of the work.
+## One chain, one weakest link
+
+A request passes through several stations. The one with the least capacity decides for all of them:
 
 ```javascript
-// Demonstrating Amdahl's Law with a real simulation:
-function demonstrateAmdahl() {
-  // If 20% of work is serial (can't be parallelised), max speedup is 5x
-  // regardless of how many cores you add
+const stations = [
+  { name: 'web servers', copies: 4, perSecond: 250 },
+  { name: 'payment service', copies: 1, perSecond: 80 },
+  { name: 'database', copies: 1, perSecond: 600 },
+]
+const capacity = (s) => s.copies * s.perSecond
+const narrowest = (list) => list.reduce((a, b) => (capacity(b) < capacity(a) ? b : a))
 
-  function amdahlSpeedup(serialFraction, numCores) {
-    // S(n) = 1 / (f + (1-f)/n) where f = serial fraction, n = num cores
-    return 1 / (serialFraction + (1 - serialFraction) / numCores)
-  }
-
-  const serialFractions = [0.05, 0.20, 0.50]
-  const coreCounts = [1, 2, 4, 8, 16, 64, Infinity]
-
-  for (const serial of serialFractions) {
-    console.log(`\nSerial portion: ${(serial * 100).toFixed(0)}% (max speedup: ${(1/serial).toFixed(1)}x)`)
-    for (const cores of coreCounts) {
-      const speedup = cores === Infinity ? 1/serial : amdahlSpeedup(serial, cores)
-      const bar = '█'.repeat(Math.round(speedup))
-      console.log(`  ${String(cores === Infinity ? '∞' : cores).padStart(3)} cores: ${speedup.toFixed(2)}x ${bar}`)
-    }
-  }
-}
-
-demonstrateAmdahl()
+let limit = narrowest(stations)
+console.log(`now: ${capacity(limit)} a second, because of the ${limit.name}`)
+stations[0].copies = 8
+limit = narrowest(stations)
+console.log(`twice the web servers: ${capacity(limit)} a second`)
+stations[1].perSecond = 2000
+limit = narrowest(stations)
+console.log(`faster payments: ${capacity(limit)} a second, now because of the ${limit.name}`)
 ```
 
 ```output
-Serial portion: 5% (max speedup: 20.0x)
-    1 cores: 1.00x █
-    2 cores: 1.90x ██
-    4 cores: 3.48x ███
-    8 cores: 5.93x ██████
-   16 cores: 9.14x █████████
-   64 cores: 15.42x ███████████████
-    ∞ cores: 20.00x ████████████████████
-
-Serial portion: 20% (max speedup: 5.0x)
-    1 cores: 1.00x █
-    2 cores: 1.67x ██
-    4 cores: 2.50x ███
-    8 cores: 3.33x ███
-   16 cores: 4.00x ████
-   64 cores: 4.71x █████
-    ∞ cores: 5.00x █████
-
-Serial portion: 50% (max speedup: 2.0x)
-    1 cores: 1.00x █
-    2 cores: 1.33x █
-    4 cores: 1.60x ██
-    8 cores: 1.78x ██
-   16 cores: 1.88x ██
-   64 cores: 1.97x ██
-    ∞ cores: 2.00x ██
+now: 80 a second, because of the payment service
+twice the web servers: 80 a second
+faster payments: 600 a second, now because of the database
 ```
 
-**CS lens:** Amdahl's Law has a counterintuitive implication: if 50% of your work is serial (e.g., database writes that must be sequential), adding 1000 cores gives at most 2x speedup. The serial bottleneck dominates. This is why profiling before optimising is essential — without profiling, you will spend time parallelising the wrong thing. The speedup ceiling from parallelism is `1 / serial_fraction`.
+Twice the web servers changed nothing. Removing the narrowest place helped a lot, and then another place became the narrowest. So first **measure where the time goes**, then change that place, then measure again.
 
-## Scaling Strategies — Vertical vs Horizontal
+The same idea has a famous form for work that is split among many processors. If a part can't be split, that part sets the limit:
 
 ```javascript
-async function demonstrateScalingStrategies() {
-  // Simulate: 1000 requests, each taking 100ms to process
-  const REQUESTS = 200
-  const REQUEST_TIME_MS = 10  // reduced for demo
-
-  async function processRequest(id) {
-    return new Promise(resolve => setTimeout(() => resolve(`req-${id} done`), REQUEST_TIME_MS))
-  }
-
-  // VERTICAL SCALING: one big server, sequential processing
-  async function verticalScaling() {
-    const start = Date.now()
-    for (let i = 0; i < REQUESTS; i++) {
-      await processRequest(i)  // sequential — one at a time
-    }
-    return Date.now() - start
-  }
-
-  // HORIZONTAL SCALING: multiple workers, concurrent processing
-  async function horizontalScaling(workerCount) {
-    const start = Date.now()
-    const batches = []
-    for (let i = 0; i < REQUESTS; i += workerCount) {
-      const batch = Array.from({ length: Math.min(workerCount, REQUESTS - i) }, (_, j) =>
-        processRequest(i + j)
-      )
-      await Promise.all(batch)
-    }
-    return Date.now() - start
-  }
-
-  console.log(`Processing ${REQUESTS} requests (${REQUEST_TIME_MS}ms each):\n`)
-
-  const seqTime  = await verticalScaling()
-  const par4Time = await horizontalScaling(4)
-  const par16Time = await horizontalScaling(16)
-
-  console.log(`Sequential (1 worker):   ${seqTime}ms`)
-  console.log(`Parallel (4 workers):    ${par4Time}ms  (${(seqTime/par4Time).toFixed(1)}x faster)`)
-  console.log(`Parallel (16 workers):   ${par16Time}ms  (${(seqTime/par16Time).toFixed(1)}x faster)`)
-  console.log(`\nKey constraint: stateless handlers can scale horizontally`)
-  console.log(`If requests require shared state (DB writes), scaling is harder`)
+const speedup = (serial, workers) => 1 / (serial + (1 - serial) / workers)
+for (const workers of [1, 4, 16, 1000]) {
+  console.log(`${workers} workers: ${speedup(0.2, workers).toFixed(2)} times as fast`)
 }
-
-demonstrateScalingStrategies()
 ```
+
+```output
+1 workers: 1.00 times as fast
+4 workers: 2.50 times as fast
+16 workers: 4.00 times as fast
+1000 workers: 4.98 times as fast
+```
+
+A fifth of the work has to be done one step after another, so even a thousand workers never make it five times as fast. This is **Amdahl's law**, from 1967.
+
+```check
+A report takes 10 minutes: 6 in one database query, and 4 in calculations. A colleague spreads the calculations over 8 processors. What is the best you can expect?
+- [ ] A bit over a minute :: Only if everything could be spread.
+- [x] About six and a half minutes :: 6 minutes stay as they are, and 4 minutes become half a minute. The query is where the time is.
+- [ ] 5 minutes :: The query alone takes 6.
+```
+
+## How many are inside at once?
+
+There is a law that is easy to remember and holds for shops, motorways and servers. **Little's law**: the number of customers inside = arrivals per second × the seconds each one stays.
+
+If 200 requests come per second, and each takes 0.3 seconds, then 60 are being worked on at any moment. With servers that can handle 20 at once, you need three. And if the database gets slow, and each request takes 3 seconds? Then it's 600 at once, with the same number of visitors. **That's why slowness kills servers**: the waiting ones pile up.
+
+And don't plan for full servers. Look at what happens to the waiting time as a server gets busier, if customers arrive at random moments:
+
+```javascript
+const workMs = 100
+for (const busy of [0.5, 0.7, 0.8, 0.9, 0.95, 0.99]) {
+  const total = workMs / (1 - busy)
+  console.log(`${Math.round(busy * 100)} % busy: ${Math.round(total)} ms`)
+}
+```
+
+```output
+50 % busy: 200 ms
+70 % busy: 333 ms
+80 % busy: 500 ms
+90 % busy: 1000 ms
+95 % busy: 2000 ms
+99 % busy: 10000 ms
+```
+
+From 50 % to 80 % is comfortable. From 90 % to 99 %, the same work takes ten times as long. (This is the simplest formula from queueing theory, for one server with random arrivals. Real systems have a similar curve.) So plan for 60 to 70 percent. The rest isn't waste. It's what keeps you quick when it gets busy.
+
+## Not doing the work
+
+The quickest request is one that you don't have to answer again. A **cache** remembers results. But it brings a new question: how old may an answer be? A share price, a second. A product's description, an hour. The balance on an account, not at all, when somebody is about to pay.
+
+There's a trap that hits exactly when it hurts. A popular entry expires, and at that moment 500 requests notice that it's missing. All 500 ask the database:
+
+```javascript
+let queries = 0
+const query = async () => { queries++; await new Promise((resolve) => setTimeout(resolve, 5)); return 'data' }
+
+let cached
+const simple = async () => (cached ??= await query())
+await Promise.all(Array.from({ length: 500 }, simple))
+console.log('simple cache:', queries, 'queries')
+
+queries = 0
+let running
+const shared = () => (running ??= query())
+await Promise.all(Array.from({ length: 500 }, shared))
+console.log('remembering the promise:', queries, 'query')
+```
+
+```output
+simple cache: 500 queries
+remembering the promise: 1 query
+```
+
+The trick is to remember the **promise**, not only the result. The first one asks, and the others wait for the same answer.
+
+## When a neighbour falls over
+
+Your shop asks a service for recommendations. It hangs. Each of your requests now waits for 30 seconds, and with Little's law you know what follows: your own server fills up with waiting requests. A nice extra took down the whole shop.
+
+Three things help, in this order:
+
+1. **A time limit** for every call to somebody else. Always.
+2. **An answer without them**: no recommendations today, but the product page works.
+3. **A circuit breaker**: after several failures in a row, don't even ask for a while. Your users don't wait, and the service gets a chance to recover. After a pause, a single request is let through to try. Michael Nygard described it in *Release It!* in 2007.
 
 ```text
-Processing 200 requests (10ms each):
-
-Sequential (1 worker):   ~2000ms
-Parallel (4 workers):    ~500ms  (4.0x faster)
-Parallel (16 workers):   ~125ms  (16.0x faster)
-
-Key constraint: stateless handlers can scale horizontally
-If requests require shared state (DB writes), scaling is harder
+          too many failures                 after a pause
+ closed ---------------------> open ---------------------> half-open
+   ^                            ^                             |
+   |                            +------- the try fails -------+
+   +------------------------------------ the try works -------+
 ```
 
-**SE lens:** Horizontal scaling requires **stateless services** — each request must be completable without local state from previous requests. If a service stores session state in memory, you cannot add another instance (the second instance doesn't have the state). This is why stateless design (JWT tokens instead of server-side sessions, shared caches instead of local caches) is an architectural prerequisite for horizontal scaling.
+"Closed" is the good state here, as in an electric circuit: closed means that the current flows.
 
-## Caching — The Single Biggest Performance Lever
-
-```javascript
-function demonstrateCaching() {
-  // Simulate: expensive database query vs cached result
-  let dbCalls = 0
-
-  function expensiveDbQuery(userId) {
-    dbCalls++
-    // In reality: 50-200ms database round-trip
-    return { id: userId, name: `User ${userId}`, role: 'member', score: Math.random() * 100 }
-  }
-
-  // Simple LRU-ish cache:
-  function createCache(ttlMs) {
-    const store = new Map()
-    return {
-      get(key) {
-        const entry = store.get(key)
-        if (!entry) return null
-        if (Date.now() - entry.time > ttlMs) { store.delete(key); return null }
-        return entry.value
-      },
-      set(key, value) {
-        store.set(key, { value, time: Date.now() })
-      },
-      invalidate(key) { store.delete(key) },
-    }
-  }
-
-  const cache = createCache(5000)  // 5-second TTL
-
-  function getUserCached(userId) {
-    const cached = cache.get(`user:${userId}`)
-    if (cached) { console.log(`  [CACHE HIT]  user:${userId}`); return cached }
-    console.log(`  [CACHE MISS] user:${userId} — querying database`)
-    const user = expensiveDbQuery(userId)
-    cache.set(`user:${userId}`, user)
-    return user
-  }
-
-  console.log('Request sequence:')
-  getUserCached(1)  // miss → db
-  getUserCached(2)  // miss → db
-  getUserCached(1)  // hit → cache
-  getUserCached(1)  // hit → cache
-  getUserCached(3)  // miss → db
-  getUserCached(2)  // hit → cache
-
-  console.log(`\nTotal DB calls: ${dbCalls} (instead of 6 without cache)`)
-  console.log('Cache hit rate: 50% (3 hits / 6 total requests)')
-  console.log('\nCache invalidation scenarios:')
-  console.log('  · User updates profile → must invalidate user:${userId}')
-  console.log('  · TTL expires → automatic invalidation after 5 seconds')
-  console.log('  · Server restart → cache cold → all misses until warmed')
-}
-
-demonstrateCaching()
+```check
+Why does a half-open breaker let only one request through?
+- [ ] To save money :: That isn't the point.
+- [x] The service has just come back. If all waiting requests hit it at once, it falls over again :: One request is enough to find out, and if it fails, only one user noticed.
+- [ ] Because JavaScript can only do one thing at a time :: Hundreds of requests can be under way at once in JavaScript.
 ```
 
-```output
-Request sequence:
-  [CACHE MISS] user:1 — querying database
-  [CACHE MISS] user:2 — querying database
-  [CACHE HIT]  user:1
-  [CACHE HIT]  user:1
-  [CACHE MISS] user:3 — querying database
-  [CACHE HIT]  user:2
+**Common mistakes:**
 
-Total DB calls: 3 (instead of 6 without cache)
-Cache hit rate: 50% (3 hits / 6 total requests)
+- **More servers before measuring.** If the database is the limit, more web servers make it worse, since they all ask it.
+- **Sessions or files on one server.** The next server doesn't have them. Put what must be shared into a shared place.
+- **A cache to hide a slow query.** On the day the cache is empty, you find out what it was hiding.
+- **Planning for a million users with a hundred.** One good server and one database carry most companies for years.
 
-Cache invalidation scenarios:
-  · User updates profile → must invalidate user:${userId}
-  · TTL expires → automatic invalidation after 5 seconds
-  · Server restart → cache cold → all misses until warmed
-```
-
-**CS lens:** Phil Karlton's saying: "There are only two hard things in Computer Science: cache invalidation and naming things." Cache invalidation is hard because it is a **distributed consistency problem**: when the source of truth changes, every copy of the cached value must be updated or expired — across all processes, all machines, all regions. Too-eager invalidation loses the performance benefit; too-lazy invalidation serves stale data.
-
-## Circuit Breaker — Preventing Cascading Failure
-
-```javascript
-function createCircuitBreaker(threshold, resetMs) {
-  let state = 'closed'
-  let failures = 0
-  let openedAt = null
-
-  return {
-    call(fn) {
-      if (state === 'open') {
-        if (Date.now() - openedAt >= resetMs) {
-          state = 'half-open'
-          console.log('  [CB] → half-open: testing recovery')
-        } else {
-          throw new Error('circuit open')
-        }
-      }
-
-      try {
-        const result = fn()
-        if (state === 'half-open') {
-          state = 'closed'
-          failures = 0
-          console.log('  [CB] → closed: recovered')
-        }
-        return result
-      } catch (err) {
-        failures++
-        if (state === 'half-open' || failures >= threshold) {
-          state = 'open'
-          openedAt = Date.now()
-          console.log(`  [CB] → open: ${failures} failures (threshold: ${threshold})`)
-        }
-        throw err
-      }
-    },
-    state()    { return state },
-    failures() { return failures },
-  }
-}
-
-async function demonstrateCircuitBreaker() {
-  const cb = createCircuitBreaker(3, 200)
-
-  console.log('--- Accumulating failures ---')
-  for (let i = 0; i < 3; i++) {
-    try { cb.call(() => { throw new Error('downstream unavailable') }) }
-    catch (e) { console.log(`  call ${i+1} failed: ${e.message}`) }
-  }
-  console.log('State:', cb.state())
-
-  console.log('\n--- Circuit is OPEN: fast-fail ---')
-  try { cb.call(() => 'result') }
-  catch (e) { console.log(`  rejected immediately: ${e.message}`) }
-
-  console.log('\n--- Waiting for reset timeout ---')
-  await new Promise(r => setTimeout(r, 210))
-
-  console.log('\n--- Half-open: testing recovery ---')
-  const result = cb.call(() => 'service recovered')
-  console.log(`  call succeeded: ${result}`)
-  console.log('State:', cb.state())
-}
-
-demonstrateCircuitBreaker()
-```
-
-```output
---- Accumulating failures ---
-  call 1 failed: downstream unavailable
-  call 2 failed: downstream unavailable
-  [CB] → open: 3 failures (threshold: 3)
-  call 3 failed: downstream unavailable
-State: open
-
---- Circuit is OPEN: fast-fail ---
-  rejected immediately: circuit open
-
---- Waiting for reset timeout ---
-
---- Half-open: testing recovery ---
-  [CB] → half-open: testing recovery
-  [CB] → closed: recovered
-  call succeeded: service recovered
-State: closed
-```
-
-**CS lens:** Without a circuit breaker, a slow downstream service causes threads to block waiting for timeouts (5-30 seconds each). As threads accumulate, the upstream service exhausts its thread pool and becomes unavailable — the failure cascades upward. The circuit breaker converts this into a **fast failure**: instead of waiting 30 seconds per request, the caller fails in microseconds and can serve a cached response or degrade gracefully.
+**Debug tip:** for "it's slow", don't look at the average, but at the slowest five percent. The average of nine quick answers and one that takes 10 seconds looks harmless, and one customer in ten has left.
 
 ## Challenge: circuit_breaker
 
-Implement the circuit breaker pattern.
+Write `createCircuitBreaker({ threshold, resetMs, now })`. It returns an object with:
 
-`createCircuitBreaker(threshold, resetMs)` — `threshold` is failures before opening; `resetMs` is milliseconds before attempting recovery. Returns an object with:
-- `.call(fn)` — if `CLOSED` or `HALF-OPEN`: calls `fn()`, returns result; if fn throws, counts failure; if failures reach threshold, goes `OPEN`; if `HALF-OPEN` and fn succeeds, goes back to `CLOSED`. If `OPEN` and timeout not elapsed: throws `Error('circuit open')`
-- `.state()` — returns `'closed'|'open'|'half-open'`
-- `.failures()` — returns current failure count
+- `call(fn)`: an async function. While the breaker is closed, it calls `fn()` and passes on its result or its error.
+  - After `threshold` failures **in a row**, the breaker opens. A success sets the count back to 0.
+  - While it's open, `call` rejects with `new Error('circuit open')` at once, without calling `fn`.
+  - From `resetMs` after it opened, it is half-open: **one** call is let through. Others that arrive while it runs get `'circuit open'`. If it succeeds, the breaker closes. If it fails, it opens again, and the time starts anew.
+- `state()`: `'closed'`, `'open'` or `'half-open'`
+- `failures()`: failures in a row
+
+`fn` may also throw at once instead of rejecting. If the breaker opened in the meantime, a call that began before and ends well changes nothing.
+
+**▶ Run Tests** lets a service fall over and get up again.
+
+```hint
+Keep `failed`, `openedAt` (`null` when closed) and `isTrying`. Work out the state from them: if `openedAt` is `null` it's closed, if `now() - openedAt >= resetMs` it's half-open, otherwise open.
+---
+In `call`: look at the state first. If it's `'open'`, or half-open while `isTrying`, throw. Remember in a constant whether this call is the trial.
+---
+On success: a trial closes the breaker, and a normal call sets `failed = 0` only if it's still closed. On failure: count, and open if it was the trial or the threshold is reached. Use `finally` to end `isTrying`.
+```
 
 ```challenge
-function createCircuitBreaker(threshold, resetMs) {
+function createCircuitBreaker({ threshold, resetMs, now }) {
+  let failed = 0
   return {
-    call(fn) {
-      return fn()
+    async call(fn) {
+      try {
+        return await fn()
+      } catch (error) {
+        failed += 1
+        throw error
+      }
     },
-    state()    { return 'closed' },
-    failures() { return 0 },
+    state() { return failed >= threshold ? 'open' : 'closed' },
+    failures() { return failed },
   }
 }
 ```
 
 ```test
-const cb = createCircuitBreaker(3, 100)
-assert cb.state() === 'closed' && cb.failures() === 0
+let time = 0; const make = () => createCircuitBreaker({ threshold: 3, resetMs: 100, now: () => time }), down = async () => { throw new Error('down') }, sync = () => { throw new Error('sync') }, up = async () => 'ok', t = (cb, fn) => cb.call(fn).catch((error) => error.message)
+const a = make(), first = [await t(a, down), await t(a, sync), await t(a, up), await t(a, down), await t(a, down)]
+assert first.join() === 'down,sync,ok,down,down' && a.state() === 'closed' && a.failures() === 2
+let asked = 0; const third = await t(a, down), blocked = await t(a, async () => { asked++; return 'ok' }); time = 99; const still = a.state()
+assert third === 'down' && blocked === 'circuit open' && asked === 0 && still === 'open' && a.failures() === 3
+time = 100; const half = a.state(), many = await Promise.all([1, 2, 3].map(() => t(a, async () => { asked++; await null; return 'back' })))
+assert half === 'half-open' && many.join() === 'back,circuit open,circuit open' && asked === 1 && a.state() === 'closed' && a.failures() === 0
+const b = make(); for (let i = 0; i < 3; i++) await t(b, down); time = 200; const retry = await t(b, down), after = b.state(); time = 299; const wait = await t(b, up); time = 300
+assert retry === 'down' && after === 'open' && wait === 'circuit open' && (await t(b, up)) === 'ok' && b.state() === 'closed'
+const c = make(); let finish; const slow = c.call(() => new Promise((resolve) => { finish = resolve })); for (let i = 0; i < 3; i++) await t(c, down); finish('late')
+assert (await slow) === 'late' && c.state() === 'open' && (await t(c, up)) === 'circuit open'
+```
 
-try { cb.call(() => { throw new Error('down') }) } catch {}
-try { cb.call(() => { throw new Error('down') }) } catch {}
-try { cb.call(() => { throw new Error('down') }) } catch {}
-assert cb.state() === 'open'
+```solution
+function createCircuitBreaker({ threshold, resetMs, now }) {
+  let failed = 0
+  let openedAt = null
+  let isTrying = false
 
-let rejected = false
-try { cb.call(() => 'ok') } catch (e) { rejected = e.message === 'circuit open' }
-assert rejected === true
+  function state() {
+    if (openedAt === null) return 'closed'
+    return now() - openedAt >= resetMs ? 'half-open' : 'open'
+  }
 
-await new Promise(r => setTimeout(r, 110))
-assert cb.state() === 'half-open'
+  return {
+    state,
+    failures: () => failed,
 
-const result = cb.call(() => 'recovered')
-assert result === 'recovered' && cb.state() === 'closed' && cb.failures() === 0
+    async call(fn) {
+      const isTrial = state() === 'half-open'
+      if (state() === 'open' || (isTrial && isTrying)) throw new Error('circuit open')
+      if (isTrial) isTrying = true
+
+      try {
+        const result = await fn()
+        if (isTrial) openedAt = null
+        if (openedAt === null) failed = 0
+        return result
+      } catch (error) {
+        failed += 1
+        if (isTrial || (openedAt === null && failed >= threshold)) openedAt = now()
+        throw error
+      } finally {
+        if (isTrial) isTrying = false
+      }
+    },
+  }
+}
+```
+
+## Challenge: capacity_plan
+
+Write `planCapacity(stations, { visitsPerSecond, targetUse, spare })`. A station looks like this:
+
+```text
+{ name: 'web', secondsPerCall: 0.3, callsPerVisit: 2, atOnce: 20, copies: 3, canGrow: true }
+```
+
+Each visit makes `callsPerVisit` calls to the station, and one copy can work on `atOnce` calls at the same time.
+
+Return `{ stations, bottleneck, maxVisits }`:
+
+- `stations`: for each one `{ name, inside, use, needed, problem }`
+  - `inside`: calls being worked on at any moment (Little's law), rounded to one decimal
+  - `use`: how busy the copies are now, in whole percent. It can be above 100.
+  - `needed`: how many copies it takes so that they are at most `targetUse` busy (a number such as `0.7`), plus `spare` in reserve. At least 1 plus `spare`.
+  - `problem`: `null` if `copies >= needed`. Otherwise `'add <n>'`, or, if `canGrow` is `false`, `'make it faster or call it less'`
+- `maxVisits`: how many whole visits per second fit through everything, with all copies completely busy
+- `bottleneck`: the name of the station that sets that limit, the first if there are several
+
+**▶ Run Tests** plans a shop.
+
+```hint
+`inside = visitsPerSecond * callsPerVisit * secondsPerCall`, and `use = inside / (copies * atOnce)`.
+---
+`needed = Math.ceil(inside / (atOnce * targetUse)) + spare`. Computers can make 3.0000000000000004 out of 3, and `ceil` turns it into 4. Subtract a tiny amount first: `Math.ceil(x - 1e-9)`.
+---
+The largest number of visits for one station: `copies * atOnce / (callsPerVisit * secondsPerCall)`. Add the tiny amount before `Math.floor`.
+```
+
+```challenge
+function planCapacity(stations, { visitsPerSecond, targetUse, spare }) {
+  return {
+    stations: stations.map(({ name }) => ({ name, inside: 0, use: 0, needed: 1, problem: null })),
+    bottleneck: stations[0].name,
+    maxVisits: 0,
+  }
+}
+```
+
+```test
+const web = { name: 'web', secondsPerCall: 0.3, callsPerVisit: 1, atOnce: 20, copies: 3, canGrow: true }, db = { name: 'database', secondsPerCall: 0.01, callsPerVisit: 4, atOnce: 50, copies: 1, canGrow: false }, goal = { visitsPerSecond: 100, targetUse: 0.5, spare: 1 }
+const plan = planCapacity([web, db], goal)
+assert JSON.stringify(plan.stations[0]) === '{"name":"web","inside":30,"use":50,"needed":4,"problem":"add 1"}' && plan.stations[1].inside === 4 && plan.stations[1].use === 8
+assert plan.stations[1].needed === 2 && plan.stations[1].problem === 'make it faster or call it less' && planCapacity([web], { ...goal, spare: 0 }).stations[0].problem === null
+assert plan.bottleneck === 'web' && plan.maxVisits === 200 && planCapacity([{ ...web, copies: 30 }, db], goal).bottleneck === 'database' && planCapacity([{ ...web, copies: 30 }, db], goal).maxVisits === 1250
+const busy = planCapacity([{ ...web, secondsPerCall: 3 }], { visitsPerSecond: 200, targetUse: 0.7, spare: 0 }).stations[0]
+assert busy.inside === 600 && busy.use === 1000 && busy.needed === 43 && busy.problem === 'add 40'
+const exact = planCapacity([{ name: 'x', secondsPerCall: 0.1, callsPerVisit: 3, atOnce: 1, copies: 3, canGrow: true }], { visitsPerSecond: 7, targetUse: 0.7, spare: 0 }), idle = planCapacity([web, { ...web, name: 'twin' }], { visitsPerSecond: 0, targetUse: 0.7, spare: 1 })
+assert exact.stations[0].needed === 3 && exact.maxVisits === 10 && idle.stations[0].needed === 2 && idle.stations[0].use === 0 && idle.bottleneck === 'web'
+```
+
+```solution
+function planCapacity(stations, { visitsPerSecond, targetUse, spare }) {
+  const TINY = 1e-9
+  const mostVisits = ({ copies, atOnce, callsPerVisit, secondsPerCall }) => (copies * atOnce) / (callsPerVisit * secondsPerCall)
+  const narrowest = stations.reduce((a, b) => (mostVisits(b) < mostVisits(a) ? b : a))
+
+  return {
+    stations: stations.map((station) => {
+      const { name, secondsPerCall, callsPerVisit, atOnce, copies, canGrow } = station
+      const inside = visitsPerSecond * callsPerVisit * secondsPerCall
+      const needed = Math.max(1, Math.ceil(inside / (atOnce * targetUse) - TINY)) + spare
+      const missing = needed - copies
+      return {
+        name,
+        inside: Math.round(inside * 10) / 10,
+        use: Math.round((100 * inside) / (copies * atOnce)),
+        needed,
+        problem: missing <= 0 ? null : canGrow ? `add ${missing}` : 'make it faster or call it less',
+      }
+    }),
+    bottleneck: narrowest.name,
+    maxVisits: Math.floor(mostVisits(narrowest) + TINY),
+  }
+}
+```
+
+## Challenge: calm_cache
+
+Write `createCache({ load, freshMs, staleMs, maxEntries, now })`. `load(key)` returns a promise. The function `get(key)` returns a promise for the value:
+
+- An entry younger than `freshMs` is returned without calling `load`.
+- An entry that is older, but younger than `freshMs + staleMs`, is **stale**: it is returned at once, and `load` runs in the background, once, to renew it. If that fails, the old entry stays, and the next `get` tries again.
+- Otherwise `get` waits for `load`. If several ask for the same key at the same time, `load` runs once and all get the same result.
+- If `load` fails, everyone who waits gets the error, and nothing is remembered. The next `get` tries again.
+- At most `maxEntries` are kept. If there are more, the one that was **used** the longest time ago is dropped.
+- The age counts from the moment the value arrived. `undefined` and `null` are values like any others.
+
+`size()` returns the number of entries.
+
+**▶ Run Tests** asks a slow database, often at the same time.
+
+```hint
+Two `Map`s: `entries` from key to `{ value, at }`, and `running` from key to the promise of a load that is under way.
+---
+`function refresh(key)`: if `running` has the key, return that promise. Otherwise start `load`, store the result when it comes, and delete the key from `running` in `finally`.
+---
+For "used the longest time ago": a `Map` keeps the order of adding. When you use an entry, delete it and set it again, so it moves to the end. The first key is then the one to drop. And a refresh in the background needs a `.catch(() => {})`.
+```
+
+```challenge
+function createCache({ load, freshMs, staleMs, maxEntries, now }) {
+  const entries = new Map()
+  return {
+    async get(key) {
+      if (!entries.has(key)) entries.set(key, await load(key))
+      return entries.get(key)
+    },
+    size: () => entries.size,
+  }
+}
+```
+
+```test
+const setup = (more = {}) => { const w = { time: 0, loads: [], fail: false }; const cache = createCache({ load: async (key) => { w.loads.push(key); const n = w.loads.length; await new Promise((resolve) => setTimeout(resolve, 2)); if (w.fail) throw new Error('down'); return `${key}${n}` }, freshMs: 100, staleMs: 50, maxEntries: 2, now: () => w.time, ...more }); w.get = (key) => cache.get(key).catch((error) => error.message); w.size = cache.size; return w }, rest = () => new Promise((resolve) => setTimeout(resolve, 10))
+const a = setup(), crowd = await Promise.all(['x', 'x', 'y', 'x'].map(a.get)); a.time = 99
+assert crowd.join() === 'x1,x1,y2,x1' && (await a.get('x')) === 'x1' && a.loads.length === 2
+a.time = 100; const stale = await Promise.all([a.get('x'), a.get('x')]); await rest()
+assert stale.join() === 'x1,x1' && a.loads.join() === 'x,y,x' && (await a.get('x')) === 'x3' && a.loads.length === 3
+a.time = 249; a.fail = true; const old = await a.get('x'); await rest(); a.fail = false; const kept = await a.get('x'); await rest(); a.time = 399; const gone = await a.get('x')
+assert old === 'x3' && kept === 'x3' && (await a.get('x')) === gone && gone === 'x6'
+const b = setup(); b.fail = true; const errors = await Promise.all([b.get('k'), b.get('k')]); b.fail = false; const healed = await b.get('k')
+assert errors.join() === 'down,down' && healed === 'k2' && b.size() === 1
+const c = setup(); await c.get('p'); await c.get('q'); await c.get('p'); await c.get('r'); const before = c.loads.length; await c.get('p')
+assert c.size() === 2 && c.loads.length === before && (await c.get('q')) === 'q4'
+let empties = 0; const e = createCache({ load: async (key) => { empties++; return key === 'u' ? undefined : null }, freshMs: 100, staleMs: 0, maxEntries: 5, now: () => 0 }); for (const key of ['u', 'u', 'n', 'n']) await e.get(key)
+assert empties === 2
+```
+
+```solution
+function createCache({ load, freshMs, staleMs, maxEntries, now }) {
+  const entries = new Map()
+  const running = new Map()
+
+  function store(key, value) {
+    entries.delete(key)
+    entries.set(key, { value, at: now() })
+    if (entries.size > maxEntries) entries.delete(entries.keys().next().value)
+  }
+  function markUsed(key, entry) {
+    entries.delete(key)
+    entries.set(key, entry)
+  }
+  function refresh(key) {
+    if (!running.has(key)) {
+      const loading = (async () => {
+        try {
+          const value = await load(key)
+          store(key, value)
+          return value
+        } finally {
+          running.delete(key)
+        }
+      })()
+      running.set(key, loading)
+    }
+    return running.get(key)
+  }
+
+  return {
+    async get(key) {
+      const entry = entries.get(key)
+      const age = entry ? now() - entry.at : Infinity
+      if (age >= freshMs + staleMs) return refresh(key)
+
+      markUsed(key, entry)
+      // The old value is good enough for now, and stays if the new one doesn't come.
+      if (age >= freshMs) refresh(key).catch(() => {})
+      return entry.value
+    },
+    size: () => entries.size,
+  }
+}
 ```

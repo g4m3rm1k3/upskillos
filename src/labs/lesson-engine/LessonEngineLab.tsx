@@ -93,6 +93,16 @@ import dsaLevel7  from './content/dsa-python/level-7.md?raw'
 import dsaLevel8  from './content/dsa-python/level-8.md?raw'
 import dsaLevel9  from './content/dsa-python/level-9.md?raw'
 import dsaLevel10 from './content/dsa-python/level-10.md?raw'
+import dsaLevel11 from './content/dsa-python/level-11.md?raw'
+import dsaLevel12 from './content/dsa-python/level-12.md?raw'
+import dsaLevel13 from './content/dsa-python/level-13.md?raw'
+import dsaLevel14 from './content/dsa-python/level-14.md?raw'
+import dsaLevel15 from './content/dsa-python/level-15.md?raw'
+import dsaLevel16 from './content/dsa-python/level-16.md?raw'
+import dsaLevel17 from './content/dsa-python/level-17.md?raw'
+import dsaLevel18 from './content/dsa-python/level-18.md?raw'
+import dsaLevel19 from './content/dsa-python/level-19.md?raw'
+import dsaLevel20 from './content/dsa-python/level-20.md?raw'
 
 import jsLevel0 from './content/javascript-fundamentals/level-0.md?raw'
 import jsLevel1 from './content/javascript-fundamentals/level-1.md?raw'
@@ -562,6 +572,9 @@ import peLevel1 from './content/professional-engineering/level-1.md?raw'
 import peLevel2 from './content/professional-engineering/level-2.md?raw'
 import peLevel3 from './content/professional-engineering/level-3.md?raw'
 import peLevel4 from './content/professional-engineering/level-4.md?raw'
+import peLevel5 from './content/professional-engineering/level-5.md?raw'
+import peLevel6 from './content/professional-engineering/level-6.md?raw'
+import peLevel7 from './content/professional-engineering/level-7.md?raw'
 
 import vueLevel0 from './content/vue-fundamentals/level-0.md?raw'
 import vueLevel1 from './content/vue-fundamentals/level-1.md?raw'
@@ -617,6 +630,16 @@ const LESSON_FILES: Record<string, string> = {
   'dsa-python/level-8.md':  dsaLevel8,
   'dsa-python/level-9.md':  dsaLevel9,
   'dsa-python/level-10.md': dsaLevel10,
+  'dsa-python/level-11.md': dsaLevel11,
+  'dsa-python/level-12.md': dsaLevel12,
+  'dsa-python/level-13.md': dsaLevel13,
+  'dsa-python/level-14.md': dsaLevel14,
+  'dsa-python/level-15.md': dsaLevel15,
+  'dsa-python/level-16.md': dsaLevel16,
+  'dsa-python/level-17.md': dsaLevel17,
+  'dsa-python/level-18.md': dsaLevel18,
+  'dsa-python/level-19.md': dsaLevel19,
+  'dsa-python/level-20.md': dsaLevel20,
   'javascript-fundamentals/level-0.md': jsLevel0,
   'javascript-fundamentals/level-1.md': jsLevel1,
   'javascript-fundamentals/level-2.md': jsLevel2,
@@ -1044,6 +1067,9 @@ const LESSON_FILES: Record<string, string> = {
   'professional-engineering/level-2.md': peLevel2,
   'professional-engineering/level-3.md': peLevel3,
   'professional-engineering/level-4.md': peLevel4,
+  'professional-engineering/level-5.md': peLevel5,
+  'professional-engineering/level-6.md': peLevel6,
+  'professional-engineering/level-7.md': peLevel7,
   'vue-fundamentals/level-0.md': vueLevel0,
   'vue-fundamentals/level-1.md': vueLevel1,
   'vue-fundamentals/level-2.md': vueLevel2,

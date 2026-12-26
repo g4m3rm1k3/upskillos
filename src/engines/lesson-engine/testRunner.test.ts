@@ -96,6 +96,11 @@ assert v2 == 2`
     expect(v2Idx).toBeGreaterThan(firstAssertIdx)
   })
 
+  it('keeps the indentation of setup code, so a test can define a class', () => {
+    const harness = buildTestHarness('', 'class Box:\n    size = 3\n    # a note\n\nassert Box.size == 3', 'python')
+    expect(harness).toContain('class Box:\n    size = 3\ntry:')
+  })
+
   it('prints each assertion result immediately (not buffered to a list printed at the end)', () => {
     const harness = buildTestHarness('', 'assert 1 == 1', 'python')
     expect(harness).not.toContain('__oc_results')
