@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react";
 import rawGlobAssets from "./scripts/vite-plugin-raw-glob-assets.mjs";
 import rawLf from "./scripts/vite-plugin-raw-lf.mjs";
 import { learnerProjectIgnore } from "./scripts/vite-learner-projects.mjs";
+import folderWatch, { canWatchFolder } from "./scripts/vite-folder-watch.mjs";
 import { createHash } from "crypto";
 import fs from "fs";
 import path from "path";
@@ -244,6 +245,12 @@ const NOT_OUR_TESTS = [
   "src/labs/project-studio/tracks/**/support/**",
 ];
 
+// The watcher skips learners' Project Studio and Markdown Hub folders: a project inside this repo
+// otherwise reloaded the app after every file the learner created or deleted
+// (scripts/vite-learner-projects.mjs).
+const learnerProjects = learnerProjectIgnore(process.cwd());
+const oneFolderWatch = canWatchFolder && !process.env.VITEST;
+
 export default defineConfig({
   // Three groups of tests:
   //   unit     everything that needs only Node and finishes in seconds. `npm test`
@@ -259,20 +266,21 @@ export default defineConfig({
       { extends: true, test: { name: "desktop", include: [DESKTOP_TESTS], exclude: NOT_OUR_TESTS } },
     ],
   },
-  plugins: [rawGlobAssets(), rawLf(), react(), emitVersionJson(), localPyodidePlugin(), devFsPlugin()],
+  plugins: [rawGlobAssets(), rawLf(), react(), emitVersionJson(), localPyodidePlugin(), devFsPlugin(), oneFolderWatch && folderWatch({ ignored: learnerProjects })],
   resolve: {
     alias: {
       '@opencalc/openmat': path.resolve(process.cwd(), 'packages/openmat/src/index.ts'),
     },
   },
   base: process.env.VITE_BASE_URL ?? (process.env.ELECTRON_BUILD ? "./" : "/"),
+  // Look for the packages to prepare from the app's own page. Left out, Vite reads every .html file in the
+  // repository: dist, tutorial projects and drafts.
+  optimizeDeps: { entries: ["index.html"] },
   // One fixed port: the browser stores caches (including the ~1 GB in-browser AI model) per origin,
   // and every localhost port is a separate origin. Silently moving to 5174, 5175… when 5173 is busy
   // downloaded and stored the model again for each port. Pass --port explicitly for a second server.
-  // The watcher skips learners' Project Studio and Markdown Hub folders: a project inside this repo
-  // otherwise reloaded the app after every file the learner created or deleted
-  // (scripts/vite-learner-projects.mjs).
-  server: { port: 5173, strictPort: true, watch: { ignored: [learnerProjectIgnore(process.cwd())] } },
+  // No watcher of Vite's own where one watch covers the whole folder (scripts/vite-folder-watch.mjs).
+  server: { port: 5173, strictPort: true, watch: oneFolderWatch ? null : { ignored: [learnerProjects] } },
   build: {
     outDir: "dist",
     // Small SVGs stay files. Inlined as data: addresses, the Markdown renderer drops them for
