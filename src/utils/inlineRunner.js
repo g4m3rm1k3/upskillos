@@ -6,6 +6,7 @@ import { inspectValue } from './inspectValue.js'
 import { createExpress, createHttp, dispatch, supertest } from './miniExpress.js'
 import { jsonwebtoken, nodeCrypto } from './miniCrypto.js'
 import { createSqliteModule } from './miniSqlite.js'
+import { nodeAssert } from './miniAssert.js'
 
 // console.log arguments print the way Node and browser consoles show them (undefined, NaN,
 // [ 1, 2, 3 ], Map(1) { 'a' => 1 }), not as JSON, which turned undefined into a blank line.
@@ -91,6 +92,7 @@ function makeInlineRequire(sqlite) {
     jsonwebtoken,
     pg: pgShim,
     crypto: nodeCrypto,
+    assert: nodeAssert,
     supertest,
     util: { promisify: fn => (...args) => new Promise((resolve, reject) => fn(...args, (e, value) => (e ? reject(e) : resolve(value)))), inspect: inspectValue },
     'body-parser': { json: noop, urlencoded: noop, text: noop, raw: noop },

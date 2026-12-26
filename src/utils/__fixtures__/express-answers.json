@@ -861,6 +861,48 @@
    }
   },
   {
+   "label": "JSON as text",
+   "status": 200,
+   "headers": {
+    "content-length": "13",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "\"{ \\\"a\\\":1 }\"",
+   "body": "{ \"a\":1 }"
+  },
+  {
+   "label": "text parser leaves JSON alone",
+   "status": 200,
+   "headers": {
+    "content-length": "12",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "\"not parsed\"",
+   "body": "not parsed"
+  },
+  {
+   "label": "several types",
+   "status": 200,
+   "headers": {
+    "content-length": "7",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "{\"a\":1}",
+   "body": {
+    "a": 1
+   }
+  },
+  {
+   "label": "type as a function",
+   "status": 200,
+   "headers": {
+    "content-length": "11",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "text": "\"{\\\"a\\\":1}\"",
+   "body": "{\"a\":1}"
+  },
+  {
    "label": "no routes at all",
    "status": 404,
    "headers": {

@@ -6,7 +6,7 @@ Each course measured against the per-level bar in [the overhaul plan](../plans/l
 
 Activities are: predict the output (`output` fences), quick checks (`check`), live controls (`playground`) and challenges. Grading is sorted by a heuristic: **property** checks a CSS property was typed; **query-text** checks a SQL query's text; **keyword** looks for words in a string; **behaviour** checks what the code does.
 
-**All courses:** 420 of 473 levels at the bar; 520 predict points and 970 outputs printed straight under the code; 684 quick checks; 1088 challenges, 100% graded on behaviour.
+**All courses:** 432 of 477 levels at the bar; 566 predict points and 953 outputs printed straight under the code; 709 quick checks; 1117 challenges, 100% graded on behaviour.
 
 | Course | Levels | At bar | Predicts | Checks | Challenges per level | Graded on behaviour | Weak grading | Longest reading (words) | Answers stored |
 |---|---|---|---|---|---|---|---|---|---|
@@ -33,7 +33,7 @@ Activities are: predict the output (`output` fences), quick checks (`check`), li
 | CSS Animations | 7 | 7 | 0 | 7 | 2.0 | 100% | - | 567 | yes |
 | TypeScript Fundamentals | 8 | 8 | 20 | 8 | 2.0 | 100% | - | 466 | yes |
 | SQL Fundamentals | 8 | 8 | 0 | 8 | 2.0 | 100% | - | 325 | yes |
-| Backend Fundamentals | 8 | 0 | 0 | 0 | 1.0 | 100% | - | 1021 |  |
+| Backend Fundamentals | 12 | 12 | 46 | 25 | 3.1 | 100% | - | 437 | yes |
 | Git & Version Control | 8 | 8 | 0 | 13 | 2.3 | 100% | - | 318 | yes |
 | Git Advanced | 8 | 8 | 0 | 16 | 2.6 | 100% | - | 506 | yes |
 | Software Construction | 15 | 15 | 1 | 30 | 2.0 | 100% | - | 503 | yes |

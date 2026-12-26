@@ -96,6 +96,11 @@ export async function answers(express, request, http) {
   await note('expect body', request(app).get('/plain').expect('plain'))
   await note('two bodies parsers', request(express().use(express.json(), express.json()).post('/', (req, res) => res.json(req.body))).post('/').send({ once: 1 }))
   await note('form parser', request(express().use(express.urlencoded()).post('/', (req, res) => res.json(req.body))).post('/').type('form').send({ a: 1, b: 'x y' }))
+  const parsedBy = (parser) => express().use(parser).post('/', (req, res) => res.json(req.body ?? 'not parsed'))
+  await note('JSON as text', request(parsedBy(express.text({ type: 'application/json' }))).post('/').type('json').send('{ "a":1 }'))
+  await note('text parser leaves JSON alone', request(parsedBy(express.text())).post('/').send({ a: 1 }))
+  await note('several types', request(parsedBy(express.json({ type: ['application/json', 'text/plain'] }))).post('/').type('text/plain').send('{"a":1}'))
+  await note('type as a function', request(parsedBy(express.text({ type: (req) => req.headers['x-raw'] === '1' }))).post('/').set('X-Raw', '1').send({ a: 1 }))
   await note('no routes at all', request(express().set('env', 'test')).get('/'))
   await note('in production', request(express().set('env', 'production').get('/', () => { throw new Error('secret detail') })).get('/'))
 
