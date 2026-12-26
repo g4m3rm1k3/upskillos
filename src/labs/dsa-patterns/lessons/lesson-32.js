@@ -143,9 +143,28 @@ export const lesson = {
         'const perms = permutations([1, 2, 3]);\n' +
         'console.log(perms.length);\n' +
         'console.log(JSON.stringify(perms));',
+      solution: `function permutations(arr) {
+  const result = [];
+  function backtrack(current, remaining) {
+    if (remaining.length === 0) { result.push([...current]); return; }
+    for (let i = 0; i < remaining.length; i++) {
+      current.push(remaining[i]);
+      backtrack(current, [...remaining.slice(0, i), ...remaining.slice(i + 1)]);
+      current.pop();
+    }
+  }
+  backtrack([], arr);
+  return result;
+}
+
+const perms = permutations([1, 2, 3]);
+console.log(perms.length);
+console.log(JSON.stringify(perms));`,
+      why: 'Each level of the recursion fills one position: it tries every number still unused, recurses with that number taken out, then pops it so the next number can be tried in the same position. Popping is what makes it backtracking: the same current array is reused instead of copied. Three choices, then two, then one, gives 3 × 2 × 1 = 6 orderings.',
       hint: 'Inside the loop: current.push(remaining[i]), recurse with remaining without index i, then current.pop().',
       validate: ({ logs }) => {
-        return logs.some(l => String(l).trim() === '6');
+        const strs = logs.map(l => String(l).trim());
+        return strs.includes('6') && strs.includes('[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]');
       },
     },
     { type: 'checkpoint', id: 'cp-backtrack' },
@@ -230,6 +249,32 @@ export const lesson = {
         '}\n' +
         '\n' +
         'console.log(solveNQueens(4).length);',
+      solution: `function solveNQueens(n) {
+  const solutions = [];
+  const queens = [];
+  function isValid(row, col) {
+    for (let r = 0; r < row; r++) {
+      const c = queens[r];
+      if (c === col || Math.abs(r - row) === Math.abs(c - col)) return false;
+    }
+    return true;
+  }
+  function backtrack(row) {
+    if (row === n) { solutions.push([...queens]); return; }
+    for (let col = 0; col < n; col++) {
+      if (isValid(row, col)) {
+        queens[row] = col;
+        backtrack(row + 1);
+        queens[row] = undefined;
+      }
+    }
+  }
+  backtrack(0);
+  return solutions;
+}
+
+console.log(solveNQueens(4).length);`,
+      why: 'One queen goes in each row, so the search only chooses a column per row. isValid rejects a column already used, and a diagonal, which is when the row distance equals the column distance. A dead end returns, the queen is lifted, and the next column is tried. On a 4×4 board only two placements survive: [1,3,0,2] and its mirror [2,0,3,1].',
       hint: 'Inside the loop: if (isValid(row, col)) { queens[row] = col; backtrack(row + 1); queens[row] = undefined; }',
       validate: ({ logs }) => {
         return logs.some(l => String(l).trim() === '2');
@@ -302,6 +347,34 @@ export const lesson = {
         '}\n' +
         '\n' +
         'console.log(solve(4).length);',
+      solution: `class BoardState {
+  constructor(queens, n) { this.queens = [...queens]; this.n = n; }
+  isValid(row, col) {
+    for (let r = 0; r < row; r++) {
+      const c = this.queens[r];
+      if (c === col || Math.abs(r - row) === Math.abs(c - col)) return false;
+    }
+    return true;
+  }
+  place(row, col) { const s = new BoardState(this.queens, this.n); s.queens[row] = col; return s; }
+}
+
+function solve(n) {
+  const solutions = [];
+  function dfs(state, row) {
+    if (row === n) { solutions.push([...state.queens]); return; }
+    for (let col = 0; col < n; col++) {
+      if (state.isValid(row, col)) {
+        dfs(state.place(row, col), row + 1);
+      }
+    }
+  }
+  dfs(new BoardState([], n), 0);
+  return solutions;
+}
+
+console.log(solve(4).length);`,
+      why: 'place() returns a new board with the queen added and leaves the old one untouched, so when the recursion returns, state is still the board before that queen: there is nothing to undo. The search is the same as before, so the count is the same 2.',
       hint: 'if (state.isValid(row, col)) { dfs(state.place(row, col), row + 1); } — no explicit backtrack needed because place() returns a new immutable state.',
       validate: ({ logs }) => {
         return logs.some(l => String(l).trim() === '2');

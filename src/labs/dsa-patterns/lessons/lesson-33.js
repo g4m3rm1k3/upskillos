@@ -326,10 +326,42 @@ console.log(JSON.stringify([...domains["0,2"]].sort((a,b)=>a-b)));`,
         'const result = forwardCheck(domains, 0, 2, 4);\n' +
         'console.log(result !== null ? "ok" : "contradiction");\n' +
         'console.log(JSON.stringify([...domains["1,2"]]));',
+      solution: `function getNeighbors(row, col) {
+  const neighbors = new Set();
+  for (let k = 0; k < 9; k++) {
+    if (k !== col) neighbors.add(row + "," + k);
+    if (k !== row) neighbors.add(k + "," + col);
+  }
+  const br = Math.floor(row / 3) * 3;
+  const bc = Math.floor(col / 3) * 3;
+  for (let r = br; r < br + 3; r++)
+    for (let c = bc; c < bc + 3; c++)
+      if (r !== row || c !== col) neighbors.add(r + "," + c);
+  return neighbors;
+}
+
+function forwardCheck(domains, row, col, value) {
+  const pruned = {};
+  for (const key of getNeighbors(row, col)) {
+    if (!domains[key]) continue;
+    if (domains[key].has(value)) {
+      pruned[key] = value;
+      domains[key].delete(value);
+      if (domains[key].size === 0) return null;
+    }
+  }
+  return pruned;
+}
+
+const domains = { "0,1": new Set([3,7]), "0,3": new Set([2,4,6]), "1,2": new Set([2,4]) };
+const result = forwardCheck(domains, 0, 2, 4);
+console.log(result !== null ? "ok" : "contradiction");
+console.log(JSON.stringify([...domains["1,2"]]));`,
+      why: 'Putting 4 at row 0, column 2 means no other cell in that row, column or 3×3 box can be 4, so 4 is crossed off each neighbour’s list of possible values. Cell 1,2 is in the same column and box, so its options shrink from {2, 4} to {2}. If any list became empty, that cell could hold nothing, so the guess is already wrong and the function says so at once instead of searching further.',
       hint: 'if (domains[key].has(value)) { pruned[key] = value; domains[key].delete(value); if (domains[key].size === 0) return null; }',
       validate: ({ logs }) => {
         const strs = logs.map(l => String(l).trim());
-        return strs.includes('ok') && strs.some(s => s.includes('2') && !s.includes('4'));
+        return strs.join('|') === 'ok|[2]';
       },
     },
     { type: 'checkpoint', id: 'cp-forward' },
@@ -385,11 +417,28 @@ console.log(JSON.stringify([...domains["0,2"]].sort((a,b)=>a-b)));`,
         'const changed = revise(domains, "B", "A");\n' +
         'console.log(changed);\n' +
         'console.log(JSON.stringify([...domains["B"]]));',
+      solution: `function revise(domains, xi, xj) {
+  let revised = false;
+  for (const vx of [...domains[xi]]) {
+    // The constraint: xi != xj (they cannot share the same value)
+    // TODO: check if any value in domains[xj] is different from vx
+    // If no such value exists, remove vx from domains[xi]
+    const satisfiable = [...domains[xj]].some(vy => vy !== vx);
+    if (!satisfiable) {
+      domains[xi].delete(vx);
+      revised = true;
+    }
+  }
+  return revised;
+}
+
+const domains = { "A": new Set([1]), "B": new Set([1, 2]) };
+const changed = revise(domains, "B", "A");
+console.log(changed);
+console.log(JSON.stringify([...domains["B"]]));`,
+      why: 'A value for B is worth keeping only if A still has some value that differs from it. A can only be 1, so B = 1 has no partner and is removed, while B = 2 works with A = 1. B is left with [2], and revise reports true because it changed something.',
       hint: 'const satisfiable = [...domains[xj]].some(vy => vy !== vx); if (!satisfiable) { domains[xi].delete(vx); revised = true; }',
-      validate: ({ logs }) => {
-        const strs = logs.map(l => String(l).trim());
-        return strs.includes('true') && strs.some(s => s === '[2]');
-      },
+      validate: ({ logs }) => logs.map(l => String(l).trim()).join('|') === 'true|[2]',
     },
     { type: 'checkpoint', id: 'cp-ac3' },
     {

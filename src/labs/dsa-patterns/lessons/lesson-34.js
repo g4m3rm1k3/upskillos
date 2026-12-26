@@ -177,6 +177,27 @@ export const lesson = {
         '}\n' +
         '\n' +
         'console.log(JSON.stringify(computeLPS("AABAAB")));',
+      solution: `function computeLPS(pattern) {
+  const m = pattern.length;
+  const lps = new Array(m).fill(0);
+  let len = 0;
+  let i = 1;
+  while (i < m) {
+    if (pattern[i] === pattern[len]) {
+      lps[i] = ++len;
+      i++;
+    } else if (len > 0) {
+      len = lps[len - 1];
+    } else {
+      lps[i] = 0;
+      i++;
+    }
+  }
+  return lps;
+}
+
+console.log(JSON.stringify(computeLPS("AABAAB")));`,
+      why: 'lps[i] is the length of the longest prefix of the pattern that also ends at position i. When the next letter does not extend the current match of length len, the next-best candidate is the longest prefix that is also a suffix of that match, which is lps[len - 1], already computed. i stays put so the same letter is tried again. For AABAAB that gives [0,1,0,1,2,3].',
       hint: 'In the else-if branch: len = lps[len - 1]; (do not increment i)',
       validate: ({ logs }) => {
         return logs.some(l => String(l).trim() === '[0,1,0,1,2,3]');
@@ -283,6 +304,37 @@ export const lesson = {
         '}\n' +
         '\n' +
         'console.log(JSON.stringify(kmpSearch("ABABAB", "AB")));',
+      solution: `function computeLPS(pattern) {
+  const m = pattern.length;
+  const lps = new Array(m).fill(0);
+  let len = 0, i = 1;
+  while (i < m) {
+    if (pattern[i] === pattern[len]) { lps[i++] = ++len; }
+    else if (len > 0) { len = lps[len - 1]; }
+    else { lps[i++] = 0; }
+  }
+  return lps;
+}
+
+function kmpSearch(text, pattern) {
+  const n = text.length, m = pattern.length;
+  const lps = computeLPS(pattern);
+  const matches = [];
+  let i = 0, j = 0;
+  while (i < n) {
+    if (text[i] === pattern[j]) { i++; j++; }
+    if (j === m) {
+      matches.push(i - m);
+      j = lps[j - 1];
+    } else if (i < n && text[i] !== pattern[j]) {
+      j > 0 ? (j = lps[j - 1]) : i++;
+    }
+  }
+  return matches;
+}
+
+console.log(JSON.stringify(kmpSearch("ABABAB", "AB")));`,
+      why: 'When j reaches m the whole pattern matched, ending just before i, so it started at i - m. Instead of starting over, j drops to lps[j - 1]: the part of the match that can begin the next one. The text pointer i never moves back, which is why KMP is linear. AB is found at 0, 2 and 4.',
       hint: 'When j === m: matches.push(i - m); then j = lps[j - 1];',
       validate: ({ logs }) => {
         return logs.some(l => String(l).trim() === '[0,2,4]');
@@ -353,6 +405,32 @@ export const lesson = {
         '}\n' +
         '\n' +
         'console.log(JSON.stringify(zSearch("ABABAB", "AB")));',
+      solution: `function buildZArray(s) {
+  const n = s.length;
+  const z = new Array(n).fill(0);
+  z[0] = n;
+  let l = 0, r = 0;
+  for (let i = 1; i < n; i++) {
+    if (i < r) z[i] = Math.min(r - i, z[i - l]);
+    while (i + z[i] < n && s[z[i]] === s[i + z[i]]) z[i]++;
+    if (i + z[i] > r) { l = i; r = i + z[i]; }
+  }
+  return z;
+}
+
+function zSearch(text, pattern) {
+  const concat = pattern + "$" + text;
+  const z = buildZArray(concat);
+  const matches = [];
+  const m = pattern.length;
+  for (let i = m + 1; i < concat.length; i++) {
+    if (z[i] === m) matches.push(i - m - 1);
+  }
+  return matches;
+}
+
+console.log(JSON.stringify(zSearch("ABABAB", "AB")));`,
+      why: 'z[i] is how many letters starting at i match the start of the string, which is the pattern. The $ cannot match anything, so z never runs past the pattern, and z[i] === m means the whole pattern starts there. The text begins at index m + 1 of the joined string, so subtracting m + 1 gives the position in the text: 0, 2 and 4.',
       hint: 'Loop i from m+1 to concat.length-1. If z[i] === m, push (i - m - 1) to matches.',
       validate: ({ logs }) => {
         return logs.some(l => String(l).trim() === '[0,2,4]');

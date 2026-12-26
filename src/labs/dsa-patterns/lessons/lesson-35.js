@@ -250,10 +250,51 @@ const direct = rh2.init('bcd')
 console.log('slid:  ', slid)
 console.log('direct:', direct)
 console.log('match:', slid === direct)`,
+      solution: `const BASE = 31
+const MOD  = 1_000_000_007
+function charCode(c) { return c.charCodeAt(0) - 96 }
+
+class RollingHash {
+  constructor(m) {
+    this.m = m; this.hash = 0
+    this.pow = 1
+    for (let i = 0; i < m - 1; i++) this.pow = (this.pow * BASE) % MOD
+  }
+  init(str) {
+    this.hash = 0; let p = 1
+    for (let i = str.length - 1; i >= 0; i--) {
+      this.hash = (this.hash + charCode(str[i]) * p) % MOD
+      p = (p * BASE) % MOD
+    }
+    return this.hash
+  }
+  slide(remove, add) {
+    this.hash = ((this.hash - charCode(remove) * this.pow % MOD + MOD) * BASE + charCode(add)) % MOD
+    // Step 1: remove leftmost: subtract charCode(remove) * this.pow
+    // Step 2: shift: multiply by BASE
+    // Step 3: add rightmost: add charCode(add)
+    // All mod MOD — add MOD after subtraction to stay positive
+    return this.hash
+  }
+}
+
+const rh1 = new RollingHash(3)
+rh1.init('abc')
+const slid = rh1.slide('a', 'd')
+
+const rh2 = new RollingHash(3)
+const direct = rh2.init('bcd')
+
+console.log('slid:  ', slid)
+console.log('direct:', direct)
+console.log('match:', slid === direct)`,
+      why: 'The hash treats the window as a number in base 31, leftmost letter highest. The leftmost letter is worth charCode × 31^(m−1), which is this.pow, so subtracting that removes it. Multiplying by 31 moves every other letter up one place, and adding the new letter fills the lowest place. That is exactly how bcd would be hashed from scratch, so the two numbers are equal.',
       hint: 'this.hash = ((this.hash - charCode(remove) * this.pow % MOD + MOD) * BASE + charCode(add)) % MOD',
       validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('true') || flat.toLowerCase().includes('match: true')
+        // the starting code returns abc's hash unchanged, so 'match: false' until slide works
+        const slid = logs.find(l => String(l).startsWith('slid:'))
+        const direct = logs.find(l => String(l).startsWith('direct:'))
+        return logs.includes('match: true') && !!slid && !!direct && slid.split(/\s+/).pop() === direct.split(/\s+/).pop()
       },
     },
 
@@ -304,11 +345,50 @@ function rabinKarp(text, pattern) {
 
 // YOUR CODE HERE: call rabinKarp and log results
 `,
+      solution: `const BASE = 31
+const MOD  = 1_000_000_007
+function charCode(c) { return c.charCodeAt(0) - 96 }
+
+class RollingHash {
+  constructor(m) {
+    this.m = m; this.hash = 0
+    this.pow = 1
+    for (let i = 0; i < m - 1; i++) this.pow = (this.pow * BASE) % MOD
+  }
+  init(str) {
+    this.hash = 0; let p = 1
+    for (let i = str.length - 1; i >= 0; i--) {
+      this.hash = (this.hash + charCode(str[i]) * p) % MOD
+      p = (p * BASE) % MOD
+    }
+    return this.hash
+  }
+  slide(remove, add) {
+    this.hash = ((this.hash - charCode(remove) * this.pow % MOD + MOD) * BASE + charCode(add)) % MOD
+    return this.hash
+  }
+}
+
+function rabinKarp(text, pattern) {
+  const n = text.length, m = pattern.length
+  if (m > n) return []
+  const patHash = new RollingHash(m), winHash = new RollingHash(m)
+  const target = patHash.init(pattern)
+  winHash.init(text.slice(0, m))
+  const matches = []
+  for (let i = 0; i <= n - m; i++) {
+    if (winHash.hash === target && text.slice(i, i + m) === pattern) matches.push(i)
+    if (i < n - m) winHash.slide(text[i], text[i + m])
+  }
+  return matches
+}
+
+console.log(rabinKarp('ababab', 'ab'))
+console.log(rabinKarp('aaaa', 'aa'))
+`,
+      why: 'Rabin-Karp compares one number per window instead of every letter. Only when the window’s hash equals the pattern’s does it check the letters, to rule out two strings that happen to share a hash. Matches may overlap, which is why aa is found at 0, 1 and 2 in aaaa.',
       hint: 'console.log(rabinKarp("ababab", "ab")); console.log(rabinKarp("aaaa", "aa"));',
-      validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('0') && flat.includes('2') && flat.includes('4')
-      },
+      validate: ({ logs }) => logs.map(l => String(l).replace(/\s/g, '')).join('|') === '[0,2,4]|[0,1,2]',
     },
 
     { type: 'checkpoint', id: 'cp-hash' },
@@ -500,10 +580,44 @@ function rabinKarpProxy(text, pattern) {
 
 // YOUR CODE HERE: find 'issi' and 'ss' in 'mississippi' and log labelled results
 `,
+      solution: `const BASE = 31, MOD = 1_000_000_007
+function charCode(c) { return c.charCodeAt(0) - 96 }
+
+class RollingHash {
+  constructor(m){this.m=m;this.hash=0;this.pow=1;for(let i=0;i<m-1;i++)this.pow=(this.pow*BASE)%MOD}
+  init(str){this.hash=0;let p=1;for(let i=str.length-1;i>=0;i--){this.hash=(this.hash+charCode(str[i])*p)%MOD;p=(p*BASE)%MOD}return this.hash}
+  slide(remove,add){this.hash=((this.hash-charCode(remove)*this.pow%MOD+MOD)*BASE+charCode(add))%MOD;return this.hash}
+}
+
+class RollingHashProxy {
+  constructor(text,m){this._text=text;this._m=m;this._rh=new RollingHash(m);this._cache=new Map();this._cursor=-1;if(text.length>=m){this._rh.init(text.slice(0,m));this._cache.set(0,this._rh.hash);this._cursor=0}}
+  get length(){return this._text.length}
+  charAt(i){return this._text[i]}
+  slice(s,e){return this._text.slice(s,e)}
+  windowHash(i){if(this._cache.has(i))return this._cache.get(i);while(this._cursor<i){const j=this._cursor;this._rh.slide(this._text[j],this._text[j+this._m]);this._cursor++;this._cache.set(this._cursor,this._rh.hash)}return this._rh.hash}
+}
+
+function rabinKarpProxy(text, pattern) {
+  const proxy = new RollingHashProxy(text, pattern.length)
+  const rh = new RollingHash(pattern.length)
+  const target = rh.init(pattern)
+  const matches = []
+  for (let i = 0; i <= text.length - pattern.length; i++) {
+    if (proxy.windowHash(i) === target && proxy.slice(i, i + pattern.length) === pattern) {
+      matches.push(i)
+    }
+  }
+  return matches
+}
+
+console.log('issi:', rabinKarpProxy('mississippi', 'issi'))
+console.log('ss:', rabinKarpProxy('mississippi', 'ss'))
+`,
+      why: 'The proxy works out each window’s hash only when asked, sliding forward from the last one it computed and caching the results, so the search code does not need to know how hashing works. issi starts at 1 and again at 4 (the two matches share an i), and ss at 2 and 5.',
       hint: 'console.log("issi:", rabinKarpProxy("mississippi", "issi")); console.log("ss:", rabinKarpProxy("mississippi", "ss"));',
       validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('1') && flat.includes('4') && flat.includes('2') && flat.includes('5')
+        const flat = logs.map(l => String(l).replace(/\s/g, ''))
+        return flat.some(l => l.includes('issi') && l.includes('[1,4]')) && flat.some(l => l.includes('ss') && l.includes('[2,5]') && !l.includes('issi'))
       },
     },
 
@@ -552,8 +666,8 @@ function multiSearch(text, patterns) {
 }
 
 const res = multiSearch('abcababcab', ['ab', 'ca'])
-console.log('ab:', res['ab'])   // [0, 3, 4, 7]
-console.log('ca:', res['ca'])   // [2, 6]`,
+console.log('ab:', res['ab'])   // [0, 3, 5, 8]
+console.log('ca:', res['ca'])   // [2, 7]`,
     },
 
     // ── Challenge 4: multi-search ─────────────────────────────────────────────
@@ -561,7 +675,7 @@ console.log('ca:', res['ca'])   // [2, 6]`,
     {
       type: 'challenge',
       id: 'ch-multi',
-      text: 'Use multiSearch to find all occurrences of "ab" and "ca" in "abcababcab". Expected: ab → [0, 3, 4, 7], ca → [2, 6]. Log results labelled.',
+      text: 'Use multiSearch to find all occurrences of "ab" and "ca" in "abcababcab". Expected: ab → [0, 3, 5, 8], ca → [2, 7]. Log results labelled.',
       expectedOutput: null,
       startCode: `const BASE = 31, MOD = 1_000_000_007
 function charCode(c) { return c.charCodeAt(0) - 96 }
@@ -598,10 +712,48 @@ function multiSearch(text, patterns) {
 
 // YOUR CODE HERE: call multiSearch and log labelled results
 `,
+      solution: `const BASE = 31, MOD = 1_000_000_007
+function charCode(c) { return c.charCodeAt(0) - 96 }
+
+class RollingHash {
+  constructor(m){this.m=m;this.hash=0;this.pow=1;for(let i=0;i<m-1;i++)this.pow=(this.pow*BASE)%MOD}
+  init(str){this.hash=0;let p=1;for(let i=str.length-1;i>=0;i--){this.hash=(this.hash+charCode(str[i])*p)%MOD;p=(p*BASE)%MOD}return this.hash}
+  slide(remove,add){this.hash=((this.hash-charCode(remove)*this.pow%MOD+MOD)*BASE+charCode(add))%MOD;return this.hash}
+}
+
+class RollingHashProxy {
+  constructor(text,m){this._text=text;this._m=m;this._rh=new RollingHash(m);this._cache=new Map();this._cursor=-1;if(text.length>=m){this._rh.init(text.slice(0,m));this._cache.set(0,this._rh.hash);this._cursor=0}}
+  get length(){return this._text.length}
+  charAt(i){return this._text[i]}
+  slice(s,e){return this._text.slice(s,e)}
+  windowHash(i){if(this._cache.has(i))return this._cache.get(i);while(this._cursor<i){const j=this._cursor;this._rh.slide(this._text[j],this._text[j+this._m]);this._cursor++;this._cache.set(this._cursor,this._rh.hash)}return this._rh.hash}
+}
+
+function multiSearch(text, patterns) {
+  const m = patterns[0].length
+  const proxy = new RollingHashProxy(text, m)
+  const rh = new RollingHash(m)
+  const targets = new Map(patterns.map(p => [rh.init(p), p]))
+  const results = Object.fromEntries(patterns.map(p => [p, []]))
+  for (let i = 0; i <= text.length - m; i++) {
+    const h = proxy.windowHash(i)
+    if (targets.has(h)) {
+      const pat = targets.get(h)
+      if (proxy.slice(i, i + m) === pat) results[pat].push(i)
+    }
+  }
+  return results
+}
+
+const res = multiSearch('abcababcab', ['ab', 'ca'])
+console.log('ab:', res['ab'])
+console.log('ca:', res['ca'])
+`,
+      why: 'All patterns share one length, so one sliding hash serves every pattern: each window’s hash is looked up in a map of pattern hashes, and the letters are checked only on a hit. Reading the text a b c a b a b c a b, ab starts at 0, 3, 5 and 8, and ca at 2 and 7.',
       hint: 'const res = multiSearch("abcababcab", ["ab", "ca"]); console.log("ab:", res["ab"]); console.log("ca:", res["ca"]);',
       validate: ({ logs }) => {
-        const flat = logs.join(' ')
-        return flat.includes('0') && flat.includes('3') && flat.includes('4') && flat.includes('7')
+        const flat = logs.map(l => String(l).replace(/\s/g, ''))
+        return flat.includes('ab:[0,3,5,8]') && flat.includes('ca:[2,7]')
       },
     },
 
