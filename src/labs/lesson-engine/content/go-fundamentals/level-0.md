@@ -2,288 +2,497 @@
 series: go-fundamentals
 level: 0
 title: What Go Is and Why It Exists
-lang: javascript
+lang: go
 ---
 
 # What Go Is and Why It Exists
 
-In 2007, engineers at Google were waiting 45 minutes for C++ builds of their server code to finish. The language that made those programs fast made the development cycle painfully slow. Go was designed to fix a specific problem: **compile fast, run fast, read easily, scale to large teams**. Go makes deliberate trade-offs — it is not trying to be the most expressive language; it is trying to be the most productive language for building networked servers and tools at scale. By the end of this lesson you will understand Go's four design goals, why Go chose simplicity over expressiveness, and the distinctive feature that makes Go different from every other mainstream language: interfaces satisfied implicitly.
+Go was designed at Google in 2007 by Robert Griesemer, Rob Pike and Ken Thompson, and released in 2009. They were tired of waiting for huge C++ programs to compile, and of codebases so full of features that every team wrote a different dialect. Their goals: compile in seconds, be small enough to hold in your head, make concurrent programs easy to write, and make code written by thousands of people look the same. Go has one loop keyword, no classes, no inheritance and no exceptions, and a standard formatter, `gofmt`, that settles every argument about layout.
 
-## Go's Four Design Goals
+This level teaches the syntax you need to read every later example (variables, functions, loops, slices and maps), then structs, methods and Go's most distinctive idea: interfaces that a type satisfies without ever saying so. Every example is a real program; press **▶ Run** on any of them.
 
-Go was designed by Robert Griesemer, Rob Pike, and Ken Thompson at Google. Each goal was a response to a specific pain:
+## A First Program
 
-```javascript
-function explainGoDesign() {
-  const goals = [
-    {
-      goal: 'Fast compilation',
-      problem: 'C++ builds took 45 minutes. Python is interpreted. Go compiles in seconds.',
-      mechanism: 'No header files, no circular imports, explicit dependency graph',
-    },
-    {
-      goal: 'Readable at scale',
-      problem: 'Large teams write code others must read. Expressiveness adds cognitive load.',
-      mechanism: 'One way to do most things, mandatory formatting (gofmt), minimal syntax',
-    },
-    {
-      goal: 'Safe concurrency',
-      problem: 'Multi-threaded code is notoriously hard to get right.',
-      mechanism: 'Goroutines and channels (CSP model) built into the language',
-    },
-    {
-      goal: 'Practical type system',
-      problem: 'Java interfaces require explicit declaration. Duck typing has no safety.',
-      mechanism: 'Implicit interface satisfaction: if you have the methods, you implement it',
-    },
-  ]
+```go
+package main
 
-  for (const { goal, problem, mechanism } of goals) {
-    console.log(`Goal: ${goal}`)
-    console.log(`  Problem: ${problem}`)
-    console.log(`  Mechanism: ${mechanism}`)
-  }
-}
+import "fmt"
 
-explainGoDesign()
-```
-
-```output
-Goal: Fast compilation
-  Problem: C++ builds took 45 minutes. Python is interpreted. Go compiles in seconds.
-  Mechanism: No header files, no circular imports, explicit dependency graph
-Goal: Readable at scale
-  Problem: Large teams write code others must read. Expressiveness adds cognitive load.
-  Mechanism: One way to do most things, mandatory formatting (gofmt), minimal syntax
-Goal: Safe concurrency
-  Problem: Multi-threaded code is notoriously hard to get right.
-  Mechanism: Goroutines and channels (CSP model) built into the language
-Goal: Practical type system
-  Problem: Java interfaces require explicit declaration. Duck typing has no safety.
-  Mechanism: Implicit interface satisfaction: if you have the methods, you implement it
-```
-
-**CS lens:** Go's compilation speed comes from a key structural choice: if package A imports package B, and B imports package C, then A only needs to see B's compiled output — not C's source. This makes the compiler's work proportional to the direct imports, not the full transitive dependency tree. Java and C++ force the compiler to transitively process all dependencies.
-
-## Implicit Interface Satisfaction
-
-Go's most distinctive feature: a type satisfies an interface by having the right methods — no `implements` keyword, no declaration required.
-
-```javascript
-// In real Go:
-//   type Writer interface { Write(data string) }
-//   type Logger struct { prefix string }
-//   func (l Logger) Write(data string) { fmt.Println(l.prefix, data) }
-//   // Logger automatically satisfies Writer — no 'implements Writer' anywhere
-
-// We simulate this in JavaScript:
-function demonstrateImplicitInterfaces() {
-  // Define interfaces as sets of required method names
-  function implementsInterface(object, methodNames) {
-    return methodNames.every(name => typeof object[name] === 'function')
-  }
-
-  const WriterInterface  = ['write']
-  const CloserInterface  = ['close']
-  const WriteCloserInterface = ['write', 'close']
-
-  // Types that "happen to" have the right methods
-  const fileWriter = {
-    name: 'FileWriter',
-    write(data) { return `FILE: ${data}` },
-    close()     { return 'file closed' },
-  }
-
-  const networkWriter = {
-    name: 'NetworkWriter',
-    write(data) { return `NET: ${data}` },
-    // no close() method
-  }
-
-  const logger = {
-    name: 'Logger',
-    write(data) { return `LOG [${new Date().toISOString().slice(11,19)}]: ${data}` },
-  }
-
-  function checkType(obj) {
-    const satisfies = name => implementsInterface(obj, name === 'Writer' ? WriterInterface
-                                                     : name === 'Closer' ? CloserInterface
-                                                     : WriteCloserInterface)
-    console.log(`${obj.name}:`)
-    console.log(`  Writer: ${satisfies('Writer')}`)
-    console.log(`  Closer: ${satisfies('Closer')}`)
-    console.log(`  WriteCloser: ${satisfies('WriteCloser')}`)
-  }
-
-  checkType(fileWriter)
-  checkType(networkWriter)
-  checkType(logger)
-
-  // Use: pass any Writer to this function — no type annotation needed
-  function writeAll(writer, messages) {
-    if (!implementsInterface(writer, WriterInterface)) {
-      throw new Error(`${writer.name} does not satisfy Writer interface`)
+func main() {
+    name := "Gopher"
+    var count int
+    count = 3
+    for i := 0; i < count; i++ {
+        fmt.Println("hello", name, i)
     }
-    return messages.map(m => writer.write(m))
-  }
-
-  console.log('\nwriteAll with fileWriter:')
-  writeAll(fileWriter, ['hello', 'world']).forEach(r => console.log(' ', r))
-
-  console.log('writeAll with logger:')
-  writeAll(logger, ['started', 'running']).forEach(r => console.log(' ', r))
+    fmt.Printf("%s has %d letters\n", name, len(name))
 }
-
-demonstrateImplicitInterfaces()
-```
-
-```text
-FileWriter:
-  Writer: true
-  Closer: true
-  WriteCloser: true
-NetworkWriter:
-  Writer: true
-  Closer: false
-  WriteCloser: false
-Logger:
-  Writer: true
-  Closer: false
-  WriteCloser: false
-
-writeAll with fileWriter:
-  FILE: hello
-  FILE: world
-writeAll with logger:
-  LOG [HH:MM:SS]: started
-  LOG [HH:MM:SS]: running
-```
-
-**CS lens:** This is called **structural typing** — types are compatible if they have the same structure (methods), regardless of their declared relationship. Java and C# use **nominal typing** — types are compatible only if one explicitly names the other in its declaration (`implements Writer`). Structural typing enables retroactive interface implementation: you can make a type satisfy an interface defined after the type was written, even in a different package.
-
-## Go's Type System Basics
-
-```javascript
-function demonstrateGoTypes() {
-  // Go's basic types (simulated with JavaScript)
-  // In Go: int, float64, string, bool, error
-
-  // STRUCTS: named fields grouped together
-  function makePoint(x, y)   { return { x, y } }
-  function makeServer(host, port, maxConns) {
-    return { host, port, maxConns, connections: 0 }
-  }
-
-  // SLICES: dynamic arrays (Go's most used collection)
-  // In Go: var nums []int = []int{1, 2, 3}
-  //        nums = append(nums, 4)   // append always returns the (possibly new) slice
-  function appendSlice(slice, ...items) {
-    return [...slice, ...items]  // Go's append may allocate a new backing array
-  }
-
-  // MAPS: hash tables
-  // In Go: m := map[string]int{"a": 1, "b": 2}
-  function makeMap(entries) { return new Map(Object.entries(entries)) }
-
-  const pt = makePoint(3, 4)
-  const server = makeServer('localhost', 8080, 100)
-
-  let nums = [1, 2, 3]
-  nums = appendSlice(nums, 4, 5)
-
-  const scores = makeMap({ alice: 95, bob: 87, carol: 92 })
-
-  console.log('point:', pt)
-  console.log('server.port:', server.port)
-  console.log('nums:', nums)
-  console.log('alice score:', scores.get('alice'))
-  console.log('total scores:', scores.size)
-}
-
-demonstrateGoTypes()
 ```
 
 ```output
-point: { x: 3, y: 4 }
-server.port: 8080
-nums: [ 1, 2, 3, 4, 5 ]
-alice score: 95
-total scores: 3
+hello Gopher 0
+hello Gopher 1
+hello Gopher 2
+Gopher has 6 letters
 ```
 
-**SE lens:** Go's type system is intentionally small: no generics until Go 1.18, no enums, no union types, no inheritance. The designers believed the expressiveness cost of these features was less valuable than the simplicity of having one obvious way to structure code. The tradeoff is real: more Go code is more repetitive than equivalent Rust or Haskell code. The designers consider this a worthwhile trade for faster onboarding and easier reading.
+**Walkthrough:**
 
-## What Go Deliberately Omits (and Why)
+- Every Go file starts with `package`. A program's entry point is `func main()` in `package main`.
+- `import "fmt"` brings in the formatting package. Names from it are written `fmt.Println`: the package name is always part of the call, so a reader knows where every function comes from.
+- `name := "Gopher"` declares a variable and infers its type (`string`). `var count int` declares one with an explicit type; it starts at `0`.
+- `for` is Go's only loop. This is the C-style form: start; condition; step. There are no brackets around the condition, but the braces are required.
+- `fmt.Println` prints its arguments separated by spaces. `fmt.Printf` fills in a template: `%s` for a string, `%d` for an integer, `%v` for any value, and `\n` ends the line.
 
-Go's omissions are as important as its features:
+```check
+You declare `x := 5` inside `main` and never use it. What happens?
+- [ ] A warning, and the program runs :: Go has no warnings for this.
+- [x] It doesn't compile: `declared and not used` :: Go treats unused variables, and unused imports, as errors. Leftover variables are often a sign of a bug, and the rule keeps code free of dead names.
+- [ ] `x` is removed by the compiler and nothing is said :: The compiler refuses the program and names the line.
+```
 
-```javascript
-function explainOmissions() {
-  const omissions = [
-    { feature: 'Exceptions', why: 'Exceptions create invisible control flow. Go uses error return values — every failure is explicit.' },
-    { feature: 'Inheritance', why: 'Inheritance hierarchies become fragile as systems grow. Go uses composition and interfaces.' },
-    { feature: 'Method overloading', why: 'Different names for different behaviours is more readable at call sites.' },
-    { feature: 'Operator overloading', why: '+, -, *, / mean arithmetic. Custom + on a Matrix type surprises readers.' },
-    { feature: 'Generics (until 1.18)', why: 'For 13 years, simplicity was valued more than type-safe collections. Generics arrived in 2022 after community pressure.' },
-  ]
+## Zero Values and Multiple Results
 
-  omissions.forEach(({ feature, why }) => {
-    console.log(`Omitted: ${feature}`)
-    console.log(`  Why: ${why}`)
-  })
+```go
+package main
+
+import "fmt"
+
+func divmod(a, b int) (int, int) {
+    return a / b, a % b
 }
 
-explainOmissions()
+func main() {
+    var i int
+    var f float64
+    var s string
+    var ok bool
+    fmt.Printf("%d %v %q %v\n", i, f, s, ok)
+
+    q, r := divmod(17, 5)
+    fmt.Println(q, r)
+    _, rest := divmod(9, 4)
+    fmt.Println(rest)
+
+    fmt.Println(7/2, 7.0/2)
+}
 ```
 
 ```output
-Omitted: Exceptions
-  Why: Exceptions create invisible control flow. Go uses error return values — every failure is explicit.
-Omitted: Inheritance
-  Why: Inheritance hierarchies become fragile as systems grow. Go uses composition and interfaces.
-Omitted: Method overloading
-  Why: Different names for different behaviours is more readable at call sites.
-Omitted: Operator overloading
-  Why: +, -, *, / mean arithmetic. Custom + on a Matrix type surprises readers.
-Omitted: Generics (until 1.18)
-  Why: For 13 years, simplicity was valued more than type-safe collections. Generics arrived in 2022 after community pressure.
+0 0 "" false
+3 2
+1
+3 3.5
 ```
 
-**SE lens:** Rob Pike's axiom: "Complexity is multiplicative." Every feature interacts with every other feature, creating N² potential interactions. A smaller language has fewer interactions to understand. The Go team made this explicit: they measure success by how long a new engineer takes to become productive, not by how expressive the language is.
+**Walkthrough:**
+
+- Every type has a **zero value**, and a variable declared without a value holds it: `0`, `0.0`, `""`, `false`. There is no "uninitialized" memory in Go.
+- `divmod(a, b int)` shares one type between two parameters. `(int, int)` declares two results, returned together and received together: `q, r := divmod(17, 5)`. Multiple results are how Go returns a value **and** an error, which Level 2 builds on.
+- `_` is the blank identifier: it receives a value you don't need, so it isn't an unused variable.
+- `%q` prints a string with quotes, which makes an empty string visible.
+- Integer division rounds toward zero: `7/2` is `3`. Write `7.0` to get a floating-point result. Go never converts between number types silently: adding an `int` to a `float64` doesn't compile until you write `float64(n)`.
+
+## if, switch and the Other for Loops
+
+```go
+package main
+
+import (
+    "fmt"
+    "strconv"
+)
+
+func classify(n int) string {
+    switch {
+    case n < 0:
+        return "negative"
+    case n == 0:
+        return "zero"
+    case n%2 == 0:
+        return "even"
+    default:
+        return "odd"
+    }
+}
+
+func main() {
+    for _, n := range []int{-4, 0, 7, 10} {
+        fmt.Println(n, classify(n))
+    }
+
+    total := 0
+    for total < 10 { // a for with only a condition is Go's while loop
+        total += 3
+    }
+    fmt.Println(total)
+
+    if v, err := strconv.Atoi("42"); err == nil {
+        fmt.Println(v + 1)
+    }
+}
+```
+
+```output
+-4 negative
+0 zero
+7 odd
+10 even
+12
+43
+```
+
+**Walkthrough:**
+
+- A `switch` with no value tests each `case` condition in order and runs the first true one. Cases don't fall through to the next, so there's no `break` to forget.
+- `for _, n := range list` visits each element; `range` gives the position and the value, and `_` drops the position.
+- `for total < 10 { ... }` repeats while the condition holds. `for { ... }` with nothing repeats forever, until a `break` or `return`.
+- `if v, err := strconv.Atoi("42"); err == nil { ... }` runs a short statement before the condition. `v` and `err` exist only inside the `if`. `strconv.Atoi` turns text into an `int` and also returns an error value, which is `nil` when nothing went wrong.
+- Several imports go in one bracketed `import ( ... )` block.
+
+## Slices and Maps
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    nums := []int{3, 1, 4}
+    nums = append(nums, 1, 5)
+    fmt.Println(nums, len(nums), nums[1:3])
+
+    ages := map[string]int{"ann": 31}
+    ages["bo"] = 25
+    age, found := ages["cy"]
+    fmt.Println(ages["ann"], age, found, len(ages))
+    fmt.Println(ages)
+
+    delete(ages, "ann")
+    for name, a := range ages {
+        fmt.Println(name, a)
+    }
+}
+```
+
+```output
+[3 1 4 1 5] 5 [1 4]
+31 0 false 2
+map[ann:31 bo:25]
+bo 25
+```
+
+**Walkthrough:**
+
+- `[]int{3, 1, 4}` is a **slice**: a growable list. `append` returns the slice with values added, and you must keep the result (`nums = append(nums, ...)`), for reasons Level 5 explains. `nums[1:3]` is the part from position 1 up to, not including, 3.
+- `map[string]int` maps string keys to integer values. Looking up a missing key gives the zero value; the two-result form `age, found := ages["cy"]` tells you whether the key was there.
+- `fmt.Println` prints a map with its keys sorted. But a `for ... range` over a map visits keys in an order that Go deliberately varies from run to run, so never rely on it.
+
+## Structs and Methods
+
+```go
+package main
+
+import "fmt"
+
+type Rect struct {
+    W, H float64
+}
+
+func (r Rect) Area() float64 { // value receiver: works on a copy
+    return r.W * r.H
+}
+
+func (r *Rect) Scale(k float64) { // pointer receiver: changes the original
+    r.W *= k
+    r.H *= k
+}
+
+func main() {
+    r := Rect{W: 2, H: 3}
+    fmt.Println(r.Area())
+    r.Scale(2)
+    fmt.Println(r, r.Area())
+    fmt.Printf("%+v\n", r)
+}
+```
+
+```output
+6
+{4 6} 24
+{W:4 H:6}
+```
+
+**Walkthrough:**
+
+- `type Rect struct { W, H float64 }` declares a struct type with two fields. `Rect{W: 2, H: 3}` builds one, naming the fields.
+- A **method** is a function with a **receiver** written before its name: `func (r Rect) Area()`. A value receiver gets a copy of the struct, so it can't change the caller's value. A pointer receiver, `(r *Rect)`, gets the address, so `Scale` changes `r` itself. Go takes the address for you when you call `r.Scale(2)`.
+- Rule of thumb: if any method needs a pointer receiver, give all of the type's methods pointer receivers, so the type behaves consistently.
+- `%+v` prints a struct with its field names.
+
+## Interfaces Are Satisfied Implicitly
+
+```go
+package main
+
+import (
+    "fmt"
+    "math"
+)
+
+type Shape interface {
+    Area() float64
+    Perimeter() float64
+}
+
+type Rect struct{ W, H float64 }
+type Circle struct{ R float64 }
+
+func (r Rect) Area() float64      { return r.W * r.H }
+func (r Rect) Perimeter() float64 { return 2 * (r.W + r.H) }
+
+func (c Circle) Area() float64      { return math.Pi * c.R * c.R }
+func (c Circle) Perimeter() float64 { return 2 * math.Pi * c.R }
+
+func describe(s Shape) string {
+    return fmt.Sprintf("area %.2f, perimeter %.2f", s.Area(), s.Perimeter())
+}
+
+func main() {
+    shapes := []Shape{Rect{3, 4}, Circle{1}}
+    for _, s := range shapes {
+        fmt.Println(describe(s))
+    }
+}
+```
+
+```output
+area 12.00, perimeter 14.00
+area 3.14, perimeter 6.28
+```
+
+**Walkthrough:**
+
+- `type Shape interface { ... }` lists methods. Any type that has those methods **is** a `Shape`. `Rect` never says `implements Shape`; it just has `Area` and `Perimeter`.
+- This is the opposite of Java or C#, where a class must name every interface it implements. In Go the user of a type defines the interface it needs, after the fact, even for types from other packages. Interfaces stay small, often one or two methods.
+- `[]Shape{...}` holds values of different types behind one interface. `fmt.Sprintf` is `Printf` that returns the text instead of printing it, and `%.2f` prints two decimals.
+
+```check
+`Rect`'s `Area` method has a pointer receiver, `func (r *Rect) Area() float64`. Which of these compiles?
+- [ ] `var s Shape = Rect{1, 2}` :: The method set of the value type `Rect` doesn't include pointer-receiver methods, so the compiler says `Rect does not implement Shape (method Area has pointer receiver)`.
+- [x] `var s Shape = &Rect{1, 2}` :: A `*Rect` has both value- and pointer-receiver methods, so it satisfies the interface.
+- [ ] Neither: interfaces can't hold structs :: Interfaces can hold any type whose methods match.
+```
+
+## What Go Leaves Out, on Purpose
+
+- **No classes or inheritance.** Structs plus methods, and **embedding** (Level 6) to reuse code.
+- **No exceptions.** Errors are ordinary values returned from functions (Level 2).
+- **One loop keyword, no `?:` operator, no default arguments, no overloading.** Fewer ways to write the same thing.
+- **Generics arrived late** (Go 1.18, in 2022), after years of deliberate caution (Level 7).
+
+**SE lens:** Go optimizes for **reading** code, by many people, years later. Fewer features means fewer styles; `gofmt` means one layout; explicit package prefixes and explicit error handling mean little hidden behaviour. The cost is more typing. Go's designers judged that trade worth it for large teams.
 
 ## Challenge: interface_system
 
-Implement a Go-style implicit interface checker.
+Implement the `Shape` interface for `Rect`, `Circle` and `Triangle`, then write two functions over a slice of shapes:
 
-`createInterfaceSystem()` — returns an object with:
-- `.defineInterface(name, methods)` — registers an interface; `methods` is an array of method name strings
-- `.registerType(name, implementation)` — registers a type with its methods; `implementation` is an object with the actual functions
-- `.satisfies(typeName, interfaceName)` — returns `true` if the type has all the interface's methods, `false` otherwise
-- `.call(typeName, methodName, ...args)` — calls the method on the type; throws `'no such type'` or `'no such method'`
+- `Rect`: area W × H, perimeter 2 × (W + H). `Circle`: area π × R², perimeter 2 × π × R (`math.Pi`).
+- `Triangle` has three sides A, B, C. Perimeter A + B + C; area by Heron's formula: s = (A + B + C) / 2, area = √(s(s − A)(s − B)(s − C)) (`math.Sqrt`).
+- `TotalArea(shapes)` returns the sum of the areas (0 for none).
+- `LargestIndex(shapes)` returns the position of the shape with the largest area, the first one on ties, or `-1` for an empty slice.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Each method is one line, like `func (r Rect) Area() float64 { return r.W * r.H }`. You'll need `import "math"` at the top.
+---
+Triangle area: `s := (t.A + t.B + t.C) / 2` then `return math.Sqrt(s * (s - t.A) * (s - t.B) * (s - t.C))`.
+---
+`LargestIndex`: start with `best := -1`, and in `for i, s := range shapes` set `best = i` when `best == -1 || s.Area() > shapes[best].Area()`.
+```
 
 ```challenge
-function createInterfaceSystem() {
-  return {
-    defineInterface(name, methods) {},
-    registerType(name, implementation) {},
-    satisfies(typeName, interfaceName) { return false },
-    call(typeName, methodName, ...args) { return null },
-  }
+type Shape interface {
+    Area() float64
+    Perimeter() float64
+}
+
+type Rect struct{ W, H float64 }
+type Circle struct{ R float64 }
+type Triangle struct{ A, B, C float64 }
+
+func (r Rect) Area() float64 { panic("TODO") }
+func (r Rect) Perimeter() float64 { panic("TODO") }
+func (c Circle) Area() float64 { panic("TODO") }
+func (c Circle) Perimeter() float64 { panic("TODO") }
+func (t Triangle) Area() float64 { panic("TODO") }
+func (t Triangle) Perimeter() float64 { panic("TODO") }
+
+func TotalArea(shapes []Shape) float64 {
+    panic("TODO")
+}
+
+func LargestIndex(shapes []Shape) int {
+    panic("TODO")
 }
 ```
 
 ```test
-const sys = createInterfaceSystem()
-sys.defineInterface('Writer', ['write'])
-sys.defineInterface('Closer', ['close'])
-sys.registerType('File', { write: (data) => `file:${data}`, close: () => 'closed' })
-sys.registerType('Net', { write: (data) => `net:${data}` })
-assert sys.satisfies('File', 'Writer') === true
-assert sys.satisfies('File', 'Closer') === true
-assert sys.satisfies('Net', 'Closer') === false
-assert sys.call('File', 'write', 'hello') === 'file:hello'
-assert sys.call('File', 'close') === 'closed'
-let threw = false
-try { sys.call('Unknown', 'write', 'x') } catch (e) { threw = true }
-assert threw === true
+near := func(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
+assert near(Rect{3, 4}.Area(), 12) && near(Rect{3, 4}.Perimeter(), 14) && near(Circle{2}.Area(), 4*math.Pi) && near(Circle{0.5}.Perimeter(), math.Pi)
+assert near(Triangle{3, 4, 5}.Area(), 6) && near(Triangle{3, 4, 5}.Perimeter(), 12) && near(Triangle{2, 2, 2}.Area(), math.Sqrt(3))
+assert near(TotalArea([]Shape{Rect{2, 5}, Triangle{3, 4, 5}}), 16) && near(TotalArea(nil), 0)
+assert LargestIndex([]Shape{Rect{1, 1}, Circle{1}, Rect{4, 1}}) == 2 && LargestIndex([]Shape{}) == -1 && LargestIndex([]Shape{Circle{10}}) == 0
+assert LargestIndex([]Shape{Rect{2, 2}, Rect{1, 4}, Triangle{3, 4, 5}}) == 2 && LargestIndex([]Shape{Rect{2, 3}, Rect{3, 2}}) == 0 && LargestIndex([]Shape{Rect{10, 0.1}, Circle{1}}) == 1
+```
+
+```solution
+import "math"
+
+type Shape interface {
+    Area() float64
+    Perimeter() float64
+}
+
+type Rect struct{ W, H float64 }
+type Circle struct{ R float64 }
+type Triangle struct{ A, B, C float64 }
+
+func (r Rect) Area() float64      { return r.W * r.H }
+func (r Rect) Perimeter() float64 { return 2 * (r.W + r.H) }
+
+func (c Circle) Area() float64      { return math.Pi * c.R * c.R }
+func (c Circle) Perimeter() float64 { return 2 * math.Pi * c.R }
+
+func (t Triangle) Area() float64 {
+    s := (t.A + t.B + t.C) / 2
+    return math.Sqrt(s * (s - t.A) * (s - t.B) * (s - t.C))
+}
+func (t Triangle) Perimeter() float64 { return t.A + t.B + t.C }
+
+func TotalArea(shapes []Shape) float64 {
+    total := 0.0
+    for _, s := range shapes {
+        total += s.Area()
+    }
+    return total
+}
+
+func LargestIndex(shapes []Shape) int {
+    best := -1
+    for i, s := range shapes {
+        if best == -1 || s.Area() > shapes[best].Area() {
+            best = i
+        }
+    }
+    return best
+}
+```
+
+## Challenge: word_stats
+
+Write `func WordStats(text string) (int, string)` that returns two results: how many words `text` has, and its longest word (the first one on ties, `""` when there are no words).
+
+Words are separated by any whitespace. `strings.Fields(text)` returns them as a `[]string`, already without spaces. Length is `len(word)`; the tests use ASCII.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Add `import "strings"` at the top, then `words := strings.Fields(text)`.
+---
+`longest := ""` and loop: `for _, w := range words { if len(w) > len(longest) { longest = w } }`. Strictly greater keeps the first of equal-length words.
+---
+`return len(words), longest`.
+```
+
+```challenge
+func WordStats(text string) (int, string) {
+    panic("TODO")
+}
+```
+
+```test
+n, w := WordStats("the quick brown fox")
+assert n == 4 && w == "quick"
+assert func() bool { n, w := WordStats("  spaced   out\ttext\n"); return n == 3 && w == "spaced" }()
+assert func() bool { n, w := WordStats(""); return n == 0 && w == "" }() && func() bool { n, w := WordStats("   "); return n == 0 && w == "" }()
+assert func() bool { n, w := WordStats("ab cd ef"); return n == 3 && w == "ab" }() && func() bool { n, w := WordStats("solo"); return n == 1 && w == "solo" }()
+assert func() bool { n, w := WordStats("a bb ccc dd e"); return n == 5 && w == "ccc" }()
+```
+
+```solution
+import "strings"
+
+func WordStats(text string) (int, string) {
+    words := strings.Fields(text)
+    longest := ""
+    for _, w := range words {
+        if len(w) > len(longest) {
+            longest = w
+        }
+    }
+    return len(words), longest
+}
+```
+
+## Challenge: run_length
+
+Write `func RunLength(s string) string` that compresses runs of the same character: each run becomes the character followed by how many times it repeats.
+
+- `RunLength("aaabcc")` is `"a3b1c2"`.
+- An empty string gives `""`.
+- Characters are compared as **runes** (Unicode characters), not bytes: `RunLength("ééx")` is `"é2x1"`.
+
+`for _, r := range s` visits a string rune by rune; `r` is a `rune`, and `string(r)` turns it back into text. `strconv.Itoa(n)` turns an `int` into text. `strings.Builder` builds a string piece by piece: `var b strings.Builder`, `b.WriteString(...)`, `b.String()`.
+
+**▶ Run Tests** calls your code with the inputs in the tests below and with others you can't see.
+
+```hint
+Keep the current rune and its count: `var cur rune` and `count := 0`. Imports: `"strconv"` and `"strings"`.
+---
+In the loop, if `count > 0 && r == cur` add one; otherwise write out the previous run (if `count > 0`), then start a new one: `cur, count = r, 1`.
+---
+After the loop the last run is still unwritten: `if count > 0 { b.WriteString(string(cur) + strconv.Itoa(count)) }`.
+```
+
+```challenge
+func RunLength(s string) string {
+    panic("TODO")
+}
+```
+
+```test
+assert RunLength("aaabcc") == "a3b1c2"
+assert RunLength("") == "" && RunLength("x") == "x1"
+assert RunLength("abc") == "a1b1c1" && RunLength("zzzzzzzzzzzz") == "z12"
+assert RunLength("ééx") == "é2x1" && RunLength("aabbaa") == "a2b2a2"
+assert RunLength("  !!") == " 2!2" && RunLength("aAa") == "a1A1a1"
+```
+
+```solution
+import (
+    "strconv"
+    "strings"
+)
+
+func RunLength(s string) string {
+    var b strings.Builder
+    var cur rune
+    count := 0
+    for _, r := range s {
+        if count > 0 && r == cur {
+            count++
+            continue
+        }
+        if count > 0 {
+            b.WriteString(string(cur) + strconv.Itoa(count))
+        }
+        cur, count = r, 1
+    }
+    if count > 0 {
+        b.WriteString(string(cur) + strconv.Itoa(count))
+    }
+    return b.String()
+}
 ```
