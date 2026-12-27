@@ -3,20 +3,14 @@ import { ChatContext } from "./chatContext.js";
 import { useLocation } from "react-router-dom";
 import { LESSON_MAP } from "../courses/index.js";
 import { getGpuScore } from "../utils/gpuScore.js";
+import { ANNOUNCE_EVERY_MS, heardFrom, lovelaceHost, mentions, openLessons, shortKey, stillHere } from "./chatPresence.ts";
 
-// ChatProvider wraps the whole app (see App.jsx), so anything imported at
-// module scope here ends up in the main entry bundle every page pays for
-// before it can render. nostr-tools (relay delivery) and trystero (P2P room)
-// are both sizable — dynamic-imported instead so they load as their own
-// chunk. Both are also *prefetched* during browser idle time (see
-// scheduleIdle below) rather than the instant they're needed — fetching them
-// eagerly on mount / on chat-open made their fetch+parse compete with the
-// user's first keystrokes and with Lovelace's P2P channel coming up, which
-// read as "typing lag" and "Lovelace lag" respectively. Idle-time prefetch
-// means both are already warm in cache by the time they're actually used, in
-// virtually every real session. Delivery to all users is unaffected — the
-// relay module load is still kicked off unconditionally, just scheduled for
-// idle time instead of blocking the main thread immediately.
+// Everything in the chat goes through relay servers (nostrChat.js): messages, who is here, and
+// questions for Lovelace. Browsers never connect to each other, so nobody sees another person's
+// IP address. Nothing here comes from the signed-in account: the name is random or typed in.
+//
+// ChatProvider wraps the whole app, so the relay library is loaded when the browser is idle
+// instead of being in the bundle every page waits for.
 function scheduleIdle(fn) {
   if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
     const id = window.requestIdleCallback(fn, { timeout: 2000 });
@@ -32,13 +26,7 @@ function loadNostrChat() {
   return nostrChatModulePromise;
 }
 
-let trysteroModulePromise = null;
-function loadTrystero() {
-  if (!trysteroModulePromise) trysteroModulePromise = import("@trystero-p2p/nostr");
-  return trysteroModulePromise;
-}
-
-const APP_CONFIG = { appId: "open-calc-v1" };
+const ROOM = "global";
 const MAX_MESSAGES = 200;
 const HISTORY_HOURS = 24;
 
@@ -51,9 +39,14 @@ const NAMES = [
   "Leibniz", "Fermat", "Hilbert", "Cauchy", "Fourier",
 ];
 
-function makeUsername() {
-  return ADJ[Math.floor(Math.random() * ADJ.length)] +
-         NAMES[Math.floor(Math.random() * NAMES.length)];
+// The random name is kept, so that people can still @mention you after a reload.
+function loadUsername() {
+  const saved = localStorage.getItem("oc-chat-username");
+  if (saved) return saved;
+  const name = ADJ[Math.floor(Math.random() * ADJ.length)] +
+               NAMES[Math.floor(Math.random() * NAMES.length)];
+  localStorage.setItem("oc-chat-username", name);
+  return name;
 }
 
 const BAD_PATTERNS = [/f+u+c+k+/gi, /s+h+i+t+/gi, /a+s+s+h+o+l+e/gi, /b+i+t+c+h/gi];
@@ -63,6 +56,8 @@ function filterText(text) {
   return t;
 }
 
+// Finds nothing today: LESSON_MAP is keyed by the lesson's slug alone, not "chapter/slug". Repairing it
+// would start telling everyone in the chat which lesson you have open, so SECURITY.md must change with it.
 function lessonInfoFromPath(pathname) {
   const m = pathname.match(/^\/chapter\/([^/]+)(?:\/([^/]+))?/);
   if (!m || !m[2]) return null;
@@ -83,9 +78,7 @@ function mergeMessages(existing, incoming) {
 export function ChatProvider({ children }) {
   const location = useLocation();
 
-  const [username, setUsernameState] = useState(
-    () => localStorage.getItem("oc-chat-username") || makeUsername(),
-  );
+  const [username, setUsernameState] = useState(loadUsername);
   const [blockedUsers, setBlockedUsers] = useState(() => {
     try { return JSON.parse(localStorage.getItem("oc-blocked-peers") || "[]"); }
     catch { return []; }
@@ -96,13 +89,10 @@ export function ChatProvider({ children }) {
   );
 
   const [globalMessages, setGlobalMessages] = useState([]);
-  const [globalPeers, setGlobalPeers] = useState(0);
-  const [currentLessonId, setCurrentLessonId] = useState(null);
-  const [currentLessonTitle, setCurrentLessonTitle] = useState(null);
-  // activeLessons: Map<lessonId, { title: string, users: string[] }>
-  const [activeLessons, setActiveLessons] = useState(new Map());
-  // peers: P2P-connected users { peerId, username, lessonId, lessonTitle }
-  const [peers, setPeers] = useState([]);
+  // Everyone else in the chat, by public key (see chatPresence.ts).
+  const [people, setPeople] = useState(() => new Map());
+  const [myKey, setMyKey] = useState("");
+  const [myGpuScore, setMyGpuScore] = useState(null);
   const [connected, setConnected] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [globalHistoryLoaded, setGlobalHistoryLoaded] = useState(false);
@@ -110,71 +100,31 @@ export function ChatProvider({ children }) {
   // Flips true once the dynamically-imported nostrChat module has resolved
   // and the keypair/pool are set up — gates the relay-subscription effect.
   const [nostrLoaded, setNostrLoaded] = useState(false);
-  // Whether the chat panel is open — gates the WebRTC P2P room (and the GPU/
-  // host-election machinery it carries for Lovelace). The Nostr relay layer
-  // below is NOT gated by this — it alone delivers messages/history to
-  // everyone, regardless of whether any given user has chat open.
   const [chatOpen, setChatOpen] = useState(false);
 
-  const sendGlobalRef = useRef(null);
   const usernameRef = useRef(username);
   usernameRef.current = username;
+  const blockedPeersRef = useRef(blockedPeers);
+  blockedPeersRef.current = blockedPeers;
   const nostrPool = useRef(null);
   const keypair = useRef(null);
 
-  // Lovelace P2P host election
-  const myGpuScoreRef = useRef(0);
-  const peerScoresRef = useRef(new Map());
-  const [lovelaceHostId, setLovelaceHostId] = useState("local");
-  const lovelaceHostIdRef = useRef("local");
   const [pendingLovelaceQueries, setPendingLovelaceQueries] = useState([]);
-  const sendLovelaceChannelRef = useRef(null);
 
-  // Lesson presence: peerId -> { lessonId, title, username } | null
-  const peerLessonsRef = useRef(new Map());
-  // My own current lesson (kept in a ref so callbacks always see current value)
-  const currentLessonRef = useRef(null);
+  const currentLesson = useMemo(() => lessonInfoFromPath(location.pathname), [location.pathname]);
+  const peers = useMemo(() => [...people.values()], [people]);
+  const activeLessons = useMemo(() => openLessons(people, currentLesson), [people, currentLesson]);
+  const hostKey = lovelaceHost(people, myKey, myGpuScore ?? 0);
+  const isLovelaceHost = hostKey === myKey;
 
-  function reelectHost() {
-    const myPk = keypair.current?.pk ?? "";
-    let bestId = "local";
-    let bestScore = myGpuScoreRef.current;
-    let bestPk = myPk;
-    for (const [pid, { score, pk }] of peerScoresRef.current) {
-      // Higher score wins; equal score → lower pk wins (deterministic across both clients)
-      if (score > bestScore || (score === bestScore && pk < bestPk)) {
-        bestScore = score; bestId = pid; bestPk = pk;
-      }
-    }
-    lovelaceHostIdRef.current = bestId;
-    setLovelaceHostId(bestId);
-  }
-
-  function rebuildActiveLessons() {
-    const map = new Map();
-    const peerList = [];
-    // Include peers
-    for (const [peerId, info] of peerLessonsRef.current) {
-      if (!info) continue;
-      peerList.push({
-        peerId,
-        username: info.username,
-        lessonId: info.lessonId || null,
-        lessonTitle: info.title || null,
-      });
-      if (!info.lessonId) continue;
-      if (!map.has(info.lessonId)) map.set(info.lessonId, { title: info.title || info.lessonId, users: [] });
-      map.get(info.lessonId).users.push(info.username);
-    }
-    // Include self
-    const myLesson = currentLessonRef.current;
-    if (myLesson) {
-      if (!map.has(myLesson.id)) map.set(myLesson.id, { title: myLesson.title || myLesson.id, users: [] });
-      map.get(myLesson.id).users.unshift("You");
-    }
-    setActiveLessons(new Map(map));
-    setPeers(peerList);
-  }
+  // What I tell the others about myself. In a ref, so the timers below always send the current one.
+  const aboutMeRef = useRef({});
+  aboutMeRef.current = {
+    username,
+    lessonId: currentLesson?.id ?? null,
+    title: currentLesson?.title ?? null,
+    score: myGpuScore ?? 0,
+  };
 
   const markAllRead = useCallback(() => setUnreadCount(0), []);
 
@@ -204,105 +154,70 @@ export function ChatProvider({ children }) {
 
   // Init Nostr keypair + pool once — nostrChat.js is dynamic-imported (see
   // loadNostrChat above), scheduled for idle time so the fetch+parse doesn't
-  // compete with the user's first interactions right after page load. Also
-  // prefetches trystero here (idle, not gated on chatOpen) so that when chat
-  // is actually opened, its P2P room — and Lovelace's channel over it —
-  // comes up from a warm cache instead of a fresh network fetch.
+  // compete with the user's first interactions right after page load.
   useEffect(() => {
     let cancelled = false;
     const cancelIdle = scheduleIdle(() => {
-      loadTrystero();
       loadNostrChat().then(mod => {
         if (cancelled) return;
         keypair.current = mod.getOrCreateKeypair();
         nostrPool.current = mod.createPool();
+        setMyKey(keypair.current.pk);
         setNostrLoaded(true);
       });
     });
     return () => {
       cancelled = true;
       cancelIdle();
-      try { nostrPool.current?.close?.([], {}); } catch {}
+      try { nostrPool.current?.destroy?.(); } catch {}
     };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    getGpuScore().then(score => { if (!cancelled) setMyGpuScore(score); });
+    return () => { cancelled = true; };
   }, []);
 
   // Track chat-panel open/closed state, via the same window event Taskbar.jsx
   // dispatches and AppShell.jsx already listens to for the panel's own
-  // visibility — kept independent here so this provider can gate the P2P
-  // room without any prop plumbing.
+  // visibility.
   useEffect(() => {
     const handler = () => setChatOpen(o => !o);
     window.addEventListener("oc-toggle-chat", handler);
     return () => window.removeEventListener("oc-toggle-chat", handler);
   }, []);
 
-  function makeIncomingMsg(data, peerId) {
-    return {
-      id: `${peerId}-${data.ts}`,
-      peerId,
-      username: String(data.username).slice(0, 20),
-      text: filterText(String(data.text).slice(0, 500)),
-      timestamp: data.ts,
-      isOwn: false,
-      isLovelace: !!data.isLovelace,
-    };
-  }
-
-  // Nostr relay layer — ALWAYS active, regardless of chatOpen. This alone
-  // delivers live messages and history to everyone (see nostrChat.js); the
-  // WebRTC room below is additional, not required for basic chat delivery.
-  // Re-runs when roomKey increments (manual reconnect) or once nostrLoaded
-  // flips true after the dynamic import resolves.
+  // Messages: the last day's, then new ones as they arrive.
+  // Re-runs when roomKey increments (manual reconnect).
   useEffect(() => {
     if (!nostrLoaded || !nostrPool.current) return;
 
     let cancelled = false;
     const nostrLiveSub = { current: null };
     const liveFrom = Math.floor(Date.now() / 1000);
-    const myPeerId = keypair.current?.pk?.slice(0, 16);
 
     loadNostrChat().then(({ subscribeHistory, subscribeLive }) => {
       if (cancelled) return;
       subscribeHistory(
-        nostrPool.current, "global", HISTORY_HOURS,
-        // parseNostrEvent (nostrChat.js) hardcodes isOwn: false since it has
-        // no notion of "me" — correct it here for messages we sent in a past
-        // session, so they render as "Me" (no Block button) after a reload.
-        // _canonKey lets mergeMessages deduplicate against P2P-first deliveries.
+        nostrPool.current, ROOM, HISTORY_HOURS,
         msg => {
-          const withKey = { ...msg, _canonKey: `${msg.username}-${msg.timestamp}` };
-          setGlobalMessages(prev =>
-            mergeMessages(prev, [msg.peerId === myPeerId ? { ...withKey, isOwn: true } : withKey]),
-          );
+          const isOwn = msg.pubkey === keypair.current.pk && !msg.isLovelace;
+          setGlobalMessages(prev => mergeMessages(prev, [{ ...msg, isOwn, text: filterText(msg.text) }]));
         },
         () => {
           if (cancelled) return;
           setGlobalHistoryLoaded(true);
           // Keep listening for new Nostr events after history is loaded
           nostrLiveSub.current = subscribeLive(
-            nostrPool.current, "global", liveFrom,
+            nostrPool.current, ROOM, liveFrom,
             msg => {
-              // Drop relay echoes of our own messages and all Lovelace responses.
-              // Our own: peerId matches our pubkey slice.
-              // Lovelace: the host that ran the AI already added it locally via
-              //   sendLovelaceResponse() → sendMessage(text, true), which sets
-              //   id "lovelace-ai-{ts}". The Nostr echo comes back as
-              //   "nostr-{eventId}" — a different id — so mergeMessages misses
-              //   it; _canonKey also races the local state commit. Simplest
-              //   correct fix: every client drops Lovelace Nostr echoes because
-              //   all clients receive the canonical copy via the P2P channel or
-              //   their own local sendMessage call.
-              if (msg.peerId === myPeerId || msg.peerId === "lovelace-ai") return;
-              // Attach canonical key for cross-transport deduplication
-              const withKey = { ...msg, _canonKey: `${msg.username}-${msg.timestamp}` };
-              setGlobalMessages(prev => {
-                // Drop if already delivered via P2P (same canonKey)
-                if (prev.some(m => m._canonKey === withKey._canonKey && m._canonKey)) return prev;
-                return mergeMessages(prev, [withKey]);
-              });
+              // Already shown when I sent it (Lovelace's answers too, when I am the host).
+              if (msg.pubkey === keypair.current.pk) return;
+              setGlobalMessages(prev => mergeMessages(prev, [{ ...msg, text: filterText(msg.text) }]));
               setUnreadCount(n => n + 1);
-              // Notify if we were @mentioned in a Nostr-delivered message
-              if (Array.isArray(msg.mentions) && msg.mentions.includes(usernameRef.current)) {
+              // My own browser looks for my name, so a mention works whoever sent it.
+              if (!msg.isLovelace && !blockedPeersRef.current.has(msg.peerId) && mentions(msg.text, usernameRef.current)) {
                 window.dispatchEvent(new CustomEvent('oc-mention', {
                   detail: { from: msg.username, text: msg.text },
                 }));
@@ -319,163 +234,78 @@ export function ChatProvider({ children }) {
     };
   }, [roomKey, nostrLoaded]);
 
-  // WebRTC P2P room — transport for redundant/low-latency message delivery
-  // AND for Lovelace's GPU host-election + AI query routing. Connects as soon
-  // as nostr is loaded (so peers are discovered and visible before you even
-  // open the chat panel). Re-runs when roomKey increments (manual reconnect).
+  const announce = useCallback(async (type) => {
+    const { publishSignal } = await loadNostrChat();
+    if (!nostrPool.current || !keypair.current) return false;
+    return publishSignal(nostrPool.current, keypair.current.sk, ROOM, { type, ...aboutMeRef.current });
+  }, []);
+
+  // Who is here. Everyone says "hello" when they arrive, the others answer "here", and everyone
+  // repeats "here" now and then; whoever goes quiet is dropped from the list.
+  const readyToAnnounce = nostrLoaded && myGpuScore !== null;
   useEffect(() => {
-    if (!nostrLoaded) return;
-
-    // Reset peer state on each (re)connect
-    setGlobalPeers(0);
-    peerScoresRef.current.clear();
-    peerLessonsRef.current.clear();
-    lovelaceHostIdRef.current = "local";
-    setLovelaceHostId("local");
-
-    let room;
+    if (!readyToAnnounce) return;
     let cancelled = false;
+    let sub = null;
+    let answer = null;
+    setPeople(new Map());
 
-    // trystero is dynamic-imported (and idle-prefetched on mount above) so
-    // it isn't part of the bundle every page pays for, and is already warm
-    // by the time chat actually opens.
-    loadTrystero().then(({ joinRoom }) => {
+    const say = type => announce(type).then(sent => { if (!cancelled) setConnected(sent); });
+
+    loadNostrChat().then(({ subscribeSignals }) => {
       if (cancelled) return;
-
-      try {
-        room = joinRoom(APP_CONFIG, "open-calc-global");
-        const [send, receive] = room.makeAction("msg");
-        sendGlobalRef.current = send;
-
-        receive((data, peerId) => {
-          if (!data?.text || !data?.username) return;
-          // Keep this peer's username in the map so they show in the users list
-          // even if they haven't sent a lesson-presence event.
-          const peerInfo = peerLessonsRef.current.get(peerId);
-          if (peerInfo === undefined || peerInfo?.username !== data.username) {
-            peerLessonsRef.current.set(peerId, peerInfo
-              ? { ...peerInfo, username: data.username }
-              : { username: data.username, lessonId: null, title: null });
-            rebuildActiveLessons();
+      sub = subscribeSignals(nostrPool.current, ROOM, (pubkey, said) => {
+        const me = keypair.current.pk;
+        if (cancelled || pubkey === me) return;
+        if (said.type === "bye") {
+          setPeople(prev => { const next = new Map(prev); next.delete(pubkey); return next; });
+        } else if (said.type === "hello" || said.type === "here") {
+          setPeople(prev => heardFrom(prev, pubkey, said, Date.now()));
+          // Answer at a random moment, and once for several newcomers.
+          if (said.type === "hello" && !answer) {
+            answer = setTimeout(() => { answer = null; say("here"); }, 200 + Math.random() * 1300);
           }
-          const msg = makeIncomingMsg(data, peerId);
-          setGlobalMessages(prev => {
-            const canonKey = `${data.username}-${data.ts}`;
-            if (prev.some(m => m._canonKey === canonKey)) return prev;
-            return mergeMessages(prev, [{ ...msg, _canonKey: canonKey }]);
-          });
-          setUnreadCount(n => n + 1);
-          // Notify if we were @mentioned
-          if (Array.isArray(data.mentions) && data.mentions.includes(usernameRef.current)) {
-            window.dispatchEvent(new CustomEvent('oc-mention', {
-              detail: { from: data.username, text: data.text },
-            }));
-          }
-        });
-
-        let sendLv = null;
-        try {
-          const [lv, receiveLv] = room.makeAction("lovelace");
-          sendLv = lv;
-          sendLovelaceChannelRef.current = lv;
-
-          receiveLv((data, peerId) => {
-            if (data?.type === "announce") {
-              peerScoresRef.current.set(peerId, { score: data.score ?? 0, pk: data.pk ?? peerId });
-              reelectHost();
-            } else if (data?.type === "lesson-presence") {
-              peerLessonsRef.current.set(
-                peerId,
-                data.lessonId
-                  ? { lessonId: data.lessonId, title: data.title, username: data.username }
-                  : null,
-              );
-              rebuildActiveLessons();
-            } else if (data?.type === "query" && lovelaceHostIdRef.current === "local") {
-              setPendingLovelaceQueries(q =>
-                q.some(p => p.queryId === data.queryId)
-                  ? q
-                  : [...q, {
-                      queryId: data.queryId,
-                      text: data.text,
-                      recentMessages: data.recentMessages ?? [],
-                      lessonContext: data.lessonContext ?? null,
-                    }],
-              );
-            }
-          });
-        } catch (lvErr) {
-          console.warn("[Chat] Lovelace P2P channel setup failed:", lvErr);
+        } else if (said.type === "query" && said.to === me && typeof said.text === "string") {
+          setPendingLovelaceQueries(q =>
+            q.some(p => p.queryId === said.queryId)
+              ? q
+              : [...q, {
+                  queryId: said.queryId,
+                  text: said.text.slice(0, 500),
+                  recentMessages: Array.isArray(said.recentMessages) ? said.recentMessages.slice(-6) : [],
+                  lessonContext: said.lessonContext ?? null,
+                }],
+          );
         }
-
-        room.onPeerJoin(() => {
-          setGlobalPeers(n => n + 1);
-          sendLv?.({ type: "announce", score: myGpuScoreRef.current, pk: keypair.current?.pk ?? "" });
-          const myLesson = currentLessonRef.current;
-          if (myLesson) {
-            sendLv?.({
-              type: "lesson-presence",
-              lessonId: myLesson.id,
-              title: myLesson.title,
-              username: usernameRef.current,
-            });
-          }
-        });
-
-        room.onPeerLeave(peerId => {
-          setGlobalPeers(n => Math.max(0, n - 1));
-          peerScoresRef.current.delete(peerId);
-          reelectHost();
-          peerLessonsRef.current.delete(peerId);
-          rebuildActiveLessons();
-        });
-
-        setConnected(true);
-
-        // Compute + announce GPU score once per connection (i.e. once each time
-        // chat opens) — so the host election is already resolved by the time
-        // anyone actually needs it, without running continuously in the
-        // background while chat is closed.
-        getGpuScore().then(score => {
-          myGpuScoreRef.current = score;
-          reelectHost();
-          sendLv?.({ type: "announce", score, pk: keypair.current?.pk ?? "" });
-        });
-      } catch (e) {
-        console.warn("[Chat] Global room failed:", e);
-        setConnected(false);
-      }
+      });
+      say("hello");
     });
+
+    const repeat = setInterval(() => {
+      say("here");
+      setPeople(prev => stillHere(prev, Date.now()));
+    }, ANNOUNCE_EVERY_MS);
+    const leave = () => { announce("bye"); };
+    window.addEventListener("pagehide", leave);
 
     return () => {
       cancelled = true;
-      try { room?.leave(); } catch {}
-      sendGlobalRef.current = null;
-      sendLovelaceChannelRef.current = null;
-      setConnected(false);
-      setGlobalPeers(0);
+      clearInterval(repeat);
+      clearTimeout(answer);
+      window.removeEventListener("pagehide", leave);
+      try { sub?.close(); } catch {}
     };
-  }, [roomKey, nostrLoaded]);
+  }, [roomKey, readyToAnnounce, announce]);
 
-  // Track lesson from URL + broadcast presence on change
+  // Tell the others at once when my name or lesson changes.
+  const announcedRef = useRef(null);
   useEffect(() => {
-    const info = lessonInfoFromPath(location.pathname);
-    currentLessonRef.current = info;
-    setCurrentLessonId(info?.id ?? null);
-    setCurrentLessonTitle(info?.title ?? null);
-
-    // Broadcast lesson change to all connected peers
-    if (sendLovelaceChannelRef.current) {
-      sendLovelaceChannelRef.current({
-        type: "lesson-presence",
-        lessonId: info?.id ?? null,
-        title: info?.title ?? null,
-        username: usernameRef.current,
-      });
-    }
-
-    rebuildActiveLessons();
-  }, [location.pathname]);
+    const now = JSON.stringify([username, currentLesson?.id ?? null]);
+    if (!readyToAnnounce || announcedRef.current === now) return;
+    const first = announcedRef.current === null;
+    announcedRef.current = now;
+    if (!first) announce("here"); // the first one is the "hello" above
+  }, [username, currentLesson, readyToAnnounce, announce]);
 
   const sendMessage = useCallback((text, isLovelace = false) => {
     const filtered = filterText(text.trim().slice(0, 500));
@@ -483,38 +313,19 @@ export function ChatProvider({ children }) {
     const ts = Date.now();
     const uname = isLovelace ? "Lovelace" : usernameRef.current;
     const peerId = isLovelace ? "lovelace-ai" : "local";
-    // Extract @username mentions against known P2P peers so recipients get notified
-    const mentions = [];
-    if (!isLovelace) {
-      const mentionTokens = (filtered.match(/@(\w+)/g) || []).map(m => m.slice(1).toLowerCase());
-      for (const [, info] of peerLessonsRef.current) {
-        if (info?.username && mentionTokens.includes(info.username.toLowerCase())) {
-          mentions.push(info.username);
-        }
-      }
-    }
-    const payload = { text: filtered, username: uname, ts, isLovelace, ...(mentions.length ? { mentions } : {}) };
-    // Canonical dedup key matches what the P2P receive handler checks
-    const canonKey = `${uname}-${ts}`;
+    const payload = { text: filtered, username: uname, ts, isLovelace };
     const msg = {
       id: `${peerId}-${ts}`,
       peerId, username: uname, text: filtered,
       timestamp: ts, isOwn: !isLovelace, isLovelace,
-      _canonKey: canonKey,
     };
 
-    try { sendGlobalRef.current?.(payload); } catch {}
     setGlobalMessages(prev => mergeMessages(prev, [msg]));
 
-    // Publish ALL messages (including Lovelace AI responses) to Nostr so every
-    // user in the room sees them, regardless of whether they're in the P2P room.
-    // The live-subscription handler already drops our own echoes (peerId match),
-    // so Lovelace echoes won't duplicate — they use a fixed "lovelace-ai" peerId
-    // which is never equal to any user's real pubkey slice.
     if (keypair.current && nostrPool.current) {
-      const publishPeerId = isLovelace ? "lovelace-ai" : keypair.current.pk.slice(0, 16);
+      const publishPeerId = isLovelace ? "lovelace-ai" : shortKey(keypair.current.pk);
       loadNostrChat().then(({ publishMessage }) =>
-        publishMessage(nostrPool.current, keypair.current.sk, "global", {
+        publishMessage(nostrPool.current, keypair.current.sk, ROOM, {
           ...payload,
           peerId: publishPeerId,
         }),
@@ -528,8 +339,11 @@ export function ChatProvider({ children }) {
   );
 
   const sendLovelaceQuery = useCallback((queryId, text, recentMessages, lessonContext) => {
-    sendLovelaceChannelRef.current?.({
+    const { sk } = keypair.current ?? {};
+    if (!sk || !nostrPool.current) return;
+    loadNostrChat().then(({ publishSignal }) => publishSignal(nostrPool.current, sk, ROOM, {
       type: "query",
+      to: hostKey,
       queryId,
       text,
       recentMessages: recentMessages.slice(-6).map(m => ({
@@ -538,8 +352,8 @@ export function ChatProvider({ children }) {
         isLovelace: m.isLovelace,
       })),
       lessonContext: lessonContext || null,
-    });
-  }, []);
+    }));
+  }, [hostKey]);
 
   const resolveLovelaceQuery = useCallback(queryId => {
     setPendingLovelaceQueries(q => q.filter(p => p.queryId !== queryId));
@@ -558,10 +372,9 @@ export function ChatProvider({ children }) {
     blockPeer,
     unblockPeer,
     globalMessages,
-    globalPeers,
     peers,
-    currentLessonId,
-    currentLessonTitle,
+    currentLessonId: currentLesson?.id ?? null,
+    currentLessonTitle: currentLesson?.title ?? null,
     activeLessons,
     connected,
     chatOpen,
@@ -570,17 +383,16 @@ export function ChatProvider({ children }) {
     unreadCount,
     markAllRead,
     globalHistoryLoaded,
-    isLovelaceHost: lovelaceHostId === "local",
-    lovelaceHostId,
+    isLovelaceHost,
     pendingLovelaceQueries,
     sendLovelaceQuery,
     resolveLovelaceQuery,
     reconnect,
   }), [
     username, setUsername, blockedPeers, blockedUsers, blockPeer, unblockPeer,
-    globalMessages, globalPeers, peers, currentLessonId, currentLessonTitle, activeLessons,
+    globalMessages, peers, currentLesson, activeLessons,
     connected, chatOpen, sendMessage, sendLovelaceResponse, unreadCount, markAllRead,
-    globalHistoryLoaded, lovelaceHostId, pendingLovelaceQueries, sendLovelaceQuery,
+    globalHistoryLoaded, isLovelaceHost, pendingLovelaceQueries, sendLovelaceQuery,
     resolveLovelaceQuery, reconnect,
   ]);
 

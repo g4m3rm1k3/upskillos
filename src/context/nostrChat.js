@@ -1,6 +1,7 @@
 import { generateSecretKey, getPublicKey, finalizeEvent, SimplePool } from 'nostr-tools'
 
-export const RELAYS = [
+// VITE_CHAT_RELAYS (comma-separated) points a local copy at other relays, so tests stay out of the real chat.
+export const RELAYS = import.meta.env.VITE_CHAT_RELAYS?.split(',') ?? [
   'wss://relay.damus.io',
   'wss://nos.lol',
   'wss://relay.nostr.place',
@@ -30,7 +31,7 @@ export function getOrCreateKeypair() {
 }
 
 export function createPool() {
-  return new SimplePool()
+  return new SimplePool({ enablePing: true, enableReconnect: true })
 }
 
 // Tag format: "opencalc-v1-{roomId}" — specific enough to avoid Nostr namespace collisions
@@ -48,7 +49,7 @@ export async function publishMessage(pool, sk, roomId, payload) {
   try {
     await Promise.any(pool.publish(RELAYS, event))
   } catch {
-    // At least one relay rejected — not fatal, P2P still delivered it
+    // No relay took it. The sender still sees it; the next announcement shows the chat as disconnected.
   }
   return event
 }
@@ -58,13 +59,13 @@ function parseNostrEvent(event) {
   if (!payload?.text || !payload?.username) return null
   return {
     id: `nostr-${event.id}`,
-    peerId: payload.peerId || event.pubkey.slice(0, 16),
+    pubkey: event.pubkey,
+    peerId: payload.isLovelace ? 'lovelace-ai' : event.pubkey.slice(0, 16),
     username: String(payload.username).slice(0, 20),
     text: String(payload.text).slice(0, 500),
     timestamp: event.created_at * 1000,
     isOwn: false,
     isLovelace: !!payload.isLovelace,
-    mentions: Array.isArray(payload.mentions) ? payload.mentions : [],
     fromNostr: true,
   }
 }
@@ -103,6 +104,42 @@ export function subscribeLive(pool, roomId, since, onEvent) {
         try {
           const msg = parseNostrEvent(event)
           if (msg) onEvent(msg)
+        } catch { /* malformed event */ }
+      },
+    }
+  )
+}
+
+// Announcements ("I'm here, reading this") and questions for Lovelace. This kind of event is
+// ephemeral: relays pass it on to whoever is listening and don't keep it.
+const SIGNAL_KIND = 21787
+
+/** Resolves to whether at least one relay took it. */
+export async function publishSignal(pool, sk, roomId, payload) {
+  const event = finalizeEvent({
+    kind: SIGNAL_KIND,
+    created_at: Math.floor(Date.now() / 1000),
+    tags: [['t', roomTag(roomId)]],
+    content: JSON.stringify(payload),
+  }, sk)
+  try {
+    await Promise.any(pool.publish(RELAYS, event))
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Calls onSignal(pubkey, payload). The library has checked the signature, so the pubkey is the sender's. */
+export function subscribeSignals(pool, roomId, onSignal) {
+  return pool.subscribeMany(
+    RELAYS,
+    { kinds: [SIGNAL_KIND], '#t': [roomTag(roomId)], since: Math.floor(Date.now() / 1000) - 5 },
+    {
+      onevent(event) {
+        try {
+          const payload = JSON.parse(event.content)
+          if (payload && typeof payload === 'object') onSignal(event.pubkey, payload)
         } catch { /* malformed event */ }
       },
     }

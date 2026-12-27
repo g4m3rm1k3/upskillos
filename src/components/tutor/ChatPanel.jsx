@@ -294,7 +294,7 @@ function ActiveLessonsPanel({ activeLessons }) {
                 <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 truncate">
                   {title}
                 </span>
-                <span className="text-[10px] text-app-muted truncate">
+                <span className="text-[10px] text-app-muted break-words">
                   {users.join(", ")}
                 </span>
               </div>
@@ -589,7 +589,6 @@ export default function ChatPanel({ isOpen, onClose }) {
     blockedUsers,
     blockPeer,
     globalMessages,
-    globalPeers,
     peers,
     currentLessonId,
     currentLessonTitle,
@@ -642,7 +641,7 @@ export default function ChatPanel({ isOpen, onClose }) {
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState(username);
   const [showSettings, setShowSettings] = useState(false);
-  const [showUsers, setShowUsers] = useState(false);
+  const [showUsers, setShowUsers] = useState(true);
   const [blockTarget, setBlockTarget] = useState(null);
   const [lovelaceActive, setLovelaceActive] = useState(false);
   const lovelaceTimeoutRef = useRef(null);
@@ -650,7 +649,6 @@ export default function ChatPanel({ isOpen, onClose }) {
 
   // Insert @mention into the input from the UsersPanel
   const handleMentionInsert = useCallback((uname) => {
-    setShowUsers(false);
     window.dispatchEvent(new CustomEvent("oc-insert-mention", { detail: uname }));
   }, []);
 
@@ -722,7 +720,7 @@ export default function ChatPanel({ isOpen, onClose }) {
 
       const question = explicitMention ? (extractQuestion(text) || text) : text;
 
-      if (isLovelaceHost || globalPeers === 0) {
+      if (isLovelaceHost) {
         try {
           const answer = await ask(question, globalMessages, lessonContext);
           if (answer) {
@@ -746,7 +744,6 @@ export default function ChatPanel({ isOpen, onClose }) {
       sendLovelaceResponse,
       ask,
       globalMessages,
-      globalPeers,
       isLovelaceHost,
       sendLovelaceQuery,
       lessonContext,
@@ -803,7 +800,7 @@ export default function ChatPanel({ isOpen, onClose }) {
                     Study Chat
                   </span>
                   <span className="text-[9px] font-black text-indigo-600 dark:text-indigo-400 tracking-[0.1em] uppercase opacity-80">
-                    Peer Discovery Enabled
+                    {peers.length + 1} online
                   </span>
                 </div>
               </div>
@@ -904,7 +901,7 @@ export default function ChatPanel({ isOpen, onClose }) {
                     }`}
                   >
                     <Users className="w-3 h-3" />
-                    <span className="font-semibold">{globalPeers + 1}</span>
+                    <span className="font-semibold">{peers.length + 1}</span>
                   </button>
                 </div>
 
