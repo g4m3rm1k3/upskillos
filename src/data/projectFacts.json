@@ -11,7 +11,7 @@
     "courses": 44,
     "chapters": 240,
     "lessons": 1379,
-    "labs": 85,
+    "labs": 86,
     "games": 16,
     "projectSeries": 21,
     "projectLessons": 755
@@ -550,6 +550,12 @@
       "label": "From Codes Up",
       "kind": "lab",
       "path": "/lab/from-codes-up"
+    },
+    {
+      "id": "frontend-challenges",
+      "label": "Frontend Challenges",
+      "kind": "lab",
+      "path": "/lab/frontend-challenges"
     },
     {
       "id": "game-studio",

@@ -11,6 +11,13 @@ import { lazy } from 'react'
 // GameRules) — ReferenceOverlay skips wrapping those in a generic header.
 export const REFERENCE_ITEMS = [
   {
+    key: 'style-a-page',
+    label: 'Style a Page',
+    emoji: '🎨',
+    color: 'sky',
+    Component: lazy(() => import('../pages/StyleAPagePage.jsx')),
+  },
+  {
     key: 'reference',
     label: 'Formula Atlas',
     emoji: '📐',

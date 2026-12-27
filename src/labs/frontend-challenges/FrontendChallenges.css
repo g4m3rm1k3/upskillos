@@ -1,0 +1,14 @@
+/* Sized by its own window, not the screen. */
+.frontend-challenges { container-type: inline-size; min-height: 0; }
+.frontend-challenges-body { display: grid; flex: 1 1 auto; min-height: 0; grid-template-columns: 224px minmax(0, 1fr); }
+.frontend-challenges-topics { min-height: 0; overflow-y: auto; }
+.frontend-challenges-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; }
+.frontend-challenges-work { display: grid; flex: 1 0 260px; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.frontend-challenges-work > * { min-width: 0; min-height: 0; }
+
+@container (max-width: 860px) {
+  .frontend-challenges-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .frontend-challenges-topics { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--app-line); padding: 6px; }
+  .frontend-challenges-topics > button { width: auto; flex-shrink: 0; }
+  .frontend-challenges-work { flex: none; grid-template-columns: minmax(0, 1fr); grid-template-rows: 300px 320px; }
+}

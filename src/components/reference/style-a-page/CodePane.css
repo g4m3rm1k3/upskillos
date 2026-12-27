@@ -1,0 +1,5 @@
+/* Lines the last change added, and lines a deliberate mistake changed. The bar at the edge means it is not color alone. */
+.code-line-new { background: color-mix(in srgb, var(--app-ok) 24%, transparent); }
+.code-line-new-edge { border-left: 5px solid var(--app-ok); }
+.code-line-broken { background: color-mix(in srgb, var(--app-error) 24%, transparent); }
+.code-line-broken-edge { border-left: 5px solid var(--app-error); }
