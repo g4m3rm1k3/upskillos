@@ -25,6 +25,16 @@ to `desktop/app/main.cjs`, `preload.cjs`, or `desktop/app/runtimes/*`
 require restarting `desktop:dev` — Electron's main process isn't
 watched.
 
+## How learners get new versions
+
+**Lessons, labs and pages: nothing to do.** Every build ends with `scripts/write-site-manifest.mjs`, which lists the site's files with their SHA-256 in `app-files.json`. The app compares that list on upskillos.io with the copy inside the exe, 15 seconds after it starts and every four hours, and downloads only the files it lacks into `%APPDATA%/UpSkillOS/site`. It uses them from the next start (`desktop/app/site-content.cjs`). If the new pages don't draw the app's header within a minute, or two starts end before they do, the app returns to the last good copy and skips that version. The pages keep the address `opencalc://app/`, so saved progress is the same.
+
+**The exe: also nothing to do.** A push to `main` that changes `desktop/app/`, `backend/` or the staging script runs `.github/workflows/desktop-release.yml`. It takes the next version number, builds, opens the built app and checks it (`scripts/check-desktop-app.mjs`), and publishes the release. If the check fails, nothing is published. The app then shows "New version" in its top bar. To choose the number (0.2.0, 1.0.0), set `version` in `package.json` higher than the last release.
+
+**Pages that need a newer exe:** raise `desktopMinimum` in `package.json` to that exe's version. Older apps then keep the pages they have.
+
+To try it by hand, point the app at another copy of the site with `OPEN_CALC_SITE`.
+
 ## Building a distributable
 
 ```bash

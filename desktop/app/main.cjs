@@ -1,6 +1,7 @@
 const { promises: fs, createWriteStream } = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
+const { pathToFileURL } = require('node:url')
 const { exec, spawn } = require('node:child_process')
 const { promisify } = require('node:util')
 
@@ -25,6 +26,7 @@ const aarcadePython = require('./runtimes/aarcade-python.cjs')
 const neovimRuntime = require('./runtimes/neovim.cjs')
 const wslRuntime = require('./runtimes/wsl.cjs')
 const projectFs = require('./project-fs.cjs')
+const { createSiteContent } = require('./site-content.cjs')
 const terminal = require('./terminal.cjs')
 const projectChecks = require('./project-checks.cjs')
 const drafts = require('./drafts.cjs')
@@ -71,16 +73,33 @@ if (process.platform === 'win32') app.commandLine.appendSwitch('enable-dawn-feat
 
 let mainWindow = null
 
+// The site's files: the copy inside the exe, or a newer one fetched from upskillos.io.
+let siteContent = null
+const SITE = process.env.OPEN_CALC_SITE ?? 'https://upskillos.io/'
+
 app.whenReady().then(async () => {
   // Serve the built dist/ through a custom scheme so file:// security
   // restrictions never apply, regardless of where the portable exe extracts.
   protocol.handle('opencalc', (request) => {
     const url = new URL(request.url)
-    // Strip leading slash so path.join works correctly on Windows
-    const relative = url.pathname.replace(/^\//, '')
-    const filePath = path.join(resolveDistDir(), relative || 'index.html')
-    return net.fetch(`file:///${filePath.replace(/\\/g, '/')}`)
+    let name
+    try { name = decodeURIComponent(url.pathname.replace(/^\//, '')) } catch { return new Response('', { status: 400 }) }
+    const file = siteContent.resolve(name)
+    return file ? net.fetch(pathToFileURL(file).href) : new Response('', { status: 404 })
   })
+  siteContent = createSiteContent({
+    bundledDir: resolveDistDir(),
+    storeDir: path.join(app.getPath('userData'), 'site'),
+    site: SITE,
+    appVersion: app.getVersion(),
+    fetch: (url, options) => net.fetch(url, options),
+  })
+  if (!isDev) {
+    siteContent.start()
+    // Not at once: opening the first page comes first. Then a few times a day while it stays open.
+    setTimeout(() => siteContent.update(), 15_000)
+    setInterval(() => siteContent.update(), 4 * 60 * 60 * 1000)
+  }
 
   // Auto-start backend so /api/dev-fs is available in packaged builds.
   // In dev mode the Vite plugin handles these routes — skip spawning.
@@ -109,6 +128,7 @@ app.on('activate', () => {
 ipcMain.handle('desktop:get-runtime-info', async () => ({
   isDesktop: true,
   isPackaged: app.isPackaged,
+  content: siteContent?.info() ?? null,
   version: app.getVersion(),
   updateManifestUrl,
 }))
@@ -547,7 +567,22 @@ function createWindow() {
     mainWindow.loadURL(`http://localhost:${devPort}`)
   } else {
     mainWindow.loadURL('opencalc://app/index.html')
+    watchFirstPage(mainWindow)
   }
+}
+
+// Newly fetched pages must draw the app's header within a minute; otherwise go back to the copy that worked.
+async function watchFirstPage(window) {
+  for (let i = 0; i < 60; i++) {
+    await new Promise((r) => setTimeout(r, 1000))
+    if (window.isDestroyed()) return
+    const drawn = await Promise.race([
+      window.webContents.executeJavaScript(`!!document.querySelector('#root header')`).catch(() => false),
+      new Promise((r) => setTimeout(() => r(false), 1000)),
+    ])
+    if (drawn) { siteContent.confirm(); return }
+  }
+  if (!window.isDestroyed() && siteContent.revert()) window.loadURL('opencalc://app/index.html')
 }
 
 function resolveDistDir() {

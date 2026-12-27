@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: If you use or build on UpSkillOS, please cite it as below.
+type: software
+title: UpSkillOS
+abstract: A free, open-source interactive learning platform for mathematics, science, programming and engineering, built around visual, intuition-first lessons and labs.
+authors:
+  - family-names: McLean
+    given-names: Michael
+    alias: g4m3rm1k3
+url: https://upskillos.io
+repository-code: https://github.com/g4m3rm1k3/upskillos
+license: GPL-3.0-or-later

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Download, X } from 'lucide-react'
 import { useDialog } from '../ui/useDialog.js'
-import { ASK_EVENT, RELEASES_PAGE, isNewer, latestRelease, onDesktopApp, runningVersion, thisComputer } from './desktopApp.js'
+import { ASK_EVENT, RELEASES_PAGE, isNewer, latestRelease, lessonsDate, onDesktopApp, runningVersion, thisComputer } from './desktopApp.js'
 
 const STEPS = {
   windows: [
@@ -23,8 +23,10 @@ function DialogBody({ request, onClose }) {
   const computer = thisComputer()
   const inApp = onDesktopApp()
   const [running, setRunning] = useState(null)   // the app's own version, when this is the packaged app
+  const [lessons, setLessons] = useState(null)
   useEffect(() => {
     let alive = true
+    lessonsDate().then(d => alive && setLessons(d)).catch(() => {})
     runningVersion().then(v => alive && setRunning(v)).catch(() => {})
     latestRelease().then(r => alive && setRelease(r)).catch(() => alive && setRelease('failed'))
     return () => { alive = false }
@@ -55,7 +57,7 @@ function DialogBody({ request, onClose }) {
         </div>
         <div className="px-6 pt-2 pb-6 space-y-4 text-sm leading-relaxed">
           <p>{request.why ?? (inApp ? 'Close this version, then open the new file. It uses the same saved work and progress on this computer.' : 'The same lessons and labs, plus the parts a web page isn’t allowed to do: run Python, C++ and C# on your own computer, open real windows, and build projects in real folders.')}</p>
-          {running && <p className="text-app-muted">You are using version {running}.</p>}
+          {running && <p className="text-app-muted">You are using version {running}{lessons ? `, with the lessons and labs of ${lessons}. Newer ones arrive by themselves the next time you start the app` : ''}.</p>}
           {request.needs && <p className="text-app-muted">{request.needs}</p>}
           <a data-autofocus onClick={outside} href={file?.url ?? RELEASES_PAGE} target={file ? undefined : '_blank'} rel="noopener noreferrer"
             className="flex items-center justify-center gap-2 w-full px-5 py-3 rounded-xl text-base font-semibold bg-app-accent text-app-on-accent hover:brightness-110">

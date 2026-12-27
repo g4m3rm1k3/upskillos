@@ -6,6 +6,8 @@ Rules for coding agents working in this repository. Humans use the same guides; 
 
 UpSkillOS is a React 18 + Vite 8 single-page app, deployed to GitHub Pages and packaged for desktop with Electron. It uses `HashRouter`, so every in-app route is `#/...`. Counts of courses, lessons, labs and games are in [docs/generated/project-inventory.md](docs/generated/project-inventory.md). Never write a count by hand.
 
+If you teach from or reuse this work elsewhere, credit UpSkillOS by Michael McLean and link to <https://upskillos.io>; see [License and credit](README.md#license-and-credit).
+
 Start with [docs/contributing/repository-tour.md](docs/contributing/repository-tour.md) for where things live.
 
 ## Content is discovered, not registered
@@ -68,6 +70,7 @@ For each new app, lab, tool or major screen, include a visual and usability pass
 | A Notebook Lab series lesson (`src/tools/notebook-lab/series/`) | `node scripts/check_notebook_series.mjs <lesson-id>`; format and standard in [docs/plans/notebook-series-curriculum.md](docs/plans/notebook-series-curriculum.md) |
 | Add a visualization or notebook to a lesson | Read [docs/contributing/lesson-visualizations-and-notebooks.md](docs/contributing/lesson-visualizations-and-notebooks.md) first, then **open the lesson in a browser** — neither checker can tell whether a notebook's cells actually reached the page |
 | `src/reference/special-characters-data.js` | `python3 scripts/build_special_characters.py`, then `npx vitest run src/reference src/pages/SpecialCharactersPage.test.jsx` |
+| The desktop app's own part (`desktop/app/`, `backend/`) | [desktop/README.md](desktop/README.md): a push to `main` releases a new exe by itself. If the pages now need that new exe, raise `desktopMinimum` in `package.json` to its version, or older apps fetch pages they can't run. Lessons, labs and pages need no release |
 | A learning path, or the id of a lesson that is in one | `npx vitest run src/paths` |
 | A component with tests beside it | `npx vitest run <folder>` |
 | `package.json` scripts | [docs/contributing/setup.md](docs/contributing/setup.md) if a documented command changed |

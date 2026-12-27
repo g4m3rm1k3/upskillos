@@ -3,6 +3,16 @@
 // about — not every commit, just things they'd actually notice or care about.
 export const WHATS_NEW = [
   {
+    id: '2026-12-27-desktop-updates-itself',
+    date: '2026-12-27',
+    title: 'The desktop app keeps itself up to date',
+    items: [
+      'New lessons and labs now reach the desktop app by themselves. It fetches what changed while you work and uses it from the next start, and it still works offline.',
+      'When the app itself has a new version, a button in the top bar says so.',
+      'Project Studio: reading steps get their green mark when you move on, and in the first Software Engineering lessons you now write more of the code yourself, with hints that open one at a time.',
+    ],
+  },
+  {
     id: '2026-06-30-community-and-content',
     date: '2026-06-30',
     title: "Blog, Discord, contributor mode, and a lot of new content",

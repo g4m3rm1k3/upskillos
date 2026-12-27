@@ -1,18 +1,18 @@
 name: Desktop Release
 
-# Nobody has to do anything: when the part of the app that lives in the exe changes, and once a
-# week if anything at all changed, this picks the next version number, builds, opens the built app
+# Nobody has to do anything: when the part of the app that lives in the exe changes, this picks the next version number, builds, opens the built app
 # to see that it works, and publishes it. A build that fails its test is not published, and the
 # last good version stays on the download button.
+#
+# Lessons, labs and pages need no release: the app fetches them from upskillos.io by itself
+# (desktop/app/site-content.cjs).
 on:
   push:
     branches: [main]
     paths:
       - 'desktop/app/**'
       - 'backend/**'
-  schedule:
-    # Mondays. The exe carries the lessons, so it goes stale without this.
-    - cron: '17 6 * * 1'
+      - 'scripts/prepare-desktop-build.mjs'
   workflow_dispatch:
     inputs:
       tag:
@@ -111,8 +111,11 @@ jobs:
       - name: Build frontend (Vite)
         run: node --max-old-space-size=4096 ./node_modules/vite/bin/vite.js build
         env:
-          ELECTRON_BUILD: '1'
           NODE_OPTIONS: --max-old-space-size=4096
+
+      # What the app compares with the site, to fetch only the files that changed.
+      - name: List the site's files
+        run: node scripts/write-site-manifest.mjs
 
       # The app compares this number with the newest release to know whether an update is out.
       - name: Set the version

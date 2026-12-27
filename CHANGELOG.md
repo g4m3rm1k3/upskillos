@@ -9,6 +9,9 @@ Format: [Semantic Versioning](https://semver.org). Dates are YYYY-MM-DD.
 ## [Unreleased]
 
 ### Added
+- Desktop app: fetches changed lessons, labs and pages from upskillos.io by itself and uses them from the next start; goes back to the last good copy if new pages don't open (`desktop/app/site-content.cjs`).
+- Desktop app: shows a button when a new version is published. Releases are numbered, built, opened as a test and published by GitHub (`.github/workflows/desktop-release.yml`).
+- How to credit UpSkillOS, for people and for AI tools: README, `CITATION.cff`, `public/llms.txt`.
 - CodeLens: a link opens CodeLens with a program in the editor (`#/codelens?lang=cs&code=…`; it never runs until Run is pressed), **Copy link** makes one from the editor, and **Open file** loads a source file from disk in any language CodeLens traces (`src/labs/codelens/codelens/programLink.ts`). A language this app can't run says so instead of failing at Run.
 - CodeLens: shared links are packed (`?lang=cs&z=…`: deflate with a fixed dictionary per language, `linkDictionaries.ts`), about a third of their old length, so most programs fit in one chat message. Copy link says how long the link is, and warns when it's over 2,000 characters (Discord sends longer as a file). A damaged or cut-short link says so; plain `code=` links still open.
 - 30-course curriculum (up from initial 24): SQL Fundamentals, Python+SQL, NoSQL Databases, Applied Statistics, Command Line, C++ Programming

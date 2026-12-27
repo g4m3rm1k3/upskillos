@@ -4,6 +4,7 @@ import UniverseBackground from "../components/backgrounds/UniverseBackground.jsx
 // Counts and the course list come from the generated inventory (npm run facts), so they never
 // drift from what the app actually contains.
 import PROJECT_FACTS from "../data/projectFacts.json";
+import { askForDesktopApp } from "../components/desktop-app/desktopApp.js";
 
 const COUNTS = PROJECT_FACTS.counts;
 
@@ -329,6 +330,15 @@ const TOOLS = [
 
 const PLATFORM_FEATURES = [
   {
+    icon: "🖥️",
+    title: "Windows Desktop App",
+    color: "from-sky-500 to-indigo-500",
+    border: "border-sky-500/25",
+    glow: "rgba(14,165,233,0.1)",
+    desc: "The same app, plus real Python, C++ and C# on your own computer, a terminal, and projects in real folders. It works offline and fetches new lessons by itself.",
+    desktopApp: true,
+  },
+  {
     icon: "🤖",
     title: "AI Tutor — Delta",
     color: "from-indigo-500 to-violet-500",
@@ -599,12 +609,12 @@ export default function AboutPage() {
                     provided freely to advance education globally.
                   </p>
                   <a
-                    href="https://github.com/g4m3rm1k3/open-calc"
+                    href="https://github.com/g4m3rm1k3/upskillos"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 mt-4 text-sm font-semibold text-rose-300 hover:text-slate-900 dark:text-white transition-colors"
                   >
-                    <span>⭐</span> github.com/g4m3rm1k3/open-calc
+                    <span>⭐</span> github.com/g4m3rm1k3/upskillos
                   </a>
                 </div>
               </div>
@@ -846,6 +856,14 @@ export default function AboutPage() {
                     <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed flex-1">
                       {f.desc}
                     </p>
+                    {f.desktopApp && (
+                      <button
+                        onClick={() => askForDesktopApp()}
+                        className="self-start px-3 py-1.5 rounded-lg text-xs font-semibold bg-app-accent text-app-on-accent hover:brightness-110"
+                      >
+                        Get the app
+                      </button>
+                    )}
                   </div>
                 </FadeSection>
               ))}
@@ -982,12 +1000,12 @@ export default function AboutPage() {
                     pull request — no special tooling required.
                   </p>
                   <a
-                    href="https://github.com/g4m3rm1k3/open-calc"
+                    href="https://github.com/g4m3rm1k3/upskillos"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-300 hover:text-slate-900 dark:text-white transition-colors"
                   >
-                    <span>⭐</span> github.com/g4m3rm1k3/open-calc
+                    <span>⭐</span> github.com/g4m3rm1k3/upskillos
                   </a>
                 </div>
                 <div className="flex flex-col gap-3">

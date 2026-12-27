@@ -67,7 +67,7 @@ Without institutional funding, one developer has shipped:
 - A **CNC programming simulator** — one of the most in-demand industrial skills in the country, fully learnable without access to a physical machine
 - A **PLC ladder logic simulator** for industrial automation training
 - A **WYSIWYG lesson builder** that lets subject matter experts author full interactive lessons — including live Python notebooks — without writing code
-- A **desktop app** for offline use
+- A **Windows desktop app** that works offline, runs Python, C++ and C# on the learner's own computer, and keeps its lessons up to date by itself
 - **Full offline capability** — no server, no account, no dependency on internet access
 
 This is a proof of concept at real scale. The curriculum depth, the lesson format, the authoring system, and the simulator infrastructure are all in place. What is needed is time and resources to finish it properly.

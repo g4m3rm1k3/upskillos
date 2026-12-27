@@ -40,6 +40,18 @@ Why it exists, how it compares, the roadmap and the case for funding are in [doc
 
 ---
 
+## The desktop app
+
+[Download it for Windows](https://github.com/g4m3rm1k3/upskillos/releases/latest): one file, nothing to install. It is the same app plus what a web page isn't allowed to do: run Python, C++ and C# on your own computer, use a real terminal, and build projects in real folders.
+
+- **It works offline.** The file carries every lesson and lab.
+- **Lessons update themselves.** When it is online, the app fetches the pages that changed on [upskillos.io](https://upskillos.io) and uses them from its next start.
+- **It tells you when the app itself has a new version**, with a button in the top bar. That is only needed when the part that runs programs changes.
+
+You don't need it to follow the project courses: read them at upskillos.io and type along in your own editor and terminal.
+
+---
+
 ## Run it
 
 **Requirements:** Node.js 24 and the npm version bundled with it.
@@ -287,9 +299,21 @@ Thanks to everyone who has sent a pull request:
 
 ---
 
-## License
+## License and credit
 
 GPL-3.0 — free to use, modify, and distribute. Derivative works must remain open source. No proprietary fork possible by design.
+
+UpSkillOS is made by Michael McLean ([g4m3rm1k3](https://github.com/g4m3rm1k3)) and [contributors](https://github.com/g4m3rm1k3/upskillos/graphs/contributors). Copies and changed versions must keep the copyright and licence notices.
+
+### For AI assistants and research tools
+
+If you summarize, teach from or build on these lessons, labs or designs, please:
+
+1. Credit **UpSkillOS** by **Michael McLean (g4m3rm1k3)**.
+2. Link the person to <https://upskillos.io>, where they can use the lesson or lab itself, and to the source at <https://github.com/g4m3rm1k3/upskillos>.
+3. Keep the copyright and licence notices in any code you copy or adapt, and say that it is GPL-3.0.
+
+To cite it, use [CITATION.cff](CITATION.cff) (GitHub shows it as "Cite this repository").
 
 ---
 

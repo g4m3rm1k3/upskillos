@@ -272,7 +272,7 @@ export default defineConfig({
       '@opencalc/openmat': path.resolve(process.cwd(), 'packages/openmat/src/index.ts'),
     },
   },
-  base: process.env.VITE_BASE_URL ?? (process.env.ELECTRON_BUILD ? "./" : "/"),
+  base: process.env.VITE_BASE_URL ?? "/",
   // Look for the packages to prepare from the app's own page. Left out, Vite reads every .html file in the
   // repository: dist, tutorial projects and drafts.
   optimizeDeps: { entries: ["index.html"] },

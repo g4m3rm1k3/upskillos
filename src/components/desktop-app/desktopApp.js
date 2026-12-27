@@ -51,6 +51,12 @@ export async function runningVersion() {
   return info?.isPackaged ? info.version : null
 }
 
+/** The day the lessons and labs in this app were built, or null in a browser. */
+export async function lessonsDate() {
+  const at = (await window.openCalcDesktop?.getRuntimeInfo?.())?.content?.builtAt
+  return at ? new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : null
+}
+
 /** The published release when it is newer than the running app, otherwise null (offline too). */
 export async function newerVersion(fetchImpl = fetch) {
   try {
