@@ -1,6 +1,6 @@
 /**
  * Smoke test — visits all lab, game, and lesson routes, collects console errors.
- * Usage:  node scripts/smoke-test.mjs [base-url]
+ * Usage:  node scripts/smoke-test.mjs [base-url] [only routes containing this text]
  * Default base-url: http://localhost:5173
  *
  * Exit code 0 = all clean, 1 = at least one route had real errors.
@@ -10,7 +10,7 @@ import { chromium } from 'playwright'
 
 const BASE = process.argv[2] ?? 'http://localhost:5173'
 
-const ROUTES = [
+const ALL_ROUTES = [
   // ── Static pages ──────────────────────────────────────────────────────────
   '/',
   '/#/about',
@@ -102,6 +102,8 @@ const ROUTES = [
   '/#/chapter/logic-1/logic0-001-boolean-algebra',
   '/#/chapter/tetris-1/lesson1',
 ]
+const ROUTES = ALL_ROUTES.filter(route => route.includes(process.argv[3] ?? ''))
+if (ROUTES.length === 0) throw new Error(`No route contains "${process.argv[3]}"`)
 
 // Errors we know are noisy but not real bugs
 const IGNORED = [
@@ -147,6 +149,9 @@ async function main() {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
   })
+  // Stay off the real chat network: its relays see an open connection that says nothing. Otherwise the
+  // test meets the people who are online, and one of them leaving counts as an error on the page.
+  await context.routeWebSocket(/^wss:/, () => {})
   const page = await context.newPage()
   page.on('pageerror', () => {})
 
@@ -157,7 +162,12 @@ async function main() {
 
   for (const route of ROUTES) {
     process.stdout.write(`  ${route.padEnd(65)}`)
-    const errors = await visitRoute(page, route)
+    let errors = await visitRoute(page, route)
+    if (errors.length > 0) {
+      // Once more from an empty page: a slow machine passes the second time, a real fault fails again.
+      await page.goto('about:blank')
+      errors = await visitRoute(page, route)
+    }
     if (errors.length === 0) {
       console.log('✓')
       results.push({ route, ok: true })

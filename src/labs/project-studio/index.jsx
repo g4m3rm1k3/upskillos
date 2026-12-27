@@ -591,7 +591,7 @@ function ChooseFolder({ fs, C }) {
     <Centered C={C}>
       <h2 style={{ margin: '0 0 8px', fontSize: 18, color: C.text }}>Choose a project folder</h2>
       <p style={{ margin: '0 0 16px', fontSize: 13, color: C.hint, lineHeight: 1.7, maxWidth: 520 }}>
-        Each Project Studio track remembers its own folder. Pick a separate empty folder for a new project, or select this project's existing folder to resume. Everything you build here lives in
+        Each Project Studio track remembers its own folder. An empty folder is best for a new project; to resume, choose the folder you used before. You can change it at any time. Everything you build here lives in
         that folder as ordinary files — you can open it in another editor, put it under git, and publish
         it whenever you want. It's your project, not app data.
         {fs.missing && (

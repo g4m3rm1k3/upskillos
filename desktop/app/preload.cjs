@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('openCalcDesktop', {
   checkForUpdates:         () => ipcRenderer.invoke('desktop:check-for-updates'),
   downloadPortableUpdate:  (assetUrl) => ipcRenderer.invoke('desktop:download-portable-update', assetUrl),
   openExternal:            (url) => ipcRenderer.invoke('desktop:open-external', url),
+  signInWithBrowser:       (request) => ipcRenderer.invoke('desktop:sign-in-with-browser', request),
 
   // Contributor mode
   getContributorStatus:    () => ipcRenderer.invoke('desktop:contributor-status'),

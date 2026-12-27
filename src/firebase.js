@@ -1,8 +1,9 @@
-import { initializeApp } from 'firebase/app'
+import { initializeApp, SDK_VERSION } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 
-const firebaseConfig = {
+export const sdkVersion = SDK_VERSION
+export const firebaseConfig = {
   apiKey: 'AIzaSyC_XkByB7hh9YaVbX0yiI-XJ4uMTGkY-u4',
   authDomain: 'upskillos-f5e9f.firebaseapp.com',
   projectId: 'upskillos-f5e9f',

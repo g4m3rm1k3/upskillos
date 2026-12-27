@@ -9,6 +9,8 @@ Format: [Semantic Versioning](https://semver.org). Dates are YYYY-MM-DD.
 ## [Unreleased]
 
 ### Added
+- Desktop app: Google and GitHub sign-in open in your own browser and return to the app; before, the app's sign-in never finished (`desktop/app/browser-sign-in.cjs`).
+- Project Studio: any folder can be used by any path, even one another path already uses.
 - Desktop app: fetches changed lessons, labs and pages from upskillos.io by itself and uses them from the next start; goes back to the last good copy if new pages don't open (`desktop/app/site-content.cjs`).
 - Desktop app: shows a button when a new version is published. Releases are numbered, built, opened as a test and published by GitHub (`.github/workflows/desktop-release.yml`).
 - How to credit UpSkillOS, for people and for AI tools: README, `CITATION.cff`, `public/llms.txt`.

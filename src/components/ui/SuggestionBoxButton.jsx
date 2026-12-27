@@ -93,11 +93,12 @@ export default function SuggestionBoxButton({ className = '', iconOnly = false, 
                       <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Sign in to suggest an idea</p>
                       <button
                         type="button"
-                        onClick={() => signInWithGoogle()}
+                        onClick={() => { setError(''); signInWithGoogle().catch(e => setError(e.message)) }}
                         className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition-colors"
                       >
                         Sign in
                       </button>
+                      {error && <p role="alert" className="text-xs text-red-500">{error}</p>}
                     </div>
                   )}
                   {done ? (

@@ -21,15 +21,17 @@ function SignInModal({ onClose }) {
   const [mode, setMode] = useState('signin')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(null)
+  const attempt = useRef(0) // a newer try replaces one still waiting, whose failure is then ignored
 
   const handleGoogle = async () => {
+    const mine = ++attempt.current
     setError(''); setLoading('google')
     try { await signInWithGoogle(); onClose() }
-    catch (e) { setError(e.message); setLoading(null) }
+    catch (e) { if (mine === attempt.current) { setError(e.message); setLoading(null) } }
   }
 
   const handleEmail = async (e) => {
-    e.preventDefault(); setError(''); setLoading('email')
+    e.preventDefault(); attempt.current++; setError(''); setLoading('email')
     try {
       if (mode === 'signin') await signInWithEmail(email, password)
       else await signUpWithEmail(email, password)
@@ -59,12 +61,12 @@ function SignInModal({ onClose }) {
 
         <button
           onClick={handleGoogle}
-          disabled={!!loading}
+          disabled={loading === 'email'}
           className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-semibold text-sm border disabled:opacity-50 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors mb-4"
           style={{ background: '#fff', color: '#1f1f1f', border: '1.5px solid #dadce0' }}
         >
           <span className="w-5 flex-shrink-0 flex items-center justify-center">{GOOGLE_ICON}</span>
-          <span className="flex-1 text-left">{loading === 'google' ? 'Signing in…' : 'Continue with Google'}</span>
+          <span className="flex-1 text-left">{loading !== 'google' ? 'Continue with Google' : window.openCalcDesktop ? 'Finish in your browser, or click to try again' : 'Signing in…'}</span>
         </button>
 
         <div className="flex items-center gap-3 mb-4">
@@ -87,13 +89,13 @@ function SignInModal({ onClose }) {
           {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
           <div className="flex gap-2 mt-1">
             <button
-              type="submit" disabled={!!loading} onClick={() => setMode('signin')}
+              type="submit" disabled={loading === 'email'} onClick={() => setMode('signin')}
               className="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold disabled:opacity-50 transition-colors"
             >
               {loading === 'email' && mode === 'signin' ? 'Signing in…' : 'Sign in'}
             </button>
             <button
-              type="submit" disabled={!!loading} onClick={() => setMode('signup')}
+              type="submit" disabled={loading === 'email'} onClick={() => setMode('signup')}
               className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm font-bold disabled:opacity-50 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
             >
               {loading === 'email' && mode === 'signup' ? 'Creating…' : 'Create account'}

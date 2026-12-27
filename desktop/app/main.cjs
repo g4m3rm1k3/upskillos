@@ -32,6 +32,7 @@ const projectChecks = require('./project-checks.cjs')
 const drafts = require('./drafts.cjs')
 const privateLessons = require('./private-lessons.cjs')
 const { evalInPage } = require('./page-eval.cjs')
+const { signInWithBrowser } = require('./browser-sign-in.cjs')
 
 // Keyed dispatch table for the generic runtime IPC handlers below — adding
 // a new language means adding one more entry here, not more branches.
@@ -168,6 +169,12 @@ ipcMain.handle('desktop:open-external', async (_event, url) => {
   if (!url) return { ok: false }
   await shell.openExternal(url)
   return { ok: true }
+})
+
+ipcMain.handle('desktop:sign-in-with-browser', async (_event, request) => {
+  const result = await signInWithBrowser(request, url => shell.openExternal(url))
+  if (result.ok) mainWindow?.focus()
+  return result
 })
 
 // ── Contributor mode ────────────────────────────────────────────────────────

@@ -41,10 +41,16 @@ describe('Project Studio track folder isolation', () => {
     await project.runProjectFile(app, {cpp:{projectCommand:async (_, file, root) => {compiledRoot=root;return null;}}}, 'cpp','main.cpp',null,'cpp-game');
     expect(compiledRoot).toBe(folders[0]);
   });
-  it('refuses sharing a folder and cannot write through an unconfigured track or escaped path', async () => {
+  it('lets a track use a folder another track uses, and leaves the other track its folder', async () => {
     selected = folders[0];
-    expect((await project.pickFolder(app,null,'spreadsheet')).ok).toBe(false);
+    expect((await project.pickFolder(app,null,'spreadsheet')).ok).toBe(true);
+    expect((await project.getProject(app,'spreadsheet')).root).toBe(folders[0]);
+    expect((await project.getProject(app,'cpp-game')).root).toBe(folders[0]);
+    selected = folders[1];
+    expect((await project.pickFolder(app,null,'spreadsheet')).ok).toBe(true);
     expect((await project.getProject(app,'spreadsheet')).root).toBe(folders[1]);
+  });
+  it('cannot write through an unconfigured track or escaped path', async () => {
     expect((await project.writeFile(app,'main.cpp','bad','other')).ok).toBe(false);
     expect((await project.writeFile(app,'../sheet/main.cpp','bad','cpp-game')).ok).toBe(false);
     expect((await project.readFile(app,'main.cpp','spreadsheet')).content).toBe('sheet source');
@@ -146,7 +152,7 @@ describe('Project Studio track folder isolation', () => {
 });
 
 describe('a series whose chapters build one project', () => {
-  it('shares one folder between the series and its own chapters, and nobody else', async () => {
+  it('shares one folder between the series and its own chapters', async () => {
     const arcade = path.join(tmp, 'q-arcade'); fs.mkdirSync(arcade);
     // Chosen before the series shared its folder, under a chapter's own key.
     selected = arcade; expect((await project.pickFolder(app, null, 'qarcade-setup')).ok).toBe(true);
@@ -154,7 +160,5 @@ describe('a series whose chapters build one project', () => {
     expect((await project.getProject(app, 'qarcade')).root).toBe(arcade);
     // …and choosing it again under the series key is allowed.
     expect((await project.pickFolder(app, null, 'qarcade')).ok).toBe(true);
-    // An unrelated track still may not use it.
-    expect((await project.pickFolder(app, null, 'cpp-game')).ok).toBe(false);
   });
 });

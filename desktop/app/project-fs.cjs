@@ -91,15 +91,7 @@ async function pickFolder(app, mainWindow, scope) {
   const root = result.filePaths[0]
   const cfg = await loadConfig(app)
   if (scope != null) {
-    const samePath = value => path.resolve(value).toLowerCase() === path.resolve(root).toLowerCase()
-    // A folder may be shared only between a series and its own chapters ("qarcade" and "qarcade-…").
-    const related = key => key === scope || key.startsWith(`${scope}-`) || scope.startsWith(`${key}-`)
-    // CodeLens only reads the folder it opens (a run works on a copy), so it can open any folder,
-    // and having opened one doesn't claim it.
-    const claims = key => key !== 'codelens' && !related(key)
-    if (scope !== 'codelens' && Object.entries(cfg.projects || {}).some(([key, value]) => claims(key) && samePath(value))) {
-      return { ok: false, reason: 'That folder belongs to another Project Studio track. Choose a separate folder for this project.' }
-    }
+    // Any folder may be used by any track, even one another track already uses: the learner decides.
     await saveConfig(app, { ...cfg, projects: { ...cfg.projects, [scope]: root } })
   } else await saveConfig(app, { ...cfg, projectRoot: root })
   return { ok: true, root, scope }

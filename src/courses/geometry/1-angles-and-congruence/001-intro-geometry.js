@@ -1,6 +1,7 @@
 import geoAxiomHierarchyUrl from '../diagrams/geo-axiom-hierarchy.svg?url'
 import geoFivePostulatesUrl from '../diagrams/geo-five-postulates.svg?url'
 import geoProofAnatomyUrl from '../diagrams/geo-proof-anatomy.svg?url'
+import quizTwoLinesProofUrl from '../diagrams/quiz-two-lines-proof.svg?url'
 
 export default {
   id: "geo-1-1",
@@ -251,7 +252,7 @@ export default {
     {
       id: "q5",
       type: "choice",
-      diagram: "/src/courses/geometry/diagrams/quiz-two-lines-proof.svg",
+      diagram: quizTwoLinesProofUrl,
       diagramAlt: "Two lines ℓ₁ and ℓ₂ intersecting at point P. A faded point Q with an X through it represents the impossible second intersection.",
       text: "The diagram shows ℓ₁ and ℓ₂ intersecting at P. The faded Q represents an assumed second intersection. Which postulate makes Q impossible — and why?",
       options: [

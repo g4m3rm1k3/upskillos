@@ -6,11 +6,12 @@ import {
   GithubAuthProvider,
   GoogleAuthProvider,
   onAuthStateChanged,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut as firebaseSignOut,
 } from 'firebase/auth'
-import { auth } from '../firebase'
+import { auth, firebaseConfig, sdkVersion } from '../firebase'
 import { clearAllAppData, IS_LOCAL_ENV, pushToFirestore, syncOnSignIn } from './cloudSync.js'
 import { NOTEBOOK_SYNC_KEYS } from './notebookSync.ts'
 
@@ -19,13 +20,34 @@ export { syncOnSignIn }
 /** Calls back with the signed-in user, or null, now and on every change. Returns a function that stops it. */
 export const watchUser = onChange => onAuthStateChanged(auth, onChange)
 
-export const signInWithGoogle = () => signInWithPopup(auth, new GoogleAuthProvider())
+// The desktop app's pages aren't at a web address, so a popup can't sign in there: the learner's own
+// browser does it and hands the credential back (desktop/app/browser-sign-in.cjs).
+async function credentialFromBrowser(provider, scopes = []) {
+  const { signInWithBrowser } = window.openCalcDesktop
+  if (!signInWithBrowser) {
+    throw new Error('This version of the app is too old for this kind of sign-in. Download the newest version from upskillos.io, then try again.')
+  }
+  const result = await signInWithBrowser({ provider, scopes, config: firebaseConfig, sdkVersion })
+  if (!result.ok) throw new Error(result.reason)
+  return result
+}
+
+export async function signInWithGoogle() {
+  if (!window.openCalcDesktop) return signInWithPopup(auth, new GoogleAuthProvider())
+  const { idToken, accessToken } = await credentialFromBrowser('google')
+  return signInWithCredential(auth, GoogleAuthProvider.credential(idToken, accessToken))
+}
 export const signInWithEmail = (email, password) => signInWithEmailAndPassword(auth, email, password)
 export const signUpWithEmail = (email, password) => createUserWithEmailAndPassword(auth, email, password)
 
 // GitHub's access token comes only with the popup's result; Firebase does not restore it later. So ask
 // for it right before it is needed (opening a pull request), keep it in memory and never store it.
 export async function signInWithGithubForContribution() {
+  if (window.openCalcDesktop) {
+    const { accessToken } = await credentialFromBrowser('github', ['public_repo'])
+    const { user } = await signInWithCredential(auth, GithubAuthProvider.credential(accessToken))
+    return { user, token: accessToken }
+  }
   const provider = new GithubAuthProvider()
   provider.addScope('public_repo')
   const result = await signInWithPopup(auth, provider)
