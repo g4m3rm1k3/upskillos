@@ -235,7 +235,7 @@ run "cd kit; .venv/Scripts/python check_counts.py" stdout="passed: 4 of 8" -- Us
 run "cd kit; .venv/Scripts/python count.py samples/hello.txt" stdout="words: 1" -- main should print a words: line from counts["words"].
 ```
 
-## Meet the definition
+## Your turn: meet the definition
 
 `bytes` has a `split()` method too. With no argument it does exactly what the sentence describes: it breaks the data at runs of ASCII whitespace, of any length, and leaves out the empty pieces that would come from whitespace at the start or end. Those are the six bytes from the definition, no more. With an argument it means something else, so the argument matters:
 
@@ -249,62 +249,28 @@ explain: `split(b' ')` breaks at every single space and keeps what lies between,
 verify: cd kit; .venv/Scripts/python -c "print(b'  two'.split(b' '), b'  two'.split())"
 ```
 
-One expression changes in `measure`: the words entry becomes `len(data.split())`.
+Now you have all you need. Look at the `"words"` entry in `measure`. It counts spaces and adds one, and you know four inputs where that's wrong. Replace that one expression with one that counts what the definition says: how many runs of non-whitespace there are in `data`.
 
-```python file=kit/count.py
-import json
-import sys
+The table is the judge, and it doesn't care how you do it. Run it after your change:
 
-
-# The counting: bytes in, counts out. It reads nothing and prints nothing.
-def measure(data, encoding):
-    try:
-        characters = len(data.decode(encoding))
-    except UnicodeDecodeError:
-        characters = None
-    return {
-        "bytes": len(data),
-        "lines": data.count(b"\n"),
-        "words": len(data.split()),
-        "characters": characters,
-    }
-
-
-# The program: read the input, call measure, print the result.
-def main():
-    args = sys.argv[1:]
-    as_json = "--json" in args
-    args = [arg for arg in args if arg != "--json"]
-
-    if len(args) > 1:
-        encoding = args[1]
-    else:
-        encoding = "utf-8"
-
-    if len(args) > 0 and args[0] != "-":
-        with open(args[0], "rb") as file:
-            data = file.read()
-    else:
-        data = sys.stdin.buffer.read()
-
-    counts = measure(data, encoding)
-    if as_json:
-        print(json.dumps(counts))
-        return
-    print("bytes:", counts["bytes"])
-    print("lines:", counts["lines"])
-    print("words:", counts["words"])
-    if counts["characters"] is None:
-        print("characters: not", encoding, "text")
-    else:
-        print("characters:", counts["characters"])
-
-
-if __name__ == "__main__":
-    main()
+```
+.venv/bin/python check_counts.py
 ```
 
-Save it, and run the table again: `.venv/bin/python check_counts.py` prints `passed: 8 of 8` and no failures. Then run the tool itself: `.venv/bin/python count.py samples/hello.txt` still prints `words: 1`.
+You're done when it prints `passed: 8 of 8` and no FAIL lines.
+
+```hints
+nudge: Of the two split calls you just compared, one gives back exactly the words. What's left to find out about its result?
+concept: The definition says a word is a run of non-whitespace. data.split() gives a list with one item for each such run, and nothing else. You need how many there are, not the words themselves.
+shape: Ask for the length of the list that split gives you. No + 1: that was a patch for counting the gaps, and now you're counting the words themselves.
+answer: In measure's dictionary:
+~~~python
+        "words": len(data.split()),
+~~~
+If you wrote data.split(b" "), the table gives you two or more FAIL lines, because empty pieces are counted and tabs aren't seen.
+```
+
+Then run the tool itself: `.venv/bin/python count.py samples/hello.txt` still prints `words: 1`. That answer was right before, too. Only the table could tell the two versions apart.
 
 ```predict
 question: You didn't touch the --json code. What does `.venv/bin/python count.py --json samples/hello.txt` print now?
@@ -387,26 +353,9 @@ explain: The g comes right after a space, and so does the h, so those two count.
 verify: cd kit; .venv/Scripts/python -c "print(len(b'  go  home'.split()))"
 ```
 
-Writing it shows a fact from 01-01-01 in a new way. Indexing a `bytes` value gives a number, not a one-byte string: `data[i]` is an integer from 0 to 255, and `b" "[0]` is `32`. `in` works with those numbers: `32 in WHITESPACE` asks whether byte 32 is one of the six. `\x0b` and `\x0c` are vertical tab and form feed, bytes 11 and 12.
-
-Follow it on a short input. The bytes of `b" hi yo"` are 32, 104, 105, 32, 121 and 111:
-
-```trace python Counting where words start
-data = b" hi yo"
-starts = 0
-for i in range(len(data)):
-    space = data[i] in b" "
-    after_edge = i == 0 or data[i - 1] in b" "
-    if not space and after_edge:
-        starts += 1
-print(starts)
-> At which values of `i` does `starts` go up?
-> Put three spaces between the words. Does the answer change?
-```
-
 Why should counting starts give the number of *words*? Because every word has exactly one first byte, and every first byte belongs to exactly one word. Pair them up and nothing is left over on either side, so the two counts must be equal. Counting something easier that matches one for one is an old trick: to count people in a crowd photograph, count noses.
 
-Add the second algorithm to `check_counts.py`, and check both against the same table:
+So a second algorithm could check the first: if both are right, they must always agree. Get `check_counts.py` ready for it. The loop now asks both, and a row passes only when both give the expected number. The new function is a stub that always says 0:
 
 ```python file=kit/check_counts.py
 from count import measure
@@ -430,11 +379,7 @@ WHITESPACE = b" \t\n\r\x0b\x0c"
 
 # A second algorithm: count the places where a word starts.
 def count_word_starts(data):
-    starts = 0
-    for i in range(len(data)):
-        if data[i] not in WHITESPACE and (i == 0 or data[i - 1] in WHITESPACE):
-            starts += 1
-    return starts
+    return 0  # yours to write, in the next step
 
 
 passed = 0
@@ -448,9 +393,83 @@ for data, expected in WORD_EXAMPLES:
 print("passed:", passed, "of", len(WORD_EXAMPLES))
 ```
 
-Save it and run `.venv/bin/python check_counts.py`: `passed: 8 of 8`. Two different algorithms meet one specification, and one table checks both. That is what a specification is for: it lets you judge code you didn't write, or a method you wouldn't have chosen, without reading it line by line first. That holds whether the code came from a teammate, a library or an AI tool.
+Save it and run `.venv/bin/python check_counts.py`. Six rows fail, all with `starts gave 0`, and it ends with `passed: 2 of 8`. Those two are the inputs with no words in them, where 0 happens to be right.
 
-**Break it.** Delete `i == 0 or` from `count_word_starts`, leaving `data[i] not in WHITESPACE and data[i - 1] in WHITESPACE`.
+```check
+run "cd kit; .venv/Scripts/python -c \"import check_counts as c; print(len(c.WORD_EXAMPLES), len(c.WHITESPACE), callable(c.count_word_starts))\"" stdout="8 6 True" -- check_counts.py should have the table, WHITESPACE and count_word_starts.
+contains kit/check_counts.py "by_starts == expected" -- A row should pass only when both algorithms give the expected number.
+```
+
+## Your turn: count where words start {#count-the-starts}
+
+Your eye finds the start of a word at once. A program sees one byte at a time, so it needs a question it can ask about each byte. The rule gives you one: *this byte isn't whitespace, and what comes before it is whitespace or the edge.*
+
+To ask it, you need two things from Python:
+
+- `data[i]` is the byte at position `i`, as a number from 0 to 255 (01-01-01 again), and `data[i - 1]` is the one before it.
+- `in` tells whether a byte is one of a set: `32 in WHITESPACE` is true, because 32 is the space.
+
+`range(len(data))` gives every position. Step through and look at each byte together with what's before it:
+
+```trace python Each byte, and what comes before it
+data = b" hi yo"
+for i in range(len(data)):
+    if i == 0:
+        before = "edge"
+    else:
+        before = chr(data[i - 1])
+    print(i, repr(chr(data[i])), "comes after", repr(before))
+> At which positions does a word start? Say why, for each.
+> Why does position 0 need a case of its own?
+```
+
+Do the same six bytes on paper, as your program will. Cover the last column and fill it in yourself:
+
+| `i` | Byte | Is it whitespace? | Whitespace or edge before it? | Words started so far |
+|---|---|---|---|---|
+| 0 | space | yes | yes, the edge | 0 |
+| 1 | `h` | no | yes | 1 |
+| 2 | `i` | no | no | 1 |
+| 3 | space | yes | no | 1 |
+| 4 | `y` | no | yes | 2 |
+| 5 | `o` | no | no | 2 |
+
+The last column is a number that starts at 0 and sometimes goes up by one. In the program it needs a name, and it has to live *outside* the loop, or it would start again at every byte.
+
+Now write the body of `count_word_starts(data)` in `check_counts.py`, in place of `return 0`. It gives back how many words start in `data`. You're done when `.venv/bin/python check_counts.py` prints `passed: 8 of 8`.
+
+```hints
+nudge: Read the table's columns from left to right. Which are questions about a byte, and which one is something you have to remember?
+concept: Go through all positions. At each one, ask both questions. Only if the byte isn't whitespace and has whitespace or the edge before it, add 1 to the number you're keeping. After the last byte, that number is the answer.
+shape: starts = 0, then a for loop over range(len(data)), then one if inside it that adds 1 to starts, and return starts after the loop, not inside it. The edge is the case i == 0. Ask about it first: Python stops at the first true part of an "or", so data[i - 1] is then never looked at.
+answer: One way to write it:
+~~~python
+def count_word_starts(data):
+    starts = 0
+    for i in range(len(data)):
+        if data[i] not in WHITESPACE and (i == 0 or data[i - 1] in WHITESPACE):
+            starts += 1
+    return starts
+~~~
+Three slips, and how they look. With return inside the loop, the answer is never more than 1. With starts = 0 inside the loop, the same. Without the brackets around the "or" part, "and" is taken first, so every byte that follows a space counts, even another space.
+```
+
+Two different algorithms now meet one specification, and one table checks both. That is what a specification is for: it lets you judge code you didn't write, or a method you wouldn't have chosen, without reading it line by line first. That holds whether the code came from a teammate, a library or an AI tool.
+
+```check
+run "cd kit; .venv/Scripts/python check_counts.py" stdout="passed: 8 of 8" without="FAIL" -- count_word_starts should agree with the table.
+run "cd kit; .venv/Scripts/python -c \"import check_counts as c; print('starts', c.count_word_starts(b'hello'), c.count_word_starts(b'a\\x0bb\\x0cc '))\"" stdout="starts 1 3" -- A word at the very start of the data counts, and all six whitespace bytes separate words.
+```
+
+## Two methods, one specification {#two-methods}
+
+Your version may look different from the one in the last hint. Both are fine if they pass. Here is that version's test, because one part of it is easy to lose:
+
+```
+if data[i] not in WHITESPACE and (i == 0 or data[i - 1] in WHITESPACE):
+```
+
+**Break it.** For this experiment, make your test read like that line, and then delete `i == 0 or` from it.
 
 ```predict
 question: Python doesn't stop with an error. How many of the 8 rows still pass? (Hint: what is `data[-1]` in Python?)
@@ -458,7 +477,7 @@ answer: 4
 explain: At `i == 0`, `data[i - 1]` is `data[-1]`, and a negative index counts from the end: it's the last byte. So the first word is counted only when the data happens to end in whitespace. `hello` gives 0, while `hello world\n` still gives 2, because it ends in a newline. Four rows fail (hello, the tab row, the dash row and `a - b`), all inputs that end in a non-whitespace byte. The `i == 0` test is how the code says "the edge of the data", from the definition's sentence.
 ```
 
-Run the check and read which rows fail. What do their inputs have in common? Then put `i == 0 or` back and see `passed: 8 of 8` again.
+Run the check and read which rows fail. What do their inputs have in common? Then put the `i == 0` part back and see `passed: 8 of 8` again.
 
 ```predict
 question: Somebody replaces `count_word_starts` with a version that counts where words *end*, and all eight rows still pass. Which levels changed?
@@ -494,8 +513,7 @@ You almost always get a different number: a new process for each run, from the s
 | Process | One run, on one input, with one exit status | Running it on a different file |
 
 ```check
-run "cd kit; .venv/Scripts/python check_counts.py" stdout="passed: 8 of 8" without="FAIL" -- count_word_starts should agree with the table.
-run "cd kit; .venv/Scripts/python -c \"import check_counts as c; print('starts', c.count_word_starts(b'hello'))\"" stdout="starts 1" -- A word at the very start of the data counts: keep the i == 0 test.
+run "cd kit; .venv/Scripts/python check_counts.py" stdout="passed: 8 of 8" without="FAIL" -- Put the i == 0 test back: count_word_starts should agree with the table.
 ```
 
 ## Showing that a loop is right {#why-the-loop-is-right}

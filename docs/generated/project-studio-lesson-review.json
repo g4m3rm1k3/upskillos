@@ -10043,7 +10043,7 @@
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "Set up the course folder and Kit",
-      "firstIndependentTask": "Your turn: choose the encoding",
+      "firstIndependentTask": "Your turn: count the characters",
       "signals": [],
       "errors": []
     },
@@ -10054,7 +10054,7 @@
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A tool that won't join a pipeline",
-      "firstIndependentTask": "Your turn: a --json flag",
+      "firstIndependentTask": "Your turn: write measure",
       "signals": [],
       "errors": []
     },
@@ -10065,7 +10065,7 @@
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "How many words?",
-      "firstIndependentTask": "Your turn: what counts as a line",
+      "firstIndependentTask": "Your turn: meet the definition",
       "signals": [],
       "errors": []
     },
@@ -10076,7 +10076,7 @@
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "Pieces don't add up",
-      "firstIndependentTask": "Your turn: the longest line",
+      "firstIndependentTask": "Your turn: write feed",
       "signals": [],
       "errors": []
     },

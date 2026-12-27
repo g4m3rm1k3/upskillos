@@ -285,41 +285,59 @@ run "cd kit; .venv/Scripts/python count.py samples/hello.txt" stdout="bytes: 7" 
 run "cd kit; .venv/Scripts/python count.py samples/latin1.txt" stdout="bytes: 6"
 ```
 
-## Count characters
+## Your turn: count the characters
 
-Characters are not stored in a file. To count them, `count` must **decode** the bytes: apply an encoding's rules to turn bytes back into text. `data.decode("utf-8")` does that and returns a `str`, Python's text type, whose `len` counts characters.
+`count` says that `hello.txt` holds 7 bytes. Ask a person how long the word in it is, and they'll look at `héllo` and its line end, and say 6. Both are right, and so far the tool can answer only one of the two questions.
+
+Why can't it just count the characters in the file? Because there are none in it. There are bytes, and a rule for reading them. You used that rule by hand when you packed é: 195 and 169 together are one character. Going from bytes back to text is called **decoding**, and Python has it built in. Step through it:
+
+```trace python From bytes to text
+data = b"h\xc3\xa9"
+text = data.decode("utf-8")
+print("bytes", len(data))
+print("characters", len(text))
+> What does `len` count in the first print, and what in the second?
+> Add another `\xc3\xa9` inside the quotes. By how much does each number grow?
+```
+
+`data.decode("utf-8")` leaves `data` as it was. It gives back a new value of a different kind: a `str`, Python's type for text. `len` counts whatever its value is made of, so it counts bytes in one and characters in the other.
 
 ```predict
-question: After this change, how many characters will count report for hello.txt?
+question: After your change, how many characters will count report for hello.txt?
 answer: 6
 explain: Decoding with UTF-8 turns the two bytes 195 and 169 back into the single character é. Seven bytes become six characters. The byte count describes the representation; the character count describes the text it represents.
 verify: cd kit; .venv/Scripts/python -c "print(len(open('samples/hello.txt', 'rb').read().decode('utf-8')))"
 ```
 
-```python file=kit/count.py
-import sys
+Now change `count.py` yourself. This time the code isn't shown.
 
-path = sys.argv[1]
-with open(path, "rb") as file:
-    data = file.read()
+- **You have:** `data`, all the bytes of the file.
+- **You want:** a third line, `characters: 6`, under the other two.
+- **Where:** at the end of the file, after both `print` lines. The next step shows why the order matters.
 
-print("bytes:", len(data))
-print("lines:", data.count(b"\n"))
-
-text = data.decode("utf-8")
-print("characters:", len(text))
-```
-
-Save it, then run it in the terminal (still in the `kit` folder) to check your prediction:
+Save it, then run it in the terminal, still in the `kit` folder (`.venv\Scripts\python` on Windows, as before):
 
 ```
 .venv/bin/python count.py samples/hello.txt
 ```
 
-(`.venv\Scripts\python` on Windows, as before.) It prints `bytes: 7`, `lines: 1` and `characters: 6`: one file, two true sizes, because the bytes and the characters are counted at different layers.
+You're done when it prints `bytes: 7`, `lines: 1` and `characters: 6`: one file, two true sizes. If you're stuck, open the hints one at a time. Each one tells you a little more.
+
+```hints
+nudge: You can't ask for the number of characters yet, because the program has only bytes. What must exist first?
+concept: Two things have to happen, in this order. First turn the bytes into text and give the text a name. Then print how long that text is. The trace above does both, for bytes written into the program. Yours are already in data, read from the file.
+shape: One line that makes text from data, with decode. Then one print line built like the "bytes:" line, with a different word in the quotes and a different value inside len.
+answer: Two lines at the end:
+~~~python
+text = data.decode("utf-8")
+print("characters:", len(text))
+~~~
+If you wrote len(data) in the second line, it prints 7: the program counted the bytes again. The name inside len decides which layer you're counting.
+```
 
 ```check
-run "cd kit; .venv/Scripts/python count.py samples/hello.txt" stdout="characters: 6"
+run "cd kit; .venv/Scripts/python count.py samples/hello.txt" stdout="characters: 6" -- Decode data with "utf-8", and print the length of the text.
+run "cd kit; .venv/Scripts/python count.py samples/hello.txt" stdout="bytes: 7" -- The bytes line should still be there.
 ```
 
 ## When the assumption is wrong

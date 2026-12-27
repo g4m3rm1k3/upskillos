@@ -125,13 +125,13 @@ caption: Run it to the end, then tick **Forget the state between pieces** and ru
 props: {"input": "hello world", "size": 7}
 ```
 
-Now write it, for words only. Three functions together make the machine:
+Now build it, for words only. Three functions together make the machine, because there are three moments: before any input, each time a piece arrives, and after the last one.
 
 - `start()` returns the state before any input: nothing counted, not in a word.
-- `feed(state, chunk)` takes the current state and the next piece, and returns the new state. It doesn't change the dictionary it's given; it builds a new one.
+- `feed(state, chunk)` takes the current state and the next piece, and returns the new state.
 - `finish(state)` turns the final state into the counts. The answer is the count; `in_word` was only needed on the way.
 
-`measure` and `main` don't change in this step.
+`start` and `finish` are here. `feed`, the machine itself, is a stub that ignores its piece. `measure` and `main` don't change.
 
 ```python file=kit/count.py
 import json
@@ -164,15 +164,7 @@ def start():
 
 
 def feed(state, chunk):
-    in_word = state["in_word"]
-    words = state["words"]
-    for byte in chunk:
-        if byte in WHITESPACE:
-            in_word = False
-        elif not in_word:
-            in_word = True
-            words += 1
-    return {"words": words, "in_word": in_word}
+    return state  # yours to write, in the next step
 
 
 def finish(state):
@@ -219,7 +211,61 @@ Save it. `count.py` itself behaves as before (`main` still uses `measure`), so t
 .venv/bin/python -c "from count import start, feed, finish; print(finish(feed(feed(start(), b'hel'), b'lo')))"
 ```
 
-It prints `{'words': 1}`: one word, because after `hel` the state said "in a word", and `lo` continued it.
+It prints `{'words': 0}`. Read the command from the inside out: `start()` makes a state, the inner `feed` gets `hel`, the outer `feed` gets `lo` and *the state the inner one returned*. That's the only connection between the pieces.
+
+```check
+run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print(start(), finish(dict(words=2, in_word=True)))\"" stdout="{'words': 0, 'in_word': False} {'words': 2}" -- Type start and finish as shown, and the feed stub between them.
+```
+
+## Your turn: write feed {#write-feed}
+
+You've run this machine by hand, in the figure. Now make `feed` do it. Here is the whole table again, with the state written the way the program keeps it:
+
+| `in_word` is | Next byte is | `in_word` becomes | `words` |
+|---|---|---|---|
+| `False` | whitespace | `False` | the same |
+| `False` | anything else | `True` | one more |
+| `True` | whitespace | `False` | the same |
+| `True` | anything else | `True` | the same |
+
+Look for what the rows share. After *any* whitespace byte, `in_word` is `False`, whatever it was. `words` changes in one row only. So the four rows don't need four cases.
+
+And here is one call, worked out. The state says that the last piece ended inside a word:
+
+| | `words` | `in_word` |
+|---|---|---|
+| The state that comes in | 1 | `True` |
+| after `l` | 1 | `True` |
+| after `o` | 1 | `True` |
+| after the space | 1 | `False` |
+| after `w` | 2 | `True` |
+| The state that goes out | 2 | `True` |
+
+That's `feed({"words": 1, "in_word": True}, b"lo w")`. Notice the first row. The machine begins where the last piece *stopped*, and not at zero. It's the whole reason for having a state.
+
+One more rule: return a **new** dictionary, and don't change the one you're given. Whoever called `feed` may still want the old state, for example to try another piece on it.
+
+Write the body of `feed` in `count.py`, in place of `return state`. Then run the same command as before. You're done when it prints `{'words': 1}`: one word, though it came in two pieces.
+
+```hints
+nudge: What does feed need to know before it looks at the first byte of the piece? Where can it get that?
+concept: Three parts. Take the two facts out of the state and give them names. Go through the bytes of the chunk one at a time, and change those two names as the table says. Put them into a new dictionary and return it.
+shape: in_word = state["in_word"] and words = state["words"]. Then for byte in chunk, with two cases inside. If the byte is in WHITESPACE, you're out of a word. Otherwise, only if you were not in a word already, a new one starts: set in_word to True and add 1 to words. After the loop, return the dictionary.
+answer: One way to write it:
+~~~python
+def feed(state, chunk):
+    in_word = state["in_word"]
+    words = state["words"]
+    for byte in chunk:
+        if byte in WHITESPACE:
+            in_word = False
+        elif not in_word:
+            in_word = True
+            words += 1
+    return {"words": words, "in_word": in_word}
+~~~
+"elif not in_word" is the second row of the table. The fourth row needs no code, because nothing happens in it. Two slips to look for: in_word = False at the top, which forgets the last piece and gives 2 for hel and lo, and return inside the loop, which stops after one byte.
+```
 
 ```predict
 question: What is the state's `words` value after `feed(feed(start(), b'hel'), b'lo wor')`?
@@ -233,6 +279,8 @@ Notice what `feed` is: a function from (state, input) to a new state. The state 
 ```check
 run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print('words', finish(feed(feed(start(), b'hel'), b'lo'))['words'])\"" stdout="words 1" -- start, feed and finish should count a word cut across two pieces once.
 run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print('words', finish(feed(feed(start(), b'a '), b'b'))['words'])\"" stdout="words 2" -- A whitespace byte should take the machine out of a word, so the next piece can start a new one.
+run "cd kit; .venv/Scripts/python -c \"from count import feed; print(feed(dict(words=1, in_word=True), b'lo w') == dict(words=2, in_word=True), feed(dict(words=5, in_word=False), b'') == dict(words=5, in_word=False))\"" stdout="True True" -- feed should carry on from the state it's given, as in the worked example, and an empty piece should change nothing.
+run "cd kit; .venv/Scripts/python -c \"from count import start, feed; s = start(); feed(s, b'a'); print(s == start())\"" stdout="True" -- feed should return a new dictionary, and leave the one it's given as it was.
 ```
 
 ## How do you know that is enough? {#enough-to-remember}
@@ -259,7 +307,7 @@ explain: The pasts fall into three groups: nothing found and the last byte wasn'
 
 Try the same question on the next part: what must a machine remember about the past to count *lines* by your definition?
 
-## Lines need the last byte {#last-byte}
+## Your turn: lines need the last byte {#last-byte}
 
 Two more counts can join the machine. Bytes and newlines add up, so each needs only a running total.
 
@@ -267,41 +315,43 @@ Lines need one more thing. Your rule from 01-01-03 adds a line when the data doe
 
 ```predict
 question: The pieces are `b"one\ntw"` and `b"o"`. When `finish` runs, what is in the state?
-choice: newlines 1, and last is the byte for `o`
+choice: newlines 1, and last is the byte for o
 choice: newlines 1, and last is the newline byte
 choice: newlines 0, because the second piece has none
-answer: newlines 1, and last is the byte for `o`
+answer: newlines 1, and last is the byte for o
 explain: The newline was counted in the first piece and the total was carried on. The last byte seen is `o`, which isn't a newline, so finish adds one line for the unfinished one: 2 lines.
 ```
 
-`chunk[-1]` is the last byte of the chunk, as a number; `NEWLINE = 10` names the number for `b"\n"`, so `finish` can compare against it. An empty chunk has no last byte, so `feed` keeps the one it had.
+So the state grows by three entries. This is what each is for:
 
-```python file=kit/count.py
-import json
-import sys
+| Entry | What it remembers | Who needs it |
+|---|---|---|
+| `"bytes"` | how many bytes so far | `finish` hands it on as it is |
+| `"newlines"` | how many newline bytes so far | `finish`, as the start of the line count |
+| `"last"` | the most recent byte, or `None` if there hasn't been one | `finish`, to see whether the last line was left unfinished |
 
-# ASCII whitespace, the six bytes from the definition of a word.
-WHITESPACE = b" \t\n\r\x0b\x0c"
-NEWLINE = 10  # the value of the byte b"\n"
+`last` starts as `None`, because before any input there is no last byte. That matters for empty data: no bytes means no unfinished line, and 0 lines.
 
+Three pieces of Python you'll want:
 
-# The counting: bytes in, counts out. It reads nothing and prints nothing.
-def measure(data, encoding):
-    try:
-        characters = len(data.decode(encoding))
-    except UnicodeDecodeError:
-        characters = None
-    lines = data.count(b"\n")
-    if data and not data.endswith(b"\n"):
-        lines += 1
-    return {
-        "bytes": len(data),
-        "lines": lines,
-        "words": len(data.split()),
-        "characters": characters,
-    }
+- `len(chunk)` and `chunk.count(b"\n")` work on a piece as they do on the whole.
+- `chunk[-1]` is the last byte of a piece, as a number. An *empty* piece has none, and asking for it is an error, so `feed` must then keep the `last` it had.
+- The newline byte is number 10. Put `NEWLINE = 10` under `WHITESPACE` at the top, so that `finish` can say what it compares with.
 
+Now extend all three functions in `count.py`. Go one at a time: `start` gets three new entries, `feed` brings each up to date, and `finish` returns `"bytes"` and `"lines"` beside `"words"`. Then feed the machine a line cut in two:
 
+```
+.venv/bin/python -c "from count import start, feed, finish; print(finish(feed(feed(start(), b'one\ntw'), b'o')))"
+```
+
+You're done when it reports 7 bytes, 2 lines and 2 words.
+
+```hints
+nudge: Take one entry through all three functions before you begin the next. Start with "bytes", the easiest.
+concept: Two of the entries are running totals: the new value is the old one from the state plus what this piece adds. The third isn't a total. It's replaced by the end of the new piece, if the piece has anything in it. finish then uses the rule from 01-01-03: one line for each newline, and one more if there is a last byte and it isn't a newline.
+shape: In start: "bytes": 0, "newlines": 0 and "last": None. In feed: last = state["last"], then if chunk: last = chunk[-1]. In the returned dictionary, "bytes": state["bytes"] + len(chunk), the same idea for "newlines", and "last": last. In finish: lines = state["newlines"], then add 1 if last is not None and is not NEWLINE.
+answer: NEWLINE = 10 at the top, and the three functions:
+~~~python
 # The same counting as a state machine, fed one piece at a time.
 def start():
     return {"bytes": 0, "newlines": 0, "words": 0, "in_word": False, "last": None}
@@ -333,53 +383,14 @@ def finish(state):
     if state["last"] is not None and state["last"] != NEWLINE:
         lines += 1
     return {"bytes": state["bytes"], "lines": lines, "words": state["words"]}
-
-
-# The program: read the input, call measure, print the result.
-def main():
-    args = sys.argv[1:]
-    as_json = "--json" in args
-    args = [arg for arg in args if arg != "--json"]
-
-    if len(args) > 1:
-        encoding = args[1]
-    else:
-        encoding = "utf-8"
-
-    if len(args) > 0 and args[0] != "-":
-        with open(args[0], "rb") as file:
-            data = file.read()
-    else:
-        data = sys.stdin.buffer.read()
-
-    counts = measure(data, encoding)
-    if as_json:
-        print(json.dumps(counts))
-        return
-    print("bytes:", counts["bytes"])
-    print("lines:", counts["lines"])
-    print("words:", counts["words"])
-    if counts["characters"] is None:
-        print("characters: not", encoding, "text")
-    else:
-        print("characters:", counts["characters"])
-
-
-if __name__ == "__main__":
-    main()
+~~~
+If only the last-line rule is wrong, look at where it runs. In feed it would run once for every piece, and that was the fault in pieces.py. The question "was that the end?" can be answered only in finish.
 ```
-
-Save it and feed the machine a line cut in two:
-
-```
-.venv/bin/python -c "from count import start, feed, finish; print(finish(feed(feed(start(), b'one\ntw'), b'o')))"
-```
-
-It prints `{'bytes': 7, 'lines': 2, 'words': 2}`.
 
 ```check
-run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print(finish(feed(feed(start(), b'hel'), b'lo')))\"" stdout="{'bytes': 5, 'lines': 1, 'words': 1}" -- start, feed and finish should count a word cut across two pieces once.
-run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print(finish(feed(feed(start(), b'a\\n'), b'b')))\"" stdout="'lines': 2" -- finish should apply the final-line rule using the last byte of the data, not of each piece.
+run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print(finish(feed(feed(start(), b'one\\ntw'), b'o')) == dict(bytes=7, lines=2, words=2))\"" stdout="True" -- finish should return bytes, lines and words, counted across both pieces.
+run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print(finish(feed(feed(start(), b'a\\n'), b'b'))['lines'], finish(feed(feed(start(), b'a'), b'\\n'))['lines'])\"" stdout="2 1" -- finish should apply the final-line rule using the last byte of the data, not of each piece.
+run "cd kit; .venv/Scripts/python -c \"from count import start, feed, finish; print(finish(start())['lines'], finish(feed(feed(start(), b'a'), b''))['lines'])\"" stdout="0 1" -- No input means 0 lines, and an empty piece should leave last as it was.
 ```
 
 ## A character cut in half
@@ -405,6 +416,8 @@ print(characters)
 The first piece gives just `h`, because `\xc3` is only half a character; then `éllo` arrives, once the other half is there.
 
 So the state gets two more entries: the decoder, and the characters counted so far. `start` now takes the encoding, because the decoder needs it.
+
+The file below shows the whole of `count.py` again. If you wrote your own `start`, `feed` or `finish` differently and they pass, keep them. Add only what's new: the import, the two entries, and the lines about the decoder.
 
 There's one honest catch. `feed` builds a new dictionary each time, but the decoder in it is the *same* decoder, and `decode` changes it. So once you've fed a state, the old state is no longer safe to reuse; only the newest one is. A value that changes itself, shared between two places, is exactly the subject of module 1.4.
 
@@ -757,7 +770,7 @@ print("lines passed:", passed, "of", len(LINE_EXAMPLES))
 
 Save it and run `.venv/bin/python check_counts.py`. It prints `passed: 8 of 8` and `lines passed: 7 of 7` (more if you added rows).
 
-**Break it.** In `count.py`'s `feed`, change `in_word = state["in_word"]` to `in_word = False`, so every piece starts as if at the edge of the data. That's the bug the pieces experiment had: forgetting state at a boundary.
+**Break it.** In `count.py`'s `feed`, change `in_word = state["in_word"]` to `in_word = False` (or the line that does the same in your own version), so every piece starts as if at the edge of the data. That's the bug the pieces experiment had: forgetting state at a boundary.
 
 ```predict
 question: With that change, run `check_counts.py`. In each FAIL line, `got` lists the result for the whole data, then pieces of 1, 2, 3 and 4096. Which of those five are still right?
@@ -1097,89 +1110,46 @@ You now have three ways to describe `count`, and each answers different question
 
 None of the three is the "real" one. They're views of the same program, and a good engineer switches between them on purpose. A bug report that says "it hangs on my pipe" is a process question; "it counts one word as two" may be a state question; "what should it say for `a - b`?" is a function question.
 
-The process model has one thing you haven't used yet. 01-01-02 said every process ends with an **exit status**, 0 for success and anything else for failure. `check_counts.py` prints FAIL lines, but its exit status is always 0, so a script that runs it, or a build system, can't tell a failure from a pass without reading the text. `sys.exit(1)` ends the process with status 1:
+## Your turn: say it with a number {#exit-status}
 
-```python file=kit/check_counts.py
-import sys
-
-from count import feed, finish, measure, start
-
-# A word is a run of bytes that are not ASCII whitespace,
-# as long as it can go: whitespace or the edge of the data on both sides.
-# ASCII whitespace: space, tab, newline, carriage return, vertical tab, form feed.
-WORD_EXAMPLES = [
-    (b"", 0),
-    (b"hello", 1),
-    (b"hello world\n", 2),
-    (b"  two   spaces  ", 2),
-    (b"tab\tand\r\nwindows", 3),
-    (b"\n\n\n", 0),
-    (b"one\xe2\x80\x94two three", 2),
-    (b"a - b", 3),
-]
-
-# A line is a run of bytes ending in a newline, or a final run of
-# bytes after the last newline, if there is one.
-LINE_EXAMPLES = [
-    (b"", 0),
-    (b"a", 1),
-    (b"a\n", 1),
-    (b"a\nb", 2),
-    (b"\n\n", 2),
-    (b"a\r\nb\r\n", 2),
-    (b"a\rb", 1),
-]
-
-# Characters in UTF-8; None when the bytes aren't UTF-8 text.
-CHARACTER_EXAMPLES = [
-    (b"", 0),
-    (b"h\xc3\xa9llo\n", 6),
-    (b"\xe2\x80\x94", 1),
-    (b"h\xe9llo", None),
-    (b"h\xc3", None),
-]
-
-SIZES = [1, 2, 3, 4096]
-
-
-# Feed data to the state machine in pieces of the given size.
-def stream_counts(data, size):
-    state = start("utf-8")
-    for i in range(0, len(data), size):
-        state = feed(state, data[i:i + size])
-    return finish(state)
-
-
-def check(name, examples):
-    passed = 0
-    for data, expected in examples:
-        # The whole data at once, then in pieces of every size.
-        got = [measure(data, "utf-8")[name]]
-        for size in SIZES:
-            got.append(stream_counts(data, size)[name])
-        if got.count(expected) == len(got):
-            passed += 1
-        else:
-            print("FAIL:", name, data, "expected", expected, "got", got)
-    print(name, "passed:", passed, "of", len(examples))
-    return len(examples) - passed
-
-
-failed = check("words", WORD_EXAMPLES)
-failed += check("lines", LINE_EXAMPLES)
-failed += check("characters", CHARACTER_EXAMPLES)
-
-if failed > 0:
-    sys.exit(1)
-```
-
-Save it. To see a process's exit status, run it and then ask the shell for the status of the last command:
+The process model has one thing you haven't used yet. 01-01-02 said every process ends with an **exit status**, 0 for success and anything else for failure. To see it, run a program and then ask the shell about the last command:
 
 | Windows (PowerShell) | macOS or Linux |
 |---|---|
 | `.venv\Scripts\python check_counts.py` then `$LASTEXITCODE` | `.venv/bin/python check_counts.py` then `echo $?` |
 
-With every table passing, the status is `0`. Now change one expected value, `(b"hello", 1)` to `(b"hello", 2)`, and run both commands again: a FAIL line, and status `1`. Put the 1 back.
+Everything passes, and the status is `0`. Now make a row wrong: in `check_counts.py`, change `(b"hello", 1)` to `(b"hello", 2)`, and run both commands again.
+
+```predict
+question: One row now fails, and check_counts.py prints a FAIL line. What exit status does it end with?
+choice: 0
+choice: 1
+answer: 0
+explain: Printing is only output. The program ran to its last line and nothing stopped it, so to the operating system it was a success. A status other than 0 comes only from an uncaught error, or from a program that asks for it.
+```
+
+You can read the word FAIL. A program can't, at least not without searching the text. Later in the course a script will run these checks for you before you save a version of your work, and it will look only at the number. With this one it would say "all fine" every time.
+
+So the check must end with 1 when something failed. You need two things for it:
+
+- `sys.exit(1)` ends the process at once, with status 1. It's in the `sys` module, so the file needs `import sys` at the top. A program that simply reaches its last line ends with 0.
+- `failed` already holds the number of rows that failed, in all the tables. You added it up in the step "One check for every table", and nothing has used it yet.
+
+Leave the wrong row in, so you can see your change work. Then write the end of `check_counts.py`: if any row failed, end with status 1.
+
+```hints
+nudge: At which moment does the program know whether anything failed?
+concept: Only after the last table. So the decision belongs at the very end of the file, after the three check lines, and it depends on one number. When nothing failed, there's nothing to do: ending normally already means 0.
+shape: import sys at the top. At the end, an if that asks whether failed is more than 0, and inside it sys.exit(1).
+answer: import sys as the first line, and at the end of the file, not indented under anything:
+~~~python
+if failed > 0:
+    sys.exit(1)
+~~~
+Why not sys.exit(failed)? It works for small numbers. But on macOS and Linux a status is a single byte, so 256 failures would come out as 0, a success. You know why, from 01-01-01.
+```
+
+Run it with the wrong row: a FAIL line, and status `1`. Put the 1 back in the table, run it again, and the status is `0`.
 
 ```predict
 question: What exit status does `count.py missing.txt` end with, for a file that doesn't exist?
@@ -1187,8 +1157,8 @@ explain: 1. `count.py` doesn't catch the `FileNotFoundError`, and a Python progr
 ```
 
 ```check
-run "cd kit; .venv/Scripts/python check_counts.py" exit=0 stdout="characters passed: 5 of 5" -- With every row as in the lesson, check_counts.py should end with status 0.
-contains kit/check_counts.py "sys.exit(1)" -- End check_counts.py with: if failed > 0: sys.exit(1)
+run "cd kit; .venv/Scripts/python check_counts.py" exit=0 stdout="characters passed: 5 of 5" without="FAIL" -- With every row as in the lesson, check_counts.py should end with status 0.
+run "cd kit; .venv/Scripts/python -c \"import pathlib, subprocess, sys; q = chr(34); s = pathlib.Path('check_counts.py').read_text(encoding='utf-8'); bad = s.replace('(b' + q + 'hello' + q + ', 1)', '(b' + q + 'hello' + q + ', 2)'); r = subprocess.run([sys.executable, '-c', bad], capture_output=True, text=True); print(bad != s, r.returncode, r.stderr.strip().split(chr(10))[-1])\"" stdout="True 1" without="NameError" -- With a wrong row in the table, check_counts.py should end with status 1, by calling sys.exit. A NameError means import sys is missing at the top.
 run "cd kit; .venv/Scripts/python count.py missing.txt" exit=1 -- A missing file should end count with a non-zero status.
 ```
 

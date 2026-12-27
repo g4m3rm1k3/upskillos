@@ -237,7 +237,11 @@ Describe `count` the way you'd describe a mathematical function: what goes in, w
 - **Inputs:** the words on the command line (a path or `-`, an encoding), and the bytes it reads from the file or from standard input.
 - **Outputs:** the lines it prints to standard output, and its **exit status**, a number every program hands back when it ends: 0 for success, anything else for failure. (The IndexError earlier ended with status 1.) Zero for success looks backwards until you count the cases: there is one way to succeed and many ways to fail, so the one number that can't be split into kinds goes to success, and the others can say which failure it was.
 
-Inside, three different jobs are mixed together: getting the bytes (input), counting them (the transformation), and printing the counts (output). Only the middle job is what `count` is *for*. Pull it into its own function, `measure`, that takes bytes and an encoding and **returns** the counts as a dictionary. It reads nothing and prints nothing. Everything else moves into a function called `main`.
+Inside, three different jobs are mixed together: getting the bytes (input), counting them (the transformation), and printing the counts (output). Only the middle job is what `count` is *for*.
+
+Does mixing them hurt? Suppose Kit's next tool wants to know how many lines a file has. `count` knows how to work that out, and the new tool can't ask it. All `count` can do is print, so the new tool would have to run it and fish the number out of the text on the screen.
+
+So give the middle job a place of its own: a function, `measure`. It takes the bytes and an encoding, and **returns** the counts, as a dictionary. It reads nothing and prints nothing. Everything else moves into a function called `main`, which gets the bytes, calls `measure`, and prints what comes back.
 
 Step through a small version first. Watch what happens to `data` and `encoding` when the call starts, and what is left when it returns:
 
@@ -252,10 +256,9 @@ print(counts["bytes"], counts["characters"])
 > Add `print(characters)` as the last line. Why does that fail, when `measure` worked it out?
 ```
 
-Two details are new:
+The last two lines. When Python runs a file as a program, it sets the name `__name__` to `"__main__"`. When another program **imports** the file to use its functions, `__name__` is the module's name, `"count"`. So `if __name__ == "__main__": main()` means: read and print only when run as a program, and stay quiet when imported.
 
-- `measure` returns `None` for the character count when the bytes don't decode. `None` is Python's "no value", and it keeps "not text in this encoding" separate from a real count of 0. Why not return 0 or -1 for it? Because somebody will add the counts of a hundred files together. A 0 or a -1 disappears into the total and makes it quietly wrong. Adding `None` stops with an error at the file that caused it.
-- The last two lines. When Python runs a file as a program, it sets the name `__name__` to `"__main__"`. When another program **imports** the file to use its functions, `__name__` is the module's name, `"count"`. So `if __name__ == "__main__": main()` means: read and print only when run as a program, and stay quiet when imported.
+Here is the new `count.py`. `main` is complete. `measure` is only a **stub**, a stand-in with the right name that gives a fixed answer. Look at how `main` uses it: that tells you what `measure` has to give back.
 
 ```python file=kit/count.py
 import sys
@@ -263,11 +266,7 @@ import sys
 
 # The counting: bytes in, counts out. It reads nothing and prints nothing.
 def measure(data, encoding):
-    try:
-        characters = len(data.decode(encoding))
-    except UnicodeDecodeError:
-        characters = None
-    return {"bytes": len(data), "lines": data.count(b"\n"), "characters": characters}
+    return {"bytes": 0, "lines": 0, "characters": 0}  # yours to write, in the next step
 
 
 # The program: read the input, call measure, print the result.
@@ -296,7 +295,60 @@ if __name__ == "__main__":
     main()
 ```
 
-Save it and run `.venv/bin/python count.py samples/hello.txt`. It prints exactly what it printed before: 7, 1, 6. Moving code without changing what a program does is called **refactoring**, and an unchanged output is how you know it went right.
+Save it and run `.venv/bin/python count.py samples/hello.txt`. It prints `bytes: 0`, `lines: 0` and `characters: 0`. The answers are wrong, and that tells you something: the reading and the printing work, and the only thing missing is the counting.
+
+```check
+contains kit/count.py "def measure(data, encoding):" -- Type the new count.py, with measure and main.
+run "cd kit; .venv/Scripts/python -c \"import count\"" stdin="x\n" without="bytes:" -- Importing count should print nothing; call main() only under if __name__ == "__main__":.
+```
+
+## Your turn: write measure {#write-measure}
+
+`main` calls `measure(data, encoding)` and waits for three numbers. You already know how to get each of them. This is how `count.py` did it until a moment ago:
+
+```
+print("bytes:", len(data))
+print("lines:", data.count(b"\n"))
+
+try:
+    text = data.decode(encoding)
+except UnicodeDecodeError:
+    print("characters: not", encoding, "text")
+else:
+    print("characters:", len(text))
+```
+
+Each number was printed the moment it was known. `measure` may not print, because whoever calls it decides what to do with the numbers. So it has to hold on to them and hand all three back together, at the end.
+
+Work out what must come back, before you write anything. Go through each row by hand:
+
+| Call | `"bytes"` | `"lines"` | `"characters"` |
+|---|---|---|---|
+| `measure(b"a\nb", "utf-8")` | 3 | 1 | 3 |
+| `measure(b"h\xc3\xa9", "utf-8")` | 3 | 0 | 2 |
+| `measure(b"h\xe9", "utf-8")` | 2 | 0 | `None` |
+
+The last row is bad data: `\xe9` alone isn't UTF-8. There is no character count, so `measure` gives **`None`**, Python's "no value". Why not 0 or -1? Because somebody will add up the counts of a hundred files. A 0 or a -1 disappears into the total and makes it quietly wrong. Adding `None` stops with an error at the file that caused it. And look in `main`: it already asks `is None`, and prints the "not … text" line itself.
+
+Now replace the stub's one line with the real thing. Leave `main` alone.
+
+```hints
+nudge: Which of the three numbers can go wrong? The other two are one short expression each.
+concept: The characters need a decision: the decode either works or fails. Both ways must end with a value under the same name, so that one dictionary at the end can use it. Where the old code printed in each case, yours remembers something in each case.
+shape: Start with try and except. In the try part, characters becomes the length of the decoded text. In the except part, for UnicodeDecodeError, characters becomes None. After both, not indented under either, return a dictionary with the keys "bytes", "lines" and "characters".
+answer: The whole function:
+~~~python
+def measure(data, encoding):
+    try:
+        characters = len(data.decode(encoding))
+    except UnicodeDecodeError:
+        characters = None
+    return {"bytes": len(data), "lines": data.count(b"\n"), "characters": characters}
+~~~
+There's no else, because nothing is left for it to do: by the time return runs, characters has a value either way. Two slips to look for: writing "utf-8" instead of encoding, which ignores what the user chose, and putting the return inside the try, so that a failed decode returns nothing at all.
+```
+
+Save it and run `.venv/bin/python count.py samples/hello.txt`. It prints exactly what it printed before you took it apart: 7, 1, 6. Moving code without changing what a program does is called **refactoring**, and an unchanged output is how you know it went right.
 
 Now use `measure` on its own. `python -c "…"` runs the quoted code as a tiny program, and `from count import measure` imports the function from `count.py`.
 
@@ -333,9 +385,11 @@ Run it and see counts you never asked for. Then put the two lines back and run i
 | The bytes (chosen) | The simplest thing to call and to test. The cost: the whole input must fit in memory at once; lesson 01-01-04 lifts that limit |
 
 ```check
-run "cd kit; .venv/Scripts/python count.py samples/hello.txt" stdout="characters: 6" -- The output should be unchanged after the refactor.
-run "cd kit; .venv/Scripts/python -c \"from count import measure; print(measure(b'hi\\n', 'utf-8'))\"" stdout="{'bytes': 3, 'lines': 1, 'characters': 3}" -- measure should return a dictionary with the keys bytes, lines and characters.
-run "cd kit; .venv/Scripts/python -c \"import count\"" stdin="x\n" without="bytes:" -- Importing count should print nothing; call main() only under if __name__ == "__main__":.
+run "cd kit; .venv/Scripts/python -c \"from count import measure; print(measure(b'a\\nb', 'utf-8') == dict(bytes=3, lines=1, characters=3), measure(b'h\\xc3\\xa9', 'utf-8') == dict(bytes=3, lines=0, characters=2))\"" stdout="True True" -- measure should return a dictionary with the keys bytes, lines and characters, as in the first two rows of the table.
+run "cd kit; .venv/Scripts/python -c \"from count import measure; r = measure(b'h\\xe9', 'utf-8'); print(r['bytes'], r['characters'], measure(b'h\\xe9', 'latin-1')['characters'])\"" stdout="2 None 2" -- When the bytes don't decode, characters should be None; and measure should use the encoding it was given.
+run "cd kit; .venv/Scripts/python -c \"from count import measure; measure(b'a', 'utf-8'); print('end')\"" stdout="end" without="bytes" -- measure should print nothing: return the counts.
+run "cd kit; .venv/Scripts/python count.py samples/hello.txt" stdout="characters: 6" -- The output should be the same as before the refactor.
+run "cd kit; .venv/Scripts/python -c \"import count\"" stdin="x\n" without="bytes:" -- Importing count should print nothing; put the last two lines back.
 ```
 
 ## Same input, same output

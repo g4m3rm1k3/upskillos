@@ -24,6 +24,17 @@ The owner wants the diagrams of real software engineering taught where they are 
 
 Every rule, number and formula says why it holds, with a small program to step through, a question before the answer, and something to break. `node scripts/check-lesson-bar.mjs <track>/<lesson>` measures the rest: 350 words at most between things to do, two traces or figures, four questions, a "Break it", 25 new lines at most in a step, a "Your turn" with hints. Add the lesson's id to `DONE` in `src/labs/project-studio/lessonBar.test.js`.
 
+**The learner writes code in the middle of a lesson, not only at the end** (owner, 2026-12-27). The condition is that they understand what they're solving. Having copied code of the same shape before doesn't count. A challenge has, in this order:
+
+1. The problem, seen in the project itself: run it and look at what is missing or wrong.
+2. Why the piece they are about to write solves it, and what it gets and gives back.
+3. A small case worked by hand, usually a table, and the Python or C# it needs that is new.
+4. A stub that runs and gives a wrong answer, so the project works before and after. The solution is never in a `file=` fence, because the app would show it.
+5. Hints from a question, to the idea, to the shape with its reasons, to the code with the likely slips. Early lessons give the shape generously. Later ones give less.
+6. Checks that run the code, so any correct answer passes. The walk also tries the likely wrong answers and expects each to be refused.
+
+The title starts with "Your turn"; an added step has a key (`{#write-measure}`), so saved progress stays where it was. Models: `01-01-02` (`write-measure`), `01-01-03` (`count-the-starts`), `01-01-04` (`write-feed`), with their entries in `walks/walk-module-01-01.mjs`. New lessons are written this way. The finished ones stay as they are until the owner has done module 1.1 and said whether its challenges are too easy, too hard or right.
+
 ## How to work
 
 - One or two lessons per session, whole: write, check, walk, look, push, update the table above.
