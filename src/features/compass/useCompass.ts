@@ -16,25 +16,18 @@ import { useCalendar } from '../calendar/useCalendar'
 import type { CompassStore, Plan, PlanAction, Note, Flashcard, ActionCadence, ActionOutcome } from './types'
 import { EMPTY_STORE } from './types'
 import { proposeBreakdown, type ActionDraft, type IntakeAnswers } from './playbooks'
+import { localDay } from '../../utils/localDate'
 import { nextStep, stepToDueDate, isDue, type ReviewOutcome } from './spacedRepetition'
 
 function uid(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
 
-function isoDate(d: Date): string {
-  return d.toISOString().split('T')[0]
-}
-
-function todayISO(): string {
-  return isoDate(new Date())
-}
-
 // How many occurrences to schedule up front when a plan is confirmed —
 // Calendar has no recurrence concept, so this generates real discrete
 // events instead.
 function occurrenceDates(cadence: ActionCadence, from: Date = new Date()): string[] {
-  if (cadence === 'once') return [isoDate(from)]
+  if (cadence === 'once') return [localDay(from)]
   const targetCount = cadence === 'weekly' ? 6 : 10
   const step = cadence === 'weekly' ? 7 : 1
   const dates: string[] = []
@@ -44,7 +37,7 @@ function occurrenceDates(cadence: ActionCadence, from: Date = new Date()): strin
     safety++
     const day = cursor.getDay()
     const include = cadence === 'weekdays' ? day !== 0 && day !== 6 : true
-    if (include) dates.push(isoDate(cursor))
+    if (include) dates.push(localDay(cursor))
     cursor.setDate(cursor.getDate() + step)
   }
   return dates
@@ -137,7 +130,7 @@ export function useCompass() {
   }, [setStore, pushNow])
 
   const logActionOutcome = useCallback((planId: string, actionId: string, outcome: ActionOutcome, blocker?: string) => {
-    const date = todayISO()
+    const date = localDay()
     setStore((prev) => ({
       ...prev,
       plans: prev.plans.map((p) => {
@@ -161,7 +154,7 @@ export function useCompass() {
   }, [setStore, pushNow])
 
   const completeWithNote = useCallback((planId: string, actionId: string, note: string) => {
-    const date = todayISO()
+    const date = localDay()
     setStore((prev) => ({
       ...prev,
       plans: prev.plans.map((p) => {

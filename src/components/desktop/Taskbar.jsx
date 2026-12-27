@@ -325,7 +325,7 @@ export default function Taskbar({ windows, onFocus }) {
 
       <div className="w-px h-5 bg-slate-200 dark:bg-slate-700/50 mx-1 flex-shrink-0 rounded-full" />
 
-      {/* Monty — opens the chat/goal panel; also the only way in to Compass now. */}
+      {/* Monty — opens the chat/goal panel. Compass itself has a link in the top bar. */}
       <motion.button
         whileHover={taskbarStyle === 'mac' ? macHoverProps.whileHover : { scale: 1.08 }}
         whileTap={{ scale: 0.95 }}

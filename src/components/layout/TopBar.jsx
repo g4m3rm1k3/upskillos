@@ -1,7 +1,7 @@
 // The fixed bar across the top of every page that is not full-window: logo and
 // sign-in, Home and Blog, tool shortcuts, theme, references, help and the clock.
 import { Link, useLocation } from "react-router-dom";
-import { Compass, Download, PlayCircle, Sparkles } from "lucide-react";
+import { Compass, Download, PlayCircle, Search, Sparkles } from "lucide-react";
 import { askForDesktopApp, onDesktopApp } from "../desktop-app/desktopApp.js";
 import NewVersionButton from "../desktop-app/NewVersionButton.jsx";
 import { useUnseenNews } from "../explore/useUnseenNews.js";
@@ -47,7 +47,7 @@ function FindThings() {
         data-hint-more="Search every app, tool, reference, course, project, lab and game."
         className="flex items-center gap-1.5 px-2.5 sm:px-3 h-8 rounded-lg text-sm font-bold bg-app-accent text-app-on-accent hover:opacity-90 transition-opacity whitespace-nowrap"
       >
-        <Compass size={15} className="flex-shrink-0" aria-hidden="true" /> Explore
+        <Search size={15} className="flex-shrink-0" aria-hidden="true" /> Explore
         {/* Phones have no room for the button beside this one; What’s new is a tab of Explore. */}
         {unseen > 0 && <span className="hidden min-[385px]:inline sm:hidden text-xs font-bold" aria-hidden="true">· {unseen}</span>}
       </button>
@@ -71,7 +71,6 @@ function NavSep({ className = "" }) {
 
 export default function TopBar() {
   const location = useLocation();
-  const isCompassActive = location.pathname.startsWith('/compass');
   const pathParts = location.pathname.split('/').filter(Boolean);
   
   let activeTopic = null;
@@ -122,6 +121,15 @@ export default function TopBar() {
           Home
         </Link>
         <FindThings />
+        <Link
+          to="/compass"
+          aria-current={location.pathname === "/compass" ? "page" : undefined}
+          data-hint="Compass: set a goal and follow a plan"
+          data-hint-more="Steps to tick off each day, notes, flashcards and a focus timer."
+          className="hidden md:flex items-center gap-1.5 px-2 sm:px-2.5 h-8 rounded-lg text-sm font-medium text-app-text hover:bg-app-sunk aria-[current=page]:bg-app-sunk transition-colors"
+        >
+          <Compass size={15} className="flex-shrink-0 text-app-accent" aria-hidden="true" /> Compass
+        </Link>
         <Link
           to="/blog"
           className="hidden xl:flex items-center gap-1.5 px-2 sm:px-3 py-1 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"

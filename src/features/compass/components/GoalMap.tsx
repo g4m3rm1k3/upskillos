@@ -1,3 +1,4 @@
+import { localDay } from '../../../utils/localDate'
 import { useMemo } from 'react'
 import type { Plan } from '../types'
 import { METHODS } from '../methods'
@@ -34,7 +35,7 @@ const STATUS_CLASSES = {
 function buildMapForPlan(plan: Plan, offsetY: number): { nodes: MapNode[]; edges: MapEdge[] } {
   const nodes: MapNode[] = []
   const edges: MapEdge[] = []
-  const today = new Date().toISOString().split('T')[0]
+  const today = localDay()
 
   // Start node
   const startId = `${plan.id}-start`

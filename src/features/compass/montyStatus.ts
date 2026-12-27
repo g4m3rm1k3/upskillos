@@ -1,4 +1,5 @@
 import type { Plan, PlanAction } from './types'
+import { daysBetween, localDay } from '../../utils/localDate'
 
 type LessonProgress = { quiz?: { correct: number }; completedCheckpoints?: string[] }
 
@@ -16,20 +17,27 @@ export function xpToLevel(xp: number): { level: number; xpInLevel: number } {
   return { level: Math.floor(xp / 100) + 1, xpInLevel: xp % 100 }
 }
 
-// Simple approximation for daily/weekdays — shared by computeDailyWin here
-// and montyNudge.ts so both agree on what "due today" means.
+// A weekly step is due until it is done, then not again for seven days (it still counts on the day it
+// was done). Shared by computeDailyWin, montyNudge.ts and PlanCard, so all agree on "due today".
+function isWeeklyDue(action: PlanAction, now: Date): boolean {
+  const lastDone = action.log.filter(l => l.outcome === 'done').map(l => l.date).sort().at(-1)
+  if (!lastDone) return true
+  const days = daysBetween(lastDone, localDay(now))
+  return days === 0 || days >= 7
+}
+
 export function isActionDueToday(action: PlanAction, now: Date = new Date()): boolean {
   const day = now.getDay()
   return (
     action.cadence === 'daily' ||
     (action.cadence === 'weekdays' && day !== 0 && day !== 6) ||
     (action.cadence === 'once' && action.status !== 'done') ||
-    (action.cadence === 'weekly' && action.calendarEventIds.length > 0) // Approximation
+    (action.cadence === 'weekly' && isWeeklyDue(action, now))
   )
 }
 
 export function computeDailyWin(plans: Plan[]) {
-  const today = new Date().toISOString().split('T')[0]
+  const today = localDay()
 
   let dueToday = 0
   let doneToday = 0

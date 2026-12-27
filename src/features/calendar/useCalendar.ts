@@ -5,6 +5,7 @@ export const meta = {
   conceptDetail: 'Hooks extract stateful logic out of components. CalendarPage just calls useCalendar() and gets ready-to-use actions back. The view layer has zero state management.',
 }
 
+import { localDay } from '../../utils/localDate'
 import { useCallback, useEffect, useMemo } from 'react'
 import { useLocalStorage } from '../../hooks/useLocalStorage.js'
 import { useAuth } from '../../context/AuthContext.jsx'
@@ -70,7 +71,7 @@ export function useCalendar() {
       if (data.quiz.correct === 0) continue
       const pct = Math.round((data.quiz.correct / data.quiz.total) * 100)
       const label = lessonId.split('/').pop()?.replace(/-/g, ' ') ?? lessonId
-      const today = new Date().toISOString().split('T')[0]
+      const today = localDay()
       events.push({
         id: `progress-${lessonId}`,
         title: `📚 ${label} — ${pct}%`,

@@ -94,7 +94,6 @@ export default function CompassPage() {
       {/* Full-width Goal Map — only shown when there are active plans */}
       {compass.plans.some(p => p.status === 'active' || p.status === 'completed') && (
         <div className="mb-6">
-          <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-3">🗺 Goal Map</h2>
           <GoalMap
             plans={compass.plans}
             onNodeClick={(planId, actionId) => {
@@ -105,24 +104,8 @@ export default function CompassPage() {
         </div>
       )}
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid md:grid-cols-2 lg:grid-cols-[2fr_1.2fr_1fr_1fr] gap-5">
         
-        {/* Notes column */}
-        <section className={`${tab === 'Notes' ? 'block' : 'hidden'} md:block space-y-3 min-w-0`}>
-          <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest">📓 Notes</h2>
-          <NoteEditor
-            notes={compass.notes}
-            categories={compass.noteCategories}
-            onAdd={(content, category) => compass.addNote({ content, category })}
-            onUpdate={compass.updateNote}
-            onDelete={compass.deleteNote}
-            onClarifyToPlan={handleClarifyToPlan}
-            onArchive={(id) => compass.updateNote(id, { status: 'archived' })}
-            onRestore={(id) => compass.updateNote(id, { status: 'inbox' })}
-            onSaveCards={compass.addFlashcards}
-          />
-        </section>
-
         {/* Plans column */}
         <section className={`${tab === 'Plans' ? 'block' : 'hidden'} md:block space-y-3 min-w-0`}>
           <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest">🎯 Plans</h2>
@@ -153,6 +136,22 @@ export default function CompassPage() {
             <PlanCard key={p.id} plan={p} onDelete={compass.deletePlan} onLog={compass.logActionOutcome}
               onComplete={(id) => compass.updatePlanStatus(id, 'completed')} onCompleteWithNote={compass.completeWithNote} />
           ))}
+        </section>
+
+        {/* Notes column */}
+        <section className={`${tab === 'Notes' ? 'block' : 'hidden'} md:block space-y-3 min-w-0`}>
+          <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest">📓 Notes</h2>
+          <NoteEditor
+            notes={compass.notes}
+            categories={compass.noteCategories}
+            onAdd={(content, category) => compass.addNote({ content, category })}
+            onUpdate={compass.updateNote}
+            onDelete={compass.deleteNote}
+            onClarifyToPlan={handleClarifyToPlan}
+            onArchive={(id) => compass.updateNote(id, { status: 'archived' })}
+            onRestore={(id) => compass.updateNote(id, { status: 'inbox' })}
+            onSaveCards={compass.addFlashcards}
+          />
         </section>
 
         {/* Cards column */}

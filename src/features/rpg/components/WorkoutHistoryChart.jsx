@@ -1,3 +1,4 @@
+import { localDay } from '../../../utils/localDate';
 import React, { useMemo } from 'react';
 import { Flame } from 'lucide-react';
 
@@ -11,11 +12,11 @@ function buildDailyBuckets(workoutLogs) {
   for (let i = 0; i < DAYS; i++) {
     const d = new Date(today);
     d.setDate(d.getDate() - (DAYS - 1 - i));
-    buckets[d.toISOString().split('T')[0]] = 0;
+    buckets[localDay(d)] = 0;
   }
 
   for (const log of workoutLogs) {
-    const day = log.date?.split('T')[0];
+    const day = log.date && localDay(new Date(log.date));
     if (day && buckets.hasOwnProperty(day)) {
       buckets[day] += log.xpEarned || 0;
     }
@@ -29,14 +30,14 @@ function computeStreak(workoutLogs) {
   today.setHours(0, 0, 0, 0);
 
   const activeDays = new Set(
-    workoutLogs.map(l => l.date?.split('T')[0]).filter(Boolean)
+    workoutLogs.filter(l => l.date).map(l => localDay(new Date(l.date)))
   );
 
   let streak = 0;
   for (let i = 0; i < 365; i++) {
     const d = new Date(today);
     d.setDate(d.getDate() - i);
-    const key = d.toISOString().split('T')[0];
+    const key = localDay(d);
     if (activeDays.has(key)) {
       streak++;
     } else if (i > 0) {
@@ -51,7 +52,7 @@ export function WorkoutHistoryChart({ workoutLogs = [] }) {
   const streak = useMemo(() => computeStreak(workoutLogs), [workoutLogs]);
   const maxXp = Math.max(...buckets.map(b => b.xp), 1);
 
-  const todayKey = new Date().toISOString().split('T')[0];
+  const todayKey = localDay();
   const chartH = 64;
   const barW = 12;
   const gap = 4;

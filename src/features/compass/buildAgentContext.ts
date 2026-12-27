@@ -8,6 +8,7 @@
  * Never call the AI without passing the output of this function.
  */
 
+import { localDay } from '../../utils/localDate'
 import type { Plan, Note, Flashcard } from './types'
 import type { CalendarEvent } from '../calendar/types'
 
@@ -22,7 +23,7 @@ export interface AppContext {
 }
 
 export function buildAgentContext(ctx: AppContext): string {
-  const todayISO = new Date().toISOString().split('T')[0]
+  const todayISO = localDay()
   const todayLabel = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
   const todayDay = new Date().getDay() // 0=Sun, 6=Sat
   const weekdayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][todayDay]

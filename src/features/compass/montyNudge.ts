@@ -4,6 +4,7 @@
 // nothing real to report.
 import type { Plan, PlanAction } from './types'
 import { isActionDueToday } from './montyStatus'
+import { localDay } from '../../utils/localDate'
 
 export type NudgeKind = 'blocked-streak' | 'overdue' | 'daily-summary' | 'celebration'
 
@@ -53,7 +54,7 @@ function minutesPast(time: string, now: Date): number {
 }
 
 export function computeNudge(plans: Plan[], now: Date = new Date()): Nudge | null {
-  const today = now.toISOString().split('T')[0]
+  const today = localDay(now)
   const activePlans = plans.filter((p) => p.status === 'active')
 
   // Priority 1: something is genuinely stuck — blocked 2+ days running.

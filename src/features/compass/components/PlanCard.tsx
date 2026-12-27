@@ -2,6 +2,10 @@ import { useState } from 'react'
 import { Check, XCircle, SkipForward, CheckCircle2, ChevronDown, ChevronRight, Trophy } from 'lucide-react'
 import type { Plan, PlanAction, ActionOutcome } from '../types'
 import { METHODS } from '../methods'
+import { isActionDueToday } from '../montyStatus'
+import { matchCourses } from '../courseMatch'
+import { localDay } from '../../../utils/localDate'
+import { Link } from 'react-router-dom'
 
 export default function PlanCard({ 
   plan, 
@@ -16,11 +20,10 @@ export default function PlanCard({
   onComplete: (id: string) => void
   onCompleteWithNote: (planId: string, actionId: string, note: string) => void
 }) {
-  const [expanded, setExpanded] = useState(false)
-  
-  const today = new Date().toISOString().split('T')[0]
-  const d = new Date()
-  const day = d.getDay()
+  const [expanded, setExpanded] = useState(plan.status === 'active')
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const today = localDay()
+  const courses = expanded ? matchCourses(plan.title).slice(0, 3) : []
 
   const allOnceDone = plan.actions.filter(a => a.cadence === 'once').every(a => a.status === 'done')
   const hasRecurring = plan.actions.some(a => a.cadence !== 'once')
@@ -45,14 +48,24 @@ export default function PlanCard({
               Mark Complete
             </button>
           )}
-          <button onClick={() => setExpanded(!expanded)} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:text-slate-500 dark:hover:text-slate-300 dark:hover:bg-slate-800 transition-colors">
+          <button onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-label={expanded ? 'Hide the steps' : 'Show the steps'} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:text-slate-500 dark:hover:text-slate-300 dark:hover:bg-slate-800 transition-colors">
             {expanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
           </button>
-          <button onClick={() => onDelete(plan.id)} className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:text-slate-600 dark:hover:text-red-400 dark:hover:bg-red-500/10 opacity-0 group-hover:opacity-100 transition-all">
+          <button onClick={() => setConfirmingDelete(true)} aria-label={`Delete the plan ${plan.title}`} className="p-1.5 rounded-lg text-app-muted hover:text-app-error transition-colors">
             ✕
           </button>
         </div>
       </div>
+
+      {confirmingDelete && (
+        <div role="alertdialog" aria-label="Delete this plan?" className="mx-4 mb-4 rounded-xl border border-app-error p-3 text-sm text-app-text">
+          <p>Delete this plan, its history and its calendar events? This can’t be undone.</p>
+          <div className="mt-2 flex gap-2">
+            <button autoFocus onClick={() => setConfirmingDelete(false)} className="rounded-lg border border-app-line-strong px-3 py-1">Keep it</button>
+            <button onClick={() => onDelete(plan.id)} className="rounded-lg border border-app-error px-3 py-1 text-app-error">Delete</button>
+          </div>
+        </div>
+      )}
 
       {plan.status === 'completed' && plan.reward && (
         <div className="px-4 pb-4">
@@ -65,12 +78,7 @@ export default function PlanCard({
       {expanded && plan.status !== 'completed' && (
         <div className="px-4 pb-4 space-y-4">
           {plan.actions.map(action => {
-            const isDueToday = 
-              action.cadence === 'daily' || 
-              (action.cadence === 'weekdays' && day !== 0 && day !== 6) ||
-              (action.cadence === 'once' && action.status !== 'done') ||
-              (action.cadence === 'weekly' && action.calendarEventIds.length > 0) // Approximation
-
+            const isDueToday = isActionDueToday(action)
             const loggedToday = action.log.find(l => l.date === today)
 
             return (
@@ -107,7 +115,9 @@ export default function PlanCard({
                   )}
                 </div>
 
-                {action.why && <p className="text-xs text-slate-400 mb-2 italic">"{action.why}"</p>}
+                {action.instructions && <p className="text-xs text-app-text mb-2"><strong>How:</strong> {action.instructions}</p>}
+                {action.why && <p className="text-xs text-app-muted mb-2"><strong>Why:</strong> {action.why}</p>}
+                {action.fallback && action.status !== 'done' && <p className="text-xs text-app-muted mb-2"><strong>On a hard day:</strong> {action.fallback}</p>}
 
                 {action.methodIds && action.methodIds.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-2 pt-2 border-t border-slate-800/50">
@@ -121,6 +131,12 @@ export default function PlanCard({
               </div>
             )
           })}
+          {courses.length > 0 && (
+            <p className="text-xs text-app-muted">
+              <strong>Learn it here:</strong>{' '}
+              {courses.map((c, i) => <span key={c.key}>{i > 0 && ', '}<Link to={c.path} className="text-app-accent underline underline-offset-2">{c.label}</Link></span>)}
+            </p>
+          )}
         </div>
       )}
     </div>
@@ -178,17 +194,17 @@ function ActionCheckIn({ action, onLog }: { action: PlanAction, onLog: (outcome:
       <button 
         onClick={() => action.requiresNote ? setMode('note') : onLog('done')}
         className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:text-slate-500 dark:hover:text-emerald-400 dark:hover:bg-emerald-400/10 rounded-lg transition-colors"
-        title="Mark Done"
+        title="Mark Done" aria-label={`Done: ${action.label}`}
       ><Check size={16} /></button>
       <button 
         onClick={() => setMode('blocker')}
         className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:text-slate-500 dark:hover:text-red-400 dark:hover:bg-red-400/10 rounded-lg transition-colors"
-        title="Blocked"
+        title="Blocked" aria-label={`Blocked: ${action.label}`}
       ><XCircle size={16} /></button>
       <button 
         onClick={() => onLog('skipped')}
         className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:text-slate-500 dark:hover:text-slate-300 dark:hover:bg-slate-800 rounded-lg transition-colors"
-        title="Skip Today"
+        title="Skip Today" aria-label={`Skip today: ${action.label}`}
       ><SkipForward size={16} /></button>
     </>
   )

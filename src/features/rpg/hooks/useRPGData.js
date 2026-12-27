@@ -1,3 +1,4 @@
+import { dayBefore, localDay } from '../../../utils/localDate';
 import { useState, useEffect, useRef } from 'react';
 import { db } from '../../../firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
@@ -31,15 +32,14 @@ const DEFAULT_RPG_STATE = {
 };
 
 function todayISO() {
-  return new Date().toISOString().split('T')[0];
+  return localDay();
 }
 
 function computeStreak(lastDate, currentStreak) {
   if (!lastDate) return 1;
   const today = todayISO();
   if (lastDate === today) return currentStreak; // already logged today
-  const yesterday = new Date(Date.now() - 86_400_000).toISOString().split('T')[0];
-  if (lastDate === yesterday) return currentStreak + 1;
+  if (lastDate === dayBefore()) return currentStreak + 1;
   return 1; // gap — reset
 }
 

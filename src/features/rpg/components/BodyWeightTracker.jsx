@@ -1,3 +1,4 @@
+import { localDay } from '../../../utils/localDate';
 import React, { useState, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { Scale, TrendingUp, TrendingDown, Minus } from 'lucide-react'
@@ -31,7 +32,7 @@ export function BodyWeightTracker({ bodyWeightLog = [], onLog }) {
   const [expanded, setExpanded] = useState(false)
 
   const last30 = useMemo(() => {
-    const cutoff = new Date(Date.now() - 30 * 86_400_000).toISOString().split('T')[0]
+    const cutoff = localDay(new Date(Date.now() - 30 * 86_400_000))
     return [...bodyWeightLog].filter(e => e.date >= cutoff).sort((a, b) => a.date.localeCompare(b.date))
   }, [bodyWeightLog])
 
