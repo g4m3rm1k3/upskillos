@@ -139,7 +139,7 @@ const CURATED_TOPICS = {
           { kind: 'course', key: 'discrete-math',
             differentiator: 'Covers discrete probability as part of the broader logic/sets/graphs curriculum — the theory side of the odds you practice elsewhere here.' },
           { kind: 'lab', key: 'odds-lab',
-            differentiator: 'Probability and card-counting practice with cards, dice, and blackjack decisions.' },
+            differentiator: 'Nine lessons with checked problems, from counting dice rolls to card counting and spotting a loaded die.' },
           { kind: 'game', key: 'card-quest',
             differentiator: 'Counting, probability, permutations, and stats — through cards and dice.' },
           { kind: 'game', key: 'card-academy',

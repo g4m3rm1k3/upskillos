@@ -1,1 +1,1 @@
-export { default } from './OddsLabPage.jsx'
+export { default } from './OddsLab.jsx'
