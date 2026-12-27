@@ -30,7 +30,7 @@ const PROSE = 'ps-prose';
 export default function LessonPanel({
   lesson, lessons, stepIndex, step, currentContent, referencePreview = false,
   onPrev, onNext, onShowEditor, C,
-  checkState, onCheck, canCheck, isStepDone, isLessonDone,
+  checkState, onCheck, canCheck, isStepDone, isStepFinished: finished = isStepDone, isLessonDone,
   onCreateProvided, providedError,
   continuationLabel, onContinue, seriesNote, seriesLessons,
   onSelectStep, onDefer, challengeStatus, isCovered, onCover, seriesLabel,
@@ -74,13 +74,13 @@ export default function LessonPanel({
           {lesson.steps.map((s, i) => (
             <li key={s.id ?? i}><button
               className="ps-step"
-              data-done={isStepDone?.(s) || undefined}
+              data-done={finished?.(s) || undefined}
               title={s.title}
-              aria-label={`Step ${i + 1}: ${s.title}${isStepDone?.(s) ? ' (done)' : ''}`}
+              aria-label={`Step ${i + 1}: ${s.title}${finished?.(s) ? ' (done)' : ''}`}
               aria-current={i === stepIndex ? 'step' : undefined}
               onClick={() => onSelectStep?.(lesson.id, i)}
             >
-              <span className="ps-step-mark">{isStepDone?.(s) ? <Check size={13} strokeWidth={3} aria-hidden /> : i + 1}</span>
+              <span className="ps-step-mark">{finished?.(s) ? <Check size={13} strokeWidth={3} aria-hidden /> : i + 1}</span>
               <span className="ps-step-title">{s.title}</span>
             </button></li>
           ))}

@@ -264,6 +264,9 @@ export default function ProjectStudio() {
 
   // Done means passed in the folder that is open now, against the lesson's current checks.
   const isStepDone = useCallback((s) => (s.checks?.length && progress.isDone(s.id) ? progress.isDone(s.id, { root: fs.root, rev: checkRevision(s.checks) }) : false), [progress, fs.root]);
+  // The green mark in the step list. A step with checks needs them to pass; a step that is only
+  // read is finished once the learner has moved on from it, since nothing else could ever mark it.
+  const isStepFinished = useCallback((s) => (s.checks?.length ? isStepDone(s) : !!progress.isCovered?.(s.id)), [isStepDone, progress.isCovered]);
   const isLessonDone = useCallback((l) => {
     const checked = l.steps.filter((s) => !s.optional && s.checks?.length);
     return checked.length > 0 && checked.every(isStepDone);
@@ -393,7 +396,7 @@ export default function ProjectStudio() {
       referencePreview={referencePreview}
       onCreateProvided={createProvided}
       providedError={providedError}
-      onSelectStep={(id, index) => { setLessonId(id); setStepIndex(index); }}
+      onSelectStep={(id, index) => { if (id === lesson?.id && index > stepIndex && step && !step.optional) progress.markCovered?.(step.id); setLessonId(id); setStepIndex(index); }}
       onDefer={() => { progress.setChallenge(step.id, 'deferred'); if (stepIndex < lesson.steps.length - 1) goNext(); else void continueSeries(); }}
       challengeStatus={progress.challengeStatus}
       isCovered={progress.isCovered}
@@ -410,6 +413,7 @@ export default function ProjectStudio() {
       onCheck={runChecks}
       canCheck={fs.available && !!fs.root}
       isStepDone={isStepDone}
+      isStepFinished={isStepFinished}
       isLessonDone={isLessonDone}
       C={C}
     />

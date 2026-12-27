@@ -1,14 +1,28 @@
 name: Desktop Release
 
+# Nobody has to do anything: when the part of the app that lives in the exe changes, and once a
+# week if anything at all changed, this picks the next version number, builds, opens the built app
+# to see that it works, and publishes it. A build that fails its test is not published, and the
+# last good version stays on the download button.
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+    paths:
+      - 'desktop/app/**'
+      - 'backend/**'
+      - '.github/workflows/desktop-release.yml'
+  schedule:
+    # Mondays. The exe carries the lessons, so it goes stale without this.
+    - cron: '17 6 * * 1'
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Version tag (e.g. v0.2.0)'
-        required: true
+        description: 'Version tag (e.g. v0.2.0). Leave empty for the next number.'
+        required: false
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -18,7 +32,26 @@ env:
   ONNXRUNTIME_NODE_INSTALL_CUDA: skip
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.next.outputs.tag }}
+      build: ${{ steps.next.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - id: next
+        env:
+          ASKED: ${{ inputs.tag }}
+        run: node scripts/next-desktop-version.mjs >> "$GITHUB_OUTPUT"
+
   build:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
     strategy:
       fail-fast: false
       matrix:
@@ -29,10 +62,12 @@ jobs:
             # command line replaces that with the runner's own arch only (arm64), so no Intel build.
             eb_args: '--mac'
             artifact: 'desktop/dist/*.dmg'
+            app: 'desktop/dist/mac-arm64/UpSkillOS.app/Contents/MacOS/UpSkillOS'
           - os: windows-latest
             platform: win
             eb_args: '--win portable'
             artifact: 'desktop/dist/*.exe'
+            app: 'desktop/dist/win-unpacked/UpSkillOS.exe'
 
     runs-on: ${{ matrix.os }}
 
@@ -78,6 +113,11 @@ jobs:
           ELECTRON_BUILD: '1'
           NODE_OPTIONS: --max-old-space-size=4096
 
+      # The app compares this number with the newest release to know whether an update is out.
+      - name: Set the version
+        shell: bash
+        run: npm version "${TAG#v}" --no-git-tag-version --allow-same-version
+
       - name: Sync desktop package.json
         run: node scripts/sync-desktop-package.mjs
 
@@ -85,7 +125,12 @@ jobs:
         run: node scripts/prepare-desktop-build.mjs
 
       - name: Package (${{ matrix.platform }})
-        run: node --max-old-space-size=4096 ./node_modules/electron-builder/cli.js --projectDir desktop/staging --publish never ${{ matrix.eb_args }}
+        # The app is thousands of small files, more than a Mac lets one program open at first:
+        # v0.1.7 stopped here with "EMFILE: too many open files".
+        shell: bash
+        run: |
+          [ "$RUNNER_OS" != macOS ] || ulimit -n 65536
+          node --max-old-space-size=4096 ./node_modules/electron-builder/cli.js --projectDir desktop/staging --publish never ${{ matrix.eb_args }}
         env:
           NODE_OPTIONS: --max-old-space-size=4096
           ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: true
@@ -96,6 +141,10 @@ jobs:
           # which Apple Silicon needs to run it at all.
           CSC_IDENTITY_AUTO_DISCOVERY: false
 
+      # Opens the packaged app and looks at it. Nothing is published unless this passes.
+      - name: Try the built app
+        run: node scripts/check-desktop-app.mjs ${{ matrix.app }} ${{ needs.plan.outputs.tag }}
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
@@ -104,7 +153,11 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: build
+    needs: [plan, build]
+    # A failed Mac build doesn't hold back the Windows file. The second step needs that one.
+    if: ${{ !cancelled() && needs.plan.outputs.build == 'true' }}
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts
@@ -112,19 +165,24 @@ jobs:
         with:
           path: artifacts
 
+      - name: The Windows file must be there
+        run: ls -l artifacts/desktop-win/*.exe
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name || inputs.tag }}
-          name: UpSkillOS ${{ github.ref_name || inputs.tag }}
-          draft: true
+          tag_name: ${{ env.TAG }}
+          name: UpSkillOS ${{ env.TAG }}
+          target_commitish: ${{ github.sha }}
+          draft: false
+          make_latest: true
           body: |
-            ## UpSkillOS ${{ github.ref_name || inputs.tag }}
+            ## UpSkillOS ${{ env.TAG }}
 
             ### Downloads
             | Platform | File |
             |---|---|
-            | Mac (Intel + Apple Silicon) | `.dmg` below |
+            | Mac (Intel + Apple Silicon) | `.dmg`, when there is one below |
             | Windows 10/11 (64-bit) | `.exe` below — no install needed, just run it |
 
             ### What's new

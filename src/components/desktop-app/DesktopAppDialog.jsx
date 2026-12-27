@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Download, X } from 'lucide-react'
 import { useDialog } from '../ui/useDialog.js'
-import { ASK_EVENT, RELEASES_PAGE, latestRelease, onDesktopApp, thisComputer } from './desktopApp.js'
+import { ASK_EVENT, RELEASES_PAGE, isNewer, latestRelease, onDesktopApp, runningVersion, thisComputer } from './desktopApp.js'
 
 const STEPS = {
   windows: [
@@ -21,9 +21,11 @@ function DialogBody({ request, onClose }) {
   const dialog = useDialog({ onClose, label: 'Get the UpSkillOS desktop app' })
   const [release, setRelease] = useState(null)   // null while asking, 'failed', or the release
   const computer = thisComputer()
-  const older = onDesktopApp()
+  const inApp = onDesktopApp()
+  const [running, setRunning] = useState(null)   // the app's own version, when this is the packaged app
   useEffect(() => {
     let alive = true
+    runningVersion().then(v => alive && setRunning(v)).catch(() => {})
     latestRelease().then(r => alive && setRelease(r)).catch(() => alive && setRelease('failed'))
     return () => { alive = false }
   }, [])
@@ -33,19 +35,29 @@ function DialogBody({ request, onClose }) {
   const file = known ? release[system] : null
   const elsewhere = computer !== 'windows' && !(computer === 'mac' && (!known || release.mac))
 
+  const current = !!running && known && !isNewer(release.version, running)
+  const title = inApp
+    ? request.feature && !current ? `${request.feature} needs a newer version of the app`
+      : current ? 'You have the newest version' : known ? `Version ${release.version} of the app` : 'App updates'
+    : request.feature ? `${request.feature} needs the desktop app` : 'Get the UpSkillOS desktop app'
+  // Inside the app, the computer's own browser downloads the file: it shows the progress and keeps going if the app closes.
+  const outside = inApp && window.openCalcDesktop.openExternal
+    ? e => { e.preventDefault(); window.openCalcDesktop.openExternal(file?.url ?? RELEASES_PAGE) } : undefined
+
   return createPortal(
     <div className="fixed inset-0 z-[12000] flex items-center justify-center p-4 bg-black/60" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
       <div {...dialog} className="w-full max-w-[520px] max-h-[90vh] overflow-y-auto rounded-2xl border border-app-line bg-app-panel text-app-text shadow-2xl outline-none">
         <div className="flex items-start gap-3 px-6 pt-5">
           <h2 className="flex-1 text-xl font-bold leading-snug">
-            {older ? 'This needs a newer version of the app' : request.feature ? `${request.feature} needs the desktop app` : 'Get the UpSkillOS desktop app'}
+            {title}
           </h2>
           <button onClick={onClose} aria-label="Close" className="p-1.5 -mr-1.5 rounded-lg text-app-muted hover:bg-app-sunk"><X size={18} /></button>
         </div>
         <div className="px-6 pt-2 pb-6 space-y-4 text-sm leading-relaxed">
-          <p>{request.why ?? 'The same lessons and labs, plus the parts a web page isn’t allowed to do: run Python, C++ and C# on your own computer, open real windows, and build projects in real folders.'}</p>
+          <p>{request.why ?? (inApp ? 'Close this version, then open the new file. It uses the same saved work and progress on this computer.' : 'The same lessons and labs, plus the parts a web page isn’t allowed to do: run Python, C++ and C# on your own computer, open real windows, and build projects in real folders.')}</p>
+          {running && <p className="text-app-muted">You are using version {running}.</p>}
           {request.needs && <p className="text-app-muted">{request.needs}</p>}
-          <a data-autofocus href={file?.url ?? RELEASES_PAGE} target={file ? undefined : '_blank'} rel="noopener noreferrer"
+          <a data-autofocus onClick={outside} href={file?.url ?? RELEASES_PAGE} target={file ? undefined : '_blank'} rel="noopener noreferrer"
             className="flex items-center justify-center gap-2 w-full px-5 py-3 rounded-xl text-base font-semibold bg-app-accent text-app-on-accent hover:brightness-110">
             <Download size={18} /> {file ? `Download for ${system === 'mac' ? 'Mac' : 'Windows'}` : 'Open the download page'}
           </a>
@@ -56,7 +68,7 @@ function DialogBody({ request, onClose }) {
             {computer === 'phone' ? 'The app is for computers. Open upskillos.io on a Windows computer to use it.' : 'There is only a Windows version right now, so it won’t run on this computer.'}
           </p>}
           {!elsewhere && <ol className="list-decimal pl-5 space-y-1">{STEPS[system].map(s => <li key={s}>{s}</li>)}</ol>}
-          <p className="text-app-muted">{request.here ?? 'Sign in to the same account in the app, and progress saved to your account comes with you.'}</p>
+          {(request.here || !inApp) && <p className="text-app-muted">{request.here ?? 'Sign in to the same account in the app, and progress saved to your account comes with you.'}</p>}
           <button onClick={onClose} className="w-full px-4 py-2 rounded-xl border border-app-line-strong hover:bg-app-sunk">Keep going here</button>
         </div>
       </div>

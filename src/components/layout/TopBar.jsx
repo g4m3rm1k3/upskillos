@@ -3,6 +3,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { Download, PlayCircle } from "lucide-react";
 import { askForDesktopApp, onDesktopApp } from "../desktop-app/desktopApp.js";
+import NewVersionButton from "../desktop-app/NewVersionButton.jsx";
 import AuthButton from "../ui/AuthButton.jsx";
 import CubeIconButton from "../ui/CubeIconButton.jsx";
 import LogoCube from "../ui/LogoCube.jsx";
@@ -92,7 +93,7 @@ export default function TopBar() {
         >
           Blog
         </Link>
-        {!onDesktopApp() && (
+        {onDesktopApp() ? <NewVersionButton /> : (
           <button
             onClick={() => askForDesktopApp()}
             className="hidden sm:flex items-center gap-1.5 px-2 sm:px-3 py-1 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"

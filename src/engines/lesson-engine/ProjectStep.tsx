@@ -8,6 +8,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import Editor from '@monaco-editor/react'
+import { askForDesktopApp } from '../../components/desktop-app/desktopApp.js'
 import { setupOpenCalcMonaco } from '../../utils/monacoThemes.js'
 import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 import type { LessonProject, LessonStep, OutputLine, TestResult, UiTheme } from './types'
@@ -158,7 +159,15 @@ export default function ProjectStep({ step, project, ui, onResults, onOutput }: 
         ))}
 
         <div className="flex items-center gap-2 ml-auto pb-1 shrink-0">
-          {!onDesktop && <span className={`text-[11px] ${ui.txt2}`} title={desktopOnly}>Can't run in the browser: follow along, or copy into your own editor</span>}
+          {!onDesktop && <span className={`text-[11px] ${ui.txt2}`} title={desktopOnly}>Can't run in the browser: follow along in your own editor, or</span>}
+          {!onDesktop && (
+            <button type="button" className={`${button} bg-app-accent text-app-on-accent hover:brightness-110`}
+              onClick={() => askForDesktopApp({
+                feature: isWpf ? 'Running WPF projects' : 'Running .NET projects',
+                why: 'It builds these files with the .NET SDK on your computer, runs them and checks your work. A web page is not allowed to do that.',
+                here: 'You can also stay here: type the files into Visual Studio or another editor and run them with your own .NET SDK.',
+              })}>Get the desktop app</button>
+          )}
           {status === 'app-open' && <span className={`text-[11px] ${ui.txt2}`}>App open: close its window when you're done</span>}
           {(edited || generated.length > 0) && (
             <button type="button" title="Put every file back to how the lesson started it"

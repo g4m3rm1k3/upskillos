@@ -37,3 +37,26 @@ export async function latestRelease(fetchImpl = fetch) {
   }
   return { version: String(release.tag_name ?? '').replace(/^v/, ''), windows: file('.exe'), mac: file('.dmg') }
 }
+
+/** Is version `a` newer than `b`? Compared number by number, so 0.1.10 is newer than 0.1.9. */
+export function isNewer(a, b) {
+  const [x, y] = [a, b].map(v => String(v ?? '').replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0))
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0)
+  return false
+}
+
+/** The version of the packaged app this runs in, or null in a browser and in a development run. */
+export async function runningVersion() {
+  const info = await window.openCalcDesktop?.getRuntimeInfo?.()
+  return info?.isPackaged ? info.version : null
+}
+
+/** The published release when it is newer than the running app, otherwise null (offline too). */
+export async function newerVersion(fetchImpl = fetch) {
+  try {
+    const running = await runningVersion()
+    if (!running) return null
+    const release = await latestRelease(fetchImpl)
+    return isNewer(release.version, running) ? release : null
+  } catch { return null }
+}
