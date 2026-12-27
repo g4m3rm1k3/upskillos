@@ -1,5 +1,5 @@
 // Retakes the README screenshots in docs/images/ against a temporary dev server,
-// which is always closed. Usage: node scripts/take-readme-screenshots.mjs
+// which is always closed. Usage: node scripts/take-readme-screenshots.mjs [folder]
 import { createServer } from 'vite'
 import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
@@ -7,31 +7,69 @@ import { join } from 'node:path'
 
 const out = process.argv[2] ?? 'docs/images'
 mkdirSync(out, { recursive: true })
+
+const press = (page, name) => page.getByRole('button', { name, exact: true }).first().click()
+// The home screen's hint about its background, which would cover the page.
+async function closeHint(page) {
+  const hint = page.getByText('Right-click the desktop to change your background').locator('xpath=..').getByRole('button')
+  if (await hint.count()) await hint.first().click()
+}
+
+// The lesson's movable tangent line, instead of its title.
+async function showTangentGraph(page) {
+  const title = page.getByText('Tangent Line', { exact: false }).filter({ visible: true }).first()
+  await title.scrollIntoViewIfNeeded()
+  await title.evaluate(node => { node.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90) })
+}
+
+// Part-way through the run, when the linked list has its nodes.
+async function runToLinkedList(page) {
+  await press(page, 'Run')
+  const step = page.getByRole('slider', { name: 'Step in the run' })
+  await step.waitFor()
+  await step.fill('235')
+}
+
+// Each shot: file, address, what must be on the page first, and what to do before the picture.
 const SHOTS = [
-  ['home.png', '/#/', 4000],
-  ['lesson.png', '/#/chapter/calculus-3/derivatives-introduction', 6000],
-  ['lab-openmat.png', '/#/openmat', 6000, 'Run'],
+  { file: 'home.png', route: '/#/', ready: 'text=Learning paths', prepare: closeHint },
+  { file: 'lesson.png', route: '/#/chapter/calculus-3/derivatives-introduction', ready: 'text=Introduction', prepare: showTangentGraph },
+  { file: 'lab-openmat.png', route: '/#/openmat', ready: '.monaco-editor .view-line', prepare: page => press(page, 'Run') },
+  { file: 'codelens.png', route: '/#/codelens', ready: '.monaco-editor .view-line', prepare: runToLinkedList },
+  { file: 'project-studio.png', route: '/#/lab/project-studio', ready: 'text=Keep going here', prepare: page => press(page, 'Keep going here') },
 ]
+
 let server, browser
 const deadline = setTimeout(() => { console.error('timed out'); process.exit(1) }, 240000)
+
+async function take({ file, route, ready, prepare }) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
+  page.setDefaultTimeout(10000)
+  page.on('pageerror', error => console.log(`${file}: page error: ${error.message}`))
+  try {
+    await page.goto(`http://127.0.0.1:5199${route}`, { waitUntil: 'load', timeout: 120000 })
+    await page.locator(ready).first().waitFor({ timeout: 90000 })
+    await page.waitForTimeout(3000)
+    // The guide greets first-time visitors; close it so it doesn't cover the page.
+    const skip = page.getByRole('button', { name: 'Skip', exact: true })
+    if (await skip.count()) await skip.first().click()
+    if (prepare) await prepare(page)
+    await page.waitForTimeout(4000)
+    await page.screenshot({ path: join(out, file) })
+    console.log('saved', file)
+  } finally {
+    await page.close()
+  }
+}
+
 try {
   server = await createServer({ server: { host: '127.0.0.1', port: 5199, strictPort: true } })
   await server.listen()
   browser = await chromium.launch({ headless: true })
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
-  const errors = []
-  page.on('pageerror', e => errors.push(e.message))
-  for (const [file, route, wait, click] of SHOTS) {
-    await page.goto(`http://127.0.0.1:5199${route}`, { waitUntil: 'load', timeout: 120000 })
-    await page.waitForTimeout(wait)
-    // The guide greets first-time visitors; dismiss it so it does not cover the page.
-    const skip = page.getByRole('button', { name: 'Skip', exact: true })
-    if (await skip.count()) { await skip.first().click(); await page.waitForTimeout(800) }
-    if (click) { await page.getByRole('button', { name: click, exact: true }).first().click(); await page.waitForTimeout(4000) }
-    await page.screenshot({ path: join(out, file) })
-    console.log('saved', file)
-  }
-  if (errors.length) console.log('page errors:', errors)
+  // The first page warms the dev server; the rest go two at a time.
+  const [first, ...rest] = SHOTS
+  await take(first)
+  await Promise.all([0, 1].map(async () => { while (rest.length) await take(rest.shift()) }))
 } finally {
   await browser?.close()
   await server?.close()

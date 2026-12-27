@@ -1,10 +1,10 @@
 # Optional backend companion
 
-This companion keeps `open-calc` updateable while still allowing per-machine customization.
+A small local server (`npm run backend`) that keeps one computer's changes to lessons and documents apart from the app, so updating the app never overwrites them. The website doesn't need it. The desktop app starts it by itself. Its data folder still has the project's old name, `open-calc`.
 
 ## What problem it solves
 
-Editing files in `src/content/` directly works for development, but it creates two long-term problems for users:
+Editing the files in `src/courses/` or `src/docs/` works for development, but it creates two long-term problems for users:
 
 - app updates overwrite local edits or create merge conflicts
 - there is no stable place for a user's machine to act as a local host for their customized version
@@ -58,7 +58,7 @@ You can override the root with `OPEN_CALC_DATA_DIR`.
 `POST /api/update/check`
 - fetches and caches the configured update manifest if `config.json` contains `updateManifestUrl`
 
-The intended production use is a GitHub-hosted release manifest for portable desktop builds, not repository source diffs. See [../desktop/PORTABLE_RELEASES.md](../../desktop/PORTABLE_RELEASES.md).
+The intended production use is a GitHub-hosted release manifest for portable desktop builds, not repository source diffs. See [how learners get new versions](../../desktop/README.md#how-learners-get-new-versions).
 
 ### Docs API
 
@@ -149,11 +149,6 @@ Future work for true peer-to-peer collaboration would likely add:
 - trusted update signing for the executable itself
 - optional sync/export of overrides between machines
 
-## Packaging direction
+## Where the code is
 
-This backend is intentionally plain Node so it is easy to iterate on. The next packaging step can go one of two ways:
-
-- embed it in an Electron desktop shell alongside the frontend
-- package it as a standalone executable with a Node packager once the API stabilizes
-
-The important architectural decision is already in place: user data is separate from shipped app code.
+`backend/server.mjs`, plain Node with no build step. The desktop app starts it from `desktop/app/main.cjs`.

@@ -71,7 +71,7 @@ git commit -m "fix: typo in css-responsive level-2 — 'widht' → 'width'"
 git push -u origin fix/typo-css-responsive-level-2
 
 # 7. Open PR on GitHub:
-#    Go to github.com/YOUR-NAME/open-calc
+#    Go to github.com/YOUR-NAME/upskillos
 #    GitHub shows a banner: "Compare & pull request"
 #    Title: "fix: typo in css-responsive level-2"
 #    Description: what you changed and why

@@ -1,5 +1,7 @@
 # CNCSim — User Guide
 
+> **Unfinished.** On 2026-12-27 the default mill program was checked in a browser: it runs to the end and cuts the stock. The lathe, multi-channel, fixture and import features described below were not checked, and some may not work as written.
+
 CNCSim is an in-browser CNC G-code simulator with 2D viewport, 3D backplot, multi-dialect parsing, tool library management, stock/fixture visualisation, and setup import/export.
 
 ---
@@ -597,4 +599,4 @@ Sub `O9100` drills one hole at `X0 Y0` using `G81`.
 
 ---
 
-_Generated from CNCSim v2 — open-calc project_
+

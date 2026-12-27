@@ -1,100 +1,66 @@
 # Mission, roadmap and funding
 
-Why UpSkillOS exists, how it compares with other platforms, what is planned, and the case for funding it. The project itself is described in the [README](../../README.md).
+Why UpSkillOS exists, what is different about it, what comes next, and what funding would pay for. For what is in the app and how to run it, see the [README](../../README.md).
 
----
+## Why it exists
 
-## Why This Exists
+The things that make mathematics, science and engineering click are interactive: a graph you can drag, a program you can step through, a simulator you can break. Those tools often cost money, and the people who need them most are the least able to pay. They get PDFs and videos instead. That gap is about access, not ability.
 
-Learning math, science, and engineering is hard. The tools that make it work — interactive platforms, tutoring, simulation software, MATLAB — are expensive. The students who need them most are the ones least able to afford them.
+UpSkillOS puts the lessons and the tools in one place, free, with the depth of a university course and a start that assumes little.
 
-The result is a compounding disadvantage. Students at well-resourced institutions get interactive labs, tutoring, and software licenses. Everyone else gets PDFs and YouTube. That gap is not about ability. It is about access.
+## What is different about it
 
-At the same time, the economy is moving fast up the technical stack. CNC programmers, data scientists, electronics technicians, embedded systems engineers — these roles are in high demand, pay well, and are genuinely reachable from a standing start. The barrier is not aptitude. It is the cost and friction of getting from zero to employable.
+- **You do the work, and it is checked.** Lessons ask questions. Coding challenges run your code against tests. In Project Studio you build a real program in a folder on your own computer, and the app checks each step.
+- **The tools are next to the lessons.** [OpenMAT](https://upskillos.io/#/openmat) runs MATLAB-style scripts, [CodeLens](https://upskillos.io/#/codelens) steps through a program line by line, and Python runs in the browser with NumPy and pandas.
+- **No account, no payments, no advertising.** Signing in is optional and only syncs your progress between devices.
+- **It can work offline.** The desktop app for Windows and Mac carries every lesson and lab. The website itself needs a connection.
+- **Anyone can fix it.** The code and lessons are GPL-3.0. The [Lesson Builder](https://upskillos.io/#/lesson-builder) edits a lesson beside its finished page and opens the pull request, with no code and nothing to install.
 
-UpSkillOS exists to close that gap. Not with watered-down content, but with the same depth a strong university course would cover — delivered through an environment that actually works for how people learn.
-
----
-
-## What Makes It Different
-
-| | UpSkillOS | Khan Academy | Coursera | MATLAB |
-|---|---|---|---|---|
-| Runs fully offline | ✅ | ❌ | ❌ | ❌ |
-| Live Python in browser | ✅ | ❌ | ❌ | ❌ |
-| CNC / G-Code simulator | ✅ | ❌ | ❌ | ❌ |
-| Open source + self-host | ✅ | ❌ | ❌ | ❌ |
-| WYSIWYG lesson builder | ✅ | ❌ | ❌ | N/A |
-| University-level depth | ✅ | Partial | ✅ | N/A |
-| Free forever | ✅ | ✅ | ❌ | ❌ |
-| No account required | ✅ | ❌ | ❌ | ❌ |
-
----
+What isn't good yet: the labs are at different stages, and some, such as the CNC simulator, are unfinished. Phones work for reading, but the labs are designed for a desktop screen. There has been no full accessibility audit.
 
 ## Roadmap
 
-### Near-Term
-- [ ] Accessibility audit (WCAG 2.1 AA)
-- [ ] macOS desktop app
-- [ ] Lesson Builder: drag-to-nest between sections
-- [ ] Lesson Builder: preview mode (render the lesson as it appears to learners)
+Next:
 
-### With Funding
-- [ ] Multilingual content — Spanish first, covering the 10 highest-enrollment courses
-- [ ] Expanded manufacturing and trades tracks (welding, electrical, HVAC fundamentals)
-- [ ] Adaptive learning paths — prerequisite-aware course sequencing
-- [ ] Educator dashboard — track cohort progress without a central server
-- [ ] Mobile-first responsive pass — full experience on phones and tablets
-- [ ] Accessibility (WCAG 2.1 AA) — screen reader support, keyboard navigation, contrast audit
-- [ ] Community authoring portal — submit lessons without a GitHub account
-- [ ] Assessment export — generate printable problem sets from any lesson's examples and challenges
+- Bring older lessons and labs up to the current standard, so that each one asks the learner to do something and checks it ([status board](../plans/learning-improvements.md))
+- Finish or repair the labs that don't work well yet
+- Audit accessibility against WCAG 2.1 AA: keyboard, screen readers and contrast
+- Recovery links in the [learning paths](https://upskillos.io/#/paths): where to go when a step is too hard
 
----
+With funding:
 
-## For Grant Funders and Foundations
+- Spanish translations, starting with the core mathematics and programming courses
+- Manufacturing and trades courses, such as welding, electrical and HVAC
+- Tools for teachers: assigning lessons and following a class's progress
+- A full experience on phones and tablets
+- A way to submit lessons without a GitHub account
 
-UpSkillOS is seeking support for full-time development. Here is the case clearly:
+The detailed list of work is the [contributor roadmap](../contributor-experience-and-lms-roadmap.md).
 
-### The Problem
+## For funders
 
-Access to high-quality, interactive STEM education is not equally distributed. The tools that make learning actually work — interactive simulations, live coding environments, AI tutoring, real lab software — cost money that disadvantaged students don't have and institutions in underserved communities can't afford. The result is a persistent skills gap that compounds over time: students who needed the tools to get in the door can't get the tools without being in the door.
+**The problem.** Interactive lessons, simulators and lab software help people learn technical subjects, and many learners and schools can't afford them.
 
-### What We've Already Built
+**What exists today**, built without institutional funding by one developer directing AI coding agents, with help from contributors:
 
-Without institutional funding, one developer has shipped:
-- **Every lesson and course** counted in the [project inventory](../generated/project-inventory.md), covering the full STEM-to-employability pipeline
-- A **live Python execution environment** (Pyodide) that runs numpy, scipy, pandas, matplotlib, and scikit-learn with no server
-- A **CNC programming simulator** — one of the most in-demand industrial skills in the country, fully learnable without access to a physical machine
-- A **PLC ladder logic simulator** for industrial automation training
-- A **WYSIWYG lesson builder** that lets subject matter experts author full interactive lessons — including live Python notebooks — without writing code
-- A **Windows desktop app** that works offline, runs Python, C++ and C# on the learner's own computer, and keeps its lessons up to date by itself
-- **Full offline capability** — no server, no account, no dependency on internet access
+- The courses, project series, labs and games counted in the [project inventory](../generated/project-inventory.md)
+- Python, JavaScript and a MATLAB-style language running in the browser, with no server
+- A PLC lab where learners write ladder logic and each program is checked
+- A lesson editor for subject experts who don't write code
+- Desktop apps for Windows and Mac that run Python and C++ on the learner's own computer and update their own lessons
+- Automated checks on every change ([how it is built](../../README.md#how-it-is-built))
 
-This is a proof of concept at real scale. The curriculum depth, the lesson format, the authoring system, and the simulator infrastructure are all in place. What is needed is time and resources to finish it properly.
+**What a grant would pay for:**
 
-### What a Grant Would Fund
-
-| Priority | Description |
+| Work | What it changes |
 |---|---|
-| **Full-time development** | The platform is maintained by one developer part-time. Full-time would 3× the pace of new content and features. |
-| **Spanish localization** | The 10 highest-enrollment courses translated and localized — reaching the largest underserved student population in the US. |
-| **Accessibility (WCAG 2.1 AA)** | Screen reader support, keyboard navigation, color contrast audit — making the platform usable for learners with disabilities. |
-| **Trades and manufacturing curriculum** | Welding, electrical, HVAC, industrial maintenance — skills in high demand, rarely taught well online. |
-| **Mobile optimization** | A full responsive pass so the platform works on phones — the primary computing device for many low-income learners. |
-| **Community authoring infrastructure** | A portal for educators and subject matter experts to submit lessons without GitHub access. |
-| **Educator tools** | Cohort progress tracking, custom lesson assignment, annotation export — making the platform usable in formal instruction. |
+| Full-time development | Unfinished labs are finished, and lessons are reviewed and improved faster |
+| Accessibility | People who use a keyboard or a screen reader can use the whole app |
+| Spanish translation | Spanish-speaking learners can take the core courses |
+| Trades courses | Practical skills that are rarely taught interactively online |
+| Phones and tablets | Learners whose only computer is a phone can use the labs |
+| Tools for teachers | Schools can use it in class |
 
-### Grant Fit
+It fits programmes that fund open educational resources, access to STEM education, workforce training or open-source software.
 
-UpSkillOS is a strong match for organizations funding:
-
-- **Open education / OER** — GPL-3.0 licensed, permanently free, no paywall possible by design
-- **STEM access and equity** — serves learners who cannot afford commercial alternatives
-- **Workforce development** — covers the full pipeline from math fundamentals to CNC, data science, AI engineering, and electronics
-- **Digital equity** — runs offline, no account required, works on low-bandwidth connections
-- **Open source infrastructure** — the lesson format, authoring tools, and simulator components are reusable by any educational project
-
-**Contact:** Open a [Discussion](https://github.com/g4m3rm1k3/upskillos/discussions) or reach out via the repository. The full source code, architecture, and build pipeline are public.
-
----
-
+**Contact:** start a [discussion](https://github.com/g4m3rm1k3/upskillos/discussions) on GitHub.

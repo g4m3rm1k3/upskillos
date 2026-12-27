@@ -168,10 +168,10 @@
 | STEM Quest | `stem-quest` | `/game/stem-quest` |
 | OpenCraft | `open-craft` | `/game/open-craft` |
 | Reality Runner | `reality-runner` | `/game/reality-runner` |
-| Basketball Lab | `basketball` | `undefined` |
-| Physics Pool | `pool` | `undefined` |
-| Mini Golf | `golf` | `undefined` |
-| Football Calculus | `football` | `undefined` |
+| Basketball Lab | `basketball` | `/game/basketball` |
+| Physics Pool | `pool` | `/game/pool` |
+| Mini Golf | `golf` | `/game/golf` |
+| Football Calculus | `football` | `/game/football` |
 
 ## Problems found
 

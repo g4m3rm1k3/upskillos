@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to UpSkillOS are documented here.
+Notable changes to UpSkillOS. Desktop versions are numbered and published automatically; the downloads are under [Releases](https://github.com/g4m3rm1k3/upskillos/releases).
 
 Format: [Semantic Versioning](https://semver.org). Dates are YYYY-MM-DD.
 
@@ -16,16 +16,17 @@ Format: [Semantic Versioning](https://semver.org). Dates are YYYY-MM-DD.
 - How to credit UpSkillOS, for people and for AI tools: README, `CITATION.cff`, `public/llms.txt`.
 - CodeLens: a link opens CodeLens with a program in the editor (`#/codelens?lang=cs&code=…`; it never runs until Run is pressed), **Copy link** makes one from the editor, and **Open file** loads a source file from disk in any language CodeLens traces (`src/labs/codelens/codelens/programLink.ts`). A language this app can't run says so instead of failing at Run.
 - CodeLens: shared links are packed (`?lang=cs&z=…`: deflate with a fixed dictionary per language, `linkDictionaries.ts`), about a third of their old length, so most programs fit in one chat message. Copy link says how long the link is, and warns when it's over 2,000 characters (Discord sends longer as a file). A damaged or cut-short link says so; plain `code=` links still open.
-- 30-course curriculum (up from initial 24): SQL Fundamentals, Python+SQL, NoSQL Databases, Applied Statistics, Command Line, C++ Programming
-- Agent workflow documentation system (`docs/AGENT_WORKFLOW.md`)
-- Automated doc-drift checker (`scripts/check-doc-drift.js`)
+- New courses, labs and games since 0.1.0; the current list is the [project inventory](docs/generated/project-inventory.md).
+- Rules for coding agents (`AGENTS.md`) and an automatic check of the contributor docs (`npm run docs:check`).
 - GitHub community health files: CODE_OF_CONDUCT, SECURITY, issue templates, PR template
 - FUNDING.yml for GitHub Sponsors integration
 
 ### Changed
+- Study chat goes only through relay servers; browsers no longer connect to each other, so people in the chat can't see each other's IP address. Everyone online is listed by nickname, a random nickname is kept after a reload, and an @mention reaches its person whether or not their chat is open.
 - Project renamed from open-calc to UpSkillOS throughout documentation
 - Lesson Writing Standard made universal (previously labeled "Linear Algebra only")
-- ARCHITECTURE.md course inventory updated to reflect all 30 courses
+- `ARCHITECTURE.md` rewritten as one page; course and lab counts are generated instead of written by hand.
+- Docs brought up to date: `SECURITY.md` says what the app sends and where, and the mission page no longer compares UpSkillOS with other platforms.
 
 ---
 

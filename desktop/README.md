@@ -1,10 +1,10 @@
 # Desktop app (Electron)
 
-This is the Electron shell for OpenCalc/UpSkillOS. It wraps the same
-frontend as the web build, plus capabilities a browser tab can't have:
-a local backend process, a "contributor mode" that clones the repo for
-in-app editing, and — new — real local language runtimes (starting with
-Python + PySide6) that can open actual native windows.
+This is the Electron shell for UpSkillOS, for Windows and Mac. It wraps the same
+frontend as the web build, plus what a browser tab can't have: real
+language runtimes (Python, C++, C#, Java), a terminal, projects in real
+folders, a local backend process, and a "contributor mode" that downloads
+the repository for in-app editing.
 
 If you're just working on lesson content or ordinary UI, `npm run dev`
 (the plain Vite dev server) is faster and is what you want. Reach for
@@ -66,18 +66,23 @@ x64 + arm64 with the build machine's own arch. Leave `CSC_LINK` unset rather
 than empty: on macOS electron-builder reads an empty one as a certificate path
 and fails with "desktop/staging not a file"; unset, it signs the arm64 app ad
 hoc, which Apple Silicon needs to run it. Output lands in
-`desktop/dist/`. See `PORTABLE_RELEASES.md` for the distribution model
-(portable exe, not an installer; user data lives outside the app
-folder so updates don't clobber it).
+`desktop/dist/`.
+
+The Windows build is one portable exe, not an installer. The learner's
+data lives outside it (`%APPDATA%/UpSkillOS`, and `%APPDATA%/open-calc`
+for the backend's lesson and document overrides), so replacing the exe
+never touches it.
 
 ## Architecture
 
 ```
 desktop/app/
-  main.cjs        # Electron main process — windows, IPC handlers, app lifecycle
-  preload.cjs      # contextBridge — exposes window.openCalcDesktop to the renderer
-  runtimes/
-    python.cjs     # Python + PySide6: detect, autonomously install, run scripts
+  main.cjs           # Electron main process: windows, IPC handlers, app lifecycle
+  preload.cjs        # contextBridge: exposes window.openCalcDesktop to the pages
+  site-content.cjs   # fetches changed pages from upskillos.io
+  browser-sign-in.cjs # sign-in through the learner's own browser
+  project-fs.cjs, project-checks.cjs, terminal.cjs   # Project Studio: files, checks, shell
+  runtimes/          # one file per language or tool: python, cpp, dotnet, java, neovim, wsl, codelens…
 ```
 
 - **`window.openCalcDesktop`** is how the frontend knows it's running in
@@ -125,9 +130,8 @@ one, so it sees the packages the learner installed from the project's
 `requirements.txt` (`projectCommand` in `runtimes/python.cjs`). Projects
 without a `.venv` are unchanged.
 
-Windows-only for now — the embeddable-zip trick is a Windows-specific
-mechanism. macOS/Linux would need a different approach (system
-`python3` + a venv) and isn't implemented yet.
+This private install is Windows-only: the embeddable zip is a Windows
+mechanism. It is what the PySide6 lessons need, so they don't run on a Mac.
 
 ## Troubleshooting
 

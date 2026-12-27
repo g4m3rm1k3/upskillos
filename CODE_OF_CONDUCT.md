@@ -35,7 +35,7 @@ This Code of Conduct applies within all project spaces, and also applies when an
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported via GitHub Discussions or by opening a private issue. All complaints will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the maintainer, [g4m3rm1k3](https://github.com/g4m3rm1k3), or to GitHub itself with **Report content** in the menu of the comment, issue or discussion. GitHub issues and discussions are public, so leave private details out of them. All complaints will be reviewed and investigated promptly and fairly.
 
 ## Attribution
 

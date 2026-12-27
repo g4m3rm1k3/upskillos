@@ -56,7 +56,7 @@ Run the checks that match your change before opening a pull request:
 | Added, removed or renamed content | `npm run facts`, then commit the regenerated files |
 | The contributor docs | `npm run docs:check` |
 | Anything in `src/` that isn't content | `npm run health`: no file may grow past the size limit |
-| Anything else | `npm run build` (takes a few minutes) |
+| Anything else | `npm run build` (one to two minutes) |
 
 Pull requests, and every push to `main`, run the same kinds of checks automatically.
 

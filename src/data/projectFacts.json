@@ -951,19 +951,23 @@
     },
     {
       "id": "basketball",
-      "label": "Basketball Lab"
+      "label": "Basketball Lab",
+      "path": "/game/basketball"
     },
     {
       "id": "pool",
-      "label": "Physics Pool"
+      "label": "Physics Pool",
+      "path": "/game/pool"
     },
     {
       "id": "golf",
-      "label": "Mini Golf"
+      "label": "Mini Golf",
+      "path": "/game/golf"
     },
     {
       "id": "football",
-      "label": "Football Calculus"
+      "label": "Football Calculus",
+      "path": "/game/football"
     }
   ],
   "series": [

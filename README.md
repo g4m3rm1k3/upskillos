@@ -20,11 +20,13 @@ A free, open-source place to learn mathematics, science, programming and enginee
 **1379 course lessons in 44 courses · 755 project lessons in 21 series · 86 interactive labs · 16 games**
 <!-- /facts:headline -->
 
-| A lesson | A lab (OpenMAT) |
-|---|---|
-| ![A calculus lesson](docs/images/lesson.png) | ![The OpenMAT lab running a script](docs/images/lab-openmat.png) |
+![The UpSkillOS home screen, with learning paths](docs/images/home.png)
 
-![The UpSkillOS home screen](docs/images/home.png)
+| A lesson: change *h* and watch the slope | CodeLens: step through a program |
+|---|---|
+| ![A calculus lesson with a movable tangent line](docs/images/lesson.png) | ![CodeLens showing a linked list part-way through a run](docs/images/codelens.png) |
+| **OpenMAT: MATLAB-style scripts and plots** | **Project Studio: build a real program** |
+| ![The OpenMAT lab running a script](docs/images/lab-openmat.png) | ![The first lesson of a Project Studio series](docs/images/project-studio.png) |
 
 It runs in the browser with no account and nothing to install. Why it exists and where it is going: [mission and funding](docs/about/mission-and-funding.md).
 
@@ -97,7 +99,7 @@ It runs in the browser with no account and nothing to install. Why it exists and
 <summary>All games</summary>
 
 <!-- facts:games -->
-[Circuit Clash](https://upskillos.io/#/game/circuit-clash) · [Rubik's Cube](https://upskillos.io/#/game/rubiks-cube) · [Linear Algebra Arcade](https://upskillos.io/#/game/matrix-game) · [STEM Tetris](https://upskillos.io/#/game/stem-tetris) · [Card Quest](https://upskillos.io/#/game/card-quest) · [STEM Card Academy](https://upskillos.io/#/game/card-academy) · [Vector Asteroids](https://upskillos.io/#/game/asteroids-la) · [Vector Command 3D](https://upskillos.io/#/game/vector-command) · [Arkanoid Learn](https://upskillos.io/#/game/arkanoid) · [STEM Quest](https://upskillos.io/#/game/stem-quest) · [OpenCraft](https://upskillos.io/#/game/open-craft) · [Reality Runner](https://upskillos.io/#/game/reality-runner) · [Basketball Lab](https://upskillos.io/#undefined) · [Physics Pool](https://upskillos.io/#undefined) · [Mini Golf](https://upskillos.io/#undefined) · [Football Calculus](https://upskillos.io/#undefined)
+[Circuit Clash](https://upskillos.io/#/game/circuit-clash) · [Rubik's Cube](https://upskillos.io/#/game/rubiks-cube) · [Linear Algebra Arcade](https://upskillos.io/#/game/matrix-game) · [STEM Tetris](https://upskillos.io/#/game/stem-tetris) · [Card Quest](https://upskillos.io/#/game/card-quest) · [STEM Card Academy](https://upskillos.io/#/game/card-academy) · [Vector Asteroids](https://upskillos.io/#/game/asteroids-la) · [Vector Command 3D](https://upskillos.io/#/game/vector-command) · [Arkanoid Learn](https://upskillos.io/#/game/arkanoid) · [STEM Quest](https://upskillos.io/#/game/stem-quest) · [OpenCraft](https://upskillos.io/#/game/open-craft) · [Reality Runner](https://upskillos.io/#/game/reality-runner) · [Basketball Lab](https://upskillos.io/#/game/basketball) · [Physics Pool](https://upskillos.io/#/game/pool) · [Mini Golf](https://upskillos.io/#/game/golf) · [Football Calculus](https://upskillos.io/#/game/football)
 <!-- /facts:games -->
 
 </details>

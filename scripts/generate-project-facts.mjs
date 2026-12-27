@@ -71,7 +71,7 @@ const labs = readdirSync(labsDir).filter(n => existsSync(join(labsDir, n, 'meta.
   return { id, label: field(text, 'label') ?? titleFromSlug(id), kind: field(text, 'kind') ?? 'lab', path: field(text, 'path') ?? `/lab/${id}` }
 })
 const { GAMES } = await import(pathToFileURL(join(root, 'src/games/registry.js')).href)
-const games = GAMES.map(g => ({ id: g.key, label: g.label, path: g.path }))
+const games = GAMES.map(g => ({ id: g.key, label: g.label, path: g.path ?? `/game/${g.key}` }))
 
 // ── Problems worth fixing ──────────────────────────────────────────────────────
 const groupDuplicates = (items, key) => {

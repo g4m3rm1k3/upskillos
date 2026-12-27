@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const rel = p => relative(root, p).split('\\').join('/')
-const DEFAULT_DOCS = ['README.md', 'AGENTS.md', 'ARCHITECTURE.md', 'CONTRIBUTING.md', 'NOTICE.md', 'desktop/README.md', 'docs/README.md', 'docs/contributor-experience-and-lms-roadmap.md', ...readdirSync(join(root, 'docs/contributing')).filter(f => f.endsWith('.md')).map(f => `docs/contributing/${f}`)]
+const DEFAULT_DOCS = ['README.md', 'AGENTS.md', 'ARCHITECTURE.md', 'CONTRIBUTING.md', 'NOTICE.md', 'SECURITY.md', 'CODE_OF_CONDUCT.md', 'CHANGELOG.md', 'desktop/README.md', 'docs/README.md', 'docs/contributor-experience-and-lms-roadmap.md', ...['docs/about', 'docs/contributing', 'docs/guides'].flatMap(dir => readdirSync(join(root, dir)).filter(f => f.endsWith('.md')).map(f => `${dir}/${f}`))]
 const files = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT_DOCS
 
 const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts ?? {}
@@ -85,6 +85,18 @@ if (files.includes('docs/README.md')) {
     if (entry === 'README.md' || linked.has(entry)) continue
     if (tracked.has(entry)) problems.push(`docs/README.md: not listed in the docs index: docs/${entry}`)
     else warnings.push(`docs/${entry} is not in Git yet; list it in docs/README.md when you add it`)
+  }
+}
+
+// Documents directly inside a docs/ folder should be in the index too. Only a warning: plans and
+// status pages are often written before they are worth listing. History and generated files are
+// reached through their folder.
+if (files.includes('docs/README.md')) {
+  const index = readFileSync(join(root, 'docs/README.md'), 'utf8')
+  const listed = execFileSync('git', ['ls-files', '-z', '--cached', 'docs'], { cwd: root, encoding: 'utf8' }).split('\0')
+  for (const path of listed) {
+    const inFolder = path.match(/^docs\/((about|audits|contributing|guides|plans|standards|status)\/[^/]+\.md)$/)?.[1]
+    if (inFolder && existsSync(join(root, path)) && !index.includes(`](${inFolder})`)) warnings.push(`${path} is not listed in docs/README.md`)
   }
 }
 

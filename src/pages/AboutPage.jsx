@@ -151,9 +151,9 @@ const LABS_HIGHLIGHTS = [
     desc: "8 exercises from motor start/stop to full FSM state machines. Allen-Bradley XIC, TON, CTU — real industrial.",
   },
   {
-    icon: "🔧",
-    name: "CNC Simulator",
-    desc: "Write G-code, watch a live 3D backplot, manage fixtures. Real machining workflow in the browser.",
+    icon: "🛠️",
+    name: "Project Studio",
+    desc: "Build a real program step by step in a folder on your own computer. Read it anywhere; the desktop app checks your work.",
   },
   {
     icon: "⚡",
@@ -183,7 +183,7 @@ const LABS_HIGHLIGHTS = [
   {
     icon: "🔬",
     name: "CodeLens",
-    desc: "Paste JS and watch it execute: token stream, AST, live heap graph, call stack, scope chain explained.",
+    desc: "Step through JavaScript, TypeScript, Python, C, C++ or C# line by line: variables, objects in memory, the call stack. Some languages need the desktop app.",
   },
   {
     icon: "📓",
@@ -193,7 +193,7 @@ const LABS_HIGHLIGHTS = [
   {
     icon: "⚛️",
     name: "React 0 to Mastery",
-    desc: "27 narrated lessons from raw React elements to advanced patterns — hooks, context, reducers, Suspense.",
+    desc: "Narrated lessons from raw React elements to advanced patterns — hooks, context, reducers, Suspense.",
   },
   {
     icon: "🎨",
@@ -230,7 +230,7 @@ const GAMES_HIGHLIGHTS = [
   },
   {
     icon: "λ",
-    name: "Linear Algebra Game",
+    name: "Linear Algebra Arcade",
     desc: "Seven interactive lessons — vectors, transforms, determinants, and eigenvectors through gameplay.",
   },
   {
@@ -331,7 +331,7 @@ const TOOLS = [
 const PLATFORM_FEATURES = [
   {
     icon: "🖥️",
-    title: "Windows Desktop App",
+    title: "Desktop App for Windows and Mac",
     color: "from-sky-500 to-indigo-500",
     border: "border-sky-500/25",
     glow: "rgba(14,165,233,0.1)",
@@ -482,7 +482,10 @@ const ROADMAP_DONE = [
   "AI Tutor (Delta) with lesson-aware context in every page",
   "Global course/lab/game search, calendar, brain workspace, health tracker",
   "Formula Atlas for math and science reference",
-  "CodeLens — JavaScript AST and execution visualizer",
+  "CodeLens — step through a program line by line, in six languages",
+  "Project Studio — build real programs in real folders, checked step by step",
+  "Learning paths — an order through the lessons that leads to one goal",
+  "A desktop app for Windows and Mac that updates its own lessons",
   "React and CSS mastery interactive learning environments",
   "Drone Lab, Robot Arm Simulator, PLC Lab, 5-Axis Kinematics",
   "Music Lab — step sequencer, synth, piano roll, FX chain",
@@ -676,8 +679,7 @@ export default function AboutPage() {
               The 4-Stage Lesson Cycle
             </h2>
             <p className="text-slate-600 dark:text-slate-400 text-base mt-3 max-w-xl mx-auto">
-              Every lesson — from Pre-Calculus to AI Engineering — follows the
-              same battle-tested structure. Intuition and rigor are not
+              Course lessons are built around four stages. Intuition and rigor are not
               opposites. They reinforce each other.
             </p>
           </FadeSection>

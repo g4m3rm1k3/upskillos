@@ -112,9 +112,9 @@ Rex fetches ball!
 
 Generated trace locations are mapped back to the TypeScript source, and syntax diagnostics retain their original line and column. CodeLens remains a single-file educational runtime rather than a full TypeScript project builder, so imports and project-wide semantic type checking remain outside the supported subset.
 
-Python tracing in [pythonTracer.ts](C:/Users/g4m3r/Documents/testing%20tutorials/open-calc/src/labs/codelens/codelens/interpreter/pythonTracer.ts:1) only records list and dictionary lengths. It does not preserve elements, keys, object fields, links, mutations, or reference identity. That means linked lists, trees, graphs, hash tables, and object-oriented patterns cannot be visualized accurately. Pyodide also runs on the main thread without cancellation or a timeout.
+Python tracing in [pythonTracer.ts](../../src/labs/codelens/codelens/interpreter/pythonTracer.ts#L1) only records list and dictionary lengths. It does not preserve elements, keys, object fields, links, mutations, or reference identity. That means linked lists, trees, graphs, hash tables, and object-oriented patterns cannot be visualized accurately. Pyodide also runs on the main thread without cancellation or a timeout.
 
-C++ is only mentioned as future backend work. The language type in [types.ts](C:/Users/g4m3r/Documents/testing%20tutorials/open-calc/src/labs/codelens/codelens/types.ts:10) contains JS, TS, Python, and Go, while [server.mjs](C:/Users/g4m3r/Documents/testing%20tutorials/open-calc/backend/server.mjs:130) only registers the Go native adapter. This machine has `g++` and `gdb`, but no C++ CodeLens adapter exists.
+C++ is only mentioned as future backend work. The language type in [types.ts](../../src/labs/codelens/codelens/types.ts#L10) contains JS, TS, Python, and Go, while [server.mjs](../../backend/server.mjs#L130) only registers the Go native adapter. This machine has `g++` and `gdb`, but no C++ CodeLens adapter exists.
 
 ### Robustness plan
 
@@ -159,7 +159,7 @@ C++ is only mentioned as future backend work. The language type in [types.ts](C:
    - Hide C++ gracefully when its required tools are unavailable.
 
 7. **Turn examples into a learning library**
-   - Replace the small JS-only dropdown in [snippets.ts](C:/Users/g4m3r/Documents/testing%20tutorials/open-calc/src/labs/codelens/codelens/snippets.ts:3) with an OpenMAT-style example browser.
+   - Replace the small JS-only dropdown in [snippets.ts](../../src/labs/codelens/codelens/snippets.ts#L3) with an OpenMAT-style example browser.
    - Give each example:
      - Concept and prerequisites
      - Difficulty
@@ -178,7 +178,7 @@ C++ is only mentioned as future backend work. The language type in [types.ts](C:
    - Include a naive implementation, refactoring, final pattern, tests, and a modification challenge.
 
 9. **Make the code maintainable**
-   - [CodeLens.tsx](C:/Users/g4m3r/Documents/testing%20tutorials/open-calc/src/labs/codelens/codelens/CodeLens.tsx:1) is 3,064 lines. Split it into the workspace shell, execution controller, language adapters, playback controls, inspectors, example browser, and teaching panels.
+   - [CodeLens.tsx](../../src/labs/codelens/codelens/CodeLens.tsx#L1) is 3,064 lines. Split it into the workspace shell, execution controller, language adapters, playback controls, inspectors, example browser, and teaching panels.
    - Replace the loose trace-event index signature with a versioned discriminated union.
    - Add keyboard navigation, focus management, accessible labels, and responsive layouts.
 

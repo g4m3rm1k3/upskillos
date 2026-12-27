@@ -5,7 +5,7 @@ Where things live, and how the app finds them. How many courses, lessons, labs a
 ## How a page gets on screen
 
 1. `index.html` loads `src/main.jsx`, which renders `src/App.jsx`.
-2. `src/App.jsx` sets up `HashRouter` and wraps every page in `src/components/layout/AppShell.jsx` (the top bar, window layer and mobile navigation).
+2. `src/App.jsx` sets up `HashRouter` and wraps every page in `src/components/layout/AppShell.jsx` (the top bar and the tool windows).
 3. `App.jsx`'s routes choose the page. Addresses start with `#/` because of the hash router, so the site works as plain static files.
 
 | Address | Page |
@@ -23,6 +23,7 @@ Where things live, and how the app finds them. How many courses, lessons, labs a
 |---|---|---|
 | `src/courses/` | Every course: `<course>/meta.json` plus lessons at `<N>-<chapter>/<NNN>-<slug>.js` | `src/courses/courseLoader.js` discovers the folders; nothing to register |
 | `src/labs/` | Interactive labs, one folder each with `meta.js` and `index.jsx`/`index.tsx` | `src/labs/labRegistryLoader.js` |
+| `src/paths/catalog/` | Learning paths (`#/paths`): an order through existing lessons that leads to one goal | Every file in the folder |
 | `src/games/` | Games, listed in `src/games/registry.js` | The `GAMES` list |
 | `src/docs/` | Markdown documents and tutorials shown in the Studio (`#/studio`) | Every `.md` file under it |
 | `src/posts/` | Blog posts (`#/blog`) | Every `.md` file under it |
@@ -42,6 +43,7 @@ For a new course, contributors can start from the [commented YAML course templat
 | `src/features/` | Self-contained apps inside the app (brain, calendar, compass, rpg), each with its own components and state; a lab is in `src/labs/` instead when it teaches a subject |
 | `src/tools/` | Tools: calculator, graphers, JavaScript playground |
 | `src/context/`, `src/hooks/` | React context providers (auth, progress, theme) and shared hooks |
+| `src/reference/` | Data behind the reference pages, such as special characters and Style a Page |
 | `src/data/` | Data files, several of them generated (see below) |
 | `src/styles/` | Global CSS and the course colour palette |
 | `src/utils/` | Small shared helpers |
