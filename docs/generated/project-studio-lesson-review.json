@@ -1,7 +1,7 @@
 {
   "scope": "Direct track Markdown lessons; support files excluded. Signals require human review and never certify mastery.",
   "summary": {
-    "lessons": 929,
+    "lessons": 930,
     "tracks": 146,
     "errors": {},
     "signals": {
@@ -10836,6 +10836,17 @@
       "maturity": "in-development",
       "firstStep": "Three jobs, one project",
       "firstIndependentTask": "Your turn: issues that stay",
+      "signals": [],
+      "errors": []
+    },
+    {
+      "id": "swe-s03-structure/03-03-01-objects-that-collaborate",
+      "track": "swe-s03-structure",
+      "title": "Objects That Collaborate",
+      "level": "bridge",
+      "maturity": "in-development",
+      "firstStep": "Two faults on purpose",
+      "firstIndependentTask": "Your turn: an application inside another",
       "signals": [],
       "errors": []
     },

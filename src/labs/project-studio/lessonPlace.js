@@ -16,7 +16,11 @@ const MODULES = {
     2.5: 'Requirements', 2.6: 'Invariants and Contracts', 2.7: 'State Machines', 2.8: 'Domain Modelling', 2.9: 'From Domain to Architecture',
     '2.10': 'Estimating Scale', 2.11: 'Text, Time and Locale',
   },
-  'swe-s03-structure': { 3.1: 'Abstraction and Information Hiding', 3.2: 'Coupling, Cohesion and Layers' },
+  'swe-s03-structure': {
+    3.1: 'Abstraction and Information Hiding', 3.2: 'Coupling, Cohesion and Layers', 3.3: 'Objects in Practice', 3.4: 'Design Patterns', 3.5: 'Architectural Reasoning',
+    3.6: 'Architecture That Fails the Build', 3.7: 'Plausible but Wrong', 3.8: 'Code Quality and Refactoring', 3.9: 'Technical Debt', '3.10': 'Rescuing a Muddy Codebase',
+    3.11: 'Documents and Conventions', 3.12: 'Parallel Work and Review', 3.13: 'Designing for Change', 3.14: 'Skeleton First',
+  },
   'spreadsheet-build': {
     0: 'The Terminal and Node', 1: 'Git from Zero', 2: 'A Page: HTML and CSS', 3: 'JavaScript from Python', 4: 'Modules, npm and Vite', 5: 'TypeScript',
     6: 'Tests and the First Model', 7: 'A Formula Language', 8: 'Dependencies and Recalculation', 9: 'Functions and Ranges', 10: 'Requirements from a Client', 11: 'React',

@@ -1,0 +1,15 @@
+/* UML diagrams (uml.jsx). Theme colours; orange is the line being read. */
+.uml-classes { display: block; max-width: none; height: auto; margin: 0 auto; }
+.uml-classes text { font: 12px 'Cascadia Mono', Consolas, Menlo, monospace; fill: var(--app-text); }
+.uml-classes .uml-name { font-weight: 700; }
+.uml-classes .uml-kind { font-size: 11px; fill: var(--app-muted); }
+.uml-box rect { fill: var(--app-panel); stroke: var(--app-chart-blue); stroke-width: 1.4; }
+.uml-box line { stroke: var(--app-chart-blue); stroke-width: 1; }
+.uml-box[data-active="true"] rect { stroke: var(--app-chart-orange); stroke-width: 2.4; }
+.uml-line line, .uml-line polyline { stroke: var(--app-muted); stroke-width: 1.5; fill: none; }
+.uml-line text { fill: var(--app-muted); }
+.uml-line .uml-hollow { fill: var(--app-bg); stroke: var(--app-muted); stroke-width: 1.5; }
+.uml-line .uml-filled { fill: var(--app-muted); stroke: var(--app-muted); }
+.uml-line[data-active="true"] line, .uml-line[data-active="true"] polyline, .uml-line[data-active="true"] .uml-hollow { stroke: var(--app-chart-orange); stroke-width: 2.6; }
+.uml-line[data-active="true"] .uml-filled { fill: var(--app-chart-orange); stroke: var(--app-chart-orange); }
+.uml-line[data-active="true"] text { fill: var(--app-text); }

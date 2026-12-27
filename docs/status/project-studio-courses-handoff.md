@@ -1,22 +1,24 @@
 # The two Project Studio courses: start here
 
-Software Engineering and Build a Spreadsheet. Last updated 2026-12-26. Read this page, then only what the lesson you are writing needs.
+Software Engineering and Build a Spreadsheet. Last updated 2026-12-27. Read this page, then only what the lesson you are writing needs.
 
 ## Where they stand
 
 | Course | Written, to the bar, walked and pushed | Next |
 |---|---|---|
-| Software Engineering | stage 1, stage 2, and 03-01-01 to 03-02-03 (73 lessons) | **03-03-01 Objects that collaborate**, then 03-03-02 onwards. Stage 3 is mapped: 25 of its 30 lessons are left |
+| Software Engineering | stage 1, stage 2, and 03-01-01 to 03-03-01 (74 lessons) | **03-03-02 SOLID, and when classes are wrong**, then 03-04-01 onwards. Stage 3 is mapped: 24 of its 30 lessons are left |
 | Build a Spreadsheet | sprints 0 to 11 (92 lessons) | sprint 12, after Software Engineering stage 3 |
 
-The owner is working through the written lessons from 2026-12-26 to 2027-01-04. Don't change those except for a fault they name. No new audits. The format and the interface are approved and frozen.
+The owner is working through the written lessons from 2026-12-26 to 2027-01-04. A real fault in one (a command that fails, a wrong statement) is fixed, checked and pushed without asking; otherwise leave them. No new audits. The format and the interface are approved and frozen.
 
 ## What to read for the next lesson
 
 1. This page.
-2. [swe-course-status.md](swe-course-status.md): sections 3 to 5, the lesson's row in section 6, the state of its projects in section 8 (Framework and Board after 03-02-03, Ledger after 03-02-02). Don't read the rest of it.
+2. [swe-course-status.md](swe-course-status.md): sections 3 to 5, the lesson's row in section 6, the state of its projects in section 8 (Framework after 03-03-01, Board after 03-02-03, Ledger after 03-02-02, Blockfall after 03-02-01). Don't read the rest of it.
 3. The module's entry in [software-engineering-curriculum.md](../plans/software-engineering-curriculum.md).
 4. One finished lesson as the model: `03-02-03-injection-and-ports.md` for C#, `03-02-02-layers-and-direction.md` for Python.
+
+The owner wants the diagrams of real software engineering taught where they are used, for a capstone project as well (2026-12-27). Class diagrams: 03-03-01. ERD: 02-08-02. Sequence, component and state: 03-05-02. C4: 03-11-01. The figure `uml/ClassDiagram` (`figures/uml.jsx`) draws a class diagram from its props; use it in 3.4 for the patterns.
 
 ## What a lesson has to do
 
