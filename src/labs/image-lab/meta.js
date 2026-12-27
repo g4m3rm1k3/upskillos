@@ -2,7 +2,7 @@ export default {
   label: "Image Lab Junior",
   emoji: "▧",
   color: "cyan",
-  kind: "lab",
+  kind: "sandbox",
   subject: "Math",
   desc: "The simpler, proven image workspace for seeing what matrix operations do to real pixels: inspect RGB values, split channels, tune histograms, design kernels, compare errors, and run image-derived matrices in an OpenMAT notebook.",
   path: "/lab/image-lab",

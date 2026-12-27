@@ -73,19 +73,19 @@
 | Abstraction Visualizer | `abstraction-viz` | visualizer | `/lab/abstraction-viz` |
 | Backend Lab | `backend-lab` | lesson | `/lab/backend-lab` |
 | Book of Nature | `book-of-nature` | lab | `/lab/book-of-nature` |
-| CAD + CNC Workspace | `cad-cnc` | lab | `/cad-cnc` |
+| CAD + CNC Workspace | `cad-cnc` | sandbox | `/cad-cnc` |
 | CAD Pro | `cad-pro` | builder | `/cad-pro` |
 | Canvas Notes | `canvas-notes` | builder | `/lab/canvas-notes` |
 | CartPole Lab | `cartpole-lab` | lab | `/lab/cartpole-lab` |
-| Chemistry Lab | `chemistry` | lab | `/lab/chemistry` |
-| CMM Lab | `cmm-lab` | lab | `/cmm-lab` |
-| CNC Simulator | `cnc-sim` | lab | `/cnc-sim` |
+| Chemistry Lab | `chemistry` | sandbox | `/lab/chemistry` |
+| CMM Lab | `cmm-lab` | sandbox | `/cmm-lab` |
+| CNC Simulator | `cnc-sim` | sandbox | `/cnc-sim` |
 | Code Typing Studio | `code-typing` | lab | `/lab/code-typing` |
 | CodeLens | `codelens` | visualizer | `/codelens` |
 | CSS 0 to Mastery | `css-mastery` | lesson | `/web-learn/css-mastery` |
 | Data Science Studio | `data-science-studio` | lab | `/lab/data-science-studio` |
 | Database Design Lab | `database-lab` | lab | `/lab/database-lab` |
-| Decomp Lab | `decomp-lab` | lab | `/decomp-lab` |
+| Decomp Lab | `decomp-lab` | sandbox | `/decomp-lab` |
 | Discrete Math Lab | `discrete-math-lab` | lab | `/lab/discrete-math-lab` |
 | DP Workstation | `dp-lab` | lab | `/lab/dp-lab` |
 | Drone Lab | `drone-lab` | lab | `/drone-lab` |
@@ -100,18 +100,18 @@
 | Grapher Lab | `grapher-lab` | lab | `/lab/grapher-lab` |
 | HTML Lab | `html-lab` | builder | `/html-lab` |
 | HTML Lab Lessons | `html-lessons` | lesson | `/lab/html-lessons` |
-| Image Lab Junior | `image-lab` | lab | `/lab/image-lab` |
-| Image Lab | `image-lab-wip` | lab | `/lab/image-lab-wip` |
+| Image Lab Junior | `image-lab` | sandbox | `/lab/image-lab` |
+| Image Lab | `image-lab-wip` | sandbox | `/lab/image-lab-wip` |
 | KartLab | `kart-lab` | lab | `/lab/kart-lab` |
 | Lesson Builder | `lesson-builder` | builder | `/lesson-builder` |
 | Lesson Engine | `lesson-engine` | lesson | `/lab/lesson-engine` |
 | Linear Algebra Lab | `linear-algebra-lab` | lab | `/lab/linear-algebra-lab` |
-| Little Schemer Sandbox | `little-schemer` | lesson | `/lab/little-schemer` |
+| Little Schemer Sandbox | `little-schemer` | sandbox | `/lab/little-schemer` |
 | Live Machine | `live-machine` | lab | `/lab/live-machine` |
 | LLM Lab | `llm-lab` | lab | `/lab/llm-lab` |
 | Logic Suite | `logic-sim` | lab | `/logic-sim` |
 | Math for ML Lab | `math-for-ml` | lab | `/lab/math-for-ml` |
-| Matrix 3D Lab | `matrix-3d-lab` | lab | `/matrix-3d-lab` |
+| Matrix 3D Lab | `matrix-3d-lab` | sandbox | `/matrix-3d-lab` |
 | Matrix Lab | `matrix-lab` | lab | `/matrix-lab` |
 | Mesh Engine Lab | `mesh-engine-lab` | lab | `/mesh-engine-lab` |
 | MeshLab | `mesh-lab` | lab | `/mesh-lab` |
@@ -122,8 +122,8 @@
 | NLP Studio | `nlp-studio` | lab | `/lab/nlp-studio` |
 | Notebook Lab | `notebook-lab` | lab | `/notebook-lab` |
 | Probability Casino Lab | `odds-lab` | lab | `/odds-lab` |
-| OpenMAT | `openmat` | lab | `/openmat` |
-| Physics Engine | `physics` | lab | `/lab/physics` |
+| OpenMAT | `openmat` | sandbox | `/openmat` |
+| Physics Engine | `physics` | sandbox | `/lab/physics` |
 | PLC Ladder Logic Lab | `plc-lab` | lab | `/plc-lab` |
 | Project Studio | `project-studio` | lab | `/lab/project-studio` |
 | PyCade | `pycade` | lab | `/lab/pycade` |
@@ -135,7 +135,7 @@
 | Robot Arm Simulator | `robot-arm-sim` | lab | `/robot-arm-lab` |
 | Schema Studio | `schema-studio` | builder | `/lab/schema-studio` |
 | SICP — JavaScript | `sicp-js` | lesson | `/learn/sicp/1-1` |
-| Sim Lab | `sim-lab` | lab | `/sim-lab` |
+| Sim Lab | `sim-lab` | sandbox | `/sim-lab` |
 | Spreadsheet Lab | `spreadsheet-lab` | lab | `/lab/spreadsheet-lab` |
 | Sprite Forge | `sprite-forge` | builder | `/lab/sprite-forge` |
 | Statistics Lab | `statistics-lab` | lab | `/lab/statistics-lab` |
@@ -145,7 +145,7 @@
 | Tile Mapper | `tile-mapper` | builder | `/lab/tile-mapper` |
 | OpenSocial — TypeScript Lab | `ts-lab` | lesson | `/lab/ts-lab` |
 | UML Studio | `uml-studio` | builder | `/lab/uml-studio` |
-| Universal Calc | `universal-calc` | lab | `/universal-calc` |
+| Universal Calc | `universal-calc` | sandbox | `/universal-calc` |
 | Visual Code Studio | `visual-code` | builder | `/lab/visual-code` |
 | Viz Builder | `viz-builder` | builder | `/viz-builder` |
 | Vue Studio | `vue-studio` | lesson | `/lab/vue-studio` |

@@ -6,7 +6,7 @@ export default {
   color: "cyan",
   desc: "Explore chemical reactions, periodic table data, and molecular structures interactively.",
   event: "chemistry",
-  kind: "lab",
+  kind: "sandbox",
   subject: "Science",
   tags: ["Chemistry", "Lab", "Reactions", "Molecules", "Stoichiometry", "Elements"],
   cover: {

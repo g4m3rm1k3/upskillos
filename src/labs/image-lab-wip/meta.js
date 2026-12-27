@@ -2,7 +2,7 @@ export default {
   label: "Image Lab",
   emoji: "▧",
   color: "cyan",
-  kind: "lab",
+  kind: "sandbox",
   subject: "Math",
   desc: "The full image workspace — top-nav menus (File/View/Adjust/Analyze/Transform/Tools), SVD/FFT/compression tools, and real pixel math tested with vitest. Newer and still being tested; see Image Lab Junior for the simpler, proven version.",
   path: "/lab/image-lab-wip",

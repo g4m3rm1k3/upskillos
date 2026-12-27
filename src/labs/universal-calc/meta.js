@@ -4,7 +4,7 @@ export default {
   label: "Universal Calc",
   emoji: "🧮",
   color: "emerald",
-  kind: "lab",
+  kind: "sandbox",
   subject: "Math",
   desc: "One calculator for everything — unit conversion, constants, formulas & numerical methods.",
   path: "/universal-calc",

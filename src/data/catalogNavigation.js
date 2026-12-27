@@ -1,5 +1,6 @@
 // Pure catalog helpers: new metadata must not make an entry disappear.
-export const LAB_KINDS = ['lab', 'lesson', 'builder', 'visualizer']
+// A 'lab' or 'lesson' teaches and checks the learner's work. A 'sandbox' is for experimenting: it does neither.
+export const LAB_KINDS = ['lab', 'lesson', 'sandbox', 'builder', 'visualizer']
 
 export function normalizeLab(key, meta, palette) {
   const aliases = { brand: 'indigo', '#2dd4bf': 'teal' }

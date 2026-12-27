@@ -422,7 +422,7 @@
     {
       "id": "cad-cnc",
       "label": "CAD + CNC Workspace",
-      "kind": "lab",
+      "kind": "sandbox",
       "path": "/cad-cnc"
     },
     {
@@ -446,19 +446,19 @@
     {
       "id": "chemistry",
       "label": "Chemistry Lab",
-      "kind": "lab",
+      "kind": "sandbox",
       "path": "/lab/chemistry"
     },
     {
       "id": "cmm-lab",
       "label": "CMM Lab",
-      "kind": "lab",
+      "kind": "sandbox",
       "path": "/cmm-lab"
     },
     {
       "id": "cnc-sim",
       "label": "CNC Simulator",
-      "kind": "lab",
+      "kind": "sandbox",
       "path": "/cnc-sim"
     },
     {
@@ -494,7 +494,7 @@
     {
       "id": "decomp-lab",
       "label": "Decomp Lab",
-      "kind": "lab",
+      "kind": "sandbox",
       "path": "/decomp-lab"
     },
     {
@@ -584,13 +584,13 @@
     {
       "id": "image-lab",
       "label": "Image Lab Junior",
-      "kind": "lab",
+      "kind": "sandbox",
       "path": "/lab/image-lab"
     },
     {
       "id": "image-lab-wip",
       "label": "Image Lab",
-      "kind": "lab",
+      "kind": "sandbox",
       "path": "/lab/image-lab-wip"
     },
     {
@@ -620,7 +620,7 @@
     {
       "id": "little-schemer",
       "label": "Little Schemer Sandbox",
-      "kind": "lesson",
+      "kind": "sandbox",
       "path": "/lab/little-schemer"
     },
     {
@@ -650,7 +650,7 @@
     {
       "id": "matrix-3d-lab",
       "label": "Matrix 3D Lab",
-      "kind": "lab",
+      "kind": "sandbox",
       "path": "/matrix-3d-lab"
     },
     {
@@ -716,13 +716,13 @@
     {
       "id": "openmat",
       "label": "OpenMAT",
-      "kind": "lab",
+      "kind": "sandbox",
       "path": "/openmat"
     },
     {
       "id": "physics",
       "label": "Physics Engine",
-      "kind": "lab",
+      "kind": "sandbox",
       "path": "/lab/physics"
     },
     {
@@ -794,7 +794,7 @@
     {
       "id": "sim-lab",
       "label": "Sim Lab",
-      "kind": "lab",
+      "kind": "sandbox",
       "path": "/sim-lab"
     },
     {
@@ -854,7 +854,7 @@
     {
       "id": "universal-calc",
       "label": "Universal Calc",
-      "kind": "lab",
+      "kind": "sandbox",
       "path": "/universal-calc"
     },
     {

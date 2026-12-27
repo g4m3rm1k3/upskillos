@@ -2,7 +2,7 @@ export default {
   label: "Decomp Lab",
   emoji: "⊗",
   color: "violet",
-  kind: "lab",
+  kind: "sandbox",
   subject: "Math",
   desc: "See SVD and least squares in action — upload your own image to compress it by keeping only its dominant singular value layers, then fit polynomial curves to your own data (or a preset) using the normal equation.",
   path: "/decomp-lab",

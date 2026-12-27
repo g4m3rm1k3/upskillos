@@ -6,7 +6,7 @@ export default {
   color: "fuchsia",
   desc: "Simulate rigid body dynamics, forces, springs, pendulums, and wave mechanics.",
   event: "physics",
-  kind: "lab",
+  kind: "sandbox",
   subject: "Science",
   tags: ["Physics", "Simulation", "Mechanics", "Gravity", "Forces", "Kinematics"],
   cover: {

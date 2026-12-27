@@ -4,7 +4,7 @@ export default {
   label: "CAD + CNC Workspace",
   emoji: "🏗",
   color: "teal",
-  kind: "lab",
+  kind: "sandbox",
   subject: "Engineering",
   desc: "Draw geometry in the CAD editor and send it directly to the CNC Simulator as G-code — both panels live side by side.",
   path: "/cad-cnc",

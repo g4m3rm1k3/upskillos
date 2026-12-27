@@ -4,7 +4,7 @@ export default {
   label: "OpenMAT",
   emoji: "⚛️",
   color: "indigo",
-  kind: "lab",
+  kind: "sandbox",
   subject: "Math",
   desc: "Full-featured math computation engine — symbolic algebra, 3D graphing, matrix tools.",
   path: "/openmat",

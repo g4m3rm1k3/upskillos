@@ -15,6 +15,7 @@ const CATEGORY_KEYWORDS = {
   course: ['course', 'courses'],
   lab: ['lab', 'labs'],
   lesson: ['lesson', 'lessons'],
+  sandbox: ['sandbox', 'sandboxes'],
   builder: ['builder', 'builders'],
   visualizer: ['visualizer', 'visualizers'],
   game: ['game', 'games'],

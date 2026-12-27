@@ -65,7 +65,7 @@ export function resolveEntry(entry) {
   if (!reg) return null
   return {
     kind: entry.kind,
-    // Labs carry their own kind (lab/lesson/builder/visualizer) — surface
+    // Labs carry their own kind (lab/lesson/sandbox/builder/visualizer) — surface
     // that on the badge instead of the generic registry-selector kind.
     badgeKind: entry.kind === 'lab' ? (reg.kind ?? 'lab') : entry.kind,
     key: entry.key,
@@ -103,7 +103,7 @@ const TINT = {
   slate: 'bg-slate-50/50 dark:bg-slate-900/20 border-slate-200/70 dark:border-slate-700/50',
 }
 
-const KIND_LABEL = { course: 'COURSE', lesson: 'LESSON', lab: 'LAB', builder: 'BUILDER', visualizer: 'VISUALIZER', game: 'GAME' }
+const KIND_LABEL = { course: 'COURSE', lesson: 'LESSON', lab: 'LAB', sandbox: 'SANDBOX', builder: 'BUILDER', visualizer: 'VISUALIZER', game: 'GAME' }
 
 // (SubGroup removed for flat grid rendering)
 

@@ -4,7 +4,7 @@ export default {
   label: "CNC Simulator",
   emoji: "🔧",
   color: "amber",
-  kind: "lab",
+  kind: "sandbox",
   subject: "Engineering",
   desc: "Program and simulate CNC toolpaths with a live 3D backplot and fixture management.",
   path: "/cnc-sim",

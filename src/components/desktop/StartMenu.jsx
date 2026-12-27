@@ -24,6 +24,7 @@ const SECTIONS = [
   { id: 'courses',     label: 'Courses' },
   { id: 'lessons',     label: 'Lessons' },
   { id: 'labs',        label: 'Labs' },
+  { id: 'sandboxes',   label: 'Sandboxes' },
   { id: 'builders',    label: 'Builders' },
   { id: 'visualizers', label: 'Visualizers' },
   { id: 'games',       label: 'Games' },
@@ -161,6 +162,7 @@ export default function StartMenu({ onClose }) {
   const filteredLabItems = LABS.filter(l => matchItem(l, q, { kind: 'lab', badgeKind: l.kind }, loose))
   const filteredLabs        = filteredLabItems.filter(l => l.kind === 'lab')
   const filteredLessons     = filteredLabItems.filter(l => l.kind === 'lesson')
+  const filteredSandboxes   = filteredLabItems.filter(l => l.kind === 'sandbox')
   const filteredBuilders    = filteredLabItems.filter(l => l.kind === 'builder')
   const filteredVisualizers = filteredLabItems.filter(l => l.kind === 'visualizer')
   const filteredGames   = GAMES.filter(g => matchItem(g, q, { kind: 'game' }, loose))
@@ -178,6 +180,7 @@ export default function StartMenu({ onClose }) {
   const showCourses     = searchAll || tab === 'courses'
   const showLabs        = searchAll || tab === 'labs'
   const showLessons     = searchAll || tab === 'lessons'
+  const showSandboxes   = searchAll || tab === 'sandboxes'
   const showBuilders    = searchAll || tab === 'builders'
   const showVisualizers = searchAll || tab === 'visualizers'
   const showGames       = searchAll || tab === 'games'
@@ -415,6 +418,22 @@ export default function StartMenu({ onClose }) {
               </motion.section>
             )}
 
+            {/* ---- Sandboxes ---- */}
+            {showSandboxes && filteredSandboxes.length > 0 && (
+              <motion.section key="sandboxes-section" variants={sectionVariants} initial="hidden" animate="visible" exit="hidden" layout>
+                <h3 className="text-[11px] font-black text-slate-600 dark:text-slate-200 uppercase tracking-widest mb-1 px-2">Sandboxes</h3>
+                <p className="text-xs text-app-muted mb-3 px-2">Places to experiment. They don’t teach step by step or check your work.</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {filteredSandboxes.map(lab => {
+                    const pin = toPin(lab, 'lab')
+                    return (
+                      <ItemBtn key={lab.key} pin={pin} onClick={() => handleOpenLab(lab)} />
+                    )
+                  })}
+                </div>
+              </motion.section>
+            )}
+
             {/* ---- Builders ---- */}
             {showBuilders && filteredBuilders.length > 0 && (
               <motion.section key="builders-section" variants={sectionVariants} initial="hidden" animate="visible" exit="hidden" layout>
@@ -462,7 +481,7 @@ export default function StartMenu({ onClose }) {
 
           </AnimatePresence>
 
-          {q && filteredCourses.length === 0 && filteredLabs.length === 0 && filteredLessons.length === 0 && filteredBuilders.length === 0 && filteredVisualizers.length === 0 && filteredGames.length === 0 && quick.every(s => s.items.length === 0) && (
+          {q && filteredCourses.length === 0 && filteredLabs.length === 0 && filteredLessons.length === 0 && filteredSandboxes.length === 0 && filteredBuilders.length === 0 && filteredVisualizers.length === 0 && filteredGames.length === 0 && quick.every(s => s.items.length === 0) && (
             <div className="flex flex-col items-center justify-center py-12 opacity-50">
               <span className="text-4xl mb-3">🔍</span>
               <p className="text-center text-sm font-medium">No results for "{query}"</p>

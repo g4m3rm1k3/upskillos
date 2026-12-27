@@ -2,7 +2,7 @@ export default {
   label: "Sim Lab",
   emoji: "🔭",
   color: "sky",
-  kind: "lab",
+  kind: "sandbox",
   subject: "Science",
   desc: "Build your own physics simulations from scratch — projectile motion, orbital mechanics, spring systems, particle effects, and more. Monaco editor + live 3D Three.js sandbox.",
   path: "/sim-lab",
