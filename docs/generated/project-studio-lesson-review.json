@@ -1,12 +1,12 @@
 {
   "scope": "Direct track Markdown lessons; support files excluded. Signals require human review and never certify mastery.",
   "summary": {
-    "lessons": 928,
+    "lessons": 929,
     "tracks": 146,
     "errors": {},
     "signals": {
       "authored check limits not detected": 615,
-      "prediction not detected": 100,
+      "prediction not detected": 91,
       "task lacks parsed hint ladder": 105,
       "independent task heading not detected": 199
     }
@@ -8341,7 +8341,7 @@
       "title": "2.2 — A Table: the First Grid",
       "level": "bridge",
       "maturity": "review-required",
-      "firstStep": "The table",
+      "firstStep": "The header row",
       "firstIndependentTask": "Your turn: Tea, and a spare row",
       "signals": [
         "authored check limits not detected"
@@ -8383,7 +8383,6 @@
       "firstStep": "The brief",
       "firstIndependentTask": "Your turn: build it to the brief",
       "signals": [
-        "prediction not detected",
         "authored check limits not detected"
       ],
       "errors": []
@@ -8498,7 +8497,7 @@
       "title": "4.1 — Modules: One File Becomes Two",
       "level": "bridge",
       "maturity": "review-required",
-      "firstStep": "A branch",
+      "firstStep": "Why one shared space goes wrong",
       "firstIndependentTask": "Your turn: a module of your own",
       "signals": [
         "authored check limits not detected"
@@ -8553,7 +8552,6 @@
       "firstStep": "The brief",
       "firstIndependentTask": "Your turn: publish it",
       "signals": [
-        "prediction not detected",
         "authored check limits not detected"
       ],
       "errors": []
@@ -8619,7 +8617,6 @@
       "firstStep": "The code",
       "firstIndependentTask": "Your turn: make it right",
       "signals": [
-        "prediction not detected",
         "authored check limits not detected"
       ],
       "errors": []
@@ -8724,7 +8721,6 @@
       "firstStep": "The spec",
       "firstIndependentTask": "Your turn: build it to the tests",
       "signals": [
-        "prediction not detected",
         "authored check limits not detected"
       ],
       "errors": []
@@ -8829,7 +8825,6 @@
       "firstStep": "The brief",
       "firstIndependentTask": "Your turn: build it to the brief",
       "signals": [
-        "prediction not detected",
         "authored check limits not detected"
       ],
       "errors": []
@@ -8934,7 +8929,6 @@
       "firstStep": "The brief",
       "firstIndependentTask": "Your turn: build it to the brief",
       "signals": [
-        "prediction not detected",
         "authored check limits not detected"
       ],
       "errors": []
@@ -9039,7 +9033,6 @@
       "firstStep": "The brief",
       "firstIndependentTask": "Your turn: build it to the brief",
       "signals": [
-        "prediction not detected",
         "authored check limits not detected"
       ],
       "errors": []
@@ -9143,9 +9136,7 @@
       "maturity": "review-required",
       "firstStep": "The brief",
       "firstIndependentTask": "Your turn: deliver S1",
-      "signals": [
-        "prediction not detected"
-      ],
+      "signals": [],
       "errors": []
     },
     {
@@ -9248,7 +9239,6 @@
       "firstStep": "The brief",
       "firstIndependentTask": "Your turn: build it to the brief",
       "signals": [
-        "prediction not detected",
         "authored check limits not detected"
       ],
       "errors": []
@@ -10250,7 +10240,7 @@
       "title": "Functions as Values: Tables, Closures and a Game Loop",
       "level": "bridge",
       "maturity": "in-development",
-      "firstStep": "Functions are values",
+      "firstStep": "A function and its call",
       "firstIndependentTask": "Your turn: pause",
       "signals": [],
       "errors": []
@@ -10368,7 +10358,7 @@
     {
       "id": "swe-s01-ignition/01-08-01-commits-as-a-graph",
       "track": "swe-s01-ignition",
-      "title": "\"Commits as a Graph: Kit and Blockfall under Git\"",
+      "title": "Commits as a Graph: Kit and Blockfall under Git",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "Starting a history",
@@ -10379,7 +10369,7 @@
     {
       "id": "swe-s01-ignition/01-08-02-reading-a-diff",
       "track": "swe-s01-ignition",
-      "title": "\"Reading a Diff: Reviewing a Change Before It Lands\"",
+      "title": "Reading a Diff: Reviewing a Change Before It Lands",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A change arrives",
@@ -10390,7 +10380,7 @@
     {
       "id": "swe-s01-ignition/01-08-03-changing-history",
       "track": "swe-s01-ignition",
-      "title": "\"Changing History: Merge, Rebase, and Three Ways to Undo\"",
+      "title": "Changing History: Merge, Rebase, and Three Ways to Undo",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "Work on the wrong branch",
@@ -10401,7 +10391,7 @@
     {
       "id": "swe-s01-ignition/01-08-04-git-as-an-investigation-tool",
       "track": "swe-s01-ignition",
-      "title": "\"Git as an Investigation Tool: Bisect, Blame, Hooks and Secrets\"",
+      "title": "Git as an Investigation Tool: Bisect, Blame, Hooks and Secrets",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A bug report",
@@ -10412,7 +10402,7 @@
     {
       "id": "swe-s01-ignition/01-09-01-what-a-test-is",
       "track": "swe-s01-ignition",
-      "title": "\"What a Test Is: Assertions, Evidence, and Tests That Can Fail\"",
+      "title": "What a Test Is: Assertions, Evidence, and Tests That Can Fail",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A claim that can fail",
@@ -10423,7 +10413,7 @@
     {
       "id": "swe-s01-ignition/01-09-02-knowing-the-right-answer",
       "track": "swe-s01-ignition",
-      "title": "\"Knowing the Right Answer: Oracles, Edges and Regression Tests\"",
+      "title": "Knowing the Right Answer: Oracles, Edges and Regression Tests",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A check that can't fail",
@@ -10434,7 +10424,7 @@
     {
       "id": "swe-s01-ignition/01-09-03-tests-you-can-trust",
       "track": "swe-s01-ignition",
-      "title": "\"Tests You Can Trust: Determinism, Isolation and Fixtures\"",
+      "title": "Tests You Can Trust: Determinism, Isolation and Fixtures",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "Run it from somewhere else",
@@ -10445,7 +10435,7 @@
     {
       "id": "swe-s01-ignition/01-09-04-test-first",
       "track": "swe-s01-ignition",
-      "title": "\"Test First: Red, Green, Refactor, and Blockfall's First Tests\"",
+      "title": "Test First: Red, Green, Refactor, and Blockfall's First Tests",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A test page that starts a game",
@@ -10456,7 +10446,7 @@
     {
       "id": "swe-s01-ignition/01-10-01-errors-that-help",
       "track": "swe-s01-ignition",
-      "title": "\"Errors That Help: Tracebacks, Kinds of Error, and Messages for People\"",
+      "title": "Errors That Help: Tracebacks, Kinds of Error, and Messages for People",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "Reading a traceback",
@@ -10467,7 +10457,7 @@
     {
       "id": "swe-s01-ignition/01-10-02-debugging-as-science",
       "track": "swe-s01-ignition",
-      "title": "\"Debugging as Science: Reproduce, Hypothesise, Test, Narrow\"",
+      "title": "Debugging as Science: Reproduce, Hypothesise, Test, Narrow",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A bug report",
@@ -10478,7 +10468,7 @@
     {
       "id": "swe-s01-ignition/01-10-03-tools-for-failures",
       "track": "swe-s01-ignition",
-      "title": "\"Tools for Failures: Loggers, Debuggers, and Bugs That Won't Reproduce\"",
+      "title": "Tools for Failures: Loggers, Debuggers, and Bugs That Won't Reproduce",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A print to find out",
@@ -10489,7 +10479,7 @@
     {
       "id": "swe-s01-ignition/01-11-01-how-a-language-model-writes",
       "track": "swe-s01-ignition",
-      "title": "\"How a Language Model Writes: Tokens, Prediction and Fluent Mistakes\"",
+      "title": "How a Language Model Writes: Tokens, Prediction and Fluent Mistakes",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A text every Python has",
@@ -10500,7 +10490,7 @@
     {
       "id": "swe-s01-ignition/01-11-02-where-models-fail",
       "track": "swe-s01-ignition",
-      "title": "\"Where Models Fail: Instructions, Injection and Memory\"",
+      "title": "Where Models Fail: Instructions, Injection and Memory",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "An instruction is more text",
@@ -10511,10 +10501,10 @@
     {
       "id": "swe-s01-ignition/01-11-03-models-that-act",
       "track": "swe-s01-ignition",
-      "title": "\"Models That Act: Tools, Agent Loops, Retrieval and Their Costs\"",
+      "title": "Models That Act: Tools, Agent Loops, Retrieval and Their Costs",
       "level": "bridge",
       "maturity": "in-development",
-      "firstStep": "Tools: the model writes, the program runs",
+      "firstStep": "A request is only text",
       "firstIndependentTask": "Your turn: keep the agent inside kit",
       "signals": [],
       "errors": []
@@ -10522,7 +10512,7 @@
     {
       "id": "swe-s01-ignition/01-12-01-slices-and-plans",
       "track": "swe-s01-ignition",
-      "title": "\"Slices and Plans: Specify, Explore, Decide, Then Edit\"",
+      "title": "Slices and Plans: Specify, Explore, Decide, Then Edit",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A one-line request",
@@ -10533,10 +10523,10 @@
     {
       "id": "swe-s01-ignition/01-12-02-steps-you-can-check",
       "track": "swe-s01-ignition",
-      "title": "\"Steps You Can Check: Building a Feature Slice by Slice\"",
+      "title": "Steps You Can Check: Building a Feature Slice by Slice",
       "level": "bridge",
       "maturity": "in-development",
-      "firstStep": "Slice 1, test first",
+      "firstStep": "The order of work",
       "firstIndependentTask": "Your turn: slice 2, holding",
       "signals": [],
       "errors": []
@@ -10544,7 +10534,7 @@
     {
       "id": "swe-s01-ignition/01-12-03-guard-rails",
       "track": "swe-s01-ignition",
-      "title": "\"Guard Rails: What a Collaborator Can Reach, and What Needs a Yes\"",
+      "title": "Guard Rails: What a Collaborator Can Reach, and What Needs a Yes",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "What it can reach",
@@ -10555,7 +10545,7 @@
     {
       "id": "swe-s02-deciding/02-01-01-kinds-of-solution",
       "track": "swe-s02-deciding",
-      "title": "\"Kinds of Solution: Does This Need to Be Code?\"",
+      "title": "Kinds of Solution: Does This Need to Be Code?",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A need, not a program",
@@ -10566,7 +10556,7 @@
     {
       "id": "swe-s02-deciding/02-01-02-choosing-what-to-build",
       "track": "swe-s02-deciding",
-      "title": "\"Choosing What to Build: Questions Before Code\"",
+      "title": "Choosing What to Build: Questions Before Code",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "Seven questions",
@@ -10577,7 +10567,7 @@
     {
       "id": "swe-s02-deciding/02-02-01-where-data-can-live",
       "track": "swe-s02-deciding",
-      "title": "\"Where Data Can Live: Files, Databases and the Signs You've Outgrown One\"",
+      "title": "Where Data Can Live: Files, Databases and the Signs You've Outgrown One",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "Fourteen places",
@@ -10588,7 +10578,7 @@
     {
       "id": "swe-s02-deciding/02-02-02-entities-keys-and-nothing",
       "track": "swe-s02-deciding",
-      "title": "\"Entities, Keys and Nothing: Giving Data a Shape\"",
+      "title": "Entities, Keys and Nothing: Giving Data a Shape",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "Facts stored once",
@@ -10599,7 +10589,7 @@
     {
       "id": "swe-s02-deciding/02-02-03-one-source-of-truth",
       "track": "swe-s02-deciding",
-      "title": "\"One Source of Truth: Derived Data, Two Writers and Backups\"",
+      "title": "One Source of Truth: Derived Data, Two Writers and Backups",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "Derived, never stored",
@@ -10610,7 +10600,7 @@
     {
       "id": "swe-s02-deciding/02-03-01-sets",
       "track": "swe-s02-deciding",
-      "title": "\"Sets: Is It Already Here, and What's Missing?\"",
+      "title": "Sets: Is It Already Here, and What's Missing?",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "What a set is",
@@ -10621,7 +10611,7 @@
     {
       "id": "swe-s02-deciding/02-03-02-relations-and-functions",
       "track": "swe-s02-deciding",
-      "title": "\"Relations and Functions: Pairing Rows by Key\"",
+      "title": "Relations and Functions: Pairing Rows by Key",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "Pairs",
@@ -10632,7 +10622,7 @@
     {
       "id": "swe-s02-deciding/02-04-01-formats",
       "track": "swe-s02-deciding",
-      "title": "\"Formats: How Data Is Written Down\"",
+      "title": "Formats: How Data Is Written Down",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "One record, many ways",
@@ -10643,7 +10633,7 @@
     {
       "id": "swe-s02-deciding/02-04-02-validation-at-the-boundary",
       "track": "swe-s02-deciding",
-      "title": "\"Validation at the Boundary: Parse, Don't Validate\"",
+      "title": "Validation at the Boundary: Parse, Don't Validate",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "The boundary",
@@ -10654,7 +10644,7 @@
     {
       "id": "swe-s02-deciding/02-04-03-formats-that-change",
       "track": "swe-s02-deciding",
-      "title": "\"Formats That Change: Versions and Data Contracts\"",
+      "title": "Formats That Change: Versions and Data Contracts",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A save with no version",
@@ -10665,7 +10655,7 @@
     {
       "id": "swe-s02-deciding/02-05-01-saying-what-to-build",
       "track": "swe-s02-deciding",
-      "title": "\"Saying What to Build: Requirements, Constraints and Non-Goals\"",
+      "title": "Saying What to Build: Requirements, Constraints and Non-Goals",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "What, not how",
@@ -10676,7 +10666,7 @@
     {
       "id": "swe-s02-deciding/02-05-02-examples-as-specification",
       "track": "swe-s02-deciding",
-      "title": "\"Examples as Specification: Given, When, Then\"",
+      "title": "Examples as Specification: Given, When, Then",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "An example settles it",
@@ -10687,7 +10677,7 @@
     {
       "id": "swe-s02-deciding/02-06-01-invariants-and-contracts",
       "track": "swe-s02-deciding",
-      "title": "\"Invariants and Contracts: Rules That Must Always Hold\"",
+      "title": "Invariants and Contracts: Rules That Must Always Hold",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "Rules that must always hold",
@@ -10698,7 +10688,7 @@
     {
       "id": "swe-s02-deciding/02-06-02-enforcing-invariants",
       "track": "swe-s02-deciding",
-      "title": "\"Enforcing Invariants: Types, Constraints, Tests and Checks\"",
+      "title": "Enforcing Invariants: Types, Constraints, Tests and Checks",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "Where a rule can live",
@@ -10709,7 +10699,7 @@
     {
       "id": "swe-s02-deciding/02-07-01-state-machines",
       "track": "swe-s02-deciding",
-      "title": "\"State Machines: States, Events and Guards\"",
+      "title": "State Machines: States, Events and Guards",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A game with no idea it's over",
@@ -10720,7 +10710,7 @@
     {
       "id": "swe-s02-deciding/02-07-02-machines-in-practice",
       "track": "swe-s02-deciding",
-      "title": "\"Machines in Practice: Lifecycles That Can't Go Wrong\"",
+      "title": "Machines in Practice: Lifecycles That Can't Go Wrong",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "Two flags, four states",
@@ -10731,7 +10721,7 @@
     {
       "id": "swe-s02-deciding/02-08-01-entities-and-values",
       "track": "swe-s02-deciding",
-      "title": "\"Entities and Values: Money as a Value Object\"",
+      "title": "Entities and Values: Money as a Value Object",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "The same, or the same one?",
@@ -10742,7 +10732,7 @@
     {
       "id": "swe-s02-deciding/02-08-02-time-history-and-rules",
       "track": "swe-s02-deciding",
-      "title": "\"Time, History and Rules: What Changed, and When\"",
+      "title": "Time, History and Rules: What Changed, and When",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A date is not a moment",
@@ -10753,7 +10743,7 @@
     {
       "id": "swe-s02-deciding/02-09-01-from-domain-to-modules",
       "track": "swe-s02-deciding",
-      "title": "\"From Domain to Modules: Sketching the Structure First\"",
+      "title": "From Domain to Modules: Sketching the Structure First",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "From the household to the code",
@@ -10764,7 +10754,7 @@
     {
       "id": "swe-s02-deciding/02-10-01-estimating-scale",
       "track": "swe-s02-deciding",
-      "title": "\"Estimating Scale: Numbers Before Architecture\"",
+      "title": "Estimating Scale: Numbers Before Architecture",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A number for every adjective",
@@ -10775,7 +10765,7 @@
     {
       "id": "swe-s02-deciding/02-11-01-text",
       "track": "swe-s02-deciding",
-      "title": "\"Text: Bytes, Code Points and the Characters People See\"",
+      "title": "Text: Bytes, Code Points and the Characters People See",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "How long is \"héllo\"?",
@@ -10786,10 +10776,10 @@
     {
       "id": "swe-s02-deciding/02-11-02-time-and-locale",
       "track": "swe-s02-deciding",
-      "title": "\"Time and Locale: Instants, Zones and Places\"",
+      "title": "Time and Locale: Instants, Zones and Places",
       "level": "bridge",
       "maturity": "in-development",
-      "firstStep": "One moment, two dates",
+      "firstStep": "A zone is a set of rules",
       "firstIndependentTask": "Your turn: lakh and crore",
       "signals": [],
       "errors": []
@@ -10797,7 +10787,7 @@
     {
       "id": "swe-s03-structure/03-01-01-what-an-abstraction-hides",
       "track": "swe-s03-structure",
-      "title": "\"What an Abstraction Hides: Ledger's Books\"",
+      "title": "What an Abstraction Hides: Ledger's Books",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "What the reports know",
@@ -10808,7 +10798,7 @@
     {
       "id": "swe-s03-structure/03-01-02-contracts-and-leaks",
       "track": "swe-s03-structure",
-      "title": "\"Contracts and Leaks: Framework's First Interface\"",
+      "title": "Contracts and Leaks: Framework's First Interface",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "Framework, and what it leaves out",
@@ -10819,7 +10809,7 @@
     {
       "id": "swe-s03-structure/03-02-01-coupling-and-cohesion",
       "track": "swe-s03-structure",
-      "title": "\"Coupling and Cohesion: Measuring a God File\"",
+      "title": "Coupling and Cohesion: Measuring a God File",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A class nobody can test",
@@ -10830,11 +10820,22 @@
     {
       "id": "swe-s03-structure/03-02-02-layers-and-direction",
       "track": "swe-s03-structure",
-      "title": "\"Layers and Direction: Ledger Gets a Window\"",
+      "title": "Layers and Direction: Ledger Gets a Window",
       "level": "bridge",
       "maturity": "in-development",
       "firstStep": "A rule written in a table",
       "firstIndependentTask": "Your turn: choose the month",
+      "signals": [],
+      "errors": []
+    },
+    {
+      "id": "swe-s03-structure/03-02-03-injection-and-ports",
+      "track": "swe-s03-structure",
+      "title": "Injection and Ports: Framework Splits, Board Starts",
+      "level": "bridge",
+      "maturity": "in-development",
+      "firstStep": "Three jobs, one project",
+      "firstIndependentTask": "Your turn: issues that stay",
       "signals": [],
       "errors": []
     },

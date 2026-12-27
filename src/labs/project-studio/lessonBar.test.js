@@ -53,7 +53,7 @@ const DONE = [
   'swe-s02-deciding/02-10-01',
   'swe-s02-deciding/02-11-01', 'swe-s02-deciding/02-11-02',
   'swe-s03-structure/03-01-01', 'swe-s03-structure/03-01-02',
-  'swe-s03-structure/03-02-01', 'swe-s03-structure/03-02-02',
+  'swe-s03-structure/03-02-01', 'swe-s03-structure/03-02-02', 'swe-s03-structure/03-02-03',
   'spreadsheet-build/00-01',
   'spreadsheet-build/00-02',
   'spreadsheet-build/00-03',

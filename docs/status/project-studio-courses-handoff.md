@@ -6,7 +6,7 @@ Software Engineering and Build a Spreadsheet. Last updated 2026-12-26. Read this
 
 | Course | Written, to the bar, walked and pushed | Next |
 |---|---|---|
-| Software Engineering | stage 1, stage 2, and 03-01-01 to 03-02-02 (72 lessons) | **03-02-03 Injection and ports**, then 03-03-01 onwards. Stage 3 is mapped: 26 of its 30 lessons are left |
+| Software Engineering | stage 1, stage 2, and 03-01-01 to 03-02-03 (73 lessons) | **03-03-01 Objects that collaborate**, then 03-03-02 onwards. Stage 3 is mapped: 25 of its 30 lessons are left |
 | Build a Spreadsheet | sprints 0 to 11 (92 lessons) | sprint 12, after Software Engineering stage 3 |
 
 The owner is working through the written lessons from 2026-12-26 to 2027-01-04. Don't change those except for a fault they name. No new audits. The format and the interface are approved and frozen.
@@ -14,9 +14,9 @@ The owner is working through the written lessons from 2026-12-26 to 2027-01-04. 
 ## What to read for the next lesson
 
 1. This page.
-2. [swe-course-status.md](swe-course-status.md): sections 3 to 5, the lesson's row in section 6, the state of its projects in section 8 (Framework after 03-01-02, Ledger after 03-02-02). Don't read the rest of it.
+2. [swe-course-status.md](swe-course-status.md): sections 3 to 5, the lesson's row in section 6, the state of its projects in section 8 (Framework and Board after 03-02-03, Ledger after 03-02-02). Don't read the rest of it.
 3. The module's entry in [software-engineering-curriculum.md](../plans/software-engineering-curriculum.md).
-4. One finished lesson as the model: `03-02-02-layers-and-direction.md`.
+4. One finished lesson as the model: `03-02-03-injection-and-ports.md` for C#, `03-02-02-layers-and-direction.md` for Python.
 
 ## What a lesson has to do
 
@@ -35,8 +35,8 @@ In the build folder, `Documents/swe-course-build/tools/lesson/`:
 
 | Command | Does |
 |---|---|
-| `bash bartr.sh <track> "03-02-03"` | the bar, every Python trace's output, number questions without a check |
-| `node jsone.mjs <track> "03-02-03"` | JavaScript traces, the app's stepper compared with Node ("DIFFERS" is a fault) |
+| `bash bartr.sh <track> "03-03-01"` | the bar, every Python trace's output, number questions without a check |
+| `node jsone.mjs <track> "03-03-01"` | JavaScript traces, the app's stepper compared with Node ("DIFFERS" is a fault) |
 | `python dup.py` | step titles that appear twice, and empty steps |
 | `python checksmoved.py` | steps whose checks moved to another step |
 | `node look.mjs <name> <track>/<file name>:<step>` | screenshots of steps in the app, light and dark; needs Vite on port 5199 |
