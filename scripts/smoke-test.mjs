@@ -105,6 +105,10 @@ const ALL_ROUTES = [
 const ROUTES = ALL_ROUTES.filter(route => route.includes(process.argv[3] ?? ''))
 if (ROUTES.length === 0) throw new Error(`No route contains "${process.argv[3]}"`)
 
+// Opened as a visitor arrives from a link elsewhere: a new tab with nothing before it. The first is an
+// old address that redirects; those once sent the visitor straight back to where they came from.
+const COLD_ROUTES = ['/#/html-lab', '/#/lab/schema-studio', '/#/game/rubiks-cube', '/#/course/calculus']
+
 // Errors we know are noisy but not real bugs
 const IGNORED = [
   /ERR_CONNECTION_REFUSED/,
@@ -136,6 +140,8 @@ async function visitRoute(page, route) {
   try {
     await page.goto(url, { waitUntil: 'networkidle', timeout: 20_000 })
     await page.waitForTimeout(1000)
+    const drawn = await page.evaluate(() => document.getElementById('root')?.innerText.trim().length ?? 0)
+    if (drawn === 0) errors.push(`Nothing on the page (now at ${page.url()})`)
   } catch (e) {
     errors.push(`Navigation failed: ${e.message}`)
   }
@@ -180,9 +186,17 @@ async function main() {
     }
   }
 
+  if (!process.argv[3]) for (const route of COLD_ROUTES) {
+    const tab = await context.newPage()
+    const errors = await visitRoute(tab, route)
+    console.log(`  ${`${route} (new tab)`.padEnd(65)}${errors.length ? '✗' : '✓'}`)
+    if (errors.length) { results.push({ route: `${route} (new tab)`, ok: false, errors }); failed++ }
+    await tab.close()
+  }
+
   await browser.close()
 
-  console.log(`\n${ROUTES.length - failed}/${ROUTES.length} routes clean`)
+  console.log(`\n${failed ? `${failed} failed` : 'All routes clean'}`)
   if (failed > 0) {
     console.log(`\nFailed routes:`)
     for (const r of results.filter(r => !r.ok)) {

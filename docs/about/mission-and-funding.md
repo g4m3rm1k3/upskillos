@@ -41,7 +41,7 @@ The detailed list of work is the [contributor roadmap](../contributor-experience
 
 **The problem.** Interactive lessons, simulators and lab software help people learn technical subjects, and many learners and schools can't afford them.
 
-**What exists today**, built without institutional funding by one developer directing AI coding agents, with help from contributors:
+**What exists today**, researched, designed and built without institutional funding by one developer, Michael McLean, using AI coding agents as a tool and with help from contributors:
 
 - The courses, project series, labs and games counted in the [project inventory](../generated/project-inventory.md)
 - Python, JavaScript and a MATLAB-style language running in the browser, with no server

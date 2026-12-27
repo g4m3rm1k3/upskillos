@@ -12,8 +12,7 @@ export default function EntryShell({ paramKey, loader, notFoundEmoji, notFoundLa
   const params = useParams()
   const key = params[paramKey]
   const navigate = useNavigate()
-  const location = useLocation()
-  const { search } = location
+  const { search } = useLocation()
   const { openWindow } = useDesktop()
   const [notFound, setNotFound] = useState(false)
 
@@ -40,8 +39,9 @@ export default function EntryShell({ paramKey, loader, notFoundEmoji, notFoundLa
         backLabel,
       })
       // Back to the page the link was followed from (the lab opens over it), or the listing for a link
-      // opened cold. location.key is 'default' only on the first page of the session.
-      if (location.key !== 'default') navigate(-1)
+      // opened cold. The router numbers its pages from 0 in history.state.idx, and a redirect (/html-lab to
+      // /lab/html-lab) keeps the number: at 0, going back would leave the site.
+      if (window.history.state?.idx > 0) navigate(-1)
       else navigate(backTo, { replace: true })
     }).catch(() => { if (!cancelled) setNotFound(true) })
     return () => { cancelled = true }

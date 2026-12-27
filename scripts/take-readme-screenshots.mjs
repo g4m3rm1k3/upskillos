@@ -1,5 +1,5 @@
 // Retakes the README screenshots in docs/images/ against a temporary dev server,
-// which is always closed. Usage: node scripts/take-readme-screenshots.mjs [folder]
+// which is always closed. Usage: node scripts/take-readme-screenshots.mjs [folder] [only files containing this text]
 import { createServer } from 'vite'
 import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
@@ -30,14 +30,24 @@ async function runToLinkedList(page) {
   await step.fill('235')
 }
 
+// A small page with behaviour: its HTML, CSS and Visual JS beside the live preview.
+async function openSayHello(page) {
+  await page.getByRole('button', { name: /Examples/ }).last().click()
+  await page.getByText('Say Hello', { exact: true }).last().click()
+  await press(page, 'OK')
+  await press(page, 'Visual JS')
+}
+
 // Each shot: file, address, what must be on the page first, and what to do before the picture.
 const SHOTS = [
   { file: 'home.png', route: '/#/', ready: 'text=Learning paths', prepare: closeHint },
   { file: 'lesson.png', route: '/#/chapter/calculus-3/derivatives-introduction', ready: 'text=Introduction', prepare: showTangentGraph },
   { file: 'lab-openmat.png', route: '/#/openmat', ready: '.monaco-editor .view-line', prepare: page => press(page, 'Run') },
   { file: 'codelens.png', route: '/#/codelens', ready: '.monaco-editor .view-line', prepare: runToLinkedList },
+  { file: 'schema-studio.png', route: '/#/lab/schema-studio', ready: '[title^="Open the vet clinic example"]', prepare: page => page.getByTitle('Open the vet clinic example').click() },
+  { file: 'html-lab.png', route: '/#/html-lab', ready: 'text=Examples', prepare: openSayHello },
   { file: 'project-studio.png', route: '/#/lab/project-studio', ready: 'text=Keep going here', prepare: page => press(page, 'Keep going here') },
-]
+].filter(shot => shot.file.includes(process.argv[3] ?? ''))
 
 let server, browser
 const deadline = setTimeout(() => { console.error('timed out'); process.exit(1) }, 240000)

@@ -32,6 +32,32 @@ It runs in the browser with no account and nothing to install. Why it exists and
 
 ---
 
+## Original labs to open first
+
+Michael McLean designed these labs as learning tools for personal use, then opened them to everyone.
+
+### [Schema Studio](https://upskillos.io/#/lab/schema-studio): a database designer that explains your mistakes
+
+![Schema Studio marking which columns break 2NF and 3NF, with a sentence explaining each one](docs/images/schema-studio.png)
+
+Draw the tables and say which column decides which. The studio marks every column that breaks second or third normal form, says why in a sentence about *your* table, and can split the table for you. The design then runs in a real SQLite database in the browser, where you can fill it with data and query it. The same project holds the design document: its table, key and normalization sections are written from the diagram, so they can't fall out of date.
+
+### [HTML Lab](https://upskillos.io/#/lab/html-lab): one web page, seen four ways
+
+![HTML Lab showing a button's behaviour as sentences beside the working page](docs/images/html-lab.png)
+
+Build a page by dragging elements, by writing HTML and CSS, or by changing properties, and the other views follow. JavaScript reads as sentences ("When #greet is clicked, save what's in #name as name"), and works both ways: the sentences write real code, and code you type turns back into sentences. A beginner can start with blocks and leave with the language.
+
+### More to try
+
+- **[From Codes Up](https://upskillos.io/#/lab/from-codes-up): build a computer from nothing.** Start with a lamp signalling across a valley, then build relays, logic, a processor, an assembler and a language in JavaScript. Then run your own programs on the machine you built, follow `5 + 3` down through every layer, and find faults planted in it.
+- **[CodeLens](https://upskillos.io/#/codelens): watch a program run.** Step through JavaScript, TypeScript or Python in the browser (and C, C++, C# or Go in the desktop app) and see the call stack, the objects in memory and what each line did.
+- **[Requirements Studio](https://upskillos.io/#/lab/requirements-studio) and [UML Studio](https://upskillos.io/#/lab/uml-studio): design before code.** Write the requirements, then draw the classes that meet them. The studios link the two and show which required features nothing in the design covers yet.
+- **[OpenMAT](https://upskillos.io/#/openmat): MATLAB-style scripts, free and in the browser.** It has its own interpreter, with plots, and every example in the lessons is re-run to check that its answers haven't changed.
+- **[PLC Ladder Logic Lab](https://upskillos.io/#/lab/plc-lab) and [CNC Simulator](https://upskillos.io/#/cnc-sim): the factory floor without the factory.** Write ladder logic that is checked against a simulated machine, or run G-code and watch the toolpath in 3D.
+
+---
+
 ## What is in it
 
 **Courses** teach a subject lesson by lesson: a question that makes the idea necessary, a picture to move, then the mathematics, worked examples, practice and a quiz.
@@ -180,19 +206,23 @@ export default {
 
 </details>
 
-### Built with AI agents, checked by machines
+### Who makes it
 
-UpSkillOS is designed and directed by one person, Michael McLean, and most of its code is written by AI coding agents working to written rules ([AGENTS.md](AGENTS.md)). Work made that way is only as good as its checks, so these run on every pull request and every push to `main` ([the workflow](.github/workflows/pr-checks.yml)):
+UpSkillOS is created and led by Michael McLean, who researches the subjects, designs the lessons and labs, and decides what gets built and how the project is organized. Many of the labs were researched and built independently, then brought into the app. The large restructuring that gave courses, labs and engines their own homes was Michael's direction too.
+
+AI coding agents are one of the tools. They write code and lesson drafts to that direction, bring pieces together and do upkeep, following the project's written rules ([AGENTS.md](AGENTS.md)). Michael reviews and redirects the work, and has often had it changed or replaced.
+
+### How it is checked
+
+The same checks run on every pull request and every push to `main`, whoever or whatever wrote the change ([the workflow](.github/workflows/pr-checks.yml)):
 
 - types, undefined names, unit tests and slow tests
 - a production build, opened in a real browser
 - changed lessons: their structure, formulas, and Python and JavaScript cells, by running them
 - every SQL cell, and every link and command in the contributor docs
-- a size limit that lets large files shrink but not grow
+- a size limit on source files
 
-Each desktop release is opened and tested before it is published.
-
-**What isn't good yet:** some older labs are still single files of thousands of lines, and parts of the app are JavaScript without types. They are listed in [scripts/code-health.json](scripts/code-health.json) and split one at a time; the [cleanup board](docs/cleanup/README.md) shows what is done and what is next.
+Each desktop release is opened and tested before it is published. The [cleanup board](docs/cleanup/README.md) shows what is being improved now.
 
 ---
 

@@ -9,6 +9,7 @@ Format: [Semantic Versioning](https://semver.org). Dates are YYYY-MM-DD.
 ## [Unreleased]
 
 ### Added
+- Fixed: the short addresses of labs (such as `#/html-lab`) sent a visitor from another site straight back there instead of opening the lab.
 - Desktop app: Google and GitHub sign-in open in your own browser and return to the app; before, the app's sign-in never finished (`desktop/app/browser-sign-in.cjs`).
 - Project Studio: any folder can be used by any path, even one another path already uses.
 - Desktop app: fetches changed lessons, labs and pages from upskillos.io by itself and uses them from the next start; goes back to the last good copy if new pages don't open (`desktop/app/site-content.cjs`).
