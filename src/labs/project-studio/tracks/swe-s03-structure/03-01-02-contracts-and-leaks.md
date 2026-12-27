@@ -80,12 +80,13 @@ Open `src/Framework.Core/Framework.Core.csproj`:
 Notice what the core's file *doesn't* have: no package references at all. Framework's core will depend on nothing but .NET itself. The templates made two placeholder files, `Class1.cs` and `UnitTest1.cs`. Delete them, then build and test:
 
 ```
-rm src/Framework.Core/Class1.cs tests/Framework.Core.Tests/UnitTest1.cs
+rm src/Framework.Core/Class1.cs
+rm tests/Framework.Core.Tests/UnitTest1.cs
 dotnet build
 dotnet test
 ```
 
-(`rm` works in PowerShell too.) `dotnet build` ends with `Build succeeded.` and `0 Error(s)`. `dotnet test` builds, then says `No test is available`. That's true, and it's the honest starting point.
+(`rm` works in PowerShell too, with one file on each line.) `dotnet build` ends with `Build succeeded.` and `0 Error(s)`. `dotnet test` builds, then says `No test is available`. That's true, and it's the honest starting point.
 
 (On Windows, a window may say `dotnet.exe - Application Error`, with the code `0xe0434352`. That's a fault in the .NET SDK, not in your code: it crashes while looking for updates in the background. Click OK. The terminal in this app has that search turned off. In another terminal, `setx DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE true` turns it off from the next one you open.)
 
