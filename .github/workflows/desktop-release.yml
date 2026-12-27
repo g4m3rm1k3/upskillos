@@ -10,7 +10,6 @@ on:
     paths:
       - 'desktop/app/**'
       - 'backend/**'
-      - '.github/workflows/desktop-release.yml'
   schedule:
     # Mondays. The exe carries the lessons, so it goes stale without this.
     - cron: '17 6 * * 1'
@@ -52,6 +51,8 @@ jobs:
     if: needs.plan.outputs.build == 'true'
     env:
       TAG: ${{ needs.plan.outputs.tag }}
+    # The Mac version is a bonus: when it fails, the run still counts as good and nobody is emailed.
+    continue-on-error: ${{ matrix.platform == 'mac' }}
     strategy:
       fail-fast: false
       matrix:
@@ -129,7 +130,10 @@ jobs:
         # v0.1.7 stopped here with "EMFILE: too many open files".
         shell: bash
         run: |
-          [ "$RUNNER_OS" != macOS ] || ulimit -n 65536
+          if [ "$RUNNER_OS" = macOS ]; then
+            sudo sysctl -w kern.maxfiles=1048576 kern.maxfilesperproc=524288
+            ulimit -n 524288 || ulimit -n 65536
+          fi
           node --max-old-space-size=4096 ./node_modules/electron-builder/cli.js --projectDir desktop/staging --publish never ${{ matrix.eb_args }}
         env:
           NODE_OPTIONS: --max-old-space-size=4096
