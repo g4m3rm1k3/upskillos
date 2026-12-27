@@ -20,6 +20,8 @@
     "course:create": "node scripts/course-from-yaml.mjs",
     "catalog:check": "node src/scripts/build-lesson-titles.js --check && node scripts/build-lesson-ids.mjs --check && node scripts/generate-project-facts.mjs --check",
     "docs:check": "node scripts/check-docs.mjs",
+    "health": "node scripts/check-code-health.mjs",
+    "main:status": "gh run list --workflow pr-checks.yml --branch main --limit 3",
     "backend": "node backend/server.mjs",
     "backend:lan": "node backend/server.mjs --host-lan",
     "graph": "node scripts/generate-graph.mjs",

@@ -56,14 +56,13 @@ Tests sit next to the code they test, as `*.test.js` or `*.test.jsx`. Run a fold
 | `public/` | Files served as-is |
 | `desktop/` | The Electron desktop app |
 | `backend/` | An optional local server (`npm run backend`); the website doesn't need it |
-| `.github/workflows/` | `deploy-pages.yml` builds and deploys `main`; `pr-checks.yml` checks pull requests |
+| `.github/workflows/` | `deploy-pages.yml` builds and deploys `main`; `pr-checks.yml` checks every pull request and every push to `main`; `desktop-release.yml` builds, tests and publishes the desktop app; `keep-current.yml` refreshes generated facts |
 | `docs/` | Documentation for contributors (this folder) |
 | `packages/` | Code shared as a package: the OpenMAT language engine |
 | `course-sources/` | Editable YAML sources of generated courses (`npm run course:create`) |
 | `code/` | Runnable practice projects some lessons build on disk (Clojupye, the Android persistence demos) |
 | `data/` | Sample datasets named in the Applied Statistics lessons |
-| `scratch/` | A development preview of the ML lab (`scratch/ml-preview.html`) |
-| `.scratch-mini/` | MiniDesk, the finished Electron project of the Electron basics tracks, with its tests; excluded from the app's test run |
+| `examples/minidesk/` | MiniDesk, the finished Electron project of the Electron basics tracks, with its tests; excluded from the app's test run |
 
 ## Generated files
 

@@ -95,11 +95,21 @@ const describeIssue = {
   labIdsUsedByGames: 'Identifiers used by both a lab and a game.',
 }
 
+// ── Project Studio series ──────────────────────────────────────────────────────
+// The lessons that build one real project each: Markdown files in a series' track folders,
+// found by the same prefix rule as src/labs/project-studio/series.js.
+const tracksDir = join(root, 'src/labs/project-studio/tracks')
+const { SERIES } = await import(pathToFileURL(join(root, 'src/labs/project-studio/series.js')).href)
+const countLessons = dir => readdirSync(dir, { withFileTypes: true }).reduce((n, e) =>
+  e.isDirectory() ? n + (e.name === 'support' ? 0 : countLessons(join(dir, e.name))) : n + (e.name.endsWith('.md') ? 1 : 0), 0)
+const trackDirs = readdirSync(tracksDir).filter(n => isDir(join(tracksDir, n)))
+const series = SERIES.map(s => ({ id: s.key, label: s.label, lessons: trackDirs.filter(d => d.startsWith(s.prefix)).reduce((n, d) => n + countLessons(join(tracksDir, d)), 0) })).filter(s => s.lessons)
+
 const facts = {
   generatedBy: 'scripts/generate-project-facts.mjs — do not edit by hand; run `npm run facts`',
   rules: RULES,
-  counts: { courses: courses.length, chapters: courses.reduce((n, c) => n + c.chapters, 0), lessons: lessons.length, labs: labs.length, games: games.length },
-  courses, labs, games, issues,
+  counts: { courses: courses.length, chapters: courses.reduce((n, c) => n + c.chapters, 0), lessons: lessons.length, labs: labs.length, games: games.length, projectSeries: series.length, projectLessons: series.reduce((n, s) => n + s.lessons, 0) },
+  courses, labs, games, series, issues,
 }
 
 // ── Markdown inventory ─────────────────────────────────────────────────────────
@@ -138,12 +148,27 @@ const c = facts.counts
 const readmePath = join(root, 'README.md')
 const readmeNow = readFileSync(readmePath, 'utf8')
 const eol = readmeNow.includes('\r\n') ? '\r\n' : '\n'
+const APP = 'https://upskillos.io/#'
+const lines = (...rows) => rows.join(eol)
+const DOMAINS = { math: 'Mathematics', science: 'Science', data: 'Data and AI', cs: 'Computer science', engineering: 'Engineering and manufacturing', creative: 'Design and tools' }
+const domainsInUse = [...new Set([...Object.keys(DOMAINS), ...courses.map(x => x.domain)])].filter(d => courses.some(x => x.domain === d))
+// Versions come from what is installed (the lockfile), so the README can't name an old one.
+const lock = readJson(join(root, 'package-lock.json')).packages
+const major = (name, parts = 1) => lock[`node_modules/${name}`].version.split('.').slice(0, parts).join('.')
 const README_BLOCKS = {
-  headline: `**${c.lessons} lessons. ${c.courses} courses. ${c.labs} interactive labs and simulators. ${c.games} games built on real math and physics. All free. All open source.**`,
-  scale: `| Lessons | **${c.lessons}** |${eol}| Courses | **${c.courses}** |${eol}| Interactive labs & simulators | **${c.labs}** |${eol}| Games built on real math & physics | **${c.games}** |`,
-  'courses-heading': `### ${c.courses} Courses`,
-  'labs-heading': `### ${c.labs} Interactive Labs and Simulators`,
-  'games-heading': `### ${c.games} Games Built on Real Math and Physics`,
+  stack: lines('| Layer | Technology |', '|---|---|',
+    `| UI | React ${major('react')}, Vite ${major('vite')}, Tailwind CSS ${major('tailwindcss')}, TypeScript ${major('typescript')} for logic and newer code |`,
+    '| Routing | `HashRouter`, because the site is plain static files on GitHub Pages |',
+    `| Drawing | D3 ${major('d3')}, Three.js r${lock['node_modules/three'].version.split('.')[1]}, KaTeX for formulas |`,
+    `| Code in the browser | Pyodide ${major('pyodide', 2)} (Python on WebAssembly), sandboxed JavaScript, Monaco Editor |`,
+    '| Sign-in and progress sync | Firebase Auth and Firestore. Optional: without an account, progress stays in the browser |',
+    `| Desktop app | Electron ${major('electron')} |`,
+    `| Tests | Vitest ${major('vitest')}, and Playwright for checks in a real browser |`),
+  courses: lines('| Subject | Courses |', '|---|---|', ...domainsInUse.map(d => `| **${DOMAINS[d] ?? titleFromSlug(d)}** | ${courses.filter(x => x.domain === d).map(x => `[${esc(x.label)}](${APP}/course/${x.id})`).join(' · ')} |`)),
+  series: lines(`${c.projectSeries} series, ${c.projectLessons} lessons:`, '', '| Series | Lessons |', '|---|---:|', ...series.map(s => `| ${esc(s.label)} | ${s.lessons} |`)),
+  labs: labs.map(l => `[${esc(l.label)}](${APP}${l.path})`).join(' · '),
+  games: games.map(g => `[${esc(g.label)}](${APP}${g.path})`).join(' · '),
+  headline: `**${c.lessons} course lessons in ${c.courses} courses · ${c.projectLessons} project lessons in ${c.projectSeries} series · ${c.labs} interactive labs · ${c.games} games**`,
 }
 // Markers sit on their own lines: a line that starts with an HTML comment is rendered as raw HTML.
 const readme = Object.entries(README_BLOCKS).reduce((text, [name, body]) =>

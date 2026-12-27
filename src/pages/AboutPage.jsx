@@ -983,16 +983,15 @@ export default function AboutPage() {
                 <div>
                   <div className="text-4xl mb-4">🌍</div>
                   <h2 className="text-3xl font-black text-slate-900 dark:text-white mb-4">
-                    Open Source. Non-Commercial.
+                    Free and Open Source
                   </h2>
                   <p className="text-slate-700 dark:text-slate-300 text-base leading-relaxed mb-4">
-                    UpSkillOS is provided freely to advance education. It is{" "}
+                    UpSkillOS is a free, non-commercial project. You may
+                    use, change and share it under the GPL-3.0 licence.{" "}
                     <strong className="text-slate-900 dark:text-white">
-                      strictly non-commercial
-                    </strong>{" "}
-                    — you may not use this software, its content, or its
-                    visualizations for monetary gain, commercial hosting, or
-                    paid product integration.
+                      Anyone who shares a copy or a changed version must keep
+                      its source open and credit UpSkillOS by Michael McLean.
+                    </strong>
                   </p>
                   <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
                     Content lives in plain JavaScript files, making it trivial

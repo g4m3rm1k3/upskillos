@@ -3,7 +3,7 @@
 //   node src/labs/ml-lab/tools/screenshot-lab-figures.mjs <lab number> [output dir] [preview URL]
 import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
-const [lab, out = '.', URL = 'http://localhost:5173/scratch/ml-preview.html'] = process.argv.slice(2)
+const [lab, out = '.', URL = 'http://localhost:5173/src/labs/ml-lab/preview/index.html'] = process.argv.slice(2)
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch()
 let problems = 0

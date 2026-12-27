@@ -1,7 +1,10 @@
-name: PR checks
+name: Checks
 
 on:
   pull_request:
+    branches: [main]
+  # Most work is pushed straight to main, so it is checked there too.
+  push:
     branches: [main]
   # Run it by hand on any branch: gh workflow run pr-checks.yml
   workflow_dispatch:
@@ -14,7 +17,8 @@ env:
   ONNXRUNTIME_NODE_INSTALL_CUDA: skip
 
 concurrency:
-  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  # Every push to main gets its own run: each checks only the lessons that push changed.
+  group: checks-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -38,8 +42,13 @@ jobs:
         run: npm ci --prefer-offline
 
       # Before the build: the build regenerates these files, which would hide a stale commit.
+      # On main, keep-current.yml refreshes them instead.
       - name: Project facts are up to date
+        if: github.event_name == 'pull_request'
         run: npm run catalog:check
+
+      - name: No source file outgrew its limit
+        run: npm run health
 
       - name: Contributor docs point at things that exist
         run: npm run docs:check
@@ -53,7 +62,7 @@ jobs:
       # separate, larger pass. This only gates new/edited lessons.
       - name: Validate changed lesson files
         run: |
-          CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
+          CHANGED=$(git diff --name-only --diff-filter=d "${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
           if [ -z "$CHANGED" ]; then
             echo "No lesson files changed — skipping schema validation."
           else
@@ -63,7 +72,7 @@ jobs:
 
       - name: Check LaTeX in changed lesson files
         run: |
-          CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
+          CHANGED=$(git diff --name-only --diff-filter=d "${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
           if [ -z "$CHANGED" ]; then
             echo "No lesson files changed — skipping LaTeX check."
           else
@@ -76,7 +85,7 @@ jobs:
       # function call using a keyword argument that doesn't exist.
       - name: Check Python notebook cells in changed lesson files
         run: |
-          CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
+          CHANGED=$(git diff --name-only --diff-filter=d "${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
           if [ -z "$CHANGED" ]; then
             echo "No lesson files changed — skipping Python cell check."
           else
@@ -94,7 +103,7 @@ jobs:
       # challenge's starter fails its test while the reference solution passes.
       - name: Check changed Notebook series lessons
         run: |
-          CHANGED=$(git diff --name-only --diff-filter=d "${{ github.event.pull_request.base.sha || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/tools/notebook-lab/series/**/*.md')
+          CHANGED=$(git diff --name-only --diff-filter=d "${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/tools/notebook-lab/series/**/*.md')
           if [ -z "$CHANGED" ]; then
             echo "No Notebook series lessons changed — skipping."
           else
@@ -106,7 +115,7 @@ jobs:
 
       - name: Run the JavaScript cells in changed lesson files
         run: |
-          CHANGED=$(git diff --name-only --diff-filter=d "${{ github.event.pull_request.base.sha || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
+          CHANGED=$(git diff --name-only --diff-filter=d "${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
           if [ -z "$CHANGED" ]; then
             echo "No lesson files changed — skipping."
           else

@@ -30,6 +30,9 @@ There is no `src/content/` folder and no chapter `index.js` to register lessons 
 5. **Use router navigation for in-app links.** `<Link to="/x">` or `navigate('/x')`. A plain `href="/x"` breaks under `HashRouter`. Every link must have a route: `src/routes.test.js` checks. To open a lab from inside the app without leaving the page, use `useOpenLab()` (`src/components/desktop/useOpenLab.js`), not `navigate('/lab/…')`. In lesson Markdown and notebook text, an in-app link is an ordinary Markdown link whose target starts with `#/` (a lab link is `#/lab/<lab>?project=<id>`): `src/components/routing/InAppLinks.jsx` turns a click on them into router navigation, so a lab opens over the lesson and the lesson stays.
 6. **Use the theme's colours.** A lab, tool or game takes its colours from the `--app-*` names in `src/styles/theme-tokens.css` (or their Tailwind classes, such as `bg-app-panel`), so it follows the theme the learner picked. `src/styles/themeUse.test.js` fails for a new one that doesn't. See [docs/contributing/theming.md](docs/contributing/theming.md).
 7. **Don't commit or push unless asked.**
+8. **`main` stays green.** Start with `npm run main:status`. If the last checks on `main` failed, fix that before new work, and check again after a push of your own.
+9. **Files get smaller, not bigger.** `npm run health` fails when a new source file passes 800 lines or an old large one grows. Split it as [docs/contributing/code-organization.md](docs/contributing/code-organization.md) shows; don't raise its number in `scripts/code-health.json`.
+10. **Nothing new at the top level.** A new root folder needs a reason a visitor would accept, and a row in the repository tour. Experiments stay out of Git.
 
 ## UI review before calling an app complete
 
@@ -86,6 +89,7 @@ Run what matches your change, and report exactly what you ran and what it printe
 | `npx vitest run <path>` | The tests for that area |
 | `npm test -- --run` | Every unit test (about ten minutes). `npm run test:slow` trains game AIs; `npm run test:desktop` builds real C++, .NET and Python projects and needs those tools. The groups are in `vite.config.js` |
 | `npm run catalog:check` | The generated inventory matches the content |
+| `npm run health` | No source file passes its size limit, and no unexpected file or folder sits at the top level |
 | `npm run docs:check` | Links, repository paths and `npm run` commands in the contributor docs exist |
 | `npm run build` | Production build (Vite 8, Rolldown). About 1.5 GB of JavaScript heap and 5.5 GB in all, in one to two minutes; the script caps the heap at 4 GB |
 | `npm run typecheck` | TypeScript. Must finish without diagnostics; the previous baseline errors were repaired on 2026-10-10 |
@@ -101,4 +105,4 @@ Don't start a dev server and leave it running. If you need one for a browser che
 - [docs/contributor-experience-and-lms-roadmap.md](docs/contributor-experience-and-lms-roadmap.md): the prioritized backlog. Update its status board when completing or changing planned work.
 - [docs/standards/lesson-writing-standard.md](docs/standards/lesson-writing-standard.md): how a good lesson is written.
 - [docs/contributing/lesson-visualizations-and-notebooks.md](docs/contributing/lesson-visualizations-and-notebooks.md): how an interactive block reaches the page, and the two ways it silently does not.
-- [ARCHITECTURE.md](ARCHITECTURE.md): design history. Parts describe systems that have since been replaced; trust the code and the repository tour first.
+- [ARCHITECTURE.md](ARCHITECTURE.md): how the app is put together, on one page. Update it when one of its statements stops being true.

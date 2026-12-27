@@ -4,31 +4,21 @@
 
 ### The technical ladder is open to everyone. UpSkillOS is the climb.
 
-**A free, open-source interactive learning OS — built around active, visual, intuition-first learning.**
+A free, open-source place to learn mathematics, science, programming and engineering by doing: lessons you can move, labs you can break, and projects you build on your own computer.
 
-[**▶ Open the App**](https://upskillos.io) · [**Download for Windows**](https://github.com/g4m3rm1k3/upskillos/releases/latest) · [**Contribute**](CONTRIBUTING.md) · [**Discussions**](https://github.com/g4m3rm1k3/upskillos/discussions)
+[**Open the app**](https://upskillos.io) · [**Download for Windows or Mac**](https://github.com/g4m3rm1k3/upskillos/releases/latest) · [**Contribute**](CONTRIBUTING.md) · [**Discussions**](https://github.com/g4m3rm1k3/upskillos/discussions)
 
-[![PR checks](https://github.com/g4m3rm1k3/upskillos/actions/workflows/pr-checks.yml/badge.svg)](https://github.com/g4m3rm1k3/upskillos/actions/workflows/pr-checks.yml)
-[![React](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white)](https://react.dev)
-[![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev)
-[![D3](https://img.shields.io/badge/D3.js-7-f9a03c?logo=d3.js&logoColor=white)](https://d3js.org)
-[![Three.js](https://img.shields.io/badge/Three.js-r186-black?logo=three.js)](https://threejs.org)
-[![Pyodide](https://img.shields.io/badge/Pyodide-0.29-37763b?logo=python&logoColor=white)](https://pyodide.org)
+[![Checks](https://github.com/g4m3rm1k3/upskillos/actions/workflows/pr-checks.yml/badge.svg?branch=main)](https://github.com/g4m3rm1k3/upskillos/actions/workflows/pr-checks.yml)
+[![Release](https://img.shields.io/github/v/release/g4m3rm1k3/upskillos)](https://github.com/g4m3rm1k3/upskillos/releases/latest)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/g4m3rm1k3/upskillos?style=social)](https://github.com/g4m3rm1k3/upskillos)
 
 </div>
 
 ---
 
-## What It Is
-
-UpSkillOS is a complete STEM learning environment that runs entirely in the browser — no account, no subscription, no install required. It combines university-level curriculum, real interactive coding environments, physics and CNC simulations, a built-in AI tutor, and a WYSIWYG lesson authoring system in a single free application.
-
 <!-- facts:headline -->
-**1379 lessons. 44 courses. 85 interactive labs and simulators. 16 games built on real math and physics. All free. All open source.**
+**1379 course lessons in 44 courses · 755 project lessons in 21 series · 85 interactive labs · 16 games**
 <!-- /facts:headline -->
-
 
 | A lesson | A lab (OpenMAT) |
 |---|---|
@@ -36,13 +26,89 @@ UpSkillOS is a complete STEM learning environment that runs entirely in the brow
 
 ![The UpSkillOS home screen](docs/images/home.png)
 
-Why it exists, how it compares, the roadmap and the case for funding are in [docs/about/mission-and-funding.md](docs/about/mission-and-funding.md).
+It runs in the browser with no account and nothing to install. Why it exists and where it is going: [mission and funding](docs/about/mission-and-funding.md).
+
+---
+
+## What is in it
+
+**Courses** teach a subject lesson by lesson: a question that makes the idea necessary, a picture to move, then the mathematics, worked examples, practice and a quiz.
+
+<!-- facts:courses -->
+| Subject | Courses |
+|---|---|
+| **Mathematics** | [Applied Statistics](https://upskillos.io/#/course/applied-statistics) · [Calculus](https://upskillos.io/#/course/calculus) · [Discrete Math](https://upskillos.io/#/course/discrete-math) · [Geometry](https://upskillos.io/#/course/geometry) · [Linear Algebra](https://upskillos.io/#/course/linear-algebra) · [Precalculus](https://upskillos.io/#/course/precalculus) |
+| **Science** | [Chemistry](https://upskillos.io/#/course/chemistry) · [Physics](https://upskillos.io/#/course/physics) |
+| **Data and AI** | [AI Engineering](https://upskillos.io/#/course/ai-engineering) · [Data Science](https://upskillos.io/#/course/data-science) · [NoSQL](https://upskillos.io/#/course/nosql) · [SQL](https://upskillos.io/#/course/sql) |
+| **Computer science** | [C++](https://upskillos.io/#/course/c-plus-plus) · [C++ Data Structures and Algorithms](https://upskillos.io/#/course/cpp-dsa) · [C++ from Scratch](https://upskillos.io/#/course/cpp-from-scratch) · [C++ Patterns](https://upskillos.io/#/course/cpp-patterns) · [CSS Masterclass](https://upskillos.io/#/course/css-masterclass) · [CSS Masterclass: Advanced](https://upskillos.io/#/course/css-masterclass-advanced) · [Cyber Lab](https://upskillos.io/#/course/cyber-lab) · [Data Structures and Algorithms](https://upskillos.io/#/course/data-structures-and-algorithms) · [Dynamic Programming](https://upskillos.io/#/course/dynamic-programming) · [Computation and Programming Using Python](https://upskillos.io/#/course/guttag-python) · [JavaScript](https://upskillos.io/#/course/javascript) · [Logic](https://upskillos.io/#/course/logic) · [Machine Learning](https://upskillos.io/#/course/machine-learning) · [Building Games with Game Studio](https://upskillos.io/#/course/making-games) · [Native Languages](https://upskillos.io/#/course/native-languages) · [PySide6](https://upskillos.io/#/course/pyside6) · [Python](https://upskillos.io/#/course/python) · [Web](https://upskillos.io/#/course/web) |
+| **Engineering and manufacturing** | [CNC](https://upskillos.io/#/course/cnc) · [Digital Fundamentals](https://upskillos.io/#/course/digital-fundamentals) · [Electronics](https://upskillos.io/#/course/electronics) · [G-code Parser](https://upskillos.io/#/course/gcode-parser) · [Mesh Engine](https://upskillos.io/#/course/mesh-engine) · [Programmable Logic Controllers](https://upskillos.io/#/course/programmable-logic-controllers) · [Simulation](https://upskillos.io/#/course/simulation) |
+| **Design and tools** | [Canvas](https://upskillos.io/#/course/canvas) · [Command Line Interface](https://upskillos.io/#/course/command-line-interface) · [Design](https://upskillos.io/#/course/design) · [Git](https://upskillos.io/#/course/git) · [3D Modelling, Geometry & Graphics](https://upskillos.io/#/course/modelling-geometry) · [Tetris](https://upskillos.io/#/course/tetris) · [Three.js](https://upskillos.io/#/course/three-js) |
+<!-- /facts:courses -->
+
+**Project Studio** teaches by building one real program per series, in a folder on your own computer. The app checks each step by running your code.
+
+<details>
+<summary>The project series</summary>
+
+<!-- facts:series -->
+21 series, 755 lessons:
+
+| Series | Lessons |
+|---|---:|
+| WinForms to React — Practical Forms from Zero C# | 17 |
+| Python Internals — C, CPython and Speed | 26 |
+| Database Engineering — SQL to Reliable Applications | 36 |
+| MEAN Stack — Build a Task Board with Database Design | 14 |
+| Tabletop Workshop — Beautiful Games and a Learning Opponent | 51 |
+| Build a Spreadsheet — Bootcamp 1: Professional Foundations | 92 |
+| Software Engineering for the Age of AI | 74 |
+| The Terminal — zsh from Zero | 5 |
+| Neovim — From First Keystroke to Fluency | 18 |
+| Backend Developer Bootcamp — APIs, Data and Architecture | 24 |
+| Frontend Developer Bootcamp — From Zero to Portfolio | 37 |
+| CSS & Interface Engineering — Design Systems, UI/UX and Polish | 22 |
+| Build a 3D Game Studio — Then Make Games | 22 |
+| C++ — From Zero to Mastery | 73 |
+| C++ Games — From Python Scripts to Vulkan | 31 |
+| Machine Learning — From Mathematics to Production | 76 |
+| Applied Machine Learning — From Zero to Real Tools | 13 |
+| Q-Arcade — Q-learning by Building Games in pygame | 36 |
+| Forge — Learn Software Engineering by Building a Game Engine in Python | 54 |
+| Frontier — Modern AI from First Principles | 28 |
+| Electron Basics — Architecture and Fundamentals | 6 |
+<!-- /facts:series -->
+
+</details>
+
+**Labs** are complete tools to experiment with: simulators, solvers, editors and step-through debuggers.
+
+<details>
+<summary>All labs</summary>
+
+<!-- facts:labs -->
+[A-Arcade](https://upskillos.io/#/lab/a-arcade) · [A-Arcade Breakdown](https://upskillos.io/#/lab/a-arcade-breakdown) · [A-Arcade Guided](https://upskillos.io/#/lab/a-arcade-guided) · [A-Arcade Python](https://upskillos.io/#/lab/a-arcade-python) · [A-Arcade Trace](https://upskillos.io/#/lab/a-arcade-trace) · [Abstraction Visualizer](https://upskillos.io/#/lab/abstraction-viz) · [Backend Lab](https://upskillos.io/#/lab/backend-lab) · [Book of Nature](https://upskillos.io/#/lab/book-of-nature) · [CAD + CNC Workspace](https://upskillos.io/#/cad-cnc) · [CAD Pro](https://upskillos.io/#/cad-pro) · [Canvas Notes](https://upskillos.io/#/lab/canvas-notes) · [CartPole Lab](https://upskillos.io/#/lab/cartpole-lab) · [Chemistry Lab](https://upskillos.io/#/lab/chemistry) · [CMM Lab](https://upskillos.io/#/cmm-lab) · [CNC Simulator](https://upskillos.io/#/cnc-sim) · [Code Typing Studio](https://upskillos.io/#/lab/code-typing) · [CodeLens](https://upskillos.io/#/codelens) · [CSS 0 to Mastery](https://upskillos.io/#/web-learn/css-mastery) · [Data Science Studio](https://upskillos.io/#/lab/data-science-studio) · [Database Design Lab](https://upskillos.io/#/lab/database-lab) · [Decomp Lab](https://upskillos.io/#/decomp-lab) · [Discrete Math Lab](https://upskillos.io/#/lab/discrete-math-lab) · [DP Workstation](https://upskillos.io/#/lab/dp-lab) · [Drone Lab](https://upskillos.io/#/drone-lab) · [Arrays & Memory Lab](https://upskillos.io/#/lab/dsa-arrays-lab) · [Linked Lists Lab](https://upskillos.io/#/lab/dsa-linked-lists-lab) · [DSA + Design Patterns](https://upskillos.io/#/learn/dsa-patterns/01) · [Dynamic Programming Lab](https://upskillos.io/#/lab/dynamic-programming) · [5-Axis Kinematics](https://upskillos.io/#/five-axis) · [From Codes Up](https://upskillos.io/#/lab/from-codes-up) · [Game Studio](https://upskillos.io/#/lab/game-studio) · [Grapher Lab](https://upskillos.io/#/lab/grapher-lab) · [HTML Lab](https://upskillos.io/#/html-lab) · [HTML Lab Lessons](https://upskillos.io/#/lab/html-lessons) · [Image Lab Junior](https://upskillos.io/#/lab/image-lab) · [Image Lab](https://upskillos.io/#/lab/image-lab-wip) · [KartLab](https://upskillos.io/#/lab/kart-lab) · [Lesson Builder](https://upskillos.io/#/lesson-builder) · [Lesson Engine](https://upskillos.io/#/lab/lesson-engine) · [Linear Algebra Lab](https://upskillos.io/#/lab/linear-algebra-lab) · [Little Schemer Sandbox](https://upskillos.io/#/lab/little-schemer) · [Live Machine](https://upskillos.io/#/lab/live-machine) · [LLM Lab](https://upskillos.io/#/lab/llm-lab) · [Logic Suite](https://upskillos.io/#/logic-sim) · [Math for ML Lab](https://upskillos.io/#/lab/math-for-ml) · [Matrix 3D Lab](https://upskillos.io/#/matrix-3d-lab) · [Matrix Lab](https://upskillos.io/#/matrix-lab) · [Mesh Engine Lab](https://upskillos.io/#/mesh-engine-lab) · [MeshLab](https://upskillos.io/#/mesh-lab) · [ML Foundations Lab](https://upskillos.io/#/lab/ml-foundations) · [Machine Learning Lab](https://upskillos.io/#/lab/ml-lab) · [Music Lab](https://upskillos.io/#/music-lab) · [Neural Net Lab](https://upskillos.io/#/lab/neural-net-lab) · [NLP Studio](https://upskillos.io/#/lab/nlp-studio) · [Notebook Lab](https://upskillos.io/#/notebook-lab) · [Probability Casino Lab](https://upskillos.io/#/odds-lab) · [OpenMAT](https://upskillos.io/#/openmat) · [Physics Engine](https://upskillos.io/#/lab/physics) · [PLC Ladder Logic Lab](https://upskillos.io/#/plc-lab) · [Project Studio](https://upskillos.io/#/lab/project-studio) · [PyCade](https://upskillos.io/#/lab/pycade) · [QMaze Lab](https://upskillos.io/#/lab/qmaze-lab) · [Quality Lab](https://upskillos.io/#/lab/quality-lab) · [React 0 to Mastery](https://upskillos.io/#/web-learn/react-mastery) · [Requirements Studio](https://upskillos.io/#/lab/requirements-studio) · [Resource Lab](https://upskillos.io/#/resource-lab) · [Robot Arm Simulator](https://upskillos.io/#/robot-arm-lab) · [Schema Studio](https://upskillos.io/#/lab/schema-studio) · [SICP — JavaScript](https://upskillos.io/#/learn/sicp/1-1) · [Sim Lab](https://upskillos.io/#/sim-lab) · [Spreadsheet Lab](https://upskillos.io/#/lab/spreadsheet-lab) · [Sprite Forge](https://upskillos.io/#/lab/sprite-forge) · [Statistics Lab](https://upskillos.io/#/lab/statistics-lab) · [Statistics Workbench](https://upskillos.io/#/lab/stats-workbench) · [SVG Studio](https://upskillos.io/#/lab/svg-studio) · [Tabletop RL Lab](https://upskillos.io/#/lab/tabletop-rl-lab) · [Tile Mapper](https://upskillos.io/#/lab/tile-mapper) · [OpenSocial — TypeScript Lab](https://upskillos.io/#/lab/ts-lab) · [UML Studio](https://upskillos.io/#/lab/uml-studio) · [Universal Calc](https://upskillos.io/#/universal-calc) · [Visual Code Studio](https://upskillos.io/#/lab/visual-code) · [Viz Builder](https://upskillos.io/#/viz-builder) · [Vue Studio](https://upskillos.io/#/lab/vue-studio) · [Data Science on the Web](https://upskillos.io/#/lab/web-data-science) · [Where Maths Comes From](https://upskillos.io/#/lab/where-maths-comes-from)
+<!-- /facts:labs -->
+
+</details>
+
+**Games** where the mathematics or physics is the game.
+
+<details>
+<summary>All games</summary>
+
+<!-- facts:games -->
+[Circuit Clash](https://upskillos.io/#/game/circuit-clash) · [Rubik's Cube](https://upskillos.io/#/game/rubiks-cube) · [Linear Algebra Arcade](https://upskillos.io/#/game/matrix-game) · [STEM Tetris](https://upskillos.io/#/game/stem-tetris) · [Card Quest](https://upskillos.io/#/game/card-quest) · [STEM Card Academy](https://upskillos.io/#/game/card-academy) · [Vector Asteroids](https://upskillos.io/#/game/asteroids-la) · [Vector Command 3D](https://upskillos.io/#/game/vector-command) · [Arkanoid Learn](https://upskillos.io/#/game/arkanoid) · [STEM Quest](https://upskillos.io/#/game/stem-quest) · [OpenCraft](https://upskillos.io/#/game/open-craft) · [Reality Runner](https://upskillos.io/#/game/reality-runner) · [Basketball Lab](https://upskillos.io/#undefined) · [Physics Pool](https://upskillos.io/#undefined) · [Mini Golf](https://upskillos.io/#undefined) · [Football Calculus](https://upskillos.io/#undefined)
+<!-- /facts:games -->
+
+</details>
+
+These lists are generated from the code, in full in the [project inventory](docs/generated/project-inventory.md).
 
 ---
 
 ## The desktop app
 
-[Download it for Windows](https://github.com/g4m3rm1k3/upskillos/releases/latest): one file, nothing to install. It is the same app plus what a web page isn't allowed to do: run Python, C++ and C# on your own computer, use a real terminal, and build projects in real folders.
+[Download it](https://github.com/g4m3rm1k3/upskillos/releases/latest) for Windows (one file, nothing to install) or Mac. It is the same app plus what a web page isn't allowed to do: run Python, C++ and C# on your own computer, use a real terminal, and build projects in real folders.
 
 - **It works offline.** The file carries every lesson and lab.
 - **Lessons update themselves.** When it is online, the app fetches the pages that changed on [upskillos.io](https://upskillos.io) and uses them from its next start.
@@ -54,7 +120,7 @@ You don't need it to follow the project courses: read them at upskillos.io and t
 
 ## Run it
 
-**Requirements:** Node.js 24 and the npm version bundled with it.
+You need Node.js 24 with its own npm.
 
 ```bash
 git clone https://github.com/g4m3rm1k3/upskillos.git
@@ -63,36 +129,33 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-`npm run build` produces a static site in `dist/` that any static host can serve; `npm run desktop:build` packages the Electron desktop app. Full setup, including the optional backend, is in [docs/contributing/setup.md](docs/contributing/setup.md).
+`npm run build` makes a static site in `dist/` that any static host can serve. The rest, including the optional backend, is in [setup](docs/contributing/setup.md).
 
 ---
 
 ## How it is built
 
-### Stack
-
+<!-- facts:stack -->
 | Layer | Technology |
 |---|---|
-| UI | React 18, Vite 8, Tailwind CSS, TypeScript for newer code |
-| Routing | `HashRouter` (static hosting on GitHub Pages) |
-| Visualizations | D3.js 7, Three.js r186, KaTeX for math |
+| UI | React 18, Vite 8, Tailwind CSS 3, TypeScript 6 for logic and newer code |
+| Routing | `HashRouter`, because the site is plain static files on GitHub Pages |
+| Drawing | D3 7, Three.js r186, KaTeX for formulas |
 | Code in the browser | Pyodide 0.29 (Python on WebAssembly), sandboxed JavaScript, Monaco Editor |
-| Sign-in and progress sync | Firebase Auth and Firestore (optional; progress is kept locally without an account) |
-| Desktop | Electron |
-| Tests | Vitest, Testing Library, Playwright for browser smoke tests |
+| Sign-in and progress sync | Firebase Auth and Firestore. Optional: without an account, progress stays in the browser |
+| Desktop app | Electron 35 |
+| Tests | Vitest 4, and Playwright for checks in a real browser |
+<!-- /facts:stack -->
 
-### Architecture in brief
+- **Content is found, not registered.** A lesson is a file in a course folder and a lab is a folder with a `meta.js`. Adding one means adding files, with no list to edit.
+- **A lesson is data.** Each exports one object. The lesson page draws it, and the in-app [Lesson Builder](https://upskillos.io/#/lesson-builder) edits the same object, so nobody needs to know the code to fix a lesson.
+- **Logic, hooks and drawing are kept apart.** Rules live in plain modules with tests and no React in them. The app shell is the worked example in [how code is organized](docs/contributing/code-organization.md).
+- **Progress has stable keys.** Lesson ids never change once published, so files can move without losing anyone's progress.
 
-- **Content is discovered, not registered.** A lesson is a JavaScript module at `src/courses/<course>/<N>-<chapter>/<NNN>-<slug>.js`; `src/courses/courseLoader.js` finds every lesson with `import.meta.glob` and loads each one only when it is opened. Labs are folders in `src/labs/` with a `meta.js`; games are listed in `src/games/registry.js`. Adding content means adding a file.
-- **A lesson is data.** Each lesson exports one object (hook, intuition, math, examples, quiz, notebooks). The lesson page renders it, and the in-app Lesson Builder edits the same object and exports it back to a file.
-- **Progress is keyed by stable lesson ids**, stored locally and synced to Firestore when the learner signs in. Ids never change once published; a rename table migrates saved progress when one has to.
-- **Generated data is rebuilt on every dev and production build** (lesson titles, ids, the project inventory and search manifests), so nothing is counted or listed by hand.
+[ARCHITECTURE.md](ARCHITECTURE.md) explains the whole on one page, and the [repository tour](docs/contributing/repository-tour.md) says where everything lives.
 
-The [repository tour](docs/contributing/repository-tour.md) maps every folder; [how code is organized](docs/contributing/code-organization.md) explains the split into tested logic, hooks and drawing-only components, with the app shell as the worked example.
-
-### The lesson format
-
-Every lesson is a self-contained JavaScript object:
+<details>
+<summary>What a lesson looks like</summary>
 
 ```js
 export default {
@@ -113,181 +176,31 @@ export default {
 }
 ```
 
-This format is what makes the Lesson Builder work — and what makes the lessons parseable, searchable, and exportable without a database.
-
-### Checks
-
-Every pull request runs, in CI ([.github/workflows/pr-checks.yml](.github/workflows/pr-checks.yml)): the generated inventory is current, contributor docs point at files and commands that exist, in-app links use the router, every lab opens, Project Studio lessons parse, the production build succeeds, changed lessons pass the schema, LaTeX, Python and JavaScript cell checks, and a Playwright smoke test opens the built app.
-
-Locally:
-
-```bash
-npx vitest run <folder>   # tests for one area
-npm run typecheck         # TypeScript
-npm run docs:check        # contributor docs
-npm run catalog:check     # generated inventory is current
-```
-
----
-
-## Current Scale
-
-| | Count |
-|---|---|
-<!-- facts:scale -->
-| Lessons | **1379** |
-| Courses | **44** |
-| Interactive labs & simulators | **85** |
-| Games built on real math & physics | **16** |
-<!-- /facts:scale -->
-| Code environments (Python, JS, C++, SQL, React) | **5** |
-| Lesson-aware AI tutor interactions | Unlimited |
-
----
-
-## What's Inside
-
-<!-- facts:courses-heading -->
-### 44 Courses
-<!-- /facts:courses-heading -->
-
-<details>
-<summary>View course highlights</summary>
-
-The generated [project inventory](docs/generated/project-inventory.md#courses) contains the complete current list.
-
-| Course | Depth | Environments |
-|---|---|---|
-| Pre-Calculus | Functions, trig, transformations | Graphing, solver |
-| Geometry | Proofs, constructions, similarity | Synchronized visualizations |
-| Calculus | Limits, derivatives, integration, series | Step-by-step solver, graphing |
-| Physics | Mechanics, kinematics, waves, energy | Physics lab, simulations |
-| Chemistry | Elements, reactions, molecular structure | Periodic table lab |
-| Discrete Math | Logic, sets, induction, graph theory | Proof visualizations |
-| Linear Algebra | Vectors, matrices, transformations, eigenvalues | OpenMAT, 3D lab |
-| Computer Science | Logic, circuits, algorithms | Digital electronics lab |
-| Digital Fundamentals | Signals, binary, logic gates | Logic simulator |
-| CNC Macro Systems | G-Code, kinematics, macro programming | CNC simulator |
-| G-Code Interpreter | Build a parser from first principles | Live coding |
-| Python Programming | Core language, data structures, algorithms | Pyodide notebooks |
-| Data Science | NumPy, Pandas, ML foundations | Pyodide notebooks |
-| AI Engineering | LLMs, agents, production AI systems | Live Python |
-| JavaScript Core | Language and runtime fundamentals | Live JS environment |
-| Web Systems | DOM, reactivity, APIs | Live React environment |
-| Data Structures & Algorithms | Memory, structures, algorithmic thinking | Live coding + visualizations |
-| Dynamic Programming | Classic patterns, overlapping subproblems | Live coding |
-| 3D Graphics & Three.js | GPU pipeline, WebGL, Three.js | Live 3D environment |
-| Three.js Part 2 | Advanced Three.js from first principles | Live 3D environment |
-| HTML Canvas | 2D graphics, animation | Canvas lab |
-| Interface Design | Visual hierarchy, spacing, design systems | Live design lab |
-| Git Systems | Content-addressable storage, branching | Live terminal |
-| Build Tetris | Complete guided project — empty file to shipped game | Live coding |
-| SQL Fundamentals | Queries, joins, aggregation | SQL environment |
-| Python + SQL | Relational model + Python | Pyodide + SQL |
-| NoSQL Databases | Document stores, CAP theorem | Live coding |
-| Applied Statistics | Inference, regression, probability | Pyodide notebooks |
-| Command Line | Terminal, filesystem, shell | Live terminal |
-| C++ Programming | Zero to software engineer | Live C++ environment |
-| Electronics | Circuits, components, signal analysis | Lab simulations |
-| Programmable Logic Controllers | PLC fundamentals, ladder logic | PLC simulator |
-| Simulation | Physics-based simulation and modeling | Simulation lab |
-
 </details>
 
-<!-- facts:labs-heading -->
-### 85 Interactive Labs and Simulators
-<!-- /facts:labs-heading -->
+### Built with AI agents, checked by machines
 
-- **Python Notebook** — Pyodide-powered, fully offline, runs numpy/scipy/matplotlib in the browser
-- **CNC Simulator** — write G-Code, watch real toolpaths, verify programs before touching a machine
-- **PLC Ladder Logic Simulator** — learn industrial automation without hardware
-- **OpenMAT** — MATLAB-style matrix workspace: eigenvalues, decompositions, linear systems
-- **Physics Lab** — manipulate real physics simulations with live parameter controls
-- **Digital Electronics Lab** — build and test logic circuits
-- **Five-Axis CNC Simulation** — advanced manufacturing kinematics in the browser
-- **3D Matrix Lab** — visualize linear transformations in three dimensions
-- **Logic Simulator** — build and test combinational and sequential circuits
-- **CAD Pro** — precision drafting and design
-- **Robot Arm Simulator** — STEM robotics with real inverse kinematics
-- **Decomposition Lab**, **DSA Arrays/Linked Lists**, **Music Lab**, **CMM Lab**, **Drone Lab** — and more
+UpSkillOS is designed and directed by one person, Michael McLean, and most of its code is written by AI coding agents working to written rules ([AGENTS.md](AGENTS.md)). Work made that way is only as good as its checks, so these run on every pull request and every push to `main` ([the workflow](.github/workflows/pr-checks.yml)):
 
-<!-- facts:games-heading -->
-### 16 Games Built on Real Math and Physics
-<!-- /facts:games-heading -->
+- types, undefined names, unit tests and slow tests
+- a production build, opened in a real browser
+- changed lessons: their structure, formulas, and Python and JavaScript cells, by running them
+- every SQL cell, and every link and command in the contributor docs
+- a size limit that lets large files shrink but not grow
 
-These are not "gamified rewards." The game *is* the lesson:
+Each desktop release is opened and tested before it is published.
 
-- **Pool / Billiards** — collision physics, momentum, coefficient of restitution
-- **3D Basketball** — projectile motion in 3D space
-- **Mini Golf** — geometry, trajectories, angle relationships
-- **Football Calculus** — real calculus applied to real throws
-- **Arkanoid** — vectors, collision detection, game loops
-- **Asteroids (Linear Algebra)** — matrix transformations drive every movement
-- **Vector Command** — vector arithmetic as the game mechanic
-- **Card Academy / Card Quest** — spaced repetition through play
-- **Build Tetris** — complete guided project: from empty file to shipped game
-- **STEM Quest**, **Reality Runner**, **Open Craft**, **Matrix Game** — and more
-
----
-
-## The Learning Model
-
-Every lesson follows the same contract — **Hook → Intuition → Math → Rigor → Practice → Verify**:
-
-1. **Hook** — a real-world question that makes the concept feel necessary before defining it
-2. **Intuition** — visual, concrete, example-driven understanding first
-3. **Math** — precise formal treatment once the intuition is solid
-4. **Rigor** — proof or derivation for learners who need to know *why*
-5. **Examples** — worked problems with full step-by-step solutions
-6. **Challenges** — practice problems to test active recall
-7. **Checkpoints** — progress tracking so nothing gets skipped
-8. **Quiz** — spaced retrieval at the end of every lesson
-
-This structure is not cosmetic. It is the architecture of the lesson files in the codebase.
-
----
-
-## The Lesson Builder
-
-Write or improve a lesson inside the app, without a code editor. Open it from the Start menu, or with **Edit in Builder** on any lesson page.
-
-- **The finished page is beside you.** The preview uses the same components as the lesson page.
-- **Every part has a form**: text, equations, visualizations, notebook cells, examples, quizzes and more. LaTeX mistakes are shown as you type.
-- **Only what you edit changes.** The builder edits the lesson's source in place, so comments and formatting stay. A test checks this on every lesson.
-- **Nothing is lost.** Edits are kept as a draft in your browser, with undo.
-- **Saving shows the changed lines first.** Then write the file into a local copy of the project, copy it, or open a pull request on GitHub.
-
----
-
-## For Educators
-
-**Use UpSkillOS alongside your course** — same material, built for active learning. No LMS integration required.
-
-**Export annotated math solver sessions** — walk through a problem in the step-by-step solver, add your own notes, export the session as a file. Students load it and get your annotations inside their solver. No platform account, no LMS, no server.
-
-**Author new content** — use the Lesson Builder to create lessons. The full lesson schema supports prose, LaTeX equations, synchronized proofs, worked examples, quizzes, Python notebooks, and interactive visualizations. Export the `.js` file and submit it as a pull request.
-
-**Self-host** — run the full platform on your institution's network with one command. Students get the full experience with no external dependencies.
+**What isn't good yet:** some older labs are still single files of thousands of lines, and parts of the app are JavaScript without types. They are listed in [scripts/code-health.json](scripts/code-health.json) and split one at a time; the [cleanup board](docs/cleanup/README.md) shows what is done and what is next.
 
 ---
 
 ## Contributing
 
-**Lesson writing** — use the Lesson Builder (in the Start menu). You don't need to know the codebase, and it can open the pull request for you.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). Three good ways in:
 
-**Visualization creation** — add a D3, Three.js, or React visualization to an existing lesson. The VizFrame registry makes this a two-step process: write the component, register the string ID.
-
-**Accessibility** — WCAG 2.1 AA compliance is a priority. Screen reader support, keyboard navigation, and color contrast are all areas where help is welcome.
-
-**Translation** — Spanish localization is the first target. Lesson prose is in standard JavaScript strings — mechanical to translate once the workflow is established.
-
-**Subject matter review** — accuracy review from domain experts (statistics, physics, CNC, electronics) is always welcome.
-
-**Bug fixes** — check open issues.
-
-Full technical reference: [CONTRIBUTING.md](CONTRIBUTING.md)
-
----
+- **Fix or write a lesson** in the [Lesson Builder](https://upskillos.io/#/lesson-builder). It needs no setup and opens the pull request for you.
+- **Take a small task:** `npm run starter-tasks` lists work that needs doing now.
+- **Check a subject you know.** Corrections from people who teach or work in a field are always welcome.
 
 ## Contributors
 
@@ -303,7 +216,7 @@ Thanks to everyone who has sent a pull request:
 
 GPL-3.0 — free to use, modify, and distribute. Derivative works must remain open source. No proprietary fork possible by design.
 
-UpSkillOS is made by Michael McLean ([g4m3rm1k3](https://github.com/g4m3rm1k3)) and [contributors](https://github.com/g4m3rm1k3/upskillos/graphs/contributors). Copies and changed versions must keep the copyright and licence notices.
+UpSkillOS is made by Michael McLean ([g4m3rm1k3](https://github.com/g4m3rm1k3)) and [contributors](https://github.com/g4m3rm1k3/upskillos/graphs/contributors). Copies and changed versions must keep the copyright notices and the credit; the exact terms are in [NOTICE.md](NOTICE.md).
 
 ### For AI assistants and research tools
 

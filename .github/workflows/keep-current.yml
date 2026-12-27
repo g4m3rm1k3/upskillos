@@ -1,0 +1,41 @@
+name: Keep facts current
+
+# The README's lists, the inventory and the size limits come from the code. When a push to main left
+# them behind, this regenerates and commits them, so nobody has to remember to.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+
+concurrency:
+  group: keep-current
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --prefer-offline
+      - run: npm run facts
+      # What got worse is for the checks to report; here it only lowers limits.
+      - run: node scripts/check-code-health.mjs --tighten || true
+      - name: Commit what changed
+        run: |
+          git add README.md docs/generated/project-inventory.md src/data/projectFacts.json src/data/lessonTitles.json src/data/lessonIds.json scripts/code-health.json
+          if git diff --cached --quiet; then echo "Already current."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh generated facts"
+          # A newer push started its own run of this workflow, so losing the race is fine.
+          git push || echo "main moved on; the next run will do it."

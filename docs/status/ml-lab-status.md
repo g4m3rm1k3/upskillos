@@ -78,7 +78,7 @@ feedback is per ladder. Shared helpers in `kit/ladder.js`: `scaledMistake`, `nee
 - The generator test covers 600 seeds × 3 kinds. It checks that answers are recomputed independently,
   exactly one wrong row appears, no denominator is zero, and misconceptions are distinct.
 
-`scratch/ml-preview.jsx` now wraps the lab in `ThemeProvider`. Without it the preview showed dark-mode prose
+`src/labs/ml-lab/preview/preview.jsx` now wraps the lab in `ThemeProvider`. Without it the preview showed dark-mode prose
 colors on a light page. That was a preview-only problem, not an app bug.
 
 ## Open work, in order

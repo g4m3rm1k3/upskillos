@@ -2,10 +2,10 @@
 // within a notebook, isolation between notebooks, tracebacks with hints, matplotlib figures,
 // stopping an infinite loop while the page stays responsive, and drafts surviving a reload.
 // Start the dev server first (npx vite), then:
-//   node src/labs/ml-lab/tools/verify-notebook-runtime-browser.mjs [http://localhost:5173/scratch/ml-preview.html] [screenshot-prefix]
+//   node src/labs/ml-lab/tools/verify-notebook-runtime-browser.mjs [http://localhost:5173/src/labs/ml-lab/preview/index.html] [screenshot-prefix]
 // Use a fresh browser profile because this check edits saved notebook drafts.
 import { chromium } from 'playwright'
-const URL = process.argv[2] || 'http://localhost:5173/scratch/ml-preview.html'
+const URL = process.argv[2] || 'http://localhost:5173/src/labs/ml-lab/preview/index.html'
 const OUT = process.argv[3] || 'notebook-runtime'
 const results = []
 const log = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' — ' + detail : ''}`) }

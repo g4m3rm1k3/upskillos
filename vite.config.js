@@ -238,7 +238,7 @@ const NOT_OUR_TESTS = [
   "desktop/staging/**",
   // Templates to copy, and MiniDesk, which has its own test run
   "docs/templates/**",
-  ".scratch-mini/**",
+  "examples/minidesk/**",
   // A lesson's answers/ and support/ files belong to the learner's project (the
   // Electron lessons' tests run under node:test there)
   "src/labs/project-studio/tracks/**/answers/**",

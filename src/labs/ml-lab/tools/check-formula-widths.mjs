@@ -2,7 +2,7 @@
 // given labs (default: all) at the given width. Start the dev server first (npx vite), then:
 //   node src/labs/ml-lab/tools/check-formula-widths.mjs [width=1400] [lab numbers, comma-separated] [preview URL]
 import { chromium } from 'playwright'
-const [width = '1400', only, URL = 'http://localhost:5173/scratch/ml-preview.html'] = process.argv.slice(2)
+const [width = '1400', only, URL = 'http://localhost:5173/src/labs/ml-lab/preview/index.html'] = process.argv.slice(2)
 const b = await chromium.launch(), page = await b.newPage({ viewport: { width: Number(width), height: 1000 } })
 await page.goto(URL)
 const all = await page.locator('select[aria-label="Choose lab"] option').evaluateAll(o => o.map(x => x.value))

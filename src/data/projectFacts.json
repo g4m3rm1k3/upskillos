@@ -12,7 +12,9 @@
     "chapters": 240,
     "lessons": 1379,
     "labs": 85,
-    "games": 16
+    "games": 16,
+    "projectSeries": 21,
+    "projectLessons": 755
   },
   "courses": [
     {
@@ -956,6 +958,113 @@
     {
       "id": "football",
       "label": "Football Calculus"
+    }
+  ],
+  "series": [
+    {
+      "id": "winforms",
+      "label": "WinForms to React — Practical Forms from Zero C#",
+      "lessons": 17
+    },
+    {
+      "id": "pyinternals",
+      "label": "Python Internals — C, CPython and Speed",
+      "lessons": 26
+    },
+    {
+      "id": "data",
+      "label": "Database Engineering — SQL to Reliable Applications",
+      "lessons": 36
+    },
+    {
+      "id": "mean",
+      "label": "MEAN Stack — Build a Task Board with Database Design",
+      "lessons": 14
+    },
+    {
+      "id": "tabletop",
+      "label": "Tabletop Workshop — Beautiful Games and a Learning Opponent",
+      "lessons": 51
+    },
+    {
+      "id": "spreadsheet-build",
+      "label": "Build a Spreadsheet — Bootcamp 1: Professional Foundations",
+      "lessons": 92
+    },
+    {
+      "id": "swe",
+      "label": "Software Engineering for the Age of AI",
+      "lessons": 74
+    },
+    {
+      "id": "term",
+      "label": "The Terminal — zsh from Zero",
+      "lessons": 5
+    },
+    {
+      "id": "nvim",
+      "label": "Neovim — From First Keystroke to Fluency",
+      "lessons": 18
+    },
+    {
+      "id": "backend",
+      "label": "Backend Developer Bootcamp — APIs, Data and Architecture",
+      "lessons": 24
+    },
+    {
+      "id": "frontend",
+      "label": "Frontend Developer Bootcamp — From Zero to Portfolio",
+      "lessons": 37
+    },
+    {
+      "id": "ui-mastery",
+      "label": "CSS & Interface Engineering — Design Systems, UI/UX and Polish",
+      "lessons": 22
+    },
+    {
+      "id": "games3d",
+      "label": "Build a 3D Game Studio — Then Make Games",
+      "lessons": 22
+    },
+    {
+      "id": "cpp-mastery",
+      "label": "C++ — From Zero to Mastery",
+      "lessons": 73
+    },
+    {
+      "id": "dice-learning",
+      "label": "C++ Games — From Python Scripts to Vulkan",
+      "lessons": 31
+    },
+    {
+      "id": "ml-production",
+      "label": "Machine Learning — From Mathematics to Production",
+      "lessons": 76
+    },
+    {
+      "id": "applied-ml",
+      "label": "Applied Machine Learning — From Zero to Real Tools",
+      "lessons": 13
+    },
+    {
+      "id": "qarcade",
+      "label": "Q-Arcade — Q-learning by Building Games in pygame",
+      "lessons": 36
+    },
+    {
+      "id": "forge",
+      "label": "Forge — Learn Software Engineering by Building a Game Engine in Python",
+      "lessons": 54
+    },
+    {
+      "id": "frontier",
+      "label": "Frontier — Modern AI from First Principles",
+      "lessons": 28
+    },
+    {
+      "id": "electron-basics",
+      "label": "Electron Basics — Architecture and Fundamentals",
+      "lessons": 6
     }
   ],
   "issues": {

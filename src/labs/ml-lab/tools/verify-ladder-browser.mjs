@@ -2,9 +2,9 @@
 // a wrong answer gets per-case feedback, a right one is recorded, step 2 insists on the prescribed
 // edit, and the ladder fits a phone-width screen without sideways scrolling.
 // Start the dev server first (npx vite), then:
-//   node src/labs/ml-lab/tools/verify-ladder-browser.mjs [http://localhost:5173/scratch/ml-preview.html] [screenshot-prefix]
+//   node src/labs/ml-lab/tools/verify-ladder-browser.mjs [http://localhost:5173/src/labs/ml-lab/preview/index.html] [screenshot-prefix]
 import { chromium } from 'playwright'
-const URL = process.argv[2] || 'http://localhost:5173/scratch/ml-preview.html'
+const URL = process.argv[2] || 'http://localhost:5173/src/labs/ml-lab/preview/index.html'
 const OUT = process.argv[3] || 'ladder'
 import { writeFileSync } from 'node:fs'
 let failed = 0, lastPassed = '(none)'

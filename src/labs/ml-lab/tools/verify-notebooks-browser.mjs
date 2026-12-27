@@ -2,7 +2,7 @@
 // Start the dev server first (npx vite), then:
 //   node src/labs/ml-lab/tools/verify-notebooks-browser.mjs [lab numbers, e.g. 1,2,37] [preview URL]
 import { chromium } from 'playwright'
-const URL = process.argv[3] || 'http://localhost:5173/scratch/ml-preview.html'
+const URL = process.argv[3] || 'http://localhost:5173/src/labs/ml-lab/preview/index.html'
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } })
 page.setDefaultTimeout(300000)

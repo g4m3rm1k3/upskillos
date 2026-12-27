@@ -55,9 +55,10 @@ Run the checks that match your change before opening a pull request:
 | Code used in many places | `npm run typecheck` and `npm test -- --run` |
 | Added, removed or renamed content | `npm run facts`, then commit the regenerated files |
 | The contributor docs | `npm run docs:check` |
+| Anything in `src/` that isn't content | `npm run health`: no file may grow past the size limit |
 | Anything else | `npm run build` (takes a few minutes) |
 
-Pull requests run the same kinds of checks automatically.
+Pull requests, and every push to `main`, run the same kinds of checks automatically.
 
 ## Pull requests
 
@@ -95,6 +96,6 @@ For what a branch, fetch and merge actually do, see the Git lessons in [src/docs
 - [AGENTS.md](AGENTS.md): the same rules in more operational detail, written for coding agents.
 - [docs/contributor-experience-and-lms-roadmap.md](docs/contributor-experience-and-lms-roadmap.md): the prioritized remaining-work checklist and longer-term LMS plan.
 - [docs/plans/authoring-system-plan.md](docs/plans/authoring-system-plan.md): the plan for editing courses, SVGs, labs, and games from a shared Author mode.
-- [ARCHITECTURE.md](ARCHITECTURE.md): design history. Parts describe systems that have since been replaced.
+- [ARCHITECTURE.md](ARCHITECTURE.md): how the app is put together, on one page.
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [SECURITY.md](SECURITY.md) (report security problems privately, not in an issue).
 - [docs/history/CONTRIBUTING-legacy.md](docs/history/CONTRIBUTING-legacy.md): the previous contributor guide. Its lesson-quality sections are still useful reference; its file layout and registration steps are out of date.

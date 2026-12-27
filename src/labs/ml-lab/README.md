@@ -1,6 +1,6 @@
 # Machine Learning Lab — from zero to mastery
 
-Open `/#/lab/ml-lab` through the Labs catalog (the app uses hash routing). The existing metadata and entry loaders discover this folder automatically. The focused development preview at `/scratch/ml-preview.html` renders the same component without loading the rest of the application.
+Open `/#/lab/ml-lab` through the Labs catalog (the app uses hash routing). The existing metadata and entry loaders discover this folder automatically. The focused development preview at `/src/labs/ml-lab/preview/index.html` renders the same component without loading the rest of the application.
 
 The curriculum has **33 core labs**, **five optional specializations** (Labs 34–38) and an **advanced track** of 23 labs (Labs 39–61) covering the theory and methods of a university machine-learning sequence and beyond. All 61 are implemented. Each lab has:
 
