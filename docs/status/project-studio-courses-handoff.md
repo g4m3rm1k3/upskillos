@@ -6,12 +6,12 @@ Software Engineering and Build a Spreadsheet. Last updated 2026-12-27. Read this
 
 | Course | Written, to the bar, walked and pushed | Next |
 |---|---|---|
-| Software Engineering | stage 1, stage 2, and 03-01-01 to 03-03-01 (74 lessons) | **03-03-02 SOLID, and when classes are wrong**, then 03-04-01 onwards. Stage 3 is mapped: 24 of its 30 lessons are left |
+| Software Engineering | stage 1, stage 2, and 03-01-01 to 03-03-02 (75 lessons) | **03-04-01 Making and wrapping**, then 03-04-02 onwards. Stage 3 is mapped: 23 of its 30 lessons are left |
 | Build a Spreadsheet | sprints 0 to 11 (92 lessons) | sprint 12, after Software Engineering stage 3 |
 
 **Order of work** (the owner asked on 2026-12-27 to go on with both courses while they learn):
 
-1. **03-03-02**, then the rest of stage 3 in map order, one or two lessons per session.
+1. **03-04-01**, then the rest of stage 3 in map order, one or two lessons per session.
 2. **Keep the challenges ahead of the owner.** At the start of a session, ask nothing and look at what they last said about their place (2026-12-27: doing 01-01-02). When they are in module 1.2, do 1.3 before the next new lesson, and so on. If they say the hints came too late or too soon, change the lead-up in the next module.
 3. Spreadsheet sprint 12 after stage 3. Then agree the order with the owner: what is left is Software Engineering stages 4 to 10 (84 modules, not yet mapped into lessons) and spreadsheet sprints 12 to 26.
 
@@ -22,9 +22,9 @@ The owner is working through the written lessons from 2026-12-26 to 2027-01-04. 
 ## What to read for the next lesson
 
 1. This page.
-2. [swe-course-status.md](swe-course-status.md): sections 3 to 5, the lesson's row in section 6, the state of its projects in section 8 (Framework after 03-03-01, Board after 03-02-03, Ledger after 03-02-02, Blockfall after 03-02-01). Don't read the rest of it.
+2. [swe-course-status.md](swe-course-status.md): sections 3 to 5, the lesson's row in section 6, the state of its projects in section 8 (Framework after 03-03-01, Board after 03-02-03, Ledger after 03-02-02, Blockfall after 03-03-02). Don't read the rest of it.
 3. The module's entry in [software-engineering-curriculum.md](../plans/software-engineering-curriculum.md).
-4. One finished lesson as the model: `03-02-03-injection-and-ports.md` for C#, `03-02-02-layers-and-direction.md` for Python.
+4. One finished lesson as the model: `03-02-03-injection-and-ports.md` for C#, `03-02-02-layers-and-direction.md` for Python, `03-03-02-solid-and-when-classes-are-wrong.md` for Blockfall. It also has a challenge in the middle.
 
 The owner wants the diagrams of real software engineering taught where they are used, for a capstone project as well (2026-12-27). Class diagrams: 03-03-01. ERD: 02-08-02. Sequence, component and state: 03-05-02. C4: 03-11-01. The figure `uml/ClassDiagram` (`figures/uml.jsx`) draws a class diagram from its props; use it in 3.4 for the patterns.
 
@@ -63,7 +63,7 @@ In the build folder, `Documents/swe-course-build/tools/lesson/`:
 | `node look.mjs <name> <track>/<file name>:<step>` | screenshots of steps in the app, light and dark; needs Vite on port 5199 |
 | `bash shipf.sh "<message>" <paths>` | docs check and tests, then commits exactly those paths and pushes |
 
-Walks: `node walks/walk-module.mjs <module>` in the build folder for Software Engineering (it starts from `versions/after-<module before>`; the latest is `after-03-02`). For the spreadsheet, start from the kept project instead of from lesson 0.1:
+Walks: `node walks/walk-module.mjs <module>` in the build folder for Software Engineering (it starts from `versions/after-<module before>`; the latest is `after-03-03`). In `extras-<module>.mjs`, `export const without = { '<lesson>': ['<earlier lesson>'] }` skips an earlier lesson of the module that this one doesn't build on. For the spreadsheet, start from the kept project instead of from lesson 0.1:
 
 ```text
 SHEET_START=<Documents>/bootcamp-sheet/after-sprint-11
@@ -73,6 +73,7 @@ npx vitest run src/labs/project-studio/spreadsheetBuild.desktop.test.js --projec
 
 ## Easy to get wrong
 
+- **Read the projects in `versions/after-<module>`, not in the build folder's `swe/`.** `swe/` is older than the upgraded lessons: its Blockfall still has faults that learners' copies don't.
 - Run Vitest from `C:/Users/...` with a capital C.
 - A short `SHEET_UNTIL` skips every lesson and still says passed. Use the full id.
 - The app's terminal is Windows PowerShell 5.1, which removes double quotes inside a quoted `node -e` command.
