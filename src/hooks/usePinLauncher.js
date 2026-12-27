@@ -1,8 +1,11 @@
 import { useNavigate } from 'react-router-dom'
 import { getLabEntry } from '../labs/labLoader.js'
 import { getGameEntry } from '../games/gameLoader.js'
-import { askForDesktopApp } from '../components/desktop-app/desktopApp.js'
+import { getReferenceItem } from '../data/referenceRegistry.js'
+import { askForDesktopApp, onDesktopApp } from '../components/desktop-app/desktopApp.js'
 import { useDesktop } from '../components/desktop/DesktopProvider.jsx'
+
+const send = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }))
 
 // Opens a pin (course / lab / game / nav) exactly the way the Start Menu does —
 // shared so any surface that renders favourites (Start Menu, Home Page, ...)
@@ -13,8 +16,11 @@ export function usePinLauncher() {
 
   const openPin = async (pin) => {
     if (pin.type === 'course' || pin.type === 'nav') {
-      if (pin.action === 'game-rules') { window.dispatchEvent(new CustomEvent('oc-open-reference', { detail: { key: 'game-rules' } })); return }
-      if (pin.action === 'desktop-app') { askForDesktopApp(); return }
+      // Favourites pinned before 2026-12-27 carry an action or an old id instead of how to open them.
+      if (pin.action === 'game-rules') { send('oc-open-reference', { key: 'game-rules' }); return }
+      if (pin.action === 'desktop-app' || pin.event === 'oc-ask-desktop-app') { askForDesktopApp({ update: onDesktopApp() }); return }
+      if (pin.event) { send(pin.event, pin.detail); return }
+      if (!pin.path && getReferenceItem(pin.id)) { send('oc-open-reference', { key: pin.id }); return }
       if (pin.path) navigate(pin.path)
       return
     }

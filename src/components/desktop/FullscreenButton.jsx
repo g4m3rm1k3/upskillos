@@ -21,7 +21,7 @@ export default function FullscreenButton({ className = '' }) {
   return (
     <button
       onClick={toggle}
-      title={isFull ? 'Exit fullscreen' : 'Enter fullscreen'}
+      data-hint={isFull ? 'Exit fullscreen' : 'Enter fullscreen'}
       aria-label={isFull ? 'Exit fullscreen' : 'Enter fullscreen'}
       className={`p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all focus:outline-none ${className}`}
     >

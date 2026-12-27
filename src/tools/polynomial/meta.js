@@ -1,1 +1,1 @@
-export default { label: 'Polynomial Solver', group: 'math', order: 30, glyph: 'P(x)', colorClass: 'text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30 font-black text-[10px]', eventTool: 'polynomial' }
+export default { label: 'Polynomial Solver', desc: 'Find the zeros and factors of a polynomial, step by step.', group: 'math', order: 30, glyph: 'P(x)', colorClass: 'text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30 font-black text-[10px]', eventTool: 'polynomial' }

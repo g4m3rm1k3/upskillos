@@ -32,7 +32,7 @@ jobs:
       - run: node scripts/check-code-health.mjs --tighten || true
       - name: Commit what changed
         run: |
-          git add README.md docs/generated/project-inventory.md src/data/projectFacts.json src/data/lessonTitles.json src/data/lessonIds.json scripts/code-health.json
+          git add README.md docs/generated/project-inventory.md docs/generated/first-seen.json src/data/whatsNewFeed.json src/data/projectFacts.json src/data/lessonTitles.json src/data/lessonIds.json scripts/code-health.json
           if git diff --cached --quiet; then echo "Already current."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -1,7 +1,17 @@
-// Release notes shown to returning users via WhatsNewModal. Newest entry
-// first. Add a new entry here whenever a change is worth telling students
-// about — not every commit, just things they'd actually notice or care about.
+// Notes that What's new shows beside its own list. New lessons, labs, tools, references and pages are listed
+// there without anyone writing them down (scripts/lib/first-seen.mjs). Add a note, newest first, only for what
+// a list can't say: something that already existed and now works differently.
 export const WHATS_NEW = [
+  {
+    id: '2026-12-27-explore',
+    date: '2026-12-27',
+    title: 'Everything is easier to find',
+    items: [
+      'Explore, at the top or with Ctrl+K, searches every app, tool, reference, course, project, lab and game, and says what each one does.',
+      'Health Tracker and Calendar are on the taskbar. The clock opens the calendar too.',
+      'This page now fills itself in, so what is added shows up here from now on.',
+    ],
+  },
   {
     id: '2026-12-27-desktop-updates-itself',
     date: '2026-12-27',
@@ -40,7 +50,3 @@ export const WHATS_NEW = [
     ],
   },
 ]
-
-export function getLatestWhatsNewId() {
-  return WHATS_NEW[0]?.id ?? null
-}

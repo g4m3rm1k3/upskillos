@@ -5,6 +5,7 @@ import { lazy } from "react";
 import CompassQuickPanel from "../../features/compass/CompassQuickPanel.tsx";
 import MontyAmbientNudge from "../../features/compass/components/MontyAmbientNudge.tsx";
 import { useMontyContext } from "../../features/compass/MontyContext.tsx";
+import ExploreHost from "../explore/ExploreHost.jsx";
 import ReferenceOverlay from "../ui/ReferenceOverlay.jsx";
 
 const GlobalGrapher = lazy(() => import("../../tools/grapher-2d/index.jsx"));
@@ -25,7 +26,6 @@ const TerminalHub = lazy(() => import("../../tools/terminal-hub/TerminalHub.jsx"
 const MontyPanel = lazy(() => import("../../features/compass/components/MontyPanel.tsx"));
 const ChatPanel = lazy(() => import("../tutor/ChatPanel.jsx"));
 const TutorPanel = lazy(() => import("../tutor/TutorPanel.jsx"));
-const WhatsNewModal = lazy(() => import("../ui/WhatsNewModal.jsx"));
 const PhysicsPoolLab = lazy(() => import("../../games/pool/PhysicsPoolLab.jsx"));
 const BasketballLab = lazy(() => import("../../games/basketball/BasketballLab.jsx"));
 const MiniGolfGame = lazy(() => import("../../games/golf/MiniGolfGame.jsx"));
@@ -124,7 +124,7 @@ export function ShellToolWindows({ state, dispatch, isMobile }) {
       {open.matrixReducer && <MatrixReducer onBack={close("matrixReducer")} />}
       {open.compassQuick && <CompassQuickPanel onClose={close("compassQuick")} />}
       <Monty />
-      <WhatsNewModal />
+      <ExploreHost />
       <Graphers state={state} dispatch={dispatch} />
       <Scratch state={state} dispatch={dispatch} isMobile={isMobile} />
       <TerminalHub isOpen={open.terminal} onClose={close("terminal")} />

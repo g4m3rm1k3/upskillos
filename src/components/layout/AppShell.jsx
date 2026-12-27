@@ -10,6 +10,7 @@ import GrapherContext from "../../context/GrapherContext.jsx";
 import { useGlobalTheme } from "../../context/ThemeContext.jsx";
 import { useIsMobile } from "../../hooks/useIsMobile.js";
 import TopBar from "./TopBar.jsx";
+import HintLayer from "../ui/HintLayer.jsx";
 import DesktopBackground from "./DesktopBackground.jsx";
 import { ImmersiveToolWindows, ShellToolWindows } from "./ToolWindows.jsx";
 import { routeLayout } from "./routeLayout";
@@ -78,6 +79,7 @@ export default function AppShell({ children }) {
       <div className={`min-h-screen transition-colors duration-500 relative ${layout.isLesson ? "bg-white dark:bg-slate-950" : ""}`}>
         {onDesktop && <DesktopBackground desktop={desktop} dark={dark} />}
         <TopBar />
+        <HintLayer />
 
         {/* Behind an open grapher: on narrow screens a click outside closes the graphers and terminal. */}
         {anyGrapherOpen && (

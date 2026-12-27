@@ -12,7 +12,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
-import { getLatestWhatsNewId } from '../src/data/whatsNew.js'
 import { STUDIO_THEMES } from '../src/utils/studioThemes.js'
 
 const [route, ...names] = process.argv.slice(2)
@@ -38,13 +37,13 @@ try {
   for (const theme of themes) {
     const isLight = theme === 'light' || Boolean(STUDIO_THEMES[theme]?.forceLight)
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
-    await context.addInitScript(([studioTheme, mode, newsId]) => {
+    await context.addInitScript(([studioTheme, mode]) => {
       localStorage.setItem('studio_theme', studioTheme)
       localStorage.setItem('oc-theme', mode)
       // A returning visitor: no welcome tour, no "What's new" dialog over the page
       localStorage.setItem('oc-tour-seen', '1')
-      localStorage.setItem('oc-whatsnew-last-seen', newsId)
-    }, [theme, isLight ? 'light' : 'dark', getLatestWhatsNewId()])
+      localStorage.setItem('oc-whatsnew-shown-on', String(Date.now()))
+    }, [theme, isLight ? 'light' : 'dark'])
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', error => errors.push(error.message))

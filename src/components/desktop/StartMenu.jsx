@@ -13,18 +13,20 @@ import { GLASS_META } from '../../styles/courseColors.js'
 import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 import { labSubjects } from '../../data/catalogNavigation.js'
 import { matchItem } from '../../data/catalogSearch.js'
-import { askForDesktopApp, onDesktopApp } from '../desktop-app/desktopApp.js'
+import { ENTRIES } from '../../data/everything.js'
 
 const SECTIONS = [
   { id: 'all',         label: 'All' },
   { id: 'favourites',  label: '★ Favourites' },
+  { id: 'apps',        label: 'Apps' },
+  { id: 'tools',       label: 'Tools' },
+  { id: 'references',  label: 'References' },
   { id: 'courses',     label: 'Courses' },
   { id: 'lessons',     label: 'Lessons' },
   { id: 'labs',        label: 'Labs' },
   { id: 'builders',    label: 'Builders' },
   { id: 'visualizers', label: 'Visualizers' },
   { id: 'games',       label: 'Games' },
-  { id: 'nav',         label: 'Navigate' },
 ]
 
 // Fixed, predictable order for subject subheadings within the Labs tab.
@@ -50,28 +52,11 @@ const STRIPES_OVL = {
 
 const GRID_TEXTURE = 'repeating-linear-gradient(0deg,transparent,transparent 11px,rgba(255,255,255,0.8) 11px,rgba(255,255,255,0.8) 12px),repeating-linear-gradient(90deg,transparent,transparent 11px,rgba(255,255,255,0.8) 11px,rgba(255,255,255,0.8) 12px)'
 
-// Reference/lookup pages (reference, linear-algebra, la-explorer, eng-math,
-// game-rules) open via the shared 'oc-open-reference' overlay (refKey) —
-// same lookup-in-place pattern as the References button — instead of
-// navigating away, since these are meant to be visited mid-lesson/mid-lab
-// and dismissed back to exactly where the user was.
-// A link never repeats a course, lab or game the menu lists already (StartMenu.test.jsx checks the names).
-export const NAV_LINKS = [
-  { id: 'paths',          label: 'Learning Paths',             emoji: '🛤️', path: '/paths', color: 'emerald' },
-  { id: 'reference',      label: 'Reference Library',          emoji: '📐', refKey: 'reference', color: 'slate' },
-  { id: 'linear-algebra', label: 'Linear Algebra Reference',   emoji: '∑',  refKey: 'linear-algebra', color: 'cyan' },
-  { id: 'la-explorer',    label: 'LA Concept Explorer',        emoji: '🔍', refKey: 'la-explorer', color: 'violet' },
-  { id: 'latex-notes', label: 'LaTeX Field Notes', emoji: '✎', refKey: 'latex-notes', color: 'indigo' },
-  { id: 'studio',         label: 'Studio / Docs',              emoji: '✏️', path: '/studio', color: 'fuchsia' },
-  { id: 'health',         label: 'Health Tracker',             emoji: '❤️', path: '/health', color: 'rose' },
-  { id: 'compass',        label: 'Compass',                    emoji: '🧭', path: '/compass', color: 'sky' },
-  { id: 'eng-math',       label: 'Engineering Mathematics',    emoji: '∫',  refKey: 'eng-math', color: 'indigo' },
-  { id: 'lesson-builder', label: 'Lesson Builder · Contribute',emoji: '🔨', path: '/lesson-builder', color: 'amber' },
-  // On the web this offers the app; inside the app it shows this version and the newest one.
-  { id: 'desktop-app', label: onDesktopApp() ? 'Check for App Updates' : 'Download the Desktop App', emoji: '⬇️', action: 'desktop-app', color: 'sky' },
-  { id: 'about',          label: 'About',                      emoji: 'ℹ️', path: '/about', color: 'indigo' },
-  { id: 'game-rules',     label: 'Game Reference',             emoji: '♠️', refKey: 'game-rules', color: 'violet' },
-]
+// Everything that isn't a course, lab or game: the menu's Apps, Tools and References.
+// The lists come from everything.js, so what is added there is here too.
+const APPS = ENTRIES.filter(e => e.kind === 'page')
+const TOOL_ENTRIES = ENTRIES.filter(e => e.kind === 'tool')
+const REFERENCES = ENTRIES.filter(e => e.kind === 'reference')
 
 // Converts any item in the menu to a serialisable pin shape.
 function toPin(item, type) {
@@ -82,8 +67,6 @@ function toPin(item, type) {
       return { id: item.key, label: item.label, emoji: item.emoji, type: 'lab', path: item.path, labKey: item.key, event: item.event, color: item.color }
     case 'game':
       return { id: item.key, label: item.label, emoji: item.emoji, type: 'game', path: item.path, gameKey: item.key, event: item.event, color: item.color }
-    case 'nav':
-      return { id: item.id, label: item.label, emoji: item.emoji, type: 'nav', path: item.path, action: item.action, color: item.color }
     default:
       return null
   }
@@ -163,13 +146,6 @@ export default function StartMenu({ onClose }) {
     }
   }
 
-  const handleNav = (link) => {
-    onClose()
-    if (link.action === 'desktop-app') askForDesktopApp({ update: onDesktopApp() })
-    else if (link.refKey) window.dispatchEvent(new CustomEvent('oc-open-reference', { detail: { key: link.refKey } }))
-    else navigate(link.path)
-  }
-
   const handleOpenPin = async (pin) => {
     onClose()
     await openPin(pin)
@@ -179,7 +155,7 @@ export default function StartMenu({ onClose }) {
   const q = query.trim()
   // Close spellings ("pythn") only when nothing matches exactly, as on the home page.
   const exactHit = COURSES.some(c => matchItem(c, q, { kind: 'course' })) || LABS.some(l => matchItem(l, q, { kind: 'lab', badgeKind: l.kind }))
-    || GAMES.some(g => matchItem(g, q, { kind: 'game' })) || NAV_LINKS.some(n => matchItem(n, q)) || pins.some(p => matchItem(p, q))
+    || GAMES.some(g => matchItem(g, q, { kind: 'game' })) || [...APPS, ...TOOL_ENTRIES, ...REFERENCES].some(n => matchItem(n, q)) || pins.some(p => matchItem(p, q))
   const loose = { fuzzy: Boolean(q) && !exactHit }
   const filteredCourses = COURSES.filter(c => matchItem(c, q, { kind: 'course' }, loose))
   const filteredLabItems = LABS.filter(l => matchItem(l, q, { kind: 'lab', badgeKind: l.kind }, loose))
@@ -188,7 +164,11 @@ export default function StartMenu({ onClose }) {
   const filteredBuilders    = filteredLabItems.filter(l => l.kind === 'builder')
   const filteredVisualizers = filteredLabItems.filter(l => l.kind === 'visualizer')
   const filteredGames   = GAMES.filter(g => matchItem(g, q, { kind: 'game' }, loose))
-  const filteredNav     = NAV_LINKS.filter(n => matchItem(n, q, undefined, loose))
+  const quick = [
+    { id: 'apps', title: 'Apps', items: APPS },
+    { id: 'tools', title: 'Tools', items: TOOL_ENTRIES },
+    { id: 'references', title: 'References', items: REFERENCES },
+  ].map(s => ({ ...s, items: s.items.filter(e => matchItem(e, q, undefined, loose)) }))
   const filteredPins    = pins.filter(p => matchItem(p, q, undefined, loose))
 
   const showFavourites  = !q && (tab === 'all' || tab === 'favourites')
@@ -201,7 +181,6 @@ export default function StartMenu({ onClose }) {
   const showBuilders    = searchAll || tab === 'builders'
   const showVisualizers = searchAll || tab === 'visualizers'
   const showGames       = searchAll || tab === 'games'
-  const showNav         = searchAll || tab === 'nav'
 
   const sectionVariants = {
     hidden:  { opacity: 0, y: 10 },
@@ -217,7 +196,7 @@ export default function StartMenu({ onClose }) {
   // instead of the button, so both the button's own absolutely-positioned
   // decorations and a sibling `children` control still anchor and
   // group-hover correctly.
-  const ItemBtn = ({ pin, onClick, children }) => {
+  const ItemBtn = ({ pin, about, onClick, children }) => {
     const meta = GLASS_META[pin.color] ?? GLASS_META.indigo
 
     return (
@@ -226,6 +205,8 @@ export default function StartMenu({ onClose }) {
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           onClick={onClick}
+          data-hint={about && pin.label}
+          data-hint-more={about}
           onContextMenu={(e) => showCtxMenu(e, pin)}
           className={`relative flex flex-col items-start gap-2 p-3 rounded-2xl text-left transition-all w-full overflow-hidden bg-white/60 dark:bg-slate-800/40 hover:bg-white/90 dark:hover:bg-slate-700/60 backdrop-blur-md border border-slate-200/50 dark:border-slate-700/50 shadow-sm hover:shadow-[0_8px_16px_rgba(0,0,0,0.1)] ${meta ? 'border-b-2 ' + meta.border : ''}`}
         >
@@ -370,6 +351,16 @@ export default function StartMenu({ onClose }) {
               </motion.div>
             )}
 
+            {/* ---- Apps, tools and references: what is hardest to come across elsewhere ---- */}
+            {quick.filter(s => s.items.length > 0 && (searchAll || tab === s.id)).map(s => (
+              <motion.section key={`${s.id}-section`} variants={sectionVariants} initial="hidden" animate="visible" exit="hidden" layout>
+                <h3 className="text-[11px] font-black text-slate-600 dark:text-slate-200 uppercase tracking-widest mb-3 px-2">{s.title}</h3>
+                <div className="grid grid-cols-3 gap-2">
+                  {s.items.map(e => <ItemBtn key={e.id} pin={e.pin} about={e.desc} onClick={() => handleOpenPin(e.pin)} />)}
+                </div>
+              </motion.section>
+            ))}
+
             {/* ---- Courses ---- */}
             {showCourses && filteredCourses.length > 0 && (
               <motion.section key="courses-section" variants={sectionVariants} initial="hidden" animate="visible" exit="hidden" layout>
@@ -469,24 +460,9 @@ export default function StartMenu({ onClose }) {
               </motion.section>
             )}
 
-            {/* ---- Navigate ---- */}
-            {showNav && filteredNav.length > 0 && (
-              <motion.section key="nav-section" variants={sectionVariants} initial="hidden" animate="visible" exit="hidden" layout>
-                <h3 className="text-[11px] font-black text-slate-600 dark:text-slate-200 uppercase tracking-widest mb-3 px-2">Navigate</h3>
-                <div className="grid grid-cols-3 gap-2">
-                  {filteredNav.map(link => {
-                    const pin = toPin(link, 'nav')
-                    return (
-                      <ItemBtn key={link.id} pin={pin} onClick={() => handleNav(link)} />
-                    )
-                  })}
-                </div>
-              </motion.section>
-            )}
-
           </AnimatePresence>
 
-          {q && filteredCourses.length === 0 && filteredLabs.length === 0 && filteredLessons.length === 0 && filteredBuilders.length === 0 && filteredVisualizers.length === 0 && filteredGames.length === 0 && filteredNav.length === 0 && (
+          {q && filteredCourses.length === 0 && filteredLabs.length === 0 && filteredLessons.length === 0 && filteredBuilders.length === 0 && filteredVisualizers.length === 0 && filteredGames.length === 0 && quick.every(s => s.items.length === 0) && (
             <div className="flex flex-col items-center justify-center py-12 opacity-50">
               <span className="text-4xl mb-3">🔍</span>
               <p className="text-center text-sm font-medium">No results for "{query}"</p>

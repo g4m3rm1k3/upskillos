@@ -1,0 +1,306 @@
+{
+ "items": [
+  {
+   "id": "lab:frontend-challenges",
+   "date": "2026-12-27"
+  },
+  {
+   "id": "page:whats-new",
+   "date": "2026-12-27"
+  },
+  {
+   "id": "reference:style-a-page",
+   "date": "2026-12-27"
+  },
+  {
+   "id": "reference:bytes",
+   "date": "2026-12-26"
+  },
+  {
+   "id": "lab:from-codes-up",
+   "date": "2026-12-24"
+  },
+  {
+   "id": "tool:grapher-calc",
+   "date": "2026-12-24"
+  },
+  {
+   "id": "lab:grapher-lab",
+   "date": "2026-12-23"
+  },
+  {
+   "id": "lab:stats-workbench",
+   "date": "2026-12-23"
+  },
+  {
+   "id": "lab:quality-lab",
+   "date": "2026-12-22"
+  },
+  {
+   "id": "lab:requirements-studio",
+   "date": "2026-12-22"
+  },
+  {
+   "id": "lab:uml-studio",
+   "date": "2026-12-22"
+  },
+  {
+   "id": "lab:statistics-lab",
+   "date": "2026-12-21"
+  },
+  {
+   "id": "lab:schema-studio",
+   "date": "2026-12-20"
+  },
+  {
+   "id": "lab:database-lab",
+   "date": "2026-12-18"
+  },
+  {
+   "id": "series:swe",
+   "date": "2026-11-14"
+  },
+  {
+   "id": "lab:live-machine",
+   "date": "2026-11-05"
+  },
+  {
+   "id": "series:pyinternals",
+   "date": "2026-10-22"
+  },
+  {
+   "id": "series:winforms",
+   "date": "2026-10-22"
+  },
+  {
+   "id": "lab:ml-foundations",
+   "date": "2026-10-18"
+  },
+  {
+   "id": "lab:book-of-nature",
+   "date": "2026-10-16"
+  },
+  {
+   "id": "lab:discrete-math-lab",
+   "date": "2026-10-16"
+  },
+  {
+   "id": "lab:dynamic-programming",
+   "date": "2026-10-16"
+  },
+  {
+   "id": "lab:linear-algebra-lab",
+   "date": "2026-10-16"
+  },
+  {
+   "id": "lab:llm-lab",
+   "date": "2026-10-16"
+  },
+  {
+   "id": "reference:special-characters",
+   "date": "2026-10-16"
+  },
+  {
+   "id": "lab:data-science-studio",
+   "date": "2026-10-15"
+  },
+  {
+   "id": "series:data",
+   "date": "2026-10-15"
+  },
+  {
+   "id": "series:mean",
+   "date": "2026-10-15"
+  },
+  {
+   "id": "series:tabletop",
+   "date": "2026-10-14"
+  },
+  {
+   "id": "series:ui-mastery",
+   "date": "2026-10-14"
+  },
+  {
+   "id": "lab:math-for-ml",
+   "date": "2026-10-13"
+  },
+  {
+   "id": "lab:nlp-studio",
+   "date": "2026-10-13"
+  },
+  {
+   "id": "lab:tabletop-rl-lab",
+   "date": "2026-10-13"
+  },
+  {
+   "id": "lab:kart-lab",
+   "date": "2026-10-12"
+  },
+  {
+   "id": "lab:a-arcade",
+   "date": "2026-10-11"
+  },
+  {
+   "id": "lab:a-arcade-breakdown",
+   "date": "2026-10-11"
+  },
+  {
+   "id": "lab:a-arcade-guided",
+   "date": "2026-10-11"
+  },
+  {
+   "id": "lab:a-arcade-python",
+   "date": "2026-10-11"
+  },
+  {
+   "id": "lab:a-arcade-trace",
+   "date": "2026-10-11"
+  },
+  {
+   "id": "lab:cartpole-lab",
+   "date": "2026-10-11"
+  },
+  {
+   "id": "lab:neural-net-lab",
+   "date": "2026-10-11"
+  },
+  {
+   "id": "lab:pycade",
+   "date": "2026-10-11"
+  },
+  {
+   "id": "lab:qmaze-lab",
+   "date": "2026-10-11"
+  },
+  {
+   "id": "series:backend",
+   "date": "2026-10-11"
+  },
+  {
+   "id": "series:electron-basics",
+   "date": "2026-10-11"
+  },
+  {
+   "id": "series:nvim",
+   "date": "2026-10-11"
+  },
+  {
+   "id": "series:term",
+   "date": "2026-10-11"
+  },
+  {
+   "id": "series:frontend",
+   "date": "2026-10-10"
+  },
+  {
+   "id": "series:frontier",
+   "date": "2026-10-09"
+  },
+  {
+   "id": "series:games3d",
+   "date": "2026-10-09"
+  },
+  {
+   "id": "series:qarcade",
+   "date": "2026-10-08"
+  },
+  {
+   "id": "series:dice-learning",
+   "date": "2026-10-06"
+  },
+  {
+   "id": "game:circuit-clash",
+   "date": "2026-10-05"
+  },
+  {
+   "id": "series:applied-ml",
+   "date": "2026-10-05"
+  },
+  {
+   "id": "lab:where-maths-comes-from",
+   "date": "2026-10-04"
+  },
+  {
+   "id": "reference:greek-letters",
+   "date": "2026-10-04"
+  },
+  {
+   "id": "series:forge",
+   "date": "2026-10-04"
+  },
+  {
+   "id": "series:spreadsheet-build",
+   "date": "2026-10-04"
+  },
+  {
+   "id": "series:cpp-mastery",
+   "date": "2026-10-03"
+  },
+  {
+   "id": "series:ml-production",
+   "date": "2026-10-03"
+  }
+ ],
+ "lessons": [
+  {
+   "id": "series:swe",
+   "date": "2026-12-27",
+   "lessons": 2
+  },
+  {
+   "id": "course:git",
+   "date": "2026-12-18",
+   "lessons": 1
+  },
+  {
+   "id": "series:swe",
+   "date": "2026-11-19",
+   "lessons": 25
+  },
+  {
+   "id": "series:frontier",
+   "date": "2026-10-15",
+   "lessons": 22
+  },
+  {
+   "id": "series:nvim",
+   "date": "2026-10-12",
+   "lessons": 4
+  },
+  {
+   "id": "series:spreadsheet-build",
+   "date": "2026-10-11",
+   "lessons": 50
+  },
+  {
+   "id": "series:forge",
+   "date": "2026-10-07",
+   "lessons": 15
+  },
+  {
+   "id": "course:making-games",
+   "date": "2026-10-05",
+   "lessons": 14
+  },
+  {
+   "id": "course:modelling-geometry",
+   "date": "2026-10-05",
+   "lessons": 1
+  },
+  {
+   "id": "course:mesh-engine",
+   "date": "2026-09-30",
+   "lessons": 11
+  },
+  {
+   "id": "course:data-science",
+   "date": "2026-09-25",
+   "lessons": 7
+  },
+  {
+   "id": "course:discrete-math",
+   "date": "2026-07-19",
+   "lessons": 1
+  }
+ ]
+}

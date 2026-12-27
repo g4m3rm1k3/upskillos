@@ -8,7 +8,10 @@ import { useMontyContext } from '../../features/compass/MontyContext.tsx'
 import { useProgress } from '../../hooks/useProgress.js'
 import { computeXp, xpToLevel } from '../../features/compass/montyStatus.ts'
 import { getLabEntry } from '../../labs/labLoader.js'
+import { PAGES } from '../../data/appPages.js'
 import { useGlobalTheme } from '../../context/ThemeContext.jsx'
+
+const about = (id) => PAGES.find(p => p.id === id)?.desc
 
 // `route` navigates the browser there — correct for RPG Workout and Brain
 // Training, which are tall, scrollable content pages meant to be their own
@@ -22,10 +25,12 @@ import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 // — stranding the user on the Labs gallery instead of back on their course
 // the moment they close the window.
 const PINNED_APPS = [
+  { id: 'calendar', label: 'Calendar', emoji: '📅', route: '/calendar' },
+  { id: 'health', label: 'Health Tracker', emoji: '❤️', route: '/health' },
   { id: 'rpg-workout', label: 'RPG Workout', emoji: '⚔️', route: '/rpg-workout' },
   { id: 'brain', label: 'Brain Training', emoji: '🧠', route: '/brain' },
-  { id: 'canvas-notes', label: 'Canvas Notes', emoji: '🗒️', loader: () => getLabEntry('canvas-notes').then((e) => e.component) },
-  { id: 'resource-lab', label: 'Resource Lab', emoji: '📚', loader: () => getLabEntry('resource-lab').then((e) => e.component) },
+  { id: 'canvas-notes', label: 'Canvas Notes', emoji: '🗒️', desc: 'A free-form notebook: type, paste pictures and draw anywhere on the page.', loader: () => getLabEntry('canvas-notes').then((e) => e.component) },
+  { id: 'resource-lab', label: 'Resource Lab', emoji: '📚', desc: 'Articles, sites and references from elsewhere, to read beside your work.', loader: () => getLabEntry('resource-lab').then((e) => e.component) },
 ]
 import { LayoutGrid, Command, BookOpen, MessageSquare, StickyNote, GraduationCap, Zap, Lightbulb, Dumbbell } from 'lucide-react'
 
@@ -193,6 +198,14 @@ export default function Taskbar({ windows, onFocus }) {
     return () => window.removeEventListener('oc-open-start-menu', handler)
   }, [])
 
+  // Explore, the Start menu and a favourite open these panels over the page you are on.
+  useEffect(() => {
+    const show = { notes: setNotesOpen, concepts: setConceptExplorerOpen, practice: setPracticeOpen }
+    const handler = (e) => show[e.detail?.panel]?.(true)
+    window.addEventListener('oc-open-panel', handler)
+    return () => window.removeEventListener('oc-open-panel', handler)
+  }, [])
+
   const openPinnedApp = async (app) => {
     if (app.route) { navigate(app.route); return }
     const Component = await app.loader()
@@ -224,7 +237,9 @@ export default function Taskbar({ windows, onFocus }) {
           initial={taskbarStyle === 'mac' ? macHoverProps.initial : undefined}
           variants={taskbarStyle === 'mac' ? macHoverProps.variants : undefined}
           onClick={() => setChapNavOpen(o => !o)}
-          title="Chapter navigator"
+          aria-label="Chapter navigator"
+        data-hint="Chapter navigator"
+        data-hint-more={'Jump to another lesson of this chapter.'}
           className={`relative flex items-center justify-center transition-all focus:outline-none group z-10 hover:z-50 ${
             taskbarStyle === 'mac' ? 'w-11 h-11' : 'w-9 h-9 rounded-xl'
           } ${
@@ -245,7 +260,9 @@ export default function Taskbar({ windows, onFocus }) {
         variants={taskbarStyle === 'mac' ? macHoverProps.variants : undefined}
         onMouseEnter={() => import('../../concepts/ConceptExplorerModal.tsx')}
         onClick={() => setConceptExplorerOpen(o => !o)}
-        title="Concept Explorer"
+        aria-label="Concept Explorer"
+        data-hint="Concept Explorer"
+        data-hint-more={about('concepts')}
         className={`relative flex items-center justify-center transition-all focus:outline-none group z-10 hover:z-50 ${
           taskbarStyle === 'mac' ? 'w-11 h-11' : 'w-9 h-9 rounded-xl'
         } ${
@@ -267,7 +284,9 @@ export default function Taskbar({ windows, onFocus }) {
         variants={taskbarStyle === 'mac' ? macHoverProps.variants : undefined}
         onMouseEnter={() => import('../../practice/PracticeExplorerModal.tsx')}
         onClick={() => setPracticeOpen(o => !o)}
-        title="Practice"
+        aria-label="Practice"
+        data-hint="Practice"
+        data-hint-more={about('practice')}
         className={`relative flex items-center justify-center transition-all focus:outline-none group z-10 hover:z-50 ${
           taskbarStyle === 'mac' ? 'w-11 h-11' : 'w-9 h-9 rounded-xl'
         } ${
@@ -288,7 +307,9 @@ export default function Taskbar({ windows, onFocus }) {
         initial={taskbarStyle === 'mac' ? macHoverProps.initial : undefined}
         variants={taskbarStyle === 'mac' ? macHoverProps.variants : undefined}
         onClick={() => { setNotesOpen(o => !o); setChapNavOpen(false) }}
-        title="Notes"
+        aria-label="Notes"
+        data-hint="Notes"
+        data-hint-more={about('notes')}
         className={`relative flex items-center justify-center transition-all focus:outline-none group z-10 hover:z-50 ${
           taskbarStyle === 'mac' ? 'w-11 h-11' : 'w-9 h-9 rounded-xl'
         } ${
@@ -312,7 +333,9 @@ export default function Taskbar({ windows, onFocus }) {
         initial={taskbarStyle === 'mac' ? macHoverProps.initial : undefined}
         variants={taskbarStyle === 'mac' ? macHoverProps.variants : undefined}
         onClick={monty.openMonty}
-        title={`Monty — Lv ${level}, ${xpInLevel}/100 XP`}
+        aria-label="Monty, your study planner"
+        data-hint={`Monty, your study planner. Level ${level}, ${xpInLevel}/100 XP`}
+        data-hint-more={about('compass')}
         className={`relative flex items-center justify-center transition-all duration-300 focus:outline-none group z-10 hover:z-50 ${
           taskbarStyle === 'mac' ? 'w-12 h-12' : 'w-10 h-10 rounded-2xl'
         } ${
@@ -360,7 +383,9 @@ export default function Taskbar({ windows, onFocus }) {
         variants={taskbarStyle === 'mac' ? macHoverProps.variants : undefined}
         onMouseEnter={() => import('../tutor/TutorPanel.jsx')}
         onClick={toggleTutor}
-        title="Delta — your STEM tutor"
+        aria-label="Delta, your AI tutor"
+        data-hint="Delta, your AI tutor"
+        data-hint-more={about('tutor')}
         className={`relative flex items-center justify-center transition-all focus:outline-none group z-10 hover:z-50 ${
           taskbarStyle === 'mac' ? 'w-11 h-11' : 'w-9 h-9 rounded-xl'
         } ${
@@ -380,7 +405,9 @@ export default function Taskbar({ windows, onFocus }) {
         variants={taskbarStyle === 'mac' ? macHoverProps.variants : undefined}
         onMouseEnter={() => import('../tutor/ChatPanel.jsx')}
         onClick={toggleChat}
-        title="Study Chat"
+        aria-label="Study Chat"
+        data-hint="Study Chat"
+        data-hint-more={about('chat')}
         className={`relative flex items-center justify-center transition-all focus:outline-none group z-10 hover:z-50 ${
           taskbarStyle === 'mac' ? 'w-11 h-11' : 'w-9 h-9 rounded-xl'
         } ${
@@ -451,8 +478,9 @@ export default function Taskbar({ windows, onFocus }) {
             initial={taskbarStyle === 'mac' ? macHoverProps.initial : undefined}
             variants={taskbarStyle === 'mac' ? macHoverProps.variants : undefined}
             onClick={() => setMenuOpen(m => !m)}
-            title="Start"
             aria-label="Open Start Menu"
+            data-hint="Start"
+            data-hint-more="Every app, tool, course, lab and game, and your favourites."
             className={`relative flex items-center justify-center transition-colors focus:outline-none flex-shrink-0 group z-10 hover:z-50 ${
               taskbarStyle === 'mac' ? 'w-11 h-11' : 'w-10 h-10 rounded-[12px] border border-white/30 dark:border-white/20'
             } ${
@@ -484,7 +512,9 @@ export default function Taskbar({ windows, onFocus }) {
               initial={taskbarStyle === 'mac' ? macHoverProps.initial : undefined}
               variants={taskbarStyle === 'mac' ? macHoverProps.variants : undefined}
               onClick={() => openPinnedApp(app)}
-              title={app.label}
+              aria-label={app.label}
+              data-hint={app.label}
+              data-hint-more={about(app.id) ?? app.desc}
               className={`flex items-center justify-center transition-colors focus:outline-none flex-shrink-0 group z-10 hover:z-50 ${
                 taskbarStyle === 'mac' ? 'w-11 h-11 text-2xl' : 'w-10 h-10 text-xl rounded-xl bg-transparent hover:bg-white dark:hover:bg-slate-800 shadow-sm hover:shadow-md border border-transparent hover:border-slate-200 dark:hover:border-slate-700'
               }`}

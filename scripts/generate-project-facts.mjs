@@ -8,6 +8,8 @@
 // Outputs:
 //   src/data/projectFacts.json          read by the About page
 //   docs/generated/project-inventory.md for people reading the repository
+//   docs/generated/first-seen.json      when each entry first appeared (scripts/lib/first-seen.mjs)
+//   src/data/whatsNewFeed.json          the newest of them, for What's new in the app
 //   README.md                           the blocks between <!-- facts:NAME --> markers
 //
 // Reads src/data/lessonTitles.json and src/data/lessonIds.json, so run it after
@@ -15,6 +17,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { lessonId, newestFeed, updateFirstSeen } from './lib/first-seen.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const rel = p => relative(root, p).split('\\').join('/')
@@ -100,10 +103,24 @@ const describeIssue = {
 // found by the same prefix rule as src/labs/project-studio/series.js.
 const tracksDir = join(root, 'src/labs/project-studio/tracks')
 const { SERIES } = await import(pathToFileURL(join(root, 'src/labs/project-studio/series.js')).href)
-const countLessons = dir => readdirSync(dir, { withFileTypes: true }).reduce((n, e) =>
-  e.isDirectory() ? n + (e.name === 'support' ? 0 : countLessons(join(dir, e.name))) : n + (e.name.endsWith('.md') ? 1 : 0), 0)
+const lessonFiles = dir => readdirSync(dir, { withFileTypes: true }).flatMap(e =>
+  e.isDirectory() ? (e.name === 'support' ? [] : lessonFiles(join(dir, e.name))) : e.name.endsWith('.md') ? [join(dir, e.name)] : [])
 const trackDirs = readdirSync(tracksDir).filter(n => isDir(join(tracksDir, n)))
-const series = SERIES.map(s => ({ id: s.key, label: s.label, lessons: trackDirs.filter(d => d.startsWith(s.prefix)).reduce((n, d) => n + countLessons(join(tracksDir, d)), 0) })).filter(s => s.lessons)
+const seriesLessons = Object.fromEntries(SERIES.map(s => [s.key, trackDirs.filter(d => d.startsWith(s.prefix)).flatMap(d => lessonFiles(join(tracksDir, d)))]))
+const series = SERIES.map(s => ({ id: s.key, label: s.label, lessons: seriesLessons[s.key].length })).filter(s => s.lessons)
+
+// ── What's new ─────────────────────────────────────────────────────────────────
+const { PAGES } = await import(pathToFileURL(join(root, 'src/data/appPages.js')).href)
+const toolIds = readdirSync(join(root, 'src/tools')).filter(n => existsSync(join(root, 'src/tools', n, 'meta.js')))
+// The registry lazy-imports React pages, so its keys are read as text.
+const referenceIds = [...readFileSync(join(root, 'src/data/referenceRegistry.js'), 'utf8').matchAll(/^ {4}key: '([^']+)'/gm)].map(m => m[1])
+const firstSeenPath = join(root, 'docs/generated/first-seen.json')
+const firstSeen = updateFirstSeen(existsSync(firstSeenPath) ? readJson(firstSeenPath) : {}, [
+  ...PAGES.map(p => `page:${p.id}`), ...toolIds.map(id => `tool:${id}`), ...referenceIds.map(id => `reference:${id}`),
+  ...courses.map(x => `course:${x.id}`), ...labs.map(x => `lab:${x.id}`), ...games.map(x => `game:${x.id}`), ...series.map(x => `series:${x.id}`),
+  ...lessons.map(l => lessonId(`course:${l.course}`, l.id ?? l.key)),
+  ...SERIES.flatMap(s => seriesLessons[s.key].map(f => lessonId(`series:${s.key}`, relative(tracksDir, f).split('\\').join('/')))),
+], new Date().toISOString().slice(0, 10))
 
 const facts = {
   generatedBy: 'scripts/generate-project-facts.mjs — do not edit by hand; run `npm run facts`',
@@ -178,6 +195,8 @@ const readme = Object.entries(README_BLOCKS).reduce((text, [name, body]) =>
 const outputs = [
   [join(root, 'src/data/projectFacts.json'), JSON.stringify(facts, null, 2) + '\n'],
   [join(root, 'docs/generated/project-inventory.md'), md],
+  [firstSeenPath, JSON.stringify(firstSeen, null, 1) + '\n'],
+  [join(root, 'src/data/whatsNewFeed.json'), JSON.stringify(newestFeed(firstSeen), null, 1) + '\n'],
   [readmePath, readme],
 ]
 const norm = s => s.replace(/\r\n/g, '\n')

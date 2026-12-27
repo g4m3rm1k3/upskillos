@@ -1,11 +1,10 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-import { getLatestWhatsNewId } from '../../../data/whatsNew.js';
 const browser = await chromium.launch({ headless: true });
 let page;
 try {
  page = await browser.newPage({ viewport: { width: 1500, height: 1000 } });
- await page.addInitScript(id => { localStorage.setItem('oc-tour-seen','1'); localStorage.setItem('oc-whatsnew-last-seen',id); localStorage.setItem('htmllab_skip_import_html','true'); }, getLatestWhatsNewId());
+ await page.addInitScript(() => { localStorage.setItem('oc-tour-seen','1'); localStorage.setItem('oc-whatsnew-shown-on',String(Date.now())); localStorage.setItem('htmllab_skip_import_html','true'); });
  await page.routeWebSocket(/.*/, socket => socket.close());
  const pageErrors = [];
  page.on('pageerror', error => pageErrors.push(error.message));

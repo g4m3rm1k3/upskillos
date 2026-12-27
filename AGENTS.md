@@ -18,6 +18,7 @@ Start with [docs/contributing/repository-tour.md](docs/contributing/repository-t
 - **Labs:** a folder in `src/labs/` with a `meta.js` and an `index.jsx` or `index.tsx`. See [docs/contributing/catalog-discovery.md](docs/contributing/catalog-discovery.md).
 - **Learning paths:** a file in `src/paths/catalog/`. See [docs/contributing/learning-paths.md](docs/contributing/learning-paths.md).
 - **Games:** an entry in `GAMES` in `src/games/registry.js`.
+- **Other pages and panels:** an entry in `src/data/appPages.js`. `src/data/everything.js` joins all of these lists for Explore, the Start menu and What's new, so everything needs a `desc`: one plain sentence on what it does. `src/data/everything.test.js` fails for a page that isn't listed.
 
 There is no `src/content/` folder and no chapter `index.js` to register lessons in. Guides that say otherwise are out of date.
 
@@ -52,6 +53,7 @@ For each new app, lab, tool or major screen, include a visual and usability pass
 | `src/data/lessonTitles.json` | `node src/scripts/build-lesson-titles.js` |
 | `src/data/lessonIds.json` | `npm run lesson-ids` |
 | `src/data/projectFacts.json`, `docs/generated/project-inventory.md` | `npm run facts` |
+| `docs/generated/first-seen.json`, `src/data/whatsNewFeed.json` | `npm run facts`: the date each lab, tool, page and lesson was first there, and the newest ones for What's new |
 | `src/data/codebaseGraph.js` | `npm run graph` |
 | `src/concepts/manifest.ts`, `src/practice/manifest.ts`, `src/posts/manifest.ts` | `npm run manifests` |
 | `src/reference/special-characters-tables.js` | `python3 scripts/build_special_characters.py` (on a Mac with the US keyboard layout, it also re-reads the Option keys) |
@@ -63,6 +65,7 @@ For each new app, lab, tool or major screen, include a visual and usability pass
 | When you change | Also |
 |---|---|
 | Add, remove or rename a lesson, course, lab or game | `npm run facts`, and commit the regenerated files |
+| Add a page to `src/App.jsx`, or a tool or reference | List it (`src/data/appPages.js`, or its own `meta.js` or registry) with a `desc`, then `npx vitest run src/data`. What's new lists it by itself; write a note in `src/data/whatsNew.js` only when something that existed works differently |
 | A lesson file | `node scripts/validate-lesson-schema.mjs <file>`; for Python cells `node scripts/check_python_cells.mjs --files <file>`; for JS sandbox cells `node scripts/check_js_cells.mjs --files <file>`, then `node scripts/run_js_cells.mjs --files <file>`, which runs them in a browser; for SQL cells `node scripts/run_sql_cells.mjs --files <file>`; for LaTeX `node scripts/check_latex.mjs --files <file>`; after changing a question's options or answer, `npx vitest run src/courses/quizAnswers.test.js` |
 | A program or practice of the C++ course (`src/courses/c-plus-plus/programs/`, `practices/`) | `node scripts/run_cpp_programs.mjs <lesson>` (needs g++): compiles and runs them, and compares what they print with the `.out.txt` beside them; `--write` records it. Then `npx vitest run src/courses/c-plus-plus src/engines/cpp` |
 | A React Mastery or CSS Mastery challenge (`src/labs/react-mastery/`, `src/labs/css-mastery/`) | `node scripts/run_page_challenges.mjs [react or css] [lesson ids]`: every starting code fails its checks and every recorded answer passes them, in a real browser |

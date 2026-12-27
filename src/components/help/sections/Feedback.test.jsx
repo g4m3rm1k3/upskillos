@@ -16,7 +16,8 @@ vi.mock('../../ui/SuggestionBoxButton.jsx', () => ({ default: () => null }))
 
 const { SectionFeedback } = await import('./Feedback.jsx')
 
-const ago = (ms) => ({ toDate: () => new Date(Date.now() - ms) })
+// Half a minute extra, so a computer clock set back during the run can't make "2h ago" into 1h.
+const ago = (ms) => ({ toDate: () => new Date(Date.now() - ms - 30_000) })
 const openBug = { id: 'b1', kind: 'bug', title: 'Quiz marks every answer wrong', description: 'd',
   status: 'open', displayName: 'Ada', createdAt: ago(2 * 3600e3) }
 const closedIdea = { id: 's1', kind: 'suggestion', title: 'Dark mode', description: 'd',

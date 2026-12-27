@@ -9,6 +9,7 @@ export default function CubeIconButton({
   onClick, 
   className = "", 
   title, 
+  more,
   colorClass = "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200" 
 }) {
   const frontBg = "bg-white dark:bg-slate-900";
@@ -19,7 +20,7 @@ export default function CubeIconButton({
   const backBg = "bg-slate-100 dark:bg-slate-800";
 
   return (
-    <div className="relative w-8 h-8 cursor-pointer group" title={title} onClick={onClick} style={{ perspective: '800px' }}>
+    <button type="button" className="relative block w-8 h-8 cursor-pointer group rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-accent" aria-label={title} data-hint={title} data-hint-more={more} onClick={onClick} style={{ perspective: '800px' }}>
       <motion.div
         className="w-full h-full relative origin-center"
         style={{ WebkitTransformStyle: 'preserve-3d', transformStyle: 'preserve-3d' }}
@@ -83,6 +84,6 @@ export default function CubeIconButton({
         </div>
         
       </motion.div>
-    </div>
+    </button>
   );
 }

@@ -1013,7 +1013,7 @@ export default function HealthTrackerPage() {
   }
 
   return (
-    <div className="relative -mx-4 sm:-mx-6 lg:-mx-8 -mt-10 min-h-[calc(100vh-3.5rem)]">
+    <div className="relative min-h-[calc(100vh-3.5rem)]">
       {/* Health-themed background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/60 dark:from-emerald-950/20 dark:via-slate-950 dark:to-teal-950/10" />

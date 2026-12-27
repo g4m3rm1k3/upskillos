@@ -4,7 +4,6 @@ import { spawn, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { getLatestWhatsNewId } from '../../../data/whatsNew.js';
 
 /** opts.hash: where to open (a task link, say); opts.ready: the test id to wait for first; opts.scale: the device pixel ratio (pictures). */
 export async function withGameStudio(port, body, opts = {}) {
@@ -29,7 +28,7 @@ export async function withGameStudio(port, body, opts = {}) {
     // Mark the site's welcome tour as seen (src/context/TourContext.jsx), so its popup
     // never appears part-way through and covers what a test clicks.
     // …and the latest "What's new" as read: a visitor who has seen the tour is a returning one, who gets it otherwise.
-    await context.addInitScript((whatsNew) => { try { localStorage.setItem('oc-tour-seen', '1'); if (whatsNew) localStorage.setItem('oc-whatsnew-last-seen', whatsNew); } catch { /* the sandboxed game frame has no storage */ } }, getLatestWhatsNewId());
+    await context.addInitScript(() => { try { localStorage.setItem('oc-tour-seen', '1'); localStorage.setItem('oc-whatsnew-shown-on', String(Date.now())); } catch { /* the sandboxed game frame has no storage */ } });
     page = await context.newPage();
     const pageErrors = [];
     page.on('pageerror', (e) => pageErrors.push(e.message));

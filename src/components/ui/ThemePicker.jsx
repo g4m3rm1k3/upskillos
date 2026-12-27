@@ -23,7 +23,9 @@ export default function ThemePicker() {
             ? 'text-indigo-500 dark:text-indigo-400'
             : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
         }`}
-        title="Appearance & Themes"
+        aria-label="Appearance and themes"
+        data-hint="Appearance and themes"
+        data-hint-more="Light or dark, colours, fonts, and how the taskbar looks."
       >
         <span
           className="absolute top-1 right-1 w-2 h-2 rounded-full border border-white dark:border-slate-800 shadow-sm transition-colors duration-300"

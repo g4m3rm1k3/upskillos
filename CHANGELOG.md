@@ -9,6 +9,10 @@ Format: [Semantic Versioning](https://semver.org). Dates are YYYY-MM-DD.
 ## [Unreleased]
 
 ### Added
+- Explore (its button, or Ctrl+K) lists and searches every app, tool, reference, course, project, lab and game, each with a sentence on what it does. Health Tracker and Calendar are on the taskbar, and the clock looks like the calendar button it is.
+- What's new fills itself in: every new lab, tool, page and lesson is dated when it reaches `main` and listed by week (`scripts/lib/first-seen.mjs`).
+- A new welcome that asks what you came to do, and a tour with steps, Back and keyboard control. Icons say their name and purpose at once.
+- Fixed: a reference kept under Favourites didn't open from there.
 - Fixed: the short addresses of labs (such as `#/html-lab`) sent a visitor from another site straight back there instead of opening the lab.
 - Desktop app: Google and GitHub sign-in open in your own browser and return to the app; before, the app's sign-in never finished (`desktop/app/browser-sign-in.cjs`).
 - Project Studio: any folder can be used by any path, even one another path already uses.

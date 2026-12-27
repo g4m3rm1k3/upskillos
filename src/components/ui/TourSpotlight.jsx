@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { useTour } from '../../context/TourContext.jsx'
+import { useEffect, useRef, useState } from 'react'
+import { GOALS, useTour } from '../../context/TourContext.jsx'
 
 function useTargetRect(selector, active) {
   const [rect, setRect] = useState(null)
@@ -8,9 +8,9 @@ function useTargetRect(selector, active) {
     if (!active || !selector) { setRect(null); return }
 
     const measure = () => {
-      const r = document.querySelector(selector)?.getBoundingClientRect()
       // A target hidden at this breakpoint (display:none) measures 0×0 — treat it as missing.
-      setRect(r && (r.width > 0 || r.height > 0) ? r : null)
+      const shown = [...document.querySelectorAll(selector)].map(el => el.getBoundingClientRect())
+      setRect(shown.find(r => r.width > 0 || r.height > 0) ?? null)
     }
 
     measure()
@@ -34,7 +34,33 @@ export default function TourSpotlight() {
   const rect = useTargetRect(step?.target, active)
   const [question, setQuestion] = useState('')
 
+  const card = useRef(null)
+  const before = useRef(null)
+
+  // The card takes the keyboard while it is open and gives it back afterwards.
+  useEffect(() => {
+    if (!active) return undefined
+    before.current = document.activeElement
+    return () => { if (document.contains(before.current)) before.current.focus?.({ preventScroll: true }) }
+  }, [active])
+  useEffect(() => {
+    if (active) card.current?.querySelector('[data-main]')?.focus({ preventScroll: true })
+  }, [active, step])
+  useEffect(() => {
+    if (!active) return undefined
+    const onKey = (e) => {
+      if (e.key === 'Escape') { tour.endTour(); return }
+      if (e.target.closest?.('input, textarea, select, [contenteditable="true"], .monaco-editor')) return
+      if (e.key === 'ArrowRight' && !step.greeting && !step.isLast) tour.next()
+      if (e.key === 'ArrowLeft' && !step.greeting) tour.back()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [active, step, tour])
+
   if (!active || !step) return null
+
+  const width = step.greeting ? 420 : 340
 
   const pad = 8
   const highlightStyle = rect
@@ -68,12 +94,13 @@ export default function TourSpotlight() {
     ? {
         position: 'fixed',
         zIndex: 9991,
-        left: Math.min(Math.max(rect.left + rect.width / 2 - 160, 12), window.innerWidth - 332),
+        left: Math.min(Math.max(rect.left + rect.width / 2 - width / 2, 12), Math.max(12, window.innerWidth - width - 12)),
         // Bottom-half target → card floats above: pin by "bottom" from viewport
         ...(isBottomHalf
           ? { bottom: window.innerHeight - rect.top + pad + 12 }
           : { top: rect.bottom + pad + 12 }),
-        width: 320,
+        width,
+        maxWidth: 'calc(100vw - 24px)',
       }
     : {
         position: 'fixed',
@@ -81,56 +108,67 @@ export default function TourSpotlight() {
         left: '50%',
         top: '50%',
         transform: 'translate(-50%, -50%)',
-        width: 320,
+        width,
+        maxWidth: 'calc(100vw - 24px)',
       }
 
   return (
     <>
       <div style={highlightStyle} />
       <div
+        ref={card}
+        role="dialog"
+        aria-label={step.title}
         style={cardStyle}
-        className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5"
+        className="bg-app-panel text-app-text rounded-2xl shadow-2xl border border-app-line-strong p-5"
       >
-        <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1.5">{step.title}</h3>
-        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">{step.body}</p>
+        {!step.greeting && <p className="text-[11px] font-bold text-app-accent mb-1">Step {tour.stepIndex} of {tour.totalSteps - 1}</p>}
+        <h3 className="text-lg font-bold mb-1.5">{step.title}</h3>
+        <p className="text-sm text-app-muted leading-relaxed mb-4">{step.body}</p>
 
         {step.greeting ? (
-          <div className="space-y-2">
-            <button
-              onClick={tour.next}
-              className="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-colors"
-            >
-              Show me around
-            </button>
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              {GOALS.map((goal, i) => (
+                <button
+                  key={goal.id}
+                  data-main={i === 0 ? '' : undefined}
+                  onClick={() => tour.chooseGoal(goal)}
+                  className="p-3 rounded-xl text-left bg-app-sunk border border-app-line hover:border-app-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-app-accent transition-colors"
+                >
+                  <span aria-hidden="true" className="text-xl leading-none">{goal.emoji}</span>
+                  <span className="block text-sm font-bold mt-1.5">{goal.label}</span>
+                  <span className="block text-xs text-app-muted">{goal.hint}</span>
+                </button>
+              ))}
+            </div>
             <form
               onSubmit={(e) => { e.preventDefault(); if (question.trim()) tour.askQuestion(question.trim()) }}
-              className="flex gap-1.5"
+              className="flex gap-2"
             >
               <input
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
-                placeholder='Or ask: "Can I learn calculus?"'
-                className="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-indigo-400/50"
+                aria-label="What are you looking for?"
+                placeholder="Or type it: calculus, robots, SQL"
+                className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-app-line-strong bg-app-sunk text-sm placeholder:text-app-muted focus:outline focus:outline-2 focus:outline-app-accent"
               />
-              <button type="submit" className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
-                Ask
-              </button>
+              <button type="submit" className="px-3 py-2 rounded-lg border border-app-line-strong text-sm font-semibold hover:bg-app-sunk">Find</button>
             </form>
-            <button onClick={tour.endTour} className="w-full text-center text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors pt-1">
-              Skip
-            </button>
+            <div className="flex items-center justify-between pt-1">
+              <button onClick={tour.endTour} className="text-sm font-semibold text-app-muted hover:text-app-text">Skip</button>
+              <button onClick={tour.next} className="px-4 py-2 rounded-lg bg-app-accent text-app-on-accent text-sm font-bold hover:opacity-90">Show me around</button>
+            </div>
           </div>
         ) : (
           <div className="flex items-center justify-between">
-            <button onClick={tour.endTour} className="text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
-              Skip
-            </button>
-            <button
-              onClick={tour.next}
-              className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-colors"
-            >
-              {step.isLast ? 'Done' : 'Next'}
-            </button>
+            <button onClick={tour.endTour} className="text-sm font-semibold text-app-muted hover:text-app-text">{step.isLast ? 'Close' : 'Skip'}</button>
+            <div className="flex gap-2">
+              <button onClick={tour.back} className="px-4 py-2 rounded-lg border border-app-line-strong text-sm font-semibold hover:bg-app-sunk">Back</button>
+              <button data-main="" onClick={tour.next} className="px-4 py-2 rounded-lg bg-app-accent text-app-on-accent text-sm font-bold hover:opacity-90">
+                {step.isLast ? 'Done' : 'Next'}
+              </button>
+            </div>
           </div>
         )}
       </div>

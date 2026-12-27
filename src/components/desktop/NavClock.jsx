@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
+import { CalendarDays } from 'lucide-react'
 
 function getTodayEventCount() {
   try {
@@ -59,11 +60,17 @@ export default function NavClock() {
         if (location.pathname !== '/calendar') navigate('/calendar')
         setHasNew(false)
       }}
-      title="Open Calendar"
-      className="relative flex flex-col items-end leading-none select-none cursor-pointer hover:opacity-75 transition-opacity"
+      data-tour="calendar"
+      aria-label={`Calendar. ${dateStr}, ${timeStr}`}
+      data-hint="Calendar"
+      data-hint-more="Plan study sessions and deadlines, with reminders."
+      className="relative flex items-center gap-2 px-2 py-1 rounded-lg border border-app-line leading-none select-none cursor-pointer hover:bg-app-sunk hover:border-app-accent transition-colors"
     >
+      <CalendarDays aria-hidden="true" className="w-4 h-4 flex-shrink-0 text-app-accent" />
+      <span className="flex flex-col items-end">
       <span className="text-[12px] font-semibold tabular-nums text-slate-700 dark:text-slate-200">{timeStr}</span>
       <span className="text-[10px] text-app-muted mt-0.5">{dateStr}</span>
+      </span>
 
       {/* Badge — shows count of today's events */}
       {todayCount > 0 && (

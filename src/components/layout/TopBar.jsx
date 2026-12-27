@@ -1,13 +1,15 @@
 // The fixed bar across the top of every page that is not full-window: logo and
 // sign-in, Home and Blog, tool shortcuts, theme, references, help and the clock.
 import { Link, useLocation } from "react-router-dom";
-import { Download, PlayCircle } from "lucide-react";
+import { Compass, Download, PlayCircle, Sparkles } from "lucide-react";
 import { askForDesktopApp, onDesktopApp } from "../desktop-app/desktopApp.js";
 import NewVersionButton from "../desktop-app/NewVersionButton.jsx";
+import { useUnseenNews } from "../explore/useUnseenNews.js";
 import AuthButton from "../ui/AuthButton.jsx";
 import CubeIconButton from "../ui/CubeIconButton.jsx";
 import LogoCube from "../ui/LogoCube.jsx";
 import ThemePicker from "../ui/ThemePicker.jsx";
+import LabelledMenu from "../ui/LabelledMenu.jsx";
 import ReferencesMenu from "../ui/ReferencesMenu.jsx";
 import FullscreenButton from "../desktop/FullscreenButton.jsx";
 import NavClock from "../desktop/NavClock.jsx";
@@ -21,13 +23,45 @@ function ToolButton({ tool }) {
       icon={tool.icon}
       glyph={tool.glyph}
       title={tool.label}
+      more={tool.desc}
       colorClass={tool.colorClass ?? "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"}
-      onClick={() =>
-        window.dispatchEvent(
-          new CustomEvent("oc-open-tool", { detail: { tool: tool.eventTool } }),
-        )
-      }
+      onClick={() => openTool(tool)}
     />
+  );
+}
+
+const TOOL_MENU = [...toolsByGroup("math"), ...toolsByGroup("engine")];
+const openTool = (tool) => window.dispatchEvent(new CustomEvent("oc-open-tool", { detail: { tool: tool.eventTool } }));
+const openExplore = (tab) => window.dispatchEvent(new CustomEvent("oc-open-explore", { detail: { tab } }));
+
+// Two doors that say where they lead: everything there is, and what was added lately.
+function FindThings() {
+  const unseen = useUnseenNews();
+  return (
+    <>
+      <button
+        data-tour="explore"
+        onClick={() => openExplore("all")}
+        aria-label="Explore everything"
+        data-hint="Explore everything (Ctrl+K)"
+        data-hint-more="Search every app, tool, reference, course, project, lab and game."
+        className="flex items-center gap-1.5 px-2.5 sm:px-3 h-8 rounded-lg text-sm font-bold bg-app-accent text-app-on-accent hover:opacity-90 transition-opacity whitespace-nowrap"
+      >
+        <Compass size={15} className="flex-shrink-0" aria-hidden="true" /> Explore
+        {/* Phones have no room for the button beside this one; What’s new is a tab of Explore. */}
+        {unseen > 0 && <span className="hidden min-[385px]:inline sm:hidden text-xs font-bold" aria-hidden="true">· {unseen}</span>}
+      </button>
+      <button
+        data-tour="whats-new"
+        onClick={() => openExplore("new")}
+        aria-label={unseen ? `What’s new: ${unseen} added since you last looked` : "What’s new"}
+        className="hidden sm:flex items-center gap-1.5 px-2 sm:px-2.5 h-8 rounded-lg text-sm font-medium text-app-text hover:bg-app-sunk transition-colors whitespace-nowrap"
+      >
+        <Sparkles size={15} aria-hidden="true" className="flex-shrink-0 text-app-warn" />
+        What’s new
+        {unseen > 0 && <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-app-accent text-app-on-accent text-[11px] font-bold flex items-center justify-center">{unseen}</span>}
+      </button>
+    </>
   );
 }
 
@@ -62,17 +96,17 @@ export default function TopBar() {
       };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-[1800] h-[52px] flex items-center px-4 gap-3 bg-white/70 dark:bg-slate-950/70 backdrop-blur-2xl border-b border-slate-200/50 dark:border-slate-800/50 shadow-[0_4px_30px_rgba(0,0,0,0.03)]">
+    <header className="fixed top-0 left-0 right-0 z-[1800] h-[52px] flex items-center px-1.5 sm:px-4 gap-1.5 sm:gap-3 bg-white/70 dark:bg-slate-950/70 backdrop-blur-2xl border-b border-slate-200/50 dark:border-slate-800/50 shadow-[0_4px_30px_rgba(0,0,0,0.03)]">
 
       {/* LEFT — logo + app name + auth */}
-      <div className="flex items-center gap-3 flex-shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
         <Link to="/" className="flex items-center gap-2 group select-none" aria-label="Home">
           <LogoCube activeMeta={activeMeta} className="transition-all duration-300 group-hover:scale-105" />
           <span className={`text-[17px] font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r ${activeMeta.header} hidden sm:block filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.1)]`}>
             UpSkillOS
           </span>
         </Link>
-        <NavSep />
+        <NavSep className="hidden sm:block" />
         <AuthButton />
       </div>
 
@@ -87,18 +121,19 @@ export default function TopBar() {
         >
           Home
         </Link>
+        <FindThings />
         <Link
           to="/blog"
-          className="flex items-center gap-1.5 px-2 sm:px-3 py-1 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          className="hidden xl:flex items-center gap-1.5 px-2 sm:px-3 py-1 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
         >
           Blog
         </Link>
         {onDesktopApp() ? <NewVersionButton /> : (
           <button
             onClick={() => askForDesktopApp()}
-            className="hidden sm:flex items-center gap-1.5 px-2 sm:px-3 py-1 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+            className="hidden xl:flex items-center gap-1.5 px-2 sm:px-3 py-1 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
           >
-            <Download size={14} aria-hidden="true" /> Get the app
+            <Download size={14} className="flex-shrink-0" aria-hidden="true" /> Get the app
           </button>
         )}
       </div>
@@ -108,24 +143,35 @@ export default function TopBar() {
         {/* Math/engine tool shortcuts and video/fullscreen are desktop-only —
             on mobile they'd overflow the bar, and Tools already covers
             the same ground via the bottom nav. */}
-        <div className="hidden lg:flex items-center gap-1">
-          {toolsByGroup("math").map((tool) => <ToolButton key={tool.key} tool={tool} />)}
-          {toolsByGroup("engine").map((tool) => <ToolButton key={tool.key} tool={tool} />)}
+        <div data-tour="tools" className="hidden min-[1700px]:flex items-center gap-1">
+          {TOOL_MENU.map((tool) => <ToolButton key={tool.key} tool={tool} />)}
         </div>
+        {/* Where a dozen icons don't fit, one button that says what it is. */}
+        <LabelledMenu
+          tour="tools"
+          className="hidden lg:flex min-[1700px]:hidden"
+          label="Tools"
+          emoji="🧮"
+          title="Tools that open over your page"
+          more="Graphers, calculators, a Python notebook and more, over the page you are on."
+          items={TOOL_MENU}
+          onPick={openTool}
+        />
 
         <NavSep className="hidden lg:block" />
 
-        <div className="hidden lg:flex">
+        <div className="hidden xl:flex">
           <CubeIconButton
             icon={PlayCircle}
             title="Video Player"
+            more="Watch a lesson’s video in a small window while you work."
             colorClass="text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300"
             onClick={() => window.dispatchEvent(new CustomEvent("oc-toggle-video"))}
           />
         </div>
         <ThemePicker />
 
-        <div className="hidden lg:block">
+        <div className="hidden xl:block">
           <FullscreenButton className="nav-tool-btn text-emerald-500 hover:text-emerald-600 dark:text-emerald-400 dark:hover:text-emerald-300 [&>svg]:w-[18px] [&>svg]:h-[18px]" />
         </div>
 
@@ -140,6 +186,7 @@ export default function TopBar() {
           <CubeIconButton
             glyph="?"
             title="Help"
+            more="Fix a problem, report a bug or take the tour again."
             colorClass="text-brand-500 hover:text-brand-600 dark:text-brand-400 dark:hover:text-brand-300 text-[15px] font-black star-glow-effect"
             onClick={() => window.dispatchEvent(new CustomEvent('oc-toggle-help'))}
           />
