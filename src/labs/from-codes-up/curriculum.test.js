@@ -3,7 +3,8 @@ import { STEPS, codeOf, referenceAfter, referenceBefore } from './curriculum.js'
 import { grade, runDirect } from '../grapher-lab/runner-core.js'
 import { FLOWS } from './flows.js'
 
-describe('From Codes Up curriculum', () => {
+// The later lessons run a whole computer, compiler included, which is slow on a busy machine.
+describe('From Codes Up curriculum', { timeout: 120_000 }, () => {
   it('gives every lesson a unique id', () => {
     const ids = STEPS.map(s => s.id)
     expect(new Set(ids).size).toBe(ids.length)

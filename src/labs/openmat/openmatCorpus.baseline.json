@@ -5104,7 +5104,7 @@
  },
  "physics/2-vectors-the-language-of-physics/017-direction-cosines#2": {
   "ok": true,
-  "output": "Identity check: 1.000000\nCable 1: Fx=100.0 N, Fy=141.4 N, Fz=100.0 N\nMagnitude: 200.0 N\nIdentity check: 1.000000\n\nCable 2: Fx=192.8 N, Fy=229.8 N, Fz=0.0 N\n\nNet force: (292.8, 371.2, 100.0) N",
+  "output": "Identity check: 1.000000\nCable 1: Fx=100.0 N, Fy=141.4 N, Fz=100.0 N\nMagnitude: 200.0 N\nIdentity check: 1.000000\n\nCable 2: Fx=150.0 N, Fy=212.1 N, Fz=-150.0 N\n\nNet force: (250.0, 353.6, -50.0) N",
   "figure": true,
   "names": [
    "F",

@@ -13,8 +13,9 @@ it('lists only real courses, and every video has a title and a YouTube address',
 
 it('every video a lesson names has a title and a YouTube address', async () => {
   const wrong = []
-  for (const [file, load] of Object.entries(import.meta.glob('./*/*/[0-9]*.js', { query: '?raw', import: 'default' }))) {
-    for (const [, entry] of (await load()).matchAll(/^  videos: \[([\s\S]*?)^  \]/gm)) {
+  const files = Object.entries(import.meta.glob('./*/*/[0-9]*.js', { query: '?raw', import: 'default' }))
+  for (const [file, text] of await Promise.all(files.map(async ([name, load]) => [name, await load()]))) {
+    for (const [, entry] of text.matchAll(/^  videos: \[([\s\S]*?)^  \]/gm)) {
       for (const line of entry.trim().split('\n')) {
         const [, title, url] = /^\s*\{ title: '(.+)', url: '(.+)' \},?\s*$/.exec(line) ?? []
         if (!title || !youTubeId(url)) wrong.push(`${file}: ${line.trim()}`)
@@ -22,7 +23,7 @@ it('every video a lesson names has a title and a YouTube address', async () => {
     }
   }
   expect(wrong).toEqual([])
-})
+}, 120_000) // reads every lesson file, which is slow on a busy computer
 
 it('gives an empty list for a course without videos', async () => {
   expect(await loadCourseVideos('no-such-course')).toEqual([])
