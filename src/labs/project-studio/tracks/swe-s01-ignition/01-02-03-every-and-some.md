@@ -193,8 +193,10 @@ props: {"choose": false}
 
 Two more pieces of syntax:
 
-- `(cell) => isFree(cell.row, cell.col)` is an **arrow function**: a small function with no name, here taking `cell` and returning the result. It's what `every` calls on each member, like Python's `lambda cell: …`.
+- `(col) => col < 10` is an **arrow function**: a small function with no name, here taking `col` and returning whether it's below 10. It's how you hand `every` a test: `[3, 8, 12].every((col) => col < 10)` is false, because of the 12. Python's version is `lambda col: col < 10`.
 - `cells.map(f)` makes a new array of `f`'s result for each member, like `[f(c) for c in cells]`. `moved` uses it to make the squares the piece would cover after a move. The arrow function there returns an object, so the object is wrapped in round brackets: `({ row: …, col: … })`. Without them, JavaScript would read the braces as a block.
+
+`canMove` is where the piece's question will be answered. For now it says yes to everything. You'll write it once you can see what goes wrong without it.
 
 ```javascript file=blockfall/game.js
 // The board: 20 rows of 10 squares. 0 is an empty square, 1 a filled one.
@@ -228,9 +230,9 @@ function moved(cells, dRow, dCol) {
   return cells.map((cell) => ({ row: cell.row + dRow, col: cell.col + dCol }));
 }
 
-// A piece can move when every one of its moved squares is free.
+// Can the piece make this move? For now the answer is always yes.
 function canMove(cells, dRow, dCol) {
-  return moved(cells, dRow, dCol).every((cell) => isFree(cell.row, cell.col));
+  return true; // yours to write, in a later step
 }
 
 const canvas = document.getElementById("board");
@@ -262,20 +264,21 @@ draw();
 `for (const cell of piece)` loops over the array's members, like Python's `for cell in piece:`. Save and reload: a blue T at the top. In the console, ask:
 
 ```predict
-question: The T covers columns 3 to 5. In the console, what does `canMove(piece, 0, -4)` give, a move of four columns left?
+question: Row 18 of the board is `[1, 0, 0, 0, 0, 0, 0, 0, 1, 1]`. In the console, what does `isFree(18, 8)` give?
 choice: true
 choice: false
 choice: An error
 answer: false
-explain: Four columns left puts the T's left square at column -1, off the board, so isFree is false for that square, and one false is enough to make every false. `canMove(piece, 0, -3)` is true: column 0 is the edge, still on the board.
+explain: Row 18 and column 8 are both on the board, so the four bounds tests pass. But the square holds a 1, so the last part, `board[row][col] === 0`, is false. `isFree(18, 7)` is true.
 ```
 
-Try both, and `canMove(piece, 1, 0)` (one row down: true). You're testing the predicate by hand on inputs you chose, the way 01-01-03 tested `measure`.
+Try both, and `isFree(20, 0)`, a row that doesn't exist: false, with no error, because the guard stops before the lookup. You're testing the predicate by hand on inputs you chose, the way 01-01-03 tested `measure`.
 
 ```check
-page blockfall/index.html "canMove(piece, 0, -4)" false errors=none -- canMove should be false when any moved square is off the board.
-page blockfall/index.html "canMove(piece, 0, -3)" true -- Column 0 is still on the board.
+page blockfall/index.html "isFree(18, 8)" false errors=none -- A filled square isn't free.
+page blockfall/index.html "isFree(18, 7)" true -- An empty square on the board is free.
 page blockfall/index.html "isFree(20, 0)" false -- isFree should test the bounds before it reads board[row][col].
+page blockfall/index.html "moved(piece, 1, 0).map((c) => c.row).join(',')" 1,1,1,2 -- moved should give the piece's squares after the move.
 ```
 
 ## Every, from the inside {#every-from-the-inside}
@@ -350,9 +353,9 @@ function moved(cells, dRow, dCol) {
   return cells.map((cell) => ({ row: cell.row + dRow, col: cell.col + dCol }));
 }
 
-// A piece can move when every one of its moved squares is free.
+// Can the piece make this move? For now the answer is always yes.
 function canMove(cells, dRow, dCol) {
-  return moved(cells, dRow, dCol).every((cell) => isFree(cell.row, cell.col));
+  return true; // yours to write, in a later step
 }
 
 const canvas = document.getElementById("board");
@@ -401,16 +404,67 @@ document.addEventListener("keydown", (event) => {
 draw();
 ```
 
-Save and reload, then click on the page so it has the keyboard. Press Left until the T stops: it stops against the left wall. Press Right, then Down until it stops. Drop it over the notch (its stem in column 4), and it settles into the notch, with its stem in the bottom row. Over a filled square it rests on top. Every one of those stops is `canMove` returning false.
+Save and reload, then click on the page so it has the keyboard. The arrow keys move the T. Now press Left eight times.
+
+```predict
+question: What happens to the T when it reaches the left wall?
+choice: It stops at the wall
+choice: It slides off the board, and disappears
+choice: The page stops with an error
+answer: It slides off the board, and disappears
+explain: The handler asks `canMove` before every move, and `canMove` says yes to everything. The squares' columns go on to -1, -2, -3 and so on. Drawing outside the canvas isn't an error; nothing appears.
+```
+
+Reload and hold Down: the T passes straight through the grey squares and out of the bottom. The handler already asks the right question at the right moment. It just never gets an honest answer.
 
 ```check
-page blockfall/index.html "(() => { for (let i = 0; i < 10; i++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' })); return Math.min(...piece.map((c) => c.col)); })()" 0 errors=none -- Pressing Left ten times should stop the piece against the left wall, at column 0.
+page blockfall/index.html "(() => { for (let i = 0; i < 2; i++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' })); return Math.min(...piece.map((c) => c.col)); })()" 1 errors=none -- Pressing Left twice should move the piece two columns left.
+page blockfall/index.html "(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' })); return piece.map((c) => c.row).join(','); })()" 1,1,1,2 -- Pressing Down should move the piece one row down.
+```
+
+## Your turn: write canMove {#write-can-move}
+
+`canMove(cells, dRow, dCol)` gets the piece's squares and a move. It gives back `true` if the piece fits where it would land, and `false` if it doesn't.
+
+Do some by hand first. The T starts on (0,3), (0,4), (0,5) and (1,4). At the bottom, row 18 is filled in columns 0, 8 and 9, and row 19 everywhere except columns 4 and 5.
+
+| Move | Squares it would cover | Free? | `canMove` |
+|---|---|---|---|
+| `1, 0` | (1,3) (1,4) (1,5) (2,4) | yes, yes, yes, yes | `true` |
+| `0, -4` | (0,-1) (0,0) (0,1) (1,0) | **no**, yes, yes, yes | `false` |
+| `18, 0` | (18,3) (18,4) (18,5) (19,4) | yes, yes, yes, yes | `true` |
+| `18, -1` | (18,2) (18,3) (18,4) (19,3) | yes, yes, yes, **no** | `false` |
+
+Look at how you filled in a row. First you worked out the four new squares. Then you asked the same question about each one. Then you turned four answers into one. You have a tool for each of those three things: `moved`, `isFree`, and the quantifier you took apart two steps ago.
+
+Replace the line `return true;` in `canMove`, and make its comment say what it does now. You're done when the T stops at the walls and lands on the grey squares.
+
+```hints
+nudge: Which squares must be free: the ones the piece covers now, or the ones it would cover? Which function gives you those?
+concept: The piece fits when every square it would cover is free. One bad square is enough to stop it, however good the other three are. So the four answers are joined by and, and that is every.
+shape: Call moved with the three things canMove was given; the result is an array. Call .every( ) on that array, and hand it an arrow function that takes one cell and returns isFree of the cell's row and the cell's col. Return the whole thing.
+answer: One line does all three things:
+~~~javascript
+// A piece can move when every one of its moved squares is free.
+function canMove(cells, dRow, dCol) {
+  return moved(cells, dRow, dCol).every((cell) => isFree(cell.row, cell.col));
+}
+~~~
+A for loop that returns false at the first square that isn't free, and true after the loop, is just as right: it's everyOne, written in place. Two slips to look for. cells.every(...) asks about the squares the piece is on already, so it steps into the wall first and is stuck there afterwards. And an arrow function with braces, (cell) => { isFree(cell.row, cell.col) }, returns nothing at all, which counts as false, so the piece never moves.
+```
+
+Save and reload. Press Left until the T stops against the wall. Press Right, then Down until it stops. Drop it over the notch (its stem in column 4), and it settles into the notch, with its stem in the bottom row. Over a filled square it rests on top. Every one of those stops is your `canMove` returning false.
+
+```check
+page blockfall/index.html "[canMove(piece, 1, 0), canMove(piece, 0, -4), canMove(piece, 18, 0), canMove(piece, 18, -1)].join(',')" true,false,true,false errors=none -- canMove should give the answers in the table's four rows.
+page blockfall/index.html "canMove(piece, 0, -3)" true -- Column 0 is still on the board.
+page blockfall/index.html "(() => { for (let i = 0; i < 10; i++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' })); return Math.min(...piece.map((c) => c.col)); })()" 0 -- Pressing Left ten times should stop the piece against the left wall, at column 0.
 page blockfall/index.html "(() => { for (let i = 0; i < 25; i++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' })); return piece.map((c) => c.row).join(','); })()" 18,18,18,19 -- Dropped straight down, the T should settle into the notch: top at row 18, stem at row 19.
 ```
 
 ## The wrong quantifier
 
-**Break it.** Change one word in `canMove`: `.every(` to `.some(`. The comment now lies, but the code reads plausibly: "the piece can move if some square is free". `some` is the other quantifier, coming up next. It's true when at least one member passes.
+**Break it.** (If you wrote `canMove` as a loop, put in the one-line version from the last hint first. The rest of the lesson builds on it.) Change one word in `canMove`: `.every(` to `.some(`. The comment now lies, but the code reads plausibly: "the piece can move if some square is free". `some` is the other quantifier, coming up next. It's true when at least one member passes.
 
 ```predict
 question: With `.some(`, reload and press Left about ten times. What happens to the T?

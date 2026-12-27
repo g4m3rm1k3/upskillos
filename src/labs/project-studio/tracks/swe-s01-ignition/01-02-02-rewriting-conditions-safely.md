@@ -390,10 +390,10 @@ differ: b'a\n' [] [] [b'a', b'b'] expected False got True
 1. **An empty query rejects everything.** With no `--none` terms, `all(...)` of nothing is true, since there's no term that fails, so `not all(...)` is false and no line passes. `filter.py samples/app.log --all error` prints nothing at all. The obvious query hid it because it happened to have a `--none` term.
 2. **`--none a b` keeps a line containing `a`.** "Not all of a and b are in the line" is true, because `b` isn't. But the rule said *none* of them may be in it.
 
-Both are the same slip, and De Morgan names it. "None of the terms is in the line" is "not (a in line or b in line or …)", which is `not any(...)`. By De Morgan that also equals `all(term not in line ...)`. It is not `not all(...)`, which means "at least one is missing".
+Both are the same slip. The rule says that *none* of the terms may be in the line. `not all(...)` says that *not every one* of them is, which is a much weaker demand. You'll put it right yourself, after a look at the first counterexample: why is `all` of nothing true?
 
 ```check
-run "cd kit; .venv/Scripts/python check_filter.py" stdout="4096 cases, 521 differences" -- For this step, the --none part is `not all(...)`, as shown; the next step fixes it.
+run "cd kit; .venv/Scripts/python check_filter.py" stdout="4096 cases, 521 differences" -- For this step, the --none part is `not all(...)`, as shown; you'll fix it shortly.
 ```
 
 ## Why all of nothing is True {#all-of-nothing}
@@ -438,60 +438,35 @@ There's a third way to see it: "all of them pass" is false only if you can point
 
 So `not all(...)` over an empty `--none` group is `not True`, and every line was thrown away. The mistake wasn't in how `all` treats nothing. It was in asking "not all" when the rule said "none".
 
-## Fix it, and prove it
+## Your turn: fix it, and prove it
 
-One word changes, `all` to `any`, in the `--none` part. Check it against the empty group first: `any` of nothing is False, `not False` is True, so with no `--none` terms every line passes. That's what "no condition" should mean.
+`matches` is right about `--all` and `--any`, and wrong about `--none`. You have two counterexamples. Before you change the code, work out what the `--none` part must give. Fill in the fourth column yourself, from the rule in words, "no `--none` term is in the line", and only then look at it:
 
-And the `--any` part? `any` of nothing is False there too, and this time that's *not* what we want, so the implication `not any_terms or …` steps in. The `--all` part needs no help: all of nothing is already True. Three groups, three different relations to nothing.
+| The line contains | `--none` terms | Is each one in the line? | Should the part be true? | `not all(...)` gives |
+|---|---|---|---|---|
+| only c | a, b | no, no | yes | True |
+| only a | a, b | yes, no | no | **True** |
+| a and b | a, b | yes, yes | no | False |
+| only a | (nothing given) | | yes | **False** |
 
-```python file=kit/filter.py
-import sys
+The two values in bold are the two faults the harness found. The middle rows show what is wrong with the question: one term in the line should be enough to fail, and `not all` waits until every one of them is there. The last row is the empty group. No condition was asked for, so nothing should be rejected.
 
+Now rewrite the last line of the expression in `matches`, the one that begins `and not all`. Leave the other two parts alone.
 
-# The query: a line matches when it contains every --all term,
-# at least one --any term (if any were given), and no --none term.
-def matches(line, all_terms, any_terms, none_terms):
-    return (
-        all(term in line for term in all_terms)
-        and (not any_terms or any(term in line for term in any_terms))
+You don't have to wonder whether you got it right. Run `.venv/bin/python check_filter.py`. You're done when it prints `4096 cases, 0 differences`. If it doesn't, read the first `differ:` line and find its row in the table.
+
+```hints
+nudge: Say "none of them is in the line" in another way, starting with the words "it is not the case that ...".
+concept: "None is in the line" is "not (a is in the line, or b is in the line, or ...)". So what stands inside the not is an or over the whole group. Which of Python's two functions is or over a sequence?
+shape: Keep the not, and keep the generator expression term in line for term in none_terms. Only the function around it changes. Then check the empty group: what does that function give for nothing, and what does not make of it?
+answer: One word changes:
+~~~python
         and not any(term in line for term in none_terms)
-    )
-
-
-# Copy the lines that match from a stream of bytes to standard output.
-def filter_lines(stream, all_terms, any_terms, none_terms):
-    for line in stream:
-        if matches(line, all_terms, any_terms, none_terms):
-            sys.stdout.buffer.write(line)
-
-
-def main():
-    args = sys.argv[1:]
-    if len(args) == 0:
-        sys.exit("usage: filter.py FILE [--all TERM ...] [--any TERM ...] [--none TERM ...]")
-
-    groups = {"--all": [], "--any": [], "--none": []}
-    group = None
-    for arg in args[1:]:
-        if arg in groups:
-            group = groups[arg]
-        elif group is None:
-            sys.exit("filter.py: put --all, --any or --none before " + arg)
-        else:
-            group.append(arg.encode("utf-8"))
-
-    if args[0] == "-":
-        filter_lines(sys.stdin.buffer, groups["--all"], groups["--any"], groups["--none"])
-    else:
-        with open(args[0], "rb") as file:
-            filter_lines(file, groups["--all"], groups["--any"], groups["--none"])
-
-
-if __name__ == "__main__":
-    main()
+~~~
+any of nothing is False, and not False is True, so with no --none terms every line passes. By De Morgan you can also write it as all(term not in line for term in none_terms), with the not inside: every term is absent. Both give 0 differences. Now compare the three groups. --all needs no help with nothing, because all of nothing is already True. --none gets it from the not. --any is the odd one: any of nothing is False there too, and that isn't what we want, so the implication not any_terms or ... steps in.
 ```
 
-Save it and run `.venv/bin/python check_filter.py`: `4096 cases, 0 differences`. This time that's a real result, since two different programs agree on every pattern of terms. Then the queries from 01-02-01 give the same lines as before: `--all error` prints the three error lines, and `--any disk slow` prints `error: disk full` and `warning: slow response`.
+This time 0 differences is a real result, since two different programs agree on every pattern of terms. Then the queries from 01-02-01 give the same lines as before: `--all error` prints the three error lines, and `--any disk slow` prints `error: disk full` and `warning: slow response`.
 
 Is the flat version *better*? It reads like the rule's sentence, one clause per part, and a reviewer can match it against the specification at a glance. But nothing about flattening made it correct: the harness did. Without it, the wrong version would have shipped, because it passed the example people try.
 
@@ -504,7 +479,7 @@ Is the flat version *better*? It reads like the rule's sentence, one clause per 
 | Flatten with the laws, then check exhaustively (chosen) | Needs a reference and a harness. In exchange, the rewrite is proved for every pattern of terms, not sampled |
 
 ```check
-run "cd kit; .venv/Scripts/python check_filter.py" stdout="4096 cases, 0 differences" -- The --none part should be not any(...): none of the terms may be in the line.
+run "cd kit; .venv/Scripts/python check_filter.py" stdout="4096 cases, 0 differences" -- The --none part should be true exactly when none of its terms is in the line, and with no terms at all. Read the first differ line.
 run "cd kit; .venv/Scripts/python filter.py samples/app.log --all error" stdout="error: retry failed" -- With no --none terms, every line with error should pass.
 run "cd kit; .venv/Scripts/python filter.py samples/app.log --all error --any disk retry --none counter" stdout="disk full" without="counter" -- All three groups should still apply at once.
 ```

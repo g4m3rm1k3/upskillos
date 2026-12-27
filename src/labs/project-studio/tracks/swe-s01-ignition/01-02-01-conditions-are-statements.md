@@ -272,7 +272,7 @@ explain: It prints `debug: error counter reset`, and also the three lines with n
 ```
 
 ```check
-run "cd kit; .venv/Scripts/python filter.py samples/app.log --all error" stdout="info: start" -- Use line.find(term) for this step, as shown; the next step fixes it.
+run "cd kit; .venv/Scripts/python filter.py samples/app.log --all error" stdout="info: start" -- Use line.find(term) for this step, as shown; you'll fix it shortly.
 ```
 
 ## Truthiness
@@ -302,57 +302,7 @@ Now trace the bug, line by line:
 - `info: start`: `find` gives -1, which is truthy, so it passes, though it has no `error`.
 - `debug: error counter reset`: `find` gives 7, truthy, so it passes, correctly, but by luck.
 
-The condition tested *a number's truthiness* when it meant *a proposition*: "does the line contain the term?". Python has an operator that asks exactly that: `term in line` is `True` or `False`, nothing else. Two lines change:
-
-```python file=kit/filter.py
-import sys
-
-
-# The query: a line matches when it contains every --all term and no --none term.
-def matches(line, all_terms, none_terms):
-    for term in all_terms:
-        if term not in line:
-            return False
-    for term in none_terms:
-        if term in line:
-            return False
-    return True
-
-
-# Copy the lines that match from a stream of bytes to standard output.
-def filter_lines(stream, all_terms, none_terms):
-    for line in stream:
-        if matches(line, all_terms, none_terms):
-            sys.stdout.buffer.write(line)
-
-
-def main():
-    args = sys.argv[1:]
-    if len(args) == 0:
-        sys.exit("usage: filter.py FILE [--all TERM ...] [--none TERM ...]")
-
-    groups = {"--all": [], "--none": []}
-    group = None
-    for arg in args[1:]:
-        if arg in groups:
-            group = groups[arg]
-        elif group is None:
-            sys.exit("filter.py: put --all or --none before " + arg)
-        else:
-            group.append(arg.encode("utf-8"))
-
-    if args[0] == "-":
-        filter_lines(sys.stdin.buffer, groups["--all"], groups["--none"])
-    else:
-        with open(args[0], "rb") as file:
-            filter_lines(file, groups["--all"], groups["--none"])
-
-
-if __name__ == "__main__":
-    main()
-```
-
-Save it and run the same command: it prints the three lines that contain `error`. Then `.venv/bin/python filter.py samples/app.log --all error --none debug` prints only `error: disk full`, the opening's condition at work. And `filter` joins a pipeline: `.venv/bin/python filter.py samples/app.log --none info | .venv/bin/python count.py` counts the 4 lines that aren't info lines.
+The condition tested *a number's truthiness* when it meant *a proposition*: "does the line contain the term?". `find` can't answer that. It answers "where?".
 
 You've already relied on the opposite care. `count.py` says `if counts["characters"] is None:`, not `if not counts["characters"]:`.
 
@@ -361,8 +311,52 @@ question: If count.py used `if not counts["characters"]:` instead, what would it
 explain: "characters: not utf-8 text". An empty file has 0 characters, and 0 is falsy, so the test can't tell "no characters" from "not text". `is None` asks the question that was meant. A truthiness test is safe only when every falsy value really means the same thing.
 ```
 
+## Your turn: ask the question you meant {#ask-what-you-meant}
+
+`matches` has two loops, and each asks its question with `find`. Python has an operator that asks "is it there?" and answers `True` or `False`, never a position:
+
+```
+.venv/bin/python -c "print(b'error' in b'error: disk full', b'error' in b'info: start')"
+```
+
+It prints `True False`. For the opposite question there is `not in`: `b'z' not in b'abc'` is `True`.
+
+`matches` works by finding a reason to reject a line. So before you change anything, decide what counts as a reason in each loop. The first loop goes through the `--all` terms, the second through the `--none` terms. Take the query `--all error --none debug`:
+
+| Line | Contains `error`? | Contains `debug`? | First loop | Second loop |
+|---|---|---|---|---|
+| `error: disk full` | yes | no | goes on | goes on: keep it |
+| `info: start` | no | no | rejects | |
+| `debug: error counter reset` | yes | yes | goes on | rejects |
+
+The two loops reject for opposite reasons. Say each reason aloud as a whole sentence, "reject the line if the term ...", and then write that sentence in Python.
+
+Change the two `if` lines in `matches`, and nothing else. You're done when `.venv/bin/python filter.py samples/app.log --all error` prints the three lines that contain `error`.
+
+```hints
+nudge: Look at the first loop only. A term from --all is in your hand, and you have a line. What must be true about the two of them for the line to be thrown away?
+concept: An --all term has to be there, so its loop rejects when the term is missing. A --none term must not be there, so its loop rejects when the term is present. One of the two conditions needs a not, and the other doesn't.
+shape: Both conditions have the term on the left and the line on the right: term, then in or not in, then line. The return False under each stays as it is.
+answer: The function with its two new conditions:
+~~~python
+def matches(line, all_terms, none_terms):
+    for term in all_terms:
+        if term not in line:
+            return False
+    for term in none_terms:
+        if term in line:
+            return False
+    return True
+~~~
+Two slips to look for. With the two conditions swapped, --all error keeps exactly the lines you wanted gone. And line in term asks whether the whole line sits inside the word, which it never does.
+```
+
+With both changed, `.venv/bin/python filter.py samples/app.log --all error --none debug` prints only `error: disk full`, the opening's condition at work. And `filter` joins a pipeline: `.venv/bin/python filter.py samples/app.log --none info | .venv/bin/python count.py` counts the 4 lines that aren't info lines.
+
+You could also have kept `find` and written `line.find(term) == -1`. It's correct, but every reader has to remember what -1 stands for. `in` says what you mean.
+
 ```check
-run "cd kit; .venv/Scripts/python filter.py samples/app.log --all error" stdout="error: disk full" without="info: start" -- Test whether the line contains the term with `term in line`, not with find.
+run "cd kit; .venv/Scripts/python filter.py samples/app.log --all error" stdout="error: disk full" without="info: start" -- An --all term that is missing from the line should reject it, and one that is there shouldn't, wherever it stands.
 run "cd kit; .venv/Scripts/python filter.py samples/app.log --all error --none debug" stdout="error: disk full" without="counter" -- A --none term should remove every line that contains it.
 run "cd kit; .venv/Scripts/python filter.py - --all error" stdin="x error\ny\n" stdout="x error" without="y" -- A path of - should read standard input.
 run "cd kit; .venv/Scripts/python filter.py" exit=1 stderr="usage:" -- With no arguments, filter.py should print a usage line and end with status 1.

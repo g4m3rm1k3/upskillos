@@ -175,29 +175,48 @@ run "cd kit; .venv/Scripts/python filter.py samples/app.log --all disk --none di
 run "cd kit; .venv/Scripts/python filter.py samples/app.log --all error --none debug" stdout="error: disk full" -- A query that can match should still filter as before.
 ```
 
-## Search every candidate line
+## Your turn: search every candidate line
 
 A shortcut needs an argument for why it's right. A search needs only patience: build every line that could matter, and ask `matches` about each one. That's always correct, because it uses `matches` itself, the real definition, with substrings and all.
 
-Which lines matter? Only which of the query's terms a line contains can affect `matches`. So try one line for each **subset** of the query's terms, built with `itertools.combinations` as in `check_filter.py`. The terms are joined with a zero byte, `b"\0"`; the next step shows why. If any real line matches, then the line made of the `--all` terms and one `--any` term it contains matches too, and that subset is among those tried. So the search can't miss.
+Which lines matter? Only which of the query's terms a line contains can affect `matches`. So one line for each **subset** of the query's terms is enough. Suppose some real line matches. Then take only the `--all` terms and one `--any` term that it contains, and make a line of those:
 
-Why would that smaller line match? It has every `--all` term and an `--any` term, so it meets the demands. Could it contain a forbidden term? Everything in it was also in the real line, and the real line contained no forbidden term. Leaving things out of a line can't put a forbidden one in.
+- It has every `--all` term and an `--any` term, so it meets the demands.
+- It has no forbidden term, because everything in it was also in the real line. Leaving things out of a line can't put a forbidden one in.
 
-```python file=kit/filter.py
-import itertools
-import sys
+So that smaller line matches too, and it is one of the subsets. If the search finds nothing, there is nothing to find.
 
+Do one by hand. For `--all error --none err` the terms are `error` and `err`, so there are four subsets:
 
-# The query: a line matches when it contains every --all term,
-# at least one --any term (if any were given), and no --none term.
-def matches(line, all_terms, any_terms, none_terms):
-    return (
-        all(term in line for term in all_terms)
-        and (not any_terms or any(term in line for term in any_terms))
-        and not any(term in line for term in none_terms)
-    )
+| Subset | Has every `--all` term? | Free of every `--none` term? | `matches` |
+|---|---|---|---|
+| (nothing) | no | yes | False |
+| `error` | yes | **no**, `err` is inside it | False |
+| `err` | no | no | False |
+| `error`, `err` | yes | no | False |
 
+No row matches, so the answer is "impossible", which the shortcut missed. For `--all error --none debug` the search can stop at its second row: the line `error` matches, and one match is all it takes.
 
+```predict
+question: The query `--any disk slow --none disk slow` puts four terms in the list: disk, slow, disk, slow. How many subsets does the search try before it can say "impossible"?
+answer: 16
+explain: Each of the four places in the list is in or out: 2 × 2 × 2 × 2. No line matches, so it has to try them all. Some give the same line twice, because the terms repeat. That wastes a little time and can't make the answer wrong.
+verify: cd kit; .venv/Scripts/python -c "import itertools; t = ['disk', 'slow', 'disk', 'slow']; print(sum(len(list(itertools.combinations(t, n))) for n in range(5)))"
+```
+
+You've met every piece of this. `check_filter.py` collects all subsets with two loops: `size` from 0 to the number of terms, then `itertools.combinations(terms, size)`. Two things are particular to this step:
+
+- `all_terms + any_terms + none_terms` puts the three lists into one.
+- Build the line with `b"\0".join(subset)`, a zero byte between the terms. The next step shows why it isn't a space.
+
+Replace the body of `can_match`, and its comment. Add `import itertools` at the top of the file. You're done when all three impossible queries print `filter.py: no line can ever match this query`.
+
+```hints
+nudge: What are you looking for in the table: a row that says True, or a row that says False? When can you stop, and when do you have to go on to the end?
+concept: You need one line that matches. The first one you find settles it: return True at once. Only when every subset has been tried and none matched can you say False. It's the opposite of everyOne in 01-02-03, which looked for one failure.
+shape: Put the terms into one list. Loop size over range(len(terms) + 1), and inside it loop subset over itertools.combinations(terms, size). In the inner loop, build the line, and if matches(line, all_terms, any_terms, none_terms), return True. The return False comes after both loops, not indented under either.
+answer: With import itertools at the top of filter.py:
+~~~python
 # Can any line at all match the query? Try a line made of each subset of
 # the query's terms. A term never contains a zero byte, so joining with one
 # can't create a term that wasn't in the subset.
@@ -209,50 +228,17 @@ def can_match(all_terms, any_terms, none_terms):
             if matches(line, all_terms, any_terms, none_terms):
                 return True
     return False
-
-
-# Copy the lines that match from a stream of bytes to standard output.
-def filter_lines(stream, all_terms, any_terms, none_terms):
-    for line in stream:
-        if matches(line, all_terms, any_terms, none_terms):
-            sys.stdout.buffer.write(line)
-
-
-def main():
-    args = sys.argv[1:]
-    if len(args) == 0:
-        sys.exit("usage: filter.py FILE [--all TERM ...] [--any TERM ...] [--none TERM ...]")
-
-    groups = {"--all": [], "--any": [], "--none": []}
-    group = None
-    for arg in args[1:]:
-        if arg in groups:
-            group = groups[arg]
-        elif group is None:
-            sys.exit("filter.py: put --all, --any or --none before " + arg)
-        else:
-            group.append(arg.encode("utf-8"))
-
-    if not can_match(groups["--all"], groups["--any"], groups["--none"]):
-        sys.exit("filter.py: no line can ever match this query")
-
-    if args[0] == "-":
-        filter_lines(sys.stdin.buffer, groups["--all"], groups["--any"], groups["--none"])
-    else:
-        with open(args[0], "rb") as file:
-            filter_lines(file, groups["--all"], groups["--any"], groups["--none"])
-
-
-if __name__ == "__main__":
-    main()
+~~~
+Two slips to look for. Return False inside the loop gives up after the first subset, the empty one, and then nearly every query is called impossible. And range(len(terms)), without the + 1, never tries all the terms together, so --all disk slow is called impossible.
 ```
 
-Save it and run the three queries once more: all three now print `filter.py: no line can ever match this query`, and end with status 1. `--all error --none debug` still prints `error: disk full`, and `check_filter.py` still reports `4096 cases, 0 differences`, because `matches` hasn't changed.
+Run the three queries once more: all three are refused, with status 1. `--all error --none debug` still prints `error: disk full`, and `check_filter.py` still reports `4096 cases, 0 differences`, because `matches` hasn't changed.
 
 ```check
 run "cd kit; .venv/Scripts/python filter.py samples/app.log --all error --none err" exit=1 stderr="no line can ever match" -- can_match should search lines built from subsets of the terms, and use matches on each.
 run "cd kit; .venv/Scripts/python filter.py samples/app.log --any disk slow --none disk slow" exit=1 stderr="no line can ever match" -- Every way to satisfy --any here uses a forbidden term.
 run "cd kit; .venv/Scripts/python filter.py samples/app.log --all error --none debug" stdout="error: disk full" -- Satisfiable queries should filter as before.
+run "cd kit; .venv/Scripts/python -c \"from filter import can_match; print(can_match([b'disk', b'slow'], [], []), can_match([], [], []))\"" stdout="True True" -- A query that needs all of its terms at once is possible, and so is an empty one.
 ```
 
 ## Joining without making new words {#joining-without-making-new-words}
