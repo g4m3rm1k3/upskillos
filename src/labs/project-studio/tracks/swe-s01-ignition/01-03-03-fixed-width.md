@@ -858,4 +858,6 @@ question: A game saves a player's score as s8, a signed byte. The file holds 9c.
 explain: 0x9c is 156, top bit set, so signed it's 156 − 256 = −100. 100 + 100 = 200 = 0xc8, which fits in a byte unsigned but not signed: the file holds c8, and the game shows 200 − 256 = −56. The player loses points by winning them. The fix is a wider type or a check that refuses the overflow, never a silent wrap: this is the to_bytes ValueError, and module 1.10 is about errors like it.
 ```
 
+**Practise it:** [Which byte comes first?](#/lab/from-codes-up?practice=byte-order) and [Negative numbers on 8 wires](#/lab/from-codes-up?practice=negative) in From Codes Up. Then [Read a file from its bytes](#/lab/from-codes-up?practice=raw-file), which needs everything in this module at once. Every question is new, with a worked answer, and three right in a row without a hint masters a drill. A minute or two on another day is worth more than ten now.
+
 **Next:** module 1.4 is about names and the objects they refer to. 01-04-01 asks what `a = b` does in Python and JavaScript: whether it copies the thing or just gives it a second name, and why that difference causes more bugs than any number format.

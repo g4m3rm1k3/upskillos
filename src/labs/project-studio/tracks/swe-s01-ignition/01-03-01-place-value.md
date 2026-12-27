@@ -592,4 +592,6 @@ question: A colour picker shows a web colour as #1e90ff: three bytes, for red, g
 explain: 1e is 1 × 16 + 14 = 30, 90 is 9 × 16 + 0 = 144, and ff is 255: red 30, green 144, blue 255, a bright blue. Each channel is one byte, from 0 to 255, and a byte is always exactly two hex digits, so three bytes are always six. In decimal the same colour would need between 3 and 9 digits, and you couldn't tell where one channel ends and the next begins without separators.
 ```
 
+**Practise it:** [Bytes in hexadecimal](#/lab/from-codes-up?practice=hex) in From Codes Up. Every question is new, with a worked answer, and three right in a row without a hint masters a drill. A minute or two on another day is worth more than ten now.
+
 **Next:** 01-03-02 works on the bits themselves. Bitwise operations (and, or, xor, not, shifts and masks) pick bits out and set them, and Blockfall stores each board row as a single number, so "this row is full" becomes one comparison.

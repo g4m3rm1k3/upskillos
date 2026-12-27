@@ -327,9 +327,9 @@ export default function ProjectStudio() {
     }
   }, [privateLessons, trackKey]);
   useEntryLink('project-studio', search => {
-    const requested = new URLSearchParams(search).get('track');
+    const query = new URLSearchParams(search), requested = query.get('track'), lesson = query.get('lesson');
     // Use the normal switch path so unsaved files and running processes stay protected.
-    if (requested && Object.hasOwn(tracks, requested)) void selectTrack(requested);
+    if (requested && Object.hasOwn(tracks, requested)) void selectTrack(requested, tracks[requested].find(item => item.id === lesson)?.id);
   });
   const pickProject = useCallback(async () => {
     if (!(await flushProject())) return;

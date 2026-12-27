@@ -548,4 +548,6 @@ explain: 226 is 128 + 64 + 32 + 2, so its switches start with 1110: a character 
 verify: cd kit; .venv/Scripts/python -c "t = bytes([226, 130, 172]).decode('utf-8'); print('One' if len(t) == 1 and ord(t) == 8364 else 'no')"
 ```
 
+**Practise it:** [Characters as UTF-8 bytes](#/lab/from-codes-up?practice=utf8) in From Codes Up. Every question is new, with a worked answer, and three right in a row without a hint masters a drill. A minute or two on another day is worth more than ten now.
+
 **Next:** lesson 01-01-02 makes `count` read standard input, so it can sit in a pipeline, and separates the counting from the reading and printing.

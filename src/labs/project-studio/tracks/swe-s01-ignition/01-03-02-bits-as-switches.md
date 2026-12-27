@@ -845,4 +845,6 @@ question: A network protocol packs a header into one 16-bit number: the top 4 bi
 explain: The version is in bits 12 to 15, so shift it down by 12 and mask with 4 bits: (h >> 12) & 0xf. (Here the mask is optional, since nothing sits above bit 15, but it says which bits you mean and stays right if the header is ever wider.) The urgent flag is bit 3: (h & (1 << 3)) !== 0, with the brackets, or the same thing written as (h & 0x08) !== 0. The header length is (h >> 8) & 0xf. Shift, then mask, for a field; AND with a one-bit mask for a flag.
 ```
 
+**Practise it:** [Masks: change or read chosen bits](#/lab/from-codes-up?practice=masks) in From Codes Up. Every question is new, with a worked answer, and three right in a row without a hint masters a drill. A minute or two on another day is worth more than ten now.
+
 **Next:** 01-03-03 asks what a number's bits mean when there's a limited number of them. Why is `~12` negative? What happens when a number grows past its width? And which byte comes first when a number takes several? Kit's `hexdump` learns to read 16- and 32-bit numbers from a file, both ways round.

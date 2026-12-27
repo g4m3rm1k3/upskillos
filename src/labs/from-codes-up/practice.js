@@ -8,6 +8,7 @@
 import { runDirect } from '../grapher-lab/runner-core.js'
 import { STEPS, codeOf } from './curriculum.js'
 import { joinFiles, referenceFiles } from './project.js'
+import { BYTE_SKILLS } from './byteDrills.js'
 
 let labSource = null
 const lab = () => (labSource ??= joinFiles(referenceFiles(STEPS.length - 1)).source)
@@ -82,6 +83,7 @@ export const SKILLS = [
         why: `${k} is ${bitsOf(k, 8).join('')}. Flipped: ${bitsOf(flipped, 8).join('')} (${flipped}). Plus 1: ${answer.join('')} (${256 - k}). Adding it to anything goes round the 256-wheel to ${k} less.` }
     },
   },
+  ...BYTE_SKILLS,
   {
     id: 'truth', title: 'A circuit\'s truth table', lesson: 'fcu-1-5-tables', know: "A truth table lists every row of inputs. With three inputs a, b, c there are 8 rows, 000 to 111. AND is 1 only when both sides are 1; OR is 1 when either side is 1; NOT flips 0 ↔ 1. Work out each bracket for the row, then join the two results.\n\nExample: out = (a AND b) OR (NOT c), row a=1 b=0 c=0: a AND b = 0, NOT c = 1, 0 OR 1 = **1**.",
     gen(r) {

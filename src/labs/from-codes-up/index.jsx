@@ -73,8 +73,12 @@ export default function FromCodesUp() {
   const go = target => { setWork(w => ({ ...w, current: target.id })); scroller.current?.scrollTo?.({ top: 0 }) }
   const openPage = name => setWork(w => ({ ...w, current: name, lastStep: ['trace', 'computer', 'faults', 'practice'].includes(w.current) ? w.lastStep : w.current }))
   useEntryLink('from-codes-up', search => {
-    const target = STEPS.find(s => s.id === new URLSearchParams(search).get('step'))
+    const query = new URLSearchParams(search)
+    const target = STEPS.find(s => s.id === query.get('step'))
     if (target) go(target)
+    // ?practice=hex opens the Practice page on that drill.
+    const drill = SKILLS.find(s => s.id === query.get('practice'))
+    if (drill) { setWork(w => ({ ...w, practice: { ...w.practice, tab: 'drills', skill: drill.id } })); openPage('practice') }
   })
   const onPass = () => {
     const mine = joinFiles(work.files)

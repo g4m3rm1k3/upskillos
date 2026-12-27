@@ -1,15 +1,22 @@
 // The practice generators, rebuilds and gate targets, checked against the lab's own machine.
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { runDirect, grade } from '../grapher-lab/runner-core.js'
 import { STEPS } from './curriculum.js'
 import { joinFiles, referenceFiles } from './project.js'
 import { SKILLS, question, record, MASTERY, REBUILDS, rebuildOf, without, TARGETS, solves, rowsOf } from './practice.js'
 import { mathsRight } from './maths.js'
+import { makeFile, utf8Of } from './byteDrills.js'
+import { rng } from './practice.js'
 
 describe('drills', () => {
   it('every skill reviews a real lesson', () => {
     const ids = new Set(STEPS.map(s => s.id))
-    for (const s of SKILLS) expect(ids.has(s.lesson), s.id).toBe(true)
+    for (const s of SKILLS) {
+      if (!s.taught) { expect(ids.has(s.lesson), s.id).toBe(true); continue }
+      const query = new URLSearchParams(s.taught.href.split('?')[1])
+      expect(existsSync(`src/labs/project-studio/tracks/${query.get('lesson')}.md`), s.taught.href).toBe(true)
+    }
   })
   it('every skill teaches its method, with a worked example, before it asks', () => {
     for (const s of SKILLS) {
@@ -52,6 +59,64 @@ describe('drills', () => {
     for (let i = 0; i < MASTERY; i++) s = record(s, { right: true })
     expect(s.mastered).toBe(true)
     expect(record(s, { right: false }).mastered).toBe(true)
+  })
+})
+
+describe('byte drills', () => {
+  const ask = (id, seed) => question(SKILLS.find(s => s.id === id), seed)
+  const bytesIn = text => text.split(/[ ,]+/).map(b => parseInt(b, 16))
+  const bold = q => [...q.prompt.matchAll(/\*\*(.+?)\*\*/g)].map(m => m[1])
+  const seeds = Array.from({ length: 200 }, (_, i) => i + 1)
+
+  it('hex answers are accepted however the bytes are written, and only when they are right', () => {
+    const q = { kind: 'hex', answer: 'C3 A9' }
+    for (const given of ['C3 A9', 'c3a9', '0xC3, 0xA9']) expect(mathsRight(q, given), given).toBe(true)
+    for (const given of ['A9 C3', 'C3', '', null]) expect(mathsRight(q, given), String(given)).toBe(false)
+  })
+  it('masks agree with the expression in the question', () => {
+    for (const seed of seeds) {
+      const q = ask('masks', seed), x = parseInt(bold(q)[0], 2)
+      const value = new Function('x', `return ${q.prompt.match(/`(.+)`/)[1]}`)(x)
+      expect(q.kind === 'bits' ? parseInt(q.answer.join(''), 2) : q.answer, q.prompt).toBe(value)
+    }
+  })
+  it('UTF-8 answers agree with a real decoder', () => {
+    for (const seed of seeds) {
+      const q = ask('utf8', seed)
+      if (q.prompt.includes('takes two bytes')) { expect(q.answer).toBe(utf8Of(bold(q)[0])[bold(q)[2] === 'second' ? 1 : 0]); continue }
+      const chars = [...new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(bold(q)[0].split(', ').map(Number)))]
+      expect(q.answer).toBe(q.prompt.includes('How many') ? chars.length : chars[0].codePointAt(0))
+    }
+  })
+  it('byte order agrees with DataView, signed and unsigned', () => {
+    for (const seed of seeds) {
+      const q = ask('byte-order', seed), little = q.prompt.includes('little-endian')
+      const bytes = bytesIn(q.kind === 'hex' ? q.answer : bold(q)[0]), view = new DataView(new Uint8Array(bytes).buffer)
+      const value = q.prompt.includes('**signed**') ? view.getInt16(0, little) : view.getUint16(0, little)
+      expect(value, q.prompt).toBe(q.kind === 'hex' ? Number(bold(q)[0]) : q.answer)
+    }
+  })
+  it('the file can be read back from its bytes alone', () => {
+    const asked = new Set()
+    for (const seed of seeds) {
+      const q = ask('raw-file', seed)
+      const b = q.dump.split('\n').flatMap(line => bytesIn(line.split(':')[1].trim()))
+      const countAt = 5 + b[4], scores = Array.from({ length: b[countAt] }, (_, k) => b[countAt + 1 + 2 * k] + 256 * b[countAt + 2 + 2 * k])
+      expect(countAt + 1 + 2 * scores.length).toBe(b.length - 1)
+      const k = ['first', 'second', 'third', 'fourth'].indexOf(bold(q)[0]), bit = ['sound', 'music', 'hard mode', 'finished'].indexOf(bold(q)[0])
+      const want = bit >= 0 ? (b.at(-1) >> bit & 1 ? 'Yes' : 'No') : k < 0 ? scores.length : q.prompt.includes('offset') ? countAt + 1 + 2 * k : scores[k]
+      asked.add(bit >= 0 ? 'flag' : k < 0 ? 'count' : q.prompt.includes('offset') ? 'offset' : 'score')
+      expect(q.answer, q.prompt).toBe(want)
+    }
+    expect(asked.size).toBe(4)
+    expect(makeFile(rng(3)).bytes.every(b => b >= 0 && b < 256)).toBe(true)
+  })
+  it('the lessons that link here name drills that exist', () => {
+    for (const lesson of ['01-01-01-what-a-file-holds', '01-03-01-place-value', '01-03-02-bits-as-switches', '01-03-03-fixed-width']) {
+      const links = [...readFileSync(`src/labs/project-studio/tracks/swe-s01-ignition/${lesson}.md`, 'utf8').matchAll(/from-codes-up\?practice=([\w-]+)/g)].map(m => m[1])
+      expect(links.length, lesson).toBeGreaterThan(0)
+      for (const id of links) expect(SKILLS.some(s => s.id === id), id).toBe(true)
+    }
   })
 })
 

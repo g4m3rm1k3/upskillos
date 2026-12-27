@@ -20,15 +20,16 @@ function Respond({ q, onSubmit, locked }) {
   const ready = q.kind === 'bits' ? given.every(v => v !== null) : String(given).trim() !== ''
   if (q.kind === 'choice') return <div className="fcu-ask-choices">{q.options.map(o => <button key={o} type="button" disabled={locked} onClick={() => onSubmit(o)}>{o}</button>)}</div>
   return <form className="fcu-ask-form" onSubmit={e => { e.preventDefault(); if (ready && !locked) onSubmit(given) }}>
-    {q.kind === 'number' ? <input autoFocus inputMode="decimal" aria-label="Your answer" value={given} disabled={locked} onChange={e => setGiven(e.target.value)} />
+    {q.kind === 'hex' ? <input autoFocus autoComplete="off" autoCapitalize="characters" spellCheck={false} aria-label="Your answer in hexadecimal" value={given} disabled={locked} onChange={e => setGiven(e.target.value)} />
+      : q.kind === 'number' ? <input autoFocus inputMode="decimal" aria-label="Your answer" value={given} disabled={locked} onChange={e => setGiven(e.target.value)} />
       : <div className="fcu-p-bits">{q.labels.map((label, i) => <span key={label} className="fcu-ask-bit" role="group" aria-label={label}><small>{label}</small>{[0, 1].map(v => <button key={v} type="button" disabled={locked} aria-pressed={given[i] === v} onClick={() => setGiven(g => g.map((x, j) => j === i ? v : x))}>{v}</button>)}</span>)}</div>}
     <button type="submit" className="fcu-primary" disabled={!ready || locked}>Check</button>
   </form>
 }
 
 function Drills({ practice, setPractice, progress = {}, onGo, markDone }) {
-  const [active, setActive] = useState(practice.skill ?? SKILLS[0].id)
-  const skill = SKILLS.find(s => s.id === active) ?? SKILLS[0]
+  // The chosen drill is the saved one, so a link to a drill changes it even while this page is open.
+  const skill = SKILLS.find(s => s.id === practice.skill) ?? SKILLS[0]
   const seed = practice.seeds?.[skill.id] ?? 1
   const q = useMemo(() => question(skill, seed), [skill, seed])
   const [hinted, setHinted] = useState(false)
@@ -50,7 +51,7 @@ function Drills({ practice, setPractice, progress = {}, onGo, markDone }) {
   return <div className="fcu-p-drills">
     <ul className="fcu-p-skills" aria-label="Skills">{SKILLS.map(s => {
       const st = practice.skills?.[s.id] ?? {}
-      return <li key={s.id}><button type="button" aria-current={s.id === skill.id ? 'true' : undefined} onClick={() => { setActive(s.id); setPractice(p => ({ ...p, skill: s.id })) }}>
+      return <li key={s.id}><button type="button" aria-current={s.id === skill.id ? 'true' : undefined} onClick={() => setPractice(p => ({ ...p, skill: s.id }))}>
         <span>{s.title}</span>
         <span className="fcu-p-meter" aria-label={st.mastered ? 'mastered' : `${st.streak ?? 0} of ${MASTERY} in a row`}>{st.mastered ? '✓' : Array.from({ length: MASTERY }, (_, i) => <i key={i} className={i < (st.streak ?? 0) ? 'on' : ''} />)}</span>
       </button></li>
@@ -60,10 +61,12 @@ function Drills({ practice, setPractice, progress = {}, onGo, markDone }) {
         <span className="fcu-muted">{state.mastered ? '✓ mastered' : `${state.streak ?? 0} of ${MASTERY} in a row, no hints`}</span></div>
       <div className="fcu-p-know"><div className="fcu-eyebrow">What you need to know</div><Md>{skill.know}</Md>
         {lesson && !progress[lesson.id] && <p className="fcu-muted">You haven't passed lesson {lesson.num} yet, where this is built step by step. <button type="button" className="fcu-textlink" onClick={() => onGo(lesson)}>Do lesson {lesson.num}: {lesson.title}</button> first, or try it with the note above.</p>}
+        {skill.taught && <p className="fcu-muted">Taught step by step in <a className="fcu-textlink" href={skill.taught.href}>{skill.taught.name}</a>.</p>}
       </div>
       <div className="fcu-eyebrow">Your question</div>
       <Md>{q.prompt}</Md>
       {q.code && <Code code={q.code} label="The program" />}
+      {q.dump && <pre className="fcu-p-dump" aria-label="The file's bytes in hexadecimal">{q.dump}</pre>}
       <Respond key={`${skill.id}-${seed}`} q={q} onSubmit={submit} locked={Boolean(result)} />
       {!result && (hinted ? <p className="fcu-p-hint"><strong>Hint.</strong> {q.hint}</p> : <button type="button" className="fcu-textlink" onClick={() => setHinted(true)}>Show a hint (this one won't count toward the streak)</button>)}
       {result && <div className={result.right ? 'fcu-p-result right' : 'fcu-p-result'}>

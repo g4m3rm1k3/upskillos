@@ -8,7 +8,7 @@
 // teach a wrong number.
 
 /**
- * A question: { kind: 'number' | 'choice' | 'bits', prompt, answer, hint, why, within?, options?, labels? }.
+ * A question: { kind: 'number' | 'choice' | 'bits' | 'hex', prompt, answer, hint, why, within?, options?, labels? }.
  * `within` is how far a number answer may be from the exact value (for rounding); 0 if left out.
  */
 
@@ -237,10 +237,14 @@ export function questionsOf(section) {
   return [...rows, ...section.asks]
 }
 
+// Bytes typed in hex: 'c3a9', 'C3 A9' and '0xC3, 0xA9' are the same answer.
+const hexDigits = text => String(text ?? '').toUpperCase().replace(/0X/g, '').replace(/[\s,]+/g, '')
+
 /** Does `given` answer `q`? Numbers accept 1/2-style fractions and commas; `within` allows rounding. */
 export function mathsRight(q, given) {
   if (q.kind === 'bits') return Array.isArray(given) && q.answer.every((v, i) => Number(given[i]) === v)
   if (q.kind === 'choice') return given === q.answer
+  if (q.kind === 'hex') return hexDigits(given) === hexDigits(q.answer)
   const text = String(given ?? '').replace(/,/g, '').replace(/\s+/g, '').replace(/^−/, '-')
   if (!text) return false
   const fraction = text.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/)
