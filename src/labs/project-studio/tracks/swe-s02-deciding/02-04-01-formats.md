@@ -352,7 +352,8 @@ Read the evidence. Six transactions differ, and only in their amounts: `-950.00`
 Delete the two files:
 
 ```
-rm nov.json nov-back.csv
+rm nov.json
+rm nov-back.csv
 ```
 
 ```check
@@ -561,7 +562,9 @@ amount = "-950.00"
 Even the bytes are identical: CSV → JSON → TOML → CSV gives back the file it started from. Delete the three files:
 
 ```
-rm nov.json nov.toml nov-back.csv
+rm nov.json
+rm nov.toml
+rm nov-back.csv
 ```
 
 ```check

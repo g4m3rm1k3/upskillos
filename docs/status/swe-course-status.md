@@ -561,7 +561,7 @@ An unknown encoding name still crashes with `LookupError`; 01-01-01 leaves that 
 - In development, the dev server ignores learners' project folders (`scripts/vite-learner-projects.mjs`). A project folder inside the repository used to freeze the app after every new or deleted file.
 
 - A single-file C# program (`dotnet run probe.cs`, used by checks that call the learner's library) turns off reflection-based JSON, because it's set up for native compilation. A learner's right answer that uses `JsonSerializer` then throws. Start the probe with `#:property PublishAot=false` (03-02-03).
-- PowerShell's `rm` takes one name: `rm a b` fails with "A positional parameter cannot be found". Write one `rm` per line. 03-01-02's first step had two names in one `rm` (fixed 2026-12-27). 02-04-01 still does, twice (`rm nov.json nov-back.csv` and `rm nov.json nov.toml nov-back.csv`; not changed).
+- PowerShell's `rm` takes one name: `rm a b` fails with "A positional parameter cannot be found". Write one `rm` per line. 03-01-02's first step had two names in one `rm` (fixed 2026-12-27). 02-04-01 had two more and 01-06-06 one (fixed 2026-12-27; no others in either course).
 
 ## Platform changes made for this course
 

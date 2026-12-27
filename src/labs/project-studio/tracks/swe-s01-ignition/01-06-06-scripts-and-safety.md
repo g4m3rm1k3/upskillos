@@ -373,7 +373,7 @@ explain: A signature answers one challenge only. A recorded password would work 
 
 The first time you connect to a server, SSH shows the server's own key fingerprint and asks whether to trust it. It's asking whether this is really the machine you meant, rather than someone in between pretending to be it. The right answer comes from checking the fingerprint against one the server's owner gave you some other way; typing `yes` without looking defeats the point. After that, SSH remembers the server (in `~/.ssh/known_hosts`) and warns loudly if its key ever changes.
 
-When you've looked at them and this step's check has passed, delete the demo keys: `rm notes/demo_key notes/demo_key.pub`. A private key in a project folder is one copy or commit away from being public. (No SSH server is used in this course, so the connection itself is described, not run.)
+When you've looked at them and this step's check has passed, delete the demo keys, one at a time: `rm notes/demo_key`, then `rm notes/demo_key.pub`. A private key in a project folder is one copy or commit away from being public. (No SSH server is used in this course, so the connection itself is described, not run.)
 
 ```check
 contains kit/notes/demo_key.pub "ssh-ed25519" -- Make the demo key pair with ssh-keygen in notes; delete it once this check has passed.
