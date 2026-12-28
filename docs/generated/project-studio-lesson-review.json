@@ -1,7 +1,7 @@
 {
   "scope": "Direct track Markdown lessons; support files excluded. Signals require human review and never certify mastery.",
   "summary": {
-    "lessons": 950,
+    "lessons": 951,
     "tracks": 146,
     "errors": {},
     "signals": {
@@ -11067,6 +11067,17 @@
       "maturity": "in-development",
       "firstStep": "A folder for each",
       "firstIndependentTask": "Your turn: say it in time",
+      "signals": [],
+      "errors": []
+    },
+    {
+      "id": "swe-s03-structure/03-13-01-decomposing-by-change",
+      "track": "swe-s03-structure",
+      "title": "Decomposing by Change",
+      "level": "bridge",
+      "maturity": "in-development",
+      "firstStep": "How far does a change reach?",
+      "firstIndependentTask": "Your turn: what is a tool?",
       "signals": [],
       "errors": []
     },
