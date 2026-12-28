@@ -40,7 +40,7 @@ export function Question({ problem, given, setGiven, onSubmit, locked, button = 
  * One problem to practise. Help is always there, one step at a time, but only a problem solved
  * without it counts: after help you get the same kind of problem with new numbers.
  */
-export function Practice({ kind, done, onDone, title }) {
+export function Practice({ kind, done, onDone, title, words }) {
   const [problem, setProblem] = useState(() => KINDS[kind].make(Math.random))
   const [given, setGiven] = useState('')
   const [shown, setShown] = useState(0)
@@ -66,6 +66,7 @@ export function Practice({ kind, done, onDone, title }) {
   return (
     <section className="ml-problem" ref={card} tabIndex={-1} aria-label={title}>
       <header><strong>{title}</strong>{done && <span className="ml-tag ok">✓ done alone</span>}</header>
+      {words}
       <Question problem={problem} given={given} setGiven={change} onSubmit={submit} locked={Boolean(right || gone)} />
       <div role="status">
         {right && <p className="ml-say ok">{shown === 0 ? 'Right, and you did it alone.' : 'Right. You had some help this time, so do one more on your own.'}</p>}

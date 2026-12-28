@@ -1,6 +1,8 @@
 // The words of lesson 1. `step` is where the word is taught; review.test.jsx checks that no entry
 // or card uses a word from a later step. `cards` are the recall questions about it: you type the
 // answer from memory, so `accept` lists the ways people write it.
+import { MODEL_GLOSSARY } from './temperatureModel.js'
+
 export const GLOSSARY = [
   { id: 'temperature', step: 'feel', term: 'Temperature', means: 'The number a thermometer gives for how hot or cold something is. It is the same whoever measures it.', example: 'Two people disagree about a bath. The thermometer doesn\'t.', cards: [
     { id: 'number', ask: 'What do we call the number that a thermometer gives?', accept: ['temperature'] },
@@ -50,4 +52,13 @@ export const GLOSSARY = [
   { id: 'twice', step: 'twice', term: '"Twice as hot"', means: '"How many times" only means something on a scale where zero means none. So change both temperatures to kelvin first, and then divide.', example: 'From 27 °C to 327 °C is 300 K to 600 K: twice.', cards: [
     { id: 'scale', ask: 'Someone asks how many *times* as hot something is. Which scale must you change to first?', accept: ['kelvin', 'k', 'kelvins', 'kelvin scale'], answer: 'kelvin' },
   ] },
+  ...MODEL_GLOSSARY,
 ]
+
+/** The words that help with each kind of problem, linked from the problem set. */
+export const HELP = {
+  feel: ['temperature'], settle: ['settle'], scaleRead: ['celsius', 'icepoint'], scaleLength: ['celsius', 'icepoint'],
+  toF: ['fahrenheit'], toC: ['fahrenheit'], difference: ['change'], motion: ['particle', 'average'], gas: ['pressure', 'kpa'],
+  toK: ['kelvin'], fromK: ['kelvin'], ratio: ['twice', 'kelvin'], axes: ['graph', 'axis'], slope: ['slope'], start: ['startingvalue', 'slope'],
+  predict: ['prediction', 'model'], miss: ['residual'], backwards: ['model', 'slope'], limits: ['extrapolation', 'residual'],
+}

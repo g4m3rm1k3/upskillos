@@ -1,6 +1,8 @@
 // Lesson 1: Temperature. Each step teaches one idea and then practises it. A step's `problems`
 // names the kinds in temperatureProblems.js that practise it, and `words` lists the terms it
 // introduces: temperature.test.js checks that no problem uses a term before its step.
+import { modelSteps } from './temperatureModel.js'
+
 export const temperature = {
   id: 'temperature',
   title: 'Temperature',
@@ -254,8 +256,13 @@ So the second is only about 7% hotter. And here this number is a real fact: in a
       ] },
       again: `Two trees stand in a flooded field. One sticks 2 metres out of the water, the other 4 metres. Is the second one twice as tall? You can't tell until you measure from the **ground**. If there are 10 metres under water, the trees are 12 and 14 metres tall. Celsius measures from the water line. Kelvin measures from the ground.`,
     },
+    ...modelSteps,
   ],
   done: `You can now say what a thermometer does: it shows its *own* temperature, which settles to that of whatever it touches. The number comes from two marks that people agreed on. Behind the number is the average motion of particles, and that has a bottom, where the kelvin scale starts.
+
+And you've built your first model: you plotted measurements, found the rule behind them, tested it on a reading it hadn't seen, and said where it stops being true.
+
+**The test for this lesson comes in lesson 2.** That's on purpose. Give yourself time to forget a little, because pulling something back from memory is what makes it stay. Until then, **Review** brings single questions back when they're due.
 
 **Next, lesson 2:** a cup and a bath can have the same temperature, and yet the bath can warm a cold room and the cup can't. What does the bath have more of?`,
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Practice, Prose, Question, Working } from './Problem.jsx'
+import { GLOSSARY, HELP } from './lessons/temperatureGlossary.js'
 import { KINDS, mark } from './lessons/temperatureProblems.js'
 import { allDone, kindsOf } from './progress.js'
 
@@ -10,20 +11,23 @@ export function shuffle(list, random = Math.random) {
 }
 
 /** Every kind of problem in the lesson, mixed, so you also have to see which idea it needs. */
-export function ProblemSet({ lesson, progress, update }) {
+export function ProblemSet({ lesson, progress, update, lookUp }) {
   const [order] = useState(() => shuffle(kindsOf(lesson)))
   const left = order.filter(kind => !progress.set[kind]).length
   return (
     <>
       <h1>Problem set</h1>
-      <Prose>{'These are the same kinds of problem you practised, in mixed order. Nothing says which idea a problem needs: seeing that is half of the work. Use a pencil. You can go back to the lesson whenever you like, and there\'s help on each problem, but a problem counts only when you solve it without the help.'}</Prose>
-      <p className="ml-count">{left === 0 ? 'All solved. You\'re ready for the test.' : `${order.length - left} of ${order.length} solved alone`}</p>
-      {order.map((kind, i) => <Practice key={kind} kind={kind} title={`Problem ${i + 1}`} done={progress.set[kind]} onDone={(k) => update(p => ({ ...p, set: { ...p.set, [k]: true } }))} />)}
+      <Prose>{'These are the same kinds of problem you practised, in mixed order. Nothing says which idea a problem needs: seeing that is half of the work. Use a pencil. The words above each problem open the glossary beside it, and using that is fine. "I\'m stuck" shows the working, and then you get another one to solve on your own.'}</Prose>
+      <p className="ml-count">{left === 0 ? 'All solved.' : `${order.length - left} of ${order.length} solved alone`}</p>
+      {order.map((kind, i) => <Practice key={kind} kind={kind} title={`Problem ${i + 1}`} words={<p className="ml-words">Look up: {HELP[kind].map(id => <button key={id} type="button" className="ml-link" onClick={() => lookUp(id)}>{GLOSSARY.find(entry => entry.id === id).term}</button>)}</p>} done={progress.set[kind]} onDone={(k) => update(p => ({ ...p, set: { ...p.set, [k]: true } }))} />)}
     </>
   )
 }
 
-/** One question of each kind still open, no notes, one try each. */
+/**
+ * The test on a lesson. It's taken in the lesson after it, so there has been time to forget:
+ * `lesson` and `progress` are the earlier lesson's. One question of each kind, no notes, one try.
+ */
 export function Test({ lesson, progress, update, running, setRunning }) {
   const kinds = kindsOf(lesson)
   const [sheet, setSheet] = useState([])
@@ -63,7 +67,7 @@ export function Test({ lesson, progress, update, running, setRunning }) {
 
   return (
     <>
-      <h1>Test</h1>
+      <h1>Test on the last lesson: {lesson.title}</h1>
       {answers.length > 0 && answers.length === sheet.length && (
         <>
           <p className="ml-count">{answers.filter(a => a.right).length} of {answers.length} right</p>
@@ -80,7 +84,7 @@ export function Test({ lesson, progress, update, running, setRunning }) {
         </>
       )}
       {passed ? (
-        <><p className="ml-say ok">You got every kind of problem right without notes. That's the whole lesson.</p><Prose>{lesson.done}</Prose>
+        <><p className="ml-say ok">You got every kind of problem right without notes. That lesson has stuck.</p>
           <button type="button" onClick={() => start(kinds)}>Take the whole test again</button></>
       ) : missed.length > 0 ? (
         <>
@@ -99,7 +103,6 @@ export function Test({ lesson, progress, update, running, setRunning }) {
       ) : (
         <>
           <Prose>{`${kinds.length} questions, one of each kind, one try each. The lesson is hidden while you work, and nothing tells you whether an answer was right until the end. Pencil and calculator are fine.\n\nEvery kind has to be right in the end. If you miss some, you get those ideas explained another way and only those questions again, with new numbers.`}</Prose>
-          {!allDone(kinds, progress.set) && <p className="ml-note">You haven't finished the problem set. You can take the test anyway, but it's there to get you ready.</p>}
           <button type="button" className="ml-primary" onClick={() => start(kinds.filter(kind => !progress.test[kind]))}>Start the test</button>
         </>
       )}

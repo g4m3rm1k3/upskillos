@@ -1,18 +1,10 @@
+import { MODEL_KINDS } from './modelProblems.js'
+import { choice, pick, range, round, show } from './problemKit.js'
+
 // The problems of lesson 1. Each kind makes a fresh problem every time it's asked:
 //   { ask, answer, unit?, tolerance? | choices, steps, slips? }
 // `steps` is the full working, shown one at a time. `slips` are the wrong answers people usually
 // arrive at, each with what probably went wrong.
-const pick = (random, list) => list[Math.floor(random() * list.length)]
-const range = (from, to, by = 1) => Array.from({ length: Math.floor((to - from) / by) + 1 }, (_, i) => from + i * by)
-export const round = (value, places = 2) => { const f = 10 ** places; return (Math.round((value + Number.EPSILON) * f) / f) || 0 }
-const show = (value) => String(value).replace('-', '−')
-
-function choice(random, { ask, answer, others, steps }) {
-  const choices = [answer, ...others]
-  for (let i = choices.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [choices[i], choices[j]] = [choices[j], choices[i]] }
-  return { ask, answer, choices, steps }
-}
-
 const FEEL = [
   { ask: 'You swim in a cold lake and then step into a heated pool. The pool feels very hot. Your friend comes from a hot shower, and the same pool feels cool to them. What do you know about the pool?', answer: 'It is warmer than your skin and cooler than your friend\'s', others: ['It is hot, because it felt very hot to you', 'It has two temperatures, one for each of you', 'It changed between your turn and your friend\'s'], steps: ['Skin compares what it touches with itself.', 'Your skin was cold, so the pool is warmer than your skin. Your friend\'s was hot, so the pool is cooler than theirs.', 'That\'s all either of you can know. The pool itself has one temperature, and needs a thermometer.'] },
   { ask: 'A nurse has just carried ice packs, and then feels a patient\'s forehead. It seems very hot. Why is that a poor test for fever?', answer: 'The cold hand makes any normal forehead feel hot', others: ['Foreheads are always hotter than the rest of the body', 'Ice packs warm up the forehead', 'Hands can feel cold but not heat'], steps: ['The hand reports "warmer than me", not a temperature.', 'The hand was just cooled by the ice packs, so nearly everything is much warmer than it.', 'So a normal forehead would also seem very hot, and the test can\'t tell fever from no fever.'] },
@@ -131,6 +123,8 @@ export const KINDS = {
       slips: [{ value: round(to / from, 2), tolerance: 0.06, say: 'You divided the Celsius numbers. 0 °C doesn\'t mean "no motion", so that comparison means nothing. Which scale starts at the real bottom?' }, { value: to - from, say: 'That is how much hotter it got, in degrees. The question is how many *times*.' }, { value: round(a / b, 3), say: 'You divided the old one by the new one. It got hotter, so the answer must be more than 1.' }],
     }
   } },
+
+  ...MODEL_KINDS,
 }
 
 /** Reads what the learner typed: "−23", "23,5" and "68 °F" all work. Null if there's no number in it. */

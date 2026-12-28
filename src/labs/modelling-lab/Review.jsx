@@ -27,7 +27,7 @@ export function Glossary({ steps, typed, focus, onClose, onStep }) {
           <section key={entry.id} data-term={entry.id} className={entry.id === focus ? 'on' : ''}>
             <h3>{entry.term}</h3><p>{entry.means}</p><p className="ml-note">{entry.example}</p>
             {Object.keys(DERIVE).filter(id => DERIVE[id].term === entry.id && typed[id]).map(id => <OwnWorking key={id} id={id} />)}
-            <button type="button" className="ml-link" onClick={() => onStep(entry.step)}>Step {at + 1}: {steps[at].title}</button>
+            <button type="button" className="ml-link" onClick={() => onStep(entry.step)}>Taught in: {steps[at].title}</button>
           </section>
         )
       })}

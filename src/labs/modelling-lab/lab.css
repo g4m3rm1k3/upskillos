@@ -109,3 +109,13 @@
 .ml-next .ml-say { margin: 0; }
 .ml-own { font-size: 14.5px; line-height: 1.5; margin: 0 0 8px; }
 .ml-own ul { margin: 6px 0 0; padding-left: 18px; list-style: disc; display: grid; gap: 6px; }
+.ml-group { display: block; margin: 14px 8px 4px; font-size: 12px; font-weight: 700; color: var(--app-muted); }
+.ml-side li:first-child .ml-group { margin-top: 2px; }
+.ml-words { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin: 0 0 12px; font-size: 14px; color: var(--app-muted); }
+
+/* Graphs: blue is what was measured or fitted, orange what you're moving, red a miss. */
+.ml-figure .ml-graph { flex: 1 1 400px; max-width: 520px; max-height: none; }
+.ml-figure .grid { stroke: var(--app-line); }
+.ml-figure .miss { stroke: var(--app-error); stroke-width: 3; }
+.ml-figure .measuredzone { fill: color-mix(in srgb, var(--app-ok) 16%, transparent); }
+.ml-figure > button { margin-top: 14px; }
