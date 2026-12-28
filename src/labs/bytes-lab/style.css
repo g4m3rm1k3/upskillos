@@ -574,6 +574,9 @@
 .bb-stream { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; font-family: var(--bb-mono); }
 .bb-stream button { padding: 6px 9px; border-radius: 8px; background: var(--app-bg); }
 .bb-stream.still span { padding: 6px 11px; background: var(--app-bg); border: 1px solid var(--app-line); border-radius: 8px; text-align: center; }
+.bb-stream.still .right { border-color: color-mix(in srgb, var(--bb-right) 55%, var(--app-line)); }
+.bb-stream.still .left { border-color: color-mix(in srgb, var(--bb-left) 55%, var(--app-line)); }
+.bb-stream.still .label { border-color: var(--bb-label); background: color-mix(in srgb, var(--bb-label) 12%, var(--app-bg)); }
 .bb-stream small { display: block; font-size: 11px; color: var(--app-muted); }
 .bb-tag { color: var(--bb-label); font-weight: 800; }
 .bb-lab .bb-apart ol { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 16px; }
@@ -674,6 +677,16 @@
 .bb-legend span::before { content: ''; display: inline-block; width: 20px; height: 3px; margin-right: 7px; vertical-align: 4px; background: var(--app-line-strong); }
 .bb-legend .heard::before { background: var(--bb-label); }
 .bb-lab audio { width: 300px; height: 40px; }
+
+.bb-lab .bb-tight { gap: 12px 16px; }
+.bb-lab .bb-tight .bb-bit { min-width: 25px; padding: 4px 2px; }
+.bb-lab .bb-tight .bb-bits { gap: 2px; }
+.bb-wrongly { color: var(--app-warn); font-weight: 600; }
+.bb-dump { display: grid; gap: 4px; margin: 14px 0; width: max-content; max-width: 100%; padding: 12px 16px; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-bg); font-family: var(--bb-mono); }
+.bb-dump > div { display: grid; grid-template-columns: 26px 210px max-content; gap: 14px; align-items: baseline; }
+.bb-dump small { text-align: right; color: var(--app-muted); }
+.bb-dump code { background: none; border: 0; padding: 0; color: var(--app-text); font-size: 14px; white-space: pre; }
+.bb-dump code:last-child { color: var(--bb-label); letter-spacing: 0.12em; }
 
 /* Python task editor */
 .bb-call { display: flex; align-items: center; gap: 10px; margin: 12px 0; font-size: 13px; font-weight: 600; color: var(--app-muted); }

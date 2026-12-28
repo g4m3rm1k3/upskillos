@@ -4,6 +4,7 @@
 import { NUMBER_TASKS } from './numberTasks.js'
 import { PICTURE_TASKS } from './pictureTasks.js'
 import { SOUND_TASKS } from './soundTasks.js'
+import { FILE_TASKS } from './fileTasks.js'
 
 const c = (call, expected, why) => ({ call, expected, why })
 
@@ -294,4 +295,5 @@ def repair(text):
   ...NUMBER_TASKS,
   ...PICTURE_TASKS,
   ...SOUND_TASKS,
+  ...FILE_TASKS,
 }

@@ -10,6 +10,7 @@ import { DRILLS, freshQuestion } from './drills.js'
 import { hasFigure } from './figures/index.jsx'
 import { addColumns, doublings, exactly, minus, readNumber, signed, takeFloat } from './numbers.js'
 import { crc32, EDITS, greyOf, layOut, MOON, pngFields } from './pictures.js'
+import { PICTURE_TASKS } from './pictureTasks.js'
 import { readView, VIEW } from './views.js'
 import { PLANNED_LESSONS } from './planned.js'
 import { workOf } from './parseLesson.js'
@@ -184,7 +185,7 @@ describe('the Python', () => {
   }, 60000)
   it('shows the picture or the file a Run makes, and says why when it can\'t', async () => {
     const view = async (code, call, prelude = '') => { const r = await runPythonScratch(py, { prelude, code, call, view: VIEW }); expect(r.error).toBeUndefined(); return r.view && readView(r.view) }
-    for (const [id, task] of Object.entries(TASKS).filter(([, t]) => t.call)) expect((await view(task.solution, task.call, task.prelude)).kind, id).toBe(task.makes ? 'file' : task.call.startsWith('play(') ? 'sound' : 'picture')
+    for (const [id, task] of Object.entries(TASKS).filter(([, t]) => t.call)) expect((await view(task.solution, task.call, task.prelude))?.kind, id).toBe(task.makes ? 'file' : task.call.startsWith('play(') ? 'sound' : task.draws ?? (id in PICTURE_TASKS ? 'picture' : undefined))
     expect(await view('', '[[0, 255], [7, 8]]')).toMatchObject({ width: 2, height: 2, rows: [[0, 255], [7, 8]] })
     expect((await view('', '[[(1, 2, 3)]]')).rows).toEqual([[[1, 2, 3]]])
     expect((await view('', '[[0, 300]]')).text).toMatch('300 in row 0, column 1')

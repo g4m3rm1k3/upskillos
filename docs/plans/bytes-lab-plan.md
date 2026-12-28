@@ -32,7 +32,7 @@ Parts in building order. The numbers are the tutorial's chapters; every one has 
 | 3. Numbers below zero, and decimals (built) | Overflow, two's complement, flags and XOR; a float taken apart; why 0.1 + 0.2 is not 0.3 | 6, 7, rest of 8, 11 |
 | 4. Pictures (built) | A picture as a grid, edits as arithmetic, a PNG written byte by byte | 12, 32 to 34 |
 | 5. Sound (built) | Samples, levels, clipping and aliasing; a WAV file to download and play | 13, 55 |
-| 6. Files and streams | Byte order, Base64, JSON, reading piece by piece; a parser and a format of their own | 14, 35 to 38 |
+| 6. Files and streams (built) | Byte order, Base64, JSON, reading piece by piece; a parser and a format of their own | 14, 35 to 38 |
 | 7. Solving problems step by step | Breaking a job up, state, choosing a structure, debugging; searching, counting the work, sorting, recursion | 19 to 31 |
 | 8. Smaller, losing nothing | Run-length, LZ77, Huffman, entropy; why no method shrinks every file; zip | 42, 43, 52 to 54 |
 | 9. Smaller by leaving things out | Rank and SVD on a picture; frequencies, and the ideas behind JPEG and MP3 | 46 to 51 |

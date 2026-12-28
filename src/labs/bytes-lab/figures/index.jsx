@@ -4,10 +4,12 @@ import { Ascii, Garble, Stream, TakeApart } from './textFigures.jsx'
 import { AddBytes, Doubling, Flags, FloatSlots, Point, SignedByte } from './numberFigures.jsx'
 import { DotGrid, Edit, Mixer, PngFile, Rule, Unroll } from './pictureFigures.jsx'
 import { Circle, Levels, TooFast, WavFile } from './soundFigures.jsx'
+import { ByteOrder, Layout, Mystery, Sixes, Pieces } from './fileFigures.jsx'
 
 const FIGURES = {
   Patterns, Worths, Groups, Cut, Operators, Hex, Ascii, Stream, TakeApart, Garble, AddBytes, SignedByte, Flags, Point, Doubling, FloatSlots,
   DotGrid, Unroll, Mixer, Rule, Edit, PngFile, Circle, Levels, TooFast, WavFile,
+  ByteOrder, Layout, Mystery, Sixes, Pieces,
 }
 export const hasFigure = name => name in FIGURES
 

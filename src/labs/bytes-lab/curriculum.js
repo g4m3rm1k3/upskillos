@@ -26,5 +26,9 @@ export const PARTS = [
     id: 'sound', title: 'Sound', blurb: 'From a moving wave to a sound file you can play.',
     lessons: lessons('samples', 'levels', 'aliasing', 'wav'),
   },
+  {
+    id: 'files', title: 'Files and streams', blurb: 'How data keeps its shape when all you can store is bytes in a row.',
+    lessons: lessons('byte-order', 'records', 'mystery', 'base64', 'streams'),
+  },
 ]
 export const LESSONS = PARTS.flatMap(part => part.lessons.map(lesson => ({ ...lesson, part: part.title })))

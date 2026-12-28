@@ -5,16 +5,6 @@ const lessons = list => list.map(([id, title, makes, teaches]) => ({ id, title, 
 
 export const PLANNED = [
   {
-    id: 'files', title: 'Files and streams', blurb: 'How data keeps its shape when all you can store is bytes in a row.',
-    lessons: lessons([
-      ['byte-order', 'Which byte comes first?', 'Numbers written both ways round, and read back', 'Big-endian and little-endian: what goes wrong when writer and reader disagree.'],
-      ['records', 'How do you put a list into a file?', 'A small file format of your own', 'Turning structures into bytes, with JSON and with fixed fields, and why lengths are stored.'],
-      ['mystery', 'What is this file?', 'A program that recognises files and reads their headers', 'Signatures and headers of real files, read as a detective.'],
-      ['base64', 'How do bytes travel through a channel for text?', 'A Base64 encoder and decoder', 'Three bytes cut into four slots of six bits, and why encoding is not secrecy.'],
-      ['streams', 'How do you read a file bigger than memory?', 'A reader that works one piece at a time', 'Position, pieces, buffers, and a character cut in half between two pieces.'],
-    ]),
-  },
-  {
     id: 'solving', title: 'Solving problems step by step', blurb: 'Turning a problem into steps, and knowing how much work the steps are.',
     lessons: lessons([
       ['breaking-up', 'How do you start on a problem that is too big?', 'A problem split into small functions, each checked alone', 'Breaking a job up, seeing what repeats, choosing which details matter, and unusual inputs.'],
