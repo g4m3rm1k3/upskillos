@@ -512,23 +512,40 @@ Add a third group, `--any`: the line must contain **at least one** of its terms 
 - `filter.py samples/app.log --all error --any disk retry --none counter` keeps `error: disk full` and `error: retry failed, debug id 7`.
 - Commands without `--any` behave exactly as before.
 
-The last requirement hides a decision. "At least one of the `--any` terms" sounds simple. But when no `--any` terms are given, at least one of *zero* terms is never present, so read literally, no line could match. Decide what `--any` with no terms should mean, write that decision in the comment above `matches`, and make the code follow it.
+You don't have to see the whole change in advance. Type the command, read what it does, and make the smallest change that helps:
+
+```
+.venv/bin/python filter.py samples/app.log --any disk slow
+```
+
+It answers `filter.py: put --all or --none before --any`. `main` took `--any` for a term, because it only knows the names in `groups`. Give `groups` a third entry, `"--any": []`, between the two, and run it again.
+
+```predict
+question: groups now has an "--any" list, and nothing else has changed. How many of the six lines does `--any disk slow` print?
+answer: 6
+explain: main puts disk and slow into the new list, and nobody reads that list. matches gets an empty --all group and an empty --none group, so it finds no reason to reject anything. The words are understood now, and still ignored.
+```
+
+The terms have to travel from `main` to where lines are judged. That road is the list of what to change:
+
+| Where | What it does with the groups now | What it needs |
+|---|---|---|
+| `matches` | judges a line by `all_terms` and `none_terms` | a third parameter, `any_terms`, and a test that uses it |
+| `filter_lines` | takes the two groups and hands them to `matches` | the third one too, in both places |
+| `main` | calls `filter_lines` in two places | `groups["--any"]` in both calls |
+
+Keep one order everywhere: all, any, none. The next lesson calls `matches` that way. Miss a place, and Python says `missing 1 required positional argument` and shows the line.
+
+Start with `matches`. The new test goes where `return True` stands now. Those loops look for a reason to *reject*, this one for a reason to *keep*: the first `--any` term that is in the line settles it. If none is, the answer is no.
+
+When `--any disk slow` prints its two lines, run an old command, `--all error`. It should still print three lines. If it prints none, you've found the hidden decision: "at least one of *zero* terms" is never true. Decide what `--any` should mean when nobody gave it a term, write that in the comment above `matches`, and make the code follow it.
 
 ```hints
-nudge: With no --any group, which lines should pass the "any" test? Then: what does your OR loop return when its list is empty?
-concept: An OR over a list is true as soon as one term is found, and false if the loop ends without finding one, including when there was nothing to loop over. Since no group should mean no condition, test the list first: an empty list is falsy, which is a safe truthiness test here, because an empty list is the only falsy value a list of terms can be.
-shape: Add "--any": [] to groups and pass groups["--any"] through filter_lines to matches. In matches, after the none loop: if any_terms, loop over them and return True on the first term in the line, and return False after the loop; otherwise fall through to return True. Update the usage message and the "put --all, --any or --none before" error.
-answer: matches, with the new comment:
+nudge: What is the first thing that goes wrong if you run the command now? Fix only that, and run it again.
+concept: An OR over a list is true as soon as one term is found, and false if the loop ends without finding one. That is also what happens when there was nothing to loop over. No group should mean no condition, so ask first whether there are any terms. An empty list is falsy, and that is safe here, because an empty list is the only falsy value a list of terms can be.
+shape: In matches, after the --none loop, comes if any_terms, and everything new goes inside it: a loop that returns True at the first term found, and return False after that loop. The old return True stays last, for the case with no --any terms. Then pass any_terms along the road in the table.
+answer: The new part of matches replaces nothing. It goes between the --none loop and the last return True:
 ~~~python
-# The query: a line matches when it contains every --all term,
-# at least one --any term (if any were given), and no --none term.
-def matches(line, all_terms, any_terms, none_terms):
-    for term in all_terms:
-        if term not in line:
-            return False
-    for term in none_terms:
-        if term in line:
-            return False
     if any_terms:
         for term in any_terms:
             if term in line:
@@ -536,8 +553,23 @@ def matches(line, all_terms, any_terms, none_terms):
         return False
     return True
 ~~~
-filter_lines takes any_terms and passes it on: `def filter_lines(stream, all_terms, any_terms, none_terms):` and `matches(line, all_terms, any_terms, none_terms)`. In main, groups = {"--all": [], "--any": [], "--none": []}, and both calls become filter_lines(…, groups["--all"], groups["--any"], groups["--none"]). Without the `if any_terms:` test, the loop over an empty list ends and returns False, so every command without --any prints nothing.
+The other lines each gain one word:
+~~~python
+# The query: a line matches when it contains every --all term,
+# at least one --any term (if any were given), and no --none term.
+def matches(line, all_terms, any_terms, none_terms):
+
+def filter_lines(stream, all_terms, any_terms, none_terms):
+        if matches(line, all_terms, any_terms, none_terms):
+
+    groups = {"--all": [], "--any": [], "--none": []}
+        filter_lines(sys.stdin.buffer, groups["--all"], groups["--any"], groups["--none"])
+            filter_lines(file, groups["--all"], groups["--any"], groups["--none"])
+~~~
+Two slips to look for. Without if any_terms, every command that has no --any prints nothing. With return False inside the loop, only the first --any term is ever looked at, so --any disk slow loses the warning.
 ```
+
+One thing is left, and no error will remind you of it. The usage line and the message "put --all or --none before" were written when there were two groups. Add `--any` to both.
 
 ```check
 run "cd kit; .venv/Scripts/python filter.py samples/app.log --any disk slow" stdout="warning: slow response" without="info" -- A line should match when it contains at least one --any term.
