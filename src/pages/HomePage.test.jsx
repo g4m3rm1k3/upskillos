@@ -5,19 +5,20 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../hooks/useProgress.js', () => ({
-  useProgress: () => ({ getLessonProgress: () => ({ status: 'not-started' }) }),
+  useProgress: () => ({ progress: {}, getLessonProgress: () => ({ status: 'not-started' }) }),
 }))
 vi.mock('../hooks/usePinLauncher.js', () => ({ usePinLauncher: () => ({ openPin: vi.fn() }) }))
 vi.mock('../data/labProgress.js', () => ({ getLabInProgressItems: () => [] }))
 vi.mock('../components/backgrounds/UniverseBackground.jsx', () => ({ default: () => null }))
 
 import HomePage from './HomePage.jsx'
+import { MontyProvider } from '../features/compass/MontyContext.tsx'
 
 afterEach(cleanup)
 
 describe('Home catalog search', () => {
   it('shows matching labs as the user types, regardless of the selected topic', () => {
-    render(<MemoryRouter><HomePage /></MemoryRouter>)
+    render(<MemoryRouter><MontyProvider><HomePage /></MontyProvider></MemoryRouter>)
     expect(screen.getByRole('heading', { name: 'Spotlight' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: '⚛ Science', exact: true }))
 

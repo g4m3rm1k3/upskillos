@@ -103,7 +103,7 @@ function DetailPanel({ event, onClose }: { event: CalendarEvent; onClose: () => 
 export default function CalendarPage() {
   const navigate = useNavigate()
   const calendarRef = useRef<FullCalendar>(null)
-  const { events, progressEvents, addEvent, updateEvent, deleteEvent } = useCalendar()
+  const { events, progressEvents, goalEvents, addEvent, updateEvent, deleteEvent } = useCalendar()
   const [modal, setModal] = useState<ModalState>({ mode: 'closed' })
 
   const closeModal = useCallback(() => setModal({ mode: 'closed' }), [])
@@ -121,14 +121,16 @@ export default function CalendarPage() {
       if (ev) setModal({ mode: 'detail', event: ev })
       return
     }
+    const planned = goalEvents.find(e => e.id === id)
+    if (planned) { navigate(`/compass?view=goal&id=${planned.goalRef}`); return }
     // User events → edit modal
     const ev = events.find(e => e.id === id)
     if (ev) setModal({ mode: 'edit', event: ev })
-  }, [events, progressEvents])
+  }, [events, progressEvents, goalEvents, navigate])
 
   const handleEventDrop = useCallback((info: EventDropArg) => {
     // Progress events are not draggable — reject the drop
-    if (info.event.id.startsWith('progress-')) { info.revert(); return }
+    if (/^(progress|compass)-/.test(info.event.id)) { info.revert(); return }
     updateEvent(info.event.id, {
       start: info.event.startStr,
       end: info.event.endStr ?? info.event.startStr,
@@ -136,7 +138,7 @@ export default function CalendarPage() {
   }, [updateEvent])
 
   const handleEventResize = useCallback((info: any) => {
-    if (info.event.id.startsWith('progress-')) { info.revert(); return }
+    if (/^(progress|compass)-/.test(info.event.id)) { info.revert(); return }
     updateEvent(info.event.id, {
       start: info.event.startStr,
       end: info.event.endStr ?? info.event.startStr,
@@ -155,6 +157,7 @@ export default function CalendarPage() {
 
   const allFCEvents: EventInput[] = [
     ...events.map(toFCEvent),
+    ...goalEvents.map(toFCEvent),
     ...progressFCEvents,
   ]
 

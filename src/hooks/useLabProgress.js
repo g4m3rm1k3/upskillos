@@ -4,18 +4,8 @@
 // ✓ earned on one device shows on the others. Drafts stay on this device (draftKey), and are not
 // removed on sign-out, because their only copy is here.
 import { useCallback } from 'react'
-import { useLocalStorage, writeLocalStorageKey } from './useLocalStorage.js'
+import { updateLocalStorageKey, useLocalStorage } from './useLocalStorage.js'
 import { useAuth } from '../context/AuthContext.jsx'
-
-// Change a saved object starting from what storage holds now, not from this component's copy: two
-// components of one lab (a lesson list and an editor, say) each hold a copy, and the stale one would
-// otherwise overwrite the other's save. writeLocalStorageKey tells every copy to read it again.
-function update(key, change) {
-  let now = {}
-  try { now = JSON.parse(localStorage.getItem(key) || '{}') ?? {} } catch { /* unreadable: start again */ }
-  const next = change(now)
-  if (next !== now) writeLocalStorageKey(key, next)
-}
 
 export const SOLVED_KEY = 'oc-lab-solved'
 export const draftKey = labId => `lab-drafts:${labId}`
@@ -26,7 +16,7 @@ export function useLabSolved(labId) {
   const { pushNow } = useAuth() ?? {}
   const mine = all?.[labId] ?? {}
   const markSolved = useCallback(id => {
-    update(SOLVED_KEY, prev => (prev[labId]?.[id] ? prev : { ...prev, [labId]: { ...prev[labId], [id]: Date.now() } }))
+    updateLocalStorageKey(SOLVED_KEY, prev => (prev[labId]?.[id] ? prev : { ...prev, [labId]: { ...prev[labId], [id]: Date.now() } }))
     pushNow?.() // save to the account now, not at the next timed save
   }, [labId, pushNow])
   return { isSolved: id => Boolean(mine[id]), markSolved, count: Object.keys(mine).length }
@@ -42,13 +32,13 @@ export function useLabDraft(labId, exerciseId, starter) {
   const [drafts] = useLocalStorage(key, {})
   const code = drafts?.[exerciseId] ?? starter
   const setCode = useCallback(next => {
-    update(key, prev => {
+    updateLocalStorageKey(key, prev => {
       const value = typeof next === 'function' ? next(prev[exerciseId] ?? starter) : next
       return { ...prev, [exerciseId]: value }
     })
   }, [key, exerciseId, starter])
   const reset = useCallback(() => {
-    update(key, prev => {
+    updateLocalStorageKey(key, prev => {
       if (!(exerciseId in prev)) return prev
       const { [exerciseId]: _gone, ...rest } = prev
       return rest

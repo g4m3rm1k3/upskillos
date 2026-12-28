@@ -96,6 +96,7 @@ export default function CoursePage() {
                     <span className="text-sm font-bold">{Math.round((completedLessons / totalLessons) * 100)}%</span>
                   </div>
                 )}
+                {totalLessons > 0 && <Link to={`/compass?view=new&from=course:${courseKey}`} className="w-fit rounded-full border border-white/40 bg-black/20 px-4 py-2 text-sm font-semibold hover:bg-black/40">Make this my goal</Link>}
               </div>
             </div>
           </div>

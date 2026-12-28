@@ -2,8 +2,6 @@
 // terminal, calculators, games, panels. What is open comes from useToolWindows;
 // these components only draw it and report closes and switches back.
 import { lazy } from "react";
-import CompassQuickPanel from "../../features/compass/CompassQuickPanel.tsx";
-import MontyAmbientNudge from "../../features/compass/components/MontyAmbientNudge.tsx";
 import { useMontyContext } from "../../features/compass/MontyContext.tsx";
 import ExploreHost from "../explore/ExploreHost.jsx";
 import ReferenceOverlay from "../ui/ReferenceOverlay.jsx";
@@ -23,6 +21,8 @@ const HelpModal = lazy(() => import("../ui/HelpModal.jsx"));
 const TerminalHub = lazy(() => import("../../tools/terminal-hub/TerminalHub.jsx"));
 // Lazy: pulls in @mlc-ai/web-llm (a local LLM runtime) via useCompassAI —
 // must not be in every page's bundle just because the taskbar button exists.
+// Lazy: knows every lesson and lab, which the first page does not need.
+const MontyAmbientNudge = lazy(() => import("../../features/compass/components/MontyAmbientNudge.tsx"));
 const MontyPanel = lazy(() => import("../../features/compass/components/MontyPanel.tsx"));
 const ChatPanel = lazy(() => import("../tutor/ChatPanel.jsx"));
 const TutorPanel = lazy(() => import("../tutor/TutorPanel.jsx"));
@@ -73,22 +73,7 @@ function Monty() {
   return (
     <>
       <MontyAmbientNudge />
-      {monty.montyOpen && (
-        <MontyPanel
-          plans={monty.compass.plans}
-          notes={monty.compass.notes}
-          flashcards={monty.compass.flashcards}
-          dueFlashcards={monty.compass.dueFlashcards}
-          onClose={monty.closeMonty}
-          questionTitle={monty.questionTitle}
-          draftTitle={monty.draftTitle}
-          draftActions={monty.draftActions}
-          onIntake={monty.handleIntake}
-          onAnswered={monty.handleAnswered}
-          onConfirm={monty.handleConfirm}
-          onCancelBreakdown={monty.handleCancelBreakdown}
-        />
-      )}
+      {monty.montyOpen && <MontyPanel onClose={monty.closeMonty} />}
     </>
   );
 }
@@ -107,7 +92,6 @@ export function ImmersiveToolWindows({ state, dispatch, isMobile }) {
       <Scratch state={state} dispatch={dispatch} isMobile={isMobile} />
       {state.open.matrixReducer && <MatrixReducer onBack={close("matrixReducer")} />}
       {state.open.grapherCalc && <GrapherCalc onClose={close("grapherCalc")} />}
-      {state.open.compassQuick && <CompassQuickPanel onClose={close("compassQuick")} />}
       <Monty />
       <TerminalHub isOpen={state.open.terminal} onClose={close("terminal")} />
       <MathOS open={state.open.mathOs} onClose={close("mathOs")} lessonConfig={state.mathOsConfig} />
@@ -122,7 +106,6 @@ export function ShellToolWindows({ state, dispatch, isMobile }) {
   return (
     <>
       {open.matrixReducer && <MatrixReducer onBack={close("matrixReducer")} />}
-      {open.compassQuick && <CompassQuickPanel onClose={close("compassQuick")} />}
       <Monty />
       <ExploreHost />
       <Graphers state={state} dispatch={dispatch} />

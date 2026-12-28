@@ -1,62 +1,73 @@
 import { useState } from 'react'
-import { RotateCw, Layers } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
+import { count, nearDay } from '../dates'
 import type { Flashcard } from '../types'
 import type { ReviewOutcome } from '../spacedRepetition'
+import { localDay } from '../../../utils/localDate'
+import { BUTTON, CARD, HEADING } from '../ui'
+import CardMaker from './CardMaker'
 
-const GRADE_BUTTONS: { id: ReviewOutcome; label: string; cls: string }[] = [
-  { id: 'again', label: 'Again', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40' },
-  { id: 'hard', label: 'Hard', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
-  { id: 'good', label: 'Good', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
-  { id: 'easy', label: 'Easy', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/40' },
+const GRADES: { id: ReviewOutcome; label: string; hint: string }[] = [
+  { id: 'again', label: 'Forgot', hint: 'Starts over: back tomorrow' },
+  { id: 'hard', label: 'Hard', hint: 'Same wait as last time' },
+  { id: 'good', label: 'Good', hint: 'A longer wait' },
+  { id: 'easy', label: 'Easy', hint: 'A much longer wait' },
 ]
 
-export default function FlashcardReview({ dueCards, totalCards, onReview }: {
+export default function FlashcardReview({ dueCards, cards, onReview, onAdd, onDelete }: {
   dueCards: Flashcard[]
-  totalCards: number
+  cards: Flashcard[]
   onReview: (id: string, outcome: ReviewOutcome) => void
+  onAdd: (cards: { front: string; back: string }[]) => void
+  onDelete: (id: string) => void
 }) {
-  const [index, setIndex] = useState(0)
-  const [revealed, setRevealed] = useState(false)
-  const card = dueCards[index]
-
-  const grade = (outcome: ReviewOutcome) => {
-    onReview(card.id, outcome)
-    setRevealed(false)
-    setIndex((i) => i + 1)
-  }
-
-  if (totalCards === 0) {
-    return <p className="text-slate-500 text-sm">No cards yet — make some from a note first.</p>
-  }
-  if (dueCards.length === 0 || index >= dueCards.length) {
-    return (
-      <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 text-center shadow-sm">
-        <Layers size={20} className="text-slate-400 dark:text-slate-600 mx-auto mb-2" />
-        <p className="text-sm text-slate-500 dark:text-slate-400">Nothing due right now.</p>
-        <p className="text-xs text-slate-400 dark:text-slate-600 mt-1">{totalCards} card{totalCards === 1 ? '' : 's'} total — they'll come back when they're due.</p>
-      </div>
-    )
-  }
+  const [shown, setShown] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
+  // Always the first due card: grading one moves its date, which takes it off this list.
+  const card = dueCards[0]
+  const revealed = card && shown === card.id
+  const today = localDay()
 
   return (
-    <div className="space-y-3">
-      <p className="text-xs text-slate-500">{dueCards.length - index} of {dueCards.length} due</p>
-      <button onClick={() => setRevealed((r) => !r)} className="w-full bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 text-center min-h-[120px] flex items-center justify-center shadow-sm hover:shadow-md transition-shadow">
-        <span className="text-base text-slate-900 dark:text-slate-100">{revealed ? card.back : card.front}</span>
-      </button>
-      {!revealed ? (
-        <button onClick={() => setRevealed(true)} className="w-full flex items-center justify-center gap-1.5 text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl py-2.5 transition-colors hover:bg-slate-200 dark:hover:bg-slate-700">
-          <RotateCw size={14} /> Show answer
-        </button>
-      ) : (
-        <div className="grid grid-cols-4 gap-1.5">
-          {GRADE_BUTTONS.map((g) => (
-            <button key={g.id} onClick={() => grade(g.id)} className={`text-xs font-semibold rounded-xl py-2.5 border transition-all hover:scale-[1.02] active:scale-[0.98] ${g.cls}`}>
-              {g.label}
-            </button>
-          ))}
+    <div className="mx-auto max-w-2xl space-y-5">
+      <section aria-label="Cards to answer" className={`${CARD} p-5`}>
+        <h2 className={HEADING}>{card ? `${count(dueCards.length, 'card')} to answer` : 'Nothing to answer today'}</h2>
+        {card ? (
+          <>
+            <p className="mt-4 text-lg font-semibold text-app-text">{card.front}</p>
+            {revealed ? (
+              <>
+                <p className="mt-3 rounded-xl border border-app-line bg-app-bg p-4 text-app-text">{card.back}</p>
+                <p className="mt-4 text-sm text-app-muted">How well did you remember it? That sets when it comes back.</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {GRADES.map(g => <button key={g.id} type="button" title={g.hint} onClick={() => { onReview(card.id, g.id); setShown(null) }} className={BUTTON.plain}>{g.label}</button>)}
+                </div>
+              </>
+            ) : (
+              <button type="button" onClick={() => setShown(card.id)} className={`${BUTTON.main} mt-4`}>Say your answer, then show it</button>
+            )}
+          </>
+        ) : (
+          <p className="mt-1 text-sm text-app-muted">{cards.length ? 'Each card comes back on its day, further apart each time you remember it.' : 'Write a question you want to still know next month. Compass asks it again after 3 days, then 7, 14, 30 and 60 as long as you remember it.'}</p>
+        )}
+      </section>
+
+      <section aria-label="All cards" className={`${CARD} p-5`}>
+        <div className="flex items-center gap-2">
+          <h2 className={`${HEADING} flex-1`}>All cards ({cards.length})</h2>
+          {!adding && <button type="button" onClick={() => setAdding(true)} className={BUTTON.plain}><Plus size={15} aria-hidden /> New card</button>}
         </div>
-      )}
+        {adding && <CardMaker onSave={made => { onAdd(made); setAdding(false) }} onCancel={() => setAdding(false)} />}
+        <ul className="mt-2 divide-y divide-app-line">
+          {cards.map(c => (
+            <li key={c.id} className="flex items-center gap-3 py-2 text-sm">
+              <span className="min-w-0 flex-1 text-app-text">{c.front}</span>
+              <span className="text-xs text-app-muted">{dueCards.includes(c) ? 'to answer' : nearDay(localDay(new Date(c.dueDate)), today)}</span>
+              <button type="button" onClick={() => onDelete(c.id)} aria-label={`Delete the card ${c.front}`} className={BUTTON.quiet}><Trash2 size={14} aria-hidden /></button>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   )
 }

@@ -25,6 +25,7 @@ export interface CalendarEvent {
   completed?: boolean
   lessonRef?: string      // progressKey e.g. "ai-engineering/dev-environment"
   labRef?: string
+  goalRef?: string        // the Compass goal a study time belongs to
 }
 
 export interface CalendarStore {

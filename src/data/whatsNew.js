@@ -3,6 +3,17 @@
 // a list can't say: something that already existed and now works differently.
 export const WHATS_NEW = [
   {
+    id: '2026-12-27-compass-goals',
+    date: '2026-12-27',
+    title: 'Compass plans with real lessons',
+    items: [
+      'Say what you want to be able to do, then choose the courses, paths, labs or single lessons that get you there. Compass is in the top bar.',
+      'Each study day it brings up the next lesson, and ticks it off by itself when you pass the quiz. It works out when you will finish.',
+      'Missed days never pile up: only the finish date moves, and you can make the plan lighter or pause it with one click.',
+      'Goals you already had are still there. Open one and press Change to choose lessons for it.',
+    ],
+  },
+  {
     id: '2026-12-27-explore',
     date: '2026-12-27',
     title: 'Everything is easier to find',

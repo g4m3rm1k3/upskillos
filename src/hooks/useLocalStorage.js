@@ -20,6 +20,18 @@ export function writeLocalStorageKey(key, value) {
   }
 }
 
+/**
+ * Changes a saved object starting from what storage holds now, not from a component's copy: two
+ * components each holding a copy would otherwise overwrite each other's saves. Every copy is told to
+ * read it again. `change` returns the same object when there is nothing to save.
+ */
+export function updateLocalStorageKey(key, change, empty = {}) {
+  let now = empty
+  try { now = JSON.parse(localStorage.getItem(key) || 'null') ?? empty } catch { /* unreadable: start again */ }
+  const next = change(now)
+  if (next !== now) writeLocalStorageKey(key, next)
+}
+
 export function useLocalStorage(key, initialValue) {
   const [storedValue, setStoredValue] = useState(() => {
     try {

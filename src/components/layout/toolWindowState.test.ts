@@ -72,7 +72,7 @@ describe('tool windows', () => {
 
 describe('window events', () => {
   it('every tool the top bar sends maps to a window', () => {
-    const tools = ['calculator', 'compass-quick', 'grapher', 'grapher-3d', 'javascript', 'jsxgraph', 'linear-algebra',
+    const tools = ['calculator', 'grapher', 'grapher-3d', 'javascript', 'jsxgraph', 'linear-algebra',
       'math-os', 'matrix-reducer', 'polynomial', 'python', 'scratchpad', 'sigma', 'terminal']
     for (const tool of tools) expect(toolEventAction(tool, false), tool).not.toBeNull()
   })

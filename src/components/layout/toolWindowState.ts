@@ -5,7 +5,7 @@
 
 export const WINDOW_IDS = [
   'grapher2d', 'grapher3d', 'grapherJsx', 'scratch', 'terminal', 'help', 'chat', 'mathOs',
-  'calculator', 'sigma', 'polynomial', 'linearAlgebra', 'matrixReducer', 'compassQuick',
+  'calculator', 'sigma', 'polynomial', 'linearAlgebra', 'matrixReducer',
   'pool', 'basketball', 'golf', 'football', 'chemistry', 'physics', 'grapherCalc',
 ] as const
 export type WindowId = typeof WINDOW_IDS[number]
@@ -103,7 +103,6 @@ const TOOL_WINDOWS: Record<string, WindowId> = {
   jsxgraph: 'grapherJsx',
   'matrix-reducer': 'matrixReducer',
   'grapher-calc': 'grapherCalc',
-  'compass-quick': 'compassQuick',
 }
 
 /** The action for an 'oc-open-tool' event, or null when the tool is unknown or not offered here. */

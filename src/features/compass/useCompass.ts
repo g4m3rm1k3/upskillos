@@ -1,255 +1,148 @@
-// Custom hook that owns all Compass state — Plans (the unified
-// goal/habit/milestone replacement, see buildplan.md), Notes, settings.
-// Persists to localStorage under 'oc-compass' (synced across devices via
-// cloudSync.js's SYNC_KEYS, same as useCalendar).
-//
-// No AI-generated "weekly review" feature lives here — it was removed
-// after producing entirely fabricated content (invented progress numbers,
-// invented "fell off" items) because there was no real PlanActionLogEntry
-// history yet for it to honestly summarize. Don't re-add a review/summary
-// feature until Slice 2 (the Done/Blocked/Skipped accountability log)
-// exists to ground it in real data — see buildplan.md.
-import { useCallback } from 'react'
-import { useLocalStorage } from '../../hooks/useLocalStorage.js'
+// Everything Compass saves, and the ways to change it. Every change starts from what storage holds now
+// (updateLocalStorageKey), because several parts of the app hold a copy at the same time.
+import { useCallback, useMemo } from 'react'
+import { updateLocalStorageKey, useLocalStorage } from '../../hooks/useLocalStorage.js'
 import { useAuth } from '../../context/AuthContext.jsx'
-import { useCalendar } from '../calendar/useCalendar'
-import type { CompassStore, Plan, PlanAction, Note, Flashcard, ActionCadence, ActionOutcome } from './types'
-import { EMPTY_STORE } from './types'
-import { proposeBreakdown, type ActionDraft, type IntakeAnswers } from './playbooks'
+import RENAMES from '../../data/lessonIdRenames.json'
 import { localDay } from '../../utils/localDate'
-import { nextStep, stepToDueDate, isDue, type ReviewOutcome } from './spacedRepetition'
+import { adjustTrack } from './goalPlan'
+import { isDue, nextStep, stepToDueDate, type ReviewOutcome } from './spacedRepetition'
+import { EMPTY_STORE, type ActionOutcome, type CompassStore, type Note, type Plan, type PlanAction, type Review } from './types'
 
-function uid(prefix: string): string {
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+const KEY = 'oc-compass'
+const uid = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+const list = <T,>(value: unknown): T[] => (Array.isArray(value) ? value : [])
+
+/** Saved data with every list present, and lessons whose id was changed since under their new id. */
+function readable(raw: Partial<CompassStore> | null | undefined): CompassStore {
+  const renamed = (id: string) => (RENAMES as Record<string, string>)[id] ?? id
+  return {
+    plans: list<Plan>(raw?.plans).map(plan => ({
+      ...plan,
+      actions: list<PlanAction>(plan.actions).map(a => ({ ...a, log: list<PlanAction['log'][number]>(a.log) })),
+      ...(plan.track ? { track: { ...plan.track, steps: list<string>(plan.track.steps).map(renamed) } } : {}),
+    })),
+    notes: list(raw?.notes),
+    flashcards: list(raw?.flashcards),
+    settings: { ...EMPTY_STORE.settings, ...raw?.settings },
+    deleted: raw?.deleted ?? {},
+  }
 }
 
-// How many occurrences to schedule up front when a plan is confirmed —
-// Calendar has no recurrence concept, so this generates real discrete
-// events instead.
-function occurrenceDates(cadence: ActionCadence, from: Date = new Date()): string[] {
-  if (cadence === 'once') return [localDay(from)]
-  const targetCount = cadence === 'weekly' ? 6 : 10
-  const step = cadence === 'weekly' ? 7 : 1
-  const dates: string[] = []
-  const cursor = new Date(from)
-  let safety = 0
-  while (dates.length < targetCount && safety < 90) {
-    safety++
-    const day = cursor.getDay()
-    const include = cadence === 'weekdays' ? day !== 0 && day !== 6 : true
-    if (include) dates.push(localDay(cursor))
-    cursor.setDate(cursor.getDate() + step)
-  }
-  return dates
+/** What the goal form hands over: a new goal, or the changed parts of one. */
+export type GoalDraft = Pick<Plan, 'title' | 'why' | 'hardDay' | 'reward' | 'track' | 'actions'>
+export const newAction = (): PlanAction => ({ id: uid('action'), label: '', cadence: 'once', log: [], status: 'pending' })
+
+/** The day's entry replaced, or taken out when `entry` is null. */
+function withLog(action: PlanAction, day: string, entry: PlanAction['log'][number] | null): PlanAction {
+  const log = action.log.filter(l => l.date !== day)
+  if (entry) log.push(entry)
+  if (action.cadence !== 'once') return { ...action, log }
+  return { ...action, log, status: log.some(l => l.outcome === 'done') ? 'done' : 'pending' }
 }
 
 export function useCompass() {
-  const [rawStore, setRawStore] = useLocalStorage<CompassStore>('oc-compass', EMPTY_STORE)
-  
-  // Migrate gracefully from old formats or empty values
-  const store: CompassStore = {
-    ...EMPTY_STORE,
-    ...rawStore,
-    plans: Array.isArray(rawStore?.plans) ? rawStore.plans : [],
-    notes: Array.isArray(rawStore?.notes) ? rawStore.notes : [],
-    flashcards: Array.isArray(rawStore?.flashcards) ? rawStore.flashcards : [],
-    settings: rawStore?.settings || EMPTY_STORE.settings,
-  }
-
-  const setStore = useCallback((updater: (prev: CompassStore) => CompassStore) => {
-    setRawStore((prev: CompassStore) => {
-      const next = updater({ ...EMPTY_STORE, ...prev })
-      return { plans: next.plans, notes: next.notes, flashcards: next.flashcards, settings: next.settings }
-    })
-  }, [setRawStore])
-
+  const [raw] = useLocalStorage<CompassStore>(KEY, EMPTY_STORE)
+  const store = useMemo(() => readable(raw), [raw])
   const { pushNow } = (useAuth() ?? {}) as { pushNow?: () => void }
-  const { addEvent, deleteEvent } = useCalendar()
 
-  /** Pure proposal — no state change. The review UI edits this draft before confirming. */
-  const proposePlan = useCallback((title: string, answers?: IntakeAnswers): ActionDraft[] => proposeBreakdown(title, answers), [])
-
-  const confirmPlan = useCallback((title: string, drafts: ActionDraft[], reward?: string) => {
-    const actions: PlanAction[] = drafts.map((draft) => {
-      const calendarEventIds: string[] = []
-      if (draft.time) {
-        for (const date of occurrenceDates(draft.cadence)) {
-          const start = `${date}T${draft.time}:00`
-          const end = new Date(new Date(start).getTime() + (draft.durationMinutes ?? 30) * 60_000).toISOString()
-          const event = addEvent({
-            title: draft.label,
-            start,
-            end,
-            allDay: false,
-            type: 'goal',
-            notifications: [15],
-          })
-          calendarEventIds.push(event.id)
-        }
-      }
-      return {
-        id: uid('action'),
-        label: draft.label,
-        cadence: draft.cadence,
-        time: draft.time,
-        durationMinutes: draft.durationMinutes,
-        calendarEventIds,
-        log: [],
-        status: draft.cadence === 'once' ? 'pending' : 'active',
-        methodIds: draft.methodIds,
-        instructions: draft.instructions,
-        why: draft.why,
-        fallback: draft.fallback,
-        requiresNote: draft.requiresNote,
-        narrows: draft.narrows,
-      }
-    })
-    const plan: Plan = {
-      id: uid('plan'),
-      title,
-      createdAt: new Date().toISOString(),
-      status: 'active',
-      actions,
-      reward,
-    }
-    setStore((prev) => ({ ...prev, plans: [...prev.plans, plan] }))
+  const change = useCallback((to: (now: CompassStore) => CompassStore) => {
+    updateLocalStorageKey<CompassStore>(KEY, now => to(readable(now)), EMPTY_STORE)
     pushNow?.()
-    return plan
-  }, [setStore, pushNow, addEvent])
+  }, [pushNow])
 
-  const deletePlan = useCallback((id: string) => {
-    const plan = store.plans.find((p) => p.id === id)
-    plan?.actions.forEach((a) => a.calendarEventIds.forEach((eid) => deleteEvent(eid)))
-    setStore((prev) => ({ ...prev, plans: prev.plans.filter((p) => p.id !== id) }))
-    pushNow?.()
-  }, [store.plans, setStore, pushNow, deleteEvent])
+  const changePlan = useCallback((id: string, to: (plan: Plan) => Plan) => {
+    change(now => ({ ...now, plans: now.plans.map(p => (p.id === id ? { ...to({ ...p, countFrom: p.countFrom ?? localDay() }), updatedAt: new Date().toISOString() } : p)) }))
+  }, [change])
 
-  const updatePlanStatus = useCallback((id: string, status: Plan['status']) => {
-    setStore((prev) => ({ ...prev, plans: prev.plans.map((p) => (p.id === id ? { ...p, status } : p)) }))
-    pushNow?.()
-  }, [setStore, pushNow])
+  const remove = useCallback((from: 'plans' | 'notes' | 'flashcards', id: string) => {
+    change(now => ({ ...now, [from]: (now[from] as { id: string }[]).filter(item => item.id !== id), deleted: { ...now.deleted, [id]: new Date().toISOString() } }))
+  }, [change])
 
-  const logActionOutcome = useCallback((planId: string, actionId: string, outcome: ActionOutcome, blocker?: string) => {
-    const date = localDay()
-    setStore((prev) => ({
-      ...prev,
-      plans: prev.plans.map((p) => {
-        if (p.id !== planId) return p
-        return {
-          ...p,
-          actions: p.actions.map((a) => {
-            if (a.id !== actionId) return a
-            const log = a.log.filter((entry) => entry.date !== date)
-            log.push({ date, outcome, blocker })
-            return {
-              ...a,
-              log,
-              status: a.cadence === 'once' && outcome === 'done' ? 'done' : a.status,
-            }
-          }),
-        }
-      })
-    }))
-    pushNow?.()
-  }, [setStore, pushNow])
+  // ── Goals ──
+  const addGoal = useCallback((draft: GoalDraft): string => {
+    const id = uid('plan'), now = new Date()
+    const plan: Plan = { ...draft, id, createdAt: now.toISOString(), updatedAt: now.toISOString(), countFrom: localDay(now), status: 'active' }
+    change(store => ({ ...store, plans: [...store.plans, plan] }))
+    return id
+  }, [change])
 
-  const completeWithNote = useCallback((planId: string, actionId: string, note: string) => {
-    const date = localDay()
-    setStore((prev) => ({
-      ...prev,
-      plans: prev.plans.map((p) => {
-        if (p.id !== planId) return p
-        const action = p.actions.find((a) => a.id === actionId)
-        const shouldNarrow = action?.narrows && note.trim()
-        return {
-          ...p,
-          focus: shouldNarrow ? note.trim() : p.focus,
-          actions: p.actions.map((a) => {
-            if (a.id === actionId) {
-              const log = a.log.filter((entry) => entry.date !== date)
-              log.push({ date, outcome: 'done', note })
-              return { ...a, log, status: a.cadence === 'once' ? 'done' : a.status }
-            }
-            if (shouldNarrow && a.label.includes(p.title)) {
-              return { ...a, label: a.label.split(p.title).join(note.trim()) }
-            }
-            return a
-          }),
-        }
+  /** Saves an edited goal. A new schedule starts today: days before it no longer count as missed. */
+  const editGoal = useCallback((id: string, draft: GoalDraft) => changePlan(id, plan => {
+    const schedule = (p: Pick<Plan, 'track' | 'actions'>) => JSON.stringify([p.track?.days, p.track?.perDay, p.actions.map(a => [a.id, a.cadence, a.days])])
+    return { ...plan, ...draft, countFrom: schedule(plan) === schedule(draft) ? plan.countFrom : localDay() }
+  }), [changePlan])
+
+  const setStatus = useCallback((id: string, status: Plan['status']) => changePlan(id, plan => ({
+    ...plan, status,
+    ...(status === 'active' ? { countFrom: localDay(), completedOn: undefined } : {}),
+    ...(status === 'completed' ? { completedOn: localDay() } : {}),
+  })), [changePlan])
+
+  const saveReview = useCallback((id: string, review: Omit<Review, 'date'>) => changePlan(id, plan => ({
+    ...plan,
+    reviews: [...(plan.reviews ?? []).filter(r => r.date !== localDay()), { ...review, date: localDay() }],
+    ...(review.choice === 'pause' ? { status: 'paused' as const } : {}),
+    ...(plan.track && (review.choice === 'lighter' || review.choice === 'more') ? { track: adjustTrack(plan.track, review.choice), countFrom: localDay() } : {}),
+  })), [changePlan])
+
+  /** "I worked on this today", or taking it back. */
+  const toggleSession = useCallback((id: string, stepId: string) => changePlan(id, plan => {
+    const day = localDay(), sessions = plan.sessions ?? []
+    const others = sessions.filter(s => !(s.date === day && s.stepId === stepId))
+    return { ...plan, sessions: others.length < sessions.length ? others : [...sessions, { date: day, stepId }] }
+  }), [changePlan])
+
+  /** Ticks a written step off for today, says what stopped it, or (null) takes today's answer back. */
+  const logAction = useCallback((id: string, actionId: string, outcome: ActionOutcome | null, text?: string) => changePlan(id, plan => {
+    const target = plan.actions.find(a => a.id === actionId)
+    const day = localDay()
+    const entry = outcome && { date: day, outcome, ...(text ? (outcome === 'done' ? { note: text } : { blocker: text }) : {}) }
+    // Older plans: the answer to "what exactly are you starting with?" replaces the broad title in the later steps.
+    const focus = target?.narrows && outcome === 'done' && text ? text : null
+    return {
+      ...plan,
+      ...(focus ? { focus } : {}),
+      actions: plan.actions.map(a => {
+        if (a.id === actionId) return withLog(a, day, entry)
+        return focus && a.label.includes(plan.title) ? { ...a, label: a.label.split(plan.title).join(focus) } : a
       }),
-    }))
-    pushNow?.()
-  }, [setStore, pushNow])
+    }
+  }), [changePlan])
 
+  // ── Notes and cards ──
   const addNote = useCallback((input: { content: string; category?: string }) => {
-    const now = new Date().toISOString()
-    const note: Note = { ...input, id: uid('note'), status: 'inbox', linkedNoteIds: [], createdAt: now, updatedAt: now }
-    setStore((prev) => ({ ...prev, notes: [note, ...prev.notes] }))
-    pushNow?.()
-    return note
-  }, [setStore, pushNow])
+    const at = new Date().toISOString()
+    change(now => ({ ...now, notes: [{ ...input, id: uid('note'), status: 'inbox', linkedNoteIds: [], createdAt: at, updatedAt: at }, ...now.notes] }))
+  }, [change])
 
   const updateNote = useCallback((id: string, patch: Partial<Pick<Note, 'content' | 'category' | 'status'>>) => {
-    setStore((prev) => ({
-      ...prev,
-      notes: prev.notes.map((n) => (n.id === id ? { ...n, ...patch, updatedAt: new Date().toISOString() } : n)),
-    }))
-    pushNow?.()
-  }, [setStore, pushNow])
-
-  const deleteNote = useCallback((id: string) => {
-    setStore((prev) => ({
-      ...prev,
-      notes: prev.notes.filter((n) => n.id !== id).map((n) => ({ ...n, linkedNoteIds: n.linkedNoteIds.filter((lid) => lid !== id) })),
-    }))
-    pushNow?.()
-  }, [setStore, pushNow])
-
-  const updateSettings = useCallback((patch: Partial<CompassStore['settings']>) => {
-    setStore((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }))
-    pushNow?.()
-  }, [setStore, pushNow])
+    change(now => ({ ...now, notes: now.notes.map(n => (n.id === id ? { ...n, ...patch, updatedAt: new Date().toISOString() } : n)) }))
+  }, [change])
 
   const addFlashcards = useCallback((cards: { front: string; back: string; noteId?: string }[]) => {
-    const now = new Date().toISOString()
-    const newCards: Flashcard[] = cards.map((c) => ({
-      ...c, id: uid('card'), step: 0, dueDate: now, reviewCount: 0, createdAt: now,
-    }))
-    setStore((prev) => ({ ...prev, flashcards: [...prev.flashcards, ...newCards] }))
-    pushNow?.()
-    return newCards
-  }, [setStore, pushNow])
-
-  const deleteFlashcard = useCallback((id: string) => {
-    setStore((prev) => ({ ...prev, flashcards: prev.flashcards.filter((c) => c.id !== id) }))
-    pushNow?.()
-  }, [setStore, pushNow])
+    const at = new Date().toISOString()
+    change(now => ({ ...now, flashcards: [...now.flashcards, ...cards.map(c => ({ ...c, id: uid('card'), step: 0, dueDate: at, reviewCount: 0, createdAt: at }))] }))
+  }, [change])
 
   const reviewFlashcard = useCallback((id: string, outcome: ReviewOutcome) => {
-    setStore((prev) => ({
-      ...prev,
-      flashcards: prev.flashcards.map((c) => {
+    change(now => ({
+      ...now,
+      flashcards: now.flashcards.map(c => {
         if (c.id !== id) return c
         const step = nextStep(c.step, outcome)
         return { ...c, step, dueDate: stepToDueDate(step), reviewCount: c.reviewCount + 1 }
       }),
     }))
-    pushNow?.()
-  }, [setStore, pushNow])
-
-  const noteCategories = [...new Set(store.notes.map((n) => n.category).filter((c): c is string => !!c))]
-  const dueFlashcards = store.flashcards.filter((c) => isDue(c.dueDate))
+  }, [change])
 
   return {
-    plans: store.plans,
-    notes: store.notes,
-    noteCategories,
-    flashcards: store.flashcards,
-    dueFlashcards,
-    settings: store.settings,
-    proposePlan, confirmPlan, deletePlan, updatePlanStatus, logActionOutcome, completeWithNote,
-    addNote, updateNote, deleteNote,
-    addFlashcards, deleteFlashcard, reviewFlashcard,
-    updateSettings
+    ...store,
+    noteCategories: [...new Set(store.notes.map(n => n.category).filter((c): c is string => Boolean(c)))],
+    dueFlashcards: store.flashcards.filter(c => isDue(c.dueDate)),
+    addGoal, editGoal, setStatus, saveReview, toggleSession, logAction,
+    deleteGoal: useCallback((id: string) => remove('plans', id), [remove]),
+    addNote, updateNote, deleteNote: useCallback((id: string) => remove('notes', id), [remove]),
+    addFlashcards, reviewFlashcard, deleteFlashcard: useCallback((id: string) => remove('flashcards', id), [remove]),
   }
 }

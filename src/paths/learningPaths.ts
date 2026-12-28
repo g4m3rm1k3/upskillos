@@ -73,6 +73,12 @@ function allSteps(): Map<string, Step> {
   return new Map([...lessons, ...labs, ...series, ...projects].map(step => [step.id, step]))
 }
 
+/** Every step there is: all lessons, labs, series and projects. */
+export function listSteps(): Step[] {
+  stepsById ??= allSteps()
+  return [...stepsById.values()]
+}
+
 /** The lesson, lab, series or project a step id names, or undefined when there is none. */
 export function findStep(id: string): Step | undefined {
   stepsById ??= allSteps()
