@@ -94,6 +94,12 @@ export function parseCheckLine(line) {
   return { kind, args, opts: rest, hint, label: label ?? describeCheck(kind, args, rest) };
 }
 
+// What the list of checks shows. A check with a page of code in it can't be read there, so its
+// plain sentence stands for it. Not done in `label`: saved passes are tied to that (checkRevision).
+export function shownLabel(check) {
+  return check.hint && check.label.length > 200 ? check.hint : check.label;
+}
+
 export function parseChecks(text) {
   return String(text)
     .replace(/\r\n/g, '\n')

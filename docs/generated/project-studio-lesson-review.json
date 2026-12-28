@@ -1,7 +1,7 @@
 {
   "scope": "Direct track Markdown lessons; support files excluded. Signals require human review and never certify mastery.",
   "summary": {
-    "lessons": 942,
+    "lessons": 943,
     "tracks": 146,
     "errors": {},
     "signals": {
@@ -10979,6 +10979,17 @@
       "maturity": "in-development",
       "firstStep": "Ten minutes for six lines",
       "firstIndependentTask": "Your turn: expect",
+      "signals": [],
+      "errors": []
+    },
+    {
+      "id": "swe-s03-structure/03-08-02-refactoring-safely",
+      "track": "swe-s03-structure",
+      "title": "Refactoring Safely",
+      "level": "bridge",
+      "maturity": "in-development",
+      "firstStep": "A hundred and eighty lines",
+      "firstIndependentTask": "Your turn: the first difference",
       "signals": [],
       "errors": []
     },

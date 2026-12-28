@@ -22,6 +22,7 @@ import { courseName, lessonName, lessonNumber } from './lessonPlace.js';
 import { autoCards } from './autoCards.js';
 import { BLOCK_SPLIT } from './hints.js';
 import { checkEvidence, checksPassed } from './checkEvidence.js';
+import { shownLabel } from './checks.js';
 
 // MarkdownProse draws a full-width article. In the studio `ps-prose` (LessonPanel.css) sets the
 // sizes for a panel, and gives each kind of thing its own colour, so the page can be scanned.
@@ -218,14 +219,14 @@ function ChecksBox({ step, state, onCheck, canCheck, C }) {
           return (
             <li key={i}>
               <span style={{ color, fontWeight: 700, display: 'inline-block', width: 16 }}>{mark}</span>
-              <MarkdownInline text={check.label} />
+              <span title={shownLabel(check) === check.label ? undefined : check.label}><MarkdownInline text={shownLabel(check)} /></span>
               {r?.skipped && <span style={{ color: C.hint }}> (not checked on this computer)</span>}
               {r && !r.pass && r.detail && (
                 <pre style={{ margin: '4px 0 2px 16px', padding: '6px 8px', fontSize: 11, lineHeight: 1.45, whiteSpace: 'pre-wrap', wordBreak: 'break-word', background: C.surface2, borderRadius: 5, color: C.text }}>
                   {r.detail}
                 </pre>
               )}
-              {r && !r.pass && check.hint && (
+              {r && !r.pass && check.hint && shownLabel(check) === check.label && (
                 <div style={{ margin: '2px 0 0 16px', color: C.hint }}>{check.hint}</div>
               )}
             </li>

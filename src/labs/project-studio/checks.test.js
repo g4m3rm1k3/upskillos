@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseCheckLine, parseChecks } from './checks.js';
+import { parseCheckLine, parseChecks, shownLabel } from './checks.js';
 import { parseLesson } from './parseTrack.js';
 
 describe('parseCheckLine', () => {
@@ -40,6 +40,16 @@ describe('parseCheckLine', () => {
     expect(parseCheckLine('file hello.js').label).toBe('hello.js exists');
     expect(parseCheckLine('file hello.js label="You saved hello.js"').label).toBe('You saved hello.js');
     expect(parseCheckLine('file hello.js label="x"').opts).toEqual({});
+  });
+
+  it('shows the plain sentence for a check too long to read, and leaves its label alone', () => {
+    const long = parseCheckLine(`page a.html "${'1 + '.repeat(60)}1" 61 -- It should add up.`);
+    expect(shownLabel(long)).toBe('It should add up.');
+    expect(long.label).toContain('1 + 1');
+    const short = parseCheckLine('page a.html "1 + 1" 2 -- It should add up.');
+    expect(shownLabel(short)).toBe(short.label);
+    const silent = parseCheckLine(`page a.html "${'1 + '.repeat(60)}1" 61`);
+    expect(shownLabel(silent)).toBe(silent.label);
   });
 
   it('rejects unknown kinds and wrong argument counts, so lesson typos fail loudly', () => {
