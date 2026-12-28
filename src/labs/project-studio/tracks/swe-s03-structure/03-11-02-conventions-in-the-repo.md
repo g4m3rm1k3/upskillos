@@ -202,7 +202,7 @@ index d2d9944..1506275 100644
  import sys
 ```
 
-In `kit`: `git apply --ignore-whitespace ../purposes.patch`. Read the lines before you go on. For `uniq.py` it doesn't say "finds duplicates", because it doesn't do that. If you don't look into `main` before you write such a line, you write what the name suggests.
+In `kit`: `git apply --ignore-whitespace ../purposes.patch`. (If Git refuses it because one of your files begins differently, write that line in by hand, and use `git apply --exclude=FILE` for the rest.) Read the lines before you go on. For `uniq.py` it doesn't say "finds duplicates", because it doesn't do that. If you don't look into `main` before you write such a line, you write what the name suggests.
 
 Now the check, at the end of `tests/test_usage.py`:
 
