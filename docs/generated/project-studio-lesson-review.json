@@ -1,7 +1,7 @@
 {
   "scope": "Direct track Markdown lessons; support files excluded. Signals require human review and never certify mastery.",
   "summary": {
-    "lessons": 936,
+    "lessons": 937,
     "tracks": 146,
     "errors": {},
     "signals": {
@@ -10913,6 +10913,17 @@
       "maturity": "in-development",
       "firstStep": "Two names for one person",
       "firstIndependentTask": "Your turn: give it to somebody",
+      "signals": [],
+      "errors": []
+    },
+    {
+      "id": "swe-s03-structure/03-05-02-thinking-in-diagrams",
+      "track": "swe-s03-structure",
+      "title": "Thinking in Diagrams",
+      "level": "bridge",
+      "maturity": "in-development",
+      "firstStep": "What the boxes don't say",
+      "firstIndependentTask": "Your turn: the next visitor",
       "signals": [],
       "errors": []
     },

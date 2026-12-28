@@ -11,6 +11,8 @@ import { KINDS, endShape, layout } from './umlModel.js';
 import './swe.css';
 import './uml.css';
 
+export { SequenceDiagram } from './umlSequence.jsx';
+
 const points = list => list.map(p => p.map(n => Math.round(n * 10) / 10).join(',')).join(' ');
 
 function End({ shape, at, toward }) {

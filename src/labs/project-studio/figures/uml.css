@@ -13,3 +13,7 @@
 .uml-line[data-active="true"] line, .uml-line[data-active="true"] polyline, .uml-line[data-active="true"] .uml-hollow { stroke: var(--app-chart-orange); stroke-width: 2.6; }
 .uml-line[data-active="true"] .uml-filled { fill: var(--app-chart-orange); stroke: var(--app-chart-orange); }
 .uml-line[data-active="true"] text { fill: var(--app-text); }
+.uml-sequence .uml-life { stroke: var(--app-line-strong); stroke-dasharray: 3 4; }
+.uml-sequence .uml-line text { fill: var(--app-text); }
+.uml-sequence .uml-line[data-kind="error"] line, .uml-sequence .uml-line[data-kind="error"] polyline { stroke: var(--app-error); }
+.uml-sequence .uml-line[data-kind="error"] text { fill: var(--app-error); }

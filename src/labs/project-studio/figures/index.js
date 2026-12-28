@@ -8,7 +8,7 @@
 //   sheet/<Export>                   this folder's sheet.jsx (cells, the arrows between them, an order for them)
 //   shell/<Export>                   this folder's shell.jsx (terminal, folders, PATH, environment)
 //   swe/<Export>                     this folder's swe.jsx (Software Engineering series)
-//   uml/<Export>                     this folder's uml.jsx (class diagrams)
+//   uml/<Export>                     this folder's uml.jsx (class and sequence diagrams)
 //   web/<Export>                     this folder's web.jsx (boxes, rows, grids, colours, which rule wins)
 //   ml-lab/<lab folder>/<Export>     a Machine Learning Lab figure, e.g. ml-lab/l01-foundations/WeightedSum
 const OWN = {
