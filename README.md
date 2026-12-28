@@ -17,7 +17,7 @@ A free, open-source place to learn mathematics, science, programming and enginee
 ---
 
 <!-- facts:headline -->
-**1379 course lessons in 44 courses · 756 project lessons in 21 series · 86 interactive labs · 16 games**
+**1379 course lessons in 44 courses · 757 project lessons in 21 series · 86 interactive labs · 16 games**
 <!-- /facts:headline -->
 
 ![The UpSkillOS home screen, with learning paths](docs/images/home.png)
@@ -79,7 +79,7 @@ Build a page by dragging elements, by writing HTML and CSS, or by changing prope
 <summary>The project series</summary>
 
 <!-- facts:series -->
-21 series, 756 lessons:
+21 series, 757 lessons:
 
 | Series | Lessons |
 |---|---:|
@@ -89,7 +89,7 @@ Build a page by dragging elements, by writing HTML and CSS, or by changing prope
 | MEAN Stack — Build a Task Board with Database Design | 14 |
 | Tabletop Workshop — Beautiful Games and a Learning Opponent | 51 |
 | Build a Spreadsheet — Bootcamp 1: Professional Foundations | 92 |
-| Software Engineering for the Age of AI | 75 |
+| Software Engineering for the Age of AI | 76 |
 | The Terminal — zsh from Zero | 5 |
 | Neovim — From First Keystroke to Fluency | 18 |
 | Backend Developer Bootcamp — APIs, Data and Architecture | 24 |

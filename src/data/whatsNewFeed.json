@@ -244,6 +244,11 @@
  "lessons": [
   {
    "id": "series:swe",
+   "date": "2026-12-28",
+   "lessons": 1
+  },
+  {
+   "id": "series:swe",
    "date": "2026-12-27",
    "lessons": 3
   },
@@ -296,11 +301,6 @@
    "id": "course:data-science",
    "date": "2026-09-25",
    "lessons": 7
-  },
-  {
-   "id": "course:discrete-math",
-   "date": "2026-07-19",
-   "lessons": 1
   }
  ]
 }
