@@ -8,22 +8,22 @@ import { setupOpenCalcMonaco } from '../../utils/monacoThemes.js'
 import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 
 // The editor grows with its content; Ctrl/Cmd + Enter runs, through a ref so the binding never goes stale.
-export function PyEditor({ label, code, onChange, onRun, disabled }) {
+export function PyEditor({ label, code, onChange, onRun, disabled, fill = false }) {
   const { themeStyles, isDarkGlobal } = useGlobalTheme()
   const [height, setHeight] = useState(Math.max(6, code.split('\n').length + 1) * 21 + 24)
   const run = useRef(onRun)
   run.current = disabled ? () => {} : onRun
   return <div className="st-editor">
     <div className="st-editor-bar"><span>{label}</span><kbd>Ctrl ↵ runs</kbd></div>
-    <Editor height={`${Math.min(height, 560)}px`} language="python" value={code}
+    <Editor height={fill ? '100%' : `${Math.min(height, 560)}px`} language="python" value={code}
       theme={themeStyles?.monaco ?? (isDarkGlobal ? 'open-calc-dark' : 'open-calc-light')}
       beforeMount={setupOpenCalcMonaco} onChange={value => onChange(value ?? '')}
       onMount={(editor, monaco) => {
         editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => run.current())
-        editor.onDidContentSizeChange(event => setHeight(event.contentHeight + 4))
+        if (!fill) editor.onDidContentSizeChange(event => setHeight(event.contentHeight + 4))
       }}
       loading={<pre className="st-code">{code}</pre>}
-      options={{ ariaLabel: label, minimap: { enabled: false }, fontSize: 13.5, lineHeight: 21, padding: { top: 12, bottom: 12 }, scrollBeyondLastLine: false, automaticLayout: true, tabSize: 4, overviewRulerLanes: 0, scrollbar: { alwaysConsumeMouseWheel: false, verticalScrollbarSize: 8 } }} />
+      options={{ ...(fill && { wordWrap: 'on', lineNumbersMinChars: 3 }), ariaLabel: label, minimap: { enabled: false }, fontSize: 13.5, lineHeight: 21, padding: { top: 12, bottom: 12 }, scrollBeyondLastLine: false, automaticLayout: true, tabSize: 4, overviewRulerLanes: 0, scrollbar: { alwaysConsumeMouseWheel: false, verticalScrollbarSize: 8 } }} />
   </div>
 }
 

@@ -2,7 +2,7 @@
 
 # Project inventory
 
-44 courses · 240 chapters · 1379 lessons · 87 labs · 17 games
+44 courses · 240 chapters · 1379 lessons · 88 labs · 17 games
 
 ## How things are counted
 
@@ -73,6 +73,7 @@
 | Abstraction Visualizer | `abstraction-viz` | visualizer | `/lab/abstraction-viz` |
 | Backend Lab | `backend-lab` | lesson | `/lab/backend-lab` |
 | Book of Nature | `book-of-nature` | lab | `/lab/book-of-nature` |
+| Bits and Bytes | `bytes-lab` | lab | `/lab/bytes-lab` |
 | CAD + CNC Workspace | `cad-cnc` | sandbox | `/cad-cnc` |
 | CAD Pro | `cad-pro` | builder | `/cad-pro` |
 | Canvas Notes | `canvas-notes` | builder | `/lab/canvas-notes` |

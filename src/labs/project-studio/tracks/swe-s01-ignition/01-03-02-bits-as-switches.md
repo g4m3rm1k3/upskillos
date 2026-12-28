@@ -114,6 +114,8 @@ A number used like this, as a row of independent yes-or-no switches, is a set of
 
 Several bits together can also hold a small number, a **bitfield**. The web colour `#1e90ff` from 01-03-01 is one number with three 8-bit fields: red in bits 16 to 23, green in 8 to 15, blue in 0 to 7. To read the green field, shift it down to the bottom and mask off everything above it: `(0x1e90ff >> 8) & 0xff` is 144. Shift, then mask: that's how every packed field in a file format or network header is read.
 
+For more on cutting a number into fields and joining it again, see [How does a program cut bits apart and join them?](#/lab/bytes-lab?lesson=cutting) in the Bits and Bytes lab.
+
 ```predict
 question: In 0o755, the owner's three permission bits are bits 6 to 8. What does (0o755 >> 6) & 7 give?
 choice: 7

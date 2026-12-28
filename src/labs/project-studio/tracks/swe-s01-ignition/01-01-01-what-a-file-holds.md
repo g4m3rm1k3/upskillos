@@ -202,6 +202,8 @@ verify: cd kit; .venv/Scripts/python -c "print(*'\u00f1'.encode('utf-8'), sep=' 
 
 The patterns also fix which numbers each kind of byte can be. `10` followed by six switches runs from 128 to 191. A starting byte is 192 or more. An ASCII byte is below 128. The ranges never overlap, so a reader dropped into the middle of a file can always find where the next character starts. The [UTF-8 page](#/look-up/bytes?at=utf-8) has the patterns in one place.
 
+**Want this slower, or in more depth?** The Bits and Bytes lab builds it one need at a time: [what each slot holds](#/lab/bytes-lab?lesson=groups), [why the labels in the table are what they are](#/lab/bytes-lab?lesson=labels), and [how é becomes two bytes](#/lab/bytes-lab?lesson=packing). To ask any single bit what it stands for, [take é apart](#/lab/bytes-lab?inspect=%C3%A9). You don't need any of it to go on here.
+
 ## Write two sample files
 
 To study representation you need files whose exact bytes you control. Typing them in an editor won't do: the editor chooses the bytes for you. This script writes them.

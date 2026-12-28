@@ -5,6 +5,10 @@
    "date": "2026-12-28"
   },
   {
+   "id": "lab:bytes-lab",
+   "date": "2026-12-28"
+  },
+  {
    "id": "lab:modelling-lab",
    "date": "2026-12-28"
   },
@@ -234,10 +238,6 @@
   },
   {
    "id": "series:forge",
-   "date": "2026-10-04"
-  },
-  {
-   "id": "series:spreadsheet-build",
    "date": "2026-10-04"
   }
  ],

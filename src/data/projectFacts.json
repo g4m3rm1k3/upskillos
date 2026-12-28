@@ -11,7 +11,7 @@
     "courses": 44,
     "chapters": 240,
     "lessons": 1379,
-    "labs": 87,
+    "labs": 88,
     "games": 17,
     "projectSeries": 21,
     "projectLessons": 779
@@ -418,6 +418,12 @@
       "label": "Book of Nature",
       "kind": "lab",
       "path": "/lab/book-of-nature"
+    },
+    {
+      "id": "bytes-lab",
+      "label": "Bits and Bytes",
+      "kind": "lab",
+      "path": "/lab/bytes-lab"
     },
     {
       "id": "cad-cnc",

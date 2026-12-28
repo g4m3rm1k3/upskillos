@@ -79,7 +79,7 @@ Mathematics and data:
 
 - [Notebook Lab series](plans/notebook-series-curriculum.md), [mathematics through computation](plans/math-series-curriculum.md) and [its brief](plans/math-series-brief.md), [notebook drafts](plans/notebook-drafts/)
 - Grapher Lab: [first plan](plans/grapher-lab-plan.md), [masterclass](plans/grapher-masterclass-plan.md), [physics](plans/grapher-physics-plan.md), [discrete maths](plans/grapher-discrete-plan.md), [engineering](plans/grapher-engineering-plan.md)
-- [Statistics Lab](plans/statistics-lab-plan.md), [Statistics Workbench](plans/statistics-workbench-plan.md), [From Codes Up](plans/from-codes-up-plan.md), [Bytes lab (later)](plans/bytes-lab-plan.md)
+- [Statistics Lab](plans/statistics-lab-plan.md), [Statistics Workbench](plans/statistics-workbench-plan.md), [From Codes Up](plans/from-codes-up-plan.md), [Bits and Bytes lab](plans/bytes-lab-plan.md)
 - [Book of Nature](plans/natural-philosophy-math-plan.md), [Linear Algebra Lab redesign](plans/linear-algebra-lab-gentle-plan.md)
 - [Dynamic Programming course](plans/dp-course-plan.md), [Data Science Studio](plans/data-science-studio-plan.md), [Data Science course repair](plans/data-science-course-audit-and-plan.md)
 

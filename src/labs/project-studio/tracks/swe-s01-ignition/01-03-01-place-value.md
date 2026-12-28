@@ -91,6 +91,8 @@ Why sixteen? Because 16 = 2⁴: one hex digit says exactly what four bits say. H
 
 A **byte** is eight bits, so it's always exactly two hex digits, from `00` to `ff` (0 to 255). That's why hex is the language of bytes: it's short, and each digit lines up with half a byte.
 
+You don't have to learn that table, and it isn't stored anywhere: it only says how to write four bits with one symbol. If its purpose isn't clear yet, [Why do people write bytes as E9?](#/lab/bytes-lab?lesson=hex) in the Bits and Bytes lab works through it.
+
 It also makes converting between binary and hex a matter of grouping. Take the first byte of UTF-8's é, 195. In binary it's `11000011`. Split it into groups of four from the right, `1100 0011`, and look each group up: `c`, `3`. So 195 is `0xc3`, the `\xc3` Python showed you.
 
 Octal does the same with groups of three bits, since 8 = 2³. But eight bits don't split into threes: `11 000 011` is `0o303`, and the leftmost octal digit of a byte can only be 0 to 3. Octal survives where bits come in threes, like Unix file permissions (module 1.6), but for bytes, hex won.

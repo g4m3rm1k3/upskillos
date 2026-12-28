@@ -126,6 +126,19 @@ export const SPOTLIGHT = [
   },
   {
     kind: 'lab',
+    key: 'bytes-lab',
+    headline: 'Ask any bit what it stands for',
+    description:
+      'Follow a number, a clock time or a letter all the way down to bits and back. Each lesson works one idea by hand, gives you fresh questions until it sticks, then has you write it in Python, up to your own UTF-8 encoder and decoder.',
+    highlights: [
+      'Click any bit of any character to see what it means',
+      'Read the same bytes as a number, text, a colour or a mistake',
+      'Start at any lesson: each says what you need to know first',
+    ],
+    bestFor: 'Anyone who has been told "and that is how it is encoded" and wanted the step in between.',
+  },
+  {
+    kind: 'lab',
     key: 'ml-foundations',
     headline: 'Build a maze-learning mouse, one idea at a time',
     description:

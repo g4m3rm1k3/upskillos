@@ -31,6 +31,22 @@ describe('the program on the page', () => {
     expect((await screen.findByLabelText('bottle.py')).value).toBe('temperature = [10]')
   })
 
+  it('preserves code and output while switching workspace views', async () => {
+    const editor = await open('graph')
+    fireEvent.change(editor, { target: { value: 'print(42)' } })
+    say(null, { output: '42' })
+    click('▶ Run')
+    await screen.findByText('42')
+    click('Hide guide')
+    click('Expand')
+    expect(screen.queryByRole('textbox', { name: 'bottle.py' })).toBeNull()
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Restore' }), { key: 'Escape' })
+    click('Show guide')
+    click('Practice')
+    expect(screen.getByLabelText('bottle.py').value).toBe('print(42)')
+    expect(screen.getByLabelText('Printed').textContent).toBe('42')
+  })
+
   it('shows an error with what it means, and gives help in steps', async () => {
     const editor = await open('graph')
     runProgram.mockResolvedValue({ output: '', figures: [], error: 'line 1\nNameError: name \'x\' is not defined', plain: 'Python doesn\'t know that name.' })
