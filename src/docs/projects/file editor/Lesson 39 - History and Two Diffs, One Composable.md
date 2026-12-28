@@ -343,7 +343,7 @@ real diff against a live, unsaved edit:
    historyMessage: ""
 2) diff for the oldest commit touching this file (real, non-empty expected for the initial add):
 commit 7a0495a1867b3969ac368c8cb0c7981615e3fe3c
-Author: g4m3rm1k3 <g4m3rm1k3@hotmail.com>
+Author: Your Name <you@example.com>
 Date:   Thu Jul 16 07:07:21 2026 -0400
 
 3) diffCurrent with no changes: "No unsaved changes."

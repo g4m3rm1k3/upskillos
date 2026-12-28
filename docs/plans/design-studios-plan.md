@@ -4,7 +4,7 @@ Owner direction, 2026-12-22. Status board at the end; update it as pieces land.
 
 ## Why
 
-The owner wants to say what to build, checkably, before building it (for a developer or a coding agent), and to use the result at work. Three studios each hold one layer of that, and they open the same project:
+The studios let someone say what to build, checkably, before building it (for a developer or a coding agent), and use the result in real work. Three studios each hold one layer of that, and they open the same project:
 
 | Studio | Holds | Lab |
 |---|---|---|

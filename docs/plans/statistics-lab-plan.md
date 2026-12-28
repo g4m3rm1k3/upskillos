@@ -26,7 +26,7 @@ The lab lives in `src/labs/statistics-lab/`. Route: `#/lab/statistics-lab`.
 - **Data:** the lab's own data, never a course's assignment data. The built-in data set is a made-up fleet of 32 electric bikes. It has the same shape of problem as classic car data (power against range), so every skill transfers, but no answer can be copied into an assignment.
 - **History:** where it helps intuition, say who found an idea and why (Bessel's correction, Galton and Pearson's correlation, Tukey's box plot).
 - **Python is the truth:** each statistic the playground computes in JavaScript is tested against pandas and NumPy, with the same conventions (`ddof=1` by default in pandas, linear quartile interpolation, NumPy's bin edges). Every Python challenge's solution passes its checks, and its starter fails them, in Pyodide (`statistics-lab/challenges.test.js`).
-- **Learn once, use it everywhere (owner, 2026-12-23).** The owner takes an Applied Statistics for STEM course next term, works in manufacturing, and wants to learn machine learning afterwards. Each lesson therefore also has:
+- **Learn once, use it everywhere (2026-12-23).** The learner may be taking an applied statistics course, may work in industry, and may go on to machine learning. Each lesson therefore also has:
   - `course`: the matching course section (for example `'1.13'`), shown in the lesson header.
   - `byHand`: a small example worked with a pencil (a table of the arithmetic), then the same steps as Python, one line per step, then the library call agreeing with it.
   - `atWork`: the idea used on manufacturing data to make a shop-floor decision, with its Python.

@@ -51,7 +51,7 @@ Actual output:
 
 ```
 commit 6d69cdd20479b15e73006ffa5d5434e65835e33b
-Author: g4m3rm1k3 <g4m3rm1k3@hotmail.com>
+Author: Your Name <you@example.com>
 Date:   Thu Jul 16 17:37:50 2026 -0400
 
     Edit src/utils.py
@@ -78,7 +78,7 @@ Actual output:
 
 ```
 commit 7a0495a1867b3969ac368c8cb0c7981615e3fe3c
-Author: g4m3rm1k3 <g4m3rm1k3@hotmail.com>
+Author: Your Name <you@example.com>
 Date:   Thu Jul 16 07:07:21 2026 -0400
 
     Initial commit: sample content folder

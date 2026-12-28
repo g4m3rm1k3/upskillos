@@ -12,12 +12,12 @@ Software Engineering and Build a Spreadsheet. Last updated 2026-12-28. Read this
 **Order of work** (the owner asked on 2026-12-27 to go on with both courses while they learn):
 
 1. **Spreadsheet sprint 12.** Software Engineering stage 3 was finished on 2026-12-28. The sprint's code is finished in `bootcamp-sheet/dev-12`; its eight lessons are planned in [bootcamp-handoff.md](bootcamp-handoff.md), and **12-01** is next.
-2. **Keep the challenges ahead of the owner.** At the start of a session, ask nothing and look at what they last said about their place (2026-12-27: doing 01-01-02). When they are in module 1.2, do 1.3 before the next new lesson, and so on. If they say the hints came too late or too soon, change the lead-up in the next module.
+2. **Keep the challenges ahead of the people testing the course.** When they are in module 1.2, do 1.3 before the next new lesson, and so on. If they say the hints came too late or too soon, change the lead-up in the next module.
 3. After sprint 12, agree the order with the owner: what is left is Software Engineering stages 4 to 10 (84 modules, not yet mapped into lessons) and spreadsheet sprints 12 to 26.
 
 Byte and bit practice lives in From Codes Up (`src/labs/from-codes-up/byteDrills.js`), linked from 01-01-01 and the 1.3 lessons. Don't build a second one. `#/lab/project-studio?track=<track>&lesson=<track>/<file name>` opens a lesson, and `#/lab/from-codes-up?practice=<drill>` a drill.
 
-The owner is working through the written lessons from 2026-12-26 to 2027-01-04. A real fault in one (a command that fails, a wrong statement) is fixed, checked and pushed without asking; otherwise leave them. No new audits. The format and the interface are approved and frozen.
+The written lessons are being tested by learners. A real fault in one (a command that fails, a wrong statement) is fixed, checked and pushed without asking; otherwise leave them. No new audits. The format and the interface are approved and frozen.
 
 ## What to read for the next lesson
 
