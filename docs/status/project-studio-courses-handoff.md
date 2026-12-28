@@ -28,6 +28,19 @@ The owner is working through the written lessons from 2026-12-26 to 2027-01-04. 
 
 The owner wants the diagrams of real software engineering taught where they are used, for a capstone project as well (2026-12-27). Class diagrams: 03-03-01. ERD: 02-08-02. Sequence, component and state: 03-05-02. C4: 03-11-01. The figure `uml/ClassDiagram` (`figures/uml.jsx`) draws a class diagram from its props; use it in 3.4 for the patterns.
 
+## 03-04-04, worked out but not written
+
+It saves what 03-04-03 lets you choose: SPEC.md's F4, and N2 ("before the change or after it, never half done"), which says "Not yet met". Ledger's current code is `probe/state-after-03-04-03/ledger`; read `ui/sort.py`, `domain/sorting.py`, `domain/commands.py`, `storage/importer.py`, `storage/store.py` and `storage/locking.py`.
+
+- **The problem to show first:** `data/inbox.csv` and `data/transactions.csv` must both change. Stop between the two writes: add first and a row is there twice, remove first and it's gone.
+- **Unit of Work:** `with Unit(folder) as unit: unit.write(table, rows)`. It takes the lock and collects new contents. At the end it writes `*.new` files, then makes one small marker file with `os.replace` (the moment that counts), then replaces each table and deletes the marker. After a stop: with a marker, finish; without one, throw the `.new` files away. Good candidates for the challenge in the middle: the recovery, with a table of where the program stopped. Say what remains: `data/.lock` stays behind after a crash, and a reader can see a half-replaced state until the next writer recovers. A database does this properly (stage 7).
+- **Repository:** `Books` has been one since 03-01-01; now it's named, with `MemoryBooks` as the reason it pays. **Service Layer:** `import_statement` is one; the saving is a second. **DTO:** `BankRow`, `Imported`. **Active Record or Data Mapper:** `CsvBooks` maps, `Transaction` doesn't know files; a small trace of both.
+- **Six of the inbox's eleven rows are already in `transactions.csv`** (same date and amount: rent, market twice, power, pizza, phone). New are the three from October and the two coffees of 7 November. Saving must recognize a recorded row (a multiset difference on date and amount, as in `new_rows`), take it out of the inbox and not add it again. That's a plain function in the domain with its own test.
+- **A saved row:** next free id, the sign flipped (`importer.py`'s comment), status `cleared`, the description as note. The account is chosen once for each save, since a statement belongs to one card. Rows without a category stay in the inbox. If the inbox changed since the window read it, refuse.
+- **The window:** a Save button, a title that no longer says "nothing is saved", a button in `ui.window` that opens it, and October in the month list afterwards. Undo doesn't reach past a save: say why.
+- **Anti-patterns (13 in the map):** judge a provided "pattern soup" with the question from 3.4.1, "which problem?", and tie each name to something the learner has met: the god file in 03-02-01, anemic models in 02-08-01, primitive obsession and `Money`, the singleton in 03-04-01.
+- Add `'03-04-04': ['03-04-01', '03-04-02']` to `without` in `extras-03-04.mjs`, and `'03-04-04': '03-04-03'` for Ledger beside the Framework line in `start`. Afterwards make `versions/after-03-04` from Framework after 03-04-02 and Ledger after 03-04-04.
+
 ## What a lesson has to do
 
 Every rule, number and formula says why it holds, with a small program to step through, a question before the answer, and something to break. `node scripts/check-lesson-bar.mjs <track>/<lesson>` measures the rest: 350 words at most between things to do, two traces or figures, four questions, a "Break it", 25 new lines at most in a step, a "Your turn" with hints. Add the lesson's id to `DONE` in `src/labs/project-studio/lessonBar.test.js`.
