@@ -3,7 +3,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { startPython } from '../python-steps/exerciseRunner.js'
 import { LESSONS } from './lessons/index.js'
-import { keyOf, markPlaces } from './places.js'
+import { keyOf, markPlaces, placeOf } from './places.js'
 import { checkProgram, readGrade, setupFor } from './python.js'
 
 const PROGRAMS = LESSONS.map(lesson => [lesson.file, lesson.steps.flatMap(step => step.code ?? [])])
@@ -40,13 +40,24 @@ function follow(code, task) {
   }
   const out = [], lines = markPlaces(code, task).split('\n')
   for (let i = 0; i < lines.length; i++) {
-    const mark = lines[i].match(/^# ▼ Step (\d+)(.*)/)
-    if (!mark) { out.push(lines[i]); continue }
-    const step = task.steps[mark[1] - 1], key = wanted[mark[1] - 1]
-    if (step.add && !done.has(key)) { done.add(key); out.push(...block(key, true)) }
-    if (!step.add) { i++; if (step.change) out.push(...block(key, false)) }
+    if (!lines[i].startsWith('# ▼ Step')) { if (!lines[i].startsWith('# ▼')) out.push(lines[i]); continue }
+    const here = task.steps.map((step, n) => n).filter(n => placeOf(lines[i], n) === 1)
+    for (const n of here) {
+      const step = task.steps[n], key = wanted[n]
+      if (step.add && !done.has(key)) { done.add(key); out.push(...block(key, true)) }
+      if (!step.add) { i++; if (step.change) out.push(...block(key, false)) }
+    }
   }
   return out.join('\n')
+}
+/** The last calculation ends up below plt.show(), and the names of the axes at the top. */
+function mess(code) {
+  const lines = code.split('\n'), draws = lines.findIndex(line => line.startsWith('plt.'))
+  if (draws < 0) return code
+  const from = lines.slice(0, draws).findLastIndex(line => keyOf(line)), label = lines.findIndex(line => line.startsWith('plt.xlabel'))
+  const last = lines.slice(from, draws), moved = lines.filter((line, i) => (i < from || i >= draws) && i !== label)
+  const top = moved.findIndex(line => line.startsWith('import')) + 1
+  return [...moved.slice(0, top), ...(label < 0 ? [] : [lines[label]]), ...moved.slice(top), ...last].join('\n')
 }
 function markedKeys(code) {
   const seen = {}
@@ -56,10 +67,28 @@ function markedKeys(code) {
 describe.each(PROGRAMS)('%s', (_, TASKS) => {
   it.each(TASKS.map((t, i) => [t.id, t, i]))('%s: every step has its place, and the lines work there', (_, t, i) => {
     const before = TASKS[i - 1]?.program ?? '', marked = markPlaces(before, t)
-    t.steps.forEach((step, n) => { if (step.do) expect(marked).toContain(`# ▼ Step ${n + 1}`) })
+    t.steps.forEach((step, n) => { if (step.do) expect([n, placeOf(marked, n) > 0]).toEqual([n, true]) })
     expect(t.steps.at(-1)).toMatch(/press Run/i)
     const built = follow(before, t)
     expect([built, grade(built, t)]).toEqual([built, expect.objectContaining({ right: true })])
+  })
+
+  // From the empty program to the last task, never put back in order in between.
+  it('can be written from start to end at the marked places', () => {
+    let mine = ''
+    for (const t of TASKS) {
+      mine = follow(mine, t)
+      expect([t.id, mine, grade(mine, t)]).toEqual([t.id, mine, expect.objectContaining({ right: true })])
+    }
+  })
+
+  it('can be written by somebody who keeps their program in a mess', () => {
+    let mine = ''
+    for (const t of TASKS) {
+      mine = follow(mine, t)
+      expect([t.id, mine, grade(mine, t)]).toEqual([t.id, mine, expect.objectContaining({ right: true })])
+      mine = mess(mine)
+    }
   })
 
   it.each(TASKS.map((t, i) => [t.id, t, i]))('%s: the answer passes, and the program before it does not', (_, t, i) => {
@@ -152,6 +181,47 @@ describe('the water program', () => {
     const { output } = grade(task('after').program, task('after'))
     const numbers = output.match(/-?\d+(\.\d+)?/g).map(Number)
     for (const [value, digits] of [[2111, 0], [4.22, 2], [84440, 0], [2160, 0], [2070, 0], [40, 1], [-0.4, 1], [-1.5, 1], [-2.2, 1], [-3.3, 1], [4644, 0], [3, 1], [21.1, 1], [15832, 0], [750, 0], [43.7, 1]]) {
+      expect([value, numbers.some(n => Math.abs(n - value) <= 0.51 * 10 ** -digits)]).toEqual([value, true])
+    }
+  })
+})
+
+describe('the metal program', () => {
+  const task = find('metal.py')
+  it.each([
+    ['drops', c => c.replace('(grams, ends)', '(ends, grams)'), 'temperatures are along the bottom'],
+    ['got', c => c.replace('(e - 20)', 'e - 20'), 'in brackets'],
+    ['got', c => c.replace(' * (e - 20)', ' * e'), 'counted from 0'],
+    ['prices', c => c.replace('(g * (100 - e))', 'g * (100 - e)'), 'around all of the gram-degrees'],
+    ['prices', c => c.replace('100 - e', 'e - 20'), 'climb of the *water*'],
+    ['settles', c => c.replace('(water + metal)', 'water'), 'over the water only'],
+    ['settles', c => c.replace('return 20 + ', 'return '), 'everybody starts from'],
+    ['curve', c => c.replace('501', '500'), 'ends at 490'],
+    ['straight', c => c.replace('ends[0] - 20', 'ends[0]'), 'one gram brings 0.041'],
+    ['far', c => c.replace('plt.axhline(100)', ''), 'add the limit'],
+    ['tested', c => c.replace('plt.scatter([2000], [tested], color="red")', ''), 'red dot'],
+    ['mixed', c => c.replace(' + mug)', ')'), 'With a mug of 500'],
+    ['totals', c => c.replace('abs(m - mixed(h, mug))', '(m - mixed(h, mug))'), 'cancel out'],
+    ['totals', c => c.replace('    return total\n', '        return total\n'), 'only the first miss'],
+    ['totals', c => c.replace('total = total + abs', 'total = abs'), 'only the last miss'],
+    ['totals', c => c.replace('mixed(h, mug))', 'mixed(h, 0))'), 'for every mug'],
+    ['valley', c => c.replace('601', '600'), 'ends at 590'],
+    ['best', c => c.replace('    if total_miss(k) < total_miss(best):\n        best = k', '    best = k'), 'ended at 600'],
+    ['best', c => c.replace('total_miss(k) < total', 'total_miss(k) > total'), 'still 0'],
+    ['weighed', c => c.replace('(best - weighed) / weighed', 'best / weighed'), 'how much is it *above*'],
+    ['rule6', c => c.replace('per_atom / w', 'w / per_atom'), 'For a weight of 50'],
+    ['limits', c => c.replace('(0.129 - guess(197))', '0.129 - guess(197)'), 'Are the brackets there'],
+  ])('%s: explains a mistake (%#)', (id, spoil, say) => {
+    const code = spoil(task(id).program)
+    expect(code).not.toBe(task(id).program)
+    expect(grade(code, task(id)).say.toLowerCase()).toContain(say.toLowerCase())
+    expect(grade(code, task(id)).right).toBe(false)
+  })
+
+  it('prints what the text says it prints', () => {
+    const { output } = grade(task('limits').program, task('limits'))
+    const numbers = output.match(/-?\d+(\.\d+)?/g).map(Number)
+    for (const [value, digits] of [[6888, 0], [0.908, 3], [0.902, 3], [24.08, 2], [40.5, 1], [102, 0], [-0.4, 1], [-41, 0], [40, 1], [36.2, 1], [7.4, 1], [4.9, 1], [280, 0], [270, 0], [3.7, 1], [24.48, 2], [26.9, 1], [25.3, 1], [0.128, 3], [2.1, 1], [-313, 0]]) {
       expect([value, numbers.some(n => Math.abs(n - value) <= 0.51 * 10 ** -digits)]).toEqual([value, true])
     }
   })

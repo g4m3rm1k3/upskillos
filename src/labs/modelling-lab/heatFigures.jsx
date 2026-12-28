@@ -1,12 +1,12 @@
 // Lesson 2 draws water as boxes: the width is how much there is, the height how much hotter it is,
 // and so the area is the energy.
-const Frame = ({ size, label, caption, children }) => (
+export const Frame = ({ size, label, caption, children }) => (
   <figure className="ml-figure">
     <div className="ml-figure-row"><svg viewBox={`0 0 ${size}`} role="img" aria-label={label}>{children}</svg></div>
     <figcaption>{caption}</figcaption>
   </figure>
 )
-const Text = ({ x, y, children, start }) => <text x={x} y={y} textAnchor={start ? 'start' : 'middle'}>{children}</text>
+export const Text = ({ x, y, children, start }) => <text x={x} y={y} textAnchor={start ? 'start' : 'middle'}>{children}</text>
 
 const Amounts = () => (
   <Frame size="440 210" label="A narrow box for the cup and a very wide one for the bath, equally high" caption="Equally high, so equally hot. But the bath has far more area, and the area is the energy. (It isn't to scale: a real bath would be 750 cups wide.)">

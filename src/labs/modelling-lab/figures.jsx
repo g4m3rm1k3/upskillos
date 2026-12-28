@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { HEAT_FIGURES } from './heatFigures.jsx'
+import { MATERIAL_FIGURES } from './materialFigures.jsx'
 
 const minus = (value) => String(value).replace('-', '−')
 
@@ -100,4 +101,4 @@ function Gas() {
   )
 }
 
-export const FIGURES = { column: Column, particles: Particles, gas: Gas, ...HEAT_FIGURES }
+export const FIGURES = { column: Column, particles: Particles, gas: Gas, ...HEAT_FIGURES, ...MATERIAL_FIGURES }

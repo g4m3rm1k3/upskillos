@@ -286,10 +286,10 @@ For the candle, \`height[-1]\` is 170 and \`height[0]\` is 200, so the drop is �
     steps: [
       { add: 'rise', do: 'Save the change in pressure as `rise`: the last pressure minus the first.' },
       { add: 'degrees', do: 'Save the change in temperature as `degrees`: the last temperature minus the first.' },
-      { change: 'slope', do: 'Instead of the guess, write `slope = rise / degrees`, and print `slope` on the line below.' },
+      { add: 'slope', do: 'Below those two, write `slope = rise / degrees`, and print `slope` on the next line. Your guess further up can stay: from here on, the new value takes its place.' },
       'Press Run. The slope should be close to the one you found by eye.',
     ],
-    hint: 'Last one minus first one, both times. These lines go below the lists and above `def rule`.',
+    hint: 'Last one minus first one, both times. It doesn\'t matter that these lines are below `def rule`: Python only looks up the slope when the rule is *used*.',
     lines: SLOPE, program: program(file('start = 90', SLOPE, RULE), LINE),
     checks: [has('rise'), { test: 'abs(rise - 19.6) < 0.001', say: '`rise` is {rise:g}. It should be the last pressure minus the first one: 113.2 − 93.6.' },
       has('degrees'), { test: 'abs(degrees - 60) < 0.001', say: '`degrees` is {degrees:g}. It should be the last temperature minus the first one: 70 − 10.' },
@@ -307,9 +307,8 @@ start = 190 - added     # 190 − (−10) = 200 mm
 What comes after \`#\` is a note for people. Python skips it.`,
     ask: 'Calculate the starting value too. At the first reading, the bottle had already been warmed by 10 degrees.',
     steps: [
-      { delete: 'start', do: 'Delete the `start` you guessed.' },
       { add: 'added', do: 'How much pressure had those first 10 degrees added? Save it as `added`: the slope times the first temperature, `temperature[0]`.' },
-      { add: 'start', do: 'Take that away from the first pressure, and save it as `start`. Print it.' },
+      { add: 'start', do: 'Take that away from the first pressure, and save it as `start`. Print it. It takes the place of the `start` you guessed.' },
       'Press Run. The line should go through the first dot and the last one.',
     ],
     hint: '`added` is the slope times the first temperature, `temperature[0]`. It needs the slope, so it goes below it.',

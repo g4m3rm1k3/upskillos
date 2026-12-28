@@ -4,9 +4,10 @@
 //   kinds     its problems   glossary, help   its words, and the words that help with each problem
 //   derive    "Now you do it", by step
 import { heat } from './heat.js'
+import { materials } from './materials.js'
 import { temperature } from './temperature.js'
 
-export const LESSONS = [temperature, heat]
+export const LESSONS = [temperature, heat, materials]
 
 /** A glossary entry of any lesson. */
 export const termOf = (id) => LESSONS.flatMap(lesson => lesson.glossary).find(entry => entry.id === id)

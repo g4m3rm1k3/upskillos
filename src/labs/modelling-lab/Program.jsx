@@ -5,6 +5,8 @@ import { clearPlaces, markPlaces, placeOf } from './places.js'
 import { allDone } from './progress.js'
 import { runProgram } from './python.js'
 
+// Goes up when places.js marks in another way, so that a program marked in the old way is marked again.
+const MARKS = 'v2:'
 const PyEditor = lazy(() => import('../statistics-lab/Code.jsx').then(code => ({ default: code.PyEditor })))
 
 /** What the last run drew and printed. What the task is about comes first: `look` is the number of a graph, from 0, or 'printed'. */
@@ -43,6 +45,7 @@ export function Program({ lesson, step, progress, update, intro, practice }) {
   const [result, setResult] = useState(null)
   const [running, setRunning] = useState(false)
   const [help, setHelp] = useState(0)
+  const [swapped, setSwapped] = useState(false)
   const reading = useRef(null), work = useRef(null), hintBox = useRef(null), sheet = useRef(null), pages = useRef(null)
   const jump = ref => {
     ref.current?.focus({ preventScroll: true })
@@ -58,7 +61,7 @@ export function Program({ lesson, step, progress, update, intro, practice }) {
   const all = lesson.steps.flatMap(s => s.code ?? [])
   const current = task && !all.slice(all.indexOf(task) + 1).some(t => progress.coded[t.id])
   useEffect(() => {
-    if (task && !passed) update(p => (p.placed === task.id ? p : { ...p, placed: task.id, program: markPlaces(p.program, task) }))
+    if (task && !passed) update(p => (p.placed === MARKS + task.id ? p : { ...p, placed: MARKS + task.id, program: markPlaces(p.program, task) }))
   }, [task]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const write = (program) => update(p => ({ ...p, program }))
@@ -72,7 +75,7 @@ export function Program({ lesson, step, progress, update, intro, practice }) {
   }
   const turn = (page) => {
     if (passed) update(p => ({ ...p, program: clearPlaces(p.program) }))
-    setGuide(true); setExpanded(false); setHelp(0); setAt(page)
+    setGuide(true); setExpanded(false); setHelp(0); setSwapped(false); setAt(page)
     setResult(r => r && { ...r, grade: undefined })
     pages.current?.focus()
   }
@@ -115,9 +118,14 @@ export function Program({ lesson, step, progress, update, intro, practice }) {
               <Prose>{task.ask}</Prose>
               <ol>{task.steps.map((s, i) => {
                 const line = !passed && placeOf(progress.program, i)
-                return <li key={i}><div><Prose>{s.do ?? s}</Prose>{line > 0 && <span className="ml-line">line {line}</span>}</div></li>
+                return <li key={i}><div><Prose>{s.do ?? s}</Prose>{line > 0 && <span className="ml-line">{s.add ? 'below' : 'see'} line {line}</span>}</div></li>
               })}</ol>
-              {!passed && <p className="ml-note">In your program, the lines that begin with <code># ▼</code> show where each step goes. Write below them. They disappear when you go on.</p>}
+              {!passed && (swapped
+                ? <p className="ml-note"><strong>Your program is the working one now, with this task already in it.</strong> There's nothing to add. Read it, and press Run.</p>
+                : <>
+                  <p className="ml-note">Calculations go in the top half of your program, and everything that draws goes below them. The lines that begin with <code># ▼</code> show where to write. They disappear when you go on.</p>
+                  <button type="button" className="ml-link" onClick={() => write(markPlaces(progress.program, task))}>{task.steps.some((s, i) => s.do && placeOf(progress.program, i)) ? 'Put my program in order, and mark the places again' : 'Mark the places in my program'}</button>
+                </>)}
             </section>
             {!passed && help === 0 && <button type="button" onClick={() => setHelp(1)}>I&apos;m stuck: a hint</button>}
             {!passed && help === 1 && <button type="button" onClick={() => setHelp(2)}>Show me the lines</button>}
@@ -126,7 +134,7 @@ export function Program({ lesson, step, progress, update, intro, practice }) {
                 {help > 1 && <>
                   <Prose>{`These are the lines. Type them in, and say to yourself what each one does.\n\n~~~python\n${task.lines}\n~~~`}</Prose>
                   <p className="ml-note">Has your program become a tangle? Then you can swap it for a working one that includes this task.</p>
-                  <button type="button" onClick={() => { write(task.program); setResult(null) }}>Replace my program with a working one</button>
+                  <button type="button" onClick={() => { write(task.program); setResult(null); setSwapped(true); jump(work) }}>Replace my program with a working one</button>
                 </>}
               </div>}
             </div>

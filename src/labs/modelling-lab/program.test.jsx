@@ -23,8 +23,8 @@ describe('the program on the page', () => {
 
   it('goes on only when the task is right, and keeps the program for the next step', async () => {
     const editor = await open('graph')
-    expect(editor.value).toContain('# ▼ Step 2 goes here')
-    fireEvent.change(editor, { target: { value: '# ▼ Step 1 goes here\ntemperature = [10]' } })
+    expect(editor.value).toContain('# ▼ Steps 1 and 2: write below this line')
+    fireEvent.change(editor, { target: { value: '# ▼ Steps 1 and 2: write below this line\ntemperature = [10]' } })
     say({ right: false, say: 'You have 1 temperatures.' }); click('▶ Run')
     await screen.findByText('You have 1 temperatures.')
     expect(readProgress('temperature').coded).toEqual({})
@@ -33,8 +33,8 @@ describe('the program on the page', () => {
     expect(readProgress('temperature').coded).toEqual({ data: true })
     click('Next: Draw them')
     expect(screen.getByText('Task 2 of 5')).toBeTruthy()
-    expect(editor.value).toContain('temperature = [10]\n\n# ▼ Step 2 goes here')
-    expect(editor.value.startsWith('# ▼ Step 1 goes here\n\ntemperature')).toBe(true)
+    expect(editor.value).toContain('temperature = [10]\n\n# ▼ Steps 2 and 3: write below this line')
+    expect(editor.value.startsWith('# ▼ Step 1: write below this line\n\n\ntemperature')).toBe(true)
     fireEvent.change(editor, { target: { value: 'temperature = [10]' } })
     click('Practice')
     click(/^Next: Find the rule/)
@@ -89,6 +89,7 @@ describe('the program on the page', () => {
     await screen.findByText(/know that name/)
     click(/a hint/); click('Show me the lines'); click(/Replace my program/)
     expect(editor.value).toContain('pressure = [93.6, 98.0')
+    expect(screen.getByText(/nothing to add/)).toBeTruthy()
   })
 
   it('counts the step as done only with both the program and the problems', async () => {

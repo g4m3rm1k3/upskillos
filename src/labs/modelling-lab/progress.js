@@ -2,7 +2,7 @@
 //   practice: kinds done alone beside the lesson   set: kinds done in the problem set
 //   review: { box, due } for every card and kind that has been asked again (see review.js)
 //   program: the learner's Python, one file for the whole lesson   coded: its tasks that passed
-//   placed: the task whose places are marked in the program (see places.js)
+//   placed: the task whose places are marked in the program, as places.js marks them now (MARKS in Program.jsx)
 //   typed: the steps whose "Now you do it" has been typed through
 //   test: kinds answered right in the test, with the lesson put away
 export const STORE_KEY = 'upskillos.modelling-lab.v1'
