@@ -84,8 +84,9 @@ const PROSE_COMPONENTS = {
     </ul>
   ),
   // Ordered list
-  ol: ({ children }) => (
-    <ol className={`list-decimal pl-7 space-y-2 mb-5 ${BODY} marker:text-app-muted marker:font-sans marker:font-semibold`}>
+  // A list that goes on after a table or some code keeps its number.
+  ol: ({ children, start }) => (
+    <ol start={start} className={`list-decimal pl-7 space-y-2 mb-5 ${BODY} marker:text-app-muted marker:font-sans marker:font-semibold`}>
       {children}
     </ol>
   ),
