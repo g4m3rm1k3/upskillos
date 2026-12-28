@@ -44,8 +44,8 @@ describe('the problems', () => {
 describe('the lesson', () => {
   beforeEach(() => localStorage.clear())
   afterEach(() => { cleanup(); vi.restoreAllMocks() })
-  const go = (name) => fireEvent.click(screen.getByRole('button', { name }))
-  const answer = (value) => { fireEvent.change(screen.getByRole('textbox'), { target: { value } }) }
+  const go = (name) => fireEvent.click(screen.getAllByRole('button', { name })[0])
+  const answer = (value) => { fireEvent.change(screen.getAllByRole('textbox')[0], { target: { value } }) }
 
   it('counts a problem only when it was solved without help', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)

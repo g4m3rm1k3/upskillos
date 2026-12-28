@@ -141,9 +141,13 @@ export function readNumber(text) {
 
 const near = (a, b, tolerance) => Math.abs(a - b) <= tolerance + 1e-9
 
+// "The Pressure." and "pressure" are the same answer.
+const plain = (text) => String(text).toLowerCase().replace(/[.,!?'"°]/g, '').replace(/^\s*(the|a|an|it is|its)\s+(?=\S)/, (m, w) => (w === 'its' ? m : '')).replace(/\s+/g, ' ').trim()
+
 /** { right, say? }: `say` explains a slip we recognise. */
 export function mark(problem, given) {
   if (problem.choices) return { right: given === problem.answer }
+  if (problem.accept) return { right: problem.accept.includes(plain(given)) }
   const value = readNumber(given)
   if (value === null) return { right: false, unread: true, say: 'Type your answer as a number, such as 12.5.' }
   if (near(value, problem.answer, problem.tolerance)) return { right: true }
