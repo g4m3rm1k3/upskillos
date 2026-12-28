@@ -136,7 +136,7 @@ specifically:
 
 ```
 commit 7a0495a1867b3969ac368c8cb0c7981615e3fe3c
-Author: g4m3rm1k3 <g4m3rm1k3@hot
+Author: Your Name <you@example
 ```
 
 Now something far worse — a "commit" value shaped like a `git` flag
