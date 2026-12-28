@@ -12,7 +12,7 @@ const LISTS = {
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, Number.isFinite(value) ? Math.floor(value) : low))
 
-function NumberBox({ label, value, onChange, low = 0, high }) {
+export function NumberBox({ label, value, onChange, low = 0, high }) {
   return <label className="bb-field"><span>{label}</span><input type="number" min={low} max={high} value={value} onChange={e => onChange(clamp(e.target.valueAsNumber, low, high))} /></label>
 }
 

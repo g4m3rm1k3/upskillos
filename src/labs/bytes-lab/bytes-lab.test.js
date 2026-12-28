@@ -7,6 +7,7 @@ import { explainBit, parseBytes, readings, readLatin1, readUtf8, takeApart, utf8
 import { LESSONS } from './curriculum.js'
 import { DRILLS, freshQuestion } from './drills.js'
 import { hasFigure } from './figures/index.jsx'
+import { addColumns, doublings, exactly, minus, readNumber, signed, takeFloat } from './numbers.js'
 import { PLANNED_LESSONS } from './planned.js'
 import { workOf } from './parseLesson.js'
 import { TASKS } from './tasks.js'
@@ -37,6 +38,41 @@ describe('the rules', () => {
   })
 })
 
+describe('the rules for numbers', () => {
+  it('adds in columns as a byte does, for every pair', () => {
+    for (let a = 0; a < 256; a += 3) for (let b = 0; b < 256; b++) {
+      const { sum, lost, kept } = addColumns(a, b)
+      expect(sum.reduce((total, bit, i) => total + bit * 2 ** i, 0)).toBe(kept)
+      expect(kept + lost * 256).toBe(a + b)
+    }
+  })
+  it('reads bytes below zero as the machine does', () => {
+    for (let byte = 0; byte < 256; byte++) expect(signed(byte)).toBe(new Int8Array([byte])[0])
+  })
+  it('finds the bits after the point, and sees when they repeat', () => {
+    expect(doublings(625, 1000)).toMatchObject({ ends: true, repeats: null })
+    const tenth = doublings(1, 10)
+    expect(tenth.steps.map(s => s.bit).join('')).toBe('00011')
+    expect(tenth.repeats).toBe(1)
+  })
+  it('cuts a float into slots, and what the lesson says about 0.1 + 0.2 is so', () => {
+    for (const n of [6.5, -5, 40, 0.1, 1e10]) {
+      const { sign, moved, after } = takeFloat(n)
+      expect((sign === '1' ? -1 : 1) * (1 + parseInt(after, 2) / 2 ** 52) * 2 ** moved).toBe(n)
+    }
+    const over = n => exactly(n).slice(0, 20)
+    expect(over(0.1) > '0.1' && over(0.2) > '0.2' && over(0.1 + 0.2) > '0.3' && over(0.3) < '0.3').toBe(true)
+    const pattern = n => BigInt('0b' + takeFloat(n).bits)
+    expect(pattern(0.1 + 0.2) - pattern(0.3)).toBe(1n)
+    let x = 0; for (let i = 0; i < 10; i++) x += 0.1
+    expect(x).toBe(0.9999999999999999)
+  })
+  it('reads typed numbers', () => {
+    expect(['1,000', '−5', '-5', '0.75', '.5'].map(readNumber)).toEqual([1000, -5, -5, 0.75, 0.5])
+    expect(['', '-', 'five', '1.2.3'].every(t => Number.isNaN(readNumber(t)))).toBe(true)
+  })
+})
+
 describe('the lessons', () => {
   it.each(LESSONS.map(l => [l.id, l]))('%s is complete', (_, lesson) => {
     for (const key of ['title', 'makes', 'need', 'minutes']) expect(lesson[key], key).toBeTruthy()
@@ -52,7 +88,7 @@ describe('the lessons', () => {
       if (b.options) {
         expect(b.options.filter(o => o.right).length, b.id).toBe(1)
         for (const o of b.options.filter(x => !x.right)) expect(o.why, `${b.id}: ${o.text}`).toBeTruthy()
-      } else expect(Number.isInteger(b.answer), b.id).toBe(true)
+      } else expect(Number.isFinite(b.answer), b.id).toBe(true)
     }
   })
   it('no two lessons, written or planned, share an id, and each placeholder says what it will teach', () => {
@@ -76,15 +112,24 @@ describe('the lessons', () => {
     expect(answer('capacity-two')).toBe(2 ** 11 - 1)
     expect(answer('log-of-64')).toBe(Math.log2(64))
     expect(answer('twice-as-many')).toBe(Math.ceil(Math.log2(2000)))
+    expect(answer('wrap-250')).toBe((250 + 10) % 256)
+    expect(answer('two-byte-value')).toBe(2 * 256 + 10)
+    expect((answer('undo-five') + 5) % 256).toBe(0)
+    expect(answer('all-ones')).toBe(signed(255))
+    expect(answer('flip-five')).toBe(~5 & 255)
+    expect(answer('which-off')).toBe(15 & ~2)
+    expect(answer('next-place')).toBe(1 / 16)
+    expect(answer('tenth-bits')).toBe(doublings(1, 10).steps.findIndex(s => s.bit))
+    expect(answer('forty')).toBe(takeFloat(40).moved)
     expect(answer('range')).toBe(0b11000000)
   })
 })
 
 describe('the drills', () => {
-  it.each(Object.keys(DRILLS))('%s always asks a question with a whole-number answer', id => {
+  it.each(Object.keys(DRILLS))('%s always asks a question with a number for an answer', id => {
     for (let i = 0; i < 400; i++) {
       const q = freshQuestion(id)
-      expect(Number.isInteger(q.answer) && q.answer >= 0, q.q).toBe(true)
+      expect(readNumber(minus(q.answer)), q.q).toBe(q.answer)
       expect(`${q.q}${q.hint}${q.why}`).not.toMatch(/undefined|NaN|null/)
     }
   })

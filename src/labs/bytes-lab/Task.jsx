@@ -13,8 +13,9 @@ import { TASKS } from './tasks.js'
 export const LAB = 'bytes-lab'
 /** An expected value as Python writes it. A list and a tuple count as equal, so it copies the learner's brackets. */
 function written(value, actual) {
-  if (!Array.isArray(value)) return typeof value === 'string' ? JSON.stringify(value) : String(value)
-  return actual?.startsWith('(') ? `(${value.join(', ')})` : `[${value.join(', ')}]`
+  if (Array.isArray(value)) { const inside = value.map(v => written(v)).join(', '); return actual?.startsWith('(') ? `(${inside})` : `[${inside}]` }
+  if (typeof value === 'boolean') return value ? 'True' : 'False'
+  return typeof value === 'string' ? JSON.stringify(value) : String(value)
 }
 
 export default function Task({ id, lessonId, solved, onSolved }) {

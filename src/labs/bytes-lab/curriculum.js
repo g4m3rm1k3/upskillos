@@ -10,6 +10,11 @@ import letters from './lessons/letters.md?raw'
 import labels from './lessons/labels.md?raw'
 import packing from './lessons/packing.md?raw'
 import unpacking from './lessons/unpacking.md?raw'
+import wrapping from './lessons/wrapping.md?raw'
+import belowZero from './lessons/below-zero.md?raw'
+import flags from './lessons/flags.md?raw'
+import fractions from './lessons/fractions.md?raw'
+import floats from './lessons/floats.md?raw'
 
 const lessons = list => list.map(([id, source]) => ({ id, ...parseLesson(source) }))
 
@@ -21,6 +26,10 @@ export const PARTS = [
   {
     id: 'text', title: 'Text', blurb: 'From a letter to the bytes in a file, and back, when nothing but bytes is there.',
     lessons: lessons([['letters', letters], ['labels', labels], ['packing', packing], ['unpacking', unpacking]]),
+  },
+  {
+    id: 'numbers', title: 'Below zero, and decimals', blurb: 'What bits do when a number is too big, negative, or not whole.',
+    lessons: lessons([['wrapping', wrapping], ['below-zero', belowZero], ['flags', flags], ['fractions', fractions], ['floats', floats]]),
   },
 ]
 export const LESSONS = PARTS.flatMap(part => part.lessons.map(lesson => ({ ...lesson, part: part.title })))

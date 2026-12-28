@@ -585,6 +585,31 @@
 .bb-slots .bb-bits { gap: 3px; margin-bottom: 4px; }
 .bb-slots > div > span:last-child { font-size: 12.5px; color: var(--app-muted); }
 
+/* Numbers: sums in columns, flags, the slots of a float */
+.bb-scroll { overflow-x: auto; }
+.bb-point .bb-bit { min-width: 50px; padding: 9px 4px; }
+.bb-point .bb-bit b { font-size: 19px; }
+.bb-point .bb-bit small { font-size: 13px; }
+.bb-columns { border-collapse: separate; border-spacing: 5px; font-family: var(--bb-mono); }
+.bb-columns th { text-align: right; padding-right: 8px; font-size: 12px; font-weight: 600; color: var(--app-muted); }
+.bb-page .bb-columns tr { background: none; }
+.bb-columns td { width: 34px; height: 32px; text-align: center; border: 1px solid var(--app-line); border-radius: 7px; background: var(--app-bg); }
+.bb-columns td:is(.ninth, .value, .carry) { border-color: transparent; background: none; }
+.bb-columns .value { width: auto; padding-left: 10px; text-align: left; white-space: nowrap; font-size: 13px; }
+.bb-columns .carry { color: var(--bb-label); font-weight: 700; }
+.bb-columns .sum:not(.ninth) { border-color: var(--bb-right); font-weight: 700; }
+.bb-columns .sum.ninth { color: var(--app-error); font-weight: 700; }
+.bb-columns td.now { box-shadow: 0 0 0 2px var(--bb-accent); }
+.bb-flag-names { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0; font: 600 13px var(--bb-mono); }
+.bb-flag-names small { color: var(--app-muted); font-weight: 400; }
+.bb-op-rows.wide > div { grid-template-columns: 250px max-content 1fr; }
+.bb-doubling .again td { background: color-mix(in srgb, var(--bb-label) 16%, transparent); }
+.bb-float { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+.bb-float > div { display: grid; gap: 4px; align-content: start; padding: 10px 12px; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-bg); font-size: 12.5px; }
+.bb-float > div > span:first-child { font-weight: 700; }
+.bb-float .long { flex: 1 1 380px; }
+.bb-float code, .bb-exact code { background: none; border: 0; padding: 0; font-size: 13.5px; color: var(--app-text); overflow-wrap: anywhere; }
+
 /* Python task editor */
 .bb-call { display: flex; align-items: center; gap: 10px; margin: 12px 0; font-size: 13px; font-weight: 600; color: var(--app-muted); }
 .bb-call input { flex: 1; min-width: 0; font-family: var(--bb-mono); font-size: 13px; color: var(--app-text); }

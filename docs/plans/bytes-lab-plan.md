@@ -1,6 +1,6 @@
 # Bits and Bytes lab: plan
 
-Status: **the pilot is built, 2026-12-28** (`src/labs/bytes-lab/`): Bits (five lessons) and Text (four). The owner tries it before the next part is written.
+Status: **three parts are built, 2026-12-28** (`src/labs/bytes-lab/`): Bits (five lessons), Text (four), and Below zero and decimals (five). Next: Pictures. The owner asked for the whole plan, so carry on part by part.
 
 ## What it is for (owner, 2026-12-28)
 
@@ -29,7 +29,7 @@ Parts in building order. The numbers are the tutorial's chapters; every one has 
 |---|---|---|
 | 1. Bits (built) | Converters to bits and hex, a number split into slots, a clock time packed into eleven bits | 1 to 5, most of 8 |
 | 2. Text (built) | A UTF-8 encoder and decoder; how garbled text happens, and a repair | 9, 10 |
-| 3. Numbers below zero, and decimals | Overflow, two's complement, flags and XOR; a float taken apart; why 0.1 + 0.2 is not 0.3 | 6, 7, rest of 8, 11 |
+| 3. Numbers below zero, and decimals (built) | Overflow, two's complement, flags and XOR; a float taken apart; why 0.1 + 0.2 is not 0.3 | 6, 7, rest of 8, 11 |
 | 4. Pictures | A picture as a grid, edits as arithmetic, a PNG written byte by byte | 12, 32 to 34 |
 | 5. Sound | Samples, levels, clipping and aliasing; a WAV file to download and play | 13, 55 |
 | 6. Files and streams | Byte order, Base64, JSON, reading piece by piece; a parser and a format of their own | 14, 35 to 38 |
@@ -50,7 +50,7 @@ Variables, `if`, loops, lists and writing a function. **Nothing else.** Any math
 - **Frontend only.** Pyodide runs the Python. Browsers have no raw sockets, so the network is simulated: it loses, splits and reorders data on demand. Real sockets could be a desktop extra.
 - **Each lesson:** work the idea by hand, predict, write the code (a plain Run beside a Check with hidden cases), then repair a broken version or decode a mystery file.
 - **One look-up page**, "What does this bit stand for?", takes any character or bytes apart. Later parts add their own readings to it, and open the learner's files there.
-- **Parts 1 and 2 are the pilot.** The owner tries them before the rest is built.
+- **Parts 1 and 2 were the pilot.** The owner tried them and asked for the rest.
 
 ## What other labs already teach
 

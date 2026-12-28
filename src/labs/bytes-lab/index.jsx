@@ -1,4 +1,4 @@
-// Bits and Bytes: what every bit stands for, from one switch to the text in a file. Every lesson stands
+// Bits and Bytes: what every bit stands for, from one switch to text, negative numbers and decimals. Every lesson stands
 // alone; #/lab/bytes-lab?lesson=groups opens one, and ?inspect=é opens the look-up page on a character.
 import { Binary, ScanSearch } from 'lucide-react'
 import { useRef } from 'react'

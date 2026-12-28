@@ -5,16 +5,6 @@ const lessons = list => list.map(([id, title, makes, teaches]) => ({ id, title, 
 
 export const PLANNED = [
   {
-    id: 'numbers', title: 'Below zero, and decimals', blurb: 'What bits do when a number is too big, negative, or not whole.',
-    lessons: lessons([
-      ['wrapping', 'What happens when a number is too big for its bits?', 'A counter that wraps the way a real byte does', 'Why 200 + 100 is 44 in a byte, where the lost bit goes, and how two bytes together hold bigger numbers.'],
-      ['below-zero', 'How can bits stand for −5?', 'A converter for bytes that can be negative', 'Two\'s complement, built from the need for it: why the left bit is worth −128, and why the same adding still works.'],
-      ['flags', 'How can one byte hold eight yes-or-no answers?', 'A set of settings packed into one number', 'Switching single bits on, off and over with OR, AND and XOR, and what each is for.'],
-      ['fractions', 'What is worth less than one?', 'A converter for numbers with a binary point', 'Worths of a half, a quarter and an eighth, and why a tenth never comes out even.'],
-      ['floats', 'Why is 0.1 + 0.2 not 0.3?', 'A program that takes a decimal number apart bit by bit', 'The three slots of a floating-point number, what is rounded and when, and how to compare decimals and count money.'],
-    ]),
-  },
-  {
     id: 'pictures', title: 'Pictures', blurb: 'From a dot on the screen to an image file you wrote yourself.',
     lessons: lessons([
       ['pixels', 'How is a picture a row of bits?', 'A small picture stored in a few bytes', 'Dots, rows and columns, and how a grid is stored as one long line.'],

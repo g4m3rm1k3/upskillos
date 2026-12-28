@@ -2,8 +2,7 @@
 // right answer, never from "Show the answer".
 import { useState } from 'react'
 import Markdown from '../qmaze-lab/Markdown.jsx'
-
-const readNumber = text => /^\d+$/.test(text.replace(/[\s,]/g, '')) ? Number(text.replace(/[\s,]/g, '')) : NaN
+import { minus, readNumber } from './numbers.js'
 
 /** The options in a fixed order that doesn't give the right one away. */
 function mixed(options, id) {
@@ -18,7 +17,7 @@ export default function Ask({ ask, solved, onSolved }) {
   const [message, setMessage] = useState('')
   const right = o => o.right
   const done = solved || shown
-  const answer = ask.options ? ask.options.find(right).text : ask.answer.toLocaleString('en')
+  const answer = ask.options ? ask.options.find(right).text : minus(ask.answer.toLocaleString('en', { maximumFractionDigits: 10 }))
 
   function choose(option) {
     if (option.right) { setMessage(''); onSolved() } else { setTried([...tried, option.text]); setMessage(option.why) }
@@ -26,15 +25,15 @@ export default function Ask({ ask, solved, onSolved }) {
   function submit(event) {
     event.preventDefault()
     const number = readNumber(given)
-    if (Number.isNaN(number)) return setMessage('Type a whole number.')
-    if (number === ask.answer) { setMessage(''); onSolved() } else { setTried([...tried, given]); setMessage(`Not ${number}. ${ask.hint}`) }
+    if (Number.isNaN(number)) return setMessage('Type a number.')
+    if (number === ask.answer) { setMessage(''); onSolved() } else { setTried([...tried, given]); setMessage(`Not ${minus(number)}. ${ask.hint}`) }
   }
   return <section className={`bb-card bb-ask ${solved ? 'done' : ''}`}>
     <p className="bb-eyebrow">{solved ? '✓ Question' : 'Question'}</p>
     <div className="bb-q"><Markdown>{ask.question}</Markdown></div>
     {ask.options
       ? <div className="bb-options">{mixed(ask.options, ask.id).map(o => <button key={o.text} type="button" disabled={done || tried.includes(o.text)} className={done && o.right ? 'right' : tried.includes(o.text) ? 'wrong' : ''} onClick={() => choose(o)}>{o.text}</button>)}</div>
-      : !done && <form onSubmit={submit}><input value={given} inputMode="numeric" autoComplete="off" onChange={e => { setGiven(e.target.value); setMessage('') }} aria-label="Your answer, a number" /><button type="submit" className="bb-primary" disabled={!given.trim()}>Check</button></form>}
+      : !done && <form onSubmit={submit}><input value={given} inputMode="text" autoComplete="off" onChange={e => { setGiven(e.target.value); setMessage('') }} aria-label="Your answer, a number" /><button type="submit" className="bb-primary" disabled={!given.trim()}>Check</button></form>}
     <div role="status">
       {!done && message && <p className="bb-no"><Markdown inline>{message}</Markdown></p>}
       {done && <p className={solved ? 'bb-yes' : 'bb-no'}><strong>{solved ? 'Right' : 'The answer is'}{solved && ask.options ? '.' : `: ${answer}.`}</strong> <Markdown inline>{ask.why}</Markdown></p>}
