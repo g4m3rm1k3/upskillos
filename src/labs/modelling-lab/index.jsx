@@ -1,5 +1,6 @@
 import { BookOpen, Flame, Hammer, ListTree, Thermometer } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { CourseMap } from './CourseMap.jsx'
 import { Derive } from './Derive.jsx'
 import { FIGURES } from './figures.jsx'
 import { Program } from './Program.jsx'
@@ -84,6 +85,7 @@ export default function ModellingLab() {
     { id: 'set', group: 'Practise', title: 'Problem set', done: allDone(kinds, progress.set) },
     ...(previous ? [{ id: 'test', group: 'Practise', title: `Test on ${previous.title}`, done: allDone(kindsOf(previous), all[previous.id].test) }] : []),
     { id: 'review', group: 'Any time', title: 'Review', due: dueItems(LESSONS, all).length },
+    { id: 'map', group: 'Any time', title: 'Course map' },
   ]
   const last = places.findIndex(place => place.id === progress.at)
   // A place that has gone, or a first visit: the first one that isn't done.
@@ -143,6 +145,7 @@ export default function ModellingLab() {
               ? <div className="ml-next"><button type="button" className="ml-primary" onClick={() => go('test')}>Next: the test on {previous.title}</button></div>
               : <End lesson={lesson} following={following} open={open} />}</>
               : here.id === 'test' ? <><Test lesson={previous} progress={all[previous.id]} update={updateIn(previous.id)} running={testing} setRunning={setTesting} />{!testing && <End lesson={lesson} following={following} open={open} />}</>
+              : here.id === 'map' ? <CourseMap current={lesson.id} all={all} open={(id) => { if (id === lesson.id) update(p => ({ ...p, at: null })); open(id) }} />
               : here.id === 'review' ? <Review lessons={LESSONS} all={all} updateIn={updateIn} lookUp={lookUp} />
                 : <Step lesson={lesson} step={lesson.steps[index]} number={index + 1} all={all} updateIn={updateIn} lookUp={lookUp} next={{ title: places[index + 1].title, go: () => go(places[index + 1].id) }} />}
           </div>

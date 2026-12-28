@@ -68,6 +68,7 @@ Games and game engines:
 - Game Studio: [build plan](plans/game-studio-build-plan.md), [architecture](plans/game-studio-architecture.md), [course](plans/game-studio-course-plan.md), [starters](plans/game-studio-starters-plan.md), [learning AI](plans/game-studio-learning-ai-plan.md)
 - C# 3D studio: [curriculum](plans/3d-games-project-studio-curriculum.md), [completion roadmap](plans/3d-studio-completion-roadmap.md), [assets](plans/3d-studio-assets-plan.md), [UI](plans/3d-studio-ui-plan.md), [teaching pilot](plans/3d-studio-teaching-pilot.md)
 - [Circuit Clash](plans/circuit-clash-course.md), [KartLab](plans/kart-lab.md), [Live Machine](plans/live-machine-plan.md), [3D modelling and geometry](plans/modelling-course-plan.md)
+- [Modelling the Real World](plans/modelling-course.md): from a cup of tea to a model of a whole machine
 
 Machine learning and AI:
 
