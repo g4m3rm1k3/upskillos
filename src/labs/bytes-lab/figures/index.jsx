@@ -1,9 +1,14 @@
-import * as bits from './bitFigures.jsx'
-import * as text from './textFigures.jsx'
+// Every figure a lesson can name. A figure is an exported component whose name starts with a capital.
+import { Cut, Groups, Hex, Operators, Patterns, Worths } from './bitFigures.jsx'
+import { Ascii, Garble, Stream, TakeApart } from './textFigures.jsx'
 import { AddBytes, Doubling, Flags, FloatSlots, Point, SignedByte } from './numberFigures.jsx'
 import { DotGrid, Edit, Mixer, PngFile, Rule, Unroll } from './pictureFigures.jsx'
+import { Circle, Levels, TooFast, WavFile } from './soundFigures.jsx'
 
-const FIGURES = { Patterns: bits.Patterns, Worths: bits.Worths, Groups: bits.Groups, Cut: bits.Cut, Operators: bits.Operators, Hex: bits.Hex, Ascii: text.Ascii, Stream: text.Stream, TakeApart: text.TakeApart, Garble: text.Garble, AddBytes, SignedByte, Flags, Point, Doubling, FloatSlots, DotGrid, Unroll, Mixer, Rule, Edit, PngFile }
+const FIGURES = {
+  Patterns, Worths, Groups, Cut, Operators, Hex, Ascii, Stream, TakeApart, Garble, AddBytes, SignedByte, Flags, Point, Doubling, FloatSlots,
+  DotGrid, Unroll, Mixer, Rule, Edit, PngFile, Circle, Levels, TooFast, WavFile,
+}
 export const hasFigure = name => name in FIGURES
 
 export default function Figure({ name, props, caption }) {

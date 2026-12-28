@@ -3,6 +3,7 @@
 // An `expected` list also matches a Python tuple; text and numbers compare as they are.
 import { NUMBER_TASKS } from './numberTasks.js'
 import { PICTURE_TASKS } from './pictureTasks.js'
+import { SOUND_TASKS } from './soundTasks.js'
 
 const c = (call, expected, why) => ({ call, expected, why })
 
@@ -292,4 +293,5 @@ def repair(text):
   },
   ...NUMBER_TASKS,
   ...PICTURE_TASKS,
+  ...SOUND_TASKS,
 }
