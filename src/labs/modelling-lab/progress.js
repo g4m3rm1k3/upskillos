@@ -22,6 +22,14 @@ export function saveProgress(lesson, progress) {
   } catch { /* private window or full storage: the lesson still works, it just isn't remembered */ }
 }
 
+/** The lesson that was open last. */
+export function readOpen() {
+  try { return object(JSON.parse(localStorage.getItem(STORE_KEY))).lesson } catch { return undefined }
+}
+export function saveOpen(id) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...object(JSON.parse(localStorage.getItem(STORE_KEY))), lesson: id })) } catch { /* as below */ }
+}
+
 export const kindsOf = (lesson) => lesson.steps.flatMap(step => step.problems)
 /** A step is done when its problems are, and the tasks of its program. */
 export const stepDone = (step, progress) => allDone(step.problems, progress.practice) && allDone((step.code ?? []).map(task => task.id), progress.coded)

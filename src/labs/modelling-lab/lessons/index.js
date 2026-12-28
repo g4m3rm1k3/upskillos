@@ -1,0 +1,12 @@
+// In order. The test on a lesson is taken inside the next one, so the first lesson has none.
+// A lesson: { id, title, question, before, steps, done, file, kinds, glossary, help, derive }
+//   file      what the learner's program is called
+//   kinds     its problems   glossary, help   its words, and the words that help with each problem
+//   derive    "Now you do it", by step
+import { heat } from './heat.js'
+import { temperature } from './temperature.js'
+
+export const LESSONS = [temperature, heat]
+
+/** A glossary entry of any lesson. */
+export const termOf = (id) => LESSONS.flatMap(lesson => lesson.glossary).find(entry => entry.id === id)

@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ModellingLab from './index.jsx'
-import { readProgress, saveProgress } from './progress.js'
+import { readProgress, saveOpen, saveProgress } from './progress.js'
 import { runProgram } from './python.js'
 
 vi.mock('./python.js', () => ({ runProgram: vi.fn() }))
@@ -45,6 +45,16 @@ describe('the program on the page', () => {
     click('Practice')
     expect(screen.getByLabelText('bottle.py').value).toBe('print(42)')
     expect(screen.getByLabelText('Printed').textContent).toBe('42')
+  })
+
+  it('shows the graph or the numbers that the task is about', async () => {
+    saveProgress('heat', { at: 'amount' }); saveOpen('heat'); render(<ModellingLab />)
+    await screen.findByLabelText('water.py')
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () { return { top: this.alt === 'second' ? 500 : 0 } })
+    say({ right: true, say: 'Good.' }, { figures: ['a', 'b'], alts: ['first', 'second'], output: '4.2' }); click('▶ Run')
+    await screen.findByAltText('second')
+    expect(screen.getByRole('region', { name: 'Python output' }).scrollTop).toBe(492)
+    vi.restoreAllMocks()
   })
 
   it('shows an error with what it means, and gives help in steps', async () => {

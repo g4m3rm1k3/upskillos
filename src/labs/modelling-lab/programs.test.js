@@ -1,12 +1,12 @@
-// Every task of the bottle program, in real Python: the finished program passes, the program from
+// Every task of the learners' programs, in real Python: the finished program passes, the program from
 // the task before doesn't, and the mistakes we expect get the help written for them.
 import { beforeAll, describe, expect, it } from 'vitest'
 import { startPython } from '../python-steps/exerciseRunner.js'
-import { modelSteps } from './lessons/temperatureModel.js'
+import { LESSONS } from './lessons/index.js'
 import { checkProgram, readGrade, setupFor } from './python.js'
 
-const TASKS = modelSteps.flatMap(step => step.code)
-const task = (id) => TASKS.find(t => t.id === id)
+const PROGRAMS = LESSONS.map(lesson => [lesson.file, lesson.steps.flatMap(step => step.code ?? [])])
+const find = (file) => { const tasks = Object.fromEntries(PROGRAMS)[file]; return (id) => tasks.find(t => t.id === id) }
 let py
 beforeAll(async () => {
   py = await startPython()
@@ -25,7 +25,7 @@ function grade(code, wanted) {
   } finally { scope.destroy() }
 }
 
-describe('the bottle program', () => {
+describe.each(PROGRAMS)('%s', (_, TASKS) => {
   it.each(TASKS.map((t, i) => [t.id, t, i]))('%s: the answer passes, and the program before it does not', (_, t, i) => {
     expect(grade(t.program, t)).toMatchObject({ right: true, say: expect.not.stringMatching(/[{}]/) })
     const before = grade(TASKS[i - 1]?.program ?? '', t)
@@ -36,7 +36,10 @@ describe('the bottle program', () => {
   it('shows only lines that are in the finished program', () => {
     for (const t of TASKS) for (const line of t.lines.split('\n')) expect([t.id, t.program.includes(line)]).toEqual([t.id, true])
   })
+})
 
+describe('the bottle program', () => {
+  const task = find('bottle.py')
   it.each([
     ['data', c => c.replace('98.0, ', ''), 'You have 5 temperatures and 4 pressures'],
     ['scatter', c => c.replace('(temperature, pressure)', '(pressure, temperature)'), 'the pressure is along the bottom'],
@@ -69,6 +72,50 @@ describe('the bottle program', () => {
     const { output } = grade(task('careful').program, task('careful'))
     const numbers = output.match(/-?\d+\.\d+(e-\d+)?/g).map(Number)
     for (const [value, digits] of [[0.327, 3], [90.33, 2], [118.1, 1], [0.3, 1], [29.6, 1], [-276.5, 1], [-0.5, 1]]) {
+      expect([value, numbers.some(n => Math.abs(n - value) <= 0.51 * 10 ** -digits)]).toEqual([value, true])
+    }
+  })
+})
+
+describe('the water program', () => {
+  const task = find('water.py')
+  it.each([
+    ['clock', c => c.replace('(degrees, seconds)', '(seconds, degrees)'), 'seconds are along the bottom'],
+    ['clock', c => c.replace('plt.xlabel("warmed by, in °C")', ''), 'has no name'],
+    ['joules', c => c.replace('plt.ylabel("energy in J")', 'plt.ylabel("time in seconds")'), 'still says'],
+    ['joules', c => c.replace('power = 300', 'power = 3000'), 'The heater has 300 W'],
+    ['each', c => c.replace('e / d', 'd / e'), 'turn it round'],
+    ['needs', c => c.replace('return ', ''), 'forget the word `return`'],
+    ['needs', c => c.replace('[0, 40]', '[5, 40]').replace('needs(0)', 'needs(5)'), 'from 0 to 40'],
+    ['second', c => c.replace('plt.figure()\n', ''), 'there are 1'],
+    ['compare', c => c.replace('heat(1500, 20)]', 'heat(1500, 40)]'), 'for 20 degrees'],
+    ['percent', c => c.replace(' * 100', ''), 'multiply by 100'],
+    ['percent', c => c.replace('e - heat(g, 20)', 'heat(g, 20) - e'), 'wrong way round'],
+    ['given', c => c.replace('70 - t', 't - 70'), 'below zero'],
+    ['search', c => c.replace('got(settled) < given', 'got(settled) > given'), 'stopped at once'],
+    ['mix', c => c.replace('20 + extra / 500', 'extra / 500'), 'have anyway'],
+    ['mix', c => c.replace('extra / 500', 'extra / 300'), 'shared by all 500 g'],
+    ['gaps', c => c.replace('m - mix(h)', 'mix(h) - m'), 'wrong way round'],
+    ['missing', c => c.replace('70 - 37.8', '70 - 40'), 'dropped from 70 to 37.8'],
+    ['minutes', c => c.replace(' / 60\n', '\n'), 'in seconds'],
+    ['tub', c => c.replace('heat(200, 25)', 'heat(200, 25) / 1000'), 'only when you print'],
+    ['after', c => c.replace('        return 100\n', ''), 'should give back 100'],
+    ['after', c => c.replace('(one_gram * g)', 'one_gram * g'), 'brackets'],
+  ])('%s: explains a mistake (%#)', (id, spoil, say) => {
+    const code = spoil(task(id).program)
+    expect(code).not.toBe(task(id).program)
+    expect(grade(code, task(id))).toMatchObject({ right: false, say: expect.stringContaining(say) })
+  })
+
+  it('takes the functions the learner already has for the missing heat', () => {
+    const { program } = task('missing')
+    expect(grade(program.replace('heat(200, 70 - 37.8)', 'given(37.8)').replace('heat(300, 37.8 - 20)', 'got(37.8)'), task('missing')).right).toBe(true)
+  })
+
+  it('prints what the text says it prints', () => {
+    const { output } = grade(task('after').program, task('after'))
+    const numbers = output.match(/-?\d+(\.\d+)?/g).map(Number)
+    for (const [value, digits] of [[2111, 0], [4.22, 2], [84440, 0], [2160, 0], [2070, 0], [40, 1], [-0.4, 1], [-1.5, 1], [-2.2, 1], [-3.3, 1], [4644, 0], [3, 1], [21.1, 1], [15832, 0], [750, 0], [43.7, 1]]) {
       expect([value, numbers.some(n => Math.abs(n - value) <= 0.51 * 10 ** -digits)]).toEqual([value, true])
     }
   })

@@ -1,10 +1,13 @@
 // Lesson 1: Temperature. Each step teaches one idea and then practises it. A step's `problems`
 // names the kinds in temperatureProblems.js that practise it, and `words` lists the terms it
 // introduces: temperature.test.js checks that no problem uses a term before its step.
+import { DERIVE } from './temperatureDerive.js'
+import { GLOSSARY, HELP } from './temperatureGlossary.js'
 import { modelSteps } from './temperatureModel.js'
+import { KINDS } from './temperatureProblems.js'
 
 export const temperature = {
-  id: 'temperature',
+  id: 'temperature', file: 'bottle.py', kinds: KINDS, glossary: GLOSSARY, help: HELP, derive: DERIVE,
   title: 'Temperature',
   question: 'What is a thermometer actually measuring?',
   before: 'You need adding, subtracting, multiplying and dividing. Nothing else: no science, no algebra. A calculator is fine. At the end you\'ll build a model in Python, and every line of it is explained.',

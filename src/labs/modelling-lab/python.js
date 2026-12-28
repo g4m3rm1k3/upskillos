@@ -14,7 +14,7 @@ def _dots(i=0): return _shown[i]['dots']
 def _lines(i=0): return _shown[i]['lines']
 def _bottom(): return _shown[0]['bottom']
 def _side(): return _shown[0]['side']
-def _names(): return _shown[0]['names']
+def _names(i=0): return _shown[i]['names']
 def _worst():
     """How far the rule is off at its worst reading: (size, where, high or low)."""
     size, t, off = max((abs(p - rule(t)), t, p - rule(t)) for t, p in zip(temperature, pressure))
@@ -26,19 +26,20 @@ def _printed(value):
             if abs(float(line.split()[-1]) - value) < 0.051: return True
         except (ValueError, IndexError): pass
     return False
-def _try(f, x):
-    """What f(x) gives back, and what it prints."""
+def _try(f, *x):
+    """What f(…) gives back, and what it prints."""
     said = _io.StringIO()
-    with _ctx.redirect_stdout(said): back = f(x)
+    with _ctx.redirect_stdout(said): back = f(*x)
     return back, said.getvalue().strip()
 `
 const WATCH_SHOW = `
 import matplotlib.pyplot as _plt
 _plt.close('all')
 def _show(*args, **more):
+    number = lambda v: float('nan') if v is None else float(v)  # a rule without return draws None
     def look(ax):
         return dict(dots=[[float(x), float(y)] for c in ax.collections for x, y in c.get_offsets()],
-                    lines=[sorted([float(x), float(y)] for x, y in zip(l.get_xdata(), l.get_ydata())) for l in ax.get_lines()],
+                    lines=[sorted([number(x), number(y)] for x, y in zip(l.get_xdata(), l.get_ydata())) for l in ax.get_lines()],
                     bottom=[float(v) for v in ax.get_xlim()], side=[float(v) for v in ax.get_ylim()], names=[ax.get_xlabel(), ax.get_ylabel()])
     _shown[:] = [look(_plt.figure(n).gca()) for n in _plt.get_fignums()]
 _plt.show = _show

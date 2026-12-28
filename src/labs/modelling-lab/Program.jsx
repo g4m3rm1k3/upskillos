@@ -7,9 +7,9 @@ import { runProgram } from './python.js'
 const PyEditor = lazy(() => import('../statistics-lab/Code.jsx').then(code => ({ default: code.PyEditor })))
 
 /** What the last run drew and printed. */
-function Output({ result, running }) {
+function Output({ result, running, file }) {
   if (running) return <div className="ml-out" aria-busy="true"><p className="ml-note">Running… The first time, Python and its drawing library have to load, which can take a while.</p></div>
-  if (!result) return <div className="ml-empty"><ChartNoAxesCombined size={36} /><strong>Ready to run</strong><p>Run bottle.py to see graphs and printed values here.</p></div>
+  if (!result) return <div className="ml-empty"><ChartNoAxesCombined size={36} /><strong>Ready to run</strong><p>Run {file} to see graphs and printed values here.</p></div>
   return (
     <div className="ml-out">
       {result.error && <><pre className="bad" aria-label="Python error">{result.error.trimEnd()}</pre>{result.plain && <Prose>{result.plain}</Prose>}</>}
@@ -24,7 +24,7 @@ function Output({ result, running }) {
  * The learner's own program, grown one task at a time. The same file goes on from step to step.
  * Each task first shows its new Python on another example, and is checked by running the program.
  */
-export function Program({ step, progress, update, intro, practice }) {
+export function Program({ step, progress, update, intro, practice, file }) {
   const [expanded, setExpanded] = useState(false)
   const [guide, setGuide] = useState(true)
   const [section, setSection] = useState('Lesson')
@@ -48,7 +48,18 @@ export function Program({ step, progress, update, intro, practice }) {
   const [running, setRunning] = useState(false)
   const [help, setHelp] = useState(0)
   useEffect(() => { if (help) jump(hintBox) }, [help])
-  useEffect(() => { if (output.current) output.current.scrollTop = 0 }, [result, running])
+  // Show what this task is about: `look` is the number of a graph, from 0, or 'printed'.
+  useEffect(() => {
+    const pane = output.current, look = result?.error || running ? null : result?.look
+    if (!pane) return
+    const target = look === 'printed' ? pane.querySelector('pre') : pane.querySelectorAll('img')[look]
+    const show = () => { pane.scrollTop = target ? target.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 8 : 0 }
+    show()
+    // Graphs get their height only once they're decoded.
+    const graphs = [...pane.querySelectorAll('img')].filter(img => !img.complete)
+    graphs.forEach(img => img.addEventListener('load', show, { once: true }))
+    return () => graphs.forEach(img => img.removeEventListener('load', show))
+  }, [result, running])
   const moved = useRef(first > 0), here = useRef(true)
   useEffect(() => { here.current = true; return () => { here.current = false } }, [])
   useEffect(() => { if (moved.current) jump(taskStart) }, [at])
@@ -60,7 +71,7 @@ export function Program({ step, progress, update, intro, practice }) {
     setRunning(true)
     const answer = await runProgram(progress.program, task)
     if (!here.current) return
-    setRunning(false); setResult(answer)
+    setRunning(false); setResult({ ...answer, look: task?.look })
     if (answer.grade?.right) update(p => ({ ...p, coded: { ...p.coded, [task.id]: true } }))
   }
   const next = () => { setGuide(true); setExpanded(false); moved.current = true; setAt(at + 1); setHelp(0); setResult(r => ({ ...r, grade: undefined })) }
@@ -110,7 +121,7 @@ export function Program({ step, progress, update, intro, practice }) {
         </div>
         <div className="ml-editor">
           <Suspense fallback={<div className="ml-out"><p className="ml-note">Opening the editor…</p></div>}>
-            <PyEditor fill label="bottle.py" code={progress.program} onChange={write} onRun={run} disabled={running} />
+            <PyEditor fill label={file} code={progress.program} onChange={write} onRun={run} disabled={running} />
           </Suspense>
         </div>
       </div>
@@ -122,7 +133,7 @@ export function Program({ step, progress, update, intro, practice }) {
           </button>
         </div>
         <div className="ml-output-scroll" ref={output} tabIndex={0} role="region" aria-label="Python output">
-          <Output result={result} running={running} />
+          <Output result={result} running={running} file={file} />
         </div>
         <div role="status">
           {result?.grade && !running && <div className={right ? 'ml-say ok' : 'ml-say bad'}><Prose>{result.grade.say}</Prose></div>}
