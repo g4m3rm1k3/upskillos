@@ -97,7 +97,7 @@ print(after(1000, 20, 100000))
 print(after(250, 20, 200000))`
 const file = (...blocks) => blocks.join('\n\n')
 
-const has = (name) => ({ test: `'${name}' in globals()`, say: `Python doesn't know \`${name}\` yet. Is the name spelled exactly like that?` })
+const has = (name) => ({ test: `'${name}' in globals()`, say: `Your program has nothing called \`${name}\` yet. One of the numbered steps makes it. Is the name spelled exactly like that?` })
 const shown = { test: 'len(_shown) > 0', say: 'No graph was shown. End your program with `plt.show()`, after everything that draws.' }
 const graphs = (n) => ({ test: `len(_shown) == ${n}`, say: `There should be ${n} graphs now, and there are {len(_shown)}. Each \`plt.figure()\` starts a new one, and it goes *before* what belongs to the new graph.` })
 const named = (i, bottom, side) => ({ test: `_names(${i})[0].strip() and _names(${i})[1].strip()`, say: `One of the axes of this graph has no name. Along the bottom it's ${bottom}, and up the side ${side}.` })
@@ -118,7 +118,16 @@ plt.xlabel("height in cm")
 plt.ylabel("time in seconds")
 plt.show()
 ~~~`,
-    ask: 'Now the water in the foam cup. Call the lists `degrees` and `seconds`, and draw them with names on both axes. What was chosen goes along the bottom.\n\n| Warmed by, °C | 5 | 10 | 20 | 30 | 40 |\n|---|---|---|---|---|---|\n| **Seconds** | 36 | 69 | 142 | 211 | 278 |',
+    ask: 'Draw the measurements of the water in the foam cup.\n\n| Warmed by, °C | 5 | 10 | 20 | 30 | 40 |\n|---|---|---|---|---|---|\n| **Seconds** | 36 | 69 | 142 | 211 | 278 |',
+    steps: [
+      { add: 'import', do: 'Fetch the drawing library: `import matplotlib.pyplot as plt`.' },
+      { add: 'degrees', do: 'Make a list called `degrees` with the first row.' },
+      { add: 'seconds', do: 'Make a list called `seconds` with the second row.' },
+      { add: 'plt.scatter', do: 'Draw them with `plt.scatter(…)`. What was *chosen* goes along the bottom, so it comes first.' },
+      { add: 'plt.xlabel', do: 'Name both axes, with `plt.xlabel("…")` and `plt.ylabel("…")`.' },
+      { add: 'plt.show', do: 'Finish with `plt.show()`.' },
+      'Press Run. You should see five dots that climb.',
+    ],
     hint: 'Copy the shape of the tub program and change the names and numbers. The degrees were chosen, so they come first in `scatter`.',
     lines: file(IMPORT, DATA, `${FIRST}\n${SHOW}`), program: file(IMPORT, DATA, `${FIRST}\n${SHOW}`),
     checks: [has('degrees'), has('seconds'),
@@ -142,7 +151,14 @@ print(litres)
 Now the graph can show litres instead of seconds, by changing one word in \`scatter\`, and the name of the side.
 
 One thing about Python: big numbers have no comma in them. Ten thousand is \`10000\`. With a comma, Python would see two numbers.`,
-    ask: 'The heater gives 300 J every second. Save that as `power`, and fill a list called `energy` with the joules of each reading. Print it. Then let your graph show the energy instead of the seconds, and change the name of the side.',
+    ask: 'The heater gives 300 J every second. Turn each time into energy, and show the energy on your graph.',
+    steps: [
+      { add: 'power', do: 'Save the heater\'s 300 J a second as `power`.' },
+      { add: 'energy', do: 'Make an empty list called `energy`. Below it, write a loop that walks through `seconds` and appends the joules for each: `power` times the seconds. After the loop, print `energy`.' },
+      { change: 'plt.scatter', do: 'Draw `energy` up the side instead of `seconds`.' },
+      { change: 'plt.ylabel', do: 'The side shows energy now, in J. Change its name.' },
+      'Press Run. The list should begin with 10800.',
+    ],
     hint: 'joules = watts × seconds, so inside the loop you append `power * s`. The loop goes below the lists and above the lines that draw.',
     lines: `${ENERGY}\n\n${DOTS}`, program: file(IMPORT, DATA, ENERGY, `${DOTS}\n${SHOW}`),
     checks: [has('power'), { test: 'power == 300', say: 'The heater has 300 W, and `power` is {power}.' }, has('energy'),
@@ -162,7 +178,13 @@ print(each)
 ~~~
 
 You've seen \`zip\` before: it walks through two lists side by side. This prints 1.24, 1.18 and 1.21 litres for each centimetre. Three answers to one question, and all of them nearly the same.`,
-    ask: 'Do it for the water: a list called `each`, with the energy for *one degree* according to each of the five readings. Print it.',
+    ask: 'Find out what *one* degree costs, according to each of the five readings.',
+    steps: [
+      { add: 'each', do: 'Make an empty list called `each`.' },
+      { add: 'each', do: 'Below it, write a loop that walks through `degrees` and `energy` together, with `zip`. Inside, append the energy divided by the degrees.' },
+      { add: 'each', do: 'After the loop, print `each`.' },
+      'Press Run. The five numbers should be nearly the same.',
+    ],
     hint: 'Energy divided by degrees. Walk through `degrees` and `energy` together.',
     lines: EACH, program: file(IMPORT, DATA, ENERGY, EACH, `${DOTS}\n${SHOW}`),
     checks: [has('each'), { test: 'len(each) == 5', say: '`each` has {len(each)} values and should have 5.' },
@@ -179,7 +201,11 @@ print(per_cm)
 ~~~
 
 \`sum\` adds up a list. \`len\` is short for *length*, and counts its values. For the tub: (1.24 + 1.18 + 1.21) ÷ 3 = 1.21 litres for each centimetre.`,
-    ask: 'Work out the average of your five answers. Call it `per_degree`, and print it.',
+    ask: 'Turn your five answers into one.',
+    steps: [
+      { add: 'per_degree', do: 'Save the average of your list `each` as `per_degree`, and print it.' },
+      'Press Run. It should be a bit over 2100.',
+    ],
     hint: 'One line, like the one for the tub, below your loop. Only the name in front changes.',
     lines: MEAN, program: file(IMPORT, DATA, ENERGY, EACH, MEAN, `${DOTS}\n${SHOW}`),
     checks: [has('per_degree'), { test: 'abs(per_degree - 2111) < 0.01', say: '`per_degree` is {per_degree:g}. It should be the sum of the five answers, {sum(each):g}, divided by 5.' }, { test: '_printed(per_degree)', say: 'It\'s saved. Print it too.' }],
@@ -194,7 +220,12 @@ def water(h):
 
 plt.plot([0, 20], [water(0), water(20)])
 ~~~`,
-    ask: 'Write the rule for the 500 g of water as a function called `needs`, which takes the degrees `d`. Draw it as a line from 0 to 40 degrees, on the same graph as your dots.',
+    ask: 'Write the rule for the 500 g of water, and draw it over the dots.',
+    steps: [
+      { add: 'needs', do: 'Write a function called `needs` that takes the degrees `d`, and gives back the energy: `per_degree` times `d`.' },
+      { add: 'plt.plot', do: 'Draw it as a line from 0 to 40 degrees, with `plt.plot([…], […])`. Let `needs` work out the two heights.' },
+      'Press Run. The line should start at zero and run through the dots.',
+    ],
     hint: 'The function goes below `per_degree`. The line that draws goes near `scatter`, before `plt.show()`.',
     lines: `${NEEDS}\n\n${LINE}`, program: file(IMPORT, DATA, ENERGY, EACH, MEAN, NEEDS, `${DOTS}\n${LINE}\n${SHOW}`),
     checks: [has('needs'), { test: 'needs(10) is not None', say: '`needs(10)` gives nothing back. Did you forget the word `return`?' },
@@ -228,7 +259,14 @@ plt.scatter(floor, litres2)
 ~~~
 
 There's nothing new here. It's what you've just done, once more, with other lists.`,
-    ask: 'Here is the second experiment. The water is always warmed by 20 degrees, with the same heater. Save the lists as `grams` and `times`, and work out the joules in a list called `energy2`. Draw them in a second graph with names on both axes. `plt.show()` stays last.\n\n| Water, g | 250 | 500 | 750 | 1000 | 1500 |\n|---|---|---|---|---|---|\n| **Seconds** | 71 | 142 | 208 | 283 | 417 |',
+    ask: 'Draw the second experiment in a graph of its own. The water was always warmed by 20 degrees, with the same heater.\n\n| Water, g | 250 | 500 | 750 | 1000 | 1500 |\n|---|---|---|---|---|---|\n| **Seconds** | 71 | 142 | 208 | 283 | 417 |',
+    steps: [
+      { add: 'grams', do: 'Save the two rows as lists called `grams` and `times`.' },
+      { add: 'energy2', do: 'Work out the joules in a new list called `energy2`. It\'s the loop you wrote for `energy`, but it walks through `times`.' },
+      { add: 'plt.figure', do: 'Start a new graph with `plt.figure()`.' },
+      { add: 'plt.scatter#2', do: 'Draw `grams` along the bottom and `energy2` up the side, and name both axes.' },
+      'Check that `plt.show()` is still the very last line, and press Run. You should see two graphs.',
+    ],
     hint: 'The loop is the one you made for `energy`, but it walks through `times`. It can go anywhere below `power`.',
     lines: `${SECOND}\n\n${DOTS2}`, program: file(IMPORT, DATA, NEEDED, SECOND, drawn, `${DOTS2}\n${SHOW}`),
     checks: [has('grams'), has('times'), { test: 'grams == [250, 500, 750, 1000, 1500] and times == [71, 142, 208, 283, 417]', say: 'Compare your lists with the table: {grams} and {times}.' },
@@ -244,7 +282,11 @@ print(one_square)
 ~~~
 
 That's 0.1008 litres, for one square and one centimetre.`,
-    ask: 'Your `per_degree` is for 500 g of water. Work out what *one* gram needs for one degree. Call it `one_gram`, and print it.',
+    ask: 'Your `per_degree` is for 500 g of water. Find out what *one* gram needs.',
+    steps: [
+      { add: 'one_gram', do: 'Divide `per_degree` by the 500 g, save it as `one_gram`, and print it.' },
+      'Press Run. Do you know that number?',
+    ],
     hint: 'Share `per_degree` out over the 500 grams.',
     lines: ONE, program: file(IMPORT, DATA, NEEDED, SECOND, ONE, drawn, `${DOTS2}\n${SHOW}`),
     checks: [has('one_gram'), { test: 'abs(one_gram - per_degree / 500) < 1e-6', say: '`one_gram` is {one_gram:g}. The {per_degree:g} J are shared by 500 g, so divide by 500.' }, { test: '_printed(one_gram)', say: 'It\'s saved. Print it too.' }],
@@ -260,7 +302,12 @@ print(fill(24, 10))
 ~~~
 
 The order matters: when you write \`fill(24, 10)\`, 24 goes into \`f\` and 10 into \`h\`. So that's a floor of 24 squares, filled 10 cm high: about 24.2 litres.`,
-    ask: 'Write the rule for any amount of water as a function called `heat`. It takes the grams `g` first, and then the degrees `d`. Print what 1000 g need for 20 degrees.',
+    ask: 'Write one rule for any amount of water and any number of degrees.',
+    steps: [
+      { add: 'heat', do: 'Write a function called `heat` that takes the grams `g` first, and then the degrees `d`. It gives back `one_gram` times `g` times `d`.' },
+      { add: 'heat', do: 'Below it, and not moved in, print what 1000 g need for 20 degrees.' },
+      'Press Run. It should print about 84440.',
+    ],
     hint: 'What one gram needs, times the grams, times the degrees.',
     lines: HEAT, program: file(IMPORT, DATA, NEEDED, SECOND, ONE, HEAT, drawn, `${DOTS2}\n${SHOW}`),
     checks: [has('heat'), { test: 'heat(1000, 20) is not None', say: '`heat(1000, 20)` gives nothing back. Did you forget the word `return`?' },
@@ -277,7 +324,11 @@ plt.plot([0, 24], [fill(0, 10), fill(24, 10)])
 ~~~
 
 Only the floor changes along the bottom. The height is 10 both times, because that's how these tubs were filled.`,
-    ask: 'Draw your rule on the *second* graph, from 0 to 1500 g. How many degrees was this water warmed by, every time?',
+    ask: 'Draw your rule over the dots of the second experiment, which it has never seen.',
+    steps: [
+      { add: 'plt.plot#2', do: 'Draw a line from 0 to 1500 g, with `plt.plot([…], […])`. Let `heat` work out the two heights. How many degrees was this water warmed by, every time?' },
+      'Press Run, and look at the second graph.',
+    ],
     hint: 'Always 20 degrees. The line goes after the second `plt.scatter`, before `plt.show()`.',
     lines: LINE2, program: file(IMPORT, DATA, NEEDED, SECOND, ONE, HEAT, drawn, `${DOTS2}\n${LINE2}\n${SHOW}`),
     checks: [shown, graphs(2), firstDots, secondDots, { test: 'len(_lines(1)) > 0', say: 'The second graph has no line yet. Whatever comes after `plt.figure()` is drawn on the new graph.' },
@@ -296,7 +347,14 @@ print(percents)
 ~~~
 
 The \`miss\` is measured minus predicted, as always. Dividing it by what was measured and multiplying by 100 gives percent.`,
-    ask: 'Do it for the water: a list called `percents` with the five misses of the second experiment, in percent of the measured energy. Print it.',
+    ask: 'Work out how far your rule is off in the second experiment, in percent.',
+    steps: [
+      { add: 'percents', do: 'Make an empty list called `percents`.' },
+      { add: 'percents', do: 'Below it, write a loop that walks through `grams` and `energy2` together. Call the pair `g` and `e`.' },
+      { add: 'percents', do: 'Inside the loop: work out `miss`, the measured energy `e` minus what `heat` says for `g` grams and 20 degrees. Then append the miss in percent of `e`.' },
+      { add: 'percents', do: 'After the loop, print `percents`.' },
+      'Press Run. No number should be further from 0 than 1.5.',
+    ],
     hint: 'Walk through `grams` and `energy2`. What does your rule say for `g` grams and 20 degrees?',
     lines: PERCENT, program: file(IMPORT, DATA, NEEDED, SECOND, ONE, HEAT, PERCENT, drawn, `${DOTS2}\n${LINE2}\n${SHOW}`),
     checks: [has('percents'), { test: 'len(percents) == 5', say: '`percents` has {len(percents)} values and should have 5.' },
@@ -322,7 +380,13 @@ print(left_gives(10), right_gets(10))
 ~~~
 
 The left one *drops* from 50 to \`h\`, so that's \`50 - h\`. The right one *climbs* from 5 to \`h\`, so that's \`h - 5\`.`,
-    ask: 'You pour 200 g at 70 °C into 300 g at 20 °C. Suppose it settles at `t`. Write `given(t)` for the joules that the hot water gives, and `got(t)` for the joules that the cold water gets. Print both for 30 °C.',
+    ask: 'You pour 200 g at 70 °C into 300 g at 20 °C. Suppose it settles at `t`. Write down what is given and what is got.',
+    steps: [
+      { add: 'given', do: 'Write a function called `given` that takes `t`. It gives back the joules from the hot water: 200 g that *drop* from 70 to `t`. Let `heat` do the work.' },
+      { add: 'got', do: 'Write a function called `got` that takes `t`. It gives back the joules for the cold water: 300 g that *climb* from 20 to `t`.' },
+      { add: 'got', do: 'Below them, print `given(30)` and `got(30)`.' },
+      'Press Run. The first number should be much bigger than the second.',
+    ],
     hint: 'Let `heat` do the work. The hot water drops from 70 to t, and the cold water climbs from 20 to t.',
     lines: GIVEN, program: file(IMPORT, DATA, KNOWN, GIVEN, `${drawn2}\n${SHOW}`),
     checks: [has('given'), has('got'), { test: 'given(30) is not None and got(30) is not None', say: 'One of the two gives nothing back. Is there a `return` in both?' },
@@ -342,7 +406,15 @@ plt.legend()
 ~~~
 
 With two lines on one graph, people need to know which is which. \`label=\` gives each its name, and \`plt.legend()\` shows the names in a corner.`,
-    ask: 'Make a third graph with your two lines, from 20 °C to 70 °C. Put names on the axes, and labels on the lines. Then read off, by eye, where they cross.',
+    ask: 'Draw `given` and `got` as two lines, and see where they cross.',
+    steps: [
+      { add: 'plt.figure#2', do: 'Start a third graph with `plt.figure()`.' },
+      { add: 'plt.plot#3', do: 'Draw `given` from 20 °C to 70 °C, with `plt.plot([…], […], label="given")`.' },
+      { add: 'plt.plot#4', do: 'Draw `got` in the same way, with its own label.' },
+      { add: 'plt.xlabel#3', do: 'Name the axes. Along the bottom is the temperature where it settles, in °C, and up the side the energy in J.' },
+      { add: 'plt.legend', do: 'Show the labels with `plt.legend()`.' },
+      'Press Run. At what temperature do they cross?',
+    ],
     hint: 'Along the bottom goes the temperature where it might settle, and up the side the energy in J. All of it goes after the second graph and before `plt.show()`.',
     lines: CROSS, program: file(IMPORT, DATA, KNOWN, GIVEN, drawn2, `${CROSS}\n${SHOW}`),
     checks: [shown, graphs(3),
@@ -366,7 +438,13 @@ print(round(height, 1))
 - \`round(height, 1)\` keeps one digit after the point, because steps of 0.01 aren't better than that.
 
 **Careful:** if nothing changes inside a \`while\`, it never ends. Here Python gets stopped after 20 seconds.`,
-    ask: 'Start with `settled = 20`, and creep up in steps of 0.01 for as long as the cold water gets less than the hot water gives. Print the answer with one digit after the point.',
+    ask: 'Let Python find the crossing, by creeping up on it from 20 °C.',
+    steps: [
+      { add: 'settled', do: 'Begin with `settled = 20`.' },
+      { add: 'settled', do: 'Below it, write a `while` loop that goes on as long as `got(settled)` is less than `given(settled)`. Inside, make `settled` 0.01 bigger.' },
+      { add: 'settled', do: 'After the loop, print `settled`, rounded to one digit after the point.' },
+      'Press Run. It should agree with what you read off the graph.',
+    ],
     hint: 'It\'s the same loop, with `settled` for the height, `got` for what the right one gets and `given` for what the left one gives.',
     lines: SEARCH, program: file(IMPORT, DATA, KNOWN, GIVEN, SEARCH, drawn2, `${CROSS}\n${SHOW}`),
     checks: [has('settled'), { test: 'settled > 20.5', say: '`settled` is still {settled:g}, so the loop stopped at once. It should go on while `got(settled)` is *less* than `given(settled)`.' },
@@ -385,7 +463,13 @@ print(level_out(50))
 ~~~
 
 The extra is spread over 10 + 20 = 30 squares, on top of the 5 cm that both have anyway.`,
-    ask: 'Write a function called `mix` that takes the temperature of the hot water, `hot`. There are always 200 g of it, and always 300 g of cold water at 20 °C. It gives back where the mixture settles. Print it for 70 °C.',
+    ask: 'Work out the same answer in another way: by sharing. There are always 200 g of hot water, and 300 g of cold water at 20 °C.',
+    steps: [
+      { add: 'mix', do: 'Write a function called `mix` that takes the temperature of the hot water, `hot`.' },
+      { add: 'mix', do: 'Inside, work out `extra`: 200 times how far `hot` is above 20. Give back 20 plus the extra, shared by all 500 g.' },
+      { add: 'mix', do: 'Below it, and not moved in, print what `mix` gives for 70 °C.' },
+      'Press Run. Is it the same as before?',
+    ],
     hint: 'The extra is 200 × (hot − 20) gram-degrees. How many grams share it? And what do they all have anyway?',
     lines: MIX, program: file(IMPORT, DATA, KNOWN, GIVEN, SEARCH, MIX, drawn2, `${CROSS}\n${SHOW}`),
     checks: [has('mix'), { test: 'mix(70) is not None', say: '`mix(70)` gives nothing back. Did you forget the word `return`?' },
@@ -406,7 +490,15 @@ print(gaps)
 ~~~
 
 Then \`plt.figure()\`, a \`scatter\` of the gaps, and \`plt.axhline(0)\` for "no miss at all".`,
-    ask: 'These four mixtures were really made, in a china mug. Save the lists as `hots` and `measured`, collect measured minus predicted in `gaps`, and print it. Then draw the gaps in a fourth graph with a line at 0, and names on the axes.\n\n| Hot water, °C | 30 | 50 | 70 | 90 |\n|---|---|---|---|---|\n| **Settled at, °C** | 23.6 | 30.5 | 37.8 | 44.7 |',
+    ask: 'Compare your predictions with four mixtures that were really made, in a china mug.\n\n| Hot water, °C | 30 | 50 | 70 | 90 |\n|---|---|---|---|---|\n| **Settled at, °C** | 23.6 | 30.5 | 37.8 | 44.7 |',
+    steps: [
+      { add: 'hots', do: 'Save the two rows as lists called `hots` and `measured`.' },
+      { add: 'gaps', do: 'Make an empty list called `gaps`. Below it, write a loop that walks through both lists together, and appends the measured temperature minus what `mix` says. After the loop, print `gaps`.' },
+      { add: 'plt.figure#3', do: 'Start a fourth graph with `plt.figure()`.' },
+      { add: 'plt.scatter#3', do: 'Draw `hots` along the bottom and `gaps` up the side, with a level line at 0: `plt.axhline(0)`.' },
+      { add: 'plt.xlabel#4', do: 'Name both axes.' },
+      'Press Run. On which side of the line are the dots?',
+    ],
     hint: '`mix(h)` is the prediction for one of them. Along the bottom goes what was chosen: how hot the water was.',
     lines: `${GAPS}\n\n${DOTS4}`, program: file(IMPORT, DATA, KNOWN, GIVEN, SEARCH, MIX, GAPS, drawn2, CROSS, `${DOTS4}\n${SHOW}`),
     checks: [has('hots'), has('measured'), { test: 'hots == [30, 50, 70, 90] and measured == [23.6, 30.5, 37.8, 44.7]', say: 'Compare your lists with the table: {hots} and {measured}.' }, has('gaps'),
@@ -428,7 +520,13 @@ print(gone)
 ~~~
 
 For the tubs that's 3.3 litres. There must be a wet floor somewhere.`,
-    ask: 'Take the mixture with water at 70 °C. It settled at 37.8 °C. Save what the hot water `gave`, what the cold water `took`, and the difference as `missing`. Print `missing`.',
+    ask: 'Take the mixture with water at 70 °C, which settled at 37.8 °C. Find out how much heat is missing.',
+    steps: [
+      { add: 'gave', do: 'Save the joules that the 200 g of hot water gave as `gave`. They dropped from 70 to 37.8.' },
+      { add: 'took', do: 'Save the joules that the 300 g of cold water got as `took`. They climbed from 20 to 37.8.' },
+      { add: 'missing', do: 'Save the difference, `gave` minus `took`, as `missing`, and print it.' },
+      'Press Run. How many joules never arrived?',
+    ],
     hint: 'You already have functions for this: `given(37.8)` and `got(37.8)`. Or use `heat`, as in the example.',
     lines: MISSING, program: file(IMPORT, DATA, KNOWN, GIVEN, SEARCH, MIX, GAPS, MISSING, drawn2, CROSS, `${DOTS4}\n${SHOW}`),
     checks: [has('gave'), { test: 'abs(gave - heat(200, 32.2)) < 0.1', say: 'The 200 g of hot water dropped from 70 to 37.8, which is 32.2 degrees. That gives {heat(200, 32.2):.0f} J, and `gave` is {gave:.0f}.' },
@@ -452,7 +550,13 @@ print(fill_minutes(24, 10, 0.2))
 ~~~
 
 First how much is needed. Dividing that by how fast it comes gives seconds, and dividing by 60 makes minutes of them. Here it's about 2 minutes.`,
-    ask: 'Write a function `minutes(g, start, end, watts)` that says how many minutes it takes to bring `g` grams of water from `start` to `end`. Print it for a litre, from 15 °C to 100 °C, in a 2000 W kettle.',
+    ask: 'Write a function that says how long it takes to heat any amount of water.',
+    steps: [
+      { add: 'minutes', do: 'Write a function `minutes(g, start, end, watts)`. First work out the `joules`: what `heat` gives for `g` grams that climb from `start` to `end`.' },
+      { add: 'minutes', do: 'Then give back the time: the joules divided by the watts makes seconds, and dividing by 60 makes minutes.' },
+      { add: 'minutes', do: 'Below it, and not moved in, print it for a kettle of 2000 W: 1000 g, from 15 to 100 °C.' },
+      'Press Run. It should print about 3.',
+    ],
     hint: 'The degrees are `end - start`. `heat` tells you the joules. A watt is a joule every second, so dividing by the watts gives seconds.',
     lines: MINUTES, program: file(IMPORT, DATA, MIXED, MINUTES, drawn4),
     checks: [has('minutes'), { test: 'minutes(1000, 15, 100, 2000) is not None', say: '`minutes(…)` gives nothing back. Did you forget the word `return`?' },
@@ -469,7 +573,14 @@ small = fill(6, 10)
 large = fill(24, 10)
 print(large / small)
 ~~~`,
-    ask: 'Both cool down from 40 °C to 15 °C. Save the joules that a `cup` with 200 g gives off, and a `bath` with 150000 g. Print both in kJ, and then how many times as much the bath gives.',
+    ask: 'A cup with 200 g and a bath with 150,000 g both cool from 40 °C to 15 °C. Compare what they give off.',
+    steps: [
+      { add: 'cup', do: 'Save the joules that the 200 g give off as `cup`. How many degrees is it from 40 to 15?' },
+      { add: 'bath', do: 'Save the joules that the bath gives off as `bath`. In Python, its grams are `150000`, with no comma.' },
+      { add: 'bath', do: 'Print both in kJ: divide each by 1000.' },
+      { add: 'bath', do: 'On a new line, print how many times as much the bath gives: `bath / cup`.' },
+      'Press Run.',
+    ],
     hint: 'Cooling from 40 to 15 is 25 degrees. For kJ, divide by 1000. And no comma in 150000.',
     lines: BATH, program: file(IMPORT, DATA, MIXED, MINUTES, BATH, drawn4),
     checks: [has('cup'), has('bath'), { test: 'abs(cup - heat(200, 25)) < 0.1', say: '`cup` should be the joules for 200 g and 25 degrees, {heat(200, 25):.0f}. It is {cup:.0f}. (Turn it into kJ only when you print it.)' },
@@ -491,7 +602,14 @@ def level_after(f, start, litres):
 ~~~
 
 \`return\` ends the function at once. So when the tub overflows, Python answers 40 and never gets to the last line.`,
-    ask: 'Write a function `after(g, start, joules)` that says how hot the water is afterwards. If that would be more than 100 °C, it prints that the water boils, and gives back 100. Try it with `after(1000, 20, 100000)` and with `after(250, 20, 200000)`.',
+    ask: 'Write a function that says how hot the water gets, and that knows about boiling.',
+    steps: [
+      { add: 'after', do: 'Write a function `after(g, start, joules)`. First work out `end`: the start plus the joules divided by `(one_gram * g)`.' },
+      { add: 'after', do: 'If `end` is more than 100, print that the water boils, and give back 100.' },
+      { add: 'after', do: 'Level with the `if`, give back `end`.' },
+      { add: 'after', do: 'Below it, and not moved in, print `after(1000, 20, 100000)`, and then `after(250, 20, 200000)`.' },
+      'Press Run. Only the second one should boil.',
+    ],
     hint: 'Making all of the water one degree warmer costs `one_gram * g` joules. Put that in brackets when you divide by it.',
     lines: AFTER, program: file(IMPORT, DATA, MIXED, MINUTES, BATH, AFTER, drawn4),
     checks: [has('after'), { test: '_try(after, 1000, 20, 100000)[0] is not None and _try(after, 250, 20, 200000)[0] is not None', say: 'Sometimes no answer comes back. The last `return end` should be level with `if`, not moved in below it.' },

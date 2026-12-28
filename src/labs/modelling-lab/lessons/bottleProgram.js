@@ -1,5 +1,7 @@
 // The program that the learner writes in "Model it": one file, a few lines at a time.
-// A task shows its new Python on a candle and asks for it on the bottle. `lines` is the answer,
+// A task shows its new Python on a candle (`teach`) and asks for it on the bottle: `ask` is the goal, and
+// `steps` say one thing each and name the line they're about, so ../places.js can mark it in the
+// learner's program. The last step says what a run should show. `lines` is the answer,
 // `program` the whole file with that answer in it. `checks` run in the learner's own variables
 // after their code (helpers in ../python.js). The first one that fails says its `say`, in which
 // {…} is worked out by Python. programs.test.js runs all of it in real Python.
@@ -64,7 +66,7 @@ print(careful(-200))`
 const file = (...blocks) => blocks.join('\n\n')
 
 // Checks that more than one task needs.
-const has = (name, say) => ({ test: `'${name}' in globals()`, say: say ?? `Python doesn't know \`${name}\` yet. Is the name spelled exactly like that?` })
+const has = (name, say) => ({ test: `'${name}' in globals()`, say: say ?? `Your program has nothing called \`${name}\` yet. One of the numbered steps makes it. Is the name spelled exactly like that?` })
 const shown = { test: 'len(_shown) > 0', say: 'No graph was shown. End your program with `plt.show()`, after everything that draws.' }
 const dots = { test: 'all(any(_near(d, pair) for d in _dots()) for pair in zip(temperature, pressure))', say: 'The five dots aren\'t right. Keep `plt.scatter(temperature, pressure)`, before `plt.show()`.' }
 
@@ -80,7 +82,12 @@ height = [200, 190.5, 179.6, 170]
 ~~~
 
 The two lists belong together *by position*. The first height was read at the first time, the second at the second.`,
-    ask: 'Now the bottle. Write the five temperatures in a list called `temperature`, and the five pressures in a list called `pressure`, in this order:\n\n| °C | 10 | 25 | 40 | 55 | 70 |\n|---|---|---|---|---|---|\n| **kPa** | 93.6 | 98.0 | 103.5 | 107.9 | 113.2 |',
+    ask: 'The bottle\'s five measurements, as two lists:\n\n| °C | 10 | 25 | 40 | 55 | 70 |\n|---|---|---|---|---|---|\n| **kPa** | 93.6 | 98.0 | 103.5 | 107.9 | 113.2 |',
+    steps: [
+      { add: 'temperature', do: 'Make a list called `temperature` with the five numbers of the °C row.' },
+      { add: 'pressure', do: 'Make a list called `pressure` with the five numbers of the kPa row.' },
+      'Press Run. It draws nothing yet. The graph is the next task.',
+    ],
     hint: 'Two lines, just like the candle\'s. Only the names and the numbers change. A decimal point is a point, and the comma separates the values.',
     lines: DATA, program: DATA,
     checks: [has('temperature'), has('pressure'),
@@ -102,7 +109,13 @@ plt.show()
 - \`import … as plt\` fetches the library and gives it a short name. It goes at the very top of the program.
 - \`plt.scatter(a, b)\` takes the two lists in pairs and puts a dot for each pair. **What you give first goes along the bottom.** What you give second goes up the side.
 - \`plt.show()\` says: the picture is finished, show it. It stays the **last** line. Whatever is drawn after it is too late.`,
-    ask: 'Draw the bottle\'s five dots. Decide first which of your two lists belongs along the bottom.',
+    ask: 'Draw the bottle\'s five measurements as dots.',
+    steps: [
+      { add: 'import', do: 'Write `import matplotlib.pyplot as plt`. It has to be the first line.' },
+      { add: 'plt.scatter', do: 'Draw the dots with `plt.scatter(…)`. Between the brackets go your two lists. Which one belongs along the bottom? That one goes first.' },
+      { add: 'plt.show', do: 'Write `plt.show()`. It has to be the last line.' },
+      'Press Run. You should see five dots that climb.',
+    ],
     hint: 'The temperature was chosen, so it goes along the bottom, and that means first in the brackets.',
     lines: file(IMPORT, `${DOTS}\n${SHOW}`), program: file(IMPORT, DATA, `${DOTS}\n${SHOW}`),
     checks: [shown,
@@ -119,7 +132,12 @@ plt.ylabel("height in mm")
 ~~~
 
 \`x\` is the name for the direction along the bottom, and \`y\` for the direction up the side. The text goes between quotation marks, so that Python takes it as text and not as code.`,
-    ask: 'Give both axes of your graph a name with its unit. (For °C you may write `C`, if your keyboard has no ° sign.)',
+    ask: 'Give both axes a name with its unit.',
+    steps: [
+      { add: 'plt.xlabel', do: 'Name the bottom: `plt.xlabel("…")`, with the temperature and its unit, °C. (Just `C` is fine if your keyboard has no ° sign.)' },
+      { add: 'plt.ylabel', do: 'Name the side: `plt.ylabel("…")`, with the pressure and its unit, kPa.' },
+      'Press Run. Both names should be on the graph.',
+    ],
     hint: 'Two lines, somewhere after `plt.scatter` and before `plt.show()`. The bottom is the temperature in °C, the side is the pressure in kPa.',
     lines: LABELS, program: file(IMPORT, DATA, `${DOTS}\n${LABELS}\n${SHOW}`),
     checks: [shown,
@@ -137,7 +155,12 @@ plt.ylim(0, 220)
 ~~~
 
 \`lim\` is short for *limits*: the first number is where the axis begins, and the second is where it ends. This shows the candle from 0 to 60 minutes and from 0 to 220 mm.`,
-    ask: 'Show the bottle with the bottom from 0 to 100 and the side from 0 to 140. Then look at how steep it seems.',
+    ask: 'Show the graph with both axes starting at 0.',
+    steps: [
+      { add: 'plt.xlim', do: 'Let the bottom run from 0 to 100, with `plt.xlim(…)`.' },
+      { add: 'plt.ylim', do: 'Let the side run from 0 to 140, with `plt.ylim(…)`.' },
+      'Press Run. How steep does it look now?',
+    ],
     hint: '`xlim` is for the bottom, `ylim` for the side. Put both before `plt.show()`.',
     lines: WHOLE, program: file(IMPORT, DATA, `${DOTS}\n${LABELS}\n${WHOLE}\n${SHOW}`),
     checks: [shown,
@@ -155,7 +178,11 @@ There is no single right answer here. A good view for this question does three t
 - it begins and ends at **round numbers**, so that people can read it.
 
 And when the side doesn't start at 0, whoever reads the graph has to notice. Changes look bigger than they are.`,
-    ask: 'Pick your own limits for the side. Leave the bottom from 0 to 100, since we\'ll need that room. Try a few, and look at each.',
+    ask: 'Choose limits for the side that show whether the dots bend.',
+    steps: [
+      { change: 'plt.ylim', do: 'Put two numbers of your own in `plt.ylim(…)`. Leave `plt.xlim` as it is, because we\'ll need that room.' },
+      'Press Run, look, and try a few others.',
+    ],
     hint: 'The lowest pressure is 93.6 and the highest is 113.2. Which round number is a bit below, and which is a bit above?',
     lines: CLOSE, program: file(IMPORT, DATA, `${DOTS}\n${LABELS}\n${CLOSE}\n${SHOW}`),
     checks: [shown, dots,
@@ -190,7 +217,13 @@ print(candle(10))
 - The next line is moved in by 4 spaces. That's how Python knows that it belongs to the function.
 - \`return\` is what comes back. \`*\` means ×, and Python does × before +, just as you do.
 - \`print(…)\` writes a value below the graph. \`candle(10)\` puts 10 in the place of \`m\`: 205 + (−0.4) × 10 = 201.`,
-    ask: 'Write the bottle\'s rule as a function called `rule` that takes a temperature `t`. Begin with bad guesses on purpose: `start = 86` and `slope = 0.2`. Put this below your lists and above the lines that draw, and print the pressure it gives for 10 °C.',
+    ask: 'Write the bottle\'s rule as a function. Its two numbers are bad guesses, on purpose.',
+    steps: [
+      { add: 'start', do: 'Write down the two guesses: `start = 86` and `slope = 0.2`.' },
+      { add: 'rule', do: 'Write a function called `rule` that takes a temperature `t`. It gives back the starting value plus the slope times `t`.' },
+      { add: 'rule', do: 'Below the function, and not moved in, print what `rule` gives for 10 °C.' },
+      'Press Run. It should print 88.',
+    ],
     hint: 'Change the names and the numbers of the candle example. The function has the same shape: starting value plus slope times what you know.',
     lines: `${GUESS}\n\n${RULE}\n\nprint(rule(10))`, program: program(file(GUESS, `${RULE}\n\nprint(rule(10))`)),
     checks: [has('start'), has('slope'), has('rule'),
@@ -207,7 +240,11 @@ plt.plot([0, 60], [candle(0), candle(60)])
 ~~~
 
 The first list says how far to the right, and the second how far up. Two points are enough, because the line between them is straight. And the heights come *from the rule*, so the line will move when the rule changes.`,
-    ask: 'Draw your rule as a line from 0 °C to 100 °C, on the same graph as the dots. If it leaves the picture, make room with your limits.',
+    ask: 'Draw your rule as a line, on the same graph as the dots.',
+    steps: [
+      { add: 'plt.plot', do: 'Write `plt.plot([…], […])`. The first list holds the two temperatures, 0 and 100. The second holds what `rule` gives for each of them.' },
+      'Press Run. If the line leaves the picture, make room with the numbers in `plt.ylim`.',
+    ],
     hint: 'The two temperatures are 0 and 100. Don\'t work out the two pressures yourself. Let `rule` do it.',
     lines: LINE, program: program(file(GUESS, RULE), LINE),
     checks: lineOnRule,
@@ -220,7 +257,12 @@ Two numbers control that line, and each does one thing:
 - \`slope\` **tilts** it. The left end stays where it is, and the right end moves.
 
 You want the line to pass through the middle of the dots. No line will hit all of them, because every reading is a little off. So don't aim for perfect. Aim for *no dot far away*.`,
-    ask: 'Change `start` and `slope`, run, look, and change them again, until no dot is more than 1 kPa from the line. I\'ll tell you where it\'s worst.',
+    ask: 'Improve the two guesses until no dot is more than 1 kPa away from the line.',
+    steps: [
+      { change: 'start', do: 'Try another number for `start`. It moves the whole line up or down.' },
+      { change: 'slope', do: 'Try another number for `slope`. It tilts the line.' },
+      'Press Run, look, and change them again. Each time I\'ll tell you which dot is worst.',
+    ],
     hint: 'First bring the left end to the right height. Follow the dots back to 0 °C with your eye: where do they arrive? That\'s `start`. Then tilt.',
     lines: BETTER, program: program(file(BETTER, RULE), LINE),
     checks: [has('rule'), has('start'), has('slope'),
@@ -240,7 +282,13 @@ print(slope)
 ~~~
 
 For the candle, \`height[-1]\` is 170 and \`height[0]\` is 200, so the drop is −30 mm. The time is 60 minutes. \`/\` means ÷, so the slope is −30 ÷ 60 = −0.5 mm for each minute.`,
-    ask: 'Do it for the bottle. Call the change in pressure `rise` and the change in temperature `degrees`. Then `slope = rise / degrees`. This replaces the slope that you guessed, so delete that line.',
+    ask: 'Let Python calculate the bottle\'s slope from the first dot and the last one.',
+    steps: [
+      { add: 'rise', do: 'Save the change in pressure as `rise`: the last pressure minus the first.' },
+      { add: 'degrees', do: 'Save the change in temperature as `degrees`: the last temperature minus the first.' },
+      { change: 'slope', do: 'Instead of the guess, write `slope = rise / degrees`, and print `slope` on the line below.' },
+      'Press Run. The slope should be close to the one you found by eye.',
+    ],
     hint: 'Last one minus first one, both times. These lines go below the lists and above `def rule`.',
     lines: SLOPE, program: program(file('start = 90', SLOPE, RULE), LINE),
     checks: [has('rise'), { test: 'abs(rise - 19.6) < 0.001', say: '`rise` is {rise:g}. It should be the last pressure minus the first one: 113.2 − 93.6.' },
@@ -257,7 +305,13 @@ start = 190 - added     # 190 − (−10) = 200 mm
 ~~~
 
 What comes after \`#\` is a note for people. Python skips it.`,
-    ask: 'The bottle was at 10 °C for the first reading. How much had those 10 degrees `added`? Take that away from the first pressure and you have `start`. Use the values in your lists, and delete the `start` you guessed.',
+    ask: 'Calculate the starting value too. At the first reading, the bottle had already been warmed by 10 degrees.',
+    steps: [
+      { delete: 'start', do: 'Delete the `start` you guessed.' },
+      { add: 'added', do: 'How much pressure had those first 10 degrees added? Save it as `added`: the slope times the first temperature, `temperature[0]`.' },
+      { add: 'start', do: 'Take that away from the first pressure, and save it as `start`. Print it.' },
+      'Press Run. The line should go through the first dot and the last one.',
+    ],
     hint: '`added` is the slope times the first temperature, `temperature[0]`. It needs the slope, so it goes below it.',
     lines: START, program: program(file(SLOPE, START, RULE), LINE),
     checks: [has('added'), { test: 'abs(added - slope * temperature[0]) < 1e-9', say: '`added` is {added:g}. It should be the slope times the first temperature, {slope * temperature[0]:.3f}.' },
@@ -284,7 +338,13 @@ for m, h in zip(minutes, height):
 - \`zip\` walks through both lists side by side. The first time round, \`m\` is 0 and \`h\` is 200. The second time, \`m\` is 20 and \`h\` is 190.5.
 - The lines that are moved in happen once for **each** pair.
 - \`append\` puts a value at the end of the list.`,
-    ask: 'Collect the misses of your bottle in a list called `misses`: measured minus what the rule says. Put the loop below `def rule`.',
+    ask: 'Collect how far your rule is off for each of the five readings.',
+    steps: [
+      { add: 'misses', do: 'Make an empty list called `misses`.' },
+      { add: 'misses', do: 'Below it, write a loop that walks through `temperature` and `pressure` together, with `zip`. Call the pair `t` and `p`.' },
+      { add: 'misses', do: 'Inside the loop, moved in: work out `miss`, the measured pressure minus what `rule` says. Append it to `misses`, and print `t` and `miss`.' },
+      'Press Run. It should print five lines.',
+    ],
     hint: 'Your lists are `temperature` and `pressure`, so call the pair `t` and `p`. The rule needs the temperature.',
     lines: MISSES, program: program(file(MODEL, MISSES), LINE),
     checks: [has('misses'),
@@ -296,13 +356,22 @@ for m, h in zip(minutes, height):
   { id: 'worst', look: 'printed', title: 'How big is the biggest?', teach: `
 \`max(list)\` gives the biggest number in a list. But for a miss of −0.5, "biggest" goes wrong: 0.1 is more than −0.5, and yet −0.5 is further off. We want the *size*, without the sign. That's what \`abs\` does: \`abs(-0.5)\` is 0.5, and \`abs(0.5)\` is 0.5 too.
 
+Here are three misses of a candle. This prints 0.5:
+
 ~~~python
-sizes = []
-for miss in misses:
-    sizes.append(abs(miss))
-print(max(sizes))
+off = [0.1, -0.5, 0.3]
+far = []
+for o in off:
+    far.append(abs(o))
+print(max(far))
 ~~~`,
-    ask: 'Print the size of your biggest miss. Keep the list `sizes`.',
+    ask: 'Find the size of your biggest miss.',
+    steps: [
+      { add: 'sizes', do: 'Make an empty list called `sizes`.' },
+      { add: 'sizes', do: 'Below it, write a loop that walks through your list `misses`, and appends each miss without its sign.' },
+      { add: 'sizes', do: 'After the loop, and not moved in, print the biggest of the `sizes`.' },
+      'Press Run. It should print about 0.5.',
+    ],
     hint: 'It\'s the same loop as before, with only one list to walk through. `print` comes after the loop, so it isn\'t moved in.',
     lines: WORST, program: program(file(MODEL, MISSES, WORST), LINE),
     checks: [has('sizes'),
@@ -314,7 +383,11 @@ print(max(sizes))
 So far the rule has only repeated what it was made from. Now ask it something new. The bottle was warmed once more, to **85 °C**, and the pressure was read. That reading exists, but you don't get to see it yet.
 
 First the model has to commit itself.`,
-    ask: 'Save what your rule says for 85 °C under the name `prediction`, and print it.',
+    ask: 'Let your model say the pressure at 85 °C, before you know it.',
+    steps: [
+      { add: 'prediction', do: 'Save what `rule` gives for 85 as `prediction`, and print it.' },
+      'Press Run, and read what your model says.',
+    ],
     hint: 'You\'ve already asked your rule about 10 °C. This is the same with another number, and you give the answer a name.',
     lines: PREDICT, program: program(file(MODEL, MISSES, WORST, PREDICT), LINE),
     checks: [has('prediction'), { test: 'abs(prediction - rule(85)) < 1e-9', say: '`prediction` is {prediction:g}. It should be what the rule gives for 85: `rule(85)`.' },
@@ -329,7 +402,13 @@ plt.scatter([90], [156], color="red")
 ~~~
 
 There's only one dot, but \`scatter\` wants lists, so each number gets its own brackets.`,
-    ask: 'Save the reading as `measured`, and measured minus `prediction` as `new_miss`. Print `new_miss`. Then draw the new reading in red on your graph.',
+    ask: 'The bottle was read at 85 °C, and it said 118.4 kPa. Compare that with your prediction.',
+    steps: [
+      { add: 'measured', do: 'Save the reading: `measured = 118.4`.' },
+      { add: 'new_miss', do: 'Save measured minus prediction as `new_miss`, and print it.' },
+      { add: 'plt.scatter#2', do: 'Draw the new reading as a red dot: 85 to the right, and `measured` up.' },
+      'Press Run. If you can\'t see the red dot, your side ends too low. Raise the second number in `plt.ylim`.',
+    ],
     hint: 'The two new values go below `prediction`. The red dot goes with the other lines that draw. If you can\'t see it, your side may end too low.',
     lines: `${MEASURE}\n\n${RED}`, program: program(file(MODEL, MISSES, WORST, PREDICT, MEASURE), `${LINE}\n${RED}`),
     checks: [has('measured'), { test: 'abs(measured - 118.4) < 0.001', say: 'The reading was 118.4 kPa, and `measured` is {measured}.' }, has('new_miss'),
@@ -348,7 +427,13 @@ plt.axhline(0)
 
 - \`plt.figure()\` starts a **new** picture. Everything after it is drawn there, so it goes below everything that belongs to the first one.
 - \`plt.axhline(0)\` draws a level line at 0, "no miss at all". Dots above it: the real thing was more than the rule says. Below: less.`,
-    ask: 'Add a second graph with the misses of your bottle and a line at 0. `plt.show()` stays the very last line.',
+    ask: 'Draw the misses of your bottle in a second graph.',
+    steps: [
+      { add: 'plt.figure', do: 'Start a new graph with `plt.figure()`.' },
+      { add: 'plt.scatter#3', do: 'Draw the misses with `plt.scatter(…)`. Along the bottom goes the temperature, as before.' },
+      { add: 'plt.axhline', do: 'Draw a level line at 0 with `plt.axhline(0)`.' },
+      'Check that `plt.show()` is still the very last line, and press Run. You should see two graphs.',
+    ],
     hint: 'Three new lines, right before `plt.show()`. What goes along the bottom is the same as before.',
     lines: SECOND, program: program(file(MODEL, MISSES, WORST, PREDICT, MEASURE), `${LINE}\n${RED}`, `${VIEW}\n\n${SECOND}`),
     checks: [shown, { test: 'len(_shown) == 2', say: 'There should be two graphs, and there are {len(_shown)}. `plt.figure()` starts the second one.' },
@@ -372,7 +457,12 @@ def clock(h):
 The rule multiplied by the slope and *then* added the starting value. So going back, first take off the starting value, and then divide by the slope. A function can have as many lines as it needs, all moved in by the same 4 spaces.
 
 A candle of 155 mm: 155 − 200 = −45, and −45 ÷ (−0.5) = 90 minutes. The candle has become a clock. (For centuries, people really used them that way.)`,
-    ask: 'Write a function called `thermometer` that takes a pressure `p` and gives back the temperature. Print what it says for 100 kPa.',
+    ask: 'Turn your rule round: give it a pressure, and get the temperature.',
+    steps: [
+      { add: 'thermometer', do: 'Write a function called `thermometer` that takes a pressure `p`. First take the starting value off, then divide by the slope, and give that back.' },
+      { add: 'thermometer', do: 'Below it, and not moved in, print what it says for 100 kPa.' },
+      'Press Run. It should print about 29.6.',
+    ],
     hint: 'It has the same shape as `clock`. What came from warming is the pressure minus the starting value.',
     lines: BACK, program: program(file(CHECKED, BACK), `${LINE}\n${RED}`, `${VIEW}\n\n${SECOND}`),
     checks: [has('thermometer'), { test: 'thermometer(100) is not None', say: '`thermometer(100)` gives nothing back. Is there a `return`?' },
@@ -384,7 +474,14 @@ A candle of 155 mm: 155 − 200 = −45, and −45 ÷ (−0.5) = 90 minutes. The
 Your thermometer answers every question, even a silly one. What does it say when the pressure is **0**, when there's no pushing left at all?
 
 To see it, you need a much wider picture, and that's again your \`xlim\` and \`ylim\`. They can take numbers below zero: \`plt.xlim(-300, 100)\`.`,
-    ask: 'Save the temperature for a pressure of 0 as `cold` and print it. Then draw the line from there up to 100 °C, and change the limits of your first graph so that all of it can be seen, with the side starting at 0.',
+    ask: 'Find the temperature at which the pressure would be 0, and make your first graph wide enough to show it.',
+    steps: [
+      { add: 'cold', do: 'Save what `thermometer` gives for a pressure of 0 as `cold`, and print it.' },
+      { change: 'plt.plot', do: 'Let the line begin there: from `cold` to 100 °C, and from a pressure of 0 up to `rule(100)`.' },
+      { change: 'plt.xlim', do: 'Let the bottom begin at −300. In Python that\'s `-300`.' },
+      { change: 'plt.ylim', do: 'Let the side run from 0 to 130.' },
+      'Press Run. The line should come down to 0 at the far left.',
+    ],
     hint: 'At the left end the temperature is `cold` and the pressure is 0. At the right end it\'s 100 and `rule(100)`. Change the limits you already have, instead of adding more.',
     lines: `${COLD}\n\n${FAR}\n${FARVIEW}`, program: program(file(CHECKED, BACK, COLD), `${FAR}\n${RED}`, `${LABELS}\n${FARVIEW}\n\n${SECOND}`),
     checks: [has('cold'), { test: 'abs(cold - thermometer(0)) < 0.001', say: '`cold` is {cold:g}. It should be `thermometer(0)`.' }, shown,
@@ -403,7 +500,13 @@ def careful_candle(m):
 ~~~
 
 \`if\` does the lines moved in below it only when the condition is true. \`<\` means "is less than", and \`>\` "is more than". With \`or\`, one of the two is enough. The \`return\` isn't inside the \`if\`, so an answer always comes back, with or without a warning.`,
-    ask: 'Write a function called `careful` for the bottle. It gives the same answer as `rule`, but it prints a warning outside of the temperatures that were measured, 10 to 85 °C. Try it with 50 and with −200.',
+    ask: 'Write a rule that warns you when it\'s asked about a temperature that nobody measured. The measurements go from 10 to 85 °C.',
+    steps: [
+      { add: 'careful', do: 'Write a function called `careful` that takes a temperature `t`. If `t` is below 10 or above 85, it prints a warning.' },
+      { add: 'careful', do: 'In the same function, but level with the `if`: give back what your old `rule` says.' },
+      { add: 'careful', do: 'Below it, and not moved in, print `careful(50)`, and then `careful(-200)`.' },
+      'Press Run. Only the second one should warn.',
+    ],
     hint: 'Two limits, 10 and 85. In the `return`, let your old `rule` do the work.',
     lines: CAREFUL, program: program(file(CHECKED, BACK, COLD, CAREFUL), `${FAR}\n${RED}`, `${LABELS}\n${FARVIEW}\n\n${SECOND}`),
     checks: [has('careful'), { test: '_try(careful, 50)[0] is not None and _try(careful, -200)[0] is not None', say: 'Sometimes no answer comes back. `return` should be level with `if`, not moved in below it.' },

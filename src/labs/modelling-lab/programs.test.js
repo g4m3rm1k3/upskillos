@@ -3,6 +3,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { startPython } from '../python-steps/exerciseRunner.js'
 import { LESSONS } from './lessons/index.js'
+import { keyOf, markPlaces } from './places.js'
 import { checkProgram, readGrade, setupFor } from './python.js'
 
 const PROGRAMS = LESSONS.map(lesson => [lesson.file, lesson.steps.flatMap(step => step.code ?? [])])
@@ -25,7 +26,42 @@ function grade(code, wanted) {
   } finally { scope.destroy() }
 }
 
+/** Does what the comments in the program say, step by step, with the lines of the finished program. */
+function follow(code, task) {
+  const answer = task.program.split('\n'), seen = {}
+  const named = answer.map(line => { const key = keyOf(line); if (key) seen[key] = (seen[key] ?? 0) + 1; return key && `${key}#${seen[key]}` })
+  const wanted = task.steps.map(step => (step.add ?? step.change ?? step.delete)?.replace(/^([^#]+)$/, '$1#1'))
+  const kept = new Set(markedKeys(code)), done = new Set()
+  const block = (key, adding) => {
+    const from = named.indexOf(key)
+    let to = from + 1
+    while (to < answer.length && !(named[to] && (wanted.includes(named[to]) || (adding && kept.has(named[to])) || !adding))) to++
+    return answer.slice(from, to)
+  }
+  const out = [], lines = markPlaces(code, task).split('\n')
+  for (let i = 0; i < lines.length; i++) {
+    const mark = lines[i].match(/^# ▼ Step (\d+)(.*)/)
+    if (!mark) { out.push(lines[i]); continue }
+    const step = task.steps[mark[1] - 1], key = wanted[mark[1] - 1]
+    if (step.add && !done.has(key)) { done.add(key); out.push(...block(key, true)) }
+    if (!step.add) { i++; if (step.change) out.push(...block(key, false)) }
+  }
+  return out.join('\n')
+}
+function markedKeys(code) {
+  const seen = {}
+  return code.split('\n').map(keyOf).filter(Boolean).map(key => { seen[key] = (seen[key] ?? 0) + 1; return `${key}#${seen[key]}` })
+}
+
 describe.each(PROGRAMS)('%s', (_, TASKS) => {
+  it.each(TASKS.map((t, i) => [t.id, t, i]))('%s: every step has its place, and the lines work there', (_, t, i) => {
+    const before = TASKS[i - 1]?.program ?? '', marked = markPlaces(before, t)
+    t.steps.forEach((step, n) => { if (step.do) expect(marked).toContain(`# ▼ Step ${n + 1}`) })
+    expect(t.steps.at(-1)).toMatch(/press Run/i)
+    const built = follow(before, t)
+    expect([built, grade(built, t)]).toEqual([built, expect.objectContaining({ right: true })])
+  })
+
   it.each(TASKS.map((t, i) => [t.id, t, i]))('%s: the answer passes, and the program before it does not', (_, t, i) => {
     expect(grade(t.program, t)).toMatchObject({ right: true, say: expect.not.stringMatching(/[{}]/) })
     const before = grade(TASKS[i - 1]?.program ?? '', t)

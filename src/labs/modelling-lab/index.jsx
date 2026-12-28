@@ -41,12 +41,12 @@ function Step({ lesson, step, number, all, updateIn, next, lookUp }) {
       <LookBack lessons={LESSONS.slice(0, LESSONS.indexOf(lesson) + 1)} index={number - 1} all={all} updateIn={updateIn} lookUp={lookUp} />
       <div className="ml-next">
         <button type="button" className={done ? 'ml-primary' : ''} onClick={next.go}>Next: {next.title}</button>
-        {!done && <span className="ml-note">{step.code && 'Finish the program, and solve'}{!step.code && 'Solve'} {step.problems.length > 1 ? 'both problems' : 'the problem'} without help before you go on. The next step builds on it.</span>}
+        {!done && <span className="ml-note">{step.code ? 'Finish the program, and solve' : 'Solve'} {step.problems.length > 1 ? 'both problems' : 'the problem'} without help before you go on. The next step builds on it.</span>}
       </div>
     </>
   )
   return step.code
-    ? <Program file={lesson.file} step={step} progress={progress} update={update} intro={intro} practice={practice} />
+    ? <Program lesson={lesson} step={step} progress={progress} update={update} intro={intro} practice={practice} />
     : <>{intro}{practice}</>
 }
 

@@ -2,6 +2,7 @@
 //   practice: kinds done alone beside the lesson   set: kinds done in the problem set
 //   review: { box, due } for every card and kind that has been asked again (see review.js)
 //   program: the learner's Python, one file for the whole lesson   coded: its tasks that passed
+//   placed: the task whose places are marked in the program (see places.js)
 //   typed: the steps whose "Now you do it" has been typed through
 //   test: kinds answered right in the test, with the lesson put away
 export const STORE_KEY = 'upskillos.modelling-lab.v1'
@@ -11,8 +12,8 @@ const reviewed = (value) => Object.fromEntries(Object.entries(object(value)).fil
 export function readProgress(lesson) {
   try {
     const saved = object(object(JSON.parse(localStorage.getItem(STORE_KEY)))[lesson])
-    return { at: typeof saved.at === 'string' ? saved.at : null, practice: object(saved.practice), set: object(saved.set), review: reviewed(saved.review), typed: object(saved.typed), program: typeof saved.program === 'string' ? saved.program : '', coded: object(saved.coded), test: object(saved.test), missed: Array.isArray(saved.missed) ? saved.missed : [] }
-  } catch { return { at: null, practice: {}, set: {}, review: {}, typed: {}, program: '', coded: {}, test: {}, missed: [] } }
+    return { at: typeof saved.at === 'string' ? saved.at : null, practice: object(saved.practice), set: object(saved.set), review: reviewed(saved.review), typed: object(saved.typed), program: typeof saved.program === 'string' ? saved.program : '', coded: object(saved.coded), placed: typeof saved.placed === 'string' ? saved.placed : null, test: object(saved.test), missed: Array.isArray(saved.missed) ? saved.missed : [] }
+  } catch { return { at: null, practice: {}, set: {}, review: {}, typed: {}, program: '', coded: {}, placed: null, test: {}, missed: [] } }
 }
 
 export function saveProgress(lesson, progress) {

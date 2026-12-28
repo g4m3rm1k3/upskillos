@@ -1,145 +1,165 @@
 import { ChartNoAxesCombined, Maximize2, Minimize2, Terminal } from 'lucide-react'
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Prose } from './Problem.jsx'
+import { clearPlaces, markPlaces, placeOf } from './places.js'
 import { allDone } from './progress.js'
 import { runProgram } from './python.js'
 
 const PyEditor = lazy(() => import('../statistics-lab/Code.jsx').then(code => ({ default: code.PyEditor })))
 
-/** What the last run drew and printed. */
+/** What the last run drew and printed. What the task is about comes first: `look` is the number of a graph, from 0, or 'printed'. */
 function Output({ result, running, file }) {
   if (running) return <div className="ml-out" aria-busy="true"><p className="ml-note">Running… The first time, Python and its drawing library have to load, which can take a while.</p></div>
   if (!result) return <div className="ml-empty"><ChartNoAxesCombined size={36} /><strong>Ready to run</strong><p>Run {file} to see graphs and printed values here.</p></div>
+  const many = result.figures.length > 1
+  const graphs = result.figures.map((png, i) => ({ id: i, name: many ? `Graph ${i + 1} of ${result.figures.length}` : 'Graph', show: <img src={`data:image/png;base64,${png}`} alt={result.alts?.[i] || 'Your graph'} /> }))
+  const parts = [...graphs, ...(result.output ? [{ id: 'printed', name: 'Printed', show: <pre aria-label="Printed">{result.output.trimEnd()}</pre> }] : [])]
+  parts.sort((a, b) => (b.id === result.look) - (a.id === result.look))
   return (
     <div className="ml-out">
-      {result.error && <><pre className="bad" aria-label="Python error">{result.error.trimEnd()}</pre>{result.plain && <Prose>{result.plain}</Prose>}</>}
-      {result.figures.map((png, i) => <img key={i} src={`data:image/png;base64,${png}`} alt={result.alts?.[i] || 'Your graph'} />)}
-      {result.output && <pre aria-label="Printed">{result.output.trimEnd()}</pre>}
-      {!result.error && !result.output && result.figures.length === 0 && <p className="ml-note">Your program ran. It drew nothing and printed nothing.</p>}
+      {result.error && <>{result.plain && <Prose>{result.plain}</Prose>}<pre className="bad" aria-label="Python error">{result.error.trimEnd()}</pre></>}
+      {parts.map(part => <section key={part.id}><h3>{part.name}</h3>{part.show}</section>)}
+      {!result.error && parts.length === 0 && <p className="ml-note">Your program ran. It drew nothing and printed nothing.</p>}
     </div>
   )
 }
 
+/** The new Python of a task. Its code is always about something else, so it says that it's only an example. */
+const Teach = ({ text }) => text.split(/(~~~python\n[\s\S]*?~~~)/).filter(part => part.trim()).map((part, i) => (part.startsWith('~~~')
+  ? <figure key={i} className="ml-example"><figcaption><strong>Example</strong> Read it. Don&apos;t type it.</figcaption><Prose>{part}</Prose></figure>
+  : <Prose key={i}>{part}</Prose>))
+
 /**
  * The learner's own program, grown one task at a time. The same file goes on from step to step.
- * Each task first shows its new Python on another example, and is checked by running the program.
+ * A step of the lesson is a row of pages: read, then its tasks beside the editor, then the practice.
+ * Comments in the program show where the lines of a task go (places.js).
  */
-export function Program({ step, progress, update, intro, practice, file }) {
+export function Program({ lesson, step, progress, update, intro, practice }) {
+  const { file } = lesson, tasks = step.code
   const [expanded, setExpanded] = useState(false)
   const [guide, setGuide] = useState(true)
-  const [section, setSection] = useState('Lesson')
-  const reading = useRef(null)
-  const lesson = useRef(null), exercise = useRef(null), hintBox = useRef(null), output = useRef(null)
-  const taskStart = useRef(null)
-  const trackSection = () => {
-    const top = reading.current.getBoundingClientRect().top + 48
-    setSection(exercise.current.getBoundingClientRect().top <= top ? 'Practice'
-      : taskStart.current.getBoundingClientRect().top <= top ? 'Task' : 'Lesson')
-  }
-  const jump = ref => {
-    ref.current?.focus({ preventScroll: true })
-    const pane = reading.current
-    if (pane && ref.current) pane.scrollTop += ref.current.getBoundingClientRect().top - pane.getBoundingClientRect().top - 20
-  }
-  const tasks = step.code
   const first = tasks.findIndex(task => !progress.coded[task.id])
-  const [at, setAt] = useState(first < 0 ? tasks.length : first)
+  const [at, setAt] = useState(first < 0 ? 'practice' : first === 0 ? 'read' : first)
   const [result, setResult] = useState(null)
   const [running, setRunning] = useState(false)
   const [help, setHelp] = useState(0)
+  const reading = useRef(null), work = useRef(null), hintBox = useRef(null), sheet = useRef(null), pages = useRef(null)
+  const jump = ref => {
+    ref.current?.focus({ preventScroll: true })
+    const pane = reading.current
+    if (pane && ref.current) pane.scrollTop += ref.current.getBoundingClientRect().top - pane.getBoundingClientRect().top - 12
+  }
   useEffect(() => { if (help) jump(hintBox) }, [help])
-  // Show what this task is about: `look` is the number of a graph, from 0, or 'printed'.
-  useEffect(() => {
-    const pane = output.current, look = result?.error || running ? null : result?.look
-    if (!pane) return
-    const target = look === 'printed' ? pane.querySelector('pre') : pane.querySelectorAll('img')[look]
-    const show = () => { pane.scrollTop = target ? target.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 8 : 0 }
-    show()
-    // Graphs get their height only once they're decoded.
-    const graphs = [...pane.querySelectorAll('img')].filter(img => !img.complete)
-    graphs.forEach(img => img.addEventListener('load', show, { once: true }))
-    return () => graphs.forEach(img => img.removeEventListener('load', show))
-  }, [result, running])
-  const moved = useRef(first > 0), here = useRef(true)
+  const here = useRef(true)
   useEffect(() => { here.current = true; return () => { here.current = false } }, [])
-  useEffect(() => { if (moved.current) jump(taskStart) }, [at])
 
-  const task = tasks[at], right = result?.grade?.right
+  const task = tasks[at], passed = task && progress.coded[task.id]
+  // An earlier task can't be checked any more: later ones have changed the program.
+  const all = lesson.steps.flatMap(s => s.code ?? [])
+  const current = task && !all.slice(all.indexOf(task) + 1).some(t => progress.coded[t.id])
+  useEffect(() => {
+    if (task && !passed) update(p => (p.placed === task.id ? p : { ...p, placed: task.id, program: markPlaces(p.program, task) }))
+  }, [task]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const write = (program) => update(p => ({ ...p, program }))
   const run = async () => {
     if (running) return
     setRunning(true)
-    const answer = await runProgram(progress.program, task)
+    const answer = await runProgram(progress.program, current ? { ...task, earlier: all.slice(0, all.indexOf(task)).map(t => t.teach).join('\n') } : undefined)
     if (!here.current) return
     setRunning(false); setResult({ ...answer, look: task?.look })
     if (answer.grade?.right) update(p => ({ ...p, coded: { ...p.coded, [task.id]: true } }))
   }
-  const next = () => { setGuide(true); setExpanded(false); moved.current = true; setAt(at + 1); setHelp(0); setResult(r => ({ ...r, grade: undefined })) }
+  const turn = (page) => {
+    if (passed) update(p => ({ ...p, program: clearPlaces(p.program) }))
+    setGuide(true); setExpanded(false); setHelp(0); setAt(page)
+    setResult(r => r && { ...r, grade: undefined })
+    pages.current?.focus()
+  }
+  useEffect(() => { for (const pane of [reading, sheet]) pane.current?.scrollTo?.(0, 0) }, [at])
+  const right = result?.grade?.right
+  const onward = task && (at + 1 < tasks.length
+    ? <button type="button" className="ml-primary" onClick={() => turn(at + 1)}>Next: {tasks[at + 1].title}</button>
+    : <button type="button" className="ml-primary" onClick={() => turn('practice')}>Next: Practice</button>)
+  const open = first < 0 ? tasks.length : first
+  const practised = allDone(step.problems, progress.practice)
 
   return (
-    <section className="ml-program" aria-label="Your program">
-      <div className="ml-guide" hidden={!guide || expanded}>
-        <div className="ml-strip">
-          {Object.entries({ Lesson: lesson, Task: taskStart, Practice: exercise }).map(([name, target]) => (
-            <button key={name} aria-current={section === name ? 'location' : undefined} onClick={() => jump(target)}>{name}</button>
-          ))}
-        </div>
-        <div ref={reading} onScroll={trackSection} className="ml-reading">
-          <div ref={lesson} tabIndex={-1}>{intro}</div>
-          {at > 0 && <div className="ml-passed">{tasks.slice(0, at).map(t => (
-            <details key={t.id}><summary><strong>✓</strong> {t.title}</summary><Prose>{t.teach}</Prose><Prose>{`**You did:** ${t.ask}`}</Prose></details>
-          ))}</div>}
-          <div ref={taskStart} tabIndex={-1} className="ml-task">
-            {task ? <>
-              <p className="ml-place">Your program · {at + 1} of {tasks.length}</p>
-              <h2>{task.title}</h2>
-              <Prose>{task.teach}</Prose>
-              <div className="ml-ask"><strong>Now you</strong><Prose>{task.ask}</Prose></div>
-            </> : <>
-              <h2>{allDone(tasks.map(t => t.id), progress.coded) ? 'This part of your program works' : 'Your program'}</h2>
-              <Prose>{'It stays here, and it\'s yours to play with. Change a number, run it, and see what happens. The next part goes on from it.'}</Prose>
-            </>}
-            {task && !right && help === 0 && <button type="button" onClick={() => setHelp(1)}>I&apos;m stuck: a hint</button>}
-            {task && !right && help === 1 && <button type="button" onClick={() => setHelp(2)}>Show me the lines</button>}
+    <div className="ml-work">
+      <nav ref={pages} tabIndex={-1} className="ml-stages" aria-label="Pages of this step">
+        <button type="button" aria-current={at === 'read' ? 'page' : undefined} onClick={() => turn('read')}>Read</button>
+        <span>Program</span>
+        {tasks.map((t, i) => (
+          <button key={t.id} type="button" aria-current={at === i ? 'page' : undefined} disabled={i > open} title={t.title} aria-label={`Task ${i + 1}: ${t.title}${progress.coded[t.id] ? ' (done)' : ''}`} onClick={() => turn(i)}>
+            <span className={progress.coded[t.id] ? 'ml-mark ok' : 'ml-mark'}>{progress.coded[t.id] ? '✓' : i + 1}</span>{at === i && t.title}
+          </button>
+        ))}
+        <button type="button" aria-current={at === 'practice' ? 'page' : undefined} onClick={() => turn('practice')}>{practised && '✓ '}Practice</button>
+      </nav>
+      {!task && <div ref={sheet} className="ml-sheet"><div className="ml-page">
+        {at === 'read'
+          ? <>{intro}<div className="ml-next"><button type="button" className="ml-primary" onClick={() => turn(Math.min(open, tasks.length - 1))}>{open === 0 ? 'Now build it' : 'Back to your program'}</button></div></>
+          : <><p className="ml-place">Practice · {step.title}</p><h1>Practice</h1>
+            {open < tasks.length && <p className="ml-note">Your program isn&apos;t finished yet: {tasks.length - open} of {tasks.length} tasks to go. <button type="button" className="ml-link" onClick={() => turn(open)}>Go to it</button></p>}
+            {practice}</>}
+      </div></div>}
+      <section className="ml-program" aria-label="Your program" hidden={!task}>
+        <div className="ml-guide" hidden={!guide || expanded}>
+          {task && <div ref={reading} className="ml-reading">
+            <p className="ml-place">Task {at + 1} of {tasks.length}</p>
+            <h1>{task.title}</h1>
+            <button type="button" className="ml-link" onClick={() => jump(work)}>Skip to your task ↓</button>
+            <Teach text={task.teach} />
+            <section ref={work} tabIndex={-1} className="ml-ask" aria-label="Your task">
+              <h2>Your task</h2>
+              <Prose>{task.ask}</Prose>
+              <ol>{task.steps.map((s, i) => {
+                const line = !passed && placeOf(progress.program, i)
+                return <li key={i}><div><Prose>{s.do ?? s}</Prose>{line > 0 && <span className="ml-line">line {line}</span>}</div></li>
+              })}</ol>
+              {!passed && <p className="ml-note">In your program, the lines that begin with <code># ▼</code> show where each step goes. Write below them. They disappear when you go on.</p>}
+            </section>
+            {!passed && help === 0 && <button type="button" onClick={() => setHelp(1)}>I&apos;m stuck: a hint</button>}
+            {!passed && help === 1 && <button type="button" onClick={() => setHelp(2)}>Show me the lines</button>}
             <div ref={hintBox} tabIndex={-1}>
-              {task && !right && help > 0 && <div className="ml-ask"><strong>Hint</strong><Prose>{task.hint}</Prose>
+              {!passed && help > 0 && <div className="ml-hint"><strong>Hint</strong><Prose>{task.hint}</Prose>
                 {help > 1 && <>
                   <Prose>{`These are the lines. Type them in, and say to yourself what each one does.\n\n~~~python\n${task.lines}\n~~~`}</Prose>
-                  <p className="ml-note">Has your program become a tangle, or did you start in the middle? Then you can swap it for a working one that includes this task.</p>
+                  <p className="ml-note">Has your program become a tangle? Then you can swap it for a working one that includes this task.</p>
                   <button type="button" onClick={() => { write(task.program); setResult(null) }}>Replace my program with a working one</button>
                 </>}
               </div>}
             </div>
+            {passed && !right && <div className="ml-next"><span className="ml-tag ok">✓ done</span>{onward}</div>}
+          </div>}
+        </div>
+        <div className="ml-bench" hidden={expanded}>
+          <div className="ml-strip">
+            <button aria-expanded={guide} onClick={() => setGuide(!guide)}>{guide ? 'Hide guide' : 'Show guide'}</button>
+            <button className="ml-primary" disabled={running} onClick={run}>{running ? 'Running…' : '▶ Run'}</button>
           </div>
-          <div ref={exercise} tabIndex={-1}>{practice}</div>
+          <div className="ml-editor">
+            <Suspense fallback={<div className="ml-out"><p className="ml-note">Opening the editor…</p></div>}>
+              <PyEditor fill label={file} code={progress.program} onChange={write} onRun={run} disabled={running} />
+            </Suspense>
+          </div>
         </div>
-      </div>
-      <div className="ml-bench" hidden={expanded}>
-        <div className="ml-strip">
-          <button aria-expanded={guide} onClick={() => setGuide(!guide)}>{guide ? 'Hide guide' : 'Show guide'}</button>
-          <button className="ml-primary" disabled={running} onClick={run}>{running ? 'Running…' : '▶ Run'}</button>
+        <div className={expanded ? 'ml-results-pane expanded' : 'ml-results-pane'} onKeyDown={e => { if (e.key === 'Escape') setExpanded(false) }}>
+          <div className="ml-strip">
+            <strong><Terminal size={17} /> Output</strong>
+            <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+              {expanded ? <><Minimize2 size={15} /> Restore</> : <><Maximize2 size={15} /> Expand</>}
+            </button>
+          </div>
+          <div className="ml-output-scroll" key={running ? 'running' : 'done'} tabIndex={0} role="region" aria-label="Python output">
+            <Output result={result} running={running} file={file} />
+          </div>
+          <div role="status">
+            {result?.grade && !running && <div className={right ? 'ml-say ok' : 'ml-say bad'}><Prose>{result.grade.say}</Prose></div>}
+            {right && !running && onward}
+          </div>
         </div>
-        <div className="ml-editor">
-          <Suspense fallback={<div className="ml-out"><p className="ml-note">Opening the editor…</p></div>}>
-            <PyEditor fill label={file} code={progress.program} onChange={write} onRun={run} disabled={running} />
-          </Suspense>
-        </div>
-      </div>
-      <div className={expanded ? 'ml-results-pane expanded' : 'ml-results-pane'} onKeyDown={e => { if (e.key === 'Escape') setExpanded(false) }}>
-        <div className="ml-strip">
-          <strong><Terminal size={17} /> Output</strong>
-          <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-            {expanded ? <><Minimize2 size={15} /> Restore</> : <><Maximize2 size={15} /> Expand</>}
-          </button>
-        </div>
-        <div className="ml-output-scroll" ref={output} tabIndex={0} role="region" aria-label="Python output">
-          <Output result={result} running={running} file={file} />
-        </div>
-        <div role="status">
-          {result?.grade && !running && <div className={right ? 'ml-say ok' : 'ml-say bad'}><Prose>{result.grade.say}</Prose></div>}
-          {task && right && !running && <button type="button" className="ml-primary" onClick={next}>{at + 1 < tasks.length ? `Next: ${tasks[at + 1].title}` : 'Done with this part'}</button>}
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }

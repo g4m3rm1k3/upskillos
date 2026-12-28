@@ -3,6 +3,7 @@
 // to work when a CDN is slow, blocked, or offline.
 import { loader } from '@monaco-editor/react'
 import * as monaco from 'monaco-editor'
+import { SimplePagedScreenReaderStrategy } from 'monaco-editor/esm/vs/editor/browser/controller/editContext/screenReaderUtils.js'
 import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
 import jsonWorker from 'monaco-editor/esm/vs/language/json/json.worker?worker'
 import cssWorker from 'monaco-editor/esm/vs/language/css/css.worker?worker'
@@ -28,4 +29,13 @@ loader.config({ monaco })
 for (const name of ['create', 'createDiffEditor']) {
   const original = monaco.editor[name]
   monaco.editor[name] = (element, options, override) => original(element, { editContext: false, ...options }, override)
+}
+
+// Monaco 0.55.1 gives that <textarea> a selection with its start after its end when text was
+// selected backwards (Shift+Home, or dragging to the left). Browsers turn that into no selection at
+// all, and the first letter typed over it was lost. Put the two in order.
+const fromEditorSelection = SimplePagedScreenReaderStrategy.prototype.fromEditorSelection
+SimplePagedScreenReaderStrategy.prototype.fromEditorSelection = function (...args) {
+  const state = fromEditorSelection.apply(this, args), { selectionStart: a, selectionEnd: b } = state
+  return { ...state, selectionStart: Math.min(a, b), selectionEnd: Math.max(a, b) }
 }

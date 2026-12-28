@@ -1,5 +1,6 @@
 // Runs the learner's program in the Python that the ML Lab's notebooks use, then checks it.
 import { resetNamespace, run } from '../ml-lab/notebook/runtime.js'
+import { explainName, fromExample } from './places.js'
 
 // What the checks can look at. plt.show() has no window to open here, so it takes note of what is
 // on the graphs at that moment: drawn after show() means not seen, as in a real window.
@@ -65,7 +66,6 @@ export const readGrade = (value) => JSON.parse(value.replace(/[^0-9a-f]/g, '').r
 
 // The errors a beginner meets, in plain words. Python's own message is always shown with it.
 const PLAIN = {
-  NameError: 'Python doesn\'t know that name. Is it spelled the same everywhere, and does the line that makes it come first?',
   IndentationError: 'The spaces at the start of a line aren\'t right. Lines that belong to a `def`, `for` or `if` are moved in by 4 spaces, and other lines start at the left.',
   SyntaxError: 'Python can\'t read this line, or the one before it. Look for a missing bracket, comma, quotation mark or colon.',
   TypeError: 'A value is of the wrong kind for what is done with it, or a function got too many or too few values.',
@@ -73,6 +73,19 @@ const PLAIN = {
   ValueError: 'The kind of value is right, but not the value. If it comes from `scatter` or `plot`, the two lists have to be equally long.',
   AttributeError: 'That name doesn\'t exist after the dot. Is it spelled right?',
   ZeroDivisionError: 'Something was divided by 0.',
+}
+
+/** Python's message, without the parts that only mean something to Python. */
+export function explainError(result, code, task) {
+  const error = (result.traceback || result.evalue || 'Python was stopped. Run it again.').replaceAll('File "<cell>", ', '').replaceAll(', in <module>', '')
+  const name = result.ename === 'NameError' && error.match(/name '(\w+)' is not defined/)?.[1]
+  return { error, plain: name ? explainName(name, Number(error.match(/line (\d+)/)?.[1] ?? 1), code, task) : PLAIN[result.ename] }
+}
+/** What is said when a check fails, with a word about lines that were copied from the example. */
+export function withExample(grade, code, task) {
+  const copied = grade.right ? [] : fromExample(code, task)
+  if (copied.length === 0) return grade
+  return { ...grade, say: `${grade.say}\n\nYour program also has ${copied.map(name => `\`${name}\``).join(' and ')} from the example. The example is only there to read, so you can delete those lines.` }
 }
 
 let counter = 0
@@ -86,9 +99,9 @@ export async function runProgram(code, task) {
     const result = await run(ns, code, { timeoutMs: 20000, onStream: (name, text) => { output += text.endsWith('\n') ? text : `${text}\n` } })
     const seen = { output, figures: result.figures ?? [], alts: result.figureAlts ?? [] }
     if (result.timedOut) return { ...seen, error: 'Stopped after 20 seconds.', plain: 'Is there a loop that never ends?' }
-    if (!result.ok) return { ...seen, error: (result.traceback || result.evalue || 'Python was stopped. Run it again.').replaceAll('File "<cell>", ', '').replaceAll(', in <module>', ''), plain: PLAIN[result.ename] }
+    if (!result.ok) return { ...seen, ...explainError(result, code, task) }
     if (!task) return seen
     const graded = await run(ns, checkProgram(task, output), { timeoutMs: 20000 })
-    return { ...seen, grade: graded.ok && graded.value ? readGrade(graded.value) : { right: false, say: 'Your program ran, but it couldn\'t be checked. Run it again.' } }
+    return { ...seen, grade: graded.ok && graded.value ? withExample(readGrade(graded.value), code, task) : { right: false, say: 'Your program ran, but it couldn\'t be checked. Run it again.' } }
   } finally { resetNamespace(ns) }
 }
