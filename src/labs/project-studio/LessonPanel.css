@@ -127,6 +127,7 @@ details[open] > summary.ps-box-head::after { content: 'Hide'; }
 .ps-diff > [data-diff="same"] code { opacity: .62; }
 .ps-diff-note { padding: 2px 12px 2px 54px; color: var(--app-muted); font-style: italic; }
 .ps-diff-note[data-diff] { background: color-mix(in srgb, var(--app-warn) 13%, transparent); color: var(--app-warn); font-style: normal; }
+.ps-diff-long { display: block; margin: 18px 0 2px; }
 .ps-diff-whole { padding: 2px 10px; border: 1px solid var(--app-line-strong); border-radius: 6px; background: var(--app-panel); color: var(--app-text); font: inherit; font-size: 12.5px; cursor: pointer; }
 
 /* Given the whole window, the lesson is read like a page: larger, in a column, with the steps

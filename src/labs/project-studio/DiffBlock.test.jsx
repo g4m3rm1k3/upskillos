@@ -52,6 +52,18 @@ it("doesn't ask you to type a file that is supplied", () => {
   expect(screen.getByText('supplied: read it, nothing to type')).toBeTruthy();
 });
 
+it('folds a long supplied file, and never one that is to be typed', () => {
+  const { container, unmount } = render(<DiffBlock current="" target={file(200)} provided />);
+  expect(container.querySelectorAll('[data-diff]').length).toBe(20);
+  fireEvent.click(screen.getByText('Show all 200 lines'));
+  expect(container.querySelectorAll('[data-diff]').length).toBe(200);
+  fireEvent.click(screen.getByText('Fold it up'));
+  expect(container.querySelectorAll('[data-diff]').length).toBe(20);
+  unmount();
+  const typed = render(<DiffBlock current="" target={file(200)} />);
+  expect(typed.container.querySelectorAll('[data-diff]').length).toBe(200);
+});
+
 describe('DiffBlock, indentation', () => {
   it('tells the learner to indent a block instead of retyping it', () => {
     const before = 'import pygame\n\npygame.init()\nscreen = make()\nrun(screen)\n';

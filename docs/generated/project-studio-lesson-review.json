@@ -1,7 +1,7 @@
 {
   "scope": "Direct track Markdown lessons; support files excluded. Signals require human review and never certify mastery.",
   "summary": {
-    "lessons": 944,
+    "lessons": 945,
     "tracks": 146,
     "errors": {},
     "signals": {
@@ -11001,6 +11001,17 @@
       "maturity": "in-development",
       "firstStep": "A line under every page",
       "firstIndependentTask": "Your turn: heirs",
+      "signals": [],
+      "errors": []
+    },
+    {
+      "id": "swe-s03-structure/03-10-01-mapping-the-mud",
+      "track": "swe-s03-structure",
+      "title": "Mapping the Mud",
+      "level": "bridge",
+      "maturity": "in-development",
+      "firstStep": "A desk you don't know",
+      "firstIndependentTask": "Your turn: hotspots",
       "signals": [],
       "errors": []
     },
