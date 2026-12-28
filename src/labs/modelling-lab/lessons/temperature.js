@@ -61,12 +61,18 @@ An old-fashioned thermometer is a thin glass tube with liquid in it. When the li
 
 But a length is in millimetres. How do we get a temperature out of it? We need two things that are the same for everyone:
 
-- **Melting ice.** While ice is melting, the mixture stays equally cold, anywhere at sea level. Call that temperature **0**.
-- **Boiling water.** While water boils at sea level, it stays equally hot. Call that **100**.
+- **Melting ice.** Take a cup packed with crushed ice and a little pure water, stir it, and wait. It settles at the same temperature every time, wherever you do it at sea level. Call that temperature **0**.
+- **Boiling water.** Pure water that is boiling steadily at sea level also stays at one temperature. Call that **100**.
+
+**Why does icy water stay at one temperature?** Because the ice pulls it back. Suppose the water gets a little warmer than 0. Then ice melts, and melting *uses up* heat, which it takes from the water, so the water cools again. If the water gets a little colder than 0, some of it freezes, and freezing *gives off* heat, which warms it again. Either way it's pushed back to 0. The heat you add goes into turning ice into water, not into making anything hotter. (How that works inside the ice comes in a later lesson.)
+
+**But couldn't you heat it faster than the ice can cool it?** Yes. Ice only cools the water it touches, and that takes time. In a cold drink on a hot day, a few cubes float at the top while the sun warms the whole glass. The water touching the ice is at 0, but the rest is warmer, and it can stay warmer until the ice is gone. So the rule isn't "water with ice in it is at 0". It is: **ice and water that are well mixed and have settled are at 0.** That's why the cup is packed with crushed ice, so that all of the water is close to some, and why you stir and don't heat it.
+
+Boiling water has a pull of its own. Turn up the flame, and the extra heat goes into making steam faster. The water boils harder, but it doesn't get hotter.
 
 Why 0 and 100? No deep reason. People agreed on it because they're easy to work with. This is the **Celsius** scale, written **°C**. A **degree** is one of the 100 equal steps between the two.
 
-Now mark the tube. Put it in melting ice, wait until it settles, and mark the top of the column. Do the same in boiling water. Say the marks are at 40 mm and 240 mm. Then:
+Now mark the tube. Put it in the stirred ice and water, wait until it settles, and mark the top of the column. Do the same in boiling water. Say the marks are at 40 mm and 240 mm. Then:
 
 1. From ice to boiling the column grew 240 − 40 = **200 mm**.
 2. We decided that this is 100 degrees. So each degree is 200 ÷ 100 = **2 mm**.
