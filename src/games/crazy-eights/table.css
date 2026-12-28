@@ -1,0 +1,89 @@
+.ce {
+  position:relative; isolation:isolate; container-type:size;
+  background:var(--app-panel); color:var(--app-text);
+  height:100%; min-height:0; overflow:auto;
+}
+.ce header,.ce form,.ce-row,.ce-center,.ce-hand,.ce-message {
+  display:flex; align-items:center; gap:8px; justify-content:center;
+}
+.ce header {padding:10px 52px 10px 16px; flex-wrap:wrap}
+.ce h1 {margin-right:auto; font:bold 23px Georgia,serif}
+.ce header button,.ce input,.ce-message button {
+  padding:6px 12px; color:var(--app-text); background:var(--app-sunk);
+  border:1px solid var(--app-line-strong); border-radius:8px; font-size:14px;
+}
+.ce input {width:12em}
+.ce header button:hover,.ce form button,.ce-message button {background:var(--app-accent);color:var(--app-on-accent)}
+.ce button:focus-visible,.ce input:focus-visible {outline:3px solid #f9be53; outline-offset:3px}
+.ce-felt {
+  --card:clamp(68px,min(12cqw,calc(35cqh - 125px)),118px);
+  display:flex; flex-direction:column; align-items:center; justify-content:space-evenly;
+  padding:12px 8px; min-height:max(460px,calc(100% - 56px)); gap:4px;
+  background:repeating-linear-gradient(45deg,#ffffff04 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 50% 43%, #167661,#095247 56%,#032c29);
+  box-shadow:inset 0 0 0 5px #46291e,inset 0 0 0 7px #c19a5b,inset 0 0 40px #001d19;
+  color:#fff8e6; text-align:center;
+}
+.ce-row {width:min(96%,940px);justify-content:space-between}
+.ce-seat {padding:5px;width:clamp(90px,20cqw,175px);border:2px solid transparent;border-radius:15px}
+.ce-seat strong {display:block;overflow-wrap:anywhere;line-height:1.2}
+.ce-current {background:#002d29aa;border-color:#ffda82}
+.ce-felt small {color:#eee6d2;font-size:13px}
+.ce-back,.ce-face {
+  display:flex; align-items:center; justify-content:center;
+  width:var(--card); aspect-ratio:5/7; border-radius:.38em;
+  font: bold calc(var(--card)*.19)/1 Georgia,serif;
+  box-shadow:0 3px 5px #00191680, inset 0 0 0 1px #0002;
+}
+.ce-back {
+  background:repeating-linear-gradient(45deg,#efdcad55 0 1px,transparent 1px 6px),
+    repeating-linear-gradient(-45deg,#efdcad55 0 1px,#192f52 1px 6px);
+  border:.22em solid #fff9ec; box-shadow:inset 0 0 0 2px #192f52,0 2px 4px #001d19;
+}
+.ce-seat i {display:inline-flex;width:calc(var(--card)*.35);margin-left:calc(var(--card)*-.22);border-width:2px}
+.ce-seat i:first-child {margin-left:0}
+.ce-center {gap:calc(var(--card)*.27);font-weight:600;font-size:14px}
+.ce-center .ce-face,.ce-deck .ce-back {margin-bottom:10px}
+.ce-deck .ce-back {box-shadow:0 2px #7c786e,0 4px #fff,0 6px #807770,0 8px #fff,0 10px 9px #0006;color:#ffe4a8}
+.ce-deck {position:relative}
+.ce-deck:enabled:hover .ce-back:not(.ce-drawn) {filter:brightness(1.15)}
+.ce-face {position:relative;background:linear-gradient(130deg,#fff,#fcf7eb);color:#132336}
+.ce-face.ce-red {color:#bc2339}
+.ce-face>span:first-child,.ce-face>span:last-child {position:absolute;top:5%;left:6%;line-height:.95}
+.ce-face>span:last-child {inset:auto 6% 5% auto;transform:rotate(180deg)}
+.ce-face b {font-size:2.7em}
+.ce-pips {position:absolute;inset:16% 32%}
+.ce-face>span:first-child,.ce-face>span:last-child {font-size:.86em}
+.ce-pips i {position:absolute;transform:translate(-50%,-50%);font-style:normal;font-size:1.16em}
+.ce-message {font-weight:700; min-height:48px;flex-wrap:wrap;color:#ffdf9e;overflow-wrap:anywhere}
+.ce-message .ce-suit {
+  width:52px;height:46px;padding:0;font-size:30px;line-height:1;background:#fffaf0;color:#132336;border:1px solid #c19a5b;
+}
+.ce-message .ce-suit.ce-red {color:#bc2339}
+.ce-message .ce-suit:hover {background:#ffe9b8}
+/* Cards sit side by side while they fit, then overlap so the whole hand shows. */
+.ce-hand {width:100%;gap:0;padding:14px 12px 8px;justify-content:center}
+.ce-hand button {flex:none;position:relative;border-radius:9px;transition:transform .12s}
+.ce-hand button+button {margin-left:min(8px,calc((100cqw - 44px - var(--card))/var(--gaps) - var(--card)))}
+.ce-hand button:enabled:hover,.ce-hand button:focus-visible,.ce-hand .ce-chosen {transform:translateY(-10px)}
+.ce-hand button:focus-visible {outline-color:white;outline-offset:2px;z-index:1}
+/* Cards slide from the seat that played, and to the seat that drew. */
+.ce-seat-0 {--dx:0;--dy:22cqh}
+.ce-seat-1 {--dx:-30cqw;--dy:0}
+.ce-seat-2 {--dx:0;--dy:-22cqh}
+.ce-seat-3 {--dx:30cqw;--dy:0}
+.ce-played {animation:ce-play .35s ease-out;position:relative;z-index:2}
+.ce-deck .ce-drawn {position:absolute;top:0;left:0;margin:0;opacity:0;animation:ce-draw .45s ease-in;pointer-events:none;z-index:2}
+@keyframes ce-play {from {transform:translate(var(--dx),var(--dy)) scale(.7)}}
+@keyframes ce-draw {from {opacity:1} to {opacity:.6;transform:translate(var(--dx),var(--dy)) scale(.5)}}
+@media (prefers-reduced-motion:reduce) {
+  .ce-played,.ce-deck .ce-drawn {animation:none}
+  .ce-hand button {transition:none}
+}
+@container (max-width:540px) {
+  .ce-felt {--card:58px}
+  .ce-seat {width:75px;font-size:12px}
+  .ce-seat i:nth-child(n+5) {display:none}
+  .ce-center {font-size:11px}
+  .ce header {padding-right:38px}
+}

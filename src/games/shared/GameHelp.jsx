@@ -40,7 +40,7 @@ export default function GameHelp({ title, sections = [], defaultOpen = false }) 
             style={{
               background: '#11161d', border: '1px solid rgba(255,255,255,0.12)',
               borderRadius: 16, padding: '24px 28px', maxWidth: 460, width: '100%',
-              maxHeight: '80vh', overflowY: 'auto', color: '#e8eef2',
+              maxHeight: 'min(80vh, 100%)', overflowY: 'auto', color: '#e8eef2',
               fontFamily: "'DM Sans', sans-serif", boxShadow: '0 30px 60px rgba(0,0,0,0.5)',
             }}
           >

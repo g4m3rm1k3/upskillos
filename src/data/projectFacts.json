@@ -12,7 +12,7 @@
     "chapters": 240,
     "lessons": 1379,
     "labs": 86,
-    "games": 16,
+    "games": 17,
     "projectSeries": 21,
     "projectLessons": 761
   },
@@ -889,6 +889,11 @@
     }
   ],
   "games": [
+    {
+      "id": "crazy-eights",
+      "label": "Crazy Eights",
+      "path": "/game/crazy-eights"
+    },
     {
       "id": "circuit-clash",
       "label": "Circuit Clash",

@@ -17,7 +17,7 @@ A free, open-source place to learn mathematics, science, programming and enginee
 ---
 
 <!-- facts:headline -->
-**1379 course lessons in 44 courses · 761 project lessons in 21 series · 86 interactive labs · 16 games**
+**1379 course lessons in 44 courses · 761 project lessons in 21 series · 86 interactive labs · 17 games**
 <!-- /facts:headline -->
 
 ![The UpSkillOS home screen, with learning paths](docs/images/home.png)
@@ -125,7 +125,7 @@ Build a page by dragging elements, by writing HTML and CSS, or by changing prope
 <summary>All games</summary>
 
 <!-- facts:games -->
-[Circuit Clash](https://upskillos.io/#/game/circuit-clash) · [Rubik's Cube](https://upskillos.io/#/game/rubiks-cube) · [Linear Algebra Arcade](https://upskillos.io/#/game/matrix-game) · [STEM Tetris](https://upskillos.io/#/game/stem-tetris) · [Card Quest](https://upskillos.io/#/game/card-quest) · [STEM Card Academy](https://upskillos.io/#/game/card-academy) · [Vector Asteroids](https://upskillos.io/#/game/asteroids-la) · [Vector Command 3D](https://upskillos.io/#/game/vector-command) · [Arkanoid Learn](https://upskillos.io/#/game/arkanoid) · [STEM Quest](https://upskillos.io/#/game/stem-quest) · [OpenCraft](https://upskillos.io/#/game/open-craft) · [Reality Runner](https://upskillos.io/#/game/reality-runner) · [Basketball Lab](https://upskillos.io/#/game/basketball) · [Physics Pool](https://upskillos.io/#/game/pool) · [Mini Golf](https://upskillos.io/#/game/golf) · [Football Calculus](https://upskillos.io/#/game/football)
+[Crazy Eights](https://upskillos.io/#/game/crazy-eights) · [Circuit Clash](https://upskillos.io/#/game/circuit-clash) · [Rubik's Cube](https://upskillos.io/#/game/rubiks-cube) · [Linear Algebra Arcade](https://upskillos.io/#/game/matrix-game) · [STEM Tetris](https://upskillos.io/#/game/stem-tetris) · [Card Quest](https://upskillos.io/#/game/card-quest) · [STEM Card Academy](https://upskillos.io/#/game/card-academy) · [Vector Asteroids](https://upskillos.io/#/game/asteroids-la) · [Vector Command 3D](https://upskillos.io/#/game/vector-command) · [Arkanoid Learn](https://upskillos.io/#/game/arkanoid) · [STEM Quest](https://upskillos.io/#/game/stem-quest) · [OpenCraft](https://upskillos.io/#/game/open-craft) · [Reality Runner](https://upskillos.io/#/game/reality-runner) · [Basketball Lab](https://upskillos.io/#/game/basketball) · [Physics Pool](https://upskillos.io/#/game/pool) · [Mini Golf](https://upskillos.io/#/game/golf) · [Football Calculus](https://upskillos.io/#/game/football)
 <!-- /facts:games -->
 
 </details>
