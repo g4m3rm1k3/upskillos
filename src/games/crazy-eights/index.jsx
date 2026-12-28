@@ -6,7 +6,6 @@ import { ROUNDS, startPractice } from './bots.js'
 import { useTable } from './useTable.js'
 import './table.css'
 
-export const meta = {key:'crazy-eights',label:'Crazy Eights'}
 const help = learned => [
   {heading:'Goal',body:'Empty your hand first to win a round. The winner of the round scores the cards left in everyone else’s hands: 50 for an eight, 10 for a jack, queen or king, 1 for an ace, and the number on any other card. First to '+TARGET+' wins the game.'},
   {heading:'How to play',body:'Everyone starts with five cards. Play goes clockwise, and a different seat starts each round. On your turn, either play one card or draw one. A card must match the suit or the rank of the top card. An eight goes on anything, and you name the suit that must follow.'},
