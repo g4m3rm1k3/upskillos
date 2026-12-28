@@ -2,7 +2,7 @@
 
 # Project inventory
 
-44 courses · 240 chapters · 1379 lessons · 86 labs · 16 games
+44 courses · 240 chapters · 1379 lessons · 86 labs · 17 games
 
 ## How things are counted
 
@@ -156,6 +156,7 @@
 
 | Game | Id | Route |
 |---|---|---|
+| Crazy Eights | `crazy-eights` | `/game/crazy-eights` |
 | Circuit Clash | `circuit-clash` | `/game/circuit-clash` |
 | Rubik's Cube | `rubiks-cube` | `/game/rubiks-cube` |
 | Linear Algebra Arcade | `matrix-game` | `/game/matrix-game` |

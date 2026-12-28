@@ -1,5 +1,15 @@
 export const GAMES = [
   {
+    key: 'crazy-eights',
+    label: 'Crazy Eights',
+    emoji: '♠️',
+    color: 'emerald',
+    desc: 'Match suits or ranks at a four-seat card table with learning bots and friends who can join by code.',
+    path: '/game/crazy-eights',
+    tags: ['Cards', 'Multiplayer', 'Machine learning'],
+    cover: { grad: 'from-emerald-800 via-teal-900 to-slate-950', mark: '8♠', sub: 'Four seats · Wild eights' },
+  },
+  {
     key: 'circuit-clash',
     label: 'Circuit Clash',
     emoji: '🏎️',

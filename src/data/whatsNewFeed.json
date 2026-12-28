@@ -1,6 +1,10 @@
 {
  "items": [
   {
+   "id": "game:crazy-eights",
+   "date": "2026-12-28"
+  },
+  {
    "id": "lab:frontend-challenges",
    "date": "2026-12-27"
   },
@@ -234,10 +238,6 @@
   },
   {
    "id": "series:cpp-mastery",
-   "date": "2026-10-03"
-  },
-  {
-   "id": "series:ml-production",
    "date": "2026-10-03"
   }
  ],
