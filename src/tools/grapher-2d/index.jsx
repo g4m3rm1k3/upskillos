@@ -1,7 +1,14 @@
 import React, { useRef, useEffect, useState } from 'react'
-import functionPlot from 'function-plot'
-import { X, Trash2, Plus, Info, Layers, Box, Settings2, ZoomIn, ZoomOut, RotateCcw, Eye, EyeOff } from 'lucide-react'
+import * as plotModule from 'function-plot'
+import { Table2, X, Trash2, Plus, Info, Layers, Box, Settings2, ZoomIn, ZoomOut, RotateCcw, Eye, EyeOff } from 'lucide-react'
 import { useLocalStorage } from '../../hooks/useLocalStorage'
+import { cleanExpr } from './expressions.js'
+import { EMPTY_ROWS, pointsOf } from './table.js'
+import PointTable from './PointTable.jsx'
+
+// The library is CommonJS. The dev server and the production build wrap it differently, so the
+// function can be one or two `default`s down.
+const functionPlot = [plotModule, plotModule.default, plotModule.default?.default].find(m => typeof m === 'function')
 
 const COLORS = ['#6366f1', '#ec4899', '#facc15', '#22c55e', '#ef4444', '#a855f7', '#06b6d4', '#f97316']
 
@@ -10,6 +17,7 @@ const FUNC_TYPES = [
   { id: 'implicit',   label: 'Implicit f(x,y)=0',     short: 'Im' },
   { id: 'polar',      label: 'Polar r=f(θ)',           short: 'Po' },
   { id: 'parametric', label: 'Parametric x(t), y(t)', short: 'Pa' },
+  { id: 'table',      label: 'Table of points',       short: 'Table' },
 ]
 
 const PI = Math.PI
@@ -50,19 +58,25 @@ const makeFunc = (id, color) => ({
   rangeMin: '-3.14159', rangeMax: '3.14159',
 })
 
-function cleanExpr(s = '') {
-  return String(s)
-    .replace(/[−–—]/g, '-')
-    .replace(/π/g, 'pi')
-    .replace(/sin\^2/g, '(sin(x))^2')
-    .replace(/cos\^2/g, '(cos(x))^2')
-    // function-plot parser uses ^, not JS **
-    .replace(/\*\*/g, '^')
-    // Add explicit multiplication where users commonly omit it.
-    .replace(/(\d)([a-zA-Z(])/g, '$1*$2')
-    .replace(/([a-zA-Z)])(\d)/g, '$1*$2')
-    .replace(/\)([a-zA-Z(])/g, ')*$1')
-    .trim()
+/** One entry of the list as the library's data. */
+function plotsOf(f) {
+  const type = f.type || 'explicit'
+  const color = f.color || COLORS[0]
+  if (type === 'table') {
+    const points = pointsOf(f.rows)
+    const dots = { points, fnType: 'points', graphType: 'scatter', color, attr: { r: 5, fill: color, opacity: 1 } }
+    return f.joined ? [{ points, fnType: 'points', graphType: 'polyline', color }, dots] : [dots]
+  }
+  if (type === 'polar') return [{ r: cleanExpr(f.latex).replace(/\bx\b/g, 'theta'), fnType: 'polar', graphType: 'polyline', color }]
+  if (type === 'implicit') return [{ fn: cleanExpr(f.latex, 'implicit'), fnType: 'implicit', color }]
+  if (type === 'parametric') {
+    const t0 = parseFloat(f.rangeMin ?? '-3.14159'), t1 = parseFloat(f.rangeMax ?? '3.14159')
+    return [{
+      fnType: 'parametric', x: cleanExpr(f.latex), y: cleanExpr(f.exprY || 'sin(t)'),
+      range: [isNaN(t0) ? -PI : t0, isNaN(t1) ? PI : t1], graphType: 'polyline', color,
+    }]
+  }
+  return [{ fn: cleanExpr(f.latex), graphType: 'polyline', color }]
 }
 
 // Apply dark-mode styling to the function-plot SVG
@@ -117,40 +131,20 @@ const GlobalGrapher = ({ isOpen, onClose, onSwitchTo3D, onSwitchToJSX }) => {
     containerRef.current.innerHTML = ''
 
     try {
+      let problem = null
       const { xMin, xMax, yMin, yMax, xStep, yStep, piMode } = settings
       const xCount = xStep > 0 ? Math.max(2, Math.round((xMax - xMin) / xStep)) : undefined
       const yCount = yStep > 0 ? Math.max(2, Math.round((yMax - yMin) / yStep)) : undefined
 
       const data = functions
-        .filter(f => f.visible && (f.latex || '').trim() !== '')
+        .filter(f => f.visible && (f.type === 'table' ? pointsOf(f.rows).length : (f.latex || '').trim()))
         .flatMap(f => {
-          const type = f.type || 'explicit'
-          const color = f.color || COLORS[0]
-
-          if (type === 'polar') {
-            const fn = cleanExpr(f.latex).replace(/\bx\b/g, 'theta')
-            return [{ fn, fnType: 'polar', graphType: 'polyline', color }]
+          try {
+            return plotsOf(f)
+          } catch (err) {
+            problem ??= err.message   // the other entries are still drawn
+            return []
           }
-
-          if (type === 'implicit') {
-            return [{ fn: cleanExpr(f.latex), fnType: 'implicit', color }]
-          }
-
-          if (type === 'parametric') {
-            const x = cleanExpr(f.latex)
-            const y = cleanExpr(f.exprY || 'sin(t)')
-            const t0 = parseFloat(f.rangeMin ?? '-3.14159')
-            const t1 = parseFloat(f.rangeMax ?? '3.14159')
-            return [{
-              fnType: 'parametric',
-              x, y,
-              range: [isNaN(t0) ? -PI : t0, isNaN(t1) ? PI : t1],
-              graphType: 'polyline',
-              color,
-            }]
-          }
-
-          return [{ fn: cleanExpr(f.latex), graphType: 'polyline', color }]
         })
 
       const xAxisOpts = {
@@ -180,7 +174,7 @@ const GlobalGrapher = ({ isOpen, onClose, onSwitchTo3D, onSwitchToJSX }) => {
       // Apply dark mode after render
       applyDarkMode(containerRef.current, isDark)
 
-      setError(null)
+      setError(problem)
     } catch (err) {
       console.error(err)
       setError(err.message)
@@ -191,6 +185,11 @@ const GlobalGrapher = ({ isOpen, onClose, onSwitchTo3D, onSwitchToJSX }) => {
   const addFunction = () => {
     const color = COLORS[functions.length % COLORS.length]
     setFunctions(prev => [...prev, makeFunc(Date.now(), color)])
+  }
+
+  const addTable = () => {
+    const color = COLORS[functions.length % COLORS.length]
+    setFunctions(prev => [...prev, { ...makeFunc(Date.now(), color), type: 'table', rows: EMPTY_ROWS }])
   }
 
   const updateFunction = (id, updates) =>
@@ -252,7 +251,11 @@ const GlobalGrapher = ({ isOpen, onClose, onSwitchTo3D, onSwitchToJSX }) => {
                   <Settings2 className="w-4 h-4" />
                 </button>
               )}
-              <button onClick={addFunction} title="Add function"
+              <button onClick={addTable} title="Add a table of points" aria-label="Add a table of points"
+                className="p-1.5 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 rounded-lg text-indigo-600 dark:text-indigo-400 transition-all">
+                <Table2 className="w-4 h-4" />
+              </button>
+              <button onClick={addFunction} title="Add function" aria-label="Add function"
                 className="p-1.5 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 rounded-lg text-indigo-600 dark:text-indigo-400 transition-all">
                 <Plus className="w-5 h-5" />
               </button>            <button onClick={onClose} title="Close"
@@ -282,7 +285,7 @@ const GlobalGrapher = ({ isOpen, onClose, onSwitchTo3D, onSwitchToJSX }) => {
                     {/* Type pills */}
                     <div className="flex gap-0.5 flex-1">
                       {FUNC_TYPES.map(t => (
-                        <button key={t.id} onClick={() => updateFunction(func.id, { type: t.id })} title={t.label}
+                        <button key={t.id} onClick={() => updateFunction(func.id, t.id === 'table' ? { type: t.id, rows: func.rows ?? EMPTY_ROWS } : { type: t.id })} title={t.label}
                           className={`px-1.5 py-0.5 text-[9px] font-bold rounded transition-all ${
                             type === t.id
                               ? 'bg-indigo-600 text-white'
@@ -307,18 +310,21 @@ const GlobalGrapher = ({ isOpen, onClose, onSwitchTo3D, onSwitchToJSX }) => {
                   </div>
 
                   {/* Main expression */}
-                  <input
+                  {type === 'table' && <PointTable rows={func.rows ?? EMPTY_ROWS} joined={func.joined} settings={settings}
+                    onChange={updates => updateFunction(func.id, updates)}
+                    onWindow={view => setSettings(prev => ({ ...prev, ...view, piMode: false, preset: '' }))} />}
+                  {type !== 'table' && <input
                     value={func.latex || ''}
                     onChange={e => updateFunction(func.id, { latex: e.target.value })}
                     onFocus={() => setError(null)}
                     placeholder={
                       type === 'explicit'   ? 'e.g. sin(x)' :
-                      type === 'implicit'   ? 'e.g. y - x^2  (= 0)' :
+                      type === 'implicit'   ? 'e.g. x^2 + y^2 = 4' :
                       type === 'polar'      ? 'r =  e.g. 1 + cos(x)' :
                                              'x(t) =  e.g. cos(t)'
                     }
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-xs text-slate-700 dark:text-slate-200 focus:ring-1 focus:ring-indigo-400 focus:border-indigo-400 transition-all outline-none"
-                  />
+                  />}
 
                   {/* Parametric extras */}
                   {type === 'parametric' && (
@@ -380,13 +386,13 @@ const GlobalGrapher = ({ isOpen, onClose, onSwitchTo3D, onSwitchToJSX }) => {
               <p className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5">Window  <span className="normal-case font-normal">(min · max · step)</span></p>
               <div className="grid grid-cols-[1.2rem_1fr_1fr_1fr] gap-1 items-center text-[10px]">
                 <span className="text-slate-400 font-mono">x</span>
-                <input type="number" value={settings.xMin}  onChange={e => updateSetting('xMin',  parseFloat(e.target.value))} className="bg-slate-100 dark:bg-slate-800 border-none rounded px-1.5 py-1 dark:text-slate-100 outline-none" />
-                <input type="number" value={settings.xMax}  onChange={e => updateSetting('xMax',  parseFloat(e.target.value))} className="bg-slate-100 dark:bg-slate-800 border-none rounded px-1.5 py-1 dark:text-slate-100 outline-none" />
-                <input type="number" step="0.1" value={settings.xStep} onChange={e => updateSetting('xStep', parseFloat(e.target.value) || 1)} className="bg-slate-100 dark:bg-slate-800 border-none rounded px-1.5 py-1 dark:text-slate-100 outline-none" />
+                <input type="number" value={settings.xMin}  onChange={e => updateSetting('xMin',  parseFloat(e.target.value))} className="w-full min-w-0 bg-slate-100 dark:bg-slate-800 border-none rounded px-1.5 py-1 dark:text-slate-100 outline-none" />
+                <input type="number" value={settings.xMax}  onChange={e => updateSetting('xMax',  parseFloat(e.target.value))} className="w-full min-w-0 bg-slate-100 dark:bg-slate-800 border-none rounded px-1.5 py-1 dark:text-slate-100 outline-none" />
+                <input type="number" step="0.1" value={settings.xStep} onChange={e => updateSetting('xStep', parseFloat(e.target.value) || 1)} className="w-full min-w-0 bg-slate-100 dark:bg-slate-800 border-none rounded px-1.5 py-1 dark:text-slate-100 outline-none" />
                 <span className="text-slate-400 font-mono">y</span>
-                <input type="number" value={settings.yMin}  onChange={e => updateSetting('yMin',  parseFloat(e.target.value))} className="bg-slate-100 dark:bg-slate-800 border-none rounded px-1.5 py-1 dark:text-slate-100 outline-none" />
-                <input type="number" value={settings.yMax}  onChange={e => updateSetting('yMax',  parseFloat(e.target.value))} className="bg-slate-100 dark:bg-slate-800 border-none rounded px-1.5 py-1 dark:text-slate-100 outline-none" />
-                <input type="number" step="0.1" value={settings.yStep} onChange={e => updateSetting('yStep', parseFloat(e.target.value) || 1)} className="bg-slate-100 dark:bg-slate-800 border-none rounded px-1.5 py-1 dark:text-slate-100 outline-none" />
+                <input type="number" value={settings.yMin}  onChange={e => updateSetting('yMin',  parseFloat(e.target.value))} className="w-full min-w-0 bg-slate-100 dark:bg-slate-800 border-none rounded px-1.5 py-1 dark:text-slate-100 outline-none" />
+                <input type="number" value={settings.yMax}  onChange={e => updateSetting('yMax',  parseFloat(e.target.value))} className="w-full min-w-0 bg-slate-100 dark:bg-slate-800 border-none rounded px-1.5 py-1 dark:text-slate-100 outline-none" />
+                <input type="number" step="0.1" value={settings.yStep} onChange={e => updateSetting('yStep', parseFloat(e.target.value) || 1)} className="w-full min-w-0 bg-slate-100 dark:bg-slate-800 border-none rounded px-1.5 py-1 dark:text-slate-100 outline-none" />
               </div>
             </div>
 
@@ -410,7 +416,7 @@ const GlobalGrapher = ({ isOpen, onClose, onSwitchTo3D, onSwitchToJSX }) => {
           {/* Syntax help */}
           <div className="p-3 bg-indigo-50/50 dark:bg-indigo-950/20 border-t border-indigo-100/50 dark:border-indigo-900/30">
             <p className="text-[9px] font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-              <Info className="w-3 h-3" /> Syntax  <span className="normal-case font-normal text-indigo-400">(mathjs)</span>
+              <Info className="w-3 h-3" /> What you can type
             </p>
             <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[10px] font-mono text-slate-500 dark:text-slate-400">
               <span>x^2</span>       <span className="font-sans text-slate-400">Power</span>
@@ -418,7 +424,7 @@ const GlobalGrapher = ({ isOpen, onClose, onSwitchTo3D, onSwitchToJSX }) => {
               <span>sqrt(x)</span>   <span className="font-sans text-slate-400">Square root</span>
               <span>abs(x)</span>    <span className="font-sans text-slate-400">Absolute val</span>
               <span>exp(x)</span>    <span className="font-sans text-slate-400">e^x</span>
-              <span>log(x)</span>    <span className="font-sans text-slate-400">ln(x)</span>
+              <span>ln(x), log10(x)</span>    <span className="font-sans text-slate-400">Logarithms</span>
               <span>pi</span>        <span className="font-sans text-slate-400">π</span>
               <span>E</span>         <span className="font-sans text-slate-400">e ≈ 2.718</span>
             </div>

@@ -51,7 +51,8 @@ _ml_json.dumps({'rows': _ml_rows, 'passed': bool(_ml_rows) and all(r['passed'] f
 
 // "Run": not graded. The code runs top to bottom with its prints shown; then `call` (a Python
 // expression such as legal_moves(parse_map(TINY), (0, 0))) is evaluated and its repr shown.
-export async function runPythonScratch(py, { prelude, code, call }) {
+// `view` is optional Python that defines _ml_view(value): text for the page to draw the value from.
+export async function runPythonScratch(py, { prelude, code, call, view }) {
   const output = capture(py)
   const scope = py.toPy({})
   try {
@@ -59,8 +60,9 @@ export async function runPythonScratch(py, { prelude, code, call }) {
     await py.runPythonAsync(code, { globals: scope })
     if (!call?.trim()) return { output: output(), called: false }
     scope.set('_ml_call', call)
-    const shown = await py.runPythonAsync('repr(eval(_ml_call))', { globals: scope })
-    return { output: output(), called: true, returned: String(shown).slice(0, 4000) }
+    const shown = await py.runPythonAsync('_ml_value = eval(_ml_call)\nrepr(_ml_value)', { globals: scope })
+    const seen = view ? await py.runPythonAsync(`${view}\n_ml_view(_ml_value)`, { globals: scope }) : undefined
+    return { output: output(), called: true, returned: String(shown).slice(0, 4000), ...(seen ? { view: seen } : {}) }
   } catch (error) { return { output: output(), error: pythonError(error) } }
   finally { scope.destroy() }
 }

@@ -1,6 +1,9 @@
 // The Python the learner writes. Each task stands alone, so a lesson can be done on its own.
 // bytes-lab.test.js runs every solution on real Python: it must pass each case, and the starter must not.
 // An `expected` list also matches a Python tuple; text and numbers compare as they are.
+import { NUMBER_TASKS } from './numberTasks.js'
+import { PICTURE_TASKS } from './pictureTasks.js'
+
 const c = (call, expected, why) => ({ call, expected, why })
 
 const DECODE = `def decode(data):
@@ -287,4 +290,6 @@ def repair(text):
     hints: ['Undo the mistake first, then do it right. What did the wrong reader do to each byte?', 'Make a list with `ord(character)` for every character. That list is the original file.'],
     cases: [c('repair("cafÃ©")', 'café', 'two wrong characters become one'), c('repair("Ã±")', 'ñ', '195 and 177'), c('repair("hello")', 'hello', 'plain English was never damaged'), c('repair("5â\\x82¬")', '5€', 'three bytes; the middle one is invisible')],
   },
+  ...NUMBER_TASKS,
+  ...PICTURE_TASKS,
 }

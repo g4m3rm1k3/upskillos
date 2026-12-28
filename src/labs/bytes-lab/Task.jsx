@@ -9,19 +9,22 @@ import { sendToCodeLens } from '../codelens/handoff.js'
 import { useDesktop } from '../../components/desktop/DesktopProvider.jsx'
 import { useLabDraft } from '../../hooks/useLabProgress.js'
 import { TASKS } from './tasks.js'
+import { VIEW } from './views.js'
+import PictureResult from './PictureResult.jsx'
 
 export const LAB = 'bytes-lab'
 /** An expected value as Python writes it. A list and a tuple count as equal, so it copies the learner's brackets. */
 function written(value, actual) {
-  if (!Array.isArray(value)) return typeof value === 'string' ? JSON.stringify(value) : String(value)
-  return actual?.startsWith('(') ? `(${value.join(', ')})` : `[${value.join(', ')}]`
+  if (Array.isArray(value)) { const inside = value.map(v => written(v)).join(', '); return actual?.startsWith('(') ? `(${inside})` : `[${inside}]` }
+  if (typeof value === 'boolean') return value ? 'True' : 'False'
+  return typeof value === 'string' ? JSON.stringify(value) : String(value)
 }
 
 export default function Task({ id, lessonId, solved, onSolved }) {
   const task = TASKS[id]
   const desktop = useDesktop()
   const [code, setCode, reset] = useLabDraft(LAB, id, task.starter)
-  const [call, setCall] = useState(task.cases[0].call)
+  const [call, setCall] = useState(task.call ?? task.cases[0].call)
   const [busy, setBusy] = useState('')
   const [ran, setRan] = useState(null)
   const [checked, setChecked] = useState(null)
@@ -34,7 +37,7 @@ export default function Task({ id, lessonId, solved, onSolved }) {
     setBusy('Starting Python…')
     if (mode === 'run') setRan(null); else setChecked(null)
     stop.current = startAttempt({
-      mode, prelude: '', code, cases: task.cases, call, onStatus: setBusy,
+      mode, prelude: task.prelude ?? '', code, cases: task.cases, call, view: VIEW, onStatus: setBusy,
       onDone: result => {
         stop.current = null
         setBusy('')
@@ -45,7 +48,7 @@ export default function Task({ id, lessonId, solved, onSolved }) {
     })
   }
   function openCodeLens() {
-    sendToCodeLens(traceProgram(code, call), 'py', { path: `#/lab/${LAB}?lesson=${lessonId}`, label: 'Back to Bits and Bytes' })
+    sendToCodeLens(traceProgram(task.prelude && call.includes('read_back') ? `${task.prelude}\n${code}` : code, call), 'py', { path: `#/lab/${LAB}?lesson=${lessonId}`, label: 'Back to Bits and Bytes' })
     desktop?.minimizeWindow?.(LAB)
     window.location.hash = '#/codelens'
   }
@@ -65,7 +68,7 @@ export default function Task({ id, lessonId, solved, onSolved }) {
       <span className="bb-quiet" role="status">{busy || 'Ctrl+Enter runs, Ctrl+Shift+Enter checks'}</span>
     </div>
     {hints > 0 && <ol className="bb-hints">{task.hints.slice(0, hints).map(h => <li key={h}><Markdown inline>{h}</Markdown></li>)}</ol>}
-    {ran && <div className="bb-out" role="status">{ran.output && <pre>{ran.output}</pre>}{ran.called && <p><code>{ran.call}</code> gives <code>{ran.returned}</code></p>}{ran.error && <pre className="bb-error">{ran.error}</pre>}</div>}
+    {ran && <div className="bb-out" role="status">{ran.output && <pre>{ran.output}</pre>}{ran.view && <PictureResult view={ran.view} />}{ran.called && (ran.returned.length > 400 ? <details><summary>The value of {ran.call}</summary><pre>{ran.returned}{ran.returned.length === 4000 ? ' …' : ''}</pre></details> : <p><code>{ran.call}</code> gives <code>{ran.returned}</code></p>)}{ran.error && <pre className="bb-error">{ran.error}</pre>}</div>}
     {checked && <div className="bb-out" role="status">
       <p className={checked.passed ? 'bb-yes' : 'bb-no'}><strong>{checked.passed ? `✓ All ${task.cases.length} checks pass.` : checked.rows?.length ? `${passing} of ${task.cases.length} checks pass.` : 'Your code stopped before the checks.'}</strong></p>
       {checked.error && <pre className="bb-error">{checked.error}</pre>}
