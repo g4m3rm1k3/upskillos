@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Derive } from './Derive.jsx'
 import { DERIVE } from './lessons/temperatureDerive.js'
 import { FIGURES } from './figures.jsx'
+import { Program } from './Program.jsx'
 import { Practice, Prose, Working } from './Problem.jsx'
 import { Glossary, LookBack, Review } from './Review.jsx'
 import { dueItems } from './review.js'
 import { ProblemSet, Test } from './Test.jsx'
 import { temperature } from './lessons/temperature.js'
-import { allDone, kindsOf, readProgress, saveProgress } from './progress.js'
+import { allDone, kindsOf, readProgress, saveProgress, stepDone } from './progress.js'
 import './lab.css'
 
 // In order. The test on a lesson is taken inside the next one, so the first lesson has none.
@@ -16,16 +17,16 @@ const lesson = LESSONS.at(-1), previous = LESSONS.at(-2)
 
 function Step({ step, number, progress, update, next, lookUp }) {
   const Figure = FIGURES[step.figure], group = lesson.steps.filter(s => s.part === step.part)
-  const done = allDone(step.problems, progress.practice)
+  const done = stepDone(step, progress)
   return (
     <>
       <p className="ml-place">{step.part === 'model' ? 'Model it' : 'Learn'} · step {group.indexOf(step) + 1} of {group.length}</p>
       <h1>{step.title}</h1>
       {number === 1 && <p className="ml-note"><strong>Before you start:</strong> {lesson.before}</p>}
       <Prose>{step.read}</Prose>
-      {Figure && step.figureFirst && <Figure />}
+      {step.code && <Program step={step} progress={progress} update={update} />}
       {DERIVE[step.id] && <Derive derive={DERIVE[step.id]} done={progress.typed[step.id]} onFinish={() => update(p => ({ ...p, typed: { ...p.typed, [step.id]: true } }))} />}
-      {Figure && !step.figureFirst && <Figure />}
+      {Figure && <Figure />}
       <section className="ml-worked">
         <h2>Worked example</h2>
         <Prose>{step.worked.ask}</Prose><Working steps={step.worked.steps} />
@@ -37,7 +38,7 @@ function Step({ step, number, progress, update, next, lookUp }) {
       <LookBack steps={lesson.steps} index={number - 1} progress={progress} update={update} lookUp={lookUp} />
       <div className="ml-next">
         <button type="button" className={done ? 'ml-primary' : ''} onClick={next.go}>Next: {next.title}</button>
-        {!done && <span className="ml-note">Solve {step.problems.length > 1 ? 'both problems' : 'the problem'} without help before you go on. The next step builds on it.</span>}
+        {!done && <span className="ml-note">{step.code && 'Finish the program, and solve'}{!step.code && 'Solve'} {step.problems.length > 1 ? 'both problems' : 'the problem'} without help before you go on. The next step builds on it.</span>}
       </div>
     </>
   )
@@ -51,7 +52,7 @@ export default function ModellingLab() {
   const [before, setBefore] = useState(() => (previous ? readProgress(previous.id) : null))
   const kinds = kindsOf(lesson)
   const places = [
-    ...lesson.steps.map(step => ({ id: step.id, group: step.part === 'model' ? 'Model it' : 'Learn', title: step.title, done: allDone(step.problems, progress.practice) })),
+    ...lesson.steps.map(step => ({ id: step.id, group: step.part === 'model' ? 'Model it' : 'Learn', title: step.title, done: stepDone(step, progress) })),
     { id: 'set', group: 'Practise', title: 'Problem set', done: allDone(kinds, progress.set) },
     ...(previous ? [{ id: 'test', group: 'Practise', title: `Test on ${previous.title}`, done: allDone(kindsOf(previous), before.test) }] : []),
     { id: 'review', group: 'Any time', title: 'Review', due: dueItems(lesson.steps, progress).length },
@@ -82,7 +83,7 @@ export default function ModellingLab() {
         {testing && <p className="ml-note">The lesson is put away during the test.</p>}
       </nav>
       <main ref={page} tabIndex={-1}>
-        <div className="ml-page" key={here.id}>
+        <div className={`ml-page${lesson.steps[index]?.code ? ' wide' : ''}`} key={here.id}>
           {here.id === 'set' ? <><ProblemSet lesson={lesson} progress={progress} update={update} lookUp={lookUp} />{previous
             ? <div className="ml-next"><button type="button" className="ml-primary" onClick={() => go('test')}>Next: the test on {previous.title}</button></div>
             : <section className="ml-again"><h2>The end of the lesson</h2><Prose>{lesson.done}</Prose></section>}</>

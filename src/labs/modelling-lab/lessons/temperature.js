@@ -7,7 +7,7 @@ export const temperature = {
   id: 'temperature',
   title: 'Temperature',
   question: 'What is a thermometer actually measuring?',
-  before: 'You need adding, subtracting, multiplying and dividing. Nothing else: no science, no algebra. A calculator is fine.',
+  before: 'You need adding, subtracting, multiplying and dividing. Nothing else: no science, no algebra. A calculator is fine. At the end you\'ll build a model in Python, and every line of it is explained.',
   steps: [
     {
       id: 'feel', title: 'Your hand is a bad thermometer', words: [], problems: ['feel'],
@@ -260,7 +260,7 @@ So the second is only about 7% hotter. And here this number is a real fact: in a
   ],
   done: `You can now say what a thermometer does: it shows its *own* temperature, which settles to that of whatever it touches. The number comes from two marks that people agreed on. Behind the number is the average motion of particles, and that has a bottom, where the kelvin scale starts.
 
-And you've built your first model: you plotted measurements, found the rule behind them, tested it on a reading it hadn't seen, and said where it stops being true.
+And you've built your first model: a Python program that draws measurements, works out the rule behind them, tests it on a reading it hadn't seen, and warns when it's asked about something nobody measured.
 
 **The test for this lesson comes in lesson 2.** That's on purpose. Give yourself time to forget a little, because pulling something back from memory is what makes it stay. Until then, **Review** brings single questions back when they're due.
 

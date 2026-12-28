@@ -1,4 +1,3 @@
-import { Check, Fit, Limits, Place } from './modelFigures.jsx'
 import { useEffect, useRef, useState } from 'react'
 
 const minus = (value) => String(value).replace('-', '−')
@@ -100,4 +99,4 @@ function Gas() {
   )
 }
 
-export const FIGURES = { column: Column, particles: Particles, gas: Gas, place: Place, fit: Fit, check: Check, limits: Limits }
+export const FIGURES = { column: Column, particles: Particles, gas: Gas }

@@ -141,7 +141,7 @@ const plain = (text) => String(text).toLowerCase().replace(/[.,!?'"°]/g, '').re
 /** { right, say? }: `say` explains a slip we recognise. */
 export function mark(problem, given) {
   if (problem.choices) return { right: given === problem.answer }
-  if (problem.accept) return { right: problem.accept.includes(plain(given)) }
+  if (problem.accept) return { right: problem.accept.map(plain).includes(plain(given)) }
   const value = readNumber(given)
   if (value === null) return { right: false, unread: true, say: 'Type your answer as a number, such as 12.5.' }
   if (near(value, problem.answer, problem.tolerance)) return { right: true }

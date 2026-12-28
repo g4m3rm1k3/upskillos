@@ -23,7 +23,7 @@ describe('the problems', () => {
   // The rule of this lab: nothing in a problem that hasn't been taught.
   it.each(lesson.steps.map((step, i) => [step.title, step, i]))('%s: uses no term from a later step', (_, step, i) => {
     const later = lesson.steps.slice(i + 1).flatMap(s => s.words)
-    const text = [step.read, step.again, JSON.stringify(step.worked), ...step.problems.flatMap(kind => many(kind).map(textOf))].join(' ').toLowerCase()
+    const text = [step.read, step.again, JSON.stringify(step.worked), JSON.stringify(step.code ?? ''), ...step.problems.flatMap(kind => many(kind).map(textOf))].join(' ').toLowerCase()
     expect(later.filter(word => text.includes(word.toLowerCase()))).toEqual([])
   })
 

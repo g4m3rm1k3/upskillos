@@ -113,9 +113,24 @@
 .ml-side li:first-child .ml-group { margin-top: 2px; }
 .ml-words { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin: 0 0 12px; font-size: 14px; color: var(--app-muted); }
 
-/* Graphs: blue is what was measured or fitted, orange what you're moving, red a miss. */
-.ml-figure .ml-graph { flex: 1 1 400px; max-width: 520px; max-height: none; }
-.ml-figure .grid { stroke: var(--app-line); }
-.ml-figure .miss { stroke: var(--app-error); stroke-width: 3; }
-.ml-figure .measuredzone { fill: color-mix(in srgb, var(--app-ok) 16%, transparent); }
-.ml-figure > button { margin-top: 14px; }
+/* The learner's program: what is asked above, the editor and what it draws side by side. */
+.ml-page.wide { max-width: 1180px; }
+.ml-program { border-radius: 14px; padding: 20px 22px; margin: 22px 0; border: 1px solid color-mix(in srgb, var(--app-chart-orange) 38%, var(--app-line)); background: color-mix(in srgb, var(--app-chart-orange) 6%, var(--app-panel)); }
+.ml-lab .ml-program h2 { margin: 0 0 12px; color: var(--app-chart-orange); }
+.ml-program > .ml-place { margin: 0 0 4px; }
+.ml-passed { display: grid; gap: 4px; margin: 0 0 18px; font-size: 16px; }
+.ml-passed summary strong { color: var(--app-ok); }
+.ml-ask { margin: 18px 0; padding: 14px 18px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--app-chart-purple) 35%, var(--app-line)); background: color-mix(in srgb, var(--app-chart-purple) 9%, var(--app-panel)); }
+.ml-ask > strong { display: block; margin-bottom: 4px; color: var(--app-chart-purple); }
+.ml-bench { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.ml-bench > div { flex: 1 1 300px; min-width: 0; }
+.ml-bench > div:first-child { flex: 1.6 1 440px; }
+.ml-bench .st-editor, .ml-out { border: 1px solid var(--app-line-strong); border-radius: 12px; overflow: hidden; background: var(--app-panel); }
+.ml-bench .st-editor-bar { display: flex; justify-content: space-between; padding: 8px 12px; font-size: 13px; color: var(--app-muted); border-bottom: 1px solid var(--app-line); }
+.ml-out { padding: 14px; min-height: 180px; font-size: 15px; }
+.ml-out p { margin: 0 0 10px; line-height: 1.5; }
+.ml-out img { display: block; width: 100%; height: auto; border-radius: 8px; margin-bottom: 12px; background: #fff; }
+.ml-out pre { margin: 0 0 10px; padding: 10px 12px; font: 14px/1.55 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 8px; background: var(--app-sunk); }
+.ml-out pre.bad { color: var(--app-error); }
+.ml-tools { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.ml-program .ml-say p { margin: 0; max-width: none; }

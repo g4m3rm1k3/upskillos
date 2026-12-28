@@ -1,4 +1,3 @@
-import { MODEL_DERIVE } from './temperatureModel.js'
 
 // "Now you do it": the calculation the learner has just read, built again one value at a time.
 // A line is a single operation, never two at once:
@@ -10,7 +9,6 @@ import { MODEL_DERIVE } from './temperatureModel.js'
 const line = (goal, op, parts, result, unit, because) => ({ goal, op, parts, result, unit, because })
 
 export const DERIVE = {
-  ...MODEL_DERIVE,
   scale: { term: 'celsius', intro: 'The column stands at 90 mm. We want the temperature.', lines: [
     line('How far does the column climb from ice to boiling?', '−', [
       ['the boiling mark, in mm', 240, 'This is the top of the climb.'],
