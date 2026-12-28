@@ -16,7 +16,7 @@ function discard() {
   shared = null
 }
 
-export function startAttempt({ mode = 'check', prelude, code, cases, call, onStatus, onDone }) {
+export function startAttempt({ mode = 'check', prelude, code, cases, call, view, onStatus, onDone }) {
   let timer, finished = false, w
   const finish = (result, kill = false) => {
     if (finished) return
@@ -36,7 +36,7 @@ export function startAttempt({ mode = 'check', prelude, code, cases, call, onSta
       if (data.type === 'done') finish(data)
     }
     w.onerror = event => { event.preventDefault?.(); finish({ passed: false, rows: [], error: 'The Python worker stopped unexpectedly. Try again.' }, true) }
-    w.postMessage({ mode, prelude, code, cases, call })
+    w.postMessage({ mode, prelude, code, cases, call, view })
   } catch (error) { finish({ passed: false, rows: [], error: `Could not start: ${error.message || error}` }, true) }
   return () => finish({ passed: false, rows: [], error: 'Stopped. Your code is unchanged.', stopped: true }, true)
 }

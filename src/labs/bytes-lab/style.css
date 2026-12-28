@@ -610,6 +610,52 @@
 .bb-float .long { flex: 1 1 380px; }
 .bb-float code, .bb-exact code { background: none; border: 0; padding: 0; font-size: 13.5px; color: var(--app-text); overflow-wrap: anywhere; }
 
+/* Pictures: dots, a mixer, a file's fields, and what the learner drew */
+.bb-pixels { position: relative; display: inline-block; flex-shrink: 0; border: 1px solid var(--app-line-strong); box-sizing: content-box !important; }
+.bb-pixels canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.bb-pixels canvas.pick { cursor: crosshair; }
+.bb-pixels i { position: absolute; outline: 2px solid var(--bb-label); outline-offset: 1px; pointer-events: none; }
+.bb-dots { display: grid; gap: 3px; margin: 14px 0; }
+.bb-dots > div { display: grid; grid-template-columns: repeat(8, 32px) max-content 40px; gap: 3px; align-items: center; }
+.bb-lab .bb-dots button { width: 32px; height: 32px; padding: 0; border-radius: 4px; background: var(--app-bg); }
+.bb-lab .bb-dots button.on { background: var(--app-accent); border-color: var(--app-accent); }
+.bb-dots code { margin-left: 14px; }
+.bb-dots strong { text-align: right; font-family: var(--bb-mono); }
+.bb-line { display: flex; gap: 1px; margin-bottom: 14px; }
+.bb-line i { flex: 1; height: 26px; background: var(--app-bg); border: 1px solid var(--app-line); }
+.bb-line i.first { border-left: 2px solid var(--bb-left); }
+.bb-rows { display: grid; gap: 2px; margin: 12px 0; min-height: 222px; align-content: start; }
+.bb-rows > div { display: flex; gap: 2px; }
+.bb-rows i { width: 20px; height: 20px; background: var(--app-bg); border: 1px solid var(--app-line); border-radius: 3px; }
+.bb-rows:has(> div:nth-child(11)) i { width: 11px; height: 11px; border-radius: 2px; }
+.bb-lab :is(.bb-line, .bb-rows) i.on { background: var(--app-accent); border-color: var(--app-accent); }
+.bb-lab :is(.bb-line, .bb-rows) i.at { outline: 2px solid var(--bb-label); outline-offset: 1px; z-index: 1; }
+.bb-mixer { display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: center; margin: 14px 0; }
+.bb-lights { display: grid; gap: 10px; }
+.bb-lights label { display: grid; grid-template-columns: 48px 150px 34px max-content 24px; gap: 10px; align-items: center; font-size: 13px; }
+.bb-lights :is(strong, b) { font-family: var(--bb-mono); text-align: right; }
+.bb-lab input[type='range'] { padding: 0; accent-color: var(--app-accent); }
+.bb-swatches { display: flex; gap: 14px; }
+.bb-swatches figure, .bb-pair figure { margin: 0; }
+.bb-swatches figure > span { display: block; width: 84px; height: 84px; border: 1px solid var(--app-line-strong); border-radius: 10px; overflow: hidden; }
+.bb-swatches .bb-lamps { display: flex; gap: 5px; padding: 7px; background: #000; }
+.bb-lamps i { flex: 1; border-radius: 4px; }
+.bb-card .bb-swatches figcaption, .bb-card .bb-pair figcaption { margin-top: 5px; padding: 0; border: 0; font-size: 12px; color: var(--app-muted); }
+.bb-side, .bb-pair, .bb-made { display: flex; flex-wrap: wrap; gap: 20px; margin: 14px 0; }
+.bb-side > div { flex: 1 1 260px; }
+.bb-made { align-items: center; }
+.bb-made img { width: 288px; image-rendering: pixelated; border: 1px solid var(--app-line-strong); }
+.bb-download { color: var(--bb-accent); font-weight: 650; text-decoration: underline; }
+.bb-tiny { image-rendering: pixelated; border: 1px solid var(--app-line-strong); }
+.bb-file { display: grid; gap: 10px; margin: 14px 0; }
+.bb-file section { display: grid; grid-template-columns: 82px 1fr; gap: 10px; align-items: start; }
+.bb-file h4 { padding-top: 8px; font-size: 13px; }
+.bb-file section > div { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.bb-lab .bb-file button { display: grid; gap: 1px; max-width: 100%; padding: 5px 9px; text-align: left; background: var(--app-bg); }
+.bb-lab .bb-file button[aria-pressed='true'] { border-color: var(--bb-accent); background: color-mix(in srgb, var(--bb-accent) 14%, var(--app-bg)); }
+.bb-file small { font-size: 11px; color: var(--app-muted); }
+.bb-file code { background: none; border: 0; padding: 0; color: var(--app-text); font-size: 12.5px; white-space: normal; }
+
 /* Python task editor */
 .bb-call { display: flex; align-items: center; gap: 10px; margin: 12px 0; font-size: 13px; font-weight: 600; color: var(--app-muted); }
 .bb-call input { flex: 1; min-width: 0; font-family: var(--bb-mono); font-size: 13px; color: var(--app-text); }

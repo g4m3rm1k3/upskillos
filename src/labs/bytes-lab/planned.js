@@ -5,16 +5,6 @@ const lessons = list => list.map(([id, title, makes, teaches]) => ({ id, title, 
 
 export const PLANNED = [
   {
-    id: 'pictures', title: 'Pictures', blurb: 'From a dot on the screen to an image file you wrote yourself.',
-    lessons: lessons([
-      ['pixels', 'How is a picture a row of bits?', 'A small picture stored in a few bytes', 'Dots, rows and columns, and how a grid is stored as one long line.'],
-      ['colour', 'What do the three bytes of a colour stand for?', 'A colour mixer, and grey made from colour', 'Red, green and blue as amounts of light, what #FF8800 says, and how big a photo is before it is made smaller.'],
-      ['draw', 'How does a rule draw a picture?', 'Gradients, a circle and a pattern made by calculation', 'Working out the colour of a dot from its position.'],
-      ['edit', 'What does editing a photo do to the numbers?', 'Brighter, negative, mirrored and turned', 'Each edit as arithmetic on a grid of numbers, and why values have to be kept between 0 and 255.'],
-      ['png', 'What is in an image file besides the picture?', 'A PNG file, written byte by byte, that any program opens', 'The signature, the chunks, the header and the check value, and which question each one answers.'],
-    ]),
-  },
-  {
     id: 'sound', title: 'Sound', blurb: 'From a moving wave to a sound file you can play.',
     lessons: lessons([
       ['samples', 'How can numbers be a sound?', 'A tone you can hear', 'Measuring a wave many times a second, with sine taught from a point going round a circle.'],

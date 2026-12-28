@@ -1,6 +1,7 @@
 // Fresh questions, one kind for each skill worked by hand. make(pick) returns { q, answer, hint, why };
 // pick(low, high) is a random whole number, so a test can run every drill hundreds of times.
 import { NUMBER_DRILLS } from './numberDrills.js'
+import { PICTURE_DRILLS } from './pictureDrills.js'
 import { labelOf, takeApart, toBits, toHex } from './bits.js'
 
 const onWorths = byte => [128, 64, 32, 16, 8, 4, 2, 1].filter(w => byte & w)
@@ -138,6 +139,7 @@ export const DRILLS = {
     },
   },
   ...NUMBER_DRILLS,
+  ...PICTURE_DRILLS,
 }
 
 /** A question with its own random numbers, never the same as the one before. */

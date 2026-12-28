@@ -1,6 +1,6 @@
 # Bits and Bytes lab: plan
 
-Status: **three parts are built, 2026-12-28** (`src/labs/bytes-lab/`): Bits (five lessons), Text (four), and Below zero and decimals (five). Next: Pictures. The owner asked for the whole plan, so carry on part by part.
+Status: **four parts are built, 2026-12-28** (`src/labs/bytes-lab/`): Bits (five lessons), Text (four), Below zero and decimals (five), and Pictures (five). Next: Sound. The owner asked for the whole plan, so carry on part by part.
 
 ## What it is for (owner, 2026-12-28)
 
@@ -13,7 +13,7 @@ So every lesson keeps to these rules:
 - By hand first (figure, questions, fresh practice until three in a row are right), then Python.
 - Overlap with From Codes Up and Software Engineering is fine.
 
-**To add a lesson:** write `lessons/<id>.md` (the blocks are described in `parseLesson.js`), its code in `tasks.js` and its practice in `drills.js`, list it in `curriculum.js`, then run `npx vitest run src/labs/bytes-lab`.
+**To add a lesson:** write `lessons/<id>.md` (the blocks are described in `parseLesson.js`), its code in `tasks.js` and its practice in `drills.js` (or the part's own `…Tasks.js` and `…Drills.js`). A task whose function returns a picture or a file is shown it on Run (`views.js`). Then list it in `curriculum.js`, then run `npx vitest run src/labs/bytes-lab`.
 
 ## The idea
 
@@ -30,7 +30,7 @@ Parts in building order. The numbers are the tutorial's chapters; every one has 
 | 1. Bits (built) | Converters to bits and hex, a number split into slots, a clock time packed into eleven bits | 1 to 5, most of 8 |
 | 2. Text (built) | A UTF-8 encoder and decoder; how garbled text happens, and a repair | 9, 10 |
 | 3. Numbers below zero, and decimals (built) | Overflow, two's complement, flags and XOR; a float taken apart; why 0.1 + 0.2 is not 0.3 | 6, 7, rest of 8, 11 |
-| 4. Pictures | A picture as a grid, edits as arithmetic, a PNG written byte by byte | 12, 32 to 34 |
+| 4. Pictures (built) | A picture as a grid, edits as arithmetic, a PNG written byte by byte | 12, 32 to 34 |
 | 5. Sound | Samples, levels, clipping and aliasing; a WAV file to download and play | 13, 55 |
 | 6. Files and streams | Byte order, Base64, JSON, reading piece by piece; a parser and a format of their own | 14, 35 to 38 |
 | 7. Solving problems step by step | Breaking a job up, state, choosing a structure, debugging; searching, counting the work, sorting, recursion | 19 to 31 |
