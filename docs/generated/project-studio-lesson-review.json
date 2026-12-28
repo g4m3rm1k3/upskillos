@@ -1,7 +1,7 @@
 {
   "scope": "Direct track Markdown lessons; support files excluded. Signals require human review and never certify mastery.",
   "summary": {
-    "lessons": 946,
+    "lessons": 947,
     "tracks": 146,
     "errors": {},
     "signals": {
@@ -11023,6 +11023,17 @@
       "maturity": "in-development",
       "firstStep": "Why not write it again?",
       "firstIndependentTask": "Your turn: the ratchet",
+      "signals": [],
+      "errors": []
+    },
+    {
+      "id": "swe-s03-structure/03-11-01-documents-that-stay-true",
+      "track": "swe-s03-structure",
+      "title": "Documents That Stay True",
+      "level": "bridge",
+      "maturity": "in-development",
+      "firstStep": "Five questions",
+      "firstIndependentTask": "Your turn: find the examples",
       "signals": [],
       "errors": []
     },
