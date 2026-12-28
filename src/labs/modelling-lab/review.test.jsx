@@ -9,7 +9,7 @@ import { answered, dueItems, ITEMS, lookBack } from './review.js'
 import { readProgress, saveProgress } from './progress.js'
 
 const DAY = 86400000
-const blank = { at: null, practice: {}, set: {}, test: {}, missed: [], review: {} }
+const blank = { at: null, practice: {}, set: {}, test: {}, missed: [], review: {}, typed: {} }
 const place = (id) => lesson.steps.findIndex(step => step.id === id)
 const practised = (...ids) => Object.fromEntries(lesson.steps.filter(s => ids.includes(s.id)).flatMap(s => s.problems.map(k => [k, true])))
 

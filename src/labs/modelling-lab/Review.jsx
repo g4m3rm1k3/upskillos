@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { OwnWorking } from './Derive.jsx'
 import { Prose, Question, Working } from './Problem.jsx'
 import { GLOSSARY } from './lessons/temperatureGlossary.js'
+import { DERIVE } from './lessons/temperatureDerive.js'
 import { mark } from './lessons/temperatureProblems.js'
 import { answered, dueItems, lookBack, nextDue } from './review.js'
 
 /** The words of the lesson, beside the page, so that looking one up doesn't lose your place. */
-export function Glossary({ steps, focus, onClose, onStep }) {
+export function Glossary({ steps, typed, focus, onClose, onStep }) {
   const [find, setFind] = useState('')
   const panel = useRef(null)
   useEffect(() => {
@@ -24,6 +26,7 @@ export function Glossary({ steps, focus, onClose, onStep }) {
         return (
           <section key={entry.id} data-term={entry.id} className={entry.id === focus ? 'on' : ''}>
             <h3>{entry.term}</h3><p>{entry.means}</p><p className="ml-note">{entry.example}</p>
+            {Object.keys(DERIVE).filter(id => DERIVE[id].term === entry.id && typed[id]).map(id => <OwnWorking key={id} id={id} />)}
             <button type="button" className="ml-link" onClick={() => onStep(entry.step)}>Step {at + 1}: {steps[at].title}</button>
           </section>
         )

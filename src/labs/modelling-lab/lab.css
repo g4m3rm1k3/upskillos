@@ -26,7 +26,6 @@
 .ml-page { max-width: 860px; margin: 0 auto; padding: 34px 36px 80px; }
 .ml-place, .ml-count { font-size: 14px; font-weight: 650; color: var(--app-muted); margin: 0 0 8px; }
 .ml-note { font-size: 14.5px; line-height: 1.55; color: var(--app-muted); margin: 10px 0; }
-.ml-prose table { margin-bottom: 18px; }
 
 .ml-worked, .ml-again, .ml-problem, .ml-other { border-radius: 14px; border: 1px solid var(--app-line); padding: 20px 22px; margin: 22px 0; }
 .ml-worked { background: color-mix(in srgb, var(--app-chart-blue) 9%, var(--app-panel)); border-color: color-mix(in srgb, var(--app-chart-blue) 35%, var(--app-line)); }
@@ -87,3 +86,26 @@
 .ml-find { display: grid; gap: 6px; font-size: 14px; margin-bottom: 14px; }
 .ml-find input { padding: 8px 11px; font: inherit; font-size: 16px; border-radius: 9px; border: 1px solid var(--app-line-strong); background: var(--app-panel); color: var(--app-text); }
 .ml-lab button.ml-link { padding: 0; border: 0; background: none; font-size: 14px; color: var(--app-accent); text-align: left; text-decoration: underline; }
+
+/* Now you do it: orange, the colour of the thing being measured, since it's the lesson's own
+   calculation. A value turns green once it's typed. */
+.ml-derive { border-radius: 14px; padding: 20px 22px; margin: 22px 0; border: 1px solid color-mix(in srgb, var(--app-chart-orange) 38%, var(--app-line)); background: color-mix(in srgb, var(--app-chart-orange) 7%, var(--app-panel)); font-size: 17px; line-height: 1.6; }
+.ml-lab .ml-derive h2 { margin: 0 0 8px; color: var(--app-chart-orange); }
+.ml-derive p { margin: 0; }
+.ml-derive ol { list-style: decimal; padding-left: 26px; margin: 18px 0 0; display: grid; gap: 26px; }
+.ml-derive ol > li::marker { font-weight: 700; color: var(--app-chart-orange); }
+.ml-derive .goal { font-weight: 650; }
+.ml-derive ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+.ml-derive ul strong { color: var(--app-ok); white-space: nowrap; margin-right: 4px; }
+.ml-derive form { margin-top: 14px; }
+.ml-equation { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; font-size: 21px; font-variant-numeric: tabular-nums; }
+.ml-equation .pair { display: inline-flex; align-items: center; gap: 10px; }
+.ml-equation span:not(.pair) { min-width: 58px; padding: 3px 12px; text-align: center; border-radius: 9px; border: 1.5px dashed var(--app-line-strong); }
+.ml-equation span.ok { border: 1.5px solid var(--app-ok); background: color-mix(in srgb, var(--app-ok) 15%, var(--app-panel)); font-weight: 700; }
+.ml-equation span.now { border: 1.5px solid var(--app-chart-orange); color: var(--app-chart-orange); font-weight: 700; }
+.ml-equation i { font-style: normal; font-size: 16px; color: var(--app-muted); }
+.ml-type { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.ml-type input { width: 170px; padding: 9px 12px; font: inherit; font-size: 19px; border-radius: 9px; border: 1px solid var(--app-line-strong); background: var(--app-panel); color: var(--app-text); }
+.ml-next .ml-say { margin: 0; }
+.ml-own { font-size: 14.5px; line-height: 1.5; margin: 0 0 8px; }
+.ml-own ul { margin: 6px 0 0; padding-left: 18px; list-style: disc; display: grid; gap: 6px; }

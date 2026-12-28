@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Derive } from './Derive.jsx'
+import { DERIVE } from './lessons/temperatureDerive.js'
 import { FIGURES } from './figures.jsx'
 import { Practice, Prose, Working } from './Problem.jsx'
 import { Glossary, LookBack, Review } from './Review.jsx'
@@ -17,6 +19,7 @@ function Step({ step, number, progress, update, next, lookUp }) {
       <h1>{step.title}</h1>
       {number === 1 && <p className="ml-note"><strong>Before you start:</strong> {lesson.before}</p>}
       <Prose>{step.read}</Prose>
+      {DERIVE[step.id] && <Derive derive={DERIVE[step.id]} done={progress.typed[step.id]} onFinish={() => update(p => ({ ...p, typed: { ...p.typed, [step.id]: true } }))} />}
       {Figure && <Figure />}
       <section className="ml-worked">
         <h2>Worked example</h2>
@@ -77,7 +80,7 @@ export default function ModellingLab() {
               : <Step step={lesson.steps[index]} number={index + 1} progress={progress} update={update} lookUp={lookUp} next={{ title: places[index + 1].title, go: () => go(places[index + 1].id) }} />}
         </div>
       </main>
-      {glossary && !testing && <Glossary steps={lesson.steps} focus={glossary.term} onClose={() => { setGlossary(null); page.current?.focus() }} onStep={go} />}
+      {glossary && !testing && <Glossary steps={lesson.steps} typed={progress.typed} focus={glossary.term} onClose={() => { setGlossary(null); page.current?.focus() }} onStep={go} />}
     </div>
   )
 }
