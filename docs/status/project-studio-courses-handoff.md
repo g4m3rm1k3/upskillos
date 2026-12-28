@@ -6,12 +6,12 @@ Software Engineering and Build a Spreadsheet. Last updated 2026-12-27. Read this
 
 | Course | Written, to the bar, walked and pushed | Next |
 |---|---|---|
-| Software Engineering | stage 1, stage 2, and 03-01-01 to 03-11-01 (91 lessons) | **03-11-02**, then onwards. Stage 3 is mapped: 7 of its 30 lessons are left |
+| Software Engineering | stage 1, stage 2, and 03-01-01 to 03-11-02 (92 lessons) | **03-12-01**, then onwards. Stage 3 is mapped: 6 of its 30 lessons are left |
 | Build a Spreadsheet | sprints 0 to 11 (92 lessons) | sprint 12, after Software Engineering stage 3 |
 
 **Order of work** (the owner asked on 2026-12-27 to go on with both courses while they learn):
 
-1. **03-11-02**, then the rest of stage 3 in map order, lesson after lesson in the same session.
+1. **03-12-01**, then the rest of stage 3 in map order, lesson after lesson in the same session.
 2. **Keep the challenges ahead of the owner.** At the start of a session, ask nothing and look at what they last said about their place (2026-12-27: doing 01-01-02). When they are in module 1.2, do 1.3 before the next new lesson, and so on. If they say the hints came too late or too soon, change the lead-up in the next module.
 3. Spreadsheet sprint 12 after stage 3. Then agree the order with the owner: what is left is Software Engineering stages 4 to 10 (84 modules, not yet mapped into lessons) and spreadsheet sprints 12 to 26.
 
@@ -22,7 +22,7 @@ The owner is working through the written lessons from 2026-12-26 to 2027-01-04. 
 ## What to read for the next lesson
 
 1. This page.
-2. [swe-course-status.md](swe-course-status.md): sections 3 to 5, the lesson's row in section 6, the state of its projects in section 8 (the two lending desks after 03-10-02, the others after 03-09-01 to 03-10-01; the newest state of all five is `probe/state-after-03-11-01`). Don't read the rest of it.
+2. [swe-course-status.md](swe-course-status.md): sections 3 to 5, the lesson's row in section 6, the state of its projects in section 8 (the two lending desks after 03-10-02, which are only in `after-03-10`; the five projects after 03-11-02). Don't read the rest of it.
 3. The module's entry in [software-engineering-curriculum.md](../plans/software-engineering-curriculum.md).
 4. One finished lesson as the model: `03-04-01-making-and-wrapping.md` for C#, `03-02-02-layers-and-direction.md` for Python, `03-03-02-solid-and-when-classes-are-wrong.md` for Blockfall. It also has a challenge in the middle.
 
@@ -64,7 +64,7 @@ In the build folder, `Documents/swe-course-build/tools/lesson/`:
 | `python ship.py versions/<lesson>/facts.json` | records a finished lesson in the bar list and both status pages, regenerates, and calls `shipf.sh`; copy the last lesson's `facts.json` |
 | `bash shipf.sh "<message>" <paths>` | docs check and tests, then commits exactly those paths and pushes |
 
-Walks: `node walks/walk-module.mjs <module>` in the build folder for Software Engineering (it starts from `versions/after-<module before>`; the latest is `after-03-10`). A third argument, `<step key>,<step key>`, walks only those steps in the folder the last walk left, after you've put the project back to how it was before them (`git reset --hard <commit>` in the walk's copy, with `GIT_CONFIG_GLOBAL` set to `probe/learner.gitconfig` and `GIT_CONFIG_NOSYSTEM=1`, or line endings make untouched files look changed): use it after a fix, since a whole C# lesson takes 5 minutes. In `extras-<module>.mjs`, `export const without = { '<lesson>': ['<earlier lesson>'] }` skips an earlier lesson of the module that this one doesn't build on. For the spreadsheet, start from the kept project instead of from lesson 0.1:
+Walks: `node walks/walk-module.mjs <module>` in the build folder for Software Engineering (it starts from `versions/after-<module before>`; the latest is `after-03-11`). A third argument, `<step key>,<step key>`, walks only those steps in the folder the last walk left, after you've put the project back to how it was before them (`git reset --hard <commit>` in the walk's copy, with `GIT_CONFIG_GLOBAL` set to `probe/learner.gitconfig` and `GIT_CONFIG_NOSYSTEM=1`, or line endings make untouched files look changed): use it after a fix, since a whole C# lesson takes 5 minutes. In `extras-<module>.mjs`, `export const without = { '<lesson>': ['<earlier lesson>'] }` skips an earlier lesson of the module that this one doesn't build on. For the spreadsheet, start from the kept project instead of from lesson 0.1:
 
 ```text
 SHEET_START=<Documents>/bootcamp-sheet/after-sprint-11

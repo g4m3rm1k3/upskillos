@@ -1,7 +1,7 @@
 {
   "scope": "Direct track Markdown lessons; support files excluded. Signals require human review and never certify mastery.",
   "summary": {
-    "lessons": 947,
+    "lessons": 948,
     "tracks": 146,
     "errors": {},
     "signals": {
@@ -11034,6 +11034,17 @@
       "maturity": "in-development",
       "firstStep": "Five questions",
       "firstIndependentTask": "Your turn: find the examples",
+      "signals": [],
+      "errors": []
+    },
+    {
+      "id": "swe-s03-structure/03-11-02-conventions-in-the-repo",
+      "track": "swe-s03-structure",
+      "title": "Conventions in the Repo",
+      "level": "bridge",
+      "maturity": "in-development",
+      "firstStep": "How many keep to it?",
+      "firstIndependentTask": "Your turn: what does a command need?",
       "signals": [],
       "errors": []
     },
