@@ -235,10 +235,10 @@ public class TimedTests
 }
 ```
 
-`MovingClock` inherits from `TimeProvider`, and 03-03-01 said when that's right: the class was made for it. The first row of the table with ticks is this clock.
+`MovingClock` inherits from `TimeProvider`, and 03-03-01 said when that's right: the class was made for it. The first row of the table with ticks is this clock. Run these two tests, and only these:
 
 ```
-dotnet test tests/Framework.Middleware.Tests
+dotnet test tests/Framework.Middleware.Tests --filter TimedTests
 ```
 
 ```predict
@@ -247,11 +247,11 @@ choice: It passes
 choice: Expected "GET /shelf took 40 ms", got "GET /shelf took 0 ms"
 choice: Expected "GET /shelf took 40 ms", got "GET /shelf took 5040 ms"
 answer: Expected "GET /shelf took 40 ms", got "GET /shelf took 0 ms"
-explain: took is TimeSpan.Zero, whatever the page does. One test fails and ten pass. The other new test passes already, because the stub does hand the request and the answer on.
+explain: took is TimeSpan.Zero, whatever the page does. One test fails. The other passes already, because the stub does hand the request and the answer on.
 ```
 
 ```check
-run "cd framework; dotnet test tests/Framework.Middleware.Tests" exit=1 stdout="Failed:     1, Passed:    10" -- One test should fail for now: the one that expects 40 ms.
+run "cd framework; dotnet test tests/Framework.Middleware.Tests --filter TimedTests" exit=1 stdout="Failed:     1, Passed:     1" -- One test should fail for now: the one that expects 40 ms.
 ```
 
 ## Your turn: how long did it take? {#write-timed}
@@ -264,7 +264,7 @@ run "cd framework; dotnet test tests/Framework.Middleware.Tests" exit=1 stdout="
 | Just after it has answered | 5040 | |
 | When you ask how long it has been since the start | 5040 | 5040 − 5000 = 40 ticks, so 40 ms |
 
-You have all the C# you need from the table of clock calls. Write the measuring in `Timed.cs`. You're done when all eleven tests pass and the warning about `clock` is gone.
+You have all the C# you need from the table of clock calls. Write the measuring in `Timed.cs`. You're done when both tests pass and the warning about `clock` is gone.
 
 ```hints
 nudge: The table has three moments and your method has three things to do. Which of them comes before the call to the inner handler?
@@ -285,7 +285,7 @@ Two slips to look for. If you read the clock with GetElapsedTime above the call,
 ```
 
 ```check
-run "cd framework; dotnet test tests/Framework.Middleware.Tests" stdout="Passed:    11" without="Failed!" -- All eleven middleware tests should pass: a page that takes 40 ms should be logged as 40 ms.
+run "cd framework; dotnet test tests/Framework.Middleware.Tests --filter TimedTests" stdout="Passed:     2" without="Failed!" -- Both tests of Timed should pass: a page that takes 40 ms should be logged as 40 ms.
 run "cd framework; dotnet build --no-incremental src/Framework.Middleware" stdout="0 Error(s)" without="CS9113" -- Timed should read the clock it's given.
 ```
 
@@ -519,7 +519,7 @@ dotnet test tests/Framework.Middleware.Tests --filter Two_visits
 ```
 
 ```predict
-question: Now you run them together, with dotnet test tests/Framework.Middleware.Tests. What happens?
+question: Now you run them together, with --filter VisitsTests. What happens?
 choice: Both pass, as they did alone
 choice: One of them fails, and it got 3
 choice: Both fail
@@ -554,7 +554,7 @@ answer: xUnit makes a new VisitsTests object for every test, so each has a new c
 explain: It's the same reason that log and clock could be fields in TimedTests. A new object starts from nothing. A static property belongs to the class and not to any object, so it lives as long as the program does.
 ```
 
-Run the tests: `Passed: 13`. The application still has one counter. It makes one, in `Program.cs`, and hands it to those who need it. "There's only one" is a decision for the composition root, and not something a class should enforce.
+Run them together again: `Passed: 2`. The application still has one counter. It makes one, in `Program.cs`, and hands it to those who need it. "There's only one" is a decision for the composition root, and not something a class should enforce.
 
 Is it ever right? You've used one all along: `TimeProvider.System`. It's harmless for two reasons. It holds nothing that one user could change for another. And your classes don't fetch it: they're *given* a `TimeProvider`, so a test can hand them another. When either reason is missing, leave Singleton alone.
 
@@ -566,7 +566,7 @@ rm tests/Framework.Middleware.Tests/VisitsTests.cs
 
 ```check
 missing framework/tests/Framework.Middleware.Tests/VisitsTests.cs -- Delete VisitsTests.cs when you've seen both versions run.
-run "cd framework; dotnet test tests/Framework.Middleware.Tests" stdout="Passed:    11" without="Failed!" -- The eleven middleware tests should pass without it.
+run "cd framework; dotnet test tests/Framework.Middleware.Tests" stdout="Passed!" without="Failed!" -- The other middleware tests should pass without it.
 ```
 
 ## Who decides which class? {#who-decides-which-class}

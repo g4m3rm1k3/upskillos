@@ -1,7 +1,7 @@
 {
   "scope": "Direct track Markdown lessons; support files excluded. Signals require human review and never certify mastery.",
   "summary": {
-    "lessons": 932,
+    "lessons": 933,
     "tracks": 146,
     "errors": {},
     "signals": {
@@ -10869,6 +10869,17 @@
       "maturity": "in-development",
       "firstStep": "Which page is slow?",
       "firstIndependentTask": "Your turn: how long did it take?",
+      "signals": [],
+      "errors": []
+    },
+    {
+      "id": "swe-s03-structure/03-04-02-passing-work-along",
+      "track": "swe-s03-structure",
+      "title": "Passing Work Along",
+      "level": "bridge",
+      "maturity": "in-development",
+      "firstStep": "From the inside out",
+      "firstIndependentTask": "Your turn: join the steps",
       "signals": [],
       "errors": []
     },
