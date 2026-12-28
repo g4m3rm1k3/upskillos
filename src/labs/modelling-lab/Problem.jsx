@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import MarkdownProse from '../../components/math/MarkdownProse.jsx'
-import { KINDS, mark } from './lessons/temperatureProblems.js'
+import { show } from './lessons/problemKit.js'
+import { mark } from './mark.js'
 
 // A unit stays on the line of its number.
 const keepUnits = (text) => text.replace(/ (?=°[CF])/g, '\u00a0')
@@ -10,6 +11,8 @@ export const Prose = ({ children }) => <div className="ml-prose"><MarkdownProse 
 export const Working = ({ steps, shown = steps.length }) => (
   <ol className="ml-working">{steps.slice(0, shown).map((step, i) => <li key={i}><Prose>{step}</Prose></li>)}</ol>
 )
+
+export const answerOf = ({ answer, unit }) => `${typeof answer === 'number' ? show(answer) : answer} ${unit ?? ''}`.trim()
 
 /** The question and the place to answer it. */
 export function Question({ problem, given, setGiven, onSubmit, locked, button = 'Check' }) {
@@ -40,8 +43,8 @@ export function Question({ problem, given, setGiven, onSubmit, locked, button = 
  * One problem to practise. Help is always there, one step at a time, but only a problem solved
  * without it counts: after help you get the same kind of problem with new numbers.
  */
-export function Practice({ kind, done, onDone, title, words }) {
-  const [problem, setProblem] = useState(() => KINDS[kind].make(Math.random))
+export function Practice({ kind, make, done, onDone, title, words }) {
+  const [problem, setProblem] = useState(() => make(Math.random))
   const [given, setGiven] = useState('')
   const [shown, setShown] = useState(0)
   const [verdict, setVerdict] = useState(null)
@@ -49,8 +52,8 @@ export function Practice({ kind, done, onDone, title, words }) {
 
   const change = (value) => { setGiven(value); setVerdict(null) }
   const fresh = () => {
-    let next = KINDS[kind].make(Math.random)
-    for (let i = 0; i < 20 && next.ask === problem.ask; i++) next = KINDS[kind].make(Math.random)
+    let next = make(Math.random)
+    for (let i = 0; i < 20 && next.ask === problem.ask; i++) next = make(Math.random)
     setProblem(next); setGiven(''); setShown(0); setVerdict(null)
     card.current?.focus()
   }

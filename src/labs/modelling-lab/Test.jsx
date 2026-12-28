@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Practice, Prose, Question, Working } from './Problem.jsx'
-import { GLOSSARY, HELP } from './lessons/temperatureGlossary.js'
-import { KINDS, mark } from './lessons/temperatureProblems.js'
+import { Practice, Prose, Question, Working, answerOf } from './Problem.jsx'
+import { termOf } from './lessons/index.js'
+import { mark } from './mark.js'
 import { allDone, kindsOf } from './progress.js'
 
 export function shuffle(list, random = Math.random) {
@@ -19,7 +19,7 @@ export function ProblemSet({ lesson, progress, update, lookUp }) {
       <h1>Problem set</h1>
       <Prose>{'These are the same kinds of problem you practised, in mixed order. Nothing says which idea a problem needs: seeing that is half of the work. Use a pencil. The words above each problem open the glossary beside it, and using that is fine. "I\'m stuck" shows the working, and then you get another one to solve on your own.'}</Prose>
       <p className="ml-count">{left === 0 ? 'All solved.' : `${order.length - left} of ${order.length} solved alone`}</p>
-      {order.map((kind, i) => <Practice key={kind} kind={kind} title={`Problem ${i + 1}`} words={<p className="ml-words">Look up: {HELP[kind].map(id => <button key={id} type="button" className="ml-link" onClick={() => lookUp(id)}>{GLOSSARY.find(entry => entry.id === id).term}</button>)}</p>} done={progress.set[kind]} onDone={(k) => update(p => ({ ...p, set: { ...p.set, [k]: true } }))} />)}
+      {order.map((kind, i) => <Practice key={kind} kind={kind} make={lesson.kinds[kind].make} title={`Problem ${i + 1}`} words={<p className="ml-words">Look up: {lesson.help[kind].map(id => <button key={id} type="button" className="ml-link" onClick={() => lookUp(id)}>{termOf(id).term}</button>)}</p>} done={progress.set[kind]} onDone={(k) => update(p => ({ ...p, set: { ...p.set, [k]: true } }))} />)}
     </>
   )
 }
@@ -39,7 +39,7 @@ export function Test({ lesson, progress, update, running, setRunning }) {
   const missed = progress.missed.filter(kind => kinds.includes(kind) && !progress.test[kind])
 
   const start = (which) => {
-    setSheet(shuffle(which).map(kind => ({ kind, problem: KINDS[kind].make(Math.random) })))
+    setSheet(shuffle(which).map(kind => ({ kind, problem: lesson.kinds[kind].make(Math.random) })))
     setAnswers([]); setGiven(''); setFixed({}); setRunning(true)
   }
   const [unread, setUnread] = useState(null)
@@ -75,7 +75,7 @@ export function Test({ lesson, progress, update, running, setRunning }) {
             {answers.map((a, i) => (
               <details key={i}><summary><span className={`ml-tag ${a.right ? 'ok' : 'bad'}`}>{a.right ? '✓ right' : '✗ missed'}</span> {stepOf(a.kind).title}</summary>
                 <Prose>{sheet[i].problem.ask}</Prose>
-                <p>You answered <strong>{a.given}</strong>{!a.right && <>. The answer is <strong>{String(sheet[i].problem.answer).replace('-', '−')} {sheet[i].problem.unit}</strong></>}.</p>
+                <p>You answered <strong>{a.given}</strong>{!a.right && <>. The answer is <strong>{answerOf(sheet[i].problem)}</strong></>}.</p>
                 {a.say && <p className="ml-say bad">{a.say}</p>}
                 <Working steps={sheet[i].problem.steps} />
               </details>
@@ -94,7 +94,7 @@ export function Test({ lesson, progress, update, running, setRunning }) {
             <section key={kind} className="ml-again">
               <h3>{stepOf(kind).title}</h3>
               <Prose>{stepOf(kind).again}</Prose>
-              <Practice kind={kind} title="Try it now" done={fixed[kind]} onDone={(k) => setFixed(f => ({ ...f, [k]: true }))} />
+              <Practice kind={kind} make={lesson.kinds[kind].make} title="Try it now" done={fixed[kind]} onDone={(k) => setFixed(f => ({ ...f, [k]: true }))} />
             </section>
           ))}
           <button type="button" className="ml-primary" disabled={!allDone(missed, fixed)} onClick={() => start(missed)}>Test me on {missed.length === 1 ? 'this' : 'these'} again</button>

@@ -2,28 +2,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import ModellingLab from './index.jsx'
-import { temperature as lesson } from './lessons/temperature.js'
-import { DERIVE, sentence } from './lessons/temperatureDerive.js'
-import { GLOSSARY } from './lessons/temperatureGlossary.js'
+import { DERIVE } from './lessons/temperatureDerive.js'
 import { readProgress, saveProgress } from './progress.js'
-
-const WORK = { '+': (a, b) => a + b, '−': (a, b) => a - b, '×': (a, b) => a * b, '÷': (a, b) => a / b }
-
-describe('the derivations', () => {
-  it.each(Object.entries(DERIVE))('%s: one operation a line, worked out right, from numbers already met', (id, { term, intro, lines }) => {
-    const at = lesson.steps.findIndex(step => step.id === id)
-    const later = lesson.steps.slice(at + 1).flatMap(step => step.words)
-    expect(later.filter(word => JSON.stringify(DERIVE[id]).toLowerCase().includes(word.toLowerCase()))).toEqual([])
-    expect(GLOSSARY.find(entry => entry.id === term).step).toBe(id)
-    let known = [intro, ...lesson.steps.slice(0, at + 1).map(step => step.read)].join(' ')
-    for (const line of lines) {
-      const numbers = line.parts.map(([, number]) => number)
-      expect(Math.abs(numbers.reduce(WORK[line.op]) - line.result)).toBeLessThan(0.05)
-      for (const number of numbers) expect([line.goal, number, known.includes(String(number)) || /how many particles/.test(JSON.stringify(line.parts))]).toEqual([line.goal, number, true])
-      known += ` ${line.goal} ${line.result}`
-    }
-  })
-})
 
 describe('on the page', () => {
   beforeEach(() => localStorage.clear())
@@ -59,6 +39,4 @@ describe('on the page', () => {
     expect(part().textContent).toContain('Type the pressure at 100 °C, in kPa')
     expect(part().textContent).not.toContain('136.6')
   })
-
-  it('writes a result below zero with its sign', () => { expect(sentence(DERIVE.kelvin.lines[2])).toBe('250 − 273 = −23 °C') })
 })

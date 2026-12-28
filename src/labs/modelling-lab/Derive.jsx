@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { DERIVE, sentence } from './lessons/temperatureDerive.js'
-import { readNumber } from './lessons/temperatureProblems.js'
+import { sentence } from './lessons/deriveKit.js'
+import { show } from './lessons/problemKit.js'
+import { readNumber } from './mark.js'
 
-const minus = (value) => String(value).replace('-', '−')
 const near = (a, b) => Math.abs(a - b) <= Math.abs(b) * 0.004
 
 /** What is typed next: a number of the calculation, or what comes out of it. */
@@ -13,7 +13,7 @@ function wanted(line, part) {
 
 /** The calculation as far as it has been typed, with a gap for what comes next. */
 function Equation({ line, part }) {
-  const cell = (i, value) => <span key={i} className={i < part ? 'ok' : i === part ? 'now' : 'gap'}>{i < part ? minus(value) : i === part ? '?' : '\u00a0'}</span>
+  const cell = (i, value) => <span key={i} className={i < part ? 'ok' : i === part ? 'now' : 'gap'}>{i < part ? show(value) : i === part ? '?' : '\u00a0'}</span>
   return (
     <div className="ml-equation" aria-hidden="true">
       {line.parts.map(([, number], i) => <span key={i} className="pair">{i > 0 && <b>{line.op}</b>}{cell(i, number)}</span>)}
@@ -43,7 +43,7 @@ export function Derive({ derive, done, onFinish }) {
     const value = readNumber(given)
     if (value === null || !near(value, next.number)) {
       setWrong(value === null ? 'Type a number, such as 12.5.'
-        : reveal ? `Not quite. Type ${minus(next.number)}.`
+        : reveal ? `Not quite. Type ${show(next.number)}.`
           : next.result && near(-value, next.number) ? 'The size is right, but look at the order. Are you taking away more than you have, or less?'
             : next.result ? 'Not that. Type the calculation above into your calculator, from left to right.' : `Not that one. We need ${next.ask}.`)
       return
@@ -68,17 +68,17 @@ export function Derive({ derive, done, onFinish }) {
               <p className="goal">{line.goal}</p>
               <Equation line={line} part={filled} />
               <ul>
-                {Array.from({ length: filled }, (_, k) => { const w = wanted(line, k); return <li key={k}><strong>✓ {minus(w.number)}{w.result && ` ${line.unit}`}</strong> {w.why}</li> })}
+                {Array.from({ length: filled }, (_, k) => { const w = wanted(line, k); return <li key={k}><strong>✓ {show(w.number)}{w.result && ` ${line.unit}`}</strong> {w.why}</li> })}
               </ul>
               {i === at.line && (
                 <form onSubmit={submit} role="status">
-                  <label htmlFor={id}>{next.result ? <>Now work it out: <strong>{line.parts.map(([, n]) => minus(n)).join(` ${line.op} `)}</strong></> : <>Type {next.ask}{reveal && <>: <strong>{minus(next.number)}</strong></>}</>}</label>
+                  <label htmlFor={id}>{next.result ? <>Now work it out: <strong>{line.parts.map(([, n]) => show(n)).join(` ${line.op} `)}</strong></> : <>Type {next.ask}{reveal && <>: <strong>{show(next.number)}</strong></>}</>}</label>
                   <div className="ml-type">
                     <input ref={field} id={id} type="text" autoComplete="off" value={given} onChange={(event) => { setGiven(event.target.value); setWrong(null) }} />
                     <button type="submit" disabled={given.trim() === ''}>Enter</button>
                     {!reveal && <button type="button" className="ml-link" onClick={() => { setShown(true); field.current?.focus() }}>Show me</button>}
                   </div>
-                  {next.result && shown && <p className="ml-note">It comes to <strong>{minus(next.number)}</strong>. Type that.</p>}
+                  {next.result && shown && <p className="ml-note">It comes to <strong>{show(next.number)}</strong>. Type that.</p>}
                   {wrong && <p className="ml-say bad">{wrong}</p>}
                 </form>
               )}
@@ -93,6 +93,6 @@ export function Derive({ derive, done, onFinish }) {
 }
 
 /** The learner's finished working, for the glossary. */
-export const OwnWorking = ({ id }) => (
-  <div className="ml-own"><strong>You worked this out:</strong><ul>{DERIVE[id].lines.map((line, i) => <li key={i}><strong>{sentence(line)}</strong><br />{line.because}</li>)}</ul></div>
+export const OwnWorking = ({ derive }) => (
+  <div className="ml-own"><strong>You worked this out:</strong><ul>{derive.lines.map((line, i) => <li key={i}><strong>{sentence(line)}</strong><br />{line.because}</li>)}</ul></div>
 )

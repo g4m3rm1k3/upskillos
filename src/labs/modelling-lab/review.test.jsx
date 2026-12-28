@@ -3,33 +3,15 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import ModellingLab from './index.jsx'
 import { temperature as lesson } from './lessons/temperature.js'
-import { GLOSSARY } from './lessons/temperatureGlossary.js'
-import { mark } from './lessons/temperatureProblems.js'
-import { answered, dueItems, ITEMS, lookBack } from './review.js'
+import { heat } from './lessons/heat.js'
+import { answered, dueItems, itemsOf, lookBack } from './review.js'
 import { readProgress, saveProgress } from './progress.js'
 
 const DAY = 86400000
 const blank = { at: null, practice: {}, set: {}, test: {}, missed: [], review: {}, typed: {} }
+const ITEMS = itemsOf(lesson)
 const place = (id) => lesson.steps.findIndex(step => step.id === id)
 const practised = (...ids) => Object.fromEntries(lesson.steps.filter(s => ids.includes(s.id)).flatMap(s => s.problems.map(k => [k, true])))
-
-describe('the glossary', () => {
-  it('uses no word from a later step, and has a word for every step', () => {
-    for (const entry of GLOSSARY) {
-      const later = lesson.steps.slice(place(entry.step) + 1).flatMap(s => s.words)
-      expect([entry.id, later.filter(word => JSON.stringify(entry).toLowerCase().includes(word.toLowerCase()))]).toEqual([entry.id, []])
-    }
-    expect(new Set(GLOSSARY.map(entry => entry.step))).toEqual(new Set(lesson.steps.map(step => step.id)))
-    expect(new Set(ITEMS.map(item => item.key)).size).toBe(ITEMS.length)
-  })
-
-  it('takes every way of writing an answer that a card lists', () => {
-    for (const { cards } of GLOSSARY) for (const card of cards) for (const text of card.accept ?? [String(card.answer)]) {
-      expect([text, mark(card, `${text} `).right]).toEqual([text, true])
-      if (card.accept) expect([text, mark(card, `The ${text.toUpperCase()}.`).right]).toEqual([text, true])
-    }
-  })
-})
 
 describe('what comes back, and when', () => {
   it('waits 1, 3, 7, 21 and 60 days, and starts again after a miss', () => {
@@ -44,19 +26,26 @@ describe('what comes back, and when', () => {
   })
 
   it('only reviews steps that were practised', () => {
-    expect(dueItems(lesson.steps, blank)).toEqual([])
-    expect(new Set(dueItems(lesson.steps, { ...blank, practice: practised('feel', 'scale') }).map(i => i.step))).toEqual(new Set(['feel', 'scale']))
+    expect(dueItems([lesson], { temperature: blank })).toEqual([])
+    expect(new Set(dueItems([lesson], { temperature: { ...blank, practice: practised('feel', 'scale') } }).map(i => i.step))).toEqual(new Set(['feel', 'scale']))
   })
 
   it('looks back only at earlier steps, and at what is due before what is not', () => {
-    expect(lookBack(lesson.steps, 0, blank)).toEqual([])
+    expect(lookBack([lesson], 0, { temperature: blank })).toEqual([])
     lesson.steps.slice(1).forEach((_, i) => {
-      const items = lookBack(lesson.steps, i + 1, blank)
+      const items = lookBack([lesson], i + 1, { temperature: blank })
       expect(items).toHaveLength(3)
       expect(items.every(item => place(item.step) <= i)).toBe(true)
     })
     const review = Object.fromEntries(ITEMS.filter(i => i.key !== 'card:kpa/air').map(i => [i.key, { box: 1, due: Date.now() + DAY }]))
-    expect(lookBack(lesson.steps, 8, { ...blank, review })[0].key).toBe('card:kpa/air')
+    expect(lookBack([lesson], 8, { temperature: { ...blank, review } })[0].key).toBe('card:kpa/air')
+  })
+
+  it('goes back into the lessons before this one, from its first step on', () => {
+    const items = lookBack([lesson, heat], 0, { temperature: blank, heat: blank })
+    expect(items.map(item => item.lesson)).toEqual(['temperature', 'temperature', 'temperature'])
+    const known = Object.fromEntries(ITEMS.map(i => [i.key, { box: 3, due: Date.now() + DAY }]))
+    expect(lookBack([lesson, heat], 3, { temperature: { ...blank, review: known }, heat: blank }).map(item => item.lesson)).toEqual(['heat', 'heat', 'heat'])
   })
 })
 

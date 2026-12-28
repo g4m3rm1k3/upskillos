@@ -2,7 +2,7 @@
 // A task shows its new Python on a candle and asks for it on the bottle. `lines` is the answer,
 // `program` the whole file with that answer in it. `checks` run in the learner's own variables
 // after their code (helpers in ../python.js). The first one that fails says its `say`, in which
-// {…} is worked out by Python. bottleProgram.test.js runs all of it in real Python.
+// {…} is worked out by Python. programs.test.js runs all of it in real Python.
 const DATA = `temperature = [10, 25, 40, 55, 70]
 pressure = [93.6, 98.0, 103.5, 107.9, 113.2]`
 const IMPORT = 'import matplotlib.pyplot as plt'
@@ -293,7 +293,7 @@ for m, h in zip(minutes, height):
       { test: '_close(misses, [p - rule(t) for t, p in zip(temperature, pressure)])', say: 'The misses aren\'t right yet. For each pair it should be the pressure minus `rule` of the temperature.' }],
     because: 'The first and the last are 0, because you drew the line through them. (Or almost 0, such as −1.4e-14. That\'s −0.000000000000014: computers round off too.) The others are small.' },
 
-  { id: 'worst', title: 'How big is the biggest?', teach: `
+  { id: 'worst', look: 'printed', title: 'How big is the biggest?', teach: `
 \`max(list)\` gives the biggest number in a list. But for a miss of −0.5, "biggest" goes wrong: 0.1 is more than −0.5, and yet −0.5 is further off. We want the *size*, without the sign. That's what \`abs\` does: \`abs(-0.5)\` is 0.5, and \`abs(0.5)\` is 0.5 too.
 
 ~~~python
@@ -310,7 +310,7 @@ print(max(sizes))
       { test: '_printed(max(sizes))', say: 'The list is right. Now print the biggest one: `print(max(sizes))`.' }],
     because: 'Half a kPa. (Python may write 0.5000000000000 and some stray digits.) That\'s how much these readings wobble. Remember it, because you\'ll judge your model by it.' },
 
-  { id: 'predict', title: 'Let the model speak first', teach: `
+  { id: 'predict', look: 'printed', title: 'Let the model speak first', teach: `
 So far the rule has only repeated what it was made from. Now ask it something new. The bottle was warmed once more, to **85 °C**, and the pressure was read. That reading exists, but you don't get to see it yet.
 
 First the model has to commit itself.`,
@@ -337,7 +337,7 @@ There's only one dot, but \`scatter\` wants lists, so each number gets its own b
       { test: '_side()[1] > 118.4 and _bottom()[1] > 85', say: 'The dot is drawn, but outside of the picture. Your side ends at {_side()[1]:g}. Make room.' }],
     because: 'It missed by only 0.3 kPa, and the readings wobble by up to 0.5 anyway. The model had never seen this dot, and the line goes right to it. It passed.' },
 
-  { id: 'pattern', title: 'Look at the misses by themselves', teach: `
+  { id: 'pattern', look: 1, title: 'Look at the misses by themselves', teach: `
 On your graph, the misses are too small to see well. So give them a graph of their own:
 
 ~~~python
@@ -360,7 +360,7 @@ plt.axhline(0)
 const CHECKED = file(MODEL, MISSES, WORST, PREDICT, MEASURE)
 
 export const LIMITS_CODE = [
-  { id: 'backwards', title: 'Turn the bottle into a thermometer', teach: `
+  { id: 'backwards', look: 'printed', title: 'Turn the bottle into a thermometer', teach: `
 The rule goes from minutes to height. But what if you know the height and want the time? Undo the rule, last thing first:
 
 ~~~python
