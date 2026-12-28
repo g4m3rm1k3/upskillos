@@ -264,6 +264,7 @@ def turn_right(picture):
   png: {
     title: 'Write a real image file',
     prompt: 'Build a PNG file from its parts, as `bytes`.\n\n- `chunk(name, data)`: the length of `data` in four bytes, the name, the data, and the check value in four bytes.\n- `header(width, height)`: the 13 bytes of the header.\n- `png(picture)`: the whole file. A picture is a list of rows of `(red, green, blue)`.\n\nThe check value and the packing are done for you: `zlib.crc32(…)` and `zlib.compress(…)`. You\'ll write your own later in this lab.\n\n**Press Run: your browser opens the file you made, and you can download it.** `read_back`, used by the checks, is the lab\'s own PNG reader, and it says what is wrong.',
+    makes: 'png',
     call: 'png(SUNSET)',
     prelude: READ_BACK,
     starter: `import zlib

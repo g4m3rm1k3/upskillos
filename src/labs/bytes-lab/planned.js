@@ -5,15 +5,6 @@ const lessons = list => list.map(([id, title, makes, teaches]) => ({ id, title, 
 
 export const PLANNED = [
   {
-    id: 'sound', title: 'Sound', blurb: 'From a moving wave to a sound file you can play.',
-    lessons: lessons([
-      ['samples', 'How can numbers be a sound?', 'A tone you can hear', 'Measuring a wave many times a second, with sine taught from a point going round a circle.'],
-      ['levels', 'What is lost when a sound is measured?', 'The same sound with 8, 4 and 2 bits, to compare by ear', 'Rounding to levels, the noise it adds, and what happens when a sound is too loud.'],
-      ['aliasing', 'Why 44,100 measurements a second?', 'A high tone that comes out as a low one', 'Why two different waves can give the same measurements, and how fast is fast enough.'],
-      ['wav', 'What is in a sound file?', 'A WAV file, written byte by byte, to download and play', 'The header field by field, and the samples that follow it.'],
-    ]),
-  },
-  {
     id: 'files', title: 'Files and streams', blurb: 'How data keeps its shape when all you can store is bytes in a row.',
     lessons: lessons([
       ['byte-order', 'Which byte comes first?', 'Numbers written both ways round, and read back', 'Big-endian and little-endian: what goes wrong when writer and reader disagree.'],

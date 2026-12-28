@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { toBits, toHex } from '../bits.js'
 import { drawRule, EDITS, greyOf, hexOf, layOut, MOON, pngFields, RULES, SHAPES } from '../pictures.js'
 import { Chips, NumberBox } from './bitFigures.jsx'
+import FileFields from './FileFields.jsx'
 import Pixels from './Pixels.jsx'
 
 export function DotGrid({ start = 'a face' }) {
@@ -83,7 +84,6 @@ const COLOURS = [[220, 60, 50], [250, 200, 60], [60, 160, 90], [60, 120, 220], [
 export function PngFile() {
   const [width, setWidth] = useState(3)
   const [height, setHeight] = useState(2)
-  const [at, setAt] = useState(4)
   const fields = useMemo(() => pngFields(Array.from({ length: height }, (_, y) => Array.from({ length: width }, (_, x) => COLOURS[(y * width + x) % COLOURS.length]))), [width, height])
   const [url, setUrl] = useState('')
   useEffect(() => {
@@ -91,11 +91,8 @@ export function PngFile() {
     setUrl(made)
     return () => URL.revokeObjectURL(made)
   }, [fields])
-  const parts = [...new Set(fields.map(f => f.part))], picked = fields[at]
-  return <>
-    <div className="bb-row"><NumberBox label="Dots in a row" value={width} low={1} high={6} onChange={setWidth} /><NumberBox label="Rows" value={height} low={1} high={4} onChange={setHeight} />
-      {url && <img className="bb-tiny" src={url} alt={`The file opened by your browser: ${width} by ${height} dots`} style={{ width: width * 22, height: height * 22 }} />}<span className="bb-quiet">{fields.reduce((sum, f) => sum + f.bytes.length, 0)} bytes, opened by your browser</span></div>
-    <div className="bb-file">{parts.map(part => <section key={part}><h4>{part}</h4><div>{fields.map((f, i) => f.part === part && <button key={i} type="button" aria-pressed={i === at} onClick={() => setAt(i)}><small>{f.name}</small><code>{f.bytes.slice(0, 28).join(' ')}{f.bytes.length > 28 ? ' …' : ''}</code></button>)}</div></section>)}</div>
-    <p className="bb-say" role="status"><strong>{picked.part}, {picked.name}.</strong> {picked.says}</p>
-  </>
+  return <FileFields fields={fields} start={4}>
+    <NumberBox label="Dots in a row" value={width} low={1} high={6} onChange={setWidth} /><NumberBox label="Rows" value={height} low={1} high={4} onChange={setHeight} />
+    {url && <img className="bb-tiny" src={url} alt={`The file opened by your browser: ${width} by ${height} dots`} style={{ width: width * 22, height: height * 22 }} />}<span className="bb-quiet">opened by your browser</span>
+  </FileFields>
 }

@@ -656,6 +656,25 @@
 .bb-file small { font-size: 11px; color: var(--app-muted); }
 .bb-file code { background: none; border: 0; padding: 0; color: var(--app-text); font-size: 12.5px; white-space: normal; }
 
+/* Sound: a wave with its samples, and the circle it comes from */
+.bb-wave { display: block; width: 100%; max-height: 250px; margin: 12px 0; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-bg); }
+.bb-lab :is(.bb-wave, .bb-circle) :is(path, .ring) { fill: none; stroke-width: 2; }
+.bb-wave .soft { stroke: var(--app-line-strong); }
+.bb-wave .heard { stroke: var(--bb-label); }
+.bb-lab .axis { stroke: var(--app-line-strong); }
+.bb-wave .level { stroke: var(--app-line); }
+.bb-wave g line { stroke: color-mix(in srgb, var(--bb-right) 45%, transparent); }
+.bb-wave g circle, .bb-circle .point { fill: var(--bb-right); }
+.bb-wave g.on circle, .bb-lab .bb-circle .point { fill: var(--bb-label); }
+.bb-circle { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: center; }
+.bb-circle .ring { stroke: var(--app-line-strong); }
+.bb-circle .arm { stroke: var(--app-muted); stroke-width: 2; }
+.bb-circle .drop { stroke: var(--bb-label); stroke-width: 3; }
+.bb-card .bb-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; }
+.bb-legend span::before { content: ''; display: inline-block; width: 20px; height: 3px; margin-right: 7px; vertical-align: 4px; background: var(--app-line-strong); }
+.bb-legend .heard::before { background: var(--bb-label); }
+.bb-lab audio { width: 300px; height: 40px; }
+
 /* Python task editor */
 .bb-call { display: flex; align-items: center; gap: 10px; margin: 12px 0; font-size: 13px; font-weight: 600; color: var(--app-muted); }
 .bb-call input { flex: 1; min-width: 0; font-family: var(--bb-mono); font-size: 13px; color: var(--app-text); }

@@ -1,8 +1,15 @@
 // Python that turns what the learner's function returned into something the page can draw. It gives
-// JSON text, or None when the value isn't a picture or a file, and then only the value is shown.
+// JSON text, or None when the value isn't a picture, a sound or a file, and then only the value is shown.
 export const VIEW = `
 def _ml_view(value):
     import base64, json
+    if type(value).__name__ == "Sound":
+        heights = list(value.heights)[:600000]
+        if not heights or not all(isinstance(h, (int, float)) for h in heights):
+            return json.dumps({"kind": "problem", "text": "This can't be played: a sound is a list of numbers, with at least one in it."})
+        loud = sum(1 for h in heights if h > 1 or h < -1)
+        data = b"".join(round(max(-1, min(1, h)) * 32767).to_bytes(2, "little", signed=True) for h in heights)
+        return json.dumps({"kind": "sound", "rate": int(value.rate), "loud": loud, "data": base64.b64encode(data).decode()})
     def picture(rows, kind):
         return json.dumps({"kind": kind, "width": len(rows[0]), "height": len(rows), "data": base64.b64encode(bytes(v for row in rows for v in row)).decode()})
     if isinstance(value, (bytes, bytearray)):
@@ -29,12 +36,13 @@ def _ml_view(value):
     return picture(rows, "colour" if colour else "grey")
 `
 
-/** The view as { kind, width, height, dots } with dots as [r, g, b] rows, or a file's bytes. */
+/** The view as a picture's rows of dots, a sound's heights, a file's bytes, or a problem to report. */
 export function readView(text) {
   const view = JSON.parse(text)
   if (!view.data) return view
   const bytes = Uint8Array.from(atob(view.data), c => c.charCodeAt(0))
   if (view.kind === 'file') return { kind: 'file', bytes }
+  if (view.kind === 'sound') return { ...view, heights: Array.from(new Int16Array(bytes.buffer), s => s / 32767) }
   const per = view.kind === 'colour' ? 3 : 1, width = view.width / per
   const rows = Array.from({ length: view.height }, (_, y) => Array.from({ length: width }, (_, x) => {
     const at = (y * width + x) * per
