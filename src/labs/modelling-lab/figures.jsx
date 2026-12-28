@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { FLOW_FIGURES } from './flowFigures.jsx'
 import { HEAT_FIGURES } from './heatFigures.jsx'
 import { MATERIAL_FIGURES } from './materialFigures.jsx'
 
@@ -101,4 +102,4 @@ function Gas() {
   )
 }
 
-export const FIGURES = { column: Column, particles: Particles, gas: Gas, ...HEAT_FIGURES, ...MATERIAL_FIGURES }
+export const FIGURES = { column: Column, particles: Particles, gas: Gas, ...HEAT_FIGURES, ...MATERIAL_FIGURES, ...FLOW_FIGURES }

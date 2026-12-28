@@ -47,6 +47,8 @@ map, with "Coming soon" on what isn't written. Don't copy the list here: this pa
 | Why melting ice takes heat and stays at 0 °C (lessons 1, 2 and 3) | `melting` |
 | Fitting done properly (lesson 3) | `fitting`, lesson 8 |
 | Why a spoon cools so fast, and why a lid helps (lesson 3) | `flow`, lesson 4 |
+| Why a gram of steam takes as much as 2300 J (lesson 4) | `melting` |
+| What happens with one piece for each minute (lesson 4) | `firstcooling`, lesson 5 |
 | The test on a lesson comes in the next one | every lesson |
 
 ## Still to do in the lab itself

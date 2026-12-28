@@ -186,6 +186,52 @@ describe('the water program', () => {
   })
 })
 
+describe('the flow program', () => {
+  const task = find('flow.py')
+  it.each([
+    ['steady', c => c.replace('(gaps, watts)', '(watts, gaps)'), 'watts are along the bottom'],
+    ['each', c => c.replace('w / d', 'd / w'), 'divided the gap by the watts'],
+    ['loss', c => c.replace('return ', ''), 'forget the word `return`'],
+    ['loss', c => c.replace('[0, 60], [loss(0), loss(60)]', '[10, 60], [loss(10), loss(60)]'), 'from 0 to 60'],
+    ['through', c => c.replace('(t / 1000)', 't'), '5 *metres* thick'],
+    ['through', c => c.replace('(t / 1000)', 't / 1000'), 'brackets around the thickness'],
+    ['through', c => c.replace('range(3, 41)', 'range(3, 40)'), 'ends at 39'],
+    ['resists', c => c.replace('40 / w', 'w / 40'), 'watts by the gap'],
+    ['air', c => c.replace('(40 - 5)', '40'), 'only 40 − 5 = 35 mm'],
+    ['air', c => c.replace('(40 - 5)', '40 - 5'), 'brackets around both'],
+    ['flow', c => c.replace('(air + per_mm * t)', 'air + per_mm * t'), 'divided by `air` only'],
+    ['steam', c => c.replace('sides = lidded', 'sides = open_mug'), 'came *after* the lid'],
+    ['scales', c => c.replace('(5 * 60)', '5'), 'joules leave in a *minute*'],
+    ['scales', c => c.replace('(5 * 60)', '5 * 60'), 'Put the seconds in brackets'],
+    ['bars', c => c.replace(' * 100\nprint(percent)', '\nprint(percent)'), 'multiply by 100'],
+    ['bars', c => c.replace('[steam, sides, wrapped]', '[steam, sides]').replace('"sides", "still lost"', '"sides"'), 'it has 2'],
+    ['pace', c => c.replace('power * 60', 'power'), 'in a *second*'],
+    ['minutes', c => c.replace('20 / pace(22.4, 1110)', 'pace(22.4, 1110) / 20'), 'the other way round'],
+    ['pieces', c => c.replace('/ 60 * d', '/ 60 * 60'), 'pieces take equally long'],
+    ['pieces', c => c.replace('times[-1] + 5', '5'), 'added to the time before'],
+    ['compare', c => c.replace('[5, 10, 15, 20]', '[5, 10, 15, 25]'), 'four measurements'],
+  ])('%s: explains a mistake (%#)', (id, spoil, say) => {
+    const code = spoil(task(id).program)
+    expect(code).not.toBe(task(id).program)
+    const got = grade(code, task(id))
+    expect(got.say.toLowerCase()).toContain(say.toLowerCase())
+    expect(got.right).toBe(false)
+  })
+
+  it('takes a list made the long way too', () => {
+    const { program } = task('each')
+    expect(grade(program.replace('each = [w / d for d, w in zip(gaps, watts)]', 'each = []\nfor d, w in zip(gaps, watts):\n    each.append(w / d)'), task('each')).right).toBe(true)
+  })
+
+  it('prints what the text says it prints', () => {
+    const { output } = grade(task('compare').program, task('compare'))
+    const numbers = output.match(/-?\d+(\.\d+)?/g).map(Number)
+    for (const [value, digits] of [[0.5025, 4], [25.1, 1], [16, 0], [0.505, 3], [2.02, 2], [0.94, 2], [19.8, 1], [20.1, 1], [38.1, 1], [13.3, 1], [38.3, 1], [63, 0], [1.2, 1], [10.7, 1], [16.5, 1], [19.1, 1]]) {
+      expect([value, numbers.some(n => Math.abs(n - value) <= 0.51 * 10 ** -digits)]).toEqual([value, true])
+    }
+  })
+})
+
 describe('the metal program', () => {
   const task = find('metal.py')
   it.each([

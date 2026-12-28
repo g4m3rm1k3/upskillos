@@ -13,6 +13,7 @@ def _close(a, b):
     return len(a) == len(b) and all(_near(x, y) for x, y in zip(a, b))
 def _dots(i=0): return _shown[i]['dots']
 def _lines(i=0): return _shown[i]['lines']
+def _bars(i=0): return _shown[i]['bars']
 def _bottom(): return _shown[0]['bottom']
 def _side(): return _shown[0]['side']
 def _names(i=0): return _shown[i]['names']
@@ -41,6 +42,7 @@ def _show(*args, **more):
     def look(ax):
         return dict(dots=[[float(x), float(y)] for c in ax.collections for x, y in c.get_offsets()],
                     lines=[sorted([number(x), number(y)] for x, y in zip(l.get_xdata(), l.get_ydata())) for l in ax.get_lines()],
+                    bars=[float(p.get_height()) for p in ax.patches],
                     bottom=[float(v) for v in ax.get_xlim()], side=[float(v) for v in ax.get_ylim()], names=[ax.get_xlabel(), ax.get_ylabel()])
     _shown[:] = [look(_plt.figure(n).gca()) for n in _plt.get_fignums()]
 _plt.show = _show
