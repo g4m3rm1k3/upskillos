@@ -1,7 +1,7 @@
 {
   "scope": "Direct track Markdown lessons; support files excluded. Signals require human review and never certify mastery.",
   "summary": {
-    "lessons": 953,
+    "lessons": 954,
     "tracks": 146,
     "errors": {},
     "signals": {
@@ -11100,6 +11100,17 @@
       "maturity": "in-development",
       "firstStep": "Where does it end?",
       "firstIndependentTask": "Your turn: nobody gets through",
+      "signals": [],
+      "errors": []
+    },
+    {
+      "id": "swe-s03-structure/03-14-02-filling-and-reviewing-a-contract",
+      "track": "swe-s03-structure",
+      "title": "Filling and Reviewing a Contract",
+      "level": "bridge",
+      "maturity": "in-development",
+      "firstStep": "A wish and a contract",
+      "firstIndependentTask": "Your turn: three sentences without a test",
       "signals": [],
       "errors": []
     },
