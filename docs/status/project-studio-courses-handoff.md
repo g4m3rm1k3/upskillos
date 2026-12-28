@@ -6,12 +6,12 @@ Software Engineering and Build a Spreadsheet. Last updated 2026-12-27. Read this
 
 | Course | Written, to the bar, walked and pushed | Next |
 |---|---|---|
-| Software Engineering | stage 1, stage 2, and 03-01-01 to 03-11-02 (92 lessons) | **03-12-01**, then onwards. Stage 3 is mapped: 6 of its 30 lessons are left |
+| Software Engineering | stage 1, stage 2, and 03-01-01 to 03-12-01 (93 lessons) | **03-12-02**, then onwards. Stage 3 is mapped: 5 of its 30 lessons are left |
 | Build a Spreadsheet | sprints 0 to 11 (92 lessons) | sprint 12, after Software Engineering stage 3 |
 
 **Order of work** (the owner asked on 2026-12-27 to go on with both courses while they learn):
 
-1. **03-12-01**, then the rest of stage 3 in map order, lesson after lesson in the same session.
+1. **03-12-02**, then the rest of stage 3 in map order, lesson after lesson in the same session.
 2. **Keep the challenges ahead of the owner.** At the start of a session, ask nothing and look at what they last said about their place (2026-12-27: doing 01-01-02). When they are in module 1.2, do 1.3 before the next new lesson, and so on. If they say the hints came too late or too soon, change the lead-up in the next module.
 3. Spreadsheet sprint 12 after stage 3. Then agree the order with the owner: what is left is Software Engineering stages 4 to 10 (84 modules, not yet mapped into lessons) and spreadsheet sprints 12 to 26.
 
