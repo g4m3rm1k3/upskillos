@@ -1,4 +1,4 @@
-import { BookOpen, Flame, Hammer, ListTree, Thermometer, Wind } from 'lucide-react'
+import { BookOpen, Coffee, Flame, Hammer, ListTree, Thermometer, Wind } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { CourseMap } from './CourseMap.jsx'
 import { Derive } from './Derive.jsx'
@@ -12,7 +12,7 @@ import { LESSONS } from './lessons/index.js'
 import { allDone, kindsOf, readOpen, readProgress, saveOpen, saveProgress, stepDone } from './progress.js'
 import './lab.css'
 
-const ICONS = { temperature: Thermometer, heat: Flame, materials: Hammer, flow: Wind }
+const ICONS = { temperature: Thermometer, heat: Flame, materials: Hammer, flow: Wind, firstcooling: Coffee }
 const nameOf = (lesson) => `Lesson ${LESSONS.indexOf(lesson) + 1}: ${lesson.title}`
 
 function Step({ lesson, step, number, all, updateIn, next, lookUp }) {

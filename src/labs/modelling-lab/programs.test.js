@@ -232,6 +232,49 @@ describe('the flow program', () => {
   })
 })
 
+describe('the cup program', () => {
+  const task = find('cup.py')
+  it.each([
+    ['readings', c => c.replace('(minutes, tea)', '(tea, minutes)'), 'temperatures are along the bottom'],
+    ['after_minute', c => c.replace('return temp - drop', 'return drop'), 'how far it *drops*'],
+    ['after_minute', c => c.replace('temp - drop', 'temp + drop'), 'gets warmer'],
+    ['after_minute', c => c.replace('0.37 * (temp - 20)', '0.37 * temp - 20'), 'Is the gap in brackets'],
+    ['after_minute', c => c.replace('power * 60', 'power'), 'one *second*'],
+    ['temps', c => c.replace('range(90)', 'range(89)'), 'has 90 values'],
+    ['temps', c => c.replace('after_minute(temps[-1])', 'after_minute(temps[0])'), 'from the *latest* one'],
+    ['curve', c => c.replace('range(91)', 'range(90)').replace('plt.plot(clock, temps)\n', ''), 'ends at 89'],
+    ['misses', c => c.replace('v - temps[m]', 'temps[m] - v'), 'wrong way round'],
+    ['jump', c => c.replace('(1 - share)', 'share'), 'share that *goes*'],
+    ['jump', c => c.replace('** n', '* n'), 'After 0 minutes'],
+    ['jump', c => c.replace('20 + 60', '60'), 'plus 60 times'],
+    ['cool', c => c.replace('    return line\n', '        return line\n'), 'stops after one round'],
+    ['cool', c => c.replace('- room))', '- 20))'), 'Use `room`'],
+    ['cold', c => c.replace('cool(5, 20, 60)', 'cool(20, 5, 60)'), 'the start, the room and the minutes'],
+    ['when', c => c.replace('    return waited', '        return waited'), 'stops after one round'],
+    ['when', c => c.replace('(temp - room)\n        waited', '(temp - 20)\n        waited'), 'not for others'],
+    ['halves', c => c.replace('when(50, 20, 35)', 'when(80, 20, 35)'), 'Yours are'],
+    ['later', c => c.replace('return 5 + extra', 'return extra'), 'Both begin at 5'],
+    ['first', c => c.replace('- slower * (first', '- share * (first'), 'the old `share`'],
+    ['first', c => c.replace('(1110 + 200)\nfirst', '1110 + 200\nfirst'), 'in brackets'],
+    ['at_hour', c => c.replace('share * size', 'share'), 'Multiply by `size`'],
+    ['sizes', c => c.replace('0.5, 0.1', '0.5'), 'Yours are'],
+  ])('%s: explains a mistake (%#)', (id, spoil, say) => {
+    const code = spoil(task(id).program)
+    expect(code).not.toBe(task(id).program)
+    const got = grade(code, task(id))
+    expect(got.say.toLowerCase()).toContain(say.toLowerCase())
+    expect(got.right).toBe(false)
+  })
+
+  it('prints what the text says it prints', () => {
+    const { output } = grade(task('sizes').program, task('sizes'))
+    const numbers = output.match(/-?\d+(\.\d+)?/g).map(Number)
+    for (const [value, digits] of [[78.8, 1], [37.85, 2], [0.02, 2], [25.3, 1], [15.5, 1], [27, 0], [35, 0], [59.2, 1], [60.9, 1], [1.7, 1], [8, 1], [29.6, 1], [37.9, 1], [38.05, 2]]) {
+      expect([value, numbers.some(n => Math.abs(n - value) <= 0.51 * 10 ** -digits)]).toEqual([value, true])
+    }
+  })
+})
+
 describe('the metal program', () => {
   const task = find('metal.py')
   it.each([

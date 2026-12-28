@@ -515,7 +515,7 @@
 .ml-output-scroll { container-type: size; }
 .ml-results-pane [role='status']:not(:empty) { padding: 12px 14px; overflow: auto; max-height: 45%; border-top: 1px solid var(--app-line); background: var(--app-sunk); }
 .ml-results-pane .ml-say { margin: 0; }
-.ml-results-pane .ml-primary { margin-top: 10px; width: 100%; }
+.ml-results-pane .ml-primary { position: sticky; bottom: 0; margin-top: 10px; width: 100%; }
 .ml-empty { display: grid; justify-items: center; align-content: center; min-height: 180px; height: calc(100% - 28px); margin: 14px; border: 1.5px dashed var(--app-line-strong); border-radius: 12px; gap: 8px; text-align: center; padding: 24px; }
 .ml-empty svg { color: var(--ml-accent); margin-bottom: 4px; padding: 10px; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--ml-accent) 14%, transparent); }
 .ml-empty p { color: var(--app-muted); font-size: 13px; max-width: 26ch; margin: 0; }

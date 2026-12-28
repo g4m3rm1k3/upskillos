@@ -23,7 +23,7 @@ export function PyEditor({ label, code, onChange, onRun, disabled, fill = false 
         if (!fill) editor.onDidContentSizeChange(event => setHeight(event.contentHeight + 4))
       }}
       loading={<pre className="st-code">{code}</pre>}
-      options={{ ...(fill && { wordWrap: 'on', lineNumbersMinChars: 3 }), ariaLabel: label, minimap: { enabled: false }, fontSize: 13.5, lineHeight: 21, padding: { top: 12, bottom: 12 }, scrollBeyondLastLine: false, automaticLayout: true, tabSize: 4, overviewRulerLanes: 0, scrollbar: { alwaysConsumeMouseWheel: false, verticalScrollbarSize: 8 } }} />
+      options={{ ...(fill && { wordWrap: 'on', lineNumbersMinChars: 3, stickyScroll: { enabled: false } }), ariaLabel: label, minimap: { enabled: false }, fontSize: 13.5, lineHeight: 21, padding: { top: 12, bottom: 12 }, scrollBeyondLastLine: false, automaticLayout: true, tabSize: 4, overviewRulerLanes: 0, scrollbar: { alwaysConsumeMouseWheel: false, verticalScrollbarSize: 8 } }} />
   </div>
 }
 
