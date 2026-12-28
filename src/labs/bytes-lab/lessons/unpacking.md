@@ -69,6 +69,13 @@ why: Only one character is damaged. Any reader can find its place again at the n
 
 ## Now in code
 
+Four pieces of Python you can use here:
+
+- `chr(233)` looks up a number in the list of characters and gives `"é"`. `ord("é")` goes the other way and gives 233.
+- `data[1:3]` is a piece of a list: it starts at place 1 and stops **before** place 3, so you get places 1 and 2. Places are counted from 0.
+- `for later in data[1:3]:` goes through that piece, one byte at a time.
+- `[ord(character) for character in text]` makes a list by doing one thing to each item. It is a short way to write a loop that appends to a list.
+
 ```task
 decode
 ```

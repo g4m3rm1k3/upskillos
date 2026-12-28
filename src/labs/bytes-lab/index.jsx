@@ -6,7 +6,8 @@ import { useEntryLink } from '../../utils/entryLinks.js'
 import { useLabSolved } from '../../hooks/useLabProgress.js'
 import { useLocalStorage } from '../../hooks/useLocalStorage.js'
 import Markdown from '../qmaze-lab/Markdown.jsx'
-import { LESSONS, PARTS, PLANNED } from './curriculum.js'
+import { LESSONS, PARTS } from './curriculum.js'
+import { PLANNED, PLANNED_LESSONS } from './planned.js'
 import { workOf } from './parseLesson.js'
 import Ask from './Ask.jsx'
 import Drill from './Drill.jsx'
@@ -38,7 +39,25 @@ function Lesson({ lesson, isSolved, markSolved, onOpen }) {
       if (block.type === 'drill') return <Drill key={i} id={block.id} {...shared} />
       return <Task key={i} id={block.id} lessonId={lesson.id} {...shared} />
     })}
-    <footer>{next ? <button type="button" className="bb-primary" onClick={() => onOpen(next.id)}>Next: {next.title}</button> : <p>That is every lesson so far. Planned: {PLANNED.join(' · ')}.</p>}</footer>
+    <footer>{next ? <button type="button" className="bb-primary" onClick={() => onOpen(next.id)}>Next: {next.title}</button> : <button type="button" onClick={() => onOpen(PLANNED_LESSONS[0].id)}>That is every lesson so far. See what comes next</button>}</footer>
+  </article>
+}
+
+/** A lesson that isn't written yet: what it will teach, and nothing to solve. */
+function Placeholder({ lesson, onOpen }) {
+  const at = PLANNED_LESSONS.indexOf(lesson)
+  const before = PLANNED_LESSONS[at - 1], after = PLANNED_LESSONS[at + 1]
+  return <article className="bb-page">
+    <header>
+      <p className="bb-eyebrow">{lesson.part} · not written yet</p>
+      <h1>{lesson.title}</h1>
+      <dl><dt>It will teach</dt><dd>{lesson.teaches}</dd><dt>You'll make</dt><dd>{lesson.makes}</dd></dl>
+    </header>
+    <div className="bb-text"><p>This page holds the lesson's place, so you can see where the lab is going. It has no exercises yet and doesn't count towards your progress.</p></div>
+    <footer>
+      {before ? <button type="button" onClick={() => onOpen(before.id)}>◀ {before.title}</button> : <span />}
+      {after && <button type="button" onClick={() => onOpen(after.id)}>{after.title} ▶</button>}
+    </footer>
   </article>
 }
 
@@ -55,11 +74,12 @@ export default function BytesLab() {
     const query = new URLSearchParams(search)
     const character = [...(query.get('inspect') ?? '')][0]
     if (character) open('inspect', character)
-    else if (LESSONS.some(l => l.id === query.get('lesson'))) open(query.get('lesson'))
+    else if ([...LESSONS, ...PLANNED_LESSONS].some(l => l.id === query.get('lesson'))) open(query.get('lesson'))
   })
   const doneOf = lesson => workOf(lesson).filter(isSolved).length
   const isDone = lesson => doneOf(lesson) === workOf(lesson).length
   const lesson = LESSONS.find(l => l.id === place.page) ?? LESSONS[0]
+  const planned = PLANNED_LESSONS.find(l => l.id === place.page)
   const inspecting = place.page === 'inspect'
   return <div className="bb-lab">
     <aside aria-label="Lessons">
@@ -67,9 +87,11 @@ export default function BytesLab() {
       <p>{LESSONS.filter(isDone).length} of {LESSONS.length} lessons complete. Start anywhere.</p>
       <button type="button" className="bb-inspect" aria-current={inspecting ? 'page' : undefined} onClick={() => open('inspect')}><ScanSearch size={20} aria-hidden="true" /><strong>What does this bit stand for?</strong><small>Take any character or byte apart</small></button>
       {PARTS.map(part => <section key={part.id}><h3>{part.title}</h3><p>{part.blurb}</p>
-        <ol>{part.lessons.map(l => <li key={l.id}><button type="button" aria-current={!inspecting && l.id === lesson.id ? 'page' : undefined} onClick={() => open(l.id)}><span>{l.title}</span><small className={isDone(l) ? 'ok' : ''}>{isDone(l) ? '✓' : `${doneOf(l)}/${workOf(l).length}`}</small></button></li>)}</ol></section>)}
-      <section><h3>Planned</h3><p>{PLANNED.join(' · ')}</p></section>
+        <ol>{part.lessons.map(l => <li key={l.id}><button type="button" aria-current={!inspecting && !planned && l.id === lesson.id ? 'page' : undefined} onClick={() => open(l.id)}><span>{l.title}</span><small className={isDone(l) ? 'ok' : ''}>{isDone(l) ? '✓' : `${doneOf(l)}/${workOf(l).length}`}</small></button></li>)}</ol></section>)}
+      <section className="bb-planned"><h3>Coming next</h3><p>Not written yet. Open a part to see its lessons.</p>
+        {PLANNED.map(part => <details key={part.id} open={part.lessons.includes(planned) || undefined}><summary>{part.title} <small>{part.lessons.length}</small></summary><p>{part.blurb}</p>
+          <ol>{part.lessons.map(l => <li key={l.id}><button type="button" aria-current={l === planned ? 'page' : undefined} onClick={() => open(l.id)}><span>{l.title}</span><small>soon</small></button></li>)}</ol></details>)}</section>
     </aside>
-    <main ref={main} tabIndex={-1}>{inspecting ? <Inspector character={place.character} /> : <Lesson key={lesson.id} lesson={lesson} isSolved={isSolved} markSolved={markSolved} onOpen={open} />}</main>
+    <main ref={main} tabIndex={-1}>{inspecting ? <Inspector character={place.character} /> : planned ? <Placeholder lesson={planned} onOpen={open} /> : <Lesson key={lesson.id} lesson={lesson} isSolved={isSolved} markSolved={markSolved} onOpen={open} />}</main>
   </div>
 }

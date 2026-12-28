@@ -1,7 +1,7 @@
 ---
 title: What does one bit stand for?
 makes: A function that says how many bits a job needs
-minutes: 15
+minutes: 25
 need: Nothing. Start here if you like.
 ---
 
@@ -70,4 +70,44 @@ howmany
 bits_needed
 ```
 
-**What to keep:** a row of bits is a choice from a list. *How many bits* tells you how long the list can be. *What each pattern stands for* is an agreement, and it isn't stored in the bits.
+## Counting doublings has a name
+
+You started at 1 and counted how many doublings it took to get enough patterns. That count has a name: the **logarithm**, or **log** for short. The full name here is "log base 2", written `log2`, because each step multiplies by 2. You need no other maths for it. It is the same doubling, asked from the other end:
+
+| You know | You ask | In Python |
+|---|---|---|
+| 3 bits | How many patterns do 3 doublings make? | `2 ** 3` is 8 |
+| 8 patterns | How many doublings make 8? | `math.log2(8)` is 3.0 |
+
+`**` goes from bits to patterns, and `log2` goes back from patterns to bits.
+
+```ask
+id: log-of-64
+question: What is log2 of 64?
+answer: 6
+hint: Start at 1 and double until you reach 64. Count the doublings, not the numbers you pass.
+why: 1 → 2 → 4 → 8 → 16 → 32 → 64 is six doublings. So six bits have 64 patterns.
+```
+
+What about the 7 days? Two doublings make 4 and three make 8, so 7 lies between them, and `math.log2(7)` is about 2.81. What is 0.81 of a doubling? Cut one doubling into ten equal steps. Each step multiplies by about 1.072, because ten of those in a row make 2. Start from 4, take eight of the small steps, and you are at 6.96, almost 7.
+
+But you can't have 0.81 of a bit. Two bits are too few, so you need the third: **round up**. `math.ceil` does that ("ceil" is short for ceiling). So this is another right answer to the task:
+
+```python
+import math
+
+def bits_needed(count):
+    return math.ceil(math.log2(count))
+```
+
+The loop and the log count the same thing. The loop shows you why, and the log is shorter. For the sizes in this lab they agree. For enormous counts the loop is safer, because `log2` gives a rounded decimal: for 2 to the power 50, plus one, it says exactly 50.0, and the answer is 51.
+
+```ask
+id: twice-as-many
+question: A list has 1,000 items and each item's number takes 10 bits. The list grows to 2,000 items. How many bits does a number take now?
+answer: 11
+hint: 10 bits have 1,024 patterns. What does one more bit do to that?
+why: Twice as many things need one doubling more, so one bit more: 11 bits have 2,048 patterns. That is what a log is good for. The list grew by a thousand and the log grew by one.
+```
+
+**What to keep:** a row of bits is a choice from a list. *How many bits* tells you how long the list can be. *What each pattern stands for* is an agreement, and it isn't stored in the bits. And when you meet `log2`, read it as "how many doublings?"

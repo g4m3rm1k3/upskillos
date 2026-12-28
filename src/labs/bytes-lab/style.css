@@ -235,6 +235,13 @@
 .bb-lab > aside li button[aria-current='page'] small:not(.ok) { color: var(--bb-accent); }
 .bb-lab > aside small.ok { color: var(--app-ok); font-weight: 700; }
 
+/* Lessons that are only planned: a dashed line and a "soon" set them apart from the ones you can do */
+.bb-planned details { margin: 0 0 4px; padding-left: 4px; border-left: 2px dashed var(--app-line-strong); }
+.bb-planned summary { cursor: pointer; padding: 6px 8px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--app-text); }
+.bb-planned summary:hover { background: var(--app-sunk); }
+.bb-planned summary small { font: 600 10.5px var(--bb-mono); color: var(--app-muted); }
+.bb-planned details > p { margin: 0 0 4px; padding: 0 8px; font-size: 12px; line-height: 1.45; color: var(--app-muted); }
+
 /* Main column */
 .bb-lab > main { overflow-y: auto; outline: none; background: var(--app-bg); }
 .bb-page { max-width: 860px; margin: 0 auto; padding: 34px 38px 76px; }
@@ -314,6 +321,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
 }
 
 /* Prose — editorial serif feel with calm high-contrast ink */

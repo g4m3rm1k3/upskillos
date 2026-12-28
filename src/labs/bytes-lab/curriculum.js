@@ -24,5 +24,3 @@ export const PARTS = [
   },
 ]
 export const LESSONS = PARTS.flatMap(part => part.lessons.map(lesson => ({ ...lesson, part: part.title })))
-
-export const PLANNED = ['Numbers below zero, and decimals', 'Pictures and sound', 'Inside a file format', 'Sending bytes, and noticing damage', 'Making data smaller', 'Keeping data secret']

@@ -109,7 +109,7 @@ def join(groups, left, size):
     return groups * size + left
 `,
     hints: ['`200 // 60` is 3, and `200 % 60` is 20.', 'To join, turn the groups back into ones first: each group is worth `size`.'],
-    cases: [c('split(200, 60)', [3, 20], '200 minutes is 3 hours 20'), c('split(233, 64)', [3, 41], 'é: three 64s and 41'), c('split(41, 64)', [0, 41], 'too small for even one group'), c('split(128, 64)', [2, 0], 'nothing left over'), c('join(3, 41, 64)', 233, 'back to é'), c('join(*split(1000, 256), 256)', 1000, 'there and back')],
+    cases: [c('split(200, 60)', [3, 20], '200 minutes is 3 hours 20'), c('split(233, 64)', [3, 41], 'é: three 64s and 41'), c('split(41, 64)', [0, 41], 'too small for even one group'), c('split(128, 64)', [2, 0], 'nothing left over'), c('join(3, 41, 64)', 233, 'back to é'), c('join(3, 232, 256)', 1000, 'a number too big for one byte')],
   },
   pack_time: {
     title: 'A clock time in eleven bits',

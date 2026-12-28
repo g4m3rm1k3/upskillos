@@ -7,6 +7,7 @@ import { explainBit, parseBytes, readings, readLatin1, readUtf8, takeApart, utf8
 import { LESSONS } from './curriculum.js'
 import { DRILLS, freshQuestion } from './drills.js'
 import { hasFigure } from './figures/index.jsx'
+import { PLANNED_LESSONS } from './planned.js'
 import { workOf } from './parseLesson.js'
 import { TASKS } from './tasks.js'
 
@@ -54,6 +55,11 @@ describe('the lessons', () => {
       } else expect(Number.isInteger(b.answer), b.id).toBe(true)
     }
   })
+  it('no two lessons, written or planned, share an id, and each placeholder says what it will teach', () => {
+    const ids = [...LESSONS, ...PLANNED_LESSONS].map(l => l.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const l of PLANNED_LESSONS) for (const key of ['title', 'makes', 'teaches']) expect(l[key], `${l.id} ${key}`).toBeTruthy()
+  })
   it('every task and drill is in a lesson', () => {
     const used = LESSONS.flatMap(l => l.blocks).map(b => b.id)
     for (const id of [...Object.keys(TASKS), ...Object.keys(DRILLS)]) expect(used, id).toContain(id)
@@ -68,6 +74,8 @@ describe('the lessons', () => {
     expect(answer('euro-first')).toBe(utf8('€')[0])
     expect(answer('remove-label')).toBe(takeApart('Σ').bytes[0].slot)
     expect(answer('capacity-two')).toBe(2 ** 11 - 1)
+    expect(answer('log-of-64')).toBe(Math.log2(64))
+    expect(answer('twice-as-many')).toBe(Math.ceil(Math.log2(2000)))
     expect(answer('range')).toBe(0b11000000)
   })
 })
@@ -92,5 +100,10 @@ describe('the Python', () => {
     const started = await runPythonCases(py, { prelude: '', code: task.starter, cases: task.cases })
     expect(started.error, 'the starter runs').toBeUndefined()
     expect(started.passed).toBe(false)
+  }, 60000)
+  it('accepts the logarithm as an answer to the first task, and the lesson is right about its limit', async () => {
+    const code = 'import math\ndef bits_needed(count):\n    return math.ceil(math.log2(count))\n'
+    const cases = [...TASKS.bits_needed.cases, { call: 'bits_needed(2 ** 50 + 1)', expected: 50, why: 'should be 51: log2 is rounded' }]
+    expect((await runPythonCases(py, { prelude: '', code, cases })).rows.filter(r => !r.passed)).toEqual([])
   }, 60000)
 })

@@ -60,6 +60,11 @@ readbyte
 
 ## Now in code
 
+Two pieces of Python in this task may be new:
+
+- `2 ** 7` means seven doublings, starting from 1. That is 128, the worth of the leftmost of eight bits. The right bit has had no doublings, so with eight bits the left one has had 8 − 1 = 7. That is where `width - 1` comes from.
+- `worth // 2` divides and keeps only the whole part. The worths halve as you go right, and `//` keeps them whole numbers: `128 // 2` is 64, where `128 / 2` would be 64.0.
+
 ```task
 to_bits
 ```

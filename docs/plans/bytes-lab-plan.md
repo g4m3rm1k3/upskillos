@@ -19,19 +19,31 @@ So every lesson keeps to these rules:
 
 One topic, taught to mastery in Python: how everything becomes bytes, and how bytes become something again. Bits have no meaning on their own; the meaning comes from the rule used to read them.
 
-It started from a long tutorial, "Bits, Bytes and Computational Thinking with Python", which crosses nine topics quickly. The lab goes deep into one of them.
+It started from a long tutorial, "Bits, Bytes and Computational Thinking with Python" (57 short chapters). **The owner, 2026-12-28: cover everything in it, for a learner with only basic programming.** The lab goes deeper, and adds what someone needs to invent a compression method: entropy, and frequencies.
 
-| Part | What the learner builds |
-|---|---|
-| 1. Bits (built) | Converters to bits and hex, a number split into slots, a clock time packed into eleven bits |
-| 2. Text (built) | A UTF-8 encoder and decoder; how garbled text happens, and a repair |
-| 3. Numbers below zero, and decimals | Overflow, two's complement; a float taken apart bit by bit; why 0.1 + 0.2 is not 0.3 |
-| 4. Pictures and sound | Image and WAV files written byte by byte, to download and open |
-| 5. File formats | A parser for real files, then a format of their own |
-| 6. Damage and packets | Checksums, CRC, codes that repair a flipped bit, framing messages in a stream |
-| 7. Compression | Run-length, Huffman and LZ77, joined into one compressor |
-| 8. Secrecy | XOR, why it breaks, and cracking a message |
-| Project | An archive tool made from the learner's own code: pack, compress, detect damage, restore exactly, and score it against zip |
+Every lesson still to come has a placeholder page, listed in `src/labs/bytes-lab/planned.js`: move its entry to `curriculum.js` when it is built, and keep its id.
+
+Parts in building order. The numbers are the tutorial's chapters; every one has a place.
+
+| Part | What the learner builds | Chapters |
+|---|---|---|
+| 1. Bits (built) | Converters to bits and hex, a number split into slots, a clock time packed into eleven bits | 1 to 5, most of 8 |
+| 2. Text (built) | A UTF-8 encoder and decoder; how garbled text happens, and a repair | 9, 10 |
+| 3. Numbers below zero, and decimals | Overflow, two's complement, flags and XOR; a float taken apart; why 0.1 + 0.2 is not 0.3 | 6, 7, rest of 8, 11 |
+| 4. Pictures | A picture as a grid, edits as arithmetic, a PNG written byte by byte | 12, 32 to 34 |
+| 5. Sound | Samples, levels, clipping and aliasing; a WAV file to download and play | 13, 55 |
+| 6. Files and streams | Byte order, Base64, JSON, reading piece by piece; a parser and a format of their own | 14, 35 to 38 |
+| 7. Solving problems step by step | Breaking a job up, state, choosing a structure, debugging; searching, counting the work, sorting, recursion | 19 to 31 |
+| 8. Smaller, losing nothing | Run-length, LZ77, Huffman, entropy; why no method shrinks every file; zip | 42, 43, 52 to 54 |
+| 9. Smaller by leaving things out | Rank and SVD on a picture; frequencies, and the ideas behind JPEG and MP3 | 46 to 51 |
+| 10. Your own compressor | Designed by the learner, restored exactly, scored against zip and PNG | 56, 57 |
+| 11. Sending bytes | Packets, checksums, CRC, repairing a flipped bit, message boundaries, the network's words | 39 to 41 |
+| 12. Secrecy | XOR, why it breaks, cracking a message; compress and scramble together | 44, 45 |
+| 13. Inside the machine | Gates, an adder, memory, a tiny processor | 15 to 18 |
+
+## What a learner is expected to know
+
+Variables, `if`, loops, lists and writing a function. **Nothing else.** Any maths (logarithms, sine, matrices) and any other Python (`//`, `**`, slices, `struct`, NumPy) is taught where it is first needed, from what the learner has just done by hand, with a question to check it. Lessons stand alone, so a later one repeats it in a line. Example: the first lesson has the learner count doublings, and only then says that the count is called a logarithm.
 
 ## Decisions so far
 
@@ -42,6 +54,6 @@ It started from a long tutorial, "Bits, Bytes and Computational Thinking with Py
 
 ## What other labs already teach
 
-- **Settled 2026-12-28.** Gates, the processor, searching, sorting and SVD can stay out: From Codes Up (1.3, 1.4, 2.8, 5.2, 5.3) and the Linear Algebra Lab teach them well. Read in full; see item 11 of [learning-improvements.md](learning-improvements.md).
+- **Changed 2026-12-28.** The owner wants the whole tutorial covered, so gates, the processor, searching, sorting and SVD come in, as short lessons that link to the deeper ones. They had been left out: From Codes Up (1.3, 1.4, 2.8, 5.2, 5.3) and the Linear Algebra Lab teach them well. Read in full; see item 11 of [learning-improvements.md](learning-improvements.md).
 - **Part 1 is already taught, twice.** From Codes Up 1.6, 1.7 and 2.7 (JavaScript) and Software Engineering 1.3.1 to 1.3.3 (Python) cover binary, hex, wrapping, negative numbers and flags. Software Engineering 1.1.1 also teaches how UTF-8 packs é into two bytes, most of part 3. That was first read as a reason to skip it. The owner's answer: those lessons are what left the questions open, so this lab teaches it again, slower and all the way down.
 - **What a search of the labs and courses found little or nothing on:** writing image and sound files byte by byte, run-length and LZ77, CRC (one lesson, on the zip format), XOR secrecy and cracking it. Huffman is taught as an algorithm but not as a program that shrinks a real file. Decimals have several short lessons.
