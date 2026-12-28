@@ -3,7 +3,7 @@ import React from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import AArcadeTrace from './index.jsx'
-afterEach(cleanup)
+afterEach(() => { cleanup(); localStorage.clear() })
 
 it('starts at run(), steps into a function, and explains what is clicked in the middle', () => {
   const { container } = render(<AArcadeTrace />)
@@ -132,4 +132,24 @@ it('Next action moves the cart and highlights what changed', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Next action' }))
   fireEvent.click(screen.getByRole('button', { name: 'Next action' }))
   expect(container.querySelector('.ag-changes').textContent).toMatch(/state\[0\]/)
+})
+
+it('keeps the changed program, and text not run yet, after the lab closes', () => {
+  const editor = () => screen.getByRole('textbox', { name: 'Program source' })
+  const edit = () => fireEvent.click(screen.getByRole('button', { name: '✎ Edit the program' }))
+  render(<AArcadeTrace />)
+  edit()
+  fireEvent.change(editor(), { target: { value: editor().value.replace('reward: 1,', 'reward: 2,') } })
+  fireEvent.click(screen.getByRole('button', { name: 'Run my version' }))
+  edit()
+  fireEvent.change(editor(), { target: { value: `${editor().value}\n// half an idea` } })
+  cleanup()
+
+  const { container } = render(<AArcadeTrace />)
+  expect(container.querySelector('.ag-line.edited').textContent).toContain('reward: 2')
+  edit()
+  expect(editor().value).toContain('// half an idea')
+  fireEvent.click(screen.getByRole('button', { name: 'Back to the original program' }))
+  expect(editor().value).toContain('reward: 1,')
+  expect(editor().value).not.toContain('half an idea')
 })

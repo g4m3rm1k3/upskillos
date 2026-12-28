@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import Editor from '@monaco-editor/react'
 import { useEditorTheme } from '../../hooks/useEditorTheme.js'
+import { useLabDraft, useLabSolved } from '../../hooks/useLabProgress.js'
+import { useLocalStorage } from '../../hooks/useLocalStorage.js'
 import { chartColor, tint } from '../../utils/themeTokens.js'
 import { drawScene } from './drawScene.js'
 import { buildFlight, runMatlabDrone, runPythonDrone, simulate, validate } from './flight.js'
@@ -9,10 +11,15 @@ import { LESSONS } from './lessons/missions.js'
 // ── Main Component ───────────────────────────────────────────────────
 export default function DroneLab({ onBack }) {
   const editorTheme = useEditorTheme()
-  const [lessonIdx, setLessonIdx] = useState(0)
-  const [lang, setLang] = useState('js')
+  // Where the learner was: the mission and the language, kept after the lab closes.
+  const [place, setPlace] = useLocalStorage('lab-place:drone-lab', { mission: 0, lang: 'js' })
+  const lessonIdx = LESSONS[place.mission] ? place.mission : 0
+  const lang = place.lang
+  const lesson = LESSONS[lessonIdx]
+  const program = lesson.programs[lang]
+  const [draft, setDraft, resetDraft] = useLabDraft('drone-lab', `${lesson.id}:${lang}`, program.starter)
+  const { isSolved, markSolved, count } = useLabSolved('drone-lab')
   const [rightTab, setRightTab] = useState('editor')
-  const [code, setCode] = useState(LESSONS[0].starter)
   const [frames, setFrames] = useState([])
   const [playhead, setPlayhead] = useState(0)
   const [results, setResults] = useState([])
@@ -25,27 +32,26 @@ export default function DroneLab({ onBack }) {
   const canvasRef = useRef(null)
   const rafRef = useRef(null)
 
-  const lesson = LESSONS[lessonIdx]
+  // The answer is shown in place of the learner's code, which stays saved.
+  const code = showSolution ? program.solution : draft
 
   // Redraw canvas whenever frames/playhead/lesson change
   useEffect(()=>{
     drawScene(canvasRef.current, lesson, frames, playhead)
   },[lesson,frames,playhead])
 
-  // Init code when lesson or lang changes
+  // A new mission or language starts with nothing flown
   useEffect(()=>{
     setShowSolution(false)
     setResults([]); setSyntaxErr(null); setRuntimeErr(null); setFrames([]); setPlayhead(0)
     cancelAnimationFrame(rafRef.current)
     setIsRunning(false); setConsoleLines([])
-    const c = lang==='python' ? lesson.pyStarter : lang==='matlab' ? lesson.matStarter : lesson.starter
-    setCode(c)
   },[lessonIdx, lang])
 
   const switchLesson = useCallback((idx)=>{
     cancelAnimationFrame(rafRef.current)
-    setLessonIdx(idx)
-  },[])
+    setPlace(now => ({ ...now, mission: idx }))
+  },[setPlace])
 
   function animateFrames(frs) {
     let ph = 0
@@ -94,20 +100,11 @@ export default function DroneLab({ onBack }) {
     }
 
     const frs = simulate(steps, lesson.mission.startPos, lesson.mission.startTheta||0)
-    const res = validate(frs, lesson.mission.goals)
+    const res = validate(frs, lesson.mission)
     const allPass = res.every(r=>r.pass)
 
-    if(!allPass) {
-      const fail = res.find(r=>!r.pass)
-      let msg = fail?.hint || 'Check your code.'
-      const eg = lesson.errGuide
-      if(eg) {
-        for(const [k,v] of Object.entries(eg)) {
-          if(code.includes('null')||code.toLowerCase().includes(k.toLowerCase())) { msg=v; break }
-        }
-      }
-      setRuntimeErr(msg)
-    }
+    // Running the answer shows how it flies, but only the learner's own program earns the ✓.
+    if(allPass && !showSolution) markSolved(String(lesson.id))
 
     setResults(res)
     setFrames(frs)
@@ -119,7 +116,6 @@ export default function DroneLab({ onBack }) {
 
   const accent = chartColor(lesson.hue)
   const langColor = chartColor({js:'orange', python:'blue', matlab:'purple'}[lang])
-  const currentCode = code
 
   return (
     <div className="h-full bg-app-bg backdrop-blur-xl text-app-text font-mono flex flex-col overflow-hidden relative shadow-2xl rounded-2xl border border-app-line">
@@ -140,9 +136,10 @@ export default function DroneLab({ onBack }) {
           </div>
         </div>
         <div className="ml-auto flex gap-1.5 flex-wrap items-center">
+          <span className="mr-2 text-[11px] font-sans text-app-muted">{count} of {LESSONS.length} done</span>
           {LESSONS.map((l,i)=>(
             <button key={l.id} onClick={()=>switchLesson(i)}
-              title={`M${l.id}: ${l.title}`}
+              title={`M${l.id}: ${l.title}${isSolved(String(l.id)) ? ' (done)' : ''}`}
               className={`rounded-md px-2.5 py-1 text-[10px] font-bold font-sans tracking-wide cursor-pointer transition-all ${
                 i === lessonIdx 
                   ? 'shadow-sm' 
@@ -150,7 +147,7 @@ export default function DroneLab({ onBack }) {
               }`}
               style={i === lessonIdx ? { background: accent, color: 'var(--app-on-accent)', border: `1px solid ${accent}` } : {}}
             >
-              M{l.id}
+              {isSolved(String(l.id)) && '✓ '}M{l.id}
             </button>
           ))}
         </div>
@@ -165,7 +162,7 @@ export default function DroneLab({ onBack }) {
         <span className="text-[12px] text-app-muted font-medium font-sans">— {lesson.subtitle}</span>
         {allPass&&(
           <span className="text-[11px] font-bold text-app-ok bg-app-sunk border border-app-ok rounded-lg px-3 py-1 ml-auto shadow-sm tracking-wide flex items-center gap-1.5">
-            <span>✓</span> Mission Complete!
+            <span>✓</span> {showSolution ? 'This is how the answer flies' : 'Mission Complete!'}
           </span>
         )}
       </div>
@@ -242,7 +239,7 @@ export default function DroneLab({ onBack }) {
             {/* Language selector */}
             <div className="flex gap-1.5 pr-3">
               {['js','python','matlab'].map(l=>(
-                <button key={l} onClick={()=>setLang(l)} className={`
+                <button key={l} onClick={()=>setPlace(now=>({ ...now, lang: l }))} className={`
                   px-2.5 py-1 text-[10px] font-bold rounded cursor-pointer transition-all border
                   ${lang===l ? 'shadow-sm' : 'bg-transparent border-app-line text-app-muted hover:bg-app-accent-soft'}
                 `} style={lang === l ? { background: tint(langColor, 13), borderColor: tint(langColor, 53), color: langColor } : {}}>
@@ -263,26 +260,20 @@ export default function DroneLab({ onBack }) {
                 </div>
                 <button onClick={()=>{
                   setShowSolution(false)
-                  const c=lang==='python'?lesson.pyStarter:lang==='matlab'?lesson.matStarter:lesson.starter
-                  setCode(c)
+                  resetDraft()
                   setResults([]); setSyntaxErr(null); setRuntimeErr(null)
                 }} className="bg-app-panel border border-app-line text-app-muted hover:bg-app-accent-soft px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide cursor-pointer rounded-lg transition-colors shadow-sm">
                   ↺ Reset
                 </button>
                 <button onClick={()=>{
-                  const next=!showSolution
-                  setShowSolution(next)
-                  if(next) setCode(lang==='js'?lesson.solution:lang==='python'?lesson.pyStarter:lesson.matStarter)
-                  else {
-                    const c=lang==='python'?lesson.pyStarter:lang==='matlab'?lesson.matStarter:lesson.starter
-                    setCode(c)
-                  }
+                  setShowSolution(!showSolution)
+                  setResults([]); setSyntaxErr(null); setRuntimeErr(null)
                 }} className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide cursor-pointer rounded-lg transition-colors shadow-sm border ${
                   showSolution 
                     ? 'bg-app-sunk border-app-ok text-app-ok'
                     : 'bg-app-panel border-app-line text-app-muted hover:bg-app-accent-soft'
                 }`}>
-                  Solution
+                  {showSolution ? 'Back to my code' : 'Solution'}
                 </button>
                 <button onClick={runCode} disabled={isRunning} className={`
                   px-6 py-1.5 text-[11px] font-black uppercase tracking-widest cursor-pointer rounded-lg transition-all shadow-md
@@ -300,8 +291,8 @@ export default function DroneLab({ onBack }) {
                 <Editor
                   height="100%"
                   language={lang==='python'?'python':lang==='matlab'?'openmat':'javascript'}
-                  value={currentCode}
-                  onChange={v=>{ if(!showSolution) setCode(v??'') }}
+                  value={code}
+                  onChange={v=>{ if(!showSolution) setDraft(v??'') }}
                   {...editorTheme}
                   options={{
                     fontSize:13,lineHeight:22,

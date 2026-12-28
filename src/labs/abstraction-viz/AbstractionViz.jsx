@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import Editor from '@monaco-editor/react'
 import { useGlobalTheme } from '../../context/ThemeContext.jsx'
+import { useLocalStorage } from '../../hooks/useLocalStorage.js'
 import { setupOpenCalcMonaco } from '../../utils/monacoThemes.js'
 import { LESSONS } from './lessons/index.js'
 import { chartColor, tint } from '../../utils/themeTokens.js'
@@ -294,9 +295,7 @@ const LESSON_GROUPS = LESSONS.reduce((acc, l, i) => {
 const EMPTY_STEP = { title: '', code: '', explanation: '', active: [], connections: [], outputSoFar: [], stackSnapshot: [] }
 
 // ── Main ───────────────────────────────────────────────────────────────────────
-// Picked up code handed off from another lab/component (e.g. "Open in
-// Abstraction Visualizer" on a code block) — consumed once, at mount, so the
-// visualizer opens straight into "Your Code" mode already traced.
+// Code another lab hands over ("Open in Abstraction Visualizer"), used once: it opens already traced.
 function readHandoff() {
   try {
     const raw = localStorage.getItem('abstraction-viz-handoff')
@@ -304,9 +303,7 @@ function readHandoff() {
     localStorage.removeItem('abstraction-viz-handoff')
     const { code } = JSON.parse(raw)
     return code && code.trim() ? code : null
-  } catch {
-    return null
-  }
+  } catch { return null }
 }
 
 export default function AbstractionViz({ onBack }) {
@@ -322,7 +319,9 @@ export default function AbstractionViz({ onBack }) {
   const [laneH,     setLaneH]     = useState(600)
 
   const [mode,         setMode]       = useState(handoffCode ? 'user' : 'lessons')
-  const [userCode,     setUserCode]   = useState(handoffCode ?? '')
+  // Code handed over is shown without replacing the learner's own, which stays saved.
+  const [myCode, setMyCode] = useLocalStorage('lab-drafts:abstraction-viz', ''), [handedCode, setHandedCode] = useState(handoffCode)
+  const userCode = handedCode ?? myCode, setUserCode = handoffCode ? setHandedCode : setMyCode
   const [userLesson,   setUserLesson] = useState(
     handoffTrace?.steps ? { id: 'user', title: 'Your Code', tag: 'Custom', steps: handoffTrace.steps } : null
   )

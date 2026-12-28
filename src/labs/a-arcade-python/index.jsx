@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLabDraft } from '../../hooks/useLabProgress.js'
+import { useLocalStorage } from '../../hooks/useLocalStorage.js'
 import { askForDesktopApp } from '../../components/desktop-app/desktopApp.js'
 import META from './meta.js'
 import Katex from '../../components/concept-explorer/Katex.jsx'
@@ -228,8 +230,10 @@ export default function AArcadePython() {
   const openLab = useOpenLab()
   const [programId, setProgramId] = useState('q')
   const program = PROGRAMS[programId]
-  const [sources, setSources] = useState(() => Object.fromEntries(Object.entries(PROGRAMS).map(([id, p]) => [id, p.files])))
-  const files = sources[programId]
+  // The files the learner changed and ran, { program: { file: text } }: only those are kept.
+  const [edits, setEdits] = useLocalStorage('lab-drafts:a-arcade-python', {})
+  const filesOf = id => Object.fromEntries(Object.entries(PROGRAMS[id].files).map(([name, text]) => [name, edits[id]?.[name] ?? text]))
+  const files = useMemo(() => filesOf(programId), [edits, programId]) // eslint-disable-line react-hooks/exhaustive-deps -- filesOf reads only edits
   const info = useMemo(() => analyseProgram(files, program.explain), [files, program])
   const [status, setStatus] = useState(null)
   const [setupLog, setSetupLog] = useState('')
@@ -245,7 +249,7 @@ export default function AArcadePython() {
   const [playMode, setPlayMode] = useState('action')
   const [speed, setSpeed] = useState('medium')
   const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft, resetDraft] = useLabDraft('a-arcade-python:typed', `${programId}/${tab}`, files[tab])
   const [error, setError] = useState(null)
   const baseline = useRef(null)
   const criticBaseline = useRef(null)
@@ -301,12 +305,13 @@ export default function AArcadePython() {
   async function setKnob(target, value) { if (!rewound && view) await send({ cmd: 'set', target, value }, true) }
   function switchProgram(id) {
     setPlaying(false); playingRef.current = false; setProgramId(id); setTab(PROGRAMS[id].order[0]); setEditing(false)
-    if (status?.ready) load(sources[id], id)
+    if (status?.ready) load(filesOf(id), id)
   }
-  async function runDraft() {
-    const next = { ...files, [tab]: draft }
-    setSources(s => ({ ...s, [programId]: next })); setEditing(false)
-    await load(next)
+  // Run with this text in the open file. The original text is not kept as a change.
+  async function runWith(text) {
+    const { [tab]: _old, ...others } = edits[programId] ?? {}
+    setEdits({ ...edits, [programId]: text === program.files[tab] ? others : { ...others, [tab]: text } }); setEditing(false)
+    await load({ ...files, [tab]: text })
   }
 
   // Play: repeat a command, waiting for Python each time, until paused or the program ends.
@@ -370,10 +375,10 @@ export default function AArcadePython() {
     <div className="ap-columns">
       <section className="ap-code-column" aria-label="Program">
         <div className="ap-tabs" role="tablist" aria-label="Files">{program.order.map(f => <button key={f} role="tab" aria-selected={tab === f} className={top?.file === f ? 'has-current' : ''} onClick={() => { setTab(f); setEditing(false) }}>{f}{files[f] !== program.files[f] ? ' ✎' : ''}</button>)}
-          {!editing ? <button className="ap-edit" onClick={() => { setDraft(files[tab]); setEditing(true) }}>✎ Edit</button> : <button className="ap-edit" onClick={() => setEditing(false)}>Close the editor</button>}</div>
+          {!editing ? <button className="ap-edit" onClick={() => setEditing(true)}>✎ Edit</button> : <button className="ap-edit" onClick={() => setEditing(false)}>Close the editor</button>}</div>
         {editing ? <div className="ap-editor">
           <textarea aria-label={`Edit ${tab}`} spellCheck="false" value={draft} onChange={e => setDraft(e.target.value)} />
-          <p><button className="ap-primary-light" onClick={runDraft}>Run my version</button> <button className="ap-link" onClick={() => { const next = { ...files, [tab]: program.files[tab] }; setSources(s => ({ ...s, [programId]: next })); setEditing(false); load(next) }}>Back to the original {tab}</button></p>
+          <p><button className="ap-primary-light" onClick={() => runWith(draft)}>Run my version</button> <button className="ap-link" onClick={() => { resetDraft(); runWith(program.files[tab]) }}>Back to the original {tab}</button></p>
           <p className="ap-hint">Your change runs in real Python. If it has a mistake, Python's error is shown with its file and line.</p>
         </div> : <CodePanel file={tab} info={info} view={view} original={files[tab] !== program.files[tab] ? program.files[tab] : null} selection={selection} onSelect={setSelection} calcNow={calcNow} />}
       </section>

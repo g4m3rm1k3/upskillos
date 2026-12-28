@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react"
 import * as fabric from "fabric"
 import Editor from "@monaco-editor/react"
+import { draftKey } from "../../hooks/useLabProgress.js"
 import { useThemeColors } from "../../hooks/useThemeColors.js"
 import "./SvgStudio.css"
 
@@ -32,6 +33,22 @@ const DEFAULT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 25
     </text>
   </g>
 </svg>`
+
+// The drawing, kept on this device after the lab closes. One with large pictures can be more than the
+// browser stores; it then isn't kept, and Export SVG is the way to save it.
+const DRAWING_KEY = draftKey("svg-studio")
+const saveDrawing = json => { try { localStorage.setItem(DRAWING_KEY, json) } catch { /* too large */ } }
+const drawingOf = canvas => JSON.stringify(canvas.toDatalessJSON(["__id","__name"]))
+
+// fabric 7 measures left and top from an object's centre. This lab measures from its top left corner.
+const CORNER = { originX: "left", originY: "top" }
+const measureFromCorner = o => {
+  if (o.originX === "left" && o.originY === "top") return
+  const corner = o.getPointByOrigin("left", "top")
+  o.set(CORNER); o.setPositionByOrigin(corner, "left", "top"); o.setCoords()
+}
+const isSelection = o => o instanceof fabric.ActiveSelection
+const isGroup = o => o instanceof fabric.Group && !isSelection(o)
 
 const TOOLS = [
   { id: "select",   label: "Select",    icon: "↖" },
@@ -136,20 +153,22 @@ export default function SvgStudioPage({ onBack, onClose }) {
     const refreshLayers = () => setLayers(
       canvas.getObjects().map(o => ({ id: o.__id, type: o.type, name: o.__name || o.type, visible: o.visible !== false })).reverse()
     )
-    const onSelection = () => { const obj = canvas.getActiveObject(); setSelected(obj || null); highlightCodeForObject(obj) }
+    const onSelection = () => { const obj = canvas.getActiveObject(); if (obj) measureFromCorner(obj); setSelected(obj || null); highlightCodeForObject(obj) }
     canvas.on("selection:created", onSelection)
     canvas.on("selection:updated", onSelection)
     canvas.on("selection:cleared", () => setSelected(null))
-    canvas.on("object:added",    e => { if (e.target && !e.target.__id) e.target.__id = uid(); refreshLayers() })
+    canvas.on("object:added",    e => { if (!e.target.__id) e.target.__id = uid(); measureFromCorner(e.target); refreshLayers() })
     canvas.on("object:removed",  refreshLayers)
     canvas.on("object:modified", () => { refreshLayers(); refreshCodeFromCanvas() })
 
     let saveTimer = null
     const pushHistory = () => {
-      if (isRestoring.current) return
+      // A shape still being dragged out is recorded once, when it is finished.
+      if (isRestoring.current || drawShape.current) return
       clearTimeout(saveTimer)
       saveTimer = setTimeout(() => {
-        const json = JSON.stringify(canvas.toDatalessJSON(["__id","__name"]))
+        saveTimer = null
+        const json = drawingOf(canvas)
         setHistory(h => { const stack = h.stack.slice(0, h.idx + 1); stack.push(json); return { stack, idx: stack.length - 1 } })
       }, 250)
     }
@@ -165,20 +184,44 @@ export default function SvgStudioPage({ onBack, onClose }) {
     // (e.g. as a favicon) instead of a blank canvas. isRestoring suppresses
     // pushHistory while this loads so it becomes history entry zero, not a
     // separate undo-able step on top of an empty canvas.
-    ;(async () => {
+    // A drawing the learner left here comes back instead of the logo.
+    let isClosed = false
+    const start = async () => {
+      await null // React's development mode closes the first canvas at once: don't load into that one
+      if (isClosed) return
+      const saved = localStorage.getItem(DRAWING_KEY)
+      if (saved) {
+        isRestoring.current = true
+        try {
+          await canvas.loadFromJSON(JSON.parse(saved))
+          if (isClosed) return
+          canvas.requestRenderAll()
+          setHistory({ stack: [saved], idx: 0 })
+          refreshLayers()
+          refreshCodeFromCanvas()
+          return
+        } catch { if (isClosed) return; canvas.clear(); canvas.backgroundColor = "#ffffff" } finally { isRestoring.current = false }
+      }
       const result = await fabric.loadSVGFromString(DEFAULT_SVG)
+      if (isClosed) return
       const objects = result.objects.filter(Boolean)
       const group = fabric.util.groupSVGElements(objects, result.options)
       group.__id = uid(); group.__name = "Logo"
-      group.set({ left: (CANVAS_W-group.width)/2, top: (CANVAS_H-group.height)/2 })
+      group.set({ ...CORNER, left: (CANVAS_W-group.width)/2, top: (CANVAS_H-group.height)/2 })
       isRestoring.current = true
       canvas.add(group)
       canvas.requestRenderAll()
-      setHistory({ stack: [JSON.stringify(canvas.toDatalessJSON(["__id","__name"]))], idx: 0 })
+      setHistory({ stack: [drawingOf(canvas)], idx: 0 })
       isRestoring.current = false
       refreshCodeFromCanvas()
-    })()
-    return () => canvas.dispose()
+    }
+    start()
+    return () => {
+      isClosed = true
+      // Closed within a moment of the last change, before it was recorded.
+      if (saveTimer) { clearTimeout(saveTimer); saveDrawing(drawingOf(canvas)) }
+      canvas.dispose()
+    }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- keyboard shortcuts ----------
@@ -260,11 +303,11 @@ export default function SvgStudioPage({ onBack, onClose }) {
       if (tool === "select" || tool === "pen") return
       const p = canvas.getScenePoint(opt.e); drawStart.current = p
       if (tool === "text") {
-        const t = new fabric.IText("Edit me", { left: p.x, top: p.y, fontSize: 28, fill: fillColor, fontFamily: "-apple-system, sans-serif" })
+        const t = new fabric.IText("Edit me", { ...CORNER, left: p.x, top: p.y, fontSize: 28, fill: fillColor, fontFamily: "-apple-system, sans-serif" })
         t.__id = uid(); t.__name = "Text"
         canvas.add(t); canvas.setActiveObject(t); t.enterEditing(); setTool("select"); return
       }
-      const common = { left: p.x, top: p.y, fill: fillColor, stroke: strokeColor, strokeWidth }
+      const common = { ...CORNER, left: p.x, top: p.y, fill: fillColor, stroke: strokeColor, strokeWidth }
       let shape
       if (tool === "rect")     shape = new fabric.Rect({ ...common, width: 1, height: 1 })
       if (tool === "ellipse")  shape = new fabric.Ellipse({ ...common, rx: 1, ry: 1 })
@@ -284,17 +327,25 @@ export default function SvgStudioPage({ onBack, onClose }) {
       canvas.requestRenderAll()
     }
     const onUp = () => {
-      if (drawShape.current) { canvas.setActiveObject(drawShape.current); canvas.fire("object:modified"); drawShape.current = null; drawStart.current = null; setTool("select") }
+      const shape = drawShape.current; if (!shape) return
+      drawShape.current = null; drawStart.current = null; shape.setCoords()
+      canvas.setActiveObject(shape); canvas.fire("object:modified"); setTool("select")
     }
     canvas.on("mouse:down", onDown); canvas.on("mouse:move", onMove); canvas.on("mouse:up", onUp)
     return () => { canvas.off("mouse:down", onDown); canvas.off("mouse:move", onMove); canvas.off("mouse:up", onUp) }
   }, [tool, fillColor, strokeColor, strokeWidth])
 
   // ---------- history ----------
-  const restore = useCallback(json => {
+  useEffect(() => {
+    // Entry zero on its own is what the lab opened with: nothing has changed yet.
+    if (history.stack.length > 1) saveDrawing(history.stack[history.idx])
+  }, [history])
+
+  const restore = useCallback(async json => {
     const canvas = fabricRef.current; if (!canvas || !json) return
     isRestoring.current = true
-    canvas.loadFromJSON(JSON.parse(json), () => { canvas.requestRenderAll(); isRestoring.current = false; refreshCodeFromCanvas() })
+    try { await canvas.loadFromJSON(JSON.parse(json)) } finally { isRestoring.current = false }
+    canvas.requestRenderAll(); refreshCodeFromCanvas()
   }, [refreshCodeFromCanvas])
 
   const undo = useCallback(() => setHistory(h => {
@@ -319,16 +370,20 @@ export default function SvgStudioPage({ onBack, onClose }) {
 
   const groupSelected = useCallback(() => {
     const canvas = fabricRef.current, active = canvas?.getActiveObject()
-    if (!active || active.type !== "activeSelection" || active._objects.length < 2) return
-    const group = active.toGroup(); group.__id = uid(); group.__name = "Group"
+    if (!isSelection(active) || active.size() < 2) return
+    const parts = active.getObjects()
+    canvas.discardActiveObject(); canvas.remove(...parts)
+    const group = new fabric.Group(parts); group.__id = uid(); group.__name = "Group"
+    canvas.add(group); canvas.setActiveObject(group)
     canvas.requestRenderAll(); canvas.fire("object:modified")
   }, [])
 
   const ungroupSelected = useCallback(() => {
     const canvas = fabricRef.current, active = canvas?.getActiveObject()
-    if (!active || active.type !== "group") return
-    const sel = active.toActiveSelection()
-    sel.getObjects().forEach(o => { if (!o.__id) o.__id = uid() })
+    if (!isGroup(active)) return
+    canvas.discardActiveObject(); canvas.remove(active)
+    const parts = active.removeAll(); canvas.add(...parts)
+    canvas.setActiveObject(new fabric.ActiveSelection(parts, { canvas }))
     canvas.requestRenderAll(); canvas.fire("object:modified")
   }, [])
 
@@ -374,7 +429,7 @@ export default function SvgStudioPage({ onBack, onClose }) {
       const objects = result.objects.filter(Boolean)
       const group = fabric.util.groupSVGElements(objects, result.options)
       group.__id = uid(); group.__name = file.name.replace(/\.svg$/i,"")
-      group.set({ left: (CANVAS_W-group.width)/2, top: (CANVAS_H-group.height)/2 })
+      group.set({ ...CORNER, left: (CANVAS_W-group.width)/2, top: (CANVAS_H-group.height)/2 })
       canvas.add(group); canvas.setActiveObject(group); canvas.requestRenderAll(); canvas.fire("object:modified")
     }
     reader.readAsText(file)
@@ -383,7 +438,8 @@ export default function SvgStudioPage({ onBack, onClose }) {
   const newCanvas = () => {
     if (!window.confirm("Clear the canvas? This can't be undone.")) return
     const canvas = fabricRef.current; canvas.clear(); canvas.backgroundColor="#ffffff"; canvas.requestRenderAll()
-    setHistory({ stack: [JSON.stringify(canvas.toDatalessJSON(["__id","__name"]))], idx: 0 }); refreshCodeFromCanvas()
+    const json = drawingOf(canvas); saveDrawing(json)
+    setHistory({ stack: [json], idx: 0 }); refreshCodeFromCanvas()
   }
 
   const updateSelected = props => {
@@ -464,9 +520,9 @@ export default function SvgStudioPage({ onBack, onClose }) {
         <button className="svg-studio__btn" onClick={duplicateSelected} disabled={!selected}>Duplicate</button>
         <button className="svg-studio__btn" onClick={deleteSelected}    disabled={!selected}>Delete</button>
         <button className="svg-studio__btn" onClick={groupSelected}
-          disabled={!selected || selected.type !== "activeSelection"}>Group</button>
+          disabled={!isSelection(selected)}>Group</button>
         <button className="svg-studio__btn" onClick={ungroupSelected}
-          disabled={!selected || selected.type !== "group"}>Ungroup</button>
+          disabled={!isGroup(selected)}>Ungroup</button>
 
         <div className="svg-studio__topbar divider" />
         <button className={`svg-studio__btn${snapEnabled ? " svg-studio__btn--toggled" : ""}`}

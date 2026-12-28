@@ -8,7 +8,7 @@ import PLCScanCycleViz from './plc/PLCScanCycleViz.jsx';
 import { PRACTICES } from './practices.js';
 
 beforeEach(() => { vi.useFakeTimers(); });
-afterEach(() => { cleanup(); vi.useRealTimers(); });
+afterEach(() => { cleanup(); localStorage.clear(); vi.useRealTimers(); });
 
 const wait = ms => act(() => { vi.advanceTimersByTime(ms); });
 const press = name => fireEvent.click(screen.getByRole('button', { name }));
@@ -59,6 +59,27 @@ describe('a practice', () => {
     expect(screen.getByRole('alert').textContent).toContain('There is no tag called START');
     expect(screen.getByRole('list', { name: 'Ladder program' })).toBeTruthy();
   });
+});
+
+it('the practice keeps your rungs, and showing the answer earns no ✓', () => {
+  const rungs = () => screen.getByRole('textbox', { name: 'Rungs' });
+  const open = () => render(<PLCLadderPractice params={{ practice: 'seal-in' }} />);
+  open();
+  fireEvent.change(rungs(), { target: { value: 'XIC(MOTOR)OTE(MOTOR);' } });
+  press('Show a solution');
+  expect(rungs().value).toBe(PRACTICES['seal-in'].solution);
+  press('Check');
+  expect(screen.queryByText('✓ Solved')).toBeNull();
+  press('Back to my program');
+  expect(rungs().value).toBe('XIC(MOTOR)OTE(MOTOR);');
+  cleanup();
+  open();
+  expect(rungs().value).toBe('XIC(MOTOR)OTE(MOTOR);');
+  fireEvent.change(rungs(), { target: { value: PRACTICES['seal-in'].solution } });
+  press('Check');
+  cleanup();
+  open();
+  expect(screen.getByText('✓ Solved')).toBeTruthy();
 });
 
 it('the scan cycle keeps the input table still until the next input scan', () => {

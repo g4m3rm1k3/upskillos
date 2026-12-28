@@ -16,21 +16,18 @@ import { BED_TYPES, TURRET_TYPES, buildMachCfg, initMS } from "./sim/machinePres
 import { MILL_TOOLS, LATHE_TOOLS, LIVE_TOOLS, TOOL_SCHEMA_VERSION, inferUnits, normalizeToolDefinition, normalizeToolTable, normalizeImportedToolPayload, initTools } from "./sim/toolTable.js";
 import { geomToGCode } from "./sim/geomToGCode.js";
 import { getProgLib } from "./sim/programLibrary.js";
+import { filesFor, firstMachine, useKeepProject } from "./sim/savedProjects.js";
 import { getCSS } from "./sim/cncSimCss.js";
 import { C, channelColor } from "./sim/palette.js";
 
-export default function CNCSimPro({ importedGCode = null } = {}) {
+export default function CNCSimPro({ importedGCode = null, keepsWork = false } = {}) {
   const theme = useCncTheme();
   Object.assign(C, theme);
   const CSS = useMemo(() => getCSS(), [theme]);
 
-  const [machDefId, setMachDefId] = useState("fanuc_mill");
-  const [mach, setMach] = useState(
-    engineDefToMachCfg(MACHINE_DEFINITIONS["fanuc_mill"]),
-  );
-  const [customMach, setCustomMach] = useState(
-    engineDefToMachCfg(MACHINE_DEFINITIONS["fanuc_mill"]),
-  );
+  const [machDefId, setMachDefId] = useState(() => firstMachine(keepsWork, MACHINE_DEFINITIONS));
+  const [mach, setMach] = useState(() => engineDefToMachCfg(MACHINE_DEFINITIONS[machDefId]));
+  const [customMach, setCustomMach] = useState(mach);
   const [showMachBuilder, setShowMachBuilder] = useState(false);
 
   const activeToolClass = mach.isLathe ? "lathe" : "mill";
@@ -115,12 +112,8 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
   const [transformMode, setTransformMode] = useState("translate");
   const [snapGrid, setSnapGrid] = useState(0);
   const [facePickMode, setFacePickMode] = useState(false);
-  const [code, setCode] = useState(
-    () => getProgLib(MACHINE_DEFINITIONS["fanuc_mill"])[0].code,
-  );
-  const [projectFiles, setProjectFiles] = useState(() =>
-    exampleToProject(getProgLib(MACHINE_DEFINITIONS["fanuc_mill"])[0]),
-  );
+  const [projectFiles, setProjectFiles] = useState(() => filesFor(keepsWork, machDefId, MACHINE_DEFINITIONS[machDefId]) ?? []);
+  const [code, setCode] = useState(() => projectFiles[0]?.content ?? "");
   const [activeFileId, setActiveFileId] = useState(null);
   const [validationIssues, setValidationIssues] = useState([]);
   const [blocks, setBlocks] = useState([]);
@@ -467,6 +460,8 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
     clearTimeout(editorReloadRef.current);
   }, []);
 
+  useKeepProject(keepsWork, machDefId, machDef, projectFiles);
+
   // ─── When preset changes, apply machine config + reset stock ───
   useEffect(() => {
     const def = MACHINE_DEFINITIONS[machDefId];
@@ -493,13 +488,12 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
     msRef.current = initialState;
     setCoordinateSystems(createDefaultCoordinateSystems(initialState.offsets));
     setActiveCoordinateSystemId("wcs_G54");
-    const lib = getProgLib(def);
-    if (lib?.length) {
-      const nextFiles = exampleToProject(lib[0], "main", null, def);
+    const nextFiles = filesFor(keepsWork, machDefId, def);
+    if (nextFiles) {
       loadProjectFiles(nextFiles);
       setTimeout(() => reload(buildProjectSources(nextFiles), { machDefId, offsets: initialState.offsets }), 0);
     }
-  }, [machDefId, reload, loadProjectFiles]);
+  }, [machDefId, reload, loadProjectFiles, keepsWork]);
 
   // ─── Step ──────────────────────────────────────────────────────
   const step = useCallback(() => {

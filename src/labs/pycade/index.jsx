@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { draftKey, useLabDraft } from '../../hooks/useLabProgress.js'
+import { updateLocalStorageKey } from '../../hooks/useLocalStorage.js'
 import { askForDesktopApp } from '../../components/desktop-app/desktopApp.js'
 import { EXAMPLES } from './examples.js'
 import { automaticConcept, automaticMath, exampleMath, SUPERVISED_PHASES } from './automatic.js'
@@ -54,12 +56,12 @@ function World({ memory, origins, world, onSelect }) {
   </button>
 }
 export default function PyCade() {
-  const [mode, setMode] = useState('q'), [trace, setTrace] = useState(EXAMPLES.q.recording), [source, setSource] = useState(EXAMPLES.q.source)
+  const [mode, setMode] = useState('q'), [trace, setTrace] = useState(EXAMPLES.q.recording), [source, setSource, startAgain] = useLabDraft('pycade', mode, EXAMPLES[mode].source)
   const [cursor, setCursor] = useState(0), [playing, setPlaying] = useState(false), [editor, setEditor] = useState(false)
   const [path, setPath] = useState(['whole']), [selected, setSelected] = useState(null), [world, setWorld] = useState(0)
   const [busy, setBusy] = useState(false), [notice, setNotice] = useState('Recorded real Python run · replay, not a live interpreter'), [error, setError] = useState('')
   const [memoryView, setMemoryView] = useState('changes'), [journey, setJourney] = useState(0)
-  const activeLine = useRef(null), codePane = useRef(null), fileInput = useRef(null), drafts = useRef({})
+  const activeLine = useRef(null), codePane = useRef(null), fileInput = useRef(null)
   const example = EXAMPLES[mode], cartpole = example.cartpole === true
   const phases = cartpole ? PHASES : SUPERVISED_PHASES
   const kernel = window.openCalcDesktop?.kernel
@@ -93,8 +95,7 @@ export default function PyCade() {
     setPath([topic || 'tuple'])
   }
   function changeMode(next) {
-    drafts.current[mode] = source
-    setPlaying(false); setMode(next); setTrace(EXAMPLES[next].recording); setSource(drafts.current[next] ?? EXAMPLES[next].source); setCursor(0)
+    setPlaying(false); setMode(next); setTrace(EXAMPLES[next].recording); setCursor(0)
     setPath([EXAMPLES[next].cartpole ? 'whole' : EXAMPLES[next].concept]); setSelected(null); setWorld(0); setEditor(next === 'custom'); setError(''); setNotice('Recorded real Python run · replay, not a live interpreter')
   }
   function jumpTo(predicate) {
@@ -150,7 +151,7 @@ export default function PyCade() {
     <div className="pc-workspace">
       <section className="pc-source"><div className="pc-panel-heading"><h2>{editor ? 'Edit the whole program' : 'The whole Python program'}</h2><button onClick={() => { setEditor(!editor); setPlaying(false) }}>{editor ? 'Show recorded code' : 'Edit Python'}</button></div>
         {editor ? <><p className="pc-hint">{example.experiment} Keep runs small for a readable trace.</p><textarea aria-label="Python source editor" spellCheck="false" value={source} onChange={event => setSource(event.target.value)} disabled={busy}/></> : <div className="pc-code" ref={codePane}>{lines.map((line, index) => <button key={index} ref={frame?.line === index + 1 ? activeLine : null} className={frame?.line === index + 1 ? 'active' : ''} onClick={() => { const next = frames.findIndex((item, i) => i > cursor && item.line === index + 1); seek(next >= 0 ? next : frames.findIndex(item => item.line === index + 1)) }} disabled={!frames.some(item => item.line === index + 1)} aria-label={`Line ${index + 1}: ${lineInfo(line).code}`}><span>{index + 1}</span><code>{lineInfo(line).code || ' '}</code></button>)}</div>}
-        <div className="pc-runtime"><button onClick={run} disabled={busy}>{busy ? 'Running Python…' : 'Run Python & capture trace'}</button>{kernel && <><button onClick={choosePython} disabled={busy}>Choose Python</button><button onClick={chooseFolder} disabled={busy}>Working folder</button></>}<button onClick={() => download(`pycade-${mode}.py`, source)}>Download .py</button><button onClick={() => fileInput.current?.click()} disabled={busy}>Load .py</button><input ref={fileInput} type="file" accept=".py,text/x-python,text/plain" aria-label="Load Python file" hidden onChange={async event => { const file = event.target.files?.[0]; if (!file) return; try { if (file.size > 200000) throw new Error("Use a Python file smaller than 200 KB."); const text = await file.text(); changeMode("custom"); setSource(text); setEditor(true); } catch (err) { setError(err.message); } event.target.value = "" }}/>
+        <div className="pc-runtime"><button onClick={run} disabled={busy}>{busy ? 'Running Python…' : 'Run Python & capture trace'}</button>{kernel && <><button onClick={choosePython} disabled={busy}>Choose Python</button><button onClick={chooseFolder} disabled={busy}>Working folder</button></>}{source !== EXAMPLES[mode].source && <button onClick={startAgain} disabled={busy}>Back to the original code</button>}<button onClick={() => download(`pycade-${mode}.py`, source)}>Download .py</button><button onClick={() => fileInput.current?.click()} disabled={busy}>Load .py</button><input ref={fileInput} type="file" accept=".py,text/x-python,text/plain" aria-label="Load Python file" hidden onChange={async event => { const file = event.target.files?.[0]; if (!file) return; try { if (file.size > 200000) throw new Error("Use a Python file smaller than 200 KB."); const text = await file.text(); changeMode("custom"); updateLocalStorageKey(draftKey("pycade"), drafts => ({ ...drafts, custom: text })); setEditor(true); } catch (err) { setError(err.message); } event.target.value = "" }}/>
           <details><summary>{kernel ? 'Python setup & run details' : 'Desktop Python setup'}</summary><p>{kernel ? 'Uses the same native Python interpreter as desktop notebooks. Wait for any notebook job to finish first.' : 'This browser shows recorded real Python runs. Open PyCade in the Electron desktop app to run edits with your own Python.'}</p><p>Install the packages your program imports in the interpreter you select. The supplied ML examples use:</p><code>python -m pip install numpy gymnasium torch</code><p>Or download the program and run it in your own virtual environment. The short built-in runs teach execution, not performance on unseen data. Custom Python needs no annotations. Only the supplied file is traced; imported library internals, other threads, and blocking calls are not stepped. Large values use labeled previews.</p><p>Recorded with {Object.entries(trace.versions).map(([key, value]) => `${key} ${value}`).join(' · ')}</p></details>
         </div>
       </section>

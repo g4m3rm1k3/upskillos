@@ -2,13 +2,15 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Editor from "@monaco-editor/react";
 import { getPyodide } from "../../utils/pyodideRuntime.js";
 import { useEditorTheme } from "../../hooks/useEditorTheme.js";
+import { useLabDraft, useLabSolved } from "../../hooks/useLabProgress.js";
+import { useLocalStorage } from "../../hooks/useLocalStorage.js";
 import { chartColor, tint } from "../../utils/themeTokens.js";
 import TutorPanel from "../../components/tutor/TutorPanel.jsx";
 import { Arm3DCanvas } from './Arm3DCanvas.jsx'
 import { IntroModal } from './IntroModal.jsx'
 import { Teach2DPanel, TeachPendantPanel } from './TeachPanels.jsx'
 import { drawArm, drawAxes, drawBackground, drawBase, drawHUD, drawSceneObjects, drawTarget, jointColor } from './draw2d.js'
-import { checkCollisions, checkCollisions3d, fk, fk3d } from './kinematics.js'
+import { checkCollisions, checkCollisions3d, fk, fk3d, reachesTarget } from './kinematics.js'
 import { MISSIONS } from './lessons/missions.js'
 import { generateMatlabText, runCode, runMatlabReal, runPythonReal } from './runCode.js'
 
@@ -17,19 +19,29 @@ import { generateMatlabText, runCode, runMatlabReal, runPythonReal } from './run
 // ================================================================
 export default function RobotArmLab({ onBack }) {
   const editorTheme = useEditorTheme();
-  const [mIdx, setMIdx] = useState(0);
+  // The mission the learner was on, and their code for each mission, stay after the lab closes.
+  const [savedIdx, setMIdx] = useLocalStorage("lab-place:robot-arm-sim", 0);
+  const mIdx = MISSIONS[savedIdx] ? savedIdx : 0;
+  const mission = MISSIONS[mIdx];
   const [rightTab, setRightTab] = useState("python");
-  const [code, setCode] = useState(MISSIONS[0].starterCode);
-  const [matlabCode, setMatlabCode] = useState(MISSIONS[0].matlabStarterCode);
-  const [angles, setAngles] = useState(Array(MISSIONS[0].numJoints).fill(0));
+  const [code, setCode, resetCode] = useLabDraft("robot-arm-sim", `${mission.id}:python`, mission.starterCode);
+  const [matlabCode, setMatlabCode, resetMatlab] = useLabDraft("robot-arm-sim", `${mission.id}:matlab`, mission.matlabStarterCode);
+  const [angles, setAngles] = useState(Array(mission.numJoints).fill(0));
   const [targetAngles, setTargetAngles] = useState(null);
   const [consoleLines, setConsoleLines] = useState([]);
   const [codeError, setCodeError] = useState(null);
   const [hasRun, setHasRun] = useState(false);
-  const [won, setWon] = useState(false);
-  const [completed, setCompleted] = useState(()=>{
-    try{return JSON.parse(localStorage.getItem("rfl-completed-v2")||"[]");}catch{return [];}
-  });
+  const won = reachesTarget(mission, angles);
+  const { isSolved, markSolved, count } = useLabSolved("robot-arm-sim");
+  // Ticks used to be kept on this device only. The missions left out here ticked themselves when they were
+  // opened, or could not be solved, so their old ticks prove nothing.
+  useEffect(() => {
+    let old = [];
+    try { old = JSON.parse(localStorage.getItem("rfl-completed-v2") || "[]"); } catch { /* unreadable: nothing to carry over */ }
+    if (!Array.isArray(old) || !old.length) return;
+    old.filter(i => MISSIONS[i] && ![1, 2, 8, 9, 10, 11].includes(i)).forEach(i => markSolved(String(MISSIONS[i].id)));
+    localStorage.removeItem("rfl-completed-v2");
+  }, [markSolved]);
   const [tutPage, setTutPage] = useState(0);
   const [matStep, setMatStep] = useState(null);
   const [playback, setPlayback] = useState({ active:false, frame:0, frames:45, start:null, end:null });
@@ -55,15 +67,12 @@ export default function RobotArmLab({ onBack }) {
   const teachPlayRef = useRef(null);
   const SC = 0.78;
 
-  const mission = MISSIONS[mIdx];
   const isUnlocked = () => true; // all missions open — no device-lock dependency
 
   useEffect(()=>{
     const m = MISSIONS[mIdx];
-    setCode(m.starterCode);
-    setMatlabCode(m.matlabStarterCode);
     setConsoleLines([]); setCodeError(null); setHasRun(false);
-    setWon(false); setTutPage(0); setMatStep(null);
+    setTutPage(0); setMatStep(null);
     setTargetAngles(null);
     setTeach2dAngles(null);
     setTeach2dWaypoints([]);
@@ -109,37 +118,6 @@ export default function RobotArmLab({ onBack }) {
   const tip = is3D ? { x:0, y:0, M:[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]] } : joints[joints.length-1];
   const tipAngle = is3D ? 0 : (Math.atan2(tip.M[1][0], tip.M[0][0])*180)/Math.PI;
 
-  // 3D end-effector position derived from fk3d
-  const tip3D = useMemo(()=>{
-    if (!is3D) return null;
-    const frames = fk3d(angles.length===6 ? angles : [0,0,0,0,0,0]);
-    const M = frames[frames.length-1];
-    return { x: M[0][3], y: M[1][3], z: M[2][3] };
-  }, [is3D, angles]);
-
-  useEffect(()=>{
-    if (is3D) {
-      if (!tip3D || !mission.target3d) return;
-      const [tx,ty,tz] = mission.target3d;
-      const dist = Math.sqrt((tip3D.x-tx)**2+(tip3D.y-ty)**2+(tip3D.z-tz)**2);
-      setWon(dist < mission.target3dTol);
-    } else {
-      const dx=tip.x-mission.targetX, dy=tip.y-mission.targetY;
-      const posOk = Math.sqrt(dx*dx+dy*dy)<mission.tolerance;
-      if (mission.targetAngle!==null && mission.angleTolerance) {
-        let d=Math.abs(tipAngle-mission.targetAngle); while(d>180) d=Math.abs(d-360);
-        setWon(posOk && d<mission.angleTolerance);
-      } else setWon(posOk);
-    }
-  }, [tip,tip3D,tipAngle,mission,is3D]);
-
-  useEffect(()=>{
-    if (won && !completed.includes(mIdx)) {
-      const n=[...completed,mIdx]; setCompleted(n);
-      localStorage.setItem("rfl-completed-v2",JSON.stringify(n));
-    }
-  }, [won]);
-
   const handleRun = useCallback(async ()=>{
     const isMatlab = rightTab === "matlab";
     let runResult;
@@ -154,6 +132,7 @@ export default function RobotArmLab({ onBack }) {
     setHasRun(true); setCodeError(error);
     const extra = [];
     if (a) {
+      if (reachesTarget(mission, a)) markSolved(String(mission.id));
       setTargetAngles(a);
       if (is3D) {
         // 3D FK analysis
@@ -201,7 +180,7 @@ export default function RobotArmLab({ onBack }) {
       }
     }
     setConsoleLines([...output, ...extra]);
-  }, [code, matlabCode, rightTab, mission, angles, is3D]);
+  }, [code, matlabCode, rightTab, mission, angles, is3D, markSolved]);
 
   const handleStep = useCallback(()=>{
     if (!targetAngles) return;
@@ -225,10 +204,9 @@ export default function RobotArmLab({ onBack }) {
       const {angles:a}=runCode(mission.starterCode, mission.numJoints);
       setAngles(a||Array(mission.numJoints).fill(0));
     }
-    setCode(mission.starterCode);
-    setMatlabCode(mission.matlabStarterCode);
+    resetCode(); resetMatlab();
     setConsoleLines([]); setCodeError(null); setHasRun(false); setTargetAngles(null);
-  }, [mission, is3D]);
+  }, [mission, is3D, resetCode, resetMatlab]);
 
   const makeKeyDownHandler = (setter, getCode) => (e) => {
     if ((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();handleRun();}
@@ -449,8 +427,9 @@ export default function RobotArmLab({ onBack }) {
         </button>
 
         <div className="ml-auto flex gap-1.5 flex-wrap items-center">
+          <span className="mr-2 text-[11px] font-sans text-app-muted">{count} of {MISSIONS.length} done</span>
           {MISSIONS.map((m,i)=>{
-            const unlocked=isUnlocked(i), done=completed.includes(i);
+            const unlocked=isUnlocked(i), done=isSolved(String(m.id));
             return (
               <button key={i} onClick={()=>unlocked&&setMIdx(i)}
                 title={!unlocked?`Complete Mission ${i-1} first`:`M${i}: ${m.title}`}

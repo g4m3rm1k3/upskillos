@@ -178,11 +178,13 @@
   position: relative;
   overflow: auto;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  /* "safe": a canvas larger than its pane starts at the edge, so all of it can be scrolled to. */
+  align-items: safe center;
+  justify-content: safe center;
 }
 
 .svg-studio__canvas-shadow {
+  flex-shrink: 0;
   background: var(--app-text);
   box-shadow: 0 0 0 1px #000a, 0 12px 40px rgba(0,0,0,0.45);
 }

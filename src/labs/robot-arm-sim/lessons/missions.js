@@ -81,7 +81,7 @@ When you're in the circle: ✓ DONE!` },
     id:1, title:"Trig Makes Arms Move", badge:"Trig Review", hue:"teal",
     chapter:"ch1",
     tagline:"sin and cos tell you exactly where the tip lands — no guessing needed.",
-    numJoints:1, lengths:[150], targetX:120, targetY:90, targetAngle:null, tolerance:22, scene:"plain",
+    numJoints:1, lengths:[150], targetX:120, targetY:90, targetAngle:null, tolerance:10, scene:"plain",
     starterCode:
 `# FK Formula for 1 joint:
 #   x = L * cos(theta)    ← how far right
@@ -180,8 +180,9 @@ L = 150
 target_x = 75
 target_y = 130
 
-# Compute the exact angle needed:
-theta1 = degrees(atan2(target_y, target_x))
+# TODO: the angle that points at (target_x, target_y), in degrees.
+# atan2 gives it in radians, and takes y first.
+theta1 = 0
 print("computed angle:", round(theta1, 2), "deg")
 
 # Check the tip position:
@@ -200,8 +201,9 @@ L = 150;
 target_x = 75;
 target_y = 130;
 
-% Compute the exact angle:
-theta1 = rad2deg(atan2(target_y, target_x));
+% TODO: the angle that points at (target_x, target_y), in degrees.
+% atan2 gives it in radians, and takes y first.
+theta1 = 0;
 fprintf('computed angle: %.2f deg', theta1)
 
 % Verify:
@@ -750,11 +752,13 @@ target_y = 190
 D = (target_x**2 + target_y**2 - L1**2 - L2**2) / (2 * L1 * L2)
 print("D = cos(theta2) =", round(D, 4), " (must be in [-1, 1])")
 
-# Two solutions: +sqrt = elbow-down, -sqrt = elbow-up
-theta2 = atan2(-sqrt(1 - D**2), D)    # radians, elbow-up
+# D is the cosine of theta2, and sqrt(1 - D**2) is its sine, up to a sign.
+# TODO: theta2 in radians, from its sine and cosine. Either sign reaches the target.
+theta2 = 0
 
 # ── Step 2: geometric formula → find theta1 ───────────
-theta1 = atan2(target_y, target_x) - atan2(L2*sin(theta2), L1 + L2*cos(theta2))
+# TODO: the angle to the target, less the angle the bent elbow adds (Theory, page 2)
+theta1 = 0
 
 print("theta1 =", round(degrees(theta1), 2), "deg")
 print("theta2 =", round(degrees(theta2), 2), "deg")
@@ -770,11 +774,12 @@ px = 80;   py = 190;
 D = (px^2 + py^2 - L1^2 - L2^2) / (2*L1*L2);
 fprintf('D = cos(theta2) = %.4f', D)
 
-%% Two solutions: +sqrt=elbow-down, -sqrt=elbow-up
-theta2 = atan2(-sqrt(1 - D^2), D);   %% radians, elbow-up
+%% D is the cosine of theta2, and sqrt(1 - D^2) is its sine, up to a sign.
+%% TODO: theta2 in radians, from its sine and cosine. Either sign reaches the target.
+theta2 = 0;
 
-%% Geometric formula for theta1:
-theta1 = atan2(py, px) - atan2(L2*sin(theta2), L1 + L2*cos(theta2));
+%% TODO: the angle to the target, less the angle the bent elbow adds (Theory, page 2)
+theta1 = 0;
 
 fprintf('theta1 = %.2f deg', rad2deg(theta1))
 fprintf('theta2 = %.2f deg', rad2deg(theta2))
@@ -849,9 +854,9 @@ psi = radians(45)   # desired gripper orientation
 
 # ── Step 1: wrist decoupling ───────────────────────────
 # L3 points at angle psi from the wrist.
-# Back-project by L3 to find where the WRIST must be:
-wrist_x = target_x - L3 * cos(psi)
-wrist_y = target_y - L3 * sin(psi)
+# TODO: step back from the target by L3 along psi to find where the WRIST must be.
+wrist_x = target_x
+wrist_y = target_y
 print("wrist target:", round(wrist_x, 1), round(wrist_y, 1))
 
 # ── Step 2: 2-link IK to reach the wrist ──────────────
@@ -860,7 +865,8 @@ theta2 = atan2(-sqrt(1 - D**2), D)
 theta1 = atan2(wrist_y, wrist_x) - atan2(L2*sin(theta2), L1 + L2*cos(theta2))
 
 # ── Step 3: theta3 handles the remaining rotation ──────
-theta3 = psi - theta1 - theta2
+# TODO: the three joint angles must add up to psi
+theta3 = 0
 
 print("theta1 =", round(degrees(theta1), 1), "deg")
 print("theta2 =", round(degrees(theta2), 1), "deg")
@@ -874,9 +880,9 @@ L1 = 110;  L2 = 85;  L3 = 65;
 px = -120;  py = 130;
 psi = deg2rad(45);   %% desired end-effector angle (radians)
 
-%% Step 1: back-project wrist by L3 along psi:
-wx = px - L3*cos(psi);
-wy = py - L3*sin(psi);
+%% Step 1. TODO: step back from the target by L3 along psi to find the wrist.
+wx = px;
+wy = py;
 fprintf('wrist: %.1f %.1f', wx, wy)
 
 %% Step 2: 2-link IK to reach the wrist
@@ -884,8 +890,8 @@ D = (wx^2 + wy^2 - L1^2 - L2^2) / (2*L1*L2);
 theta2 = atan2(-sqrt(1 - D^2), D);
 theta1 = atan2(wy, wx) - atan2(L2*sin(theta2), L1+L2*cos(theta2));
 
-%% Step 3: theta3 satisfies orientation
-theta3 = psi - theta1 - theta2;
+%% Step 3. TODO: the three joint angles must add up to psi
+theta3 = 0;
 
 fprintf('theta1 = %.1f deg', rad2deg(theta1))
 fprintf('theta2 = %.1f deg', rad2deg(theta2))
@@ -1048,7 +1054,7 @@ Today you just need elbow-down. :)` },
     id:11, title:"The Maze: Navigate Between Walls", badge:"Multi-Obstacle", hue:"red",
     chapter:"ch5",
     tagline:"Three joints, two walls — plan your path or the arm gets stuck.",
-    numJoints:3, lengths:[120,90,70], targetX:-80, targetY:180, targetAngle:-30, tolerance:20, angleTolerance:15, scene:"assembly",
+    numJoints:3, lengths:[120,90,70], targetX:80, targetY:160, targetAngle:120, tolerance:20, angleTolerance:15, scene:"assembly",
     obstacles:[
       { cx:30,  cy:100, r:35, label:"WALL-A" },
       { cx:-40, cy:110, r:30, label:"WALL-B" },
@@ -1056,15 +1062,15 @@ Today you just need elbow-down. :)` },
     starterCode:
 `# MAZE NAVIGATION — 3-joint IK with obstacles
 # L1=120  L2=90  L3=70
-# Target: (-80, 180) at -30 deg
+# Target: (80, 160) at 120 deg
 # Obstacles: WALL-A at (30,100) r=35  |  WALL-B at (-40,110) r=30
 #
 # Use wrist decoupling (M9 technique) then check your elbow choice.
 
 import math
 L1, L2, L3 = 120, 90, 70
-px, py = -80, 180
-psi = math.radians(-30)   # desired gripper angle
+px, py = 80, 160
+psi = math.radians(120)   # desired gripper angle
 
 # Step 1: wrist decoupling
 wx = px - L3 * math.cos(psi)
@@ -1090,9 +1096,9 @@ else:
     matlabStarterCode:
 `%% Maze Navigation — 3-joint IK with obstacles
 %% L1=120  L2=90  L3=70
-%% Target: (-80,180) at -30 deg
+%% Target: (80,160) at 120 deg
 L1=120; L2=90; L3=70;
-px=-80; py=180; psi=deg2rad(-30);
+px=80; py=160; psi=deg2rad(120);
 
 %% Step 1: wrist decoupling
 wx = px - L3*cos(psi);
@@ -1906,7 +1912,7 @@ Rule of thumb:
     chapter:"ch8",
     type:"3d", numJoints:6,
     tagline:"Define a coordinate frame on the workpiece — then program in part coordinates.",
-    target3d:[293, 293, 150], target3dTol:40,
+    target3d:[271, 271, 150], target3dTol:40,
     starterCode:
 `# USER FRAME (UFRAME) — working in part coordinates
 #
@@ -1921,7 +1927,7 @@ Rule of thumb:
 #   T_world = T_UF × T_part
 #
 # Part-frame target: (100, 0, 150) — straight ahead in the part frame.
-# In world coords this maps to ~(293, 293, 150) after the 45° rotation.
+# In world coords this maps to ~(271, 271, 150) after the 45° rotation.
 
 import math
 

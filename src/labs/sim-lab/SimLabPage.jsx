@@ -1,5 +1,7 @@
 import { useIsDark } from '../../utils/useIsDark.js'
 import { useEditorTheme } from '../../hooks/useEditorTheme.js'
+import { useLabDraft } from '../../hooks/useLabProgress.js'
+import { useLocalStorage } from '../../hooks/useLocalStorage.js'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Editor from '@monaco-editor/react'
@@ -14,8 +16,10 @@ const GROUPS = ['Starter', 'Applied', 'Physics']
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function SimLabPage() {
   const navigate = useNavigate()
-  const [code, setCode]               = useState(SIM_TEMPLATES[0].code)
-  const [template, setTemplate]       = useState(SIM_TEMPLATES[0].key)
+  // The learner's version of each template, and which one they were on, stay after the lab closes.
+  const [template, setTemplate]       = useLocalStorage('lab-place:sim-lab', SIM_TEMPLATES[0].key)
+  const activeTpl = SIM_TEMPLATES.find(t => t.key === template) ?? SIM_TEMPLATES[0]
+  const [code, setCode, startAgain]   = useLabDraft('sim-lab', activeTpl.key, activeTpl.code)
   const [logs, setLogs]               = useState([])
   const [consoleOpen, setConsoleOpen] = useState(false)
   const [snippetOpen, setSnippetOpen] = useState(false)
@@ -61,8 +65,6 @@ export default function SimLabPage() {
     logsEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [logs])
 
-  const activeTpl = SIM_TEMPLATES.find(t => t.key === template) ?? SIM_TEMPLATES[0]
-
   const run = useCallback(() => {
     iframeRef.current?.contentWindow?.postMessage(
       { type: 'run', code, mode: activeTpl.mode || '3d' }, '*'
@@ -73,17 +75,22 @@ export default function SimLabPage() {
     iframeRef.current?.contentWindow?.postMessage({ type: 'reset' }, '*')
   }, [])
 
+  // A template runs as soon as its code, or the learner's version of it, is in the editor.
+  const runNext = useRef(false)
+  useEffect(() => {
+    if (!runNext.current) return undefined
+    runNext.current = false
+    const timer = setTimeout(run, 50)
+    return () => clearTimeout(timer)
+  }, [run])
+
   function pickTemplate(key) {
     const t = SIM_TEMPLATES.find(t => t.key === key)
     if (!t) return
     setTemplate(key)
-    setCode(t.code)
     setTemplateOpen(false)
-    setTimeout(() => {
-      iframeRef.current?.contentWindow?.postMessage(
-        { type: 'run', code: t.code, mode: t.mode || '3d' }, '*'
-      )
-    }, 50)
+    if (key === activeTpl.key) run()
+    else runNext.current = true
   }
 
   return (
@@ -171,6 +178,15 @@ export default function SimLabPage() {
           <RotateCcw className="h-3.5 w-3.5" />
           Reset
         </button>
+
+        {code !== activeTpl.code && (
+          <button
+            onClick={() => { runNext.current = true; startAgain() }}
+            className="px-2 py-1.5 rounded-md border border-app-line-strong bg-app-panel hover:bg-app-accent-soft text-xs font-semibold transition-colors"
+          >
+            Back to the original code
+          </button>
+        )}
 
         {/* Snippets */}
         <button

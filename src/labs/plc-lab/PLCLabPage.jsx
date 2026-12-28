@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useLabSolved } from '../../hooks/useLabProgress.js';
 import { EXERCISES } from './exercises.js';
 import PLCLadderPractice from './plc/PLCLadderPractice.jsx';
 import PLCLadderSim from './plc/PLCLadderSim.jsx';
@@ -7,7 +8,7 @@ import { PRACTICES } from './practices.js';
 
 const GROUPS = [
   { name: 'Operate and watch', items: EXERCISES.map(({ id, title, level }) => ({ id, title, note: level })) },
-  { name: 'Write the rungs', items: Object.entries(PRACTICES).map(([id, { title }]) => ({ id: `write-${id}`, title })) },
+  { name: 'Write the rungs', items: Object.entries(PRACTICES).map(([id, { title }]) => ({ id: `write-${id}`, practice: id, title })) },
 ];
 
 function Exercise({ exercise }) {
@@ -27,6 +28,7 @@ function Exercise({ exercise }) {
 
 export default function PLCLabPage() {
   const [activeId, setActiveId] = useState(EXERCISES[0].id);
+  const { isSolved } = useLabSolved('plc-lab');
   const exercise = EXERCISES.find(({ id }) => id === activeId);
 
   useEffect(() => {
@@ -45,10 +47,10 @@ export default function PLCLabPage() {
           {GROUPS.map(({ name, items }) => (
             <section key={name}>
               <h2 className="mb-1 px-2 text-xs font-bold text-app-muted">{name}</h2>
-              {items.map(({ id, title, note }) => (
+              {items.map(({ id, practice, title, note }) => (
                 <button key={id} type="button" aria-current={id === activeId || undefined} onClick={() => setActiveId(id)}
                   className={`block w-full rounded px-2 py-1.5 text-left text-sm ${id === activeId ? 'bg-app-accent-soft font-bold' : 'hover:bg-app-sunk'}`}>
-                  {title}
+                  {practice && isSolved(practice) && <span className="font-bold text-app-ok" aria-label="Solved">✓ </span>}{title}
                   {note && <span className="block text-xs font-normal text-app-muted">{note}</span>}
                 </button>
               ))}

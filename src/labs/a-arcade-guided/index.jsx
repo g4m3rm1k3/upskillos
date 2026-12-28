@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLabDraft } from '../../hooks/useLabProgress.js'
+import { useLocalStorage } from '../../hooks/useLocalStorage.js'
 import Katex from '../../components/concept-explorer/Katex.jsx'
 import { Runner } from './runner.js'
 import { PROGRAMS, ORIGINAL } from './programs/index.js'
@@ -363,8 +365,15 @@ function LessonCard({ lessons, lesson, done, moved, onAnswer, onCheck, onReveal,
   </section>
 }
 
+// The learner's version of the first program, or the original if that version can't start.
+function firstRunner(source) {
+  try { return new Runner('q', true, { source: source ?? undefined }) } catch { return new Runner('q', true) }
+}
+
 export default function AArcadeGuided() {
-  const [runner, setRunner] = useState(() => new Runner('q', true))
+  // Each program's changed version that last ran, and below it the text in the editor. Both are kept.
+  const [sources, setSources] = useLocalStorage('lab-drafts:a-arcade-guided:ran', { q: null, a2c: null })
+  const [runner, setRunner] = useState(() => firstRunner(sources.q))
   const [, render] = useState(0)
   const [selection, setSelection] = useState(null)
   const [follow, setFollow] = useState(true)
@@ -372,9 +381,8 @@ export default function AArcadeGuided() {
   const [speed, setSpeed] = useState('medium')
   const [playMode, setPlayMode] = useState('over')
   const [error, setError] = useState(null)
-  const [sources, setSources] = useState({ q: null, a2c: null })
   const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState(ORIGINAL.q)
+  const [draft, setDraft, resetDraft] = useLabDraft('a-arcade-guided', runner.id, sources[runner.id] ?? ORIGINAL[runner.id])
   const [editError, setEditError] = useState(null)
   const [lesson, setLesson] = useState(null)
   const [progress, setProgress] = useState(loadProgress)
@@ -434,12 +442,12 @@ export default function AArcadeGuided() {
     setLesson(null)
     try { begin(new Runner(id, supplied, { source: sources[id] ?? undefined })) } catch (e) { setError(String(e.message ?? e)) }
   }
-  function switchProgram(id) { setEditing(false); setEditError(null); setDraft(sources[id] ?? ORIGINAL[id]); restart(id, true) }
+  function switchProgram(id) { setEditing(false); setEditError(null); restart(id, true) }
 
   function startLesson(i, id = runner.id, source = sources[id]) {
     const l = LESSONS[id][i]
     setEditError(null)
-    if (l.edit && !(source && l.edit.done(source))) { setLesson({ index: i, needsEdit: true }); setEditing(true); setDraft(source ?? ORIGINAL[id]); return }
+    if (l.edit && !(source && l.edit.done(source))) { setLesson({ index: i, needsEdit: true }); setEditing(true); return }
     let r
     try { r = new Runner(id, l.start.supplied, { data: l.start.data, source: l.edit ? source : undefined }); l.go(r) } catch (e) { setError(String(e.message ?? e)); return }
     r.changes = { keys: new Set(), detail: [] }
@@ -475,7 +483,7 @@ export default function AArcadeGuided() {
     begin(r)
   }
   function backToOriginal() {
-    setDraft(ORIGINAL[runner.id]); setSources({ ...sources, [runner.id]: null }); setEditError(null); setLesson(null)
+    resetDraft(); setSources({ ...sources, [runner.id]: null }); setEditError(null); setLesson(null)
     begin(new Runner(runner.id, runner.supplied))
   }
 
@@ -524,7 +532,7 @@ export default function AArcadeGuided() {
       <section className="ag-code-column" aria-label="Program">
         <div className="ag-code-head">
           <span>{runner.def.edited ? '✎ Your version' : 'The program'}{runner.def.edited && <small> (changed lines marked ✎)</small>}</span>
-          {!editing ? <button onClick={() => { setDraft(sources[runner.id] ?? ORIGINAL[runner.id]); setEditing(true) }}>✎ Edit the program</button> : <button onClick={() => { setEditing(false); setEditError(null) }}>Close the editor</button>}
+          {!editing ? <button onClick={() => setEditing(true)}>✎ Edit the program</button> : <button onClick={() => { setEditing(false); setEditError(null) }}>Close the editor</button>}
         </div>
         {editing ? <div className="ag-editor">
           {lesson?.needsEdit && <p className="ag-task">{lessons[lesson.index].edit.task}</p>}

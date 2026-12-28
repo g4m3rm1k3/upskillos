@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { mix, useCncTheme } from "../../cnc-sim/cnc/theme/useCncTheme.js";
+import { newId, useKeepModel, withSavedModel } from "./savedModel.js";
 
 // ─── TYPES ───────────────────────────────────────────────────────────────────
 
@@ -271,8 +272,6 @@ function revolveProfile(profile, angle=Math.PI*2, segs=32) {
 }
 
 // ─── SKETCH ENTITY IDS ───────────────────────────────────────────────────────
-let _eid = 1;
-const newId = () => _eid++;
 
 // ─── CONSTRAINT SOLVER (simplified) ─────────────────────────────────────────
 // Apply constraints to sketch points, return solved positions
@@ -510,7 +509,8 @@ export default function CADPro({ onSendToCnc = null }: CADProProps = {}) {
   Object.assign(C, cadPalette(theme));
   const CSS = useMemo(()=>getCSS(),[theme]);
 
-  const [state, setState] = useState<CADState>(initCADState);
+  const [state, setState] = useState<CADState>(()=>withSavedModel(initCADState()));
+  useKeepModel(state.features);
   const [leftTab, setLeftTab] = useState<string>("tree");
   const [rightTab, setRightTab] = useState<string>("props");
   const [camState, setCamState] = useState<CameraState>({ azimuth:-0.6, elevation:0.5, dist:200, px:0, py:0, zoom:1 });
@@ -1230,9 +1230,8 @@ export default function CADPro({ onSendToCnc = null }: CADProProps = {}) {
     setState(p=>({...p,features:p.features.filter(f=>f.id!==id),activeFeatureId:null}));
   },[]);
 
-  const updateFeatureParam = useCallback((fid,key,val)=>{
-    setState(p=>({...p,features:p.features.map(f=>f.id===fid?{...f,[key]:val}:f)}));
-  },[]);
+  const updateFeatureParam = useCallback((fid,key,val)=>setState(p=>({...p,features:p.features.map(f=>f.id===fid?{...f,[key]:val}:f)})),[]);
+  const startOver = (features,question)=>window.confirm(`${question} It replaces the model you have open. Save that first with "Save Model" if you want to keep it.`)&&setState({...initCADState(),features,activeFeatureId:null});
 
   const deleteSelectedEntity = useCallback(()=>{
     const s=stateRef.current;
@@ -1800,16 +1799,16 @@ export default function CADPro({ onSendToCnc = null }: CADProProps = {}) {
             {rightTab==="export"&&<>
               <div className="sec">Export Options</div>
               <div style={{fontSize:10,color:C.txt3,lineHeight:1.7,marginBottom:8}}>Export the CAD model for CNC machining, simulation, or other tools.</div>
+              <button className="btn full" style={{marginBottom:6,fontSize:10}} onClick={()=>startOver([],"Start an empty model?")}>New empty model</button>
+              <button className="btn full" style={{marginBottom:6,fontSize:10}} onClick={()=>startOver(initCADState().features,"Open the example part?")}>Open the example part</button>
               <button className="btn btn-gr full lg" onClick={exportGCode} style={{marginBottom:6}}>↓ Export G-Code (.nc)</button>
               <button className="btn full" style={{marginBottom:6,fontSize:10}} onClick={()=>{
                 const d={features:state.features,version:1};
                 const b=new Blob([JSON.stringify(d,null,2)],{type:"application/json"});
-                const a=document.createElement("a");a.href=URL.createObjectURL(b);
-                a.download="model.cadpro";a.click();
+                const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="model.cadpro";a.click();
               }}>↓ Save Model (.cadpro)</button>
               <button className="btn full" style={{marginBottom:6,fontSize:10}} onClick={()=>{
-                const fileIn=document.createElement("input");fileIn.type="file";fileIn.accept=".cadpro,.json";
-                fileIn.onchange=e=>{
+                const fileIn=document.createElement("input");fileIn.type="file";fileIn.accept=".cadpro,.json";fileIn.onchange=e=>{
                   const f=e.target.files[0];if(!f)return;
                   const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(d.features)setState(p=>({...p,features:d.features}));}catch{}};r.readAsText(f);
                 };fileIn.click();

@@ -1,4 +1,5 @@
 // The first screen of the lab.
+import { MISSIONS } from "./lessons/missions.js";
 import { tint } from "../../utils/themeTokens.js";
 
 // ================================================================
@@ -23,7 +24,7 @@ export function IntroModal({ onClose }) {
           Learn Robot Programming — From Zero
         </div>
         <div style={{fontSize:11,color:"var(--app-muted)",marginBottom:20}}>
-          10 guided missions · Real Python (Pyodide) · Real MATLAB (OpenMat) · STEM Tutor included
+          {MISSIONS.length} guided missions · Real Python (Pyodide) · Real MATLAB (OpenMat) · STEM Tutor included
         </div>
 
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20,marginBottom:20}}>
@@ -62,6 +63,11 @@ export function IntroModal({ onClose }) {
             </div>
           </div>
         </div>
+
+        <p style={{fontSize:11,color:"var(--app-muted)",lineHeight:1.8,marginBottom:20}}>
+          Then M10–M11 steer around obstacles, M12–M14 move to a six-joint arm in 3D, and M15–M18 use what a
+          factory robot uses: tool frames, pick and place, part coordinates and Fanuc code.
+        </p>
 
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20,marginBottom:24}}>
           <div>

@@ -147,3 +147,20 @@ export function checkCollisions3d(frames, obstacles3d) {
   }
   return msgs;
 }
+
+/** Whether the arm, held at these angles, is on the mission's target and clear of its obstacles. */
+export function reachesTarget(mission, angles) {
+  if (mission.type === "3d") {
+    const frames = fk3d(angles.length === 6 ? angles : [0,0,0,0,0,0]);
+    const [x, y, z] = getPos3(frames[frames.length-1]);
+    const [tx, ty, tz] = mission.target3d;
+    return Math.hypot(x-tx, y-ty, z-tz) < mission.target3dTol && checkCollisions3d(frames, mission.obstacles3d).length === 0;
+  }
+  const joints = fk(angles, mission.lengths), tip = joints[joints.length-1];
+  if (Math.hypot(tip.x-mission.targetX, tip.y-mission.targetY) >= mission.tolerance) return false;
+  if (checkCollisions(joints, mission.obstacles).length > 0) return false;
+  if (mission.targetAngle === null || !mission.angleTolerance) return true;
+  let off = Math.abs((Math.atan2(tip.M[1][0], tip.M[0][0])*180)/Math.PI - mission.targetAngle);
+  while (off > 180) off = Math.abs(off-360);
+  return off < mission.angleTolerance;
+}

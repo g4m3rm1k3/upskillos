@@ -69,7 +69,9 @@ export function simulate(steps, startPos, startTheta=0) {
   return frames
 }
 
-export function validate(frames, goals) {
+const isInside = ([x,y], wall) => x>=wall.x && x<=wall.x+wall.w && y>=wall.y && y<=wall.y+wall.h
+
+export function validate(frames, { goals, obs=[] }) {
   return goals.map(g => {
     if(g.type==='reach') {
       const ok=frames.some(f=>vmag(vsub(f.pos,g.pos))<g.tol)
@@ -80,19 +82,19 @@ export function validate(frames, goals) {
         if(si<g.wps.length && vmag(vsub(f.pos,g.wps[si]))<g.tol) si++
       }
       return {label:g.label,pass:si===g.wps.length,hint:g.hint}
+    } else if(g.type==='avoid') {
+      return {label:g.label,pass:!frames.some(f=>obs.some(wall=>isInside(f.pos,wall))),hint:g.hint}
+    } else if(g.type==='hold') {
+      const last=frames.slice(-10)
+      return {label:g.label,pass:last.length===10&&last.every(f=>vmag(vsub(f.pos,g.pos))<=g.tol),hint:g.hint}
     }
     return {label:g.label,pass:false,hint:g.hint}
   })
 }
 
 // ── Python execution ─────────────────────────────────────────────────
-export async function runPythonDrone(userCode) {
-  const output = []
-  try {
-    const pyodide = await getPyodide()
-    pyodide.setStdout({batched:(msg)=>output.push(msg)})
-    pyodide.setStderr({batched:(msg)=>output.push('⚠ '+msg)})
-    const wrapper = `
+/** Defines `drone` and `math` for a Python program. */
+export const PYTHON_SETUP = `
 import math as _math
 import json as _json
 
@@ -140,7 +142,15 @@ class _Math:
 
 drone = _Drone()
 math = _Math()
+`
 
+export async function runPythonDrone(userCode) {
+  const output = []
+  try {
+    const pyodide = await getPyodide()
+    pyodide.setStdout({batched:(msg)=>output.push(msg)})
+    pyodide.setStderr({batched:(msg)=>output.push('⚠ '+msg)})
+    const wrapper = `${PYTHON_SETUP}
 ${userCode}
 
 _drone_steps = _json.dumps(drone._steps)
@@ -157,31 +167,33 @@ _drone_steps = _json.dumps(drone._steps)
 }
 
 // ── MATLAB execution ─────────────────────────────────────────────────
+// The drone commands are MATLAB functions. Each adds a row to the global DRONE_STEPS: a number for
+// the command, then its two values.
+const MATLAB_COMMANDS = ['move', 'moveTo', 'rotate', 'wait']
+const command = (name, args, row) => [`${name}.m`, `function ${name}(${args})\nglobal DRONE_STEPS\nDRONE_STEPS(end+1,:) = [${row}];\nend`]
+const MATLAB_FILES = Object.fromEntries([
+  command('drone_move', 'dx, dy', '0, dx, dy'),
+  command('drone_move_to', 'x, y', '1, x, y'),
+  command('drone_rotate', 't', '2, t, 0'),
+  command('drone_rotate_deg', 'd', '2, d*pi/180, 0'),
+  command('drone_wait', 'f', '3, min(f, 300), 0'),
+  command('drone_hover', '', '3, 60, 0'),
+])
+
 export function runMatlabDrone(userCode) {
-  const output = []
-  const stepsCollected = []
-  const droneFuncs = {
-    drone_move: (dx,dy) => stepsCollected.push({type:'move',dx:Number(dx),dy:Number(dy)}),
-    drone_move_to: (x,y) => stepsCollected.push({type:'moveTo',x:Number(x),y:Number(y)}),
-    drone_rotate: (t) => stepsCollected.push({type:'rotate',theta:Number(t)}),
-    drone_rotate_deg: (d) => stepsCollected.push({type:'rotate',theta:Number(d)*Math.PI/180}),
-    drone_wait: (f) => stepsCollected.push({type:'wait',frames:Math.min(Number(f),300)}),
-    drone_hover: () => stepsCollected.push({type:'wait',frames:60}),
-  }
+  const lines = text => (text && text !== 'No output.' ? text.split('\n').filter(Boolean) : [])
   try {
-    const preamble = `
-% Drone API helper functions
-% drone.move(dx,dy) → drone_move(dx,dy)
-% drone.moveTo(x,y) → drone_move_to(x,y)
-% drone.rotate(t)   → drone_rotate(t)
-% math.normalize(v) → built-in normalize
-% math.dot(a,b)     → dot(a,b)
-% math.magnitude(v) → norm(v)
-`
-    const result = executeScript(preamble + '\n' + userCode, droneFuncs)
-    if(result.output) output.push(...result.output.split('\n').filter(Boolean))
-    return { steps: stepsCollected, output, error: result.error || null }
+    // A global is not listed in the workspace, so its rows are copied to a plain variable.
+    const result = executeScript(`${userCode}\nglobal DRONE_STEPS\nDRONE_ROWS = DRONE_STEPS;`, { files: MATLAB_FILES, preludes: ['global DRONE_STEPS\nDRONE_STEPS = zeros(0, 3);'] })
+    const rows = result.workspace.find(entry => entry.name === 'DRONE_ROWS')?.value ?? []
+    const steps = (Array.isArray(rows[0]) ? rows : [rows]).filter(row => row.length === 3).map(([kind, a, b]) => {
+      const type = MATLAB_COMMANDS[kind]
+      if (type === 'move') return { type, dx: a, dy: b }
+      if (type === 'moveTo') return { type, x: a, y: b }
+      return type === 'rotate' ? { type, theta: a } : { type, frames: a }
+    })
+    return { steps, output: lines(result.output), error: null }
   } catch(e) {
-    return { steps: stepsCollected, output, error: e.message }
+    return { steps: [], output: lines(e.output), error: e.message }
   }
 }

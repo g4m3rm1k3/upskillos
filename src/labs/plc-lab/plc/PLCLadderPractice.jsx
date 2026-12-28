@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useSolvedChallenges } from '../../../components/notebooks/useSolvedChallenges.js';
+import { useLabDraft, useLabSolved } from '../../../hooks/useLabProgress.js';
 import { PRACTICES } from '../practices.js';
 import { runCheck } from './checkProgram.js';
 import PLCLadderSim from './PLCLadderSim.jsx';
@@ -45,16 +46,18 @@ function Check({ text, hint, result }) {
 /** A ladder program for the learner to write, run and have checked. `practice` is a key of PRACTICES. */
 export default function PLCLadderPractice({ params = {} }) {
   const practice = PRACTICES[params.practice];
-  const [source, setSource] = useState(practice.start);
+  const [draft, setDraft, resetDraft] = useLabDraft('plc-lab', params.practice, practice.start);
+  // The answer is shown in place of the learner's rungs, which stay saved.
+  const [isAnswerShown, setIsAnswerShown] = useState(false);
+  const source = isAnswerShown ? practice.solution : draft;
   const [plc, setPlc] = useState(() => ({ program: parseProgram(practice.start, practice.tags).program, loads: 0 }));
   const [error, setError] = useState(null);
   const [results, setResults] = useState([]);
-  const { isSolved, markSolved } = useSolvedChallenges();
-  const savedId = `practice:plc-${params.practice}`, wasSolved = isSolved(savedId);
+  // Solved in the lab or in a lesson: a ✓ in either shows in both.
+  const lesson = useSolvedChallenges(), lab = useLabSolved('plc-lab');
+  const lessonId = `practice:plc-${params.practice}`;
+  const wasSolved = lesson.isSolved(lessonId) || lab.isSolved(params.practice);
 
-  useEffect(() => {
-    if (!wasSolved && results.length && results.every(result => result.passed)) markSolved(savedId);
-  }, [results, wasSolved, savedId]); // eslint-disable-line react-hooks/exhaustive-deps -- markSolved is new on every render
 
   /** Puts the rungs in the PLC. With an error the old program keeps running, as it does in a real one. */
   const load = (text) => {
@@ -66,11 +69,20 @@ export default function PLCLadderPractice({ params = {} }) {
   };
   const check = () => {
     const program = load(source);
-    if (program) setResults(practice.checks.map(item => runCheck(program, practice.tags, item)));
+    if (!program) return;
+    const checked = practice.checks.map(item => runCheck(program, practice.tags, item));
+    setResults(checked);
+    if (isAnswerShown || !checked.every(result => result.passed)) return;
+    if (!lesson.isSolved(lessonId)) lesson.markSolved(lessonId);
+    lab.markSolved(params.practice);
   };
-  const showSolution = () => { setSource(practice.solution); load(practice.solution); };
+  const toggleAnswer = () => {
+    load(isAnswerShown ? draft : practice.solution);
+    setIsAnswerShown(!isAnswerShown);
+  };
   const startAgain = () => {
-    setSource(practice.start);
+    resetDraft();
+    setIsAnswerShown(false);
     setPlc({ program: parseProgram(practice.start, practice.tags).program, loads: plc.loads + 1 });
     setError(null);
     setResults([]);
@@ -82,11 +94,11 @@ export default function PLCLadderPractice({ params = {} }) {
       <section aria-label="Practice" className="space-y-3 rounded-lg border border-app-line bg-app-panel p-4">
         <div className="flex items-center justify-between gap-3">
           <strong>{practice.title}</strong>
-          {(isDone || wasSolved) && <span className="text-xs font-bold text-app-ok">✓ Solved</span>}
+          {((isDone && !isAnswerShown) || wasSolved) && <span className="text-xs font-bold text-app-ok">✓ Solved</span>}
         </div>
         <p className="leading-relaxed">{practice.task}</p>
         <textarea
-          aria-label="Rungs" spellCheck={false} value={source} onChange={event => setSource(event.target.value)}
+          aria-label="Rungs" spellCheck={false} value={source} readOnly={isAnswerShown} onChange={event => setDraft(event.target.value)}
           rows={Math.max(5, source.split('\n').length + 1)}
           className="w-full rounded border border-app-line-strong bg-app-bg p-3 font-mono text-sm leading-relaxed text-app-text"
         />
@@ -95,7 +107,7 @@ export default function PLCLadderPractice({ params = {} }) {
           <button type="button" onClick={check} className="rounded bg-app-accent px-3 py-1.5 text-sm font-bold text-app-on-accent">Check</button>
           <button type="button" onClick={() => load(source)} className={button}>Load and run</button>
           <button type="button" onClick={startAgain} className={button}>Start again</button>
-          <button type="button" onClick={showSolution} className={button}>Show a solution</button>
+          <button type="button" onClick={toggleAnswer} className={button}>{isAnswerShown ? 'Back to my program' : 'Show a solution'}</button>
         </div>
         <ul className="space-y-2" aria-label="Checks" aria-live="polite">
           {practice.checks.map(({ text, hint }, i) => <Check key={text} text={text} hint={hint} result={results[i]} />)}
