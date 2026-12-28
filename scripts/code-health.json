@@ -39,7 +39,7 @@
   ],
   "largeFiles": {
     "src/labs/openmat/OpenMatStudio.jsx": 10021,
-    "src/labs/cnc-sim/cnc/CNCSim.jsx": 6265,
+    "src/labs/cnc-sim/cnc/CNCSim.jsx": 6259,
     "src/labs/codelens/codelens/CodeLens.tsx": 3869,
     "src/engines/cnc/CNCEngine.js": 3439,
     "src/labs/dynamic-programming/tables.js": 3242,
@@ -54,7 +54,7 @@
     "src/engines/mesh/core/Editor.ts": 2034,
     "src/labs/codelens/codelens/library.ts": 1925,
     "src/tools/js-playground/FullPageIDE.jsx": 1904,
-    "src/labs/cad-pro/cad/CadPro2.tsx": 1846,
+    "src/labs/cad-pro/cad/CadPro2.tsx": 1845,
     "src/components/reference/LatexFieldNotes.jsx": 1783,
     "src/labs/cnc-sim/cnc/CNCLab.jsx": 1739,
     "src/games/stem-quest/StemQuest.jsx": 1666,
@@ -124,7 +124,7 @@
     "src/labs/discrete-math-lab/PuzzlesTab.jsx": 860,
     "src/labs/cnc-sim/cnc/CNCAxesExplorer.jsx": 853,
     "src/labs/ml-lab/jumpIn.js": 849,
-    "src/labs/abstraction-viz/AbstractionViz.jsx": 845,
+    "src/labs/abstraction-viz/AbstractionViz.jsx": 844,
     "src/labs/codelens/codelens/renderer/VariableWatch.tsx": 830,
     "src/labs/logic-sim/LogicSim.jsx": 824,
     "src/labs/dsa-arrays-lab/lessons.js": 821
