@@ -14,7 +14,7 @@
     "labs": 86,
     "games": 16,
     "projectSeries": 21,
-    "projectLessons": 759
+    "projectLessons": 760
   },
   "courses": [
     {
@@ -1004,7 +1004,7 @@
     {
       "id": "swe",
       "label": "Software Engineering for the Age of AI",
-      "lessons": 78
+      "lessons": 79
     },
     {
       "id": "term",
