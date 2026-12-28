@@ -1,6 +1,6 @@
 // NPCs that learn (docs/plans/game-studio-learning-ai-plan.md): a script agent trained on the real engine, saved as a
 // brain in the project, and driven by that brain when the game runs, in the editor's runtime and an exported game.
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { strFromU8, unzipSync } from 'fflate';
 import { Doc } from '../core/doc';
 import { newProject } from '../core/project';
@@ -120,7 +120,10 @@ describe('a script agent', () => {
     const env = await GameEnv.create(d.project, SPEC, load);
     const policy = train(qLearning(env, { episodes: 200, seed: 2 }));
     // Before it has a brain, the engine leaves it alone: it never moves, so it never arrives.
+    // (One of the target's 30 random places is where the chaser starts, so put it in a corner here.)
+    const corner = vi.spyOn(Math, 'random').mockReturnValue(0);
     expect((await play(d.project, 600)).arrivedAt).toBeNull();
+    corner.mockRestore();
     d.saveBrain('brains/chaser.json', { actions: env.actionNames, observation: env.observationNames, method: 'q', policy, trained: { steps: 80, score: 1, random: -1 } });
     expect(problems(d.project)).toEqual([]);
     // GUI → code: saving is a line of Scene API code, and replaying the log rebuilds the brain.
