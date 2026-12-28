@@ -40,7 +40,7 @@ Each project folder has its own git repository (the learner's), with its GitHub 
 
 Before 2026-11-14 the kept projects lived in the scratchpad, and they were lost. On 2026-11-14 **Sprint 11's project was rebuilt** into `bootcamp-sheet\sprint-11` by a full walk from the start (97 walkthrough tests passed, 6,151 s, about 1 h 43 min). A full walk is that slow, so always start from the latest `sprint-NN` folder with `SHEET_START`/`SHEET_FROM`. When running one in the background, don't pipe its output through `Select-Object -Last`: that hides all progress until it ends.
 
-Next session: copy `sprint-11` to `dev-12` and build Sprint 12 there.
+Sprint 12's finished code is in `bootcamp-sheet\dev-12` (2026-12-28), copied from `after-sprint-11`. Its lessons are not written yet; see *Sprint 12* below.
 
 ## Safety: one heavy process at a time
 
@@ -85,3 +85,24 @@ Finished code in the scratchpad's `s11dev`: `src/main.tsx`, `src/ui/App.tsx` (se
 Page checks that type into a React input must use the native value setter and a bubbling `input` event; a plain `input.value = …` doesn't reach React's state, and a non-bubbling `keydown` doesn't reach React's listener.
 
 Sprint 11's walked project is `scratchpad/sheet-s118` (on `main`, pushed; 114 tests and 4 todos). A step with no file of its own (prose and a check) has no target for a wrong answer's `edit`: use `editFiles: {"path": [[old, new]]}`. `npx tsc` with errors exits 1 here, not 2. Vitest 5's JSON reporter writes a file (`.vitest/json/output.json`) unless given `--outputFile`; point it into `node_modules` so the learner's tree stays clean. Sprint 12 is front-end architecture (routing, TanStack Query, code splitting): it needs some server to fetch from, which the plan's server module comes after, so decide that first.
+
+## Sprint 12: front-end architecture (code finished 2026-12-28, lessons not written)
+
+Finished code in `bootcamp-sheet\dev-12`, committed there: 119 tests pass and 4 are todo, `npx tsc` is clean, and it was driven in Chromium with `swe-course-build/probe/s12.cjs`.
+
+**The server** is a stand-in until the C# module, and the lessons say so. `server/api.ts` answers a request (`answer(method, path, body)` gives `{ status, body }`), in memory; `server/plugin.mjs` puts it into Vite's dev and preview servers with a 400 ms wait. Both are supplied, not typed. The page tests call `createApi()` directly in place of `fetch`. The C# server should keep the same addresses and answers.
+
+**The app:** `src/api.ts` (every request, `ApiError` with its status), `src/pages/` (`Pages`, `Layout`, `Workbooks`, `SheetPage`, `Settings`, `NotFound`, `useStoredState`, `client.ts`), React Router 8 and TanStack Query 5. `App` gained `title` and `onEdit`.
+
+| Lesson | Teaches | Found while building |
+|---|---|---|
+| 12.1 | pages by hand in the playground: `history.pushState`, `popstate`, links | |
+| 12.2 | React Router in the app: `Layout`, `:id`, not found | `base: "./"` from 4.4 breaks a reload on `/workbooks/2`, so it becomes `/`: say what that costs for a site in a subfolder |
+| 12.3 | the server and `fetch` by hand: three states, errors, a late answer that overwrites a newer one | |
+| 12.4 | TanStack Query: keys, cache, stale | Break it: with the default retries, a workbook that doesn't exist says "Loading…" for more than 8 seconds; `client.ts` doesn't ask again after a 4xx |
+| 12.5 | mutations, invalidation, an optimistic rename that is refused and goes back | an empty name shows an empty row until the refusal comes |
+| 12.6 | what a page downloads: `lazy`, Core Web Vitals; server rendering in outline | sheet page 13.4 kB of its own, everything else 299 kB (94.4 kB gzipped) |
+| 12.7 | challenge: the sharing page (the stand-in needs `/workbooks/:id/people`) | |
+| 12.8 | solution; server rendering by hand with `renderToString` in the playground | |
+
+The page tests catch: no rollback, no invalidation, a 404 asked again. Keep these as wrong answers for the walk.
