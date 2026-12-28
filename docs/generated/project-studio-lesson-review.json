@@ -1,7 +1,7 @@
 {
   "scope": "Direct track Markdown lessons; support files excluded. Signals require human review and never certify mastery.",
   "summary": {
-    "lessons": 939,
+    "lessons": 940,
     "tracks": 146,
     "errors": {},
     "signals": {
@@ -10946,6 +10946,17 @@
       "maturity": "in-development",
       "firstStep": "Four things to remember",
       "firstIndependentTask": "Your turn: count the lines",
+      "signals": [],
+      "errors": []
+    },
+    {
+      "id": "swe-s03-structure/03-07-01-plausible-but-wrong-code",
+      "track": "swe-s03-structure",
+      "title": "Plausible-but-Wrong Code",
+      "level": "bridge",
+      "maturity": "in-development",
+      "firstStep": "A change that makes things robust",
+      "firstIndependentTask": "Your turn: find the lookups",
       "signals": [],
       "errors": []
     },
