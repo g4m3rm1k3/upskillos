@@ -42,3 +42,9 @@ export function deriveLessonProgress(entry) {
     total: 0,
   }
 }
+
+/** `after`, with the time it was finished if this change is what finished the lesson. Compass uses it to tell which day a lesson was done. */
+export function stampCompletion(before, after) {
+  const finishes = deriveLessonProgress(after).status === 'complete' && deriveLessonProgress(before).status !== 'complete'
+  return finishes && !after.completedAt ? { ...after, completedAt: Date.now() } : after
+}

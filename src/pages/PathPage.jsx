@@ -1,35 +1,9 @@
 import { Link, useParams } from 'react-router-dom'
 import ProgressBar from '../paths/ProgressBar.jsx'
 import { findStep, getPath } from '../paths/learningPaths.ts'
+import StepRow from '../paths/StepRow.jsx'
 import { useOpenStep } from '../paths/useOpenStep.js'
 import { usePathProgress } from '../paths/usePathProgress.js'
-
-const STATUS = {
-  complete: { symbol: '✓', label: 'Complete', color: 'text-app-ok' },
-  known: { symbol: '✓', label: 'You know this', color: 'text-app-ok' },
-  started: { symbol: '◐', label: 'Started', color: 'text-app-accent' },
-  new: { symbol: '○', label: 'Not started', color: 'text-app-muted' },
-}
-
-function StepRow({ stepId, status, isNext, onOpen, onKnown }) {
-  const step = findStep(stepId)
-  const { symbol, label, color } = STATUS[status]
-  return (
-    <li className={`flex items-center gap-3 rounded-lg px-3 py-2 ${isNext ? 'bg-app-accent-soft' : 'hover:bg-app-sunk'}`}>
-      <span role="img" aria-label={label} title={label} className={`w-5 shrink-0 text-center ${color}`}>{symbol}</span>
-      <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-left">
-        <span className="block text-app-text">{step.title}</span>
-        <span className="block text-xs text-app-muted">{step.from}{isNext && ' · Next'}</span>
-      </button>
-      {status !== 'complete' && (
-        <label className="flex shrink-0 items-center gap-2 text-xs text-app-muted">
-          <input type="checkbox" aria-label={`I know ${step.title}`} checked={status === 'known'} onChange={event => onKnown(event.target.checked)} />
-          <span className="max-sm:hidden">{step.kind === 'lab' || step.kind === 'project' ? 'Done' : 'I know this'}</span>
-        </label>
-      )}
-    </li>
-  )
-}
 
 export default function PathPage() {
   const { pathId } = useParams()
@@ -51,9 +25,12 @@ export default function PathPage() {
         <p className="text-app-muted"><strong>Starts from:</strong> {path.startsFrom}</p>
         <ProgressBar done={done} total={total} />
         {next && (
-          <button type="button" onClick={() => openStep(next)} className="rounded-lg bg-app-accent px-4 py-2 font-medium text-app-on-accent">
-            {done === 0 ? 'Start' : 'Continue'}: {findStep(next).title}
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" onClick={() => openStep(next)} className="rounded-lg bg-app-accent px-4 py-2 font-medium text-app-on-accent">
+              {done === 0 ? 'Start' : 'Continue'}: {findStep(next).title}
+            </button>
+            <Link to={`/compass?view=new&from=path:${path.id}`} className="rounded-lg border border-app-line-strong bg-app-panel px-4 py-2 font-medium text-app-text hover:border-app-accent">Make this my goal</Link>
+          </div>
         )}
       </header>
 

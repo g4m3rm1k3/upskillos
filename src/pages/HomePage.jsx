@@ -8,6 +8,7 @@ import UniverseBackground from '../components/backgrounds/UniverseBackground.jsx
 import TopicFilterHeader from '../components/ui/TopicFilterHeader.jsx'
 import TopicTable from '../components/ui/TopicTable.jsx'
 import SpotlightGrid from '../components/ui/SpotlightGrid.jsx'
+import TodayStrip from '../features/compass/components/TodayStrip.jsx'
 import ContinueLessons from '../components/ui/ContinueLessons.jsx'
 import { TOPICS, TOPIC_ORDER, getSubtopicGroup, firstSubtopicId, ALL_ITEMS } from '../data/topicGroups.js'
 
@@ -93,6 +94,7 @@ export default function HomePage() {
         <section className="px-4 pb-10">
           {!isSearching && activeTopicId === 'spotlight' ? (
             <div className="w-[90vw] max-w-none mx-auto">
+              <TodayStrip className="mb-8" />
               <ContinueLessons limit={3} className="mb-8" />
               <SpotlightGrid />
             </div>

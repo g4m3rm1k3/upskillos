@@ -8,6 +8,7 @@ import {
   STORAGE_KEY,
   DEFAULT_SETTINGS,
 } from "./tutorProviders.js";
+import { Link } from "react-router-dom";
 import { useTour } from "../../context/TourContext.jsx";
 
 // ─── WebLLM ──────────────────────────────────────────────────────────────────
@@ -854,7 +855,7 @@ import {
   Maximize2,
   Volume2,
   Square,
-  Compass,
+  Compass, Footprints,
 } from "lucide-react";
 
 // ─── TutorPanel ───────────────────────────────────────────────────────────────
@@ -1124,15 +1125,13 @@ export default function TutorPanel({
             </div>
             <button
               onMouseDown={(e) => e.stopPropagation()}
-              onClick={() => {
-                setOpen(false);
-                startTour();
-              }}
+              onClick={() => { setOpen(false); startTour(); }}
               className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-app-muted"
               title="Show me around again"
             >
-              <Compass className="w-4 h-4" />
+              <Footprints className="w-4 h-4" />
             </button>
+            <Link to="/compass" onClick={() => setOpen(false)} onMouseDown={(e) => e.stopPropagation()} aria-label="Your goals, in Compass" title="Your goals, in Compass" className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-app-muted"><Compass className="w-4 h-4" /></Link>
             <button
               onMouseDown={(e) => e.stopPropagation()}
               onClick={() =>

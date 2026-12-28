@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Plan } from './types'
+import type { GoalView } from './goalPlan'
+import { findStep } from '../../paths/learningPaths.ts'
 import { computeNudge, CELEBRATE_EVENT, type Nudge } from './montyNudge'
+import { localDay } from '../../utils/localDate'
 
 const POLL_INTERVAL_MS = 5 * 60 * 1000
 const SNOOZE_MS = 30 * 60 * 1000
 const SS_KEY = 'oc-nudge-dismissed'
 
 function nudgeKey(n: Nudge): string {
-  return `${n.kind}:${n.planId}:${n.actionId ?? ''}`
+  return `${localDay()}:${n.kind}:${n.planId}:${n.actionId ?? ''}` // by day: dismissing today's reminder leaves tomorrow's
 }
 
 function loadDismissed(): Set<string> {
@@ -25,19 +27,19 @@ function saveDismissed(keys: Set<string>) {
   } catch {}
 }
 
-export function useMontyNudge(plans: Plan[]) {
+export function useMontyNudge(goals: GoalView[]) {
   const [nudge, setNudge] = useState<Nudge | null>(null)
   const [snoozedUntil, setSnoozedUntil] = useState(0)
   // sessionStorage-backed so "Got it" survives re-mounts but clears on tab close
   const [dismissed, setDismissed] = useState<Set<string>>(() => loadDismissed())
-  // Ref keeps plans current without re-triggering the polling effect on every render
-  const plansRef = useRef(plans)
-  useEffect(() => { plansRef.current = plans }, [plans])
+  // Ref keeps goals current without re-triggering the polling effect on every render
+  const goalsRef = useRef(goals)
+  useEffect(() => { goalsRef.current = goals }, [goals])
 
   useEffect(() => {
     const check = () => {
       if (Date.now() < snoozedUntil) return
-      const next = computeNudge(plansRef.current)
+      const next = computeNudge(goalsRef.current, id => findStep(id)?.title ?? 'your next lesson')
       if (!next || dismissed.has(nudgeKey(next))) {
         setNudge(null)
         return
@@ -47,7 +49,7 @@ export function useMontyNudge(plans: Plan[]) {
     check()
     const id = setInterval(check, POLL_INTERVAL_MS)
     return () => clearInterval(id)
-  }, [snoozedUntil, dismissed]) // no `plans` — uses ref to avoid firing on every render
+  }, [snoozedUntil, dismissed]) // no `goals` — uses ref to avoid firing on every render
 
   // Real-time completion celebrations bypass the poll/dismissed/snooze
   // machinery entirely — each one is a fresh, one-off "this just happened"

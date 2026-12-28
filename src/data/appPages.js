@@ -16,7 +16,7 @@ export const PAGES = [
   { id: 'brain', label: 'Brain Training', emoji: '🧠', color: 'violet', path: '/brain',
     desc: 'Short exercises for memory, attention and mental arithmetic, with your progress over time.', tags: ['memory', 'focus', 'cognitive'] },
   { id: 'compass', label: 'Compass', emoji: '🧭', color: 'sky', path: '/compass',
-    desc: 'Turn a goal into a plan: steps, notes and flashcards in one place.', tags: ['goals', 'plan', 'flashcards', 'monty'] },
+    desc: 'Set a goal made of real lessons, get the next one each study day, and see when you will finish.', tags: ['goals', 'plan', 'flashcards', 'monty'] },
   { id: 'profile', label: 'Your Progress', emoji: '📈', color: 'emerald', path: '/profile',
     desc: 'What you have finished in every course, and where to pick up again.', tags: ['profile', 'account', 'stats'] },
   { id: 'notes', label: 'Notes', emoji: '📝', color: 'amber', event: 'oc-open-panel', detail: { panel: 'notes' },

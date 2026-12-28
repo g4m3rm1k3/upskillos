@@ -1,9 +1,7 @@
-// Pure decision logic for what (if anything) Monty should proactively say
-// right now. No React, no fabrication — every nudge is grounded in real
-// Plan/PlanAction data already in the store. Returns null when there's
-// nothing real to report.
-import type { Plan, PlanAction } from './types'
-import { isActionDueToday } from './montyStatus'
+// What, if anything, Monty should say right now. Every message comes from the learner's own goals.
+import type { GoalView } from './goalPlan'
+import { dayTotals } from './goalPlan'
+import type { PlanAction } from './types'
 import { localDay } from '../../utils/localDate'
 
 export type NudgeKind = 'blocked-streak' | 'overdue' | 'daily-summary' | 'celebration'
@@ -12,107 +10,55 @@ export interface Nudge {
   kind: NudgeKind
   planId: string
   actionId?: string
+  /** The lesson or lab to start, when that is what the message is about. */
+  stepId?: string
   message: string
 }
 
-// Fired the moment a lesson checkpoint/quiz completes (see markCheckpoint in
-// ProgressContext.jsx) — decoupled the same way notifications.ts's
-// 'oc-notification' event decouples the scheduler from its UI. useMontyNudge
-// listens and surfaces it immediately, instead of waiting on the 5-minute
-// poll that drives the plan-based nudges above.
+// Fired the moment a lesson checkpoint or quiz is passed (see markCheckpoint in ProgressContext.jsx).
 export const CELEBRATE_EVENT = 'oc-monty-celebrate'
 
 export function celebrate(message: string) {
   window.dispatchEvent(new CustomEvent(CELEBRATE_EVENT, { detail: { message } }))
 }
 
-function hasBlockedStreak(action: PlanAction, minStreak = 2): boolean {
-  const sorted = [...action.log].sort((a, b) => b.date.localeCompare(a.date))
-  if (sorted.length < minStreak) return false
-  return sorted.slice(0, minStreak).every((l) => l.outcome === 'blocked')
-}
-
-function isPastScheduledTime(time: string, now: Date): boolean {
-  const [h, m] = time.split(':').map(Number)
-  if (Number.isNaN(h) || Number.isNaN(m)) return false
-  const due = new Date(now)
-  due.setHours(h, m, 0, 0)
-  return now.getTime() > due.getTime()
-}
-
-function formatTime(time: string): string {
-  const [h, m] = time.split(':').map(Number)
-  if (Number.isNaN(h)) return time
-  const period = h >= 12 ? 'PM' : 'AM'
-  const hour = h % 12 || 12
-  return `${hour}:${String(m).padStart(2, '0')} ${period}`
+const blockedTwice = (action: PlanAction) => {
+  const last = [...action.log].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2)
+  return last.length === 2 && last.every(l => l.outcome === 'blocked')
 }
 
 function minutesPast(time: string, now: Date): number {
   const [h, m] = time.split(':').map(Number)
-  return (now.getHours() - h) * 60 + (now.getMinutes() - m)
+  return Number.isNaN(h) || Number.isNaN(m) ? -1 : now.getHours() * 60 + now.getMinutes() - h * 60 - m
 }
 
-export function computeNudge(plans: Plan[], now: Date = new Date()): Nudge | null {
+export function formatTime(time: string): string {
+  const [h, m] = time.split(':').map(Number)
+  if (Number.isNaN(h)) return time
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`
+}
+
+export function computeNudge(goals: GoalView[], stepTitle: (stepId: string) => string, now: Date = new Date()): Nudge | null {
   const today = localDay(now)
-  const activePlans = plans.filter((p) => p.status === 'active')
+  const active = goals.filter(g => g.plan.status === 'active')
 
-  // Priority 1: something is genuinely stuck — blocked 2+ days running.
-  for (const plan of activePlans) {
-    for (const action of plan.actions) {
-      if (hasBlockedStreak(action)) {
-        return {
-          kind: 'blocked-streak',
-          planId: plan.id,
-          actionId: action.id,
-          message: `"${action.label}" has been blocked 2 days in a row on "${plan.title}" — want to adjust the plan?`,
-        }
-      }
-    }
+  for (const { plan } of active) {
+    const stuck = plan.actions.find(a => a.status !== 'done' && blockedTwice(a))
+    if (stuck) return { kind: 'blocked-streak', planId: plan.id, actionId: stuck.id, message: `“${stuck.label}” was blocked the last two times. Want to make it smaller, or change the day?` }
   }
 
-  // Priority 2: a scheduled action is overdue and hasn't been logged yet.
-  for (const plan of activePlans) {
-    for (const action of plan.actions) {
-      if (!action.time) continue
-      if (!isActionDueToday(action, now)) continue
-      if (action.log.some((l) => l.date === today)) continue
-      if (!isPastScheduledTime(action.time, now)) continue
-      const late = minutesPast(action.time, now)
-      const message = late > 180
-        ? `You missed "${action.label}" today (was ${formatTime(action.time)}) — still want to do it?`
-        : `"${action.label}" was due at ${formatTime(action.time)} — did you get to it?`
-      return {
-        kind: 'overdue',
-        planId: plan.id,
-        actionId: action.id,
-        message,
-      }
-    }
+  for (const goal of active) {
+    const { plan } = goal
+    if (goal.studyDay && plan.track?.time && goal.next && goal.didToday === 0 && minutesPast(plan.track.time, now) > 0)
+      return { kind: 'overdue', planId: plan.id, stepId: goal.next, message: `You planned to study at ${formatTime(plan.track.time)}. Next up: ${stepTitle(goal.next)}.` }
+    const late = goal.dueActions.find(a => a.time && !a.log.some(l => l.date === today) && minutesPast(a.time, now) > 0)
+    if (late) return { kind: 'overdue', planId: plan.id, actionId: late.id, message: `“${late.label}” was planned for ${formatTime(late.time!)}. Did you get to it?` }
   }
 
-  // Priority 3: end-of-day summary, only once there's a real gap to report.
   if (now.getHours() >= 18) {
-    let dueToday = 0
-    let doneToday = 0
-    let firstGapPlanId: string | null = null
-    for (const plan of activePlans) {
-      for (const action of plan.actions) {
-        if (!isActionDueToday(action, now)) continue
-        dueToday++
-        const done = action.log.some((l) => l.date === today && l.outcome === 'done')
-        if (done) doneToday++
-        else firstGapPlanId ??= plan.id
-      }
-    }
-    if (dueToday > 0 && doneToday < dueToday && firstGapPlanId) {
-      return {
-        kind: 'daily-summary',
-        planId: firstGapPlanId,
-        message: `${doneToday}/${dueToday} done today — still time to close the gap.`,
-      }
-    }
+    const { due, done } = dayTotals(active, today)
+    const open = active.find(g => (g.studyDay && g.didToday === 0) || g.dueActions.some(a => !a.log.some(l => l.date === today)))
+    if (due > done && open) return { kind: 'daily-summary', planId: open.plan.id, stepId: open.studyDay && open.didToday === 0 ? open.next ?? undefined : undefined, message: `${done} of ${due} done today. There is still time for one.` }
   }
-
   return null
 }

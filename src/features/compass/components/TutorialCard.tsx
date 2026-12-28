@@ -20,24 +20,26 @@ export default function TutorialCard({ data }: { data: TutorialData }) {
   const [open, setOpen] = useState(false)
 
   return (
-    <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all">
+    <div className="overflow-hidden rounded-2xl border border-app-line bg-app-panel shadow-sm">
       <button
+        type="button"
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left"
+        className="w-full flex items-center justify-between gap-2 px-4 py-3 text-left"
       >
-        <span className="flex items-center gap-2 text-slate-900 dark:text-slate-200 font-semibold text-sm">
+        <span className="flex items-center gap-2 font-semibold text-app-text">
           <span className="text-lg">{data.icon}</span> {data.title}
         </span>
-        <ChevronDown size={15} className={`text-slate-400 dark:text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={15} className={`text-app-muted transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="px-3 pb-3 space-y-3">
-          <p className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wide">{data.source}</p>
+        <div className="space-y-3 px-4 pb-4">
+          <p className="text-xs text-app-muted">{data.source}</p>
           {data.sections.map((s) => (
             <div key={s.heading}>
-              <h4 className="text-xs font-bold text-sky-500 dark:text-sky-400 mb-1">{s.heading}</h4>
+              <h4 className="mb-1 text-sm font-bold text-app-heading">{s.heading}</h4>
               {s.prose.map((p, i) => (
-                <div key={i} className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-1.5 [&_strong]:text-slate-900 dark:[&_strong]:text-slate-200">
+                <div key={i} className="mb-2 text-sm leading-relaxed text-app-text">
                   <ReactMarkdown>{p}</ReactMarkdown>
                 </div>
               ))}

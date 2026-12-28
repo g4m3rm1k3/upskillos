@@ -1,34 +1,20 @@
-import { useState } from 'react'
-import { Compass as CompassIcon, Dumbbell, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import { useMontyContext } from './MontyContext'
-import PlanWalkthrough from './components/PlanWalkthrough'
-import PlanCard from './components/PlanCard'
+// Compass: a goal made of real lessons, the next one each study day, and an honest finish date.
+// What is shown is in the address (?view=goal&id=…), so Back, a reload and a link all work.
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { BookOpen, CalendarDays, Compass as CompassIcon, Layers, NotebookPen, Plus, Sun } from 'lucide-react'
+import GoalForm from './components/GoalForm'
+import GoalPage from './components/GoalPage'
+import { goalLink } from './components/GoalCard'
 import NoteEditor from './components/NoteEditor'
-import TutorialCard from './components/TutorialCard'
-import PomodoroTimer from './components/PomodoroTimer'
 import FlashcardReview from './components/FlashcardReview'
-import GoalMap from './components/GoalMap'
-import { computeDailyWin } from './montyStatus'
-
-function FitnessBridgeCard({ onDismiss }: { onDismiss: () => void }) {
-  return (
-    <div className="bg-slate-800/40 border border-slate-700/60 rounded-xl p-3 flex gap-2 items-start text-xs">
-      <Dumbbell size={13} className="text-emerald-500 shrink-0 mt-0.5" />
-      <p className="text-slate-400 leading-relaxed flex-1">
-        Your plan is above. Use{' '}
-        <Link to="/rpg-workout" className="text-emerald-400 hover:text-emerald-300 font-bold underline underline-offset-2">
-          RPG Workout
-        </Link>{' '}
-        as your logbook — check off each session there to track streaks and XP.
-      </p>
-      <button type="button" aria-label="Dismiss" onClick={onDismiss} className="text-slate-600 hover:text-slate-400 shrink-0">
-        <X size={12} />
-      </button>
-    </div>
-  )
-}
-
+import TodayView from './components/TodayView'
+import TutorialCard from './components/TutorialCard'
+import { getMaterial } from './goalSources'
+import type { GoalView } from './goalPlan'
+import type { SourceKind, TrackSource } from './types'
+import { useGoals, useOpenGoalStep } from './useGoals'
+import { BUTTON } from './ui'
 import atomicHabits from './tutorials/atomic-habits.js'
 import deepWork from './tutorials/deep-work.js'
 import gtd from './tutorials/gtd.js'
@@ -38,149 +24,95 @@ import spacedRepetition from './tutorials/spaced-repetition.js'
 
 export const meta = {
   title: 'Compass',
-  description: 'An accomplish system, not a tracker: state a goal, the system proposes a real breakdown, schedules it on the calendar, and (Slice 2+) holds you accountable for it.',
+  description: 'Turns a goal into real lessons on real days: the next lesson each study day, ticked off when its quiz is passed, and a finish date worked out from what is left.',
   concept: 'Feature Module',
-  conceptDetail: 'Self-contained feature with its own types, CRUD hook, and components. The rest of the app only knows the /compass route and the compass-quick tool overlay — everything else is internal.',
+  conceptDetail: 'The rules (goalPlan.ts) are plain functions with no React in them, so they are tested on their own. useCompass saves, useGoals joins the goals with the learner’s progress, and the components only draw.',
   jumpTo: '/compass',
 }
 
-const TUTORIALS = [atomicHabits, deepWork, gtd, systemsThinking, pomodoro, spacedRepetition]
-const TABS = ['Plans', 'Notes', 'Cards', 'Focus', 'Learn'] as const
-type Tab = typeof TABS[number]
+const TUTORIALS = [spacedRepetition, deepWork, pomodoro, atomicHabits, gtd, systemsThinking]
+
+/** "path:machine-learning" from a link, if there is such a thing to learn from. */
+function readSource(text: string | null): TrackSource | undefined {
+  const [, kind, id] = text?.match(/^(path|course|step):(.+)$/) ?? []
+  const source = kind ? { kind: kind as SourceKind, id } : undefined
+  return source && getMaterial(source) ? source : undefined
+}
+
+function NavLink({ to, on, children }: { to: string; on: boolean; children: React.ReactNode }) {
+  return (
+    <Link to={to} aria-current={on ? 'page' : undefined} className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${on ? 'bg-app-accent-soft text-app-accent' : 'text-app-text hover:bg-app-sunk'}`}>
+      {children}
+    </Link>
+  )
+}
+
+function GoalLinks({ title, goals, id }: { title: string; goals: GoalView[]; id: string | null }) {
+  if (!goals.length) return null
+  return (
+    <div className="contents md:block">
+      <p className="hidden px-3 pb-1 pt-4 text-xs font-semibold text-app-muted md:block">{title}</p>
+      {goals.map(g => <NavLink key={g.plan.id} to={goalLink(g.plan.id)} on={id === g.plan.id}><span className="max-w-40 truncate md:max-w-none">{g.plan.title}</span>{g.total > 0 && <span className="ml-auto text-xs tabular-nums text-app-muted">{Math.round((g.done / g.total) * 100)}%</span>}</NavLink>)}
+    </div>
+  )
+}
 
 export default function CompassPage() {
-  const {
-    compass, montyOpen,
-    questionTitle, draftTitle, draftActions, confirmedPlan, fitnessBridgeGoal,
-    setConfirmedPlan, setFitnessBridgeGoal,
-    handleIntake, handleAnswered, handleClarifyToPlan, handleConfirm, handleCancelBreakdown,
-  } = useMontyContext()
-  const [tab, setTab] = useState<Tab>('Plans')
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const goals = useGoals()
+  const openStep = useOpenGoalStep()
+  const [fromNote, setFromNote] = useState<string | null>(null)
+  const { compass } = goals
+  const view = params.get('view') ?? 'today'
+  const id = params.get('id')
+  const goal = goals.goals.find(g => g.plan.id === id)
+  const source = readSource(params.get('from'))
+
+  useEffect(() => { document.querySelector('[data-compass-main]')?.scrollIntoView({ block: 'start' }) }, [view, id])
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-50 via-slate-50 to-slate-100 dark:from-sky-950/20 dark:via-slate-950 dark:to-slate-950 text-slate-900 dark:text-slate-200 p-4 md:p-8 pb-32 md:pb-8 transition-colors duration-300">
-      <header className="flex items-center justify-between mb-6 sticky top-0 z-50 -mx-4 px-4 py-3 md:-mx-8 md:px-8 bg-white/70 dark:bg-slate-950/70 backdrop-blur-md border-b border-slate-200/50 dark:border-slate-800/50">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-500/15 flex items-center justify-center text-sky-500 dark:text-sky-400 shadow-sm border border-sky-200/50 dark:border-transparent">
-            <CompassIcon size={18} />
+    <div className="min-h-screen bg-app-bg text-app-text md:grid md:grid-cols-[15rem_1fr]">
+      <nav aria-label="Compass" className="flex gap-1 overflow-x-auto border-b border-app-line bg-app-panel p-3 md:block md:space-y-1 md:border-b-0 md:border-r">
+        <p className="hidden items-center gap-2 px-3 pb-3 pt-1 text-lg font-extrabold text-app-heading md:flex"><CompassIcon size={20} aria-hidden /> Compass</p>
+        <NavLink to="/compass" on={view === 'today'}><Sun size={16} aria-hidden /> Today</NavLink>
+        <GoalLinks title="Goals" goals={goals.active} id={id} />
+        <GoalLinks title="Paused" goals={goals.goals.filter(g => g.plan.status === 'paused')} id={id} />
+        <GoalLinks title="Finished" goals={goals.goals.filter(g => g.plan.status === 'completed')} id={id} />
+        <Link to="/compass?view=new" className={`${BUTTON.plain} shrink-0 md:my-3 md:w-full`}><Plus size={15} aria-hidden /> New goal</Link>
+        <NavLink to="/compass?view=notes" on={view === 'notes'}><NotebookPen size={16} aria-hidden /> Notes</NavLink>
+        <NavLink to="/compass?view=cards" on={view === 'cards'}><Layers size={16} aria-hidden /> Cards{compass.dueFlashcards.length > 0 && <span className="ml-auto text-xs text-app-muted">{compass.dueFlashcards.length}</span>}</NavLink>
+        <NavLink to="/compass?view=methods" on={view === 'methods'}><BookOpen size={16} aria-hidden /> How to study</NavLink>
+        <NavLink to="/calendar" on={false}><CalendarDays size={16} aria-hidden /> Calendar</NavLink>
+      </nav>
+
+      <main data-compass-main className="min-w-0 scroll-mt-24 p-4 pb-28 md:p-8 md:pb-28">
+        {view === 'new' ? (
+          <GoalForm key={`new ${params.get('from')} ${params.get('title')}`} startTitle={params.get('title') ?? (source ? getMaterial(source)!.title : '')} startSource={source} onCancel={() => { setFromNote(null); navigate('/compass') }}
+            onSave={draft => {
+              compass.addGoal(draft)
+              if (fromNote) compass.updateNote(fromNote, { status: 'clarified' })
+              setFromNote(null)
+              navigate('/compass')
+            }} />
+        ) : view === 'edit' && goal ? (
+          <GoalForm key={goal.plan.id} plan={goal.plan} onCancel={() => navigate(goalLink(goal.plan.id))} onSave={draft => { compass.editGoal(goal.plan.id, draft); navigate(goalLink(goal.plan.id)) }} />
+        ) : view === 'goal' && goal ? (
+          <GoalPage key={goal.plan.id} goal={goal} {...{ today: goals.today, facts: goals.facts, compass, openStep }} onDeleted={() => navigate('/compass')} />
+        ) : view === 'goal' || view === 'edit' ? (
+          <p>That goal isn’t here any more. <Link to="/compass" className="text-app-accent underline">See today</Link></p>
+        ) : view === 'notes' ? (
+          <NoteEditor compass={compass} onMakeGoal={note => { setFromNote(note.id); navigate(`/compass?view=new&title=${encodeURIComponent(note.content.split('\n')[0].slice(0, 120))}`) }} />
+        ) : view === 'cards' ? (
+          <FlashcardReview dueCards={compass.dueFlashcards} cards={compass.flashcards} onReview={compass.reviewFlashcard} onAdd={compass.addFlashcards} onDelete={compass.deleteFlashcard} />
+        ) : view === 'methods' ? (
+          <div className="mx-auto max-w-2xl space-y-3">
+            <h1 className="text-2xl font-extrabold tracking-tight">How to study</h1>
+            <p className="text-app-muted">Six short reads on the ideas Compass uses.</p>
+            {TUTORIALS.map(t => <TutorialCard key={t.title} data={t} />)}
           </div>
-          <div>
-            <h1 className="text-xl font-black text-slate-900 dark:text-slate-100">Compass</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Say what you want to accomplish — the system builds the plan</p>
-          </div>
-        </div>
-        
-        {(() => {
-          const win = computeDailyWin(compass.plans)
-          if (win.dueToday === 0) return null
-          return (
-            <div className={`text-xs font-bold px-3 py-1.5 rounded-full shadow-sm border ${win.won ? 'bg-emerald-50 border-emerald-200 text-emerald-600 dark:bg-emerald-500/20 dark:border-transparent dark:text-emerald-300' : 'bg-white border-slate-200 text-slate-500 dark:bg-slate-800 dark:border-transparent dark:text-slate-400'}`}>
-              {win.won ? '🏆 ' : ''}{win.doneToday}/{win.dueToday} done today{win.won ? ' — you won the day' : ''}
-            </div>
-          )
-        })()}
-      </header>
-
-      {/* Mobile tab bar */}
-      <div className="flex md:hidden gap-1.5 mb-4 overflow-x-auto">
-        {TABS.map((t) => (
-          <button type="button" key={t} onClick={() => setTab(t)}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${tab === t ? 'bg-sky-500 text-white shadow-md shadow-sky-500/20' : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:border-transparent dark:text-slate-400 dark:hover:bg-slate-700'}`}>
-            {t}
-          </button>
-        ))}
-      </div>
-
-      {/* Full-width Goal Map — only shown when there are active plans */}
-      {compass.plans.some(p => p.status === 'active' || p.status === 'completed') && (
-        <div className="mb-6">
-          <GoalMap
-            plans={compass.plans}
-            onNodeClick={(planId, actionId) => {
-              // Switch to Plans tab on mobile when a node is clicked
-              setTab('Plans')
-            }}
-          />
-        </div>
-      )}
-
-      <div className="grid md:grid-cols-2 lg:grid-cols-[2fr_1.2fr_1fr_1fr] gap-5">
-        
-        {/* Plans column */}
-        <section className={`${tab === 'Plans' ? 'block' : 'hidden'} md:block space-y-3 min-w-0`}>
-          <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest">🎯 Plans</h2>
-          
-          {(questionTitle || draftTitle) && montyOpen ? (
-            <p className="text-slate-500 text-sm italic">Finishing this up in Monty's panel →</p>
-          ) : (
-            <PlanWalkthrough
-              questionTitle={questionTitle}
-              draftTitle={draftTitle}
-              draftActions={draftActions}
-              confirmedPlan={confirmedPlan}
-              onIntake={handleIntake}
-              onAnswered={handleAnswered}
-              onConfirm={handleConfirm}
-              onCancel={handleCancelBreakdown}
-              onStartAnother={() => setConfirmedPlan(null)}
-            />
-          )}
-
-          {fitnessBridgeGoal && (
-            <FitnessBridgeCard onDismiss={() => setFitnessBridgeGoal(null)} />
-          )}
-
-          {compass.plans.length === 0 && <p className="text-slate-500 text-sm">No plans yet — say what you want to accomplish above.</p>}
-          
-          {compass.plans.map((p) => (
-            <PlanCard key={p.id} plan={p} onDelete={compass.deletePlan} onLog={compass.logActionOutcome}
-              onComplete={(id) => compass.updatePlanStatus(id, 'completed')} onCompleteWithNote={compass.completeWithNote} />
-          ))}
-        </section>
-
-        {/* Notes column */}
-        <section className={`${tab === 'Notes' ? 'block' : 'hidden'} md:block space-y-3 min-w-0`}>
-          <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest">📓 Notes</h2>
-          <NoteEditor
-            notes={compass.notes}
-            categories={compass.noteCategories}
-            onAdd={(content, category) => compass.addNote({ content, category })}
-            onUpdate={compass.updateNote}
-            onDelete={compass.deleteNote}
-            onClarifyToPlan={handleClarifyToPlan}
-            onArchive={(id) => compass.updateNote(id, { status: 'archived' })}
-            onRestore={(id) => compass.updateNote(id, { status: 'inbox' })}
-            onSaveCards={compass.addFlashcards}
-          />
-        </section>
-
-        {/* Cards column */}
-        <section className={`${tab === 'Cards' ? 'block' : 'hidden'} md:block space-y-3 min-w-0`}>
-          <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest">🧠 Cards</h2>
-          <FlashcardReview dueCards={compass.dueFlashcards} totalCards={compass.flashcards.length} onReview={compass.reviewFlashcard} />
-        </section>
-
-        {/* Focus column */}
-        <section className={`${tab === 'Focus' ? 'block' : 'hidden'} md:block space-y-3 min-w-0`}>
-          <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest">⏱ Focus</h2>
-          <PomodoroTimer settings={compass.settings} />
-        </section>
-
-        {/* Tutorials tab — mobile only; desktop shows the row below */}
-        <section className={`${tab === 'Learn' ? 'block' : 'hidden'} md:hidden space-y-2`}>
-          <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest">📚 Tutorials</h2>
-          {TUTORIALS.map((t) => <TutorialCard key={t.title} data={t} />)}
-        </section>
-      </div>
-
-      {/* Desktop-only tutorials row */}
-      <div className="hidden md:block mt-6">
-        <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-3">📚 Tutorials</h2>
-        <div className="grid grid-cols-3 gap-3">
-          {TUTORIALS.map((t) => <TutorialCard key={t.title} data={t} />)}
-        </div>
-      </div>
-
+        ) : <TodayView goals={goals} openStep={openStep} />}
+      </main>
     </div>
   )
 }

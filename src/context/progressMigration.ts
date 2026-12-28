@@ -4,6 +4,8 @@
 // somehow missing — shouldn't happen (every real lesson file has one,
 // confirmed), but better than producing an unusable key.
 
+import { mergeCompass } from '../features/compass/mergeCompass.ts'
+
 export interface QuizState {
   correct?: number
   attempted?: number
@@ -20,6 +22,8 @@ export interface LessonProgress {
   quiz?: QuizState
   selfChecks?: SelfCheckMarks
   solvedChallenges?: string[]
+  /** When the lesson was first finished. */
+  completedAt?: number
   [key: string]: unknown
 }
 
@@ -62,8 +66,10 @@ export function mergeProgress(local: ProgressMap | null | undefined, remote: Pro
       ? { ...r, ...localLesson }
       : { ...localLesson, ...r }
     const solvedChallenges = [...new Set([...(r.solvedChallenges ?? []), ...(localLesson.solvedChallenges ?? [])])]
+    const finished = [r.completedAt, localLesson.completedAt].filter((at): at is number => Boolean(at))
     merged[id] = {
       ...latest,
+      ...(finished.length ? { completedAt: Math.min(...finished) } : {}),
       completedCheckpoints: [
         ...new Set([...(r.completedCheckpoints ?? []), ...(localLesson.completedCheckpoints ?? [])]),
       ],
@@ -504,7 +510,7 @@ export const SYNC_MERGE_STRATEGIES: Record<string, MergeStrategy> = {
   'oc-pins': mergeArrayUnionById,
   'oc-health-v1': mergeKeyedObject,
   'oc-rpg-data': mergeKeyedObject,
-  'oc-compass': mergeKeyedObject,
+  'oc-compass': mergeCompass,
   'oc-backend-lab': mergeBackendLabData,
   'oc-learning-time': mergeLearningTime,
   'oc-lesson-progress': mergeArrayUnion,

@@ -13,7 +13,7 @@ import LESSON_ID_REPAIRS from '../data/lessonIdRepairs.json'
 import LESSON_ID_SPLITS from '../data/lessonIdSplits.json'
 import LESSON_ID_RENAMES from '../data/lessonIdRenames.json'
 import { normalizeLessonProgress, copyProgressKeys, migrateProgressKeyAliases } from './progressMigration.ts'
-import { deriveLessonProgress } from './lessonProgress.js'
+import { deriveLessonProgress, stampCompletion } from './lessonProgress.js'
 import { celebrate } from '../features/compass/montyNudge.ts'
 
 const MIGRATION_FLAG = '_oc_progress_migrated_v2'
@@ -94,10 +94,10 @@ function useProgressValue() {
       if (existingPrev.includes(checkpoint)) return prev
       return {
         ...prev,
-        [lessonId]: {
+        [lessonId]: stampCompletion(prev[lessonId], {
           ...prev[lessonId],
           completedCheckpoints: [...existingPrev, checkpoint],
-        },
+        }),
       }
     })
     // Monty's "nice work" nudge — only for genuinely new completions, not
@@ -161,10 +161,10 @@ function useProgressValue() {
   const setQuizScore = useCallback((lessonId, correct, attempted, total) => {
     setProgress((prev) => ({
       ...prev,
-      [lessonId]: {
+      [lessonId]: stampCompletion(prev[lessonId], {
         ...prev[lessonId],
         quiz: { correct, attempted, total, attemptedAt: Date.now() },
-      },
+      }),
     }))
     pushNow?.()
   }, [setProgress, pushNow])

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deriveLessonProgress } from './lessonProgress.js'
+import { deriveLessonProgress, stampCompletion } from './lessonProgress.js'
 
 describe('deriveLessonProgress', () => {
   it('treats scrolling and read checkpoints as activity, not completion', () => {
@@ -28,5 +28,14 @@ describe('deriveLessonProgress', () => {
     expect(deriveLessonProgress({ completedCheckpoints: ['read-intuition', 'challenge-passed'] })).toEqual({
       percent: 100, status: 'complete', correct: 0, total: 0,
     })
+  })
+})
+
+describe('the time a lesson was finished', () => {
+  const quiz = (correct, over = {}) => ({ quiz: { correct, attempted: 3, total: 3 }, ...over })
+  it('is saved when the last answer is right, and kept when the quiz is taken again', () => {
+    expect(stampCompletion(quiz(1), quiz(2)).completedAt).toBeUndefined()
+    expect(stampCompletion(quiz(2), quiz(3)).completedAt).toBeGreaterThan(0)
+    expect(stampCompletion(quiz(1, { completedAt: 5 }), quiz(3, { completedAt: 5 })).completedAt).toBe(5)
   })
 })
