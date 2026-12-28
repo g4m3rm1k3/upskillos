@@ -1,7 +1,7 @@
 {
   "scope": "Direct track Markdown lessons; support files excluded. Signals require human review and never certify mastery.",
   "summary": {
-    "lessons": 937,
+    "lessons": 938,
     "tracks": 146,
     "errors": {},
     "signals": {
@@ -10924,6 +10924,17 @@
       "maturity": "in-development",
       "firstStep": "What the boxes don't say",
       "firstIndependentTask": "Your turn: the next visitor",
+      "signals": [],
+      "errors": []
+    },
+    {
+      "id": "swe-s03-structure/03-06-01-architecture-that-fails-the-build",
+      "track": "swe-s03-structure",
+      "title": "Architecture That Fails the Build",
+      "level": "bridge",
+      "maturity": "in-development",
+      "firstStep": "What the checker doesn't see",
+      "firstIndependentTask": "Your turn: is it covered?",
       "signals": [],
       "errors": []
     },

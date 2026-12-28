@@ -6,12 +6,12 @@ Software Engineering and Build a Spreadsheet. Last updated 2026-12-27. Read this
 
 | Course | Written, to the bar, walked and pushed | Next |
 |---|---|---|
-| Software Engineering | stage 1, stage 2, and 03-01-01 to 03-05-02 (81 lessons) | **03-06-01 Architecture that fails the build**, then 03-06-02 onwards. Stage 3 is mapped: 17 of its 30 lessons are left |
+| Software Engineering | stage 1, stage 2, and 03-01-01 to 03-06-01 (82 lessons) | **03-06-02 Guardrails**, then 03-07-01 onwards. Stage 3 is mapped: 16 of its 30 lessons are left |
 | Build a Spreadsheet | sprints 0 to 11 (92 lessons) | sprint 12, after Software Engineering stage 3 |
 
 **Order of work** (the owner asked on 2026-12-27 to go on with both courses while they learn):
 
-1. **03-06-01**, then the rest of stage 3 in map order, lesson after lesson in the same session.
+1. **03-06-02**, then the rest of stage 3 in map order, lesson after lesson in the same session.
 2. **Keep the challenges ahead of the owner.** At the start of a session, ask nothing and look at what they last said about their place (2026-12-27: doing 01-01-02). When they are in module 1.2, do 1.3 before the next new lesson, and so on. If they say the hints came too late or too soon, change the lead-up in the next module.
 3. Spreadsheet sprint 12 after stage 3. Then agree the order with the owner: what is left is Software Engineering stages 4 to 10 (84 modules, not yet mapped into lessons) and spreadsheet sprints 12 to 26.
 
@@ -22,7 +22,7 @@ The owner is working through the written lessons from 2026-12-26 to 2027-01-04. 
 ## What to read for the next lesson
 
 1. This page.
-2. [swe-course-status.md](swe-course-status.md): sections 3 to 5, the lesson's row in section 6, the state of its projects in section 8 (Framework and Board after 03-05-02, Ledger after 03-04-04, Blockfall after 03-03-02). Don't read the rest of it.
+2. [swe-course-status.md](swe-course-status.md): sections 3 to 5, the lesson's row in section 6, the state of its projects in section 8 (Framework, Board, Kit and Ledger after 03-06-01, Blockfall after 03-03-02). Don't read the rest of it.
 3. The module's entry in [software-engineering-curriculum.md](../plans/software-engineering-curriculum.md).
 4. One finished lesson as the model: `03-04-01-making-and-wrapping.md` for C#, `03-02-02-layers-and-direction.md` for Python, `03-03-02-solid-and-when-classes-are-wrong.md` for Blockfall. It also has a challenge in the middle.
 
