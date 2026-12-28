@@ -81,13 +81,15 @@ describe('parseChecks', () => {
 });
 
 describe('every bundled track', () => {
-  it('parses, and every step changes at most one file', async () => {
+  it('parses, every step changes at most one file, and no code block is cut in two', async () => {
     const { TRACKS, LOAD_ERRORS } = await import('./trackLoader.js');
     const problems = [...LOAD_ERRORS];
     for (const [track, lessons] of Object.entries(TRACKS)) {
       for (const lesson of lessons) {
         for (const step of lesson.steps) {
           if (step.extraTargets?.length) problems.push(`${track}/${lesson.id} "${step.title}": more than one file= block (${[step.file, ...step.extraTargets].join(', ')})`);
+          // A line starting with "## " inside a code block ends the step there, and leaves the block open. Use ### in it.
+          if (((`${step.prose}\n${step.explain}`).match(/^```/gm)?.length ?? 0) % 2) problems.push(`${track}/${lesson.id} "${step.title}": a code block is cut in two`);
         }
       }
     }

@@ -17,24 +17,24 @@ A schema describes the shape and meaning of stored data. Begin with questions th
 ```markdown file=design.md
 # Task Board data contract
 
-## Access patterns
+### Access patterns
 - Find a project by its unique slug.
 - Create a task in an existing project.
 - List a project's tasks in _id order, at most 20 at a time.
 - Change status only if the stored version matches the reader's version.
 
-## Projects (one) → tasks (many)
+### Projects (one) → tasks (many)
 projects: { _id: ObjectId, slug: string, name: string, schemaVersion: 1 }
 tasks: { _id: ObjectId, projectId: ObjectId, title: string,
          status: "open" | "done", version: integer, schemaVersion: 1 }
 
-## Ownership and bounds
+### Ownership and bounds
 The server owns ids, projectId, initial status, version and schemaVersion.
 Titles have 1–100 characters; pages have at most 20 results.
 Tasks reference projects. Do not append every task to a project.tasks array.
 Project deletion is absent: adding it requires an orphan policy.
 
-## Constraints and indexes
+### Constraints and indexes
 projects.slug: unique; tasks.projectId + tasks._id: compound index.
 The API verifies project existence; MongoDB supplies no foreign key here.
 An update matches _id + projectId + version, then increments version atomically.

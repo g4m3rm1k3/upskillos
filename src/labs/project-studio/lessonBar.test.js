@@ -60,6 +60,7 @@ const DONE = [
   'swe-s03-structure/03-04-02',
   'swe-s03-structure/03-04-03',
   'swe-s03-structure/03-04-04',
+  'swe-s03-structure/03-05-01',
   'spreadsheet-build/00-01',
   'spreadsheet-build/00-02',
   'spreadsheet-build/00-03',

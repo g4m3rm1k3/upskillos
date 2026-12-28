@@ -1,7 +1,7 @@
 {
   "scope": "Direct track Markdown lessons; support files excluded. Signals require human review and never certify mastery.",
   "summary": {
-    "lessons": 935,
+    "lessons": 936,
     "tracks": 146,
     "errors": {},
     "signals": {
@@ -10902,6 +10902,17 @@
       "maturity": "in-development",
       "firstStep": "Two files, one change",
       "firstIndependentTask": "Your turn: finish it, or clear it away",
+      "signals": [],
+      "errors": []
+    },
+    {
+      "id": "swe-s03-structure/03-05-01-who-owns-what",
+      "track": "swe-s03-structure",
+      "title": "Who Owns What",
+      "level": "bridge",
+      "maturity": "in-development",
+      "firstStep": "Two names for one person",
+      "firstIndependentTask": "Your turn: give it to somebody",
       "signals": [],
       "errors": []
     },
