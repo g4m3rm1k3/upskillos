@@ -5,6 +5,10 @@
    "date": "2026-12-28"
   },
   {
+   "id": "lab:modelling-lab",
+   "date": "2026-12-28"
+  },
+  {
    "id": "lab:frontend-challenges",
    "date": "2026-12-27"
   },
@@ -235,10 +239,6 @@
   {
    "id": "series:spreadsheet-build",
    "date": "2026-10-04"
-  },
-  {
-   "id": "series:cpp-mastery",
-   "date": "2026-10-03"
   }
  ],
  "lessons": [

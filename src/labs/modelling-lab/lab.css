@@ -1,0 +1,74 @@
+/* Colours by meaning, all from the theme: orange for the thing being measured, blue for worked
+   examples, purple for the learner's turn, green for right, red for wrong. */
+.ml-lab { display: flex; width: 100%; height: 100%; min-height: 0; overflow: hidden; background: var(--app-bg); color: var(--app-text); font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+.ml-lab button { font: inherit; font-size: 15px; padding: 9px 16px; border-radius: 9px; border: 1px solid var(--app-line-strong); background: var(--app-panel); color: var(--app-text); cursor: pointer; }
+.ml-lab button:hover:not(:disabled) { border-color: var(--app-accent); }
+.ml-lab button:disabled { opacity: .5; cursor: default; }
+.ml-lab button.ml-primary { background: var(--app-accent); border-color: var(--app-accent); color: var(--app-on-accent); font-weight: 650; }
+.ml-lab :focus-visible { outline: 2.5px solid var(--app-accent); outline-offset: 2px; }
+.ml-lab main:focus, .ml-problem:focus { outline: none; }
+.ml-lab h1 { font-size: 32px; line-height: 1.2; font-weight: 750; margin: 0 0 18px; color: var(--app-heading); }
+.ml-lab h2 { font-size: 22px; font-weight: 700; margin: 30px 0 12px; }
+.ml-lab h3 { font-size: 19px; font-weight: 700; margin: 0 0 10px; }
+.ml-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.ml-side { width: 300px; flex-shrink: 0; overflow-y: auto; background: var(--app-panel); border-right: 1px solid var(--app-line); padding: 0 12px 20px; }
+.ml-side header { margin: 0 -12px 12px; padding: 20px; color: #fff; background: linear-gradient(135deg, #9a3412, #881337); display: grid; gap: 4px; }
+.ml-side header strong { font-size: 24px; }
+.ml-side header span { font-size: 14px; line-height: 1.45; }
+.ml-side ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ml-side li button { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; border-color: transparent; background: transparent; font-size: 14px; line-height: 1.35; padding: 8px; }
+.ml-side li button[aria-current] { background: var(--app-accent-soft); font-weight: 650; }
+.ml-mark { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; font-size: 12px; font-weight: 700; background: var(--app-sunk); }
+.ml-mark.ok { background: color-mix(in srgb, var(--app-ok) 18%, var(--app-panel)); color: var(--app-ok); }
+
+.ml-lab main { flex: 1; min-width: 0; overflow-y: auto; }
+.ml-page { max-width: 860px; margin: 0 auto; padding: 34px 36px 80px; }
+.ml-place, .ml-count { font-size: 14px; font-weight: 650; color: var(--app-muted); margin: 0 0 8px; }
+.ml-note { font-size: 14.5px; line-height: 1.55; color: var(--app-muted); margin: 10px 0; }
+.ml-prose table { margin-bottom: 18px; }
+
+.ml-worked, .ml-again, .ml-problem, .ml-other { border-radius: 14px; border: 1px solid var(--app-line); padding: 20px 22px; margin: 22px 0; }
+.ml-worked { background: color-mix(in srgb, var(--app-chart-blue) 9%, var(--app-panel)); border-color: color-mix(in srgb, var(--app-chart-blue) 35%, var(--app-line)); }
+.ml-worked h2 { margin-top: 0; color: var(--app-chart-blue); }
+.ml-problem { background: color-mix(in srgb, var(--app-chart-purple) 7%, var(--app-panel)); border-color: color-mix(in srgb, var(--app-chart-purple) 35%, var(--app-line)); }
+.ml-problem > header { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: var(--app-chart-purple); }
+.ml-problem > footer { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.ml-again, .ml-other { background: var(--app-panel); }
+.ml-lab summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.ml-problem details { margin-top: 12px; }
+.ml-working { list-style: decimal; padding-left: 26px; margin: 12px 0; display: grid; gap: 8px; }
+.ml-working li::marker { font-weight: 700; color: var(--app-chart-blue); }
+
+.ml-answer { display: grid; gap: 14px; justify-items: start; }
+.ml-choices { display: grid; gap: 8px; width: 100%; }
+.ml-choices label { display: flex; gap: 10px; align-items: baseline; padding: 11px 14px; border: 1px solid var(--app-line-strong); border-radius: 10px; background: var(--app-panel); cursor: pointer; font-size: 16px; line-height: 1.45; }
+.ml-choices label.on { border-color: var(--app-accent); background: var(--app-accent-soft); }
+.ml-number { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+.ml-number input { width: 150px; padding: 9px 12px; font: inherit; font-size: 19px; border-radius: 9px; border: 1px solid var(--app-line-strong); background: var(--app-panel); color: var(--app-text); }
+.ml-say { margin: 14px 0 0; padding: 11px 14px; border-radius: 10px; line-height: 1.5; font-size: 16px; }
+.ml-say.ok { background: color-mix(in srgb, var(--app-ok) 14%, var(--app-panel)); }
+.ml-say.bad { background: color-mix(in srgb, var(--app-error) 12%, var(--app-panel)); }
+.ml-tag { font-size: 13px; font-weight: 700; }
+.ml-tag.ok { color: var(--app-ok); }
+.ml-tag.bad { color: var(--app-error); }
+.ml-results { display: grid; gap: 8px; margin: 14px 0 24px; }
+.ml-results details { border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-panel); padding: 8px 16px; }
+.ml-next { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 30px; }
+
+.ml-figure { margin: 24px 0; padding: 20px; border-radius: 14px; background: var(--app-sunk); border: 1px solid var(--app-line); }
+.ml-figure-row { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+.ml-figure svg { flex: 1 1 320px; max-width: 440px; max-height: 330px; }
+.ml-figure-side { flex: 1 1 200px; display: grid; gap: 12px; justify-items: start; font-size: 16px; }
+.ml-figure-side label { display: grid; gap: 8px; width: 100%; }
+.ml-figure input[type=range] { width: 100%; accent-color: var(--app-chart-orange); }
+.ml-figure figcaption { margin-top: 14px; font-size: 15px; line-height: 1.55; color: var(--app-muted); }
+.ml-figure text { font-size: 13px; fill: var(--app-text); }
+.ml-figure .tube, .ml-figure .box { fill: var(--app-panel); stroke: var(--app-line-strong); }
+.ml-figure .liquid, .ml-figure .now { fill: var(--app-chart-orange); }
+.ml-figure .measured { fill: var(--app-chart-blue); }
+.ml-figure .tick { stroke: var(--app-muted); }
+.ml-figure .faint { opacity: .4; }
+.ml-figure .pointer { stroke: var(--app-chart-orange); stroke-width: 2; }
+.ml-figure .fit { stroke: var(--app-chart-blue); stroke-width: 2.5; }
+.ml-figure .guess { stroke-dasharray: 6 5; }

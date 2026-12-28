@@ -11,7 +11,7 @@
     "courses": 44,
     "chapters": 240,
     "lessons": 1379,
-    "labs": 86,
+    "labs": 87,
     "games": 17,
     "projectSeries": 21,
     "projectLessons": 779
@@ -682,6 +682,12 @@
       "label": "Machine Learning Lab",
       "kind": "lab",
       "path": "/lab/ml-lab"
+    },
+    {
+      "id": "modelling-lab",
+      "label": "Modelling the Real World",
+      "kind": "lab",
+      "path": "/lab/modelling-lab"
     },
     {
       "id": "music-lab",

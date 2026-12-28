@@ -2,7 +2,7 @@
 
 # Project inventory
 
-44 courses · 240 chapters · 1379 lessons · 86 labs · 17 games
+44 courses · 240 chapters · 1379 lessons · 87 labs · 17 games
 
 ## How things are counted
 
@@ -117,6 +117,7 @@
 | MeshLab | `mesh-lab` | lab | `/mesh-lab` |
 | ML Foundations Lab | `ml-foundations` | lab | `/lab/ml-foundations` |
 | Machine Learning Lab | `ml-lab` | lab | `/lab/ml-lab` |
+| Modelling the Real World | `modelling-lab` | lab | `/lab/modelling-lab` |
 | Music Lab | `music-lab` | builder | `/music-lab` |
 | Neural Net Lab | `neural-net-lab` | lab | `/lab/neural-net-lab` |
 | NLP Studio | `nlp-studio` | lab | `/lab/nlp-studio` |
