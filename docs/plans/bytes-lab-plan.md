@@ -29,5 +29,7 @@ It started from a long tutorial, "Bits, Bytes and Computational Thinking with Py
 
 ## Settle before building
 
-- The original plan left out gates, the processor, searching, sorting and SVD because other labs have lessons with those names. That was judged from titles, not from reading the lessons. Check that those lessons teach before pointing a learner to them.
-- From Codes Up has drills for hex, masks, UTF-8, byte order and reading a file's bytes (2026-12-27). Decide what the lab adds to them.
+- **Settled 2026-12-28.** Gates, the processor, searching, sorting and SVD can stay out: From Codes Up (1.3, 1.4, 2.8, 5.2, 5.3) and the Linear Algebra Lab teach them well. Read in full; see item 11 of [learning-improvements.md](learning-improvements.md).
+- **Part 1 is already taught, twice.** From Codes Up 1.6, 1.7 and 2.7 (JavaScript) and Software Engineering 1.3.1 to 1.3.3 (Python) cover binary, hex, wrapping, negative numbers and flags. Software Engineering 1.1.1 also teaches how UTF-8 packs é into two bytes, most of part 3. A third version adds little.
+- **What a search of the labs and courses found little or nothing on:** writing image and sound files byte by byte, run-length and LZ77, CRC (one lesson, on the zip format), XOR secrecy and cracking it. Huffman is taught as an algorithm but not as a program that shrinks a real file. Decimals have several short lessons.
+- **Open: which part is the pilot.** Suggested: part 4, pictures and sound. The learner writes a file from numbers and opens it, and parts 5 to 7 then have the learner's own files to parse, damage and compress.
