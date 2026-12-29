@@ -5,17 +5,6 @@ const lessons = list => list.map(([id, title, makes, teaches]) => ({ id, title, 
 
 export const PLANNED = [
   {
-    id: 'solving', title: 'Solving problems step by step', blurb: 'Turning a problem into steps, and knowing how much work the steps are.',
-    lessons: lessons([
-      ['breaking-up', 'How do you start on a problem that is too big?', 'A problem split into small functions, each checked alone', 'Breaking a job up, seeing what repeats, choosing which details matter, and unusual inputs.'],
-      ['state', 'What does a program remember?', 'Your own trace of a program, then a repaired one', 'Following every variable line by line, and finding a bug from what you expected and what you got.'],
-      ['structures', 'List, dictionary, set or stack?', 'A letter counter and a bracket checker', 'What each one is good at, chosen by the question you will ask it.'],
-      ['searching', 'How do you find one thing in a million?', 'Linear and binary search, with their steps counted', 'Halving, the logarithm again, and how work grows with the size of the data.'],
-      ['recursion', 'How can a function call itself?', 'A folder counter and a countdown', 'The smaller problem, the case where it stops, and what waits in memory meanwhile.'],
-      ['sorting', 'Why is merge sort so much faster?', 'Selection sort and merge sort, with their steps counted', 'Where n × n steps come from, and where n × log n steps come from.'],
-    ]),
-  },
-  {
     id: 'lossless', title: 'Smaller, losing nothing', blurb: 'Writing the same data in fewer bits, and getting every bit back.',
     lessons: lessons([
       ['runs', 'How do you write AAAA shorter?', 'A run-length compressor and its reverse', 'Repeats, and the data that comes out bigger than it went in.'],

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { readUtf8, utf8 } from './bits.js'
 import { PARTS } from './curriculum.js'
 import { ALPHABET, base64, fromBytes, KINDS, LAYOUTS, MYSTERIES, readInPieces, toBytes, wholeUpTo } from './files.js'
+import { bracketSteps, countSteps, dumpLines, folderSteps, halving, isBalanced, merging, mostSteps, PROGRAMS, selection, shuffled } from './solving.js'
 import { heardAs, heightAt, tone, toLevel, wavFields, wavFile } from './sound.js'
 
 const ANSWERS = {
@@ -19,6 +20,16 @@ const ANSWERS = {
   'base64:bits-each': Math.log2(ALPHABET.length),
   'base64:how-much-longer': 3000000 / 3 * 4,
   'streams:last-piece': readInPieces(utf8('ABCDEFGHIJ'), 4).at(-1).piece.length,
+  'breaking-up:hide-how': 1,
+  'breaking-up:how-many-lines': dumpLines(Array(20).fill(0), 8).length,
+  'state:copy-not-link': PROGRAMS['copy and change'].run()[2].state.y,
+  'state:one-less': [...Array(5).keys()].at(-1),
+  'structures:kinds-in-word': new Set('banana').size,
+  'searching:double-the-list': mostSteps(2000000),
+  'searching:quadratic': 10 * 10,
+  'recursion:factorial-five': [1, 2, 3, 4, 5].reduce((a, b) => a * b),
+  'sorting:selection-hundred': selection(shuffled(100)).compared,
+  'sorting:merge-most': merging([1, 3, 5, 7, 2, 4, 6, 8]).compared - merging([1, 3, 5, 7]).compared - merging([2, 4, 6, 8]).compared,
 }
 
 const EARLIER = ['bits', 'text', 'numbers', 'pictures']
@@ -79,5 +90,39 @@ describe('the rules for files', () => {
   it('every mystery file has 24 bytes and its own kind', () => {
     for (const m of MYSTERIES) expect(m.bytes.length >= 23 && m.bytes.every(b => b >= 0 && b < 256), m.kind).toBe(true)
     expect(new Set(KINDS).size).toBe(6)
+  })
+})
+
+describe('the rules for solving problems', () => {
+  it('finds every place by halving, within the promised number of looks', () => {
+    for (const size of [1, 2, 15, 16, 100]) for (let t = 0; t < size; t++) {
+      const steps = halving(size, t)
+      expect(steps.at(-1)).toMatchObject({ mid: t, found: true })
+      expect(steps.length).toBeLessThanOrEqual(mostSteps(size))
+    }
+    expect([mostSteps(1000000), mostSteps(100000), Math.max(...Array.from({ length: 15 }, (_, t) => halving(15, t).length))]).toEqual([20, 17, 4])
+  })
+  it('sorts both ways, and merging takes the work the lesson says', () => {
+    for (const n of [8, 16, 32, 64]) {
+      const items = shuffled(n), sorted = Array.from({ length: n }, (_, i) => i + 1), one = selection(items), two = merging(items)
+      expect([one.items, two.items]).toEqual([sorted, sorted])
+      expect(one.compared).toBe(n * (n - 1) / 2)
+      expect(two.compared).toBeLessThan(n * Math.log2(n))
+      expect(two.frames).toHaveLength(Math.log2(n))
+    }
+    expect(Math.abs(merging(shuffled(8)).compared - 16)).toBeLessThanOrEqual(1)
+  })
+  it('counts, checks brackets, and adds up folders', () => {
+    expect(countSteps('banana').at(-1).now).toEqual({ b: 1, a: 3, n: 2 })
+    expect(['f(a[1], (b))', '', '([)]', ')(', '(('].map(isBalanced)).toEqual([true, true, false, false, false])
+    expect(bracketSteps('([)]')[2]).toMatchObject({ wrong: true, now: ['(', '['] })
+    const { steps, total } = folderSteps()
+    expect(total).toBe(1010)
+    const inTrip = steps.find(s => s.stack.length === 3)
+    expect(inTrip.stack[1]).toMatchObject({ name: 'photos', total: 300 })
+  })
+  it('the dump in the lesson is right', () => {
+    const lines = dumpLines(utf8('Hi é\nA file is'), 8)
+    expect(lines[0]).toEqual({ at: 0, hex: '48 69 20 C3 A9 0A 41 20', text: 'Hi ...A ' })
   })
 })

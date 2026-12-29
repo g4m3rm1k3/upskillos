@@ -4,6 +4,7 @@ import { NUMBER_DRILLS } from './numberDrills.js'
 import { PICTURE_DRILLS } from './pictureDrills.js'
 import { SOUND_DRILLS } from './soundDrills.js'
 import { FILE_DRILLS } from './fileDrills.js'
+import { SOLVING_DRILLS } from './solvingDrills.js'
 import { labelOf, takeApart, toBits, toHex } from './bits.js'
 
 const onWorths = byte => [128, 64, 32, 16, 8, 4, 2, 1].filter(w => byte & w)
@@ -144,6 +145,7 @@ export const DRILLS = {
   ...PICTURE_DRILLS,
   ...SOUND_DRILLS,
   ...FILE_DRILLS,
+  ...SOLVING_DRILLS,
 }
 
 /** A question with its own random numbers, never the same as the one before. */

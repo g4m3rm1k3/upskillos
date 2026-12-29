@@ -5,11 +5,13 @@ import { AddBytes, Doubling, Flags, FloatSlots, Point, SignedByte } from './numb
 import { DotGrid, Edit, Mixer, PngFile, Rule, Unroll } from './pictureFigures.jsx'
 import { Circle, Levels, TooFast, WavFile } from './soundFigures.jsx'
 import { ByteOrder, Layout, Mystery, Sixes, Pieces } from './fileFigures.jsx'
+import { BreakUp, Follow, Holder, Halving, Waiting, SortRace } from './solvingFigures.jsx'
 
 const FIGURES = {
   Patterns, Worths, Groups, Cut, Operators, Hex, Ascii, Stream, TakeApart, Garble, AddBytes, SignedByte, Flags, Point, Doubling, FloatSlots,
   DotGrid, Unroll, Mixer, Rule, Edit, PngFile, Circle, Levels, TooFast, WavFile,
   ByteOrder, Layout, Mystery, Sixes, Pieces,
+  BreakUp, Follow, Holder, Halving, Waiting, SortRace,
 }
 export const hasFigure = name => name in FIGURES
 

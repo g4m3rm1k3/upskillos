@@ -30,5 +30,9 @@ export const PARTS = [
     id: 'files', title: 'Files and streams', blurb: 'How data keeps its shape when all you can store is bytes in a row.',
     lessons: lessons('byte-order', 'records', 'mystery', 'base64', 'streams'),
   },
+  {
+    id: 'solving', title: 'Solving problems step by step', blurb: 'Turning a problem into steps, and knowing how much work the steps are.',
+    lessons: lessons('breaking-up', 'state', 'structures', 'searching', 'recursion', 'sorting'),
+  },
 ]
 export const LESSONS = PARTS.flatMap(part => part.lessons.map(lesson => ({ ...lesson, part: part.title })))
