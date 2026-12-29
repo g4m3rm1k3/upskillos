@@ -35,7 +35,7 @@ Parts in building order. The numbers are the tutorial's chapters; every one has 
 | 6. Files and streams (built) | Byte order, Base64, JSON, reading piece by piece; a parser and a format of their own | 14, 35 to 38 |
 | 7. Solving problems step by step (built) | Breaking a job up, state, choosing a structure, debugging; searching, counting the work, sorting, recursion | 19 to 31 |
 | 8. Smaller, losing nothing (built) | Run-length, LZ77, Huffman, entropy; why no method shrinks every file; zip | 42, 43, 52 to 54 |
-| 9. Smaller by leaving things out | Rank and SVD on a picture; frequencies, and the ideas behind JPEG and MP3 | 46 to 51 |
+| 9. Smaller by leaving things out (built) | Rank and SVD on a picture; frequencies, and the ideas behind JPEG and MP3 | 46 to 51 |
 | 10. Your own compressor | Designed by the learner, restored exactly, scored against zip and PNG | 56, 57 |
 | 11. Sending bytes | Packets, checksums, CRC, repairing a flipped bit, message boundaries, the network's words | 39 to 41 |
 | 12. Secrecy | XOR, why it breaks, cracking a message; compress and scramble together | 44, 45 |

@@ -2,7 +2,7 @@
 // chooses a dot; the figures give number boxes beside it for the keyboard.
 import { useEffect, useRef } from 'react'
 
-export default function Pixels({ rows, label, size = 252, picked, onPick }) {
+export default function Pixels({ rows, label, size = 252, picked, pickSize = 1, onPick }) {
   const canvas = useRef(null)
   const height = rows.length, width = Math.max(...rows.map(r => r.length))
   useEffect(() => {
@@ -23,6 +23,6 @@ export default function Pixels({ rows, label, size = 252, picked, onPick }) {
   }
   return <span className="bb-pixels" style={{ width: width * scale, height: height * scale }}>
     <canvas ref={canvas} width={width} height={height} role="img" aria-label={label} onClick={onPick && pick} className={onPick ? 'pick' : ''} />
-    {picked && <i style={{ left: picked[0] * scale, top: picked[1] * scale, width: scale, height: scale }} />}
+    {picked && <i style={{ left: picked[0] * scale, top: picked[1] * scale, width: scale * pickSize, height: scale * pickSize }} />}
   </span>
 }

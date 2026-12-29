@@ -38,5 +38,9 @@ export const PARTS = [
     id: 'lossless', title: 'Smaller, losing nothing', blurb: 'Writing the same data in fewer bits, and getting every bit back.',
     lessons: lessons('runs', 'no-free-lunch', 'entropy', 'huffman', 'lz77', 'prediction', 'zip'),
   },
+  {
+    id: 'lossy', title: 'Smaller by leaving things out', blurb: 'What can go without anybody noticing.',
+    lessons: lessons('grids', 'layers', 'svd', 'frequencies', 'jpeg', 'mp3'),
+  },
 ]
 export const LESSONS = PARTS.flatMap(part => part.lessons.map(lesson => ({ ...lesson, part: part.title })))

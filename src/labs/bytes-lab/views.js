@@ -12,6 +12,8 @@ def _ml_view(value):
         return json.dumps({"kind": "sound", "rate": int(value.rate), "loud": loud, "data": base64.b64encode(data).decode()})
     def picture(rows, kind):
         return json.dumps({"kind": kind, "width": len(rows[0]), "height": len(rows), "data": base64.b64encode(bytes(v for row in rows for v in row)).decode()})
+    if hasattr(value, "tolist"):
+        value = value.tolist()
     if isinstance(value, (bytes, bytearray)):
         return json.dumps({"kind": "file", "data": base64.b64encode(value).decode()}) if len(value) > 8 else None
     if not isinstance(value, (list, tuple)) or not value:

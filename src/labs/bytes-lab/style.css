@@ -471,6 +471,7 @@
 .bb-figure figcaption { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--app-line); font-size: 13px; color: var(--app-muted); }
 .bb-field { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--app-muted); }
 .bb-field input { width: 92px; font-family: var(--bb-mono); color: var(--app-text); }
+.bb-field input[type='checkbox'] { width: auto; }
 .bb-field input.wide { width: 260px; }
 .bb-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
 .bb-chips > span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--app-muted); margin-right: 4px; }
@@ -749,6 +750,40 @@
 .bb-sizes .more { background: var(--app-warn); }
 .bb-sizes .less { background: var(--app-ok); }
 .bb-sizes strong { text-align: right; font-family: var(--bb-mono); }
+
+/* Leaving things out: grids, layers, waves, blocks, tones */
+.bb-grid { display: grid; gap: 4px 14px; padding: 8px 14px; border: 2px solid var(--app-line-strong); border-block: 0; border-radius: 9px; font-family: var(--bb-mono); text-align: right; }
+.bb-grid.one { border-color: var(--bb-right); }
+.bb-grid.two { border-color: var(--bb-label); }
+.bb-times { display: flex; align-items: center; gap: 12px; margin: 16px 0; font-size: 17px; }
+.bb-block { display: block; }
+.bb-machine svg { width: 300px; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-bg); }
+.bb-machine .before { fill: none; stroke: var(--bb-right); stroke-dasharray: 5 4; }
+.bb-machine .after { fill: color-mix(in srgb, var(--bb-label) 26%, transparent); stroke: var(--bb-label); stroke-width: 2; }
+.bb-machine .p1 { fill: var(--bb-right); }
+.bb-machine .p2 { fill: var(--bb-label); }
+.bb-layer { display: grid; grid-template-columns: repeat(9, 38px); gap: 3px; margin: 14px 0; font-family: var(--bb-mono); }
+.bb-lab .bb-layer button { height: 32px; padding: 0; border-color: var(--bb-left); background: var(--app-bg); }
+.bb-layer i { display: grid; place-items: center; height: 32px; border-radius: 4px; font-style: normal; font-size: 13px; }
+.bb-bars.bb-strength { height: 74px; margin: 12px 0; }
+.bb-waves { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
+.bb-waves > div { display: grid; grid-template-columns: 1fr max-content; align-items: baseline; padding: 6px 10px; border: 1px solid var(--app-line); border-radius: 9px; background: var(--app-bg); }
+.bb-waves svg { grid-column: 1 / -1; height: 34px; width: 100%; }
+.bb-waves path { fill: none; stroke: var(--bb-right); stroke-width: 6; }
+.bb-waves strong { font-family: var(--bb-mono); }
+.bb-waves small, .bb-before-after small, .bb-block-numbers small { font-size: 12px; color: var(--app-muted); }
+.bb-waves .off { opacity: 0.35; }
+.bb-before-after { display: grid; gap: 8px; margin: 12px 0; }
+.bb-before-after > div > div { display: grid; grid-template-columns: repeat(8, minmax(0, 60px)); }
+.bb-before-after i { display: grid; place-items: center; height: 38px; font: 13px var(--bb-mono); }
+.bb-block-numbers > div { display: grid; grid-template-columns: repeat(8, 27px); gap: 1px; }
+.bb-block-numbers i { display: grid; place-items: center; height: 27px; font: 11.5px var(--bb-mono); color: var(--app-muted); background: var(--app-bg); border: 1px solid var(--app-line); }
+.bb-block-numbers .on { color: var(--app-text); background: color-mix(in srgb, var(--bb-right) 24%, var(--app-bg)); }
+.bb-lab .bb-wave.bb-tones .shade { fill: color-mix(in srgb, var(--bb-left) 20%, transparent); stroke: none; }
+.bb-lab .bb-tones g line { stroke: var(--bb-right); stroke-width: 5; }
+.bb-lab .bb-tones .gone line { stroke: var(--app-muted); stroke-dasharray: 3 3; }
+.bb-tones text { font: 11px var(--bb-mono); fill: var(--app-muted); }
+.bb-tones text.quiet { fill: var(--bb-label); }
 
 /* Python task editor */
 .bb-call { display: flex; align-items: center; gap: 10px; margin: 12px 0; font-size: 13px; font-weight: 600; color: var(--app-muted); }

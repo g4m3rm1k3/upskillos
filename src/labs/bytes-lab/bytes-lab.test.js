@@ -174,7 +174,7 @@ describe('the drills', () => {
 
 describe('the Python', () => {
   let py
-  beforeAll(async () => { py = await loadPyodide() }, 180000)
+  beforeAll(async () => { py = await loadPyodide(); await py.loadPackage('numpy') }, 180000)
   it.each(Object.entries(TASKS))('%s: the solution passes and the starter does not', async (_, task) => {
     const solved = await runPythonCases(py, { prelude: task.prelude ?? '', code: task.solution, cases: task.cases })
     expect(solved.error).toBeUndefined()

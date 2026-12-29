@@ -6,6 +6,7 @@ import { readUtf8, utf8 } from './bits.js'
 import { PARTS } from './curriculum.js'
 import { ALPHABET, base64, fromBytes, KINDS, LAYOUTS, MYSTERIES, readInPieces, toBytes, wholeUpTo } from './files.js'
 import { deflated, entropy, entropyAfter, errorsOf, filesOf, followBack, GUESSES, huffman, pointBack, runs, shorterThan, SKY, surprise } from './lossless.js'
+import { addUp, amountsOf, audible, blockAmounts, blockFrom, fromAmounts, fromLayers, hides, layerOf, layersOf, meanError, SCENE, squash, times, waveOf } from './lossy.js'
 import { bracketSteps, countSteps, dumpLines, folderSteps, halving, isBalanced, merging, mostSteps, PROGRAMS, selection, shuffled } from './solving.js'
 import { heardAs, heightAt, tone, toLevel, wavFields, wavFile } from './sound.js'
 
@@ -41,6 +42,15 @@ const ANSWERS = {
   'lz77:overlap': 'xyxyxyxyz'.length,
   'prediction:wrap-error': (250 - 3 + 256) % 256,
   'zip:bigger-zip': 12 + 100,
+  'grids:apply-one': times([[1, 2], [0, 1]], [3, 4])[0],
+  'layers:seven-numbers': 100 + 80,
+  'layers:when-worth': Math.ceil(100 * 100 / 200) - 1,
+  'svd:bytes-not-numbers': 10 * (64 + 64 + 1) * 4,
+  'frequencies:pattern-zero': (9 + 7 + 3 + 1) / 4,
+  'frequencies:flat-row': amountsOf(Array(8).fill(130)).filter(a => Math.abs(a) > 1e-9).length,
+  'jpeg:step-of-twenty': Math.round(-33 / 20) * 20,
+  'mp3:two-sums': Math.hypot(3, 4),
+  'mp3:mp3-size': Math.round(44100 * 16 * 2 / 128000),
 }
 
 const EARLIER = ['bits', 'text', 'numbers', 'pictures']
@@ -175,5 +185,36 @@ describe('the rules for lossless compression', () => {
   it('the browser\'s DEFLATE is what a ZIP holds', async () => {
     const bytes = [...Buffer.from('the cat sat on the mat. '.repeat(50))]
     expect([...inflateRawSync(Uint8Array.from(await deflated(bytes)))]).toEqual(bytes)
+  })
+})
+
+describe('the rules for leaving things out', () => {
+  it('finds the layers of a picture, strongest first, and they add up to it', () => {
+    const layers = layersOf(SCENE), strengths = layers.map(l => l.strength)
+    expect([...strengths].sort((a, b) => b - a)).toEqual(strengths)
+    expect(meanError(fromLayers(layers, 64), SCENE)).toBeLessThan(1e-6)
+    const errors = [1, 2, 5, 10, 20].map(k => meanError(fromLayers(layers, k), SCENE))
+    expect(errors.every((e, i) => !i || e < errors[i - 1])).toBe(true)
+    expect(errors[3]).toBeLessThan(3)
+    // The known example of the tutorial: strengths 3.464 and 3.162
+    expect(layersOf([[3, 1, 1], [-1, 3, 1]]).map(l => +l.strength.toFixed(3))).toEqual([3.464, 3.162, 0])
+    expect(layersOf(addUp([layerOf([1, 2], [1, 1]), layerOf([1, 0], [0, 5])])).filter(l => l.strength > 1e-9)).toHaveLength(2)
+  })
+  it('takes rows and blocks apart into waves and puts them together', () => {
+    const row = [80, 90, 104, 118, 134, 148, 162, 172]
+    fromAmounts(amountsOf(row)).forEach((v, i) => expect(v).toBeCloseTo(row[i], 9))
+    for (let k = 0; k < 8; k++) amountsOf(waveOf(k)).forEach((a, j) => expect(a).toBeCloseTo(Number(j === k), 9))
+    const block = SCENE.slice(32, 40).map(r => r.slice(40, 48))
+    expect(meanError(blockFrom(blockAmounts(block)), block)).toBeLessThan(1e-9)
+  })
+  it('loses more, and stores less, with bigger steps', () => {
+    const tries = [0, 2, 6, 20, 60].map(s => { const { picture, numbers } = squash(SCENE, s); return [meanError(SCENE, picture), -numbers.flat(2).filter(Boolean).length] })
+    for (const part of [0, 1]) expect(tries.every((t, i) => !i || t[part] > tries[i - 1][part])).toBe(true)
+    expect(-tries[2][1]).toBeLessThan(600)
+  })
+  it('hides a tone only when it is close by and much quieter', () => {
+    const loud = { frequency: 1000, loudness: 0.6 }
+    expect([[1100, 0.03], [3000, 0.03], [1100, 0.3]].map(([frequency, loudness]) => hides(loud, { frequency, loudness }))).toEqual([true, false, false])
+    expect(audible([loud, { frequency: 1100, loudness: 0.03 }])).toEqual([loud])
   })
 })

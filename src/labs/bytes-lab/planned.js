@@ -5,17 +5,6 @@ const lessons = list => list.map(([id, title, makes, teaches]) => ({ id, title, 
 
 export const PLANNED = [
   {
-    id: 'lossy', title: 'Smaller by leaving things out', blurb: 'What can go without anybody noticing.',
-    lessons: lessons([
-      ['grids', 'What does multiplying grids of numbers do?', 'A matrix multiplication, by hand and then in NumPy', 'A grid as a machine that turns one list of numbers into another.'],
-      ['layers', 'How much is really in a picture?', 'A picture built from simple layers', 'Rank, and a table of twelve numbers that seven numbers describe.'],
-      ['svd', 'Which layers matter most?', 'A photo kept in 5, 20 and 50 layers', 'The SVD as layers sorted by strength, the error of leaving some out, and where else it is used.'],
-      ['frequencies', 'How is a row of dots a mix of waves?', 'A row taken apart into slow and fast changes', 'The cosine transform, from the question of how much of each wave is in there.'],
-      ['jpeg', 'What does JPEG throw away?', 'A small JPEG-like compressor with a quality setting', 'Blocks, waves, rounding the fast ones harder, and the marks that leaves.'],
-      ['mp3', 'What can\'t you hear?', 'A sound with its hidden parts removed', 'Loud tones that cover quiet ones, and the idea behind MP3.'],
-    ]),
-  },
-  {
     id: 'compressor', title: 'Your own compressor', blurb: 'Design one, prove it gives everything back, and measure it.',
     lessons: lessons([
       ['measure', 'When is one compressor better than another?', 'A test bench with ratio, time and a Weissman score', 'What to measure, on which files, and what one score hides.'],
