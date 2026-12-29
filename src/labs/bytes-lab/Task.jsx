@@ -71,7 +71,7 @@ export default function Task({ id, lessonId, solved, onSolved }) {
       <span className="bb-quiet" role="status">{busy || 'Ctrl+Enter runs, Ctrl+Shift+Enter checks'}</span>
     </div>
     {hints > 0 && <ol className="bb-hints">{task.hints.slice(0, hints).map(h => <li key={h}><Markdown inline>{h}</Markdown></li>)}</ol>}
-    {ran && <div className="bb-out" role="status">{ran.output && <pre>{ran.output}</pre>}{ran.view && <MadeResult view={ran.view} makes={task.makes} />}{ran.called && (ran.returned.length > 400 ? <details><summary>The value of {ran.call}</summary><pre>{ran.returned}{ran.returned.length === 4000 ? ' …' : ''}</pre></details> : <p><code>{ran.call}</code> gives <code>{ran.returned}</code></p>)}{ran.error && <pre className="bb-error">{ran.error}</pre>}</div>}
+    {ran && <div className="bb-out" role="status">{ran.output && <pre>{ran.output}</pre>}{ran.view && <MadeResult view={ran.view} makes={task.makes} />}{ran.called && !(ran.returned === 'None' && ran.output) && (ran.returned.length > 400 ? <details><summary>The value of {ran.call}</summary><pre>{ran.returned}{ran.returned.length === 4000 ? ' …' : ''}</pre></details> : <p><code>{ran.call}</code> gives <code>{ran.returned}</code></p>)}{ran.error && <pre className="bb-error">{ran.error}</pre>}</div>}
     {checked && <div className="bb-out" role="status">
       <p className={checked.passed ? 'bb-yes' : 'bb-no'}><strong>{checked.passed ? `✓ All ${task.cases.length} checks pass.` : checked.rows?.length ? `${passing} of ${task.cases.length} checks pass.` : 'Your code stopped before the checks.'}</strong></p>
       {checked.error && <pre className="bb-error">{checked.error}</pre>}

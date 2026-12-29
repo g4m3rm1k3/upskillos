@@ -3,6 +3,7 @@
 import { inflateRawSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { readUtf8, utf8 } from './bits.js'
+import { DATA, fold, GUESS, misses, packedBits, unfold, weissman } from './compressor.js'
 import { PARTS } from './curriculum.js'
 import { ALPHABET, base64, fromBytes, KINDS, LAYOUTS, MYSTERIES, readInPieces, toBytes, wholeUpTo } from './files.js'
 import { deflated, entropy, entropyAfter, errorsOf, filesOf, followBack, GUESSES, huffman, pointBack, runs, shorterThan, SKY, surprise } from './lossless.js'
@@ -51,6 +52,8 @@ const ANSWERS = {
   'jpeg:step-of-twenty': Math.round(-33 / 20) * 20,
   'mp3:two-sums': Math.hypot(3, 4),
   'mp3:mp3-size': Math.round(44100 * 16 * 2 / 128000),
+  'measure:same-ratio': weissman(3, 10000, 3, 100),
+  'design:fold-minus-five': fold(-5),
 }
 
 const EARLIER = ['bits', 'text', 'numbers', 'pictures']
@@ -216,5 +219,27 @@ describe('the rules for leaving things out', () => {
     const loud = { frequency: 1000, loudness: 0.6 }
     expect([[1100, 0.03], [3000, 0.03], [1100, 0.3]].map(([frequency, loudness]) => hides(loud, { frequency, loudness }))).toEqual([true, false, false])
     expect(audible([loud, { frequency: 1100, loudness: 0.03 }])).toEqual([loud])
+  })
+})
+
+describe('the rules for a compressor of one\'s own', () => {
+  it('folds and unfolds, and every guess can be undone', () => {
+    expect([0, -1, 1, -2, 2].map(fold)).toEqual([0, 1, 2, 3, 4])
+    for (let n = -50; n < 50; n++) expect(unfold(fold(n))).toBe(n)
+    for (const guess of Object.keys(GUESS)) for (const values of Object.values(DATA)) {
+      const back = []
+      misses(values, guess).forEach((m, i) => back.push(m + GUESS[guess](back, i)))
+      expect(back).toEqual(values)
+      expect(values.every(v => v >= 0 && v < 65536)).toBe(true)
+    }
+  })
+  it('beats ZIP where the lesson says so, and not on noise', async () => {
+    const zip = async v => (await deflated(v.flatMap(n => [n >> 8, n & 255]))).length
+    const mine = (name, guess) => packedBits(DATA[name], guess).bits / 8
+    expect(mine('temperatures', 'the same again')).toBeLessThan(await zip(DATA.temperatures))
+    expect(mine('music', 'on in a line')).toBeLessThan(mine('music', 'the same again'))
+    expect(mine('music', 'on in a line')).toBeLessThan(await zip(DATA.music))
+    expect(mine('a clock', 'on in a line')).toBeLessThan(mine('a clock', 'the same again'))
+    expect(mine('noise', 'always 0')).toBeGreaterThan(2000)
   })
 })

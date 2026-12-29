@@ -682,6 +682,7 @@
 .bb-lab .bb-tight { gap: 12px 16px; }
 .bb-lab .bb-tight .bb-bit { min-width: 25px; padding: 4px 2px; }
 .bb-lab .bb-tight .bb-bits { gap: 2px; }
+.bb-figure > .bb-chips + .bb-chips { margin-top: 9px; }
 .bb-wrongly { color: var(--app-warn); font-weight: 600; }
 .bb-dump { display: grid; gap: 4px; margin: 14px 0; width: max-content; max-width: 100%; padding: 12px 16px; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-bg); font-family: var(--bb-mono); }
 .bb-dump > div { display: grid; grid-template-columns: 26px 210px max-content; gap: 14px; align-items: baseline; }
@@ -784,6 +785,10 @@
 .bb-lab .bb-tones .gone line { stroke: var(--app-muted); stroke-dasharray: 3 3; }
 .bb-tones text { font: 11px var(--bb-mono); fill: var(--app-muted); }
 .bb-tones text.quiet { fill: var(--bb-label); }
+
+.bb-errors { display: flex; gap: 2px; height: 150px; margin: 14px 0; border: 1px solid var(--app-line); border-radius: 10px; background: linear-gradient(var(--app-line-strong), var(--app-line-strong)) 0 50% / 100% 1px no-repeat var(--app-bg); }
+.bb-errors > span { position: relative; flex: 1; }
+.bb-errors i { position: absolute; inset-inline: 0; min-height: 1px; background: var(--bb-right); }
 
 /* Python task editor */
 .bb-call { display: flex; align-items: center; gap: 10px; margin: 12px 0; font-size: 13px; font-weight: 600; color: var(--app-muted); }

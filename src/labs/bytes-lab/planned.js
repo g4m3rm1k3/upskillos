@@ -5,14 +5,6 @@ const lessons = list => list.map(([id, title, makes, teaches]) => ({ id, title, 
 
 export const PLANNED = [
   {
-    id: 'compressor', title: 'Your own compressor', blurb: 'Design one, prove it gives everything back, and measure it.',
-    lessons: lessons([
-      ['measure', 'When is one compressor better than another?', 'A test bench with ratio, time and a Weissman score', 'What to measure, on which files, and what one score hides.'],
-      ['design', 'What do you know about your data?', 'A compressor for one kind of data', 'Choosing a guess, coding the errors, and packing the bits.'],
-      ['against-zip', 'Does it beat ZIP?', 'Your compressor against ZIP and PNG on the same files', 'Exact restoring on hard cases, a fair comparison, and what to try next.'],
-    ]),
-  },
-  {
     id: 'sending', title: 'Sending bytes', blurb: 'Data on a line that loses, changes and reorders it.',
     lessons: lessons([
       ['packets', 'How does a file cross a network?', 'A message cut into packets and put together again', 'What each field of a header is for: order, length and a check.'],

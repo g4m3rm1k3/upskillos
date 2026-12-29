@@ -42,5 +42,9 @@ export const PARTS = [
     id: 'lossy', title: 'Smaller by leaving things out', blurb: 'What can go without anybody noticing.',
     lessons: lessons('grids', 'layers', 'svd', 'frequencies', 'jpeg', 'mp3'),
   },
+  {
+    id: 'compressor', title: 'Your own compressor', blurb: 'Design one, prove it gives everything back, and measure it.',
+    lessons: lessons('measure', 'design', 'against-zip'),
+  },
 ]
 export const LESSONS = PARTS.flatMap(part => part.lessons.map(lesson => ({ ...lesson, part: part.title })))
