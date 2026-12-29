@@ -5,29 +5,6 @@ const lessons = list => list.map(([id, title, makes, teaches]) => ({ id, title, 
 
 export const PLANNED = [
   {
-    id: 'solving', title: 'Solving problems step by step', blurb: 'Turning a problem into steps, and knowing how much work the steps are.',
-    lessons: lessons([
-      ['breaking-up', 'How do you start on a problem that is too big?', 'A problem split into small functions, each checked alone', 'Breaking a job up, seeing what repeats, choosing which details matter, and unusual inputs.'],
-      ['state', 'What does a program remember?', 'Your own trace of a program, then a repaired one', 'Following every variable line by line, and finding a bug from what you expected and what you got.'],
-      ['structures', 'List, dictionary, set or stack?', 'A letter counter and a bracket checker', 'What each one is good at, chosen by the question you will ask it.'],
-      ['searching', 'How do you find one thing in a million?', 'Linear and binary search, with their steps counted', 'Halving, the logarithm again, and how work grows with the size of the data.'],
-      ['recursion', 'How can a function call itself?', 'A folder counter and a countdown', 'The smaller problem, the case where it stops, and what waits in memory meanwhile.'],
-      ['sorting', 'Why is merge sort so much faster?', 'Selection sort and merge sort, with their steps counted', 'Where n × n steps come from, and where n × log n steps come from.'],
-    ]),
-  },
-  {
-    id: 'lossless', title: 'Smaller, losing nothing', blurb: 'Writing the same data in fewer bits, and getting every bit back.',
-    lessons: lessons([
-      ['runs', 'How do you write AAAA shorter?', 'A run-length compressor and its reverse', 'Repeats, and the data that comes out bigger than it went in.'],
-      ['no-free-lunch', 'Why can nothing shrink every file?', 'A count of short files and long files', 'The argument from lesson one, how many patterns a number of bits has, used on compression itself.'],
-      ['entropy', 'How few bits can it take?', 'A program that gives the limit for any text', 'Surprise measured in bits, the average over a text, and why the limit depends on what you can guess.'],
-      ['huffman', 'How can common letters get shorter codes?', 'A Huffman coder that packs real bits', 'Codes of different lengths that need no gaps, and the tree that makes them.'],
-      ['lz77', 'How do you point back at something already said?', 'An LZ77 compressor', 'Go back this far, copy this much; and a copy that overlaps itself.'],
-      ['prediction', 'How does guessing the next value save bits?', 'A picture stored as the errors of a guess', 'Neighbours are alike, so the differences are small. This is how PNG and FLAC do it.'],
-      ['zip', 'What does a ZIP file do?', 'A ZIP made and measured on text, pictures and noise', 'LZ77 and Huffman joined, and why zipping a photo gains nothing.'],
-    ]),
-  },
-  {
     id: 'lossy', title: 'Smaller by leaving things out', blurb: 'What can go without anybody noticing.',
     lessons: lessons([
       ['grids', 'What does multiplying grids of numbers do?', 'A matrix multiplication, by hand and then in NumPy', 'A grid as a machine that turns one list of numbers into another.'],

@@ -1,9 +1,12 @@
 // Every answer the lessons state as a number, worked out again another way. From the part on sound on,
 // a numeric question without a line here fails. (The four parts before it are in bytes-lab.test.js.)
+import { inflateRawSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { readUtf8, utf8 } from './bits.js'
 import { PARTS } from './curriculum.js'
 import { ALPHABET, base64, fromBytes, KINDS, LAYOUTS, MYSTERIES, readInPieces, toBytes, wholeUpTo } from './files.js'
+import { deflated, entropy, entropyAfter, errorsOf, filesOf, followBack, GUESSES, huffman, pointBack, runs, shorterThan, SKY, surprise } from './lossless.js'
+import { bracketSteps, countSteps, dumpLines, folderSteps, halving, isBalanced, merging, mostSteps, PROGRAMS, selection, shuffled } from './solving.js'
 import { heardAs, heightAt, tone, toLevel, wavFields, wavFile } from './sound.js'
 
 const ANSWERS = {
@@ -19,6 +22,25 @@ const ANSWERS = {
   'base64:bits-each': Math.log2(ALPHABET.length),
   'base64:how-much-longer': 3000000 / 3 * 4,
   'streams:last-piece': readInPieces(utf8('ABCDEFGHIJ'), 4).at(-1).piece.length,
+  'breaking-up:hide-how': 1,
+  'breaking-up:how-many-lines': dumpLines(Array(20).fill(0), 8).length,
+  'state:copy-not-link': PROGRAMS['copy and change'].run()[2].state.y,
+  'state:one-less': [...Array(5).keys()].at(-1),
+  'structures:kinds-in-word': new Set('banana').size,
+  'searching:double-the-list': mostSteps(2000000),
+  'searching:quadratic': 10 * 10,
+  'recursion:factorial-five': [1, 2, 3, 4, 5].reduce((a, b) => a * b),
+  'sorting:selection-hundred': selection(shuffled(100)).compared,
+  'sorting:merge-most': merging([1, 3, 5, 7, 2, 4, 6, 8]).compared - merging([1, 3, 5, 7]).compared - merging([2, 4, 6, 8]).compared,
+  'runs:worst-case': 1000 + 1,
+  'runs:long-run': runs(Array(1000).fill('w')).length,
+  'entropy:one-in-32': surprise(1, 32),
+  'entropy:four-equal': entropy([...'ACGTTGCA']),
+  'huffman:read-codes': '1001101010'.match(/0|1[01]/g).length,
+  'lz77:read-items': followBack([{ back: 0, length: 0, next: 'n' }, { back: 0, length: 0, next: 'o' }, { back: 2, length: 2, next: '!' }]).length,
+  'lz77:overlap': 'xyxyxyxyz'.length,
+  'prediction:wrap-error': (250 - 3 + 256) % 256,
+  'zip:bigger-zip': 12 + 100,
 }
 
 const EARLIER = ['bits', 'text', 'numbers', 'pictures']
@@ -79,5 +101,79 @@ describe('the rules for files', () => {
   it('every mystery file has 24 bytes and its own kind', () => {
     for (const m of MYSTERIES) expect(m.bytes.length >= 23 && m.bytes.every(b => b >= 0 && b < 256), m.kind).toBe(true)
     expect(new Set(KINDS).size).toBe(6)
+  })
+})
+
+describe('the rules for solving problems', () => {
+  it('finds every place by halving, within the promised number of looks', () => {
+    for (const size of [1, 2, 15, 16, 100]) for (let t = 0; t < size; t++) {
+      const steps = halving(size, t)
+      expect(steps.at(-1)).toMatchObject({ mid: t, found: true })
+      expect(steps.length).toBeLessThanOrEqual(mostSteps(size))
+    }
+    expect([mostSteps(1000000), mostSteps(100000), Math.max(...Array.from({ length: 15 }, (_, t) => halving(15, t).length))]).toEqual([20, 17, 4])
+  })
+  it('sorts both ways, and merging takes the work the lesson says', () => {
+    for (const n of [8, 16, 32, 64]) {
+      const items = shuffled(n), sorted = Array.from({ length: n }, (_, i) => i + 1), one = selection(items), two = merging(items)
+      expect([one.items, two.items]).toEqual([sorted, sorted])
+      expect(one.compared).toBe(n * (n - 1) / 2)
+      expect(two.compared).toBeLessThan(n * Math.log2(n))
+      expect(two.frames).toHaveLength(Math.log2(n))
+    }
+    expect(Math.abs(merging(shuffled(8)).compared - 16)).toBeLessThanOrEqual(1)
+  })
+  it('counts, checks brackets, and adds up folders', () => {
+    expect(countSteps('banana').at(-1).now).toEqual({ b: 1, a: 3, n: 2 })
+    expect(['f(a[1], (b))', '', '([)]', ')(', '(('].map(isBalanced)).toEqual([true, true, false, false, false])
+    expect(bracketSteps('([)]')[2]).toMatchObject({ wrong: true, now: ['(', '['] })
+    const { steps, total } = folderSteps()
+    expect(total).toBe(1010)
+    const inTrip = steps.find(s => s.stack.length === 3)
+    expect(inTrip.stack[1]).toMatchObject({ name: 'photos', total: 300 })
+  })
+  it('the dump in the lesson is right', () => {
+    const lines = dumpLines(utf8('Hi é\nA file is'), 8)
+    expect(lines[0]).toEqual({ at: 0, hex: '48 69 20 C3 A9 0A 41 20', text: 'Hi ...A ' })
+  })
+})
+
+describe('the rules for lossless compression', () => {
+  const texts = ['banana', 'the cat sat on the mat. the cat sat on the hat.', 'aaaaaaaaaa', 'abcdef', 'x', 'abababab']
+  it('counts files, and there is always one too few', () => {
+    for (let n = 1; n < 9; n++) { expect(filesOf(n)).toHaveLength(2 ** n); expect(new Set(shorterThan(n)).size).toBe(2 ** n - 1) }
+  })
+  it('gives the entropies the lesson states', () => {
+    expect(entropy([...'AAAABBCD'])).toBe(1.75)
+    expect(entropy([...'ABCDEFGHIJKL'])).toBeCloseTo(3.58, 2)
+    expect(entropyAfter([...'abababab'])).toBe(0)
+    expect(Math.log2(3)).toBeCloseTo(1.58, 2)
+  })
+  it('Huffman\'s codes can be read without gaps and are within a bit of the limit', () => {
+    for (const text of texts) {
+      const { codes, bits, joins } = huffman([...text]), all = [...codes.values()]
+      for (const a of all) for (const b of all) if (a !== b) expect(b.startsWith(a)).toBe(false)
+      expect(new Set(all).size).toBe(all.length)
+      if (all.length > 1) { expect(bits).toBeGreaterThanOrEqual(entropy([...text]) * text.length - 1e-9); expect(bits).toBeLessThan((entropy([...text]) + 1) * text.length) }
+      expect(joins).toHaveLength(all.length)
+    }
+    expect(huffman([...'AAAAAAAABBBCCD']).bits).toBe(23)
+    expect(huffman([...'banana']).bits).toBe(9)
+  })
+  it('points back and follows it again', () => {
+    for (const text of texts) expect(followBack(pointBack(text))).toBe(text)
+    expect(pointBack(texts[1])).toHaveLength(16)
+  })
+  it('every guess can be undone, and guessing helps', () => {
+    for (const guess of Object.keys(GUESSES)) {
+      const errors = errorsOf(SKY, guess), back = SKY.map(() => [])
+      errors.forEach((row, y) => row.forEach((e, x) => { back[y][x] = (GUESSES[guess](back, x, y) + e) % 256 }))
+      expect(back).toEqual(SKY)
+    }
+    expect(entropy(errorsOf(SKY, 'like the left one').flat())).toBeLessThan(entropy(SKY.flat()) - 2)
+  })
+  it('the browser\'s DEFLATE is what a ZIP holds', async () => {
+    const bytes = [...Buffer.from('the cat sat on the mat. '.repeat(50))]
+    expect([...inflateRawSync(Uint8Array.from(await deflated(bytes)))]).toEqual(bytes)
   })
 })

@@ -9,6 +9,7 @@ import { readView } from './views.js'
 const KINDS = {
   png: { type: 'image/png', name: 'my-picture.png', thing: 'picture' },
   wav: { type: 'audio/wav', name: 'my-sound.wav', thing: 'sound' },
+  zip: { type: 'application/zip', name: 'my-file.zip' },
 }
 
 function useUrl(bytes, type) {
@@ -29,7 +30,7 @@ function FileResult({ bytes, makes }) {
   return <div className="bb-made">
     {url && kind && (bad ? <p className="bb-no">The browser can't read this as a {kind.thing} yet. Check the order of the parts and the length of each one.</p>
       : makes === 'png' ? <img src={url} alt="The picture in your file, opened by the browser" onError={() => setBad(true)} />
-        : <audio controls src={url} aria-label="The sound in your file" onError={() => setBad(true)} />)}
+        : makes === 'wav' && <audio controls src={url} aria-label="The sound in your file" onError={() => setBad(true)} />)}
     <div><p><strong>Your file: {bytes.length.toLocaleString('en')} bytes.</strong> It begins</p><p><code>{[...bytes.slice(0, 16)].map(toHex).join(' ')}{bytes.length > 16 ? ' …' : ''}</code></p>
       {url && kind && !bad && <a className="bb-download" href={url} download={kind.name}>Download {kind.name}</a>}</div>
   </div>
