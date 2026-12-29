@@ -24,6 +24,9 @@ import { BandsPlay, FitLinePlay, MultiPlay, ResidualPlay } from './playgrounds/r
 import { AnovaPlay, ChiPlay, TukeyPlay } from './playgrounds/anova.jsx'
 import { BootPlay, QQPlay, RanksPlay, SignedPlay } from './playgrounds/assumptions.jsx'
 import { LogisticPlay, TwoWayPlay } from './playgrounds/models.jsx'
+import { HoldoutPlay } from './playgrounds/learning.jsx'
+import { CrossPlay, VerdictPlay } from './playgrounds/judging.jsx'
+import { ClusterPlay, ForestPlay } from './playgrounds/groups.jsx'
 import './lab.css'
 
 const Games = lazy(() => import('./games/Games.jsx'))
@@ -38,6 +41,7 @@ const PLAYGROUNDS = {
   fitline: FitLinePlay, bands: BandsPlay, residuals: ResidualPlay, multi: MultiPlay,
   anova: AnovaPlay, tukey: TukeyPlay, chisq: ChiPlay,
   qq: QQPlay, signedrank: SignedPlay, ranks: RanksPlay, bootstrap: BootPlay, twoway: TwoWayPlay, logistic: LogisticPlay,
+  holdout: HoldoutPlay, crossval: CrossPlay, verdict: VerdictPlay, forest: ForestPlay, clusters: ClusterPlay,
 }
 const TABS = [['learn', 'Learn & run'], ['maths', 'The maths'], ['play', 'Playground'], ['practice', 'Practice']]
 // The Learn tab, one short part at a time.

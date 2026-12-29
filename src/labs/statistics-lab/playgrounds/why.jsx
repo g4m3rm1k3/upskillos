@@ -1,5 +1,6 @@
 // The small pictures inside "Why it works" (lessons/*Whys.js name them in `see`). Each one is for finding
 // something out, so it shows the numbers the step asks about.
+import { Optimism } from './learning.jsx'
 import { useRef, useState } from 'react'
 import { DISTRIBUTIONS } from '../bench/distributions.js'
 import { signedRankWays } from '../bench/ranks.js'
@@ -349,4 +350,4 @@ function Odds() {
     <p className="st-why-read">odds <b>{show(odds)}</b>, log-odds <b>{show(log)}</b>{odds > 20 && <small>(off the end of the odds scale)</small>}</p></div>
 }
 
-export const PICTURES = { zeroOne: ZeroOne, guess: Guess, everySample: EverySample, fences: Fences, bins: Bins, powers: Powers, products: Products, cut: Cut, biasLuck: BiasLuck, dice: Dice, flags: Flags, teams: Teams, sequences: Sequences, slices: Slices, stretch: Stretch, tails: Tails, diceMean: DiceMean, reach: Reach, coinRule: CoinRule, pairs: Pairs, fit: Fit, lever: Lever, groups: Groups, alarms: Alarms, fillTable: FillTable, slices5: Slices5, signSums: SignSums, wins: Wins, resamples: Resamples, crossing: Crossing, odds: Odds }
+export const PICTURES = { zeroOne: ZeroOne, guess: Guess, everySample: EverySample, fences: Fences, bins: Bins, powers: Powers, products: Products, cut: Cut, biasLuck: BiasLuck, dice: Dice, flags: Flags, teams: Teams, sequences: Sequences, slices: Slices, stretch: Stretch, tails: Tails, diceMean: DiceMean, reach: Reach, coinRule: CoinRule, pairs: Pairs, fit: Fit, lever: Lever, groups: Groups, alarms: Alarms, fillTable: FillTable, slices5: Slices5, signSums: SignSums, wins: Wins, resamples: Resamples, crossing: Crossing, odds: Odds, optimism: Optimism }

@@ -14,7 +14,7 @@ import { seeded } from './lessons/handwork.js'
 let py
 beforeAll(async () => {
   py = await startPython()
-  await py.loadPackage(['numpy', 'pandas', 'matplotlib', 'scipy', 'statsmodels', 'patsy'])
+  await py.loadPackage(['numpy', 'pandas', 'matplotlib', 'scipy', 'statsmodels', 'patsy', 'scikit-learn'])
   py.runPython("import os; os.environ['MPLBACKEND'] = 'Agg'")
 }, 300000)
 

@@ -14,6 +14,10 @@ import { E, normalScores, pairedData, pairedVsIndependent, twoMeans, twoProps } 
 import { BEST_ADJ, FIT_Y, bandData, bands, fitByEye, multiModel, residualModel } from './playgrounds/regression.jsx'
 import { CHI_START, anovaModel, chiModel, familyRisk, tukeyModel } from './playgrounds/anova.jsx'
 import { REPAIRS, SAVED, START_A, START_B, bootInterval, drawFrom, qqModel, rankModel, sampleOf, signedModel } from './playgrounds/assumptions.jsx'
+import { holdoutModel } from './playgrounds/learning.jsx'
+import { crossModel, verdictModel } from './playgrounds/judging.jsx'
+import { clusterModel, forestModel } from './playgrounds/groups.jsx'
+import { PUMPS, settle, startCentres } from './learnMaths.js'
 import { CHIPPED, logisticModel, twoWayModel } from './playgrounds/models.jsx'
 
 const goal = (lessonId, taskId) => LESSONS.find(l => l.id === lessonId).tasks.find(t => t.id === taskId).goal
@@ -336,5 +340,47 @@ describe('break-it tasks are solvable', () => {
     expect(split.fits).toBe(false)
     expect(g('logistic-perfect')(split)).toBe(true)
     expect(at({ y: CHIPPED.map(() => 0) }).perfect).toBe(false)
+  })
+  // Each goal is false when the page opens, and true after moves that the controls allow.
+  it('old and new rows: too much bend, the best power, and another deal', () => {
+    const at = o => holdoutModel({ degree: 2, split: 2, keep: 16, ...o }).state, g = id => goal('stat-holdout', id)
+    expect(['holdout-overfit', 'holdout-sweet', 'holdout-luck'].map(id => g(id)(at({})))).toEqual([false, false, false])
+    expect(g('holdout-overfit')(at({ degree: 9 }))).toBe(true)
+    expect(g('holdout-sweet')(at({ degree: 3 }))).toBe(true)
+    expect([3, 4, 5, 6].some(split => g('holdout-luck')(at({ split })))).toBe(true)
+  })
+  it('cross-validation: the best power, one at a time, and a leak that makes noise look good', () => {
+    const at = o => crossModel({ k: 4, degree: 1, deal: 1, sensors: 5, leak: false, ...o }).state, g = id => goal('stat-crossval', id)
+    expect(['crossval-choose', 'crossval-loo', 'crossval-leak'].map(id => g(id)(at({})))).toEqual([false, false, false])
+    expect(Array.from({ length: 20 }, (_, i) => at({ deal: i + 1 }).best).filter(b => b === 3)).toHaveLength(19)
+    expect(g('crossval-choose')(at({ degree: 3, deal: 3 }))).toBe(true)
+    expect(g('crossval-loo')(at({ k: 24 }))).toBe(true)
+    expect(g('crossval-leak')(at({ sensors: 500, leak: true }))).toBe(true)
+    expect(at({ sensors: 500 }).noise).toBeLessThan(0)
+  })
+  it('yes or no: right and useless, all caught, and the cheapest cutoff', () => {
+    const at = o => verdictModel({ cutoff: 0.5, missCost: 2, checkCost: 1, ...o }).state, g = id => goal('stat-verdict', id)
+    expect(['verdict-lazy', 'verdict-all', 'verdict-cost'].map(id => g(id)(at({})))).toEqual([false, false, false])
+    expect(at({ cutoff: 1 })).toMatchObject({ hit: 0, accuracy: 0.8 })
+    expect(g('verdict-lazy')(at({ cutoff: 1 }))).toBe(true)
+    expect(g('verdict-all')(at({ cutoff: 0.2 }))).toBe(true)
+    const cheap = Array.from({ length: 21 }, (_, i) => i / 20).filter(cutoff => g('verdict-cost')(at({ cutoff, missCost: 20 })))
+    expect(cheap.length).toBeGreaterThan(0)
+    expect(Math.max(...cheap)).toBeLessThan(0.5)
+  })
+  it('trees: the best cut, one tree that knows it all, and a forest that does better on new parts', () => {
+    const at = o => forestModel({ mode: 'cut', cut: 850, depth: 2, count: 1, ...o }).state, g = id => goal('stat-forest', id)
+    expect(['forest-cut', 'forest-deep', 'forest-average'].map(id => g(id)(at({})))).toEqual([false, false, false])
+    expect(Array.from({ length: 191 }, (_, i) => 805 + i).some(cut => g('forest-cut')(at({ cut })))).toBe(true)
+    const deep = at({ mode: 'tree', depth: 10 }), many = at({ mode: 'forest', depth: 8, count: 30 })
+    expect(g('forest-deep')(deep) && g('forest-average')(many)).toBe(true)
+    expect(many.test).toBeLessThan(deep.test)
+  })
+  it('clusters: the elbow, a bad start, and more groups than there are', () => {
+    const at = (k, seed) => clusterModel(settle(PUMPS, startCentres(PUMPS, k, seed))).state, g = id => goal('stat-clusters', id), first = clusterModel({ centres: startCentres(PUMPS, 2, 1) }).state
+    expect(['clusters-elbow', 'clusters-stuck', 'clusters-many'].map(id => g(id)(first))).toEqual([false, false, false])
+    expect(g('clusters-elbow')(at(3, 1))).toBe(true)
+    expect([1, 2, 3, 4, 5, 6].some(seed => g('clusters-stuck')(at(3, seed)))).toBe(true)
+    expect([1, 2, 3].some(seed => g('clusters-many')(at(8, seed)))).toBe(true)
   })
 })

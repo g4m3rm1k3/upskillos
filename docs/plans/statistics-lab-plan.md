@@ -48,6 +48,8 @@ The lab lives in `src/labs/statistics-lab/`. Route: `#/lab/statistics-lab`.
 | 4 | Two populations: difference of two means (Welch's, pooled, paired), two proportions | **Done** (2026-12-23) |
 | 5 | Regression: simple and multiple, residuals, r, R² and adjusted R², diagnostics, confidence vs prediction intervals | **Done** (2026-12-23) |
 | 6 | ANOVA, Tukey's HSD and chi-square tests: group variance, contingency tables | **Done** (2026-12-25) |
+| 7 | Checking assumptions: Q–Q plots, signed ranks, rank tests, the bootstrap | **Done** (2026-12-26) |
+| 8 | Machine learning: old and new rows, cross-validation and leaks, recall, precision and AUC, trees and forests, k-means | **Done** (2026-12-29) |
 
 ## Module 1 lessons
 
@@ -138,7 +140,7 @@ A learning path, "Statistics with real data" (`src/paths/catalog/statistics-with
 
 Start a session by reading this file, then `src/labs/statistics-lab/curriculum.js`. Update the status columns before stopping.
 
-**All seven modules are built** (module 7 on 2026-12-26). Next, in order of use to a learner on the course:
+**All eight modules are built** (module 8 on 2026-12-29). Module 8 teaches scikit-learn as statistics the learner already knows: a miss on few rows varies like any statistic, a cut is ANOVA's SSW, AUC is Mann–Whitney's U, a forest is the bootstrap. Each lesson is one file in `lessons/learning/`, its maths is in `learnMaths.js`, its playgrounds are `learning.jsx`, `judging.jsx` and `groups.jsx`. Take quoted numbers from Pyodide's scikit-learn, whose version differs from a desktop one. Next, in order of use to a learner on the course:
 
 1. Check the `course` section numbers of modules 3–6 against the real syllabus once it is known, and correct them in `lessons/*.js`.
 2. Nothing else is planned. A learner's own trouble spots come next, then power calculations and categorical predictors in the Bench.
