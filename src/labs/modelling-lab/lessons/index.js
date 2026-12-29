@@ -7,9 +7,10 @@ import { firstcooling } from './firstcooling.js'
 import { flow } from './flow.js'
 import { heat } from './heat.js'
 import { materials } from './materials.js'
+import { smallsteps } from './smallsteps.js'
 import { temperature } from './temperature.js'
 
-export const LESSONS = [temperature, heat, materials, flow, firstcooling]
+export const LESSONS = [temperature, heat, materials, flow, firstcooling, smallsteps]
 
 /** A glossary entry of any lesson. */
 export const termOf = (id) => LESSONS.flatMap(lesson => lesson.glossary).find(entry => entry.id === id)

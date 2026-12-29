@@ -53,7 +53,7 @@ export function tidy(code) {
 
 /** Where to write: `at` is a line of the program, and `half` keeps drawing apart from working out. */
 function placeFor(key, lines, theirs) {
-  if (key === 'import#1') return { at: 0, half: 0 }
+  if (key.startsWith('import#')) return { at: 0, half: 0 }
   const drawing = statements(lines).find(entry => entry.draws)?.at ?? lines.length
   if (!key.startsWith('plt.')) return { at: drawing, half: 0 }
   // At the end of the graph it belongs to, or at the end of all of them.

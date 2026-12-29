@@ -275,6 +275,45 @@ describe('the cup program', () => {
   })
 })
 
+describe('the steps program', () => {
+  const task = find('steps.py')
+  it.each([
+    ['lefts', c => c.replace('(1 - 1 / n)', '(1 + 1 / n)'), 'the bank'],
+    ['lefts', c => c.replace('(1 - 1 / n) ** n', '1 - 1 / n ** n'), 'brackets around'],
+    ['goal', c => c.replace('exp(-1)', 'exp(1)'), 'the exponent is −1'],
+    ['products', c => c.replace('(goal - v) * n', 'goal - v * n'), 'multiplied first'],
+    ['better', c => c.replace('left(20) + (left(20) - left(10))', '(left(20) + left(10)) / 2'), 'average of the two'],
+    ['tea_at', c => c.replace('exp(-rate * t)', 'exp(rate * t)'), 'gets hotter'],
+    ['tea_at', c => c.replace('20 + 60 * math', '80 * math').replace('exp(-rate * t)', 'exp(-0.02 * t)'), 'does it use both'],
+    ['misses', c => c.replace('v - tea_at(m, 0.02)', 'tea_at(m, 0.02) - v'), 'wrong way round'],
+    ['misses', c => c.replace('22.4 / 1110', '0.02'), 'which is 0.02018'],
+    ['plain', c => c.replace('tea_at(60, 0.02) - plain(s)', 'plain(s) - tea_at(60, 0.02)'), 'the other way round'],
+    ['middle', c => c.replace('(half - 20)', '(temp - 20)'), 'the same as `plain`'],
+    ['middle', c => c.replace('temp = temp - 0.02 * size * (half', 'temp = half - 0.02 * size * (half'), 'and not from `half`'],
+    ['speed', c => c.replace('(tea_at(t + little, 0.02) - tea_at(t, 0.02))', '(tea_at(t, 0.02) - tea_at(t + little, 0.02))'), 'gets *colder*'],
+    ['speed', c => c.replace('(tea_at(t + little, 0.02) - tea_at(t, 0.02))', 'tea_at(t + little, 0.02) - tea_at(t, 0.02)'), 'brackets around the difference'],
+    ['rule', c => c.replace('0.02) - 20 for', '0.02) for'), 'Those are the temperatures'],
+    ['rule', c => c.replace('v / g', 'g / v'), 'The speed comes first'],
+    ['touch', c => c.replace('-60 / speed', '60 / speed'), 'below 0'],
+    ['jumps', c => c.replace('0.02 * size * (line', '0.02 * (line'), 'takes 0.4 of the gap'],
+    ['explode', c => c.replace('1 - 0.02 * s for', '0.02 * s for'), 'It should be 1 − 0.02'],
+  ])('%s: explains a mistake (%#)', (id, spoil, say) => {
+    const code = spoil(task(id).program)
+    expect(code).not.toBe(task(id).program)
+    const got = grade(code, task(id))
+    expect(got.say.toLowerCase()).toContain(say.toLowerCase())
+    expect(got.right).toBe(false)
+  })
+
+  it('prints what the text says it prints', () => {
+    const { output } = grade(task('explode').program, task('explode'))
+    const numbers = output.match(/-?\d+(\.\d+)?/g).map(Number)
+    for (const [value, digits] of [[0.3679, 4], [0.192, 3], [0.185, 3], [0.0094, 4], [-0.0004, 4], [38.07, 2], [2.34, 2], [1.13, 2], [0.55, 2], [0.27, 2], [-0.17, 2], [-0.04, 2], [-0.009, 3], [-1.088, 3], [-1.188, 3], [-1.1988, 4], [-0.02, 2], [50, 1], [42.07, 2], [-16, 1], [41.6, 1], [278, 0]]) {
+      expect([value, numbers.some(n => Math.abs(n - value) <= 0.51 * 10 ** -digits)]).toEqual([value, true])
+    }
+  })
+})
+
 describe('the metal program', () => {
   const task = find('metal.py')
   it.each([
