@@ -21,7 +21,7 @@ One topic, taught to mastery in Python: how everything becomes bytes, and how by
 
 It started from a long tutorial, "Bits, Bytes and Computational Thinking with Python" (57 short chapters). **The owner, 2026-12-28: cover everything in it, for a learner with only basic programming.** The lab goes deeper, and adds what someone needs to invent a compression method: entropy, and frequencies.
 
-Every lesson still to come has a placeholder page, listed in `src/labs/bytes-lab/planned.js`: move its entry to `curriculum.js` when it is built, and keep its id.
+Every part is built (2026-12-29). A new lesson is a file in `lessons/`, its id in `curriculum.js`, and an entry in the tasks, drills and `answers.test.js`.
 
 Parts in building order. The numbers are the tutorial's chapters; every one has a place.
 
@@ -37,9 +37,9 @@ Parts in building order. The numbers are the tutorial's chapters; every one has 
 | 8. Smaller, losing nothing (built) | Run-length, LZ77, Huffman, entropy; why no method shrinks every file; zip | 42, 43, 52 to 54 |
 | 9. Smaller by leaving things out (built) | Rank and SVD on a picture; frequencies, and the ideas behind JPEG and MP3 | 46 to 51 |
 | 10. Your own compressor (built) | Designed by the learner, restored exactly, scored against zip and PNG | 56, 57 |
-| 11. Sending bytes | Packets, checksums, CRC, repairing a flipped bit, message boundaries, the network's words | 39 to 41 |
-| 12. Secrecy | XOR, why it breaks, cracking a message; compress and scramble together | 44, 45 |
-| 13. Inside the machine | Gates, an adder, memory, a tiny processor | 15 to 18 |
+| 11. Sending bytes (built) | Packets, checksums, CRC, repairing a flipped bit, message boundaries, the network's words | 39 to 41 |
+| 12. Secrecy (built) | XOR, why it breaks, cracking a message; compress and scramble together | 44, 45 |
+| 13. Inside the machine (built) | Gates, an adder, memory, a tiny processor | 15 to 18 |
 
 ## What a learner is expected to know
 

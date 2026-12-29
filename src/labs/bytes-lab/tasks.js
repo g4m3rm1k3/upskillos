@@ -9,6 +9,9 @@ import { SOLVING_TASKS } from './solvingTasks.js'
 import { LOSSLESS_TASKS } from './losslessTasks.js'
 import { LOSSY_TASKS } from './lossyTasks.js'
 import { COMPRESSOR_TASKS } from './compressorTasks.js'
+import { SENDING_TASKS } from './sendingTasks.js'
+import { SECRECY_TASKS } from './secrecyTasks.js'
+import { MACHINE_TASKS } from './machineTasks.js'
 
 const c = (call, expected, why) => ({ call, expected, why })
 
@@ -304,4 +307,7 @@ def repair(text):
   ...LOSSLESS_TASKS,
   ...LOSSY_TASKS,
   ...COMPRESSOR_TASKS,
+  ...SENDING_TASKS,
+  ...SECRECY_TASKS,
+  ...MACHINE_TASKS,
 }

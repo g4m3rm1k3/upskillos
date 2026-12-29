@@ -9,6 +9,9 @@ import { BreakUp, Follow, Holder, Halving, Waiting, SortRace } from './solvingFi
 import { Runs, MoreLong, Surprise, Joining, PointBack, Guess, Squeeze } from './losslessFigures.jsx'
 import { Machine, LayerPlay, Strongest, Mix, SmallJpeg, Hidden } from './lossyFigures.jsx'
 import { ScoreBoard, Workbench } from './compressorFigures.jsx'
+import { Network, Checks, CrcSteps, Repair, Borders, Envelopes, Trip } from './sendingFigures.jsx'
+import { XorTwice, ScrambleText, TryKeys, KeyLength, PackOrder, Tamper } from './secrecyFigures.jsx'
+import { NandGate, Circuit, OneColumn, ByteAdder, Remember, Cells, Processor } from './machineFigures.jsx'
 
 const FIGURES = {
   Patterns, Worths, Groups, Cut, Operators, Hex, Ascii, Stream, TakeApart, Garble, AddBytes, SignedByte, Flags, Point, Doubling, FloatSlots,
@@ -18,6 +21,9 @@ const FIGURES = {
   Runs, MoreLong, Surprise, Joining, PointBack, Guess, Squeeze,
   Machine, LayerPlay, Strongest, Mix, SmallJpeg, Hidden,
   ScoreBoard, Workbench,
+  Network, Checks, CrcSteps, Repair, Borders, Envelopes, Trip,
+  XorTwice, ScrambleText, TryKeys, KeyLength, PackOrder, Tamper,
+  NandGate, Circuit, OneColumn, ByteAdder, Remember, Cells, Processor,
 }
 export const hasFigure = name => name in FIGURES
 

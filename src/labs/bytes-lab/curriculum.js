@@ -46,5 +46,17 @@ export const PARTS = [
     id: 'compressor', title: 'Your own compressor', blurb: 'Design one, prove it gives everything back, and measure it.',
     lessons: lessons('measure', 'design', 'against-zip'),
   },
+  {
+    id: 'sending', title: 'Sending bytes', blurb: 'Data on a line that loses, changes and reorders it.',
+    lessons: lessons('packets', 'checks', 'repair', 'boundaries', 'network-words'),
+  },
+  {
+    id: 'secrecy', title: 'Keeping data secret', blurb: 'Hiding a message, and seeing why easy ways fail.',
+    lessons: lessons('xor', 'cracking', 'pack-and-hide'),
+  },
+  {
+    id: 'machine', title: 'Inside the machine', blurb: 'How switches calculate, remember and follow a program.',
+    lessons: lessons('gates', 'adder', 'memory', 'cpu'),
+  },
 ]
 export const LESSONS = PARTS.flatMap(part => part.lessons.map(lesson => ({ ...lesson, part: part.title })))

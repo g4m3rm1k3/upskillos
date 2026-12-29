@@ -6,12 +6,28 @@ import { readUtf8, utf8 } from './bits.js'
 import { DATA, fold, GUESS, misses, packedBits, unfold, weissman } from './compressor.js'
 import { PARTS } from './curriculum.js'
 import { ALPHABET, base64, fromBytes, KINDS, LAYOUTS, MYSTERIES, readInPieces, toBytes, wholeUpTo } from './files.js'
+import { crc32 } from './pictures.js'
 import { deflated, entropy, entropyAfter, errorsOf, filesOf, followBack, GUESSES, huffman, pointBack, runs, shorterThan, SKY, surprise } from './lossless.js'
 import { addUp, amountsOf, audible, blockAmounts, blockFrom, fromAmounts, fromLayers, hides, layerOf, layersOf, meanError, SCENE, squash, times, waveOf } from './lossy.js'
+import { allKeys, LETTER, noise, sameAfter, scramble } from './secrecy.js'
+import { addWithGates, assemble, CIRCUITS, fullAdder, gate, latch, PROGRAMS as CPU_PROGRAMS, runAll } from './machine.js'
+import { crcStep, crcSteps, DAMAGE, framed, inspect, packetsOf, protect, received, sumCheck, takeWhole, trip } from './sending.js'
 import { bracketSteps, countSteps, dumpLines, folderSteps, halving, isBalanced, merging, mostSteps, PROGRAMS, selection, shuffled } from './solving.js'
 import { heardAs, heightAt, tone, toLevel, wavFields, wavFile } from './sound.js'
 
 const ANSWERS = {
+  'gates:three-inputs': 2 ** 3,
+  'adder:one-one-one': 3 % 2,
+  'memory:address-wires': Math.log2(65536),
+  'xor:xor-back': 3 ^ 75,
+  'cracking:read-the-bars': 4,
+  'cracking:tries-in-all': 5 * 256,
+  'packets:header-bytes': 5000 + packetsOf(Array(5000).fill(0), 1000).length * 6,
+  'checks:sum-by-hand': sumCheck([200, 100, 20]),
+  'repair:three-times': 4 * 3,
+  'repair:which-is-wrong': inspect(protect([1, 0, 1, 1]).map((b, i) => i === 4 ? 1 - b : b)).place,
+  'boundaries:largest-message': 2 ** 8 - 1,
+  'network-words:forty-megabits': trip(100e6, 40, 0).sending,
   'samples:three-quarters': Math.round(heightAt(3 / 4)),
   'samples:turns-by-now': 100 * 40 / 8000,
   'aliasing:highest-heard': 2 * 20000,
@@ -241,5 +257,82 @@ describe('the rules for a compressor of one\'s own', () => {
     expect(mine('music', 'on in a line')).toBeLessThan(await zip(DATA.music))
     expect(mine('a clock', 'on in a line')).toBeLessThan(mine('a clock', 'the same again'))
     expect(mine('noise', 'always 0')).toBeGreaterThan(2000)
+  })
+})
+
+describe('the rules for sending', () => {
+  const message = utf8('Packets take their own way.'), packets = packetsOf(message, 6)
+  it('puts packets together whatever their order, and names what is missing', () => {
+    expect(received([...packets].reverse().concat(packets[0])).bytes).toEqual(message)
+    expect(received(packets.filter((_, i) => i !== 1))).toMatchObject({ missing: [1], bytes: null })
+    expect(received(packets.map((p, i) => i ? p : { ...p, data: [1, 2] }))).toMatchObject({ missing: [0], damaged: [0] })
+  })
+  it('the CRC notices every damage in the figure, and the sum only one', () => {
+    const sent = utf8('PAY 19 TO ANA'), kinds = Object.keys(DAMAGE).slice(1)
+    for (const k of kinds) expect(DAMAGE[k](sent), k).not.toEqual(sent)
+    expect(kinds.map(k => sumCheck(DAMAGE[k](sent)) !== sumCheck(sent))).toEqual([true, false, false])
+    expect(kinds.every(k => crc32(DAMAGE[k](sent)) !== crc32(sent))).toBe(true)
+  })
+  it('the small CRC is a real one, and the order matters', () => {
+    // CRC-8/MAXIM: its published check value for "123456789" is 0xA1.
+    expect(crcSteps(utf8('123456789')).at(-1).crc).toBe(0xa1)
+    expect(crcSteps(utf8('AB')).at(-1).crc).not.toBe(crcSteps(utf8('BA')).at(-1).crc)
+    expect(new Set(Array.from({ length: 256 }, (_, n) => crcStep(n))).size).toBe(256)
+  })
+  it('finds every single wrong bit, and two wrong ones mislead it as the lesson says', () => {
+    for (let n = 0; n < 16; n++) {
+      const word = protect([n >> 3 & 1, n >> 2 & 1, n >> 1 & 1, n & 1])
+      for (let place = 0; place <= 7; place++) expect(inspect(word.map((b, i) => i + 1 === place ? 1 - b : b)).place).toBe(place)
+      expect(inspect(word.map((b, i) => i < 2 ? 1 - b : b)).place).toBe(3)
+    }
+  })
+  it('takes whole messages out of a stream and keeps the rest', () => {
+    const stream = framed([[1, 2], [], [3]])
+    expect(takeWhole(stream)).toEqual({ messages: [[1, 2], [], [3]], rest: [] })
+    expect(takeWhole(stream.slice(0, 2))).toEqual({ messages: [], rest: [2, 1] })
+  })
+})
+
+describe('the rules for secrecy', () => {
+  const text = utf8(LETTER)
+  it('XOR with the key twice gives the text back, and the wrong last letter spoils only every fourth', () => {
+    const hidden = scramble(text, utf8('BIRD'))
+    expect(scramble(hidden, utf8('BIRD'))).toEqual(text)
+    expect(scramble(hidden, utf8('BIRX')).filter((b, i) => b !== text[i])).toHaveLength(Math.floor(text.length / 4))
+  })
+  it('a short key can be found by counting, as the lesson says', () => {
+    expect(text).toHaveLength(702)
+    for (const key of ['TIDE', 'NIGHT', 'WHALES']) {
+      const hidden = scramble(text, utf8(key)), shares = Array.from({ length: 12 }, (_, i) => sameAfter(hidden, i + 1)), n = shares.indexOf(Math.max(...shares)) + 1
+      expect(n, key).toBe(key.length)
+      expect(Array.from({ length: n }, (_, i) => String.fromCharCode(allKeys(hidden.filter((_, k) => k % n === i))[0].key)).join('')).toBe(key)
+    }
+    expect(allKeys(scramble(utf8('The money is under the third stone on the right.'), [87]))[0].key).toBe(87)
+  })
+  it('packing helps before scrambling and not after', async () => {
+    const packed = await deflated(text), late = await deflated(scramble(text, noise(702)))
+    expect(packed.length).toBeLessThan(400)
+    expect(late.length).toBeGreaterThan(701)
+  })
+})
+
+describe('the rules inside the machine', () => {
+  const pairs = [[0, 0], [0, 1], [1, 0], [1, 1]]
+  it('every circuit of NANDs has the table of its name', () => {
+    const real = { NOT: a => 1 - a, AND: (a, b) => a & b, OR: (a, b) => a | b, XOR: (a, b) => a ^ b }
+    for (const name of Object.keys(CIRCUITS)) for (const [a, b] of pairs) expect(gate(name, a, b), `${name} ${a}${b}`).toBe(real[name](a, b))
+  })
+  it('adds and subtracts bytes as the machine does, and both ANDs of a column are never 1', () => {
+    for (let a = 0; a < 256; a += 5) for (let b = 0; b < 256; b += 3) {
+      expect(addWithGates(a, b)).toMatchObject({ value: (a + b) % 256, carry: a + b >> 8 })
+      expect(addWithGates(a, 255 - b, 1).value).toBe((a - b + 256) % 256)
+    }
+    for (const [a, b] of pairs) for (const c of [0, 1]) expect(fullAdder(a, b, c).both & fullAdder(a, b, c).late).toBe(0)
+  })
+  it('two gates in a loop remember', () => {
+    for (const q of [0, 1]) expect([latch(1, 0, q), latch(0, 1, q), latch(0, 0, q)]).toEqual([{ q: 1, other: 0 }, { q: 0, other: 1 }, { q, other: 1 - q }])
+  })
+  it('the processor runs the programs in the figure', () => {
+    expect(Object.values(CPU_PROGRAMS).map(p => runAll(assemble(p).memory).printed)).toEqual([[42], [3, 2, 1], [24]])
   })
 })

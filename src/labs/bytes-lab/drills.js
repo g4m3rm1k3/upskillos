@@ -8,6 +8,9 @@ import { SOLVING_DRILLS } from './solvingDrills.js'
 import { LOSSLESS_DRILLS } from './losslessDrills.js'
 import { LOSSY_DRILLS } from './lossyDrills.js'
 import { COMPRESSOR_DRILLS } from './compressorDrills.js'
+import { SENDING_DRILLS } from './sendingDrills.js'
+import { SECRECY_DRILLS } from './secrecyDrills.js'
+import { MACHINE_DRILLS } from './machineDrills.js'
 import { labelOf, takeApart, toBits, toHex } from './bits.js'
 
 const onWorths = byte => [128, 64, 32, 16, 8, 4, 2, 1].filter(w => byte & w)
@@ -152,6 +155,9 @@ export const DRILLS = {
   ...LOSSLESS_DRILLS,
   ...LOSSY_DRILLS,
   ...COMPRESSOR_DRILLS,
+  ...SENDING_DRILLS,
+  ...SECRECY_DRILLS,
+  ...MACHINE_DRILLS,
 }
 
 /** A question with its own random numbers, never the same as the one before. */

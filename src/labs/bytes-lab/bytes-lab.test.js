@@ -12,7 +12,6 @@ import { addColumns, doublings, exactly, minus, readNumber, signed, takeFloat } 
 import { crc32, EDITS, greyOf, layOut, MOON, pngFields } from './pictures.js'
 import { PICTURE_TASKS } from './pictureTasks.js'
 import { readView, VIEW } from './views.js'
-import { PLANNED_LESSONS } from './planned.js'
 import { workOf } from './parseLesson.js'
 import { TASKS } from './tasks.js'
 
@@ -121,10 +120,9 @@ describe('the lessons', () => {
       } else expect(Number.isFinite(b.answer), b.id).toBe(true)
     }
   })
-  it('no two lessons, written or planned, share an id, and each placeholder says what it will teach', () => {
-    const ids = [...LESSONS, ...PLANNED_LESSONS].map(l => l.id)
+  it('no two lessons share an id', () => {
+    const ids = LESSONS.map(l => l.id)
     expect(new Set(ids).size).toBe(ids.length)
-    for (const l of PLANNED_LESSONS) for (const key of ['title', 'makes', 'teaches']) expect(l[key], `${l.id} ${key}`).toBeTruthy()
   })
   it('every task and drill is in a lesson', () => {
     const used = LESSONS.flatMap(l => l.blocks).map(b => b.id)
