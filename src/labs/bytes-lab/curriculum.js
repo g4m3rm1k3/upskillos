@@ -34,5 +34,9 @@ export const PARTS = [
     id: 'solving', title: 'Solving problems step by step', blurb: 'Turning a problem into steps, and knowing how much work the steps are.',
     lessons: lessons('breaking-up', 'state', 'structures', 'searching', 'recursion', 'sorting'),
   },
+  {
+    id: 'lossless', title: 'Smaller, losing nothing', blurb: 'Writing the same data in fewer bits, and getting every bit back.',
+    lessons: lessons('runs', 'no-free-lunch', 'entropy', 'huffman', 'lz77', 'prediction', 'zip'),
+  },
 ]
 export const LESSONS = PARTS.flatMap(part => part.lessons.map(lesson => ({ ...lesson, part: part.title })))

@@ -1,9 +1,11 @@
 // Every answer the lessons state as a number, worked out again another way. From the part on sound on,
 // a numeric question without a line here fails. (The four parts before it are in bytes-lab.test.js.)
+import { inflateRawSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { readUtf8, utf8 } from './bits.js'
 import { PARTS } from './curriculum.js'
 import { ALPHABET, base64, fromBytes, KINDS, LAYOUTS, MYSTERIES, readInPieces, toBytes, wholeUpTo } from './files.js'
+import { deflated, entropy, entropyAfter, errorsOf, filesOf, followBack, GUESSES, huffman, pointBack, runs, shorterThan, SKY, surprise } from './lossless.js'
 import { bracketSteps, countSteps, dumpLines, folderSteps, halving, isBalanced, merging, mostSteps, PROGRAMS, selection, shuffled } from './solving.js'
 import { heardAs, heightAt, tone, toLevel, wavFields, wavFile } from './sound.js'
 
@@ -30,6 +32,15 @@ const ANSWERS = {
   'recursion:factorial-five': [1, 2, 3, 4, 5].reduce((a, b) => a * b),
   'sorting:selection-hundred': selection(shuffled(100)).compared,
   'sorting:merge-most': merging([1, 3, 5, 7, 2, 4, 6, 8]).compared - merging([1, 3, 5, 7]).compared - merging([2, 4, 6, 8]).compared,
+  'runs:worst-case': 1000 + 1,
+  'runs:long-run': runs(Array(1000).fill('w')).length,
+  'entropy:one-in-32': surprise(1, 32),
+  'entropy:four-equal': entropy([...'ACGTTGCA']),
+  'huffman:read-codes': '1001101010'.match(/0|1[01]/g).length,
+  'lz77:read-items': followBack([{ back: 0, length: 0, next: 'n' }, { back: 0, length: 0, next: 'o' }, { back: 2, length: 2, next: '!' }]).length,
+  'lz77:overlap': 'xyxyxyxyz'.length,
+  'prediction:wrap-error': (250 - 3 + 256) % 256,
+  'zip:bigger-zip': 12 + 100,
 }
 
 const EARLIER = ['bits', 'text', 'numbers', 'pictures']
@@ -124,5 +135,45 @@ describe('the rules for solving problems', () => {
   it('the dump in the lesson is right', () => {
     const lines = dumpLines(utf8('Hi é\nA file is'), 8)
     expect(lines[0]).toEqual({ at: 0, hex: '48 69 20 C3 A9 0A 41 20', text: 'Hi ...A ' })
+  })
+})
+
+describe('the rules for lossless compression', () => {
+  const texts = ['banana', 'the cat sat on the mat. the cat sat on the hat.', 'aaaaaaaaaa', 'abcdef', 'x', 'abababab']
+  it('counts files, and there is always one too few', () => {
+    for (let n = 1; n < 9; n++) { expect(filesOf(n)).toHaveLength(2 ** n); expect(new Set(shorterThan(n)).size).toBe(2 ** n - 1) }
+  })
+  it('gives the entropies the lesson states', () => {
+    expect(entropy([...'AAAABBCD'])).toBe(1.75)
+    expect(entropy([...'ABCDEFGHIJKL'])).toBeCloseTo(3.58, 2)
+    expect(entropyAfter([...'abababab'])).toBe(0)
+    expect(Math.log2(3)).toBeCloseTo(1.58, 2)
+  })
+  it('Huffman\'s codes can be read without gaps and are within a bit of the limit', () => {
+    for (const text of texts) {
+      const { codes, bits, joins } = huffman([...text]), all = [...codes.values()]
+      for (const a of all) for (const b of all) if (a !== b) expect(b.startsWith(a)).toBe(false)
+      expect(new Set(all).size).toBe(all.length)
+      if (all.length > 1) { expect(bits).toBeGreaterThanOrEqual(entropy([...text]) * text.length - 1e-9); expect(bits).toBeLessThan((entropy([...text]) + 1) * text.length) }
+      expect(joins).toHaveLength(all.length)
+    }
+    expect(huffman([...'AAAAAAAABBBCCD']).bits).toBe(23)
+    expect(huffman([...'banana']).bits).toBe(9)
+  })
+  it('points back and follows it again', () => {
+    for (const text of texts) expect(followBack(pointBack(text))).toBe(text)
+    expect(pointBack(texts[1])).toHaveLength(16)
+  })
+  it('every guess can be undone, and guessing helps', () => {
+    for (const guess of Object.keys(GUESSES)) {
+      const errors = errorsOf(SKY, guess), back = SKY.map(() => [])
+      errors.forEach((row, y) => row.forEach((e, x) => { back[y][x] = (GUESSES[guess](back, x, y) + e) % 256 }))
+      expect(back).toEqual(SKY)
+    }
+    expect(entropy(errorsOf(SKY, 'like the left one').flat())).toBeLessThan(entropy(SKY.flat()) - 2)
+  })
+  it('the browser\'s DEFLATE is what a ZIP holds', async () => {
+    const bytes = [...Buffer.from('the cat sat on the mat. '.repeat(50))]
+    expect([...inflateRawSync(Uint8Array.from(await deflated(bytes)))]).toEqual(bytes)
   })
 })

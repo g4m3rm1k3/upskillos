@@ -6,12 +6,14 @@ import { DotGrid, Edit, Mixer, PngFile, Rule, Unroll } from './pictureFigures.js
 import { Circle, Levels, TooFast, WavFile } from './soundFigures.jsx'
 import { ByteOrder, Layout, Mystery, Sixes, Pieces } from './fileFigures.jsx'
 import { BreakUp, Follow, Holder, Halving, Waiting, SortRace } from './solvingFigures.jsx'
+import { Runs, MoreLong, Surprise, Joining, PointBack, Guess, Squeeze } from './losslessFigures.jsx'
 
 const FIGURES = {
   Patterns, Worths, Groups, Cut, Operators, Hex, Ascii, Stream, TakeApart, Garble, AddBytes, SignedByte, Flags, Point, Doubling, FloatSlots,
   DotGrid, Unroll, Mixer, Rule, Edit, PngFile, Circle, Levels, TooFast, WavFile,
   ByteOrder, Layout, Mystery, Sixes, Pieces,
   BreakUp, Follow, Holder, Halving, Waiting, SortRace,
+  Runs, MoreLong, Surprise, Joining, PointBack, Guess, Squeeze,
 }
 export const hasFigure = name => name in FIGURES
 

@@ -6,6 +6,7 @@ import { PICTURE_TASKS } from './pictureTasks.js'
 import { SOUND_TASKS } from './soundTasks.js'
 import { FILE_TASKS } from './fileTasks.js'
 import { SOLVING_TASKS } from './solvingTasks.js'
+import { LOSSLESS_TASKS } from './losslessTasks.js'
 
 const c = (call, expected, why) => ({ call, expected, why })
 
@@ -298,4 +299,5 @@ def repair(text):
   ...SOUND_TASKS,
   ...FILE_TASKS,
   ...SOLVING_TASKS,
+  ...LOSSLESS_TASKS,
 }

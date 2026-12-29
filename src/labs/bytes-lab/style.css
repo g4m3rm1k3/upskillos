@@ -724,6 +724,32 @@
 .bb-bars .done { background: var(--app-ok); }
 .bb-bars .gap { margin-left: 4px; }
 
+/* Compression: pairs of files, groups that are joined, coded text, sizes */
+.bb-pairs { display: grid; grid-template-columns: repeat(4, max-content); gap: 7px 26px; margin: 14px 0; font-family: var(--bb-mono); }
+.bb-pairs > div { display: flex; gap: 9px; align-items: center; }
+.bb-pairs code { min-width: 54px; text-align: center; color: var(--app-text); }
+.bb-pairs .left-out { color: var(--app-warn); }
+.bb-pairs .left-out code:last-child { color: var(--app-warn); border-style: dashed; border-color: var(--app-warn); }
+.bb-short { max-height: 320px; overflow-y: auto; }
+.bb-groups { display: flex; flex-wrap: wrap; gap: 9px; min-height: 104px; align-content: flex-start; margin: 14px 0; font-family: var(--bb-mono); }
+.bb-groups > div { display: flex; gap: 5px; align-items: stretch; padding: 7px; border: 1px solid var(--app-line-strong); border-radius: 10px; background: var(--app-bg); }
+.bb-groups > .on { border-color: var(--bb-label); }
+.bb-groups strong { align-self: center; padding: 0 5px; font-size: 17px; }
+.bb-groups span { display: grid; justify-items: center; min-width: 34px; padding: 3px 5px; border-radius: 7px; background: var(--app-panel); }
+.bb-groups code { background: none; border: 0; padding: 0; font-size: 12px; color: var(--bb-right); }
+.bb-card .bb-coded { display: flex; flex-wrap: wrap; gap: 4px; font-family: var(--bb-mono); }
+.bb-coded span { padding: 2px 6px; border: 1px solid var(--app-line); border-radius: 6px; background: var(--app-bg); text-align: center; }
+.bb-coded small { display: block; font-size: 11px; color: var(--app-muted); }
+.bb-tape.bb-long span { min-width: 0; padding: 2px 1px; font-size: 16px; }
+.bb-long .from { background: color-mix(in srgb, var(--bb-left) 28%, transparent); }
+.bb-long .copy { background: color-mix(in srgb, var(--bb-right) 28%, transparent); }
+.bb-sizes { display: grid; gap: 9px; margin: 16px 0; font-size: 13.5px; }
+.bb-sizes > div { display: grid; grid-template-columns: 270px 1fr 104px; gap: 12px; align-items: center; background: linear-gradient(to right, var(--app-line-strong), var(--app-line-strong)) calc(282px + (100% - 398px) / 2) 0 / 1px 100% no-repeat; }
+.bb-sizes i { height: 15px; min-width: 2px; border-radius: 4px; background: var(--app-muted); opacity: 0.85; }
+.bb-sizes .more { background: var(--app-warn); }
+.bb-sizes .less { background: var(--app-ok); }
+.bb-sizes strong { text-align: right; font-family: var(--bb-mono); }
+
 /* Python task editor */
 .bb-call { display: flex; align-items: center; gap: 10px; margin: 12px 0; font-size: 13px; font-weight: 600; color: var(--app-muted); }
 .bb-call input { flex: 1; min-width: 0; font-family: var(--bb-mono); font-size: 13px; color: var(--app-text); }
