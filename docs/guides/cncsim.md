@@ -192,7 +192,7 @@ The importer accepts both CNCSim-native names and common CAM export names:
 | `units`      | `uom`, `unit`, `measurementSystem`                     |
 | `type`       | `toolType`, `category`, `toolClass`                    |
 
-> **Tip**: If your CAM system exports a file that doesn't parse correctly, open it and check the field names against this table. You can rename fields manually or add them to `normalizeImportedToolPayload` in `CNCSim.jsx`.
+> **Tip**: If your CAM system exports a file that doesn't parse correctly, open it and check the field names against this table. You can rename fields manually or add them to `normalizeImportedToolPayload` in `src/labs/cnc-sim/cnc/sim/toolTable.js`.
 
 ---
 

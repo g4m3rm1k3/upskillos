@@ -38,7 +38,6 @@
     "vite.config.js"
   ],
   "largeFiles": {
-    "src/labs/cnc-sim/cnc/CNCSim.jsx": 6259,
     "src/labs/codelens/codelens/CodeLens.tsx": 3869,
     "src/engines/cnc/CNCEngine.js": 3439,
     "src/labs/dynamic-programming/tables.js": 3242,
