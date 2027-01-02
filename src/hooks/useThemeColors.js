@@ -32,20 +32,7 @@ export function withAlpha(color, hexAlpha) {
 // reverted because rotating an arbitrary accent hue by a fixed amount can
 // land anywhere on the wheel, e.g. the default theme's cyan accent rotated
 // into pink instead of teal.)
-export function useThemeColors() {
-  const isDark = () =>
-    typeof document !== "undefined" &&
-    document.documentElement.classList.contains("dark");
-  const [dark, setDark] = useState(isDark);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(isDark()));
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-    return () => obs.disconnect();
-  }, []);
-
+function themeColors(dark) {
   return {
     dark,
     isDark: dark,  // alias used by Monaco editor in OpenMatStudio
@@ -101,4 +88,26 @@ export function useThemeColors() {
     orangeBg: dark ? "rgba(251,146,60,0.12)" : "rgba(194,65,12,0.08)",
     orangeBd: dark ? "#fb923c" : "#c2410c",
   };
+}
+
+// Two fixed objects, so the colours are the same object from one render to the next. A new object each
+// time would re-run every effect and memo that depends on them.
+const LIGHT = themeColors(false);
+const DARK = themeColors(true);
+
+export function useThemeColors() {
+  const isDark = () =>
+    typeof document !== "undefined" &&
+    document.documentElement.classList.contains("dark");
+  const [dark, setDark] = useState(isDark);
+  useEffect(() => {
+    const obs = new MutationObserver(() => setDark(isDark()));
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => obs.disconnect();
+  }, []);
+
+  return dark ? DARK : LIGHT;
 }
