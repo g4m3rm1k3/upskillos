@@ -19,6 +19,11 @@ import { getProgLib } from "./sim/programLibrary.js";
 import { filesFor, firstMachine, useKeepProject } from "./sim/savedProjects.js";
 import { getCSS } from "./sim/cncSimCss.js";
 import { C, channelColor } from "./sim/palette.js";
+import { addSketchPoint, snapPoint } from "./sim/sketch.js";
+import { drawLatheView, latheScale } from "./viewport/latheView.js";
+import { drawMillView, millScale } from "./viewport/millView.js";
+import { drawStockPreview } from "./viewport/stockPreview.js";
+import { drawToolPreview } from "./viewport/toolPreview.js";
 import { useToolLibraries } from "./state/useToolLibraries.js";
 
 export default function CNCSimPro({ importedGCode = null, keepsWork = false } = {}) {
@@ -29,7 +34,6 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
   const [machDefId, setMachDefId] = useState(() => firstMachine(keepsWork, MACHINE_DEFINITIONS));
   const [mach, setMach] = useState(() => engineDefToMachCfg(MACHINE_DEFINITIONS[machDefId]));
   const [customMach, setCustomMach] = useState(mach);
-  const [showMachBuilder, setShowMachBuilder] = useState(false);
 
   const activeToolClass = mach.isLathe ? "lathe" : "mill";
 
@@ -50,7 +54,6 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
     z: 0,
   });
   const [fixtures, setFixtures] = useState([]);
-  const [stockSTLBuffer, setStockSTLBuffer] = useState(null);
   const [selectedFixtureId, setSelectedFixtureId] = useState(null);
   const [transformMode, setTransformMode] = useState("translate");
   const [snapGrid, setSnapGrid] = useState(0);
@@ -98,12 +101,6 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
   const [selGeom, setSelGeom] = useState(null);
   const [snapMode, setSnapMode] = useState({ grid: true, points: true });
   const [snapIndicator, setSnapIndicator] = useState(null);
-  const [coordInput, setCoordInput] = useState({
-    visible: false,
-    x: "0",
-    y: "0",
-    z: "0",
-  });
   const [geomDepth, setGeomDepth] = useState(2);
   const [geomFeed, setGeomFeed] = useState(200);
   const [matRemoval, setMatRemoval] = useState([]); // array of {z, xRadius} profiles
@@ -113,7 +110,6 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
   const [stockUnits, setStockUnits] = useState("mm");
   const [toolPathStep, setToolPathStep] = useState(0);
   const [alarms, setAlarms] = useState([]);
-  const [opMsgs, setOpMsgs] = useState([]);
   const [savedProgs, setSavedProgs] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("csv4") || "[]");
@@ -145,7 +141,6 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
     iAngle: 80,
     relief: 5,
   });
-  const [arcPts, setArcPts] = useState([]); // for 3-point arc
   const [rightPanelWidth, setRightPanelWidth] = useState(460);
 
   const machDef =
@@ -374,7 +369,6 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
       ptrRef.current = 0;
       setActiveChannel(nextActive);
       setMs(channelStateToMs(state[nextActive] || state[0] || initMS()));
-      setOpMsgs([]);
       doneRef.current = false;
       playingRef.current = false;
       setIsPlaying(false);
@@ -617,813 +611,27 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
     const cvs = cvsRef.current;
     if (!cvs) return;
     const ctx = cvs.getContext("2d");
-    const W = cvs.width,
-      H = cvs.height;
+    const size = { W: cvs.width, H: cvs.height, cam: camRef.current };
     ctx.fillStyle = C.vpBg;
-    ctx.fillRect(0, 0, W, H);
-
-    const cam = camRef.current;
-    const isLathe = mach.isLathe;
-
-    if (isLathe) {
-      // ─── LATHE 2D ZX VIEW ───────────────────────────────────
-      const sc = (cam.zoom * Math.min(W, H)) / 300;
-      // Camera: pan.x maps to Z offset, pan.y maps to X offset
-      const originX = W / 2 + cam.px; // screen X for Z=0
-      const originY = H * 0.5 + cam.py; // screen Y for X=0 (centreline)
-
-      const toS = (z, xr) => ({
-        // xr = radius (positive = above CL)
-        sx: originX + z * sc,
-        sy: originY - xr * sc,
-      });
-
-      // Grid
-      if (layers.grid) {
-        ctx.strokeStyle = C.grid;
-        ctx.lineWidth = 0.5;
-        const zMin = Math.floor(-originX / sc / 25) * 25;
-        const zMax = Math.ceil((W - originX) / sc / 25) * 25;
-        const xMin = Math.floor(-originY / sc / 25) * 25;
-        const xMax = Math.ceil((H - originY) / sc / 25) * 25;
-        for (let z = zMin; z <= zMax; z += 25) {
-          const s = toS(z, 0);
-          ctx.beginPath();
-          ctx.moveTo(s.sx, -originY);
-          ctx.lineTo(s.sx, H + originY);
-          ctx.stroke();
-        }
-        for (let x = xMin; x <= xMax; x += 25) {
-          const sy = originY - x * sc;
-          ctx.beginPath();
-          ctx.moveTo(0, sy);
-          ctx.lineTo(W, sy);
-          ctx.stroke();
-        }
-        // Bold Z=0 line
-        ctx.strokeStyle = C.axBd;
-        ctx.lineWidth = 1;
-        const z0 = toS(0, 0);
-        ctx.beginPath();
-        ctx.moveTo(z0.sx, -H);
-        ctx.lineTo(z0.sx, 2 * H);
-        ctx.stroke();
-        // Centreline
-        ctx.strokeStyle = C.axGrid;
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([12, 6]);
-        ctx.beginPath();
-        ctx.moveTo(0, originY);
-        ctx.lineTo(W, originY);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      // Stock profile (cylindrical = rectangle above CL, mirrored below)
-      if (layers.stock) {
-        const R = (stock.diameter || 80) / 2;
-        const L = stock.length || 150;
-        const sz = stock.z || 0,
-          sx2 = stock.x || 0;
-        const tl = toS(sz, sx2 + R),
-          tr = toS(sz + L, sx2 + R);
-        const bl = toS(sz, sx2),
-          br = toS(sz + L, sx2);
-        // Top half (solid stock)
-        ctx.fillStyle = C.stockS1;
-        ctx.strokeStyle = C.stockBd;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(bl.sx, bl.sy);
-        ctx.lineTo(br.sx, br.sy);
-        ctx.lineTo(tr.sx, tr.sy);
-        ctx.lineTo(tl.sx, tl.sy);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // Mirror (bottom half)
-        const tlm = toS(sz, -(sx2 + R)),
-          trm = toS(sz + L, -(sx2 + R));
-        const blm = toS(sz, -sx2),
-          brm = toS(sz + L, -sx2);
-        ctx.fillStyle = C.stockS2;
-        ctx.beginPath();
-        ctx.moveTo(blm.sx, blm.sy);
-        ctx.lineTo(brm.sx, brm.sy);
-        ctx.lineTo(trm.sx, trm.sy);
-        ctx.lineTo(tlm.sx, tlm.sy);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // End faces
-        ctx.strokeStyle = C.stockTop;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(tl.sx, tl.sy);
-        ctx.lineTo(bl.sx, bl.sy);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(tr.sx, tr.sy);
-        ctx.lineTo(br.sx, br.sy);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(tlm.sx, tlm.sy);
-        ctx.lineTo(blm.sx, blm.sy);
-        ctx.stroke();
-        // Stock label
-        ctx.fillStyle = C.blue;
-        ctx.font = "bold 9px system-ui";
-        ctx.fillText(
-          `Ø${stock.diameter || 80} × ${stock.length || 150}mm`,
-          tl.sx + 4,
-          tl.sy - 4,
-        );
-      }
-
-      // Material removal overlay
-      if (layers.removal && matRemoval.length > 0) {
-        // Build removal profile: for each Z position, track minimum radius machined
-        const profile = new Map();
-        matRemoval.forEach(({ z, xr }) => {
-          const zk = Math.round(z * 10) / 10;
-          if (!profile.has(zk) || xr < profile.get(zk)) profile.set(zk, xr);
-        });
-        if (profile.size > 0) {
-          const zs = [...profile.keys()].sort((a, b) => a - b);
-          // Shade removed material
-          ctx.fillStyle = C.cutOverlay;
-          ctx.strokeStyle = C.cutBorder;
-          ctx.lineWidth = 1;
-          // Draw removed area (between machined radius and original surface)
-          const R = (stock.diameter || 80) / 2;
-          ctx.beginPath();
-          zs.forEach((z, i) => {
-            const xr = profile.get(z);
-            const p = toS(z, xr);
-            if (i === 0) ctx.moveTo(p.sx, p.sy);
-            else ctx.lineTo(p.sx, p.sy);
-          });
-          // Close along original surface
-          const lastZ = zs[zs.length - 1],
-            firstZ = zs[0];
-          const se = toS(lastZ, R),
-            sf = toS(firstZ, R);
-          ctx.lineTo(se.sx, se.sy);
-          ctx.lineTo(sf.sx, sf.sy);
-          ctx.closePath();
-          ctx.fill();
-          // Draw machined profile line
-          ctx.strokeStyle = C.rapid;
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          zs.forEach((z, i) => {
-            const p = toS(z, profile.get(z));
-            i === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy);
-          });
-          ctx.stroke();
-          // Mirror
-          ctx.strokeStyle = C.amber + "4d";
-          ctx.lineWidth = 1;
-          ctx.setLineDash([3, 2]);
-          ctx.beginPath();
-          zs.forEach((z, i) => {
-            const p = toS(z, -profile.get(z));
-            i === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy);
-          });
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-      }
-
-      // Axes arrows
-      const O = toS(0, 0);
-      [
-        ["Z", 60, 0, C.red],
-        ["X", 0, 40, C.green],
-      ].forEach(([l, dz, dx, col]) => {
-        const P = toS(dz, dx);
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(O.sx, O.sy);
-        ctx.lineTo(P.sx, P.sy);
-        ctx.stroke();
-        const ang = Math.atan2(P.sy - O.sy, P.sx - O.sx);
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.moveTo(P.sx, P.sy);
-        ctx.lineTo(
-          P.sx - 8 * Math.cos(ang - 0.4),
-          P.sy - 8 * Math.sin(ang - 0.4),
-        );
-        ctx.lineTo(
-          P.sx - 8 * Math.cos(ang + 0.4),
-          P.sy - 8 * Math.sin(ang + 0.4),
-        );
-        ctx.closePath();
-        ctx.fill();
-        ctx.font = "bold 10px system-ui";
-        ctx.fillText(l, P.sx + 4, P.sy - 3);
-      });
-      // Origin cross
-      ctx.strokeStyle = C.green;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(O.sx, O.sy, 4, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Toolpath
-      if (pathRef.current.length > 1) {
-        let prev = pathRef.current[0];
-        for (let i = 1; i < pathRef.current.length; i++) {
-          const p = pathRef.current[i];
-          if (p.channelId !== prev.channelId) {
-            prev = p;
-            continue;
-          }
-          const xrA = Math.abs(prev.y) / 2,
-            xrB = Math.abs(p.y || 0) / 2; // lathe X is diameter → radius
-          const pa = toS(prev.z, xrA),
-            pb = toS(p.z || 0, xrB);
-          const pathColor =
-            channelColor(p.channelId);
-          ctx.strokeStyle =
-            p.m === "G00"
-              ? C.rapid + "55"
-              : p.m === "G02" || p.m === "G03"
-                ? C.arc + "80"
-                : `${pathColor}99`;
-          ctx.lineWidth = p.m === "G00" ? 0.8 : 1.5;
-          ctx.setLineDash(p.m === "G00" ? [4, 3] : []);
-          ctx.beginPath();
-          ctx.moveTo(pa.sx, pa.sy);
-          ctx.lineTo(pb.sx, pb.sy);
-          ctx.stroke();
-          // Mirror
-          const pam = toS(prev.z, -xrA),
-            pbm = toS(p.z || 0, -xrB);
-          ctx.strokeStyle =
-            p.m === "G00" ? C.rapid + "25" : `${pathColor}55`;
-          ctx.beginPath();
-          ctx.moveTo(pam.sx, pam.sy);
-          ctx.lineTo(pbm.sx, pbm.sy);
-          ctx.stroke();
-          prev = p;
-        }
-        ctx.setLineDash([]);
-        // Executed
-        if (curPt > 0) {
-          const hi =
-            channelColor(activeChannel);
-          ctx.strokeStyle = hi;
-          ctx.lineWidth = 2.5;
-          ctx.shadowColor = hi;
-          ctx.shadowBlur = 3;
-          ctx.beginPath();
-          const drawnPath = pathRef.current.filter(
-            (p) => p.channelId === activeChannel && p.bi < curPt,
-          );
-          drawnPath.forEach((p, i) => {
-            const xr = Math.abs(p.y || 0) / 2;
-            const { sx, sy } = toS(p.z || 0, xr);
-            i === 0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy);
-          });
-          ctx.stroke();
-          ctx.shadowBlur = 0;
-        }
-      }
-
-      // Geometry
-      geoms.forEach((g, gi) => {
-        const sel = gi === selGeom;
-        ctx.strokeStyle = sel ? C.blue : C.blue + "90";
-        ctx.lineWidth = sel ? 2 : 1.2;
-        ctx.fillStyle = sel ? C.blue + "15" : "transparent";
-        if (g.type === "line" && g.pts?.length >= 2) {
-          const a = toS(g.pts[0].x, g.pts[0].y),
-            b = toS(g.pts[1].x, g.pts[1].y);
-          ctx.beginPath();
-          ctx.moveTo(a.sx, a.sy);
-          ctx.lineTo(b.sx, b.sy);
-          ctx.stroke();
-        } else if (g.type === "arc") {
-          const c = toS(g.cx, g.cy);
-          const sp = toS(
-            g.cx + g.r * Math.cos(g.a0),
-            g.cy + g.r * Math.sin(g.a0),
-          );
-          const r2d = Math.sqrt((sp.sx - c.sx) ** 2 + (sp.sy - c.sy) ** 2);
-          ctx.beginPath();
-          ctx.arc(c.sx, c.sy, r2d, g.a0, g.a1, g.ccw);
-          ctx.stroke();
-        } else if (g.type === "circle") {
-          const c = toS(g.cx, g.cy),
-            ep = toS(g.cx + g.r, g.cy);
-          const r2d = Math.sqrt((ep.sx - c.sx) ** 2 + (ep.sy - c.sy) ** 2);
-          ctx.beginPath();
-          ctx.arc(c.sx, c.sy, r2d, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.fill();
-        }
-      });
-
-      // Tool
-      if (layers.tool) {
-        const t = tools[msRef.current.activeT];
-        if (t) {
-          const tp = toS(
-            msRef.current.pos.Z,
-            Math.abs(msRef.current.pos.X) / 2,
-          );
-          ctx.strokeStyle = C.amber;
-          ctx.fillStyle = C.amber + "30";
-          ctx.lineWidth = 2;
-          if (t.type === "OD Turning" || t.type === "OD Profiling") {
-            const isz = 8 * cam.zoom;
-            ctx.beginPath();
-            ctx.moveTo(tp.sx, tp.sy);
-            ctx.lineTo(tp.sx + isz, tp.sy - isz);
-            ctx.lineTo(tp.sx + isz * 2, tp.sy - isz);
-            ctx.lineTo(tp.sx + isz * 2, tp.sy + isz * 0.5);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-            ctx.strokeStyle = C.amber + "60";
-            ctx.lineWidth = 1;
-            ctx.strokeRect(
-              tp.sx + isz * 2,
-              tp.sy - isz,
-              (t.hlen || 80) * sc,
-              isz * 1.5,
-            );
-          } else if (t.type === "Grooving" || t.type === "Parting") {
-            const w = Math.max(3, t.dia || 3) * sc * 0.5;
-            ctx.fillRect(tp.sx - w / 2, tp.sy - 12, w, 12);
-            ctx.strokeRect(tp.sx - w / 2, tp.sy - 12, w, 12);
-            ctx.strokeStyle = C.amber + "60";
-            ctx.strokeRect(tp.sx - 8, tp.sy - 40, 16, 28);
-          } else if (t.type === "Facing") {
-            ctx.beginPath();
-            ctx.moveTo(tp.sx, tp.sy);
-            ctx.lineTo(tp.sx + 12, tp.sy - 8);
-            ctx.lineTo(tp.sx + 12, tp.sy - 20);
-            ctx.lineTo(tp.sx, tp.sy - 12);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-          } else if (t.type === "ID Boring") {
-            ctx.beginPath();
-            ctx.moveTo(tp.sx, tp.sy);
-            ctx.lineTo(tp.sx - 10, tp.sy - 8);
-            ctx.lineTo(tp.sx - 10, tp.sy - 20);
-            ctx.lineTo(tp.sx, tp.sy - 12);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-          } else if (t.type?.startsWith("Live")) {
-            const r = Math.max(3, (t.dia / 2) * sc * 0.5);
-            ctx.beginPath();
-            ctx.arc(tp.sx, tp.sy, r, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.fill();
-            ctx.fillStyle = C.amber;
-            ctx.font = "7px system-ui";
-            ctx.fillText("LT", tp.sx - 5, tp.sy + 3);
-          } else {
-            ctx.beginPath();
-            ctx.arc(tp.sx, tp.sy, 6, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-        }
-      }
-
-      // Current position crosshair
-      if (drawTool !== "select" && snapIndicator) {
-        const sp = toS(snapIndicator.wx, snapIndicator.wy);
-        ctx.strokeStyle = C.blue;
-        ctx.lineWidth = 1;
-        ctx.setLineDash([3, 3]);
-        ctx.beginPath();
-        ctx.moveTo(sp.sx - 12, sp.sy);
-        ctx.lineTo(sp.sx + 12, sp.sy);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(sp.sx, sp.sy - 12);
-        ctx.lineTo(sp.sx, sp.sy + 12);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = C.blue;
-        ctx.font = "9px monospace";
-        ctx.fillText(
-          `Z${snapIndicator.wx.toFixed(2)} X${(snapIndicator.wy * 2).toFixed(2)}`,
-          sp.sx + 10,
-          sp.sy - 5,
-        );
-      }
-
-      // In-progress draw
-      if (drawActive && drawPts.length > 0) {
-        ctx.strokeStyle = C.blue;
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([5, 3]);
-        ctx.beginPath();
-        drawPts.forEach((p, i) => {
-          const s = toS(p.x, p.y);
-          i === 0 ? ctx.moveTo(s.sx, s.sy) : ctx.lineTo(s.sx, s.sy);
-        });
-        ctx.stroke();
-        ctx.setLineDash([]);
-        drawPts.forEach((p) => {
-          const s = toS(p.x, p.y);
-          ctx.strokeStyle = C.blue;
-          ctx.fillStyle = C.blue + "40";
-          ctx.beginPath();
-          ctx.arc(s.sx, s.sy, 4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        });
-      }
-    } else {
-      // ─── MILL 3D ISO VIEW ────────────────────────────────────
-      const proj = (x, y, z) => {
-        const { az, el, zoom: zk, px, py } = cam;
-        const rx = x * Math.cos(az) - y * Math.sin(az);
-        const ry = x * Math.sin(az) + y * Math.cos(az);
-        const rz = ry * Math.sin(el) + z * Math.cos(el);
-        const sc2 = (zk * Math.min(W, H)) / 280;
-        return { sx: W / 2 + (rx + px) * sc2, sy: H / 2 - (rz + py) * sc2 };
-      };
-
-      // Grid
-      if (layers.grid) {
-        ctx.strokeStyle = C.grid;
-        ctx.lineWidth = 0.5;
-        for (let i = -300; i <= 300; i += 25) {
-          const a = proj(i, -300, 0),
-            b = proj(i, 300, 0);
-          ctx.beginPath();
-          ctx.moveTo(a.sx, a.sy);
-          ctx.lineTo(b.sx, b.sy);
-          ctx.stroke();
-          const c = proj(-300, i, 0),
-            d = proj(300, i, 0);
-          ctx.beginPath();
-          ctx.moveTo(c.sx, c.sy);
-          ctx.lineTo(d.sx, d.sy);
-          ctx.stroke();
-        }
-      }
-
-      // Stock
-      if (layers.stock) {
-        const sw = stock.width || 100,
-          sh = stock.height || 80,
-          sd = stock.depth || 40;
-        const ox = stock.x || 0,
-          oy = stock.y || 0,
-          oz = stock.z || 0;
-        const co = [
-          [ox, oy, oz],
-          [ox + sw, oy, oz],
-          [ox + sw, oy + sh, oz],
-          [ox, oy + sh, oz],
-          [ox, oy, oz + sd],
-          [ox + sw, oy, oz + sd],
-          [ox + sw, oy + sh, oz + sd],
-          [ox, oy + sh, oz + sd],
-        ];
-        const faces = [
-          [0, 1, 5, 4, C.stockTop],
-          [1, 2, 6, 5, C.stockS1],
-          [3, 2, 6, 7, C.stockS1],
-          [4, 5, 6, 7, C.stockS2],
-          [0, 1, 2, 3, C.stockFront],
-        ];
-        faces.forEach(([a, b, c, d, f]) => {
-          const ps = [a, b, c, d].map((i) => proj(...co[i]));
-          ctx.fillStyle = f;
-          ctx.strokeStyle = C.stockBd;
-          ctx.lineWidth = 0.7;
-          ctx.beginPath();
-          ctx.moveTo(ps[0].sx, ps[0].sy);
-          ps.slice(1).forEach((p) => ctx.lineTo(p.sx, p.sy));
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        });
-        fixtures.forEach((fx) => {
-          // Support both new position array and legacy x/y/z fields
-          const [fx_x, fx_y, fx_z] = fx.position ?? [
-            fx.x ?? 0,
-            fx.y ?? 0,
-            fx.z ?? 0,
-          ];
-          const fc = [
-            [fx_x, fx_y, fx_z],
-            [fx_x + fx.w, fx_y, fx_z],
-            [fx_x + fx.w, fx_y + fx.h, fx_z],
-            [fx_x, fx_y + fx.h, fx_z],
-            [fx_x, fx_y, fx_z + fx.d],
-            [fx_x + fx.w, fx_y, fx_z + fx.d],
-            [fx_x + fx.w, fx_y + fx.h, fx_z + fx.d],
-            [fx_x, fx_y + fx.h, fx_z + fx.d],
-          ];
-          [
-            [0, 1, 5, 4, C.fixTop],
-            [4, 5, 6, 7, C.fixSide],
-          ].forEach(([a, b, c, d, f]) => {
-            const ps = [a, b, c, d].map((i) => proj(...fc[i]));
-            ctx.fillStyle = f;
-            ctx.strokeStyle = C.fixBd;
-            ctx.lineWidth = 0.7;
-            ctx.beginPath();
-            ctx.moveTo(ps[0].sx, ps[0].sy);
-            ps.slice(1).forEach((p) => ctx.lineTo(p.sx, p.sy));
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-          });
-        });
-      }
-
-      // Axes
-      const O = proj(0, 0, 0);
-      [
-        ["X", 70, 0, 0, C.red],
-        ["Y", 0, 70, 0, C.green],
-        ["Z", 0, 0, 70, C.blue],
-      ].forEach(([l, x, y, z, col]) => {
-        const P = proj(x, y, z);
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(O.sx, O.sy);
-        ctx.lineTo(P.sx, P.sy);
-        ctx.stroke();
-        const ang = Math.atan2(P.sy - O.sy, P.sx - O.sx);
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.moveTo(P.sx, P.sy);
-        ctx.lineTo(
-          P.sx - 8 * Math.cos(ang - 0.4),
-          P.sy - 8 * Math.sin(ang - 0.4),
-        );
-        ctx.lineTo(
-          P.sx - 8 * Math.cos(ang + 0.4),
-          P.sy - 8 * Math.sin(ang + 0.4),
-        );
-        ctx.closePath();
-        ctx.fill();
-        ctx.font = "bold 10px system-ui";
-        ctx.fillText(l, P.sx + 4, P.sy - 3);
-      });
-      ctx.strokeStyle = C.green;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(O.sx, O.sy, 4, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Toolpath
-      if (pathRef.current.length > 1) {
-        const pts = pathRef.current;
-        let prev = pts[0];
-
-        // ── Pass 1: draw all path lines ────────────────────────────────────
-        for (let i = 1; i < pts.length; i++) {
-          const p = pts[i];
-          if (p.channelId !== prev.channelId) {
-            prev = p;
-            continue;
-          }
-          const pa = proj(prev.x, prev.y, prev.z),
-            pb = proj(p.x, p.y, p.z);
-          const pathColor =
-            channelColor(p.channelId);
-
-          // Classify: retract = G00 where Z increases and XY doesn't change
-          const isRetract =
-            p.m === "G00" &&
-            p.z > prev.z &&
-            Math.abs(p.x - prev.x) < 0.001 &&
-            Math.abs(p.y - prev.y) < 0.001;
-          // XY rapid (positioning move), no Z component
-          const isXYRapid = p.m === "G00" && !isRetract;
-
-          if (isRetract) {
-            ctx.strokeStyle = C.amber + "99";
-            ctx.lineWidth = 1;
-            ctx.setLineDash([3, 3]);
-          } else if (isXYRapid) {
-            ctx.strokeStyle = C.rapid + "50";
-            ctx.lineWidth = 0.8;
-            ctx.setLineDash([4, 3]);
-          } else if (p.m === "G02" || p.m === "G03") {
-            ctx.strokeStyle = C.arc + "90";
-            ctx.lineWidth = 1.5;
-            ctx.setLineDash([]);
-          } else {
-            // G01 feed
-            ctx.strokeStyle = `${pathColor}cc`;
-            ctx.lineWidth = 1.5;
-            ctx.setLineDash([]);
-          }
-          ctx.beginPath();
-          ctx.moveTo(pa.sx, pa.sy);
-          ctx.lineTo(pb.sx, pb.sy);
-          ctx.stroke();
-          prev = p;
-        }
-        ctx.setLineDash([]);
-
-        // ── Pass 2: endpoint dots at drill / plunge positions ──────────────
-        prev = pts[0];
-        for (let i = 1; i < pts.length; i++) {
-          const p = pts[i];
-          // Drill endpoint: G01 moving downward in Z (plunge)
-          if (p.m === "G01" && p.z < prev.z - 0.01) {
-            const { sx, sy } = proj(p.x, p.y, p.z);
-            ctx.fillStyle = C.feed;
-            ctx.beginPath();
-            ctx.arc(sx, sy, 3, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          // Retract start: G00 moving up from a plunge point
-          if (
-            p.m === "G00" &&
-            p.z > prev.z + 0.01 &&
-            Math.abs(p.x - prev.x) < 0.001 &&
-            Math.abs(p.y - prev.y) < 0.001
-          ) {
-            const { sx, sy } = proj(prev.x, prev.y, prev.z);
-            ctx.strokeStyle = C.amber;
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.arc(sx, sy, 4, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-          prev = p;
-        }
-
-        // ── Pass 3: step-through highlight ────────────────────────────────
-        if (curPt > 0) {
-          const hi =
-            channelColor(activeChannel);
-          ctx.strokeStyle = hi;
-          ctx.lineWidth = 2.5;
-          ctx.shadowColor = hi;
-          ctx.shadowBlur = 3;
-          ctx.beginPath();
-          const drawnPath = pathRef.current.filter(
-            (p) => p.channelId === activeChannel && p.bi < curPt,
-          );
-          drawnPath.forEach((p, i) => {
-            const { sx, sy } = proj(p.x, p.y, p.z);
-            i === 0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy);
-          });
-          ctx.stroke();
-          ctx.shadowBlur = 0;
-        }
-      }
-
-      // Geometry in XY plane
-      geoms.forEach((g, gi) => {
-        const sel = gi === selGeom;
-        ctx.strokeStyle = sel ? C.blue : C.blue + "90";
-        ctx.lineWidth = sel ? 2 : 1.2;
-        ctx.fillStyle = sel ? C.blue + "15" : "transparent";
-        if (g.type === "line" && g.pts?.length >= 2) {
-          const a = proj(g.pts[0].x, g.pts[0].y, 0),
-            b = proj(g.pts[1].x, g.pts[1].y, 0);
-          ctx.beginPath();
-          ctx.moveTo(a.sx, a.sy);
-          ctx.lineTo(b.sx, b.sy);
-          ctx.stroke();
-          g.pts.slice(2).forEach((pt, i) => {
-            const np = proj(pt.x, pt.y, 0);
-            ctx.lineTo(np.sx, np.sy);
-          });
-          ctx.stroke();
-        } else if (g.type === "rect") {
-          const ps = [
-            proj(g.x, g.y, 0),
-            proj(g.x + g.w, g.y, 0),
-            proj(g.x + g.w, g.y + g.h, 0),
-            proj(g.x, g.y + g.h, 0),
-          ];
-          ctx.beginPath();
-          ctx.moveTo(ps[0].sx, ps[0].sy);
-          ps.slice(1).forEach((p) => ctx.lineTo(p.sx, p.sy));
-          ctx.closePath();
-          ctx.stroke();
-          ctx.fill();
-        } else if (g.type === "circle") {
-          const c = proj(g.cx, g.cy, 0),
-            e = proj(g.cx + g.r, g.cy, 0);
-          const r2 = Math.sqrt((e.sx - c.sx) ** 2 + (e.sy - c.sy) ** 2);
-          ctx.beginPath();
-          ctx.arc(c.sx, c.sy, r2, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.fill();
-        } else if (g.type === "arc") {
-          const c = proj(g.cx, g.cy, 0),
-            sp = proj(
-              g.cx + g.r * Math.cos(g.a0),
-              g.cy + g.r * Math.sin(g.a0),
-              0,
-            );
-          const r2 = Math.sqrt((sp.sx - c.sx) ** 2 + (sp.sy - c.sy) ** 2);
-          ctx.beginPath();
-          ctx.arc(c.sx, c.sy, r2, g.a0, g.a1, g.ccw);
-          ctx.stroke();
-        }
-      });
-
-      // Mill tool
-      if (layers.tool) {
-        const t = tools[msRef.current.activeT];
-        if (t && t.cls !== "lathe") {
-          const tp = proj(
-            msRef.current.pos.X,
-            msRef.current.pos.Y,
-            msRef.current.pos.Z,
-          );
-          const sc2 = (cam.zoom * Math.min(W, H)) / 280;
-          const r = Math.max(2, (t.dia / 2) * sc2);
-          ctx.strokeStyle = C.amber;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(tp.sx, tp.sy, r, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.fillStyle = C.amber + "15";
-          ctx.fill();
-          const sr = Math.max(1, (t.shank / 2) * sc2);
-          const ft = proj(
-            msRef.current.pos.X,
-            msRef.current.pos.Y,
-            msRef.current.pos.Z + (t.lc || 22),
-          );
-          ctx.strokeStyle = C.amber + "60";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(tp.sx - r, tp.sy);
-          ctx.lineTo(ft.sx - sr, ft.sy);
-          ctx.moveTo(tp.sx + r, tp.sy);
-          ctx.lineTo(ft.sx + sr, ft.sy);
-          ctx.stroke();
-          if (t.type?.startsWith("Live")) {
-            ctx.fillStyle = C.teal;
-            ctx.font = "7px system-ui";
-            ctx.fillText("LT", tp.sx - 5, tp.sy + 3);
-          }
-        }
-      }
-
-      // Draw geometry in progress
-      if (drawActive && drawPts.length > 0) {
-        ctx.strokeStyle = C.blue;
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([5, 3]);
-        ctx.beginPath();
-        drawPts.forEach((p, i) => {
-          const s = proj(p.x, p.y, 0);
-          i === 0 ? ctx.moveTo(s.sx, s.sy) : ctx.lineTo(s.sx, s.sy);
-        });
-        ctx.stroke();
-        ctx.setLineDash([]);
-        drawPts.forEach((p) => {
-          const s = proj(p.x, p.y, 0);
-          ctx.strokeStyle = C.blue;
-          ctx.fillStyle = C.blue + "40";
-          ctx.beginPath();
-          ctx.arc(s.sx, s.sy, 4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        });
-      }
-      // Snap crosshair
-      if (drawTool !== "select" && snapIndicator) {
-        const sp = proj(snapIndicator.wx, snapIndicator.wy, 0);
-        ctx.strokeStyle = C.blue;
-        ctx.lineWidth = 1;
-        ctx.setLineDash([3, 3]);
-        ctx.beginPath();
-        ctx.moveTo(sp.sx - 14, sp.sy);
-        ctx.lineTo(sp.sx + 14, sp.sy);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(sp.sx, sp.sy - 14);
-        ctx.lineTo(sp.sx, sp.sy + 14);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = C.blue;
-        ctx.font = "9px monospace";
-        ctx.fillText(
-          `X${snapIndicator.wx.toFixed(2)} Y${snapIndicator.wy.toFixed(2)}`,
-          sp.sx + 10,
-          sp.sy - 5,
-        );
-      }
-    }
+    ctx.fillRect(0, 0, size.W, size.H);
+    const drawView = mach.isLathe ? drawLatheView : drawMillView;
+    drawView(ctx, size, {
+      layers,
+      stock,
+      fixtures,
+      tools,
+      geoms,
+      selGeom,
+      drawTool,
+      drawPts,
+      drawActive,
+      snapIndicator,
+      matRemoval,
+      curPt,
+      activeChannel,
+      path: pathRef.current,
+      machine: msRef.current,
+    });
   }, [
     mach,
     layers,
@@ -1484,12 +692,12 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
         W = cvs.width,
         H = cvs.height;
       if (mach.isLathe) {
-        const sc = (cam.zoom * Math.min(W, H)) / 300;
+        const sc = latheScale(cam, W, H);
         const z = (sx - (W / 2 + cam.px)) / sc;
         const xr = -(sy - (H * 0.5 + cam.py)) / sc;
         return { x: z, y: xr }; // x=Z coord, y=X radius
       } else {
-        const sc2 = (cam.zoom * Math.min(W, H)) / 280;
+        const sc2 = millScale(cam, W, H);
         const az = cam.az,
           el = cam.el;
         const rx = (sx - W / 2) / sc2 - cam.px;
@@ -1502,69 +710,30 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
     [mach.isLathe],
   );
 
-  // ─── Snap logic ────────────────────────────────────────────────
   const snapWorld = useCallback(
-    (wx, wy) => {
-      let sx = wx,
-        sy = wy;
-      if (snapMode.grid) {
-        const gs = 10; // 10mm grid snap
-        sx = Math.round(sx / gs) * gs;
-        sy = Math.round(sy / gs) * gs;
-      }
-      if (snapMode.points) {
-        // Snap to existing geometry points
-        let bestD = 15,
-          bestX = sx,
-          bestY = sy; // 15px threshold
-        const cvs = cvsRef.current;
-        if (!cvs) return { x: sx, y: sy };
-        const cam = camRef.current,
-          W = cvs.width,
-          H = cvs.height;
-        const sc = mach.isLathe
-          ? (cam.zoom * Math.min(W, H)) / 300
-          : (cam.zoom * Math.min(W, H)) / 280;
-        const threshWorld = 15 / sc;
-        geoms.forEach((g) => {
-          const check = (gx, gy) => {
-            const d = Math.sqrt((wx - gx) ** 2 + (wy - gy) ** 2);
-            if (d < bestD) {
-              bestD = d;
-              bestX = gx;
-              bestY = gy;
-            }
-          };
-          if (g.pts) g.pts.forEach((p) => check(p.x, p.y));
-          if (g.cx != null) {
-            check(g.cx, g.cy);
-            check(g.cx + g.r, g.cy);
-            check(g.cx - g.r, g.cy);
-          }
-          if (g.x != null) {
-            check(g.x, g.y);
-            check(g.x + g.w, g.y);
-            check(g.x, g.y + g.h);
-            check(g.x + g.w, g.y + g.h);
-          }
-        });
-        // Also snap to draw points
-        drawPts.forEach((p) => {
-          const d = Math.sqrt((wx - p.x) ** 2 + (wy - p.y) ** 2);
-          if (d < 15 / sc) {
-            bestX = p.x;
-            bestY = p.y;
-          }
-        });
-        if (bestX !== sx || bestY !== sy) {
-          sx = bestX;
-          sy = bestY;
-        }
-      }
-      return { x: sx, y: sy };
+    (x, y) => {
+      const cvs = cvsRef.current;
+      const scaleOf = mach.isLathe ? latheScale : millScale;
+      const scale = cvs ? scaleOf(camRef.current, cvs.width, cvs.height) : 0;
+      return snapPoint({ x, y }, snapMode, { shapes: geoms, drawn: drawPts, scale });
     },
     [snapMode, geoms, drawPts, mach.isLathe],
   );
+
+  const addPoint = useCallback(
+    (point) => {
+      const { points, shape } = addSketchPoint(drawTool, drawPts, point);
+      if (shape) setGeoms((g) => [...g, shape]);
+      setDrawPts(points);
+      setDrawActive(points.length > 0);
+    },
+    [drawTool, drawPts],
+  );
+
+  const cancelSketch = useCallback(() => {
+    setDrawPts([]);
+    setDrawActive(false);
+  }, []);
 
   // ─── Canvas events ─────────────────────────────────────────────
   const onMouseMove = useCallback(
@@ -1587,9 +756,7 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
         } else if (d.btn === 2 || d.btn === 4) {
           const W = cvsRef.current?.width || 800,
             H = cvsRef.current?.height || 600;
-          const sc = mach.isLathe
-            ? (camRef.current.zoom * Math.min(W, H)) / 300
-            : (camRef.current.zoom * Math.min(W, H)) / 280;
+          const sc = (mach.isLathe ? latheScale : millScale)(camRef.current, W, H);
           camRef.current.px += dx / sc;
           camRef.current.py -= dy / sc;
         }
@@ -1628,125 +795,14 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
       const rect = cvsRef.current?.getBoundingClientRect();
       if (!rect) return;
       const raw = s2w(e.clientX - rect.left, e.clientY - rect.top);
-      const pt = snapWorld(raw.x, raw.y);
-
-      if (drawTool === "line") {
-        if (!drawActive) {
-          setDrawPts([pt]);
-          setDrawActive(true);
-        } else {
-          setGeoms((g) => [...g, { type: "line", pts: [drawPts[0], pt] }]);
-          setDrawPts([]);
-          setDrawActive(false);
-        }
-      } else if (drawTool === "rect") {
-        if (!drawActive) {
-          setDrawPts([pt]);
-          setDrawActive(true);
-        } else {
-          const p0 = drawPts[0];
-          setGeoms((g) => [
-            ...g,
-            {
-              type: "rect",
-              x: Math.min(p0.x, pt.x),
-              y: Math.min(p0.y, pt.y),
-              w: Math.abs(pt.x - p0.x),
-              h: Math.abs(pt.y - p0.y),
-            },
-          ]);
-          setDrawPts([]);
-          setDrawActive(false);
-        }
-      } else if (drawTool === "circle") {
-        if (!drawActive) {
-          setDrawPts([pt]);
-          setDrawActive(true);
-        } else {
-          const p0 = drawPts[0],
-            r = Math.sqrt((pt.x - p0.x) ** 2 + (pt.y - p0.y) ** 2);
-          setGeoms((g) => [...g, { type: "circle", cx: p0.x, cy: p0.y, r }]);
-          setDrawPts([]);
-          setDrawActive(false);
-        }
-      } else if (drawTool === "arc") {
-        // 3-point arc: center→start angle, center→end angle via 3 screen clicks
-        const np = [...drawPts, pt];
-        if (np.length === 1) {
-          setDrawPts(np);
-          setDrawActive(true);
-        } else if (np.length === 2) {
-          setDrawPts(np);
-        } else if (np.length === 3) {
-          // 3 points → find circumcircle
-          const [p1, p2, p3] = np;
-          const ax2 = p1.x,
-            ay2 = p1.y,
-            bx = p2.x,
-            by = p2.y,
-            cx2 = p3.x,
-            cy2 = p3.y;
-          const D =
-            2 * (ax2 * (by - cy2) + bx * (cy2 - ay2) + cx2 * (ay2 - by));
-          if (Math.abs(D) < 0.001) {
-            setDrawPts([]);
-            setDrawActive(false);
-            return;
-          }
-          const ux =
-            ((ax2 ** 2 + ay2 ** 2) * (by - cy2) +
-              (bx ** 2 + by ** 2) * (cy2 - ay2) +
-              (cx2 ** 2 + cy2 ** 2) * (ay2 - by)) /
-            D;
-          const uy =
-            ((ax2 ** 2 + ay2 ** 2) * (cx2 - bx) +
-              (bx ** 2 + by ** 2) * (ax2 - cx2) +
-              (cx2 ** 2 + cy2 ** 2) * (bx - ax2)) /
-            D;
-          const r = Math.sqrt((ax2 - ux) ** 2 + (ay2 - uy) ** 2);
-          const a0 = Math.atan2(ay2 - uy, ax2 - ux);
-          const a1 = Math.atan2(cy2 - uy, cx2 - ux);
-          // Determine CW or CCW from middle point
-          const amid = Math.atan2(by - uy, bx - ux);
-          let ccw = false;
-          let da = amid - a0;
-          if (da < 0) da += Math.PI * 2;
-          let da1 = a1 - a0;
-          if (da1 < 0) da1 += Math.PI * 2;
-          ccw = da < da1;
-          setGeoms((g) => [
-            ...g,
-            { type: "arc", cx: ux, cy: uy, r, a0, a1, ccw },
-          ]);
-          setDrawPts([]);
-          setDrawActive(false);
-        } else {
-          setDrawPts(np);
-        }
-      } else if (drawTool === "contour") {
-        const np = [...drawPts, pt];
-        setDrawPts(np);
-        setDrawActive(true);
-      }
+      addPoint(snapWorld(raw.x, raw.y));
     },
-    [drawTool, drawActive, drawPts, s2w, snapWorld],
+    [drawTool, s2w, snapWorld, addPoint],
   );
 
   const onMouseUp = useCallback(() => {
     dragRef.current.on = false;
   }, []);
-  const onWheel = useCallback(
-    (e) => {
-      e.preventDefault();
-      camRef.current.zoom = Math.max(
-        0.05,
-        Math.min(20, camRef.current.zoom * (e.deltaY > 0 ? 0.88 : 1.14)),
-      );
-      draw();
-    },
-    [draw],
-  );
-
   const onContextMenu = useCallback(
     (e) => {
       e.preventDefault();
@@ -1756,10 +812,9 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
           { type: "line", pts: [...drawPts], closed: true },
         ]);
       }
-      setDrawPts([]);
-      setDrawActive(false);
+      cancelSketch();
     },
-    [drawTool, drawActive, drawPts],
+    [drawTool, drawActive, drawPts, cancelSketch],
   );
 
   const setVPView = useCallback(
@@ -1792,254 +847,13 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
   // ─── Tool profile canvas ───────────────────────────────────────
   const toolCvsRef = useRef(null);
   useEffect(() => {
-    const cvs = toolCvsRef.current;
-    if (!cvs) return;
-    cvs.width = cvs.parentElement?.clientWidth || 240;
-    cvs.height = 110;
-    const ctx = cvs.getContext("2d");
-    ctx.fillStyle = C.bg;
-    ctx.fillRect(0, 0, cvs.width, cvs.height);
-    const t = editTool,
-      W = cvs.width,
-      H = cvs.height;
-    const isLatheTool =
-      [
-        "OD Turning",
-        "ID Boring",
-        "Facing",
-        "Grooving",
-        "Parting",
-        "Threading",
-        "OD Profiling",
-        "Knurling",
-      ].includes(t.type) || t.cls === "lathe";
-    ctx.strokeStyle = C.amber;
-    ctx.lineWidth = 1.5;
-    ctx.fillStyle = C.amber + "20";
-    const cx = W / 2,
-      bot = H - 10;
-    if (isLatheTool) {
-      if (t.type === "OD Turning" || t.type === "OD Profiling") {
-        const s = 22;
-        ctx.beginPath();
-        ctx.moveTo(cx, bot);
-        ctx.lineTo(cx + s, bot - s);
-        ctx.lineTo(cx, bot - s * 1.8);
-        ctx.lineTo(cx - s, bot - s);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.strokeStyle = C.amber + "50";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(cx, bot - s * 1.8, 50, 28);
-        ctx.fillStyle = C.amber;
-        ctx.font = "8px system-ui";
-        ctx.fillText(`CNMG ${t.iAngle || 80}° CR${t.cr}`, 4, 12);
-      } else if (t.type === "Grooving" || t.type === "Parting") {
-        const w = Math.max(12, (t.dia || 3) * 2.5);
-        ctx.fillRect(cx - w / 2, bot - 16, w, 16);
-        ctx.strokeRect(cx - w / 2, bot - 16, w, 16);
-        ctx.strokeStyle = C.amber + "50";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(cx - 10, bot - 44, 20, 30);
-        ctx.fillStyle = C.amber;
-        ctx.font = "8px system-ui";
-        ctx.fillText(`Width ${t.dia || 3}mm`, 4, 12);
-      } else if (t.type === "Threading") {
-        ctx.beginPath();
-        ctx.moveTo(cx - 10, bot);
-        ctx.lineTo(cx, bot - 18);
-        ctx.lineTo(cx + 10, bot);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else if (t.type === "Facing") {
-        ctx.beginPath();
-        ctx.moveTo(cx - 5, bot);
-        ctx.lineTo(cx + 18, bot - 10);
-        ctx.lineTo(cx + 18, bot - 26);
-        ctx.lineTo(cx - 5, bot - 16);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else if (t.type === "ID Boring") {
-        ctx.beginPath();
-        ctx.moveTo(cx + 5, bot);
-        ctx.lineTo(cx - 18, bot - 10);
-        ctx.lineTo(cx - 18, bot - 26);
-        ctx.lineTo(cx + 5, bot - 16);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.arc(cx, bot - 20, 15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-      if (t.type?.startsWith("Live")) {
-        ctx.strokeStyle = C.teal;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(cx, bot - 20, 10, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = C.teal;
-        ctx.font = "bold 8px system-ui";
-        ctx.fillText("LIVE", cx - 10, bot - 16);
-      }
-    } else {
-      // Mill profile
-      const totalLen = (t.lt || 75) + (t.hlen || 50);
-      const isReliefNeck = String(t.type || "").includes("Relief Neck");
-      const neckLen = isReliefNeck
-        ? Math.max(
-            0,
-            Math.min(t.neckLen || 0, Math.max(0, (t.lt || 75) - (t.lc || 22))),
-          )
-        : 0;
-      const neckR = isReliefNeck
-        ? Math.max(0.2, (t.neckDia || t.dia * 0.7 || 1) / 2)
-        : null;
-      const sc = Math.min(
-        (H - 16) / totalLen,
-        (W / 2 - 8) / ((t.hdia || 32) / 2),
-      );
-      const px = (d) => cx + d * sc,
-        py = (z) => bot - z * sc;
-      const r = t.dia / 2 || 5;
-      ctx.beginPath();
-      ctx.moveTo(px(-r), py(0));
-      if (t.cr > 0) {
-        ctx.lineTo(px(-(r - t.cr)), py(0));
-        ctx.arc(px(-(r - t.cr)), py(t.cr), t.cr * sc, Math.PI / 2, Math.PI);
-      }
-      ctx.lineTo(px(-r), py(t.lc || 22));
-      if (isReliefNeck && neckLen > 0 && neckR != null) {
-        ctx.lineTo(px(-neckR), py((t.lc || 22) + neckLen));
-      }
-      ctx.lineTo(px(-(t.shank / 2 || 5)), py(t.lt || 75));
-      const hr = (t.hdia || 32) / 2;
-      ctx.lineTo(px(-hr), py(t.lt || 75));
-      ctx.lineTo(px(-hr), py((t.lt || 75) + (t.hlen || 50)));
-      ctx.lineTo(px(hr), py((t.lt || 75) + (t.hlen || 50)));
-      ctx.lineTo(px(hr), py(t.lt || 75));
-      ctx.lineTo(px(t.shank / 2 || 5), py(t.lt || 75));
-      if (isReliefNeck && neckLen > 0 && neckR != null) {
-        ctx.lineTo(px(neckR), py((t.lc || 22) + neckLen));
-      }
-      ctx.lineTo(px(r), py(t.lc || 22));
-      if (t.cr > 0) {
-        ctx.arc(px(r - t.cr), py(t.cr), t.cr * sc, 0, -Math.PI / 2, true);
-      }
-      ctx.lineTo(px(r), py(0));
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = C.blue + "40";
-      ctx.lineWidth = 0.5;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(cx, bot);
-      ctx.lineTo(cx, bot - totalLen * sc - 5);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = C.txt3;
-      ctx.font = "8px system-ui";
-      ctx.fillText(`Ø${t.dia} TLO:${t.tlo} LC:${t.lc}`, 4, 10);
-    }
+    if (toolCvsRef.current) drawToolPreview(toolCvsRef.current, editTool);
   }, [editTool, theme]);
 
   // ─── Stock mini canvas ─────────────────────────────────────────
   const stockCvsRef = useRef(null);
   useEffect(() => {
-    const cvs = stockCvsRef.current;
-    if (!cvs) return;
-    cvs.width = cvs.parentElement?.clientWidth || 220;
-    cvs.height = 76;
-    const ctx = cvs.getContext("2d");
-    ctx.fillStyle = C.bg;
-    ctx.fillRect(0, 0, cvs.width, cvs.height);
-    if (stock.shape === "cyl") {
-      const R = (stock.diameter || 80) / 2,
-        L = stock.length || 150;
-      const sc = Math.min((cvs.width - 20) / L, (cvs.height - 20) / R);
-      const ox = 10,
-        cy = cvs.height / 2;
-      ctx.fillStyle = C.stockS1;
-      ctx.strokeStyle = C.stockBd;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.rect(ox, cy - R * sc, L * sc, R * sc * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(ox, cy, 3, R * sc, 0, 0, Math.PI * 2);
-      ctx.fillStyle = C.stockFront;
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(ox + L * sc, cy, 3, R * sc, 0, 0, Math.PI * 2);
-      ctx.fillStyle = C.stockTop;
-      ctx.fill();
-      ctx.stroke();
-      // Centreline
-      ctx.strokeStyle = C.blue + "40";
-      ctx.lineWidth = 1;
-      ctx.setLineDash([6, 4]);
-      ctx.beginPath();
-      ctx.moveTo(ox, cy);
-      ctx.lineTo(ox + L * sc, cy);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = C.blue;
-      ctx.font = "bold 8px system-ui";
-      ctx.fillText(
-        `Ø${stock.diameter || 80} × ${stock.length || 150}mm`,
-        4,
-        10,
-      );
-    } else {
-      const W = stock.width || 100,
-        H2 = stock.height || 80,
-        D = stock.depth || 40;
-      const sk = 0.35,
-        sc =
-          Math.min(
-            (cvs.width - 30) / (W + D * sk),
-            (cvs.height - 14) / (H2 + D * sk),
-          ) * 0.85;
-      const ox = 10,
-        oy = cvs.height - 8;
-      const p = (x, y, z) => ({
-        x: ox + x * sc + z * sc * sk,
-        y: oy - y * sc - z * sc * sk,
-      });
-      const A = p(0, 0, 0),
-        B = p(W, 0, 0),
-        Cp = p(W, H2, 0),
-        Dp = p(0, H2, 0);
-      const E = p(0, 0, D),
-        F = p(W, 0, D),
-        G = p(W, H2, D),
-        Hp = p(0, H2, D);
-      const fc = (pts, fill) => {
-        ctx.fillStyle = fill;
-        ctx.strokeStyle = C.stockBd;
-        ctx.lineWidth = 0.7;
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        pts.slice(1).forEach((pt) => ctx.lineTo(pt.x, pt.y));
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      };
-      fc([A, B, Cp, Dp], C.stockTop);
-      fc([B, F, G, Cp], C.stockS1);
-      fc([E, F, G, Hp], C.stockS2);
-      ctx.fillStyle = C.blue;
-      ctx.font = "bold 8px system-ui";
-      ctx.fillText(`${W}×${H2}×${D}mm`, 4, 10);
-    }
+    if (stockCvsRef.current) drawStockPreview(stockCvsRef.current, stock);
   }, [stock, theme]);
 
   // ─── Wheel: must be non-passive to call preventDefault ─────────
@@ -2082,15 +896,14 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
       } else if (e.code === "KeyS") step();
       else if (e.code === "KeyR") resetProg();
       else if (e.code === "Escape") {
-        setDrawPts([]);
-        setDrawActive(false);
+        cancelSketch();
         setDrawTool("select");
       } else if (e.code === "ArrowRight") jog(+1);
       else if (e.code === "ArrowLeft") jog(-1);
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [toggleCycle, step, resetProg, jog]);
+  }, [toggleCycle, step, resetProg, jog, cancelSketch]);
 
   // ─── Setup export/import ──────────────────────────────────────
   const exportToolLibrary = () => {
@@ -4241,7 +3054,6 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
                   stockOrigin={backplotStockOrigin}
                   showStock={layers.stock}
                   showCuts={layers.removal}
-                  stockSTLBuffer={stockSTLBuffer}
                   fixtures={fixtures}
                   coordinateFrames={backplotCoordinateFrames}
                   selectedFixtureId={selectedFixtureId}
@@ -5263,8 +4075,7 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
                         className={`dbtn${drawTool === t ? " on" : ""}`}
                         onClick={() => {
                           setDrawTool(t);
-                          setDrawPts([]);
-                          setDrawActive(false);
+                          cancelSketch();
                         }}
                       >
                         {t}
@@ -5379,111 +4190,7 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
                           parseFloat(document.getElementById("ci-y")?.value) ||
                           0;
                         const pt = mach.isLathe ? { x, y: y / 2 } : { x, y }; // store radius for lathe
-                        if (drawTool === "line") {
-                          if (!drawActive) {
-                            setDrawPts([pt]);
-                            setDrawActive(true);
-                          } else {
-                            setGeoms((g) => [
-                              ...g,
-                              { type: "line", pts: [drawPts[0], pt] },
-                            ]);
-                            setDrawPts([]);
-                            setDrawActive(false);
-                          }
-                        } else if (drawTool === "circle") {
-                          if (!drawActive) {
-                            setDrawPts([pt]);
-                            setDrawActive(true);
-                          } else {
-                            const r = Math.sqrt(
-                              (pt.x - drawPts[0].x) ** 2 +
-                                (pt.y - drawPts[0].y) ** 2,
-                            );
-                            setGeoms((g) => [
-                              ...g,
-                              {
-                                type: "circle",
-                                cx: drawPts[0].x,
-                                cy: drawPts[0].y,
-                                r,
-                              },
-                            ]);
-                            setDrawPts([]);
-                            setDrawActive(false);
-                          }
-                        } else if (drawTool === "arc") {
-                          const np = [...drawPts, pt];
-                          if (np.length < 3) {
-                            setDrawPts(np);
-                            setDrawActive(true);
-                          } else {
-                            const [p1, p2, p3] = np;
-                            const D =
-                              2 *
-                              (p1.x * (p2.y - p3.y) +
-                                p2.x * (p3.y - p1.y) +
-                                p3.x * (p1.y - p2.y));
-                            if (Math.abs(D) > 0.001) {
-                              const ux =
-                                ((p1.x ** 2 + p1.y ** 2) * (p2.y - p3.y) +
-                                  (p2.x ** 2 + p2.y ** 2) * (p3.y - p1.y) +
-                                  (p3.x ** 2 + p3.y ** 2) * (p1.y - p2.y)) /
-                                D;
-                              const uy =
-                                ((p1.x ** 2 + p1.y ** 2) * (p3.x - p2.x) +
-                                  (p2.x ** 2 + p2.y ** 2) * (p1.x - p3.x) +
-                                  (p3.x ** 2 + p3.y ** 2) * (p2.x - p1.x)) /
-                                D;
-                              const r = Math.sqrt(
-                                (p1.x - ux) ** 2 + (p1.y - uy) ** 2,
-                              );
-                              const a0 = Math.atan2(p1.y - uy, p1.x - ux),
-                                a1 = Math.atan2(p3.y - uy, p3.x - ux);
-                              const amid = Math.atan2(p2.y - uy, p2.x - ux);
-                              let da = amid - a0;
-                              if (da < 0) da += Math.PI * 2;
-                              let da1 = a1 - a0;
-                              if (da1 < 0) da1 += Math.PI * 2;
-                              setGeoms((g) => [
-                                ...g,
-                                {
-                                  type: "arc",
-                                  cx: ux,
-                                  cy: uy,
-                                  r,
-                                  a0,
-                                  a1,
-                                  ccw: da < da1,
-                                },
-                              ]);
-                            }
-                            setDrawPts([]);
-                            setDrawActive(false);
-                          }
-                        } else if (drawTool === "rect") {
-                          if (!drawActive) {
-                            setDrawPts([pt]);
-                            setDrawActive(true);
-                          } else {
-                            const p0 = drawPts[0];
-                            setGeoms((g) => [
-                              ...g,
-                              {
-                                type: "rect",
-                                x: Math.min(p0.x, pt.x),
-                                y: Math.min(p0.y, pt.y),
-                                w: Math.abs(pt.x - p0.x),
-                                h: Math.abs(pt.y - p0.y),
-                              },
-                            ]);
-                            setDrawPts([]);
-                            setDrawActive(false);
-                          }
-                        } else if (drawTool === "contour") {
-                          setDrawPts((p) => [...p, pt]);
-                          setDrawActive(true);
-                        }
+                        addPoint(pt);
                       }}
                     >
                       + Add Point (
@@ -5497,8 +4204,7 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
                         className="btn full"
                         style={{ marginTop: 3, fontSize: 9 }}
                         onClick={() => {
-                          setDrawPts([]);
-                          setDrawActive(false);
+                          cancelSketch();
                         }}
                       >
                         Cancel
