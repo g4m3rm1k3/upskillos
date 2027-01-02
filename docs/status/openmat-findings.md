@@ -50,6 +50,10 @@ The engine now behaves like MATLAB, which exposed lesson code that never ran in 
 - Handle classes keep value semantics (a method must return the changed object).
 - `yyaxis` draws both sides on one axis.
 
+## How the studio's code is laid out (2027-01-01)
+
+`src/labs/openmat/OpenMatStudio.jsx` (was 10,020 lines) only puts the pieces together. `state/` has one hook per concern, in the order they depend on each other; `panels/` draws them and reads them through `useStudio()`; the rules are plain modules with tests in `session/`, `workspace/`, `figures/` and `simulation/`. Line numbers in the older notes below refer to the file before this.
+
 ## Next: improve the original studio (direction changed 2026-12-05)
 
 The owner tried the separate new studio and judged its UI far worse than the original's. **Decision: the original `OpenMatStudio.jsx` stays the studio, with its look and layout.** New abilities go into it one at a time, changing behaviour only, never its design; each is checked in a browser (screenshots) and tested by the owner before the next. The "Try the new studio" button is gone. The files in `studio/` were never committed (they stay on the owner's disk only) and are no longer shown anywhere; only their hidden parts (project running in `project.ts`, `files.ts`) are meant for reuse. Delete the screens (`Studio.tsx`, `*Panel.tsx`, `EditorPane.tsx`, `CommandWindow.tsx`, `ExamplesMenu.tsx`, `WorkspaceTable.tsx`) once the owner is happy.

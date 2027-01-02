@@ -149,3 +149,13 @@ export function getOpenMatExampleLearningMeta(example) {
             : "Calculate a small set of values, plot them, and label the result so the code and the figure tell the same story.";
   return { category, concepts, level, coreIdea, walkthrough };
 }
+
+// How the editor, console and workspace fit together.
+export const INTERACTION_MODEL_ITEMS = [
+  "Editor tabs store saved scripts, examples, and labs.",
+  "Run executes the active script and refreshes Figure, Workspace, and Console together.",
+  "Console is for one-line experiments against the current workspace, not for editing files.",
+  "Promote to Script copies the last useful console command into the active script tab.",
+  "Workspace shows the current live variables that simulation and plotting tools build on.",
+  "Simulation Mode wraps the same session with guided models, prompts, and lab workflow.",
+];
