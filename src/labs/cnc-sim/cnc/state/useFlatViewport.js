@@ -10,7 +10,7 @@ export function useFlatViewport(styles, machine, toolTable, setup, run, sketch) 
   const { mach } = machine;
   const { tools } = toolTable;
   const { fixtures, stock } = setup;
-  const { activeChannel, curPt, matRemoval, ms, msRef, pathRef } = run;
+  const { activeChannel, curPt, matRemoval, ms, msRef, pathPts } = run;
   const { addPoint, drawActive, drawPts, drawTool, finishSketch, geoms, selGeom, snapMode } = sketch;
 
   const [layers, setLayers] = useState({
@@ -49,7 +49,7 @@ export function useFlatViewport(styles, machine, toolTable, setup, run, sketch) 
       matRemoval,
       curPt,
       activeChannel,
-      path: pathRef.current,
+      path: pathPts,
       machine: msRef.current,
     });
   }, [
@@ -65,6 +65,8 @@ export function useFlatViewport(styles, machine, toolTable, setup, run, sketch) 
     snapIndicator,
     matRemoval,
     curPt,
+    activeChannel,
+    pathPts,
     tools,
     theme,
   ]);

@@ -37,7 +37,6 @@ export function useEngineRun(machine, toolTable, project) {
 
   const [toolPathStep, setToolPathStep] = useState(0);
   const [alarms, setAlarms] = useState([]);
-  const pathRef = useRef([]);
   const msRef = useRef(ms);
   const activeChannelRef = useRef(activeChannel);
   const playRef = useRef(null);
@@ -60,10 +59,6 @@ export function useEngineRun(machine, toolTable, project) {
   }, [activeChannel]);
 
   useEffect(() => {
-    pathRef.current = pathPts;
-  }, [pathPts]);
-
-  useEffect(() => {
     playingRef.current = isPlaying;
   }, [isPlaying]);
 
@@ -82,7 +77,6 @@ export function useEngineRun(machine, toolTable, project) {
       }
       const nextPath = Array.isArray(data.pathPoints) ? data.pathPoints : [];
       const nextAlarms = formatEngineDiagnostics(data.diagnostics);
-      pathRef.current = nextPath;
       backplotAlarmsRef.current = nextAlarms;
       setPathPts(nextPath);
       setPStats(data.stats || { blocks: 0, rapid: 0, cut: 0, arc: 0, tc: 0, time: 0, dist: 0, units: "mm" });
@@ -133,7 +127,6 @@ export function useEngineRun(machine, toolTable, project) {
         Math.max(0, state.length - 1),
       );
 
-      pathRef.current = pts;
       setPathPts(pts);
       setPStats(stats);
       if (worker) {
@@ -190,7 +183,7 @@ export function useEngineRun(machine, toolTable, project) {
   return {
     ms, setMs, blocks, setBlocks, channelBlocks, setChannelBlocks, channelStates, setChannelStates,
     activeChannel, setActiveChannel, pathPts, pStats, curPt, setCurPt, pointer, setPointer, isPlaying,
-    setIsPlaying, matRemoval, setMatRemoval, toolPathStep, setToolPathStep, alarms, setAlarms, pathRef,
+    setIsPlaying, matRemoval, setMatRemoval, toolPathStep, setToolPathStep, alarms, setAlarms,
     msRef, playRef, editorReloadRef, engineRef, backplotAlarmsRef, doneRef, playingRef, remRef, reload,
     activeT, activeTool, currentChannel,
   };
