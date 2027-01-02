@@ -19,6 +19,7 @@ import { getProgLib } from "./sim/programLibrary.js";
 import { filesFor, firstMachine, useKeepProject } from "./sim/savedProjects.js";
 import { getCSS } from "./sim/cncSimCss.js";
 import { C, channelColor } from "./sim/palette.js";
+import { useToolLibraries } from "./state/useToolLibraries.js";
 
 export default function CNCSimPro({ importedGCode = null, keepsWork = false } = {}) {
   const theme = useCncTheme();
@@ -38,65 +39,7 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
   );
   const [activeCoordinateSystemId, setActiveCoordinateSystemId] =
     useState("wcs_G54");
-  const [toolLibraries, setToolLibraries] = useState(() => {
-    try {
-      const saved = JSON.parse(
-        localStorage.getItem("cnc_tool_libraries_v1") || "null",
-      );
-      if (saved && typeof saved === "object" && saved.mill && saved.lathe) {
-        return {
-          mill: normalizeToolTable(saved.mill, "mill"),
-          lathe: normalizeToolTable(saved.lathe, "lathe"),
-        };
-      }
-    } catch {
-      // ignore corrupt local storage payloads
-    }
-    return { mill: initTools("mill"), lathe: initTools("lathe") };
-  });
-  const [tools, setTools] = useState(
-    () => toolLibraries[activeToolClass] || initTools(activeToolClass),
-  );
-
-  useEffect(() => {
-    setTools((prevTools) => {
-      const nextTools = normalizeToolTable(
-        toolLibraries[activeToolClass] || initTools(activeToolClass),
-        activeToolClass,
-      );
-      if (JSON.stringify(prevTools) === JSON.stringify(nextTools)) {
-        return prevTools;
-      }
-      return nextTools;
-    });
-  }, [activeToolClass, toolLibraries]);
-
-  useEffect(() => {
-    setToolLibraries((prev) => {
-      const nextTools = normalizeToolTable(tools, activeToolClass);
-      if (
-        prev?.[activeToolClass] === tools ||
-        JSON.stringify(prev?.[activeToolClass]) === JSON.stringify(nextTools)
-      ) {
-        return prev;
-      }
-      return {
-        ...prev,
-        [activeToolClass]: nextTools,
-      };
-    });
-  }, [tools, activeToolClass]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        "cnc_tool_libraries_v1",
-        JSON.stringify(toolLibraries),
-      );
-    } catch {
-      // ignore storage failures
-    }
-  }, [toolLibraries]);
+  const { toolLibraries, setToolLibraries, tools, setTools } = useToolLibraries(activeToolClass);
   const [stock, setStock] = useState({
     shape: "rect",
     width: 100,
@@ -2252,7 +2195,7 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
         if (d.tools) {
           const importedDef = MACHINE_DEFINITIONS[d.machDefId] || machDef;
           const importedClass = importedDef.class === "lathe" ? "lathe" : "mill";
-          setTools(normalizeToolTable(d.tools, importedClass));
+          setTools(d.tools, importedClass);
         }
         if (d.stock) setStock(d.stock);
         if (d.fixtures) setFixtures(d.fixtures);
