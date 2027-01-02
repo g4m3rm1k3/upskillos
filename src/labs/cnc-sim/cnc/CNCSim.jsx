@@ -902,14 +902,14 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
             xrB = Math.abs(p.y || 0) / 2; // lathe X is diameter → radius
           const pa = toS(prev.z, xrA),
             pb = toS(p.z || 0, xrB);
-          const channelColor =
+          const pathColor =
             channelColor(p.channelId);
           ctx.strokeStyle =
             p.m === "G00"
               ? C.rapid + "55"
               : p.m === "G02" || p.m === "G03"
                 ? C.arc + "80"
-                : `${channelColor}99`;
+                : `${pathColor}99`;
           ctx.lineWidth = p.m === "G00" ? 0.8 : 1.5;
           ctx.setLineDash(p.m === "G00" ? [4, 3] : []);
           ctx.beginPath();
@@ -920,7 +920,7 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
           const pam = toS(prev.z, -xrA),
             pbm = toS(p.z || 0, -xrB);
           ctx.strokeStyle =
-            p.m === "G00" ? C.rapid + "25" : `${channelColor}55`;
+            p.m === "G00" ? C.rapid + "25" : `${pathColor}55`;
           ctx.beginPath();
           ctx.moveTo(pam.sx, pam.sy);
           ctx.lineTo(pbm.sx, pbm.sy);
@@ -1254,7 +1254,7 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
           }
           const pa = proj(prev.x, prev.y, prev.z),
             pb = proj(p.x, p.y, p.z);
-          const channelColor =
+          const pathColor =
             channelColor(p.channelId);
 
           // Classify: retract = G00 where Z increases and XY doesn't change
@@ -1280,7 +1280,7 @@ export default function CNCSimPro({ importedGCode = null, keepsWork = false } = 
             ctx.setLineDash([]);
           } else {
             // G01 feed
-            ctx.strokeStyle = `${channelColor}cc`;
+            ctx.strokeStyle = `${pathColor}cc`;
             ctx.lineWidth = 1.5;
             ctx.setLineDash([]);
           }
